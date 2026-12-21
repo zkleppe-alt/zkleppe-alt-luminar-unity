@@ -1,0 +1,122 @@
+using System;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+[RequireComponent(typeof(LuminarKnight))]
+[DefaultExecutionOrder(-10)] // Process E/Y before the knight reads combat input.
+public sealed class LuminarInteractor : MonoBehaviour
+{
+    public LuminarUsePoint[] points;
+    public LayerMask walls;                 // Solid walls only; exclude actors and floor.
+    public LuminarChapelEncounter chapel;
+
+    LuminarKnight player;
+    string[] lines, answers;
+    string speaker, question;
+    int lineIndex;
+    Action afterLines;
+    Action<int> chooseAnswer;
+
+    public bool ControlsLocked { get; private set; }
+    public string Prompt { get; private set; }
+    public string Panel { get; private set; }
+
+    void Awake() => player = GetComponent<LuminarKnight>();
+
+    void Update()
+    {
+        Prompt = ""; Panel = "";
+        bool modalAtStart = lines != null || answers != null;
+        if (!player.Health.Alive) { ControlsLocked = false; return; }
+
+        Keyboard k = Keyboard.current; Gamepad g = Gamepad.current;
+        bool use = (k != null && k.eKey.wasPressedThisFrame) || (g != null && g.buttonNorth.wasPressedThisFrame);
+
+        if (answers != null)
+        {
+            int pick = ReadChoice(k, g);
+            if (pick >= 0 && pick < answers.Length)
+            {
+                var callback = chooseAnswer;
+                answers = null; chooseAnswer = null;
+                callback?.Invoke(pick);
+            }
+        }
+        else if (lines != null)
+        {
+            if (use && ++lineIndex >= lines.Length)
+            {
+                var callback = afterLines;
+                lines = null; afterLines = null;
+                callback?.Invoke();
+            }
+        }
+        else if (chapel == null || !chapel.InFight)
+        {
+            var point = Nearest();
+            if (point != null)
+            {
+                if (use) point.Use(this);
+                if (point.Visible) Prompt = "E / Y " + point.Prompt;
+            }
+        }
+
+        // Keep input locked for the frame that dismissed a panel too.
+        ControlsLocked = modalAtStart || lines != null || answers != null;
+        if (lines != null)
+        {
+            Panel = speaker + "\n" + lines[lineIndex];
+            Prompt = "E / Y " + (lineIndex == lines.Length - 1 ? "Continue" : "Next line");
+        }
+        else if (answers != null)
+        {
+            string[] directions = { "Up", "Right", "Down", "Left" };
+            Panel = question;
+            for (int i = 0; i < answers.Length; i++) Panel += $"\n{i + 1} / {directions[i]}: {answers[i]}";
+            Prompt = "Choose with 1–4 or the D-pad";
+        }
+    }
+
+    public void Say(string who, string[] text, Action then = null)
+    {
+        if (text == null || text.Length == 0) { then?.Invoke(); return; }
+        speaker = who; lines = text; lineIndex = 0; afterLines = then;
+        ControlsLocked = true;
+    }
+
+    public void Ask(string title, string[] options, Action<int> pick)
+    {
+        if (options == null || options.Length == 0 || options.Length > 4) return;
+        question = title; answers = options; chooseAnswer = pick;
+        ControlsLocked = true;
+    }
+
+    LuminarUsePoint Nearest()
+    {
+        LuminarUsePoint best = null;
+        float distance = float.PositiveInfinity;
+        if (points == null) return best;
+        foreach (var p in points)
+        {
+            if (p == null || !p.Visible) continue;
+            Vector3 delta = p.transform.position - transform.position;
+            float height = Mathf.Abs(delta.y);
+            delta.y = 0f;
+            float sq = delta.sqrMagnitude;
+            if (height > 1.1f || sq > p.reach * p.reach || sq >= distance) continue;
+            Vector3 lift = Vector3.up * 0.8f;
+            if (Physics.Linecast(transform.position + lift, p.transform.position + lift, walls, QueryTriggerInteraction.Ignore)) continue;
+            best = p; distance = sq;
+        }
+        return best;
+    }
+
+    static int ReadChoice(Keyboard k, Gamepad g)
+    {
+        if ((k != null && k.digit1Key.wasPressedThisFrame) || (g != null && g.dpad.up.wasPressedThisFrame)) return 0;
+        if ((k != null && k.digit2Key.wasPressedThisFrame) || (g != null && g.dpad.right.wasPressedThisFrame)) return 1;
+        if ((k != null && k.digit3Key.wasPressedThisFrame) || (g != null && g.dpad.down.wasPressedThisFrame)) return 2;
+        if ((k != null && k.digit4Key.wasPressedThisFrame) || (g != null && g.dpad.left.wasPressedThisFrame)) return 3;
+        return -1;
+    }
+}

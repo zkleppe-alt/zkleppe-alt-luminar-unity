@@ -8,6 +8,9 @@ public sealed class LuminarHealth : MonoBehaviour
 
     void Awake() => HP = maxHP;
 
+    // Chapel blessing: restore a living actor; never use it as a resurrection.
+    public void RestoreFull() { if (Alive) HP = maxHP; }
+
     public bool Hurt(int damage)
     {
         if (!Alive || damage <= 0) return false;

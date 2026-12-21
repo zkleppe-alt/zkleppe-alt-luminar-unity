@@ -1,0 +1,42 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+public sealed class LuminarHud : MonoBehaviour
+{
+    public LuminarKnight player;
+    public LuminarInteractor interactions;
+    public LuminarChapelEncounter chapel;
+    public TMP_Text playerText, bossText, promptText, panelText, statusText;
+    public Image playerFill, bossFill;   // Image Type: Filled, Fill Method: Horizontal.
+    public GameObject bossGroup;         // Child of Canvas with bossText, bossFill and its background.
+
+    void LateUpdate()
+    {
+        if (player == null || player.Health == null) return;
+        LuminarHealth hp = player.Health;
+        Write(playerText, $"Knight: {hp.HP} / {hp.maxHP}");
+        Fill(playerFill, hp);
+
+        bool showBoss = chapel != null && chapel.CanTarget;
+        SetVisible(bossGroup, showBoss);
+        if (showBoss)
+        {
+            Write(bossText, $"{LuminarChapelEncounter.BossName} | Phase {chapel.Phase}");
+            Fill(bossFill, chapel.guardianHealth);
+        }
+
+        string prompt = hp.Alive && interactions != null ? interactions.Prompt : "";
+        string panel = hp.Alive && interactions != null ? interactions.Panel : "";
+        Write(promptText, prompt);
+        Write(panelText, panel);
+        string status = !hp.Alive ? "Knight down. Stop and restart Play Mode."
+                      : !string.IsNullOrEmpty(panel) ? ""
+                      : chapel == null ? player.Feedback : chapel.Status;
+        Write(statusText, status);
+    }
+
+    static void Write(TMP_Text target, string text) { if (target != null && target.text != text) target.text = text; }
+    static void Fill(Image image, LuminarHealth hp) { if (image != null) image.fillAmount = Mathf.Clamp01((float)hp.HP / Mathf.Max(1, hp.maxHP)); }
+    static void SetVisible(GameObject group, bool shown) { if (group != null && group.activeSelf != shown) group.SetActive(shown); }
+}

@@ -9,7 +9,7 @@ using Object = UnityEngine.Object;
 
 // Builds the guide's gray-box scenes so nothing has to be wired by hand.
 // Menu: Luminar > 1. Build Gray-Box Slice   and   Luminar > 2. Build Chapel Floor...
-public static class LuminarSceneBuilder
+public static partial class LuminarSceneBuilder
 {
     const string Root = "Assets/Luminar";
     const string WallLayerName = "ChapelWall";
@@ -86,7 +86,28 @@ public static class LuminarSceneBuilder
         int wallLayer = EnsureLayer(WallLayerName);
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
 
-        // 1 browser tile = 1 Unity unit. Tile (x, y) sits at world (x, 0, -y), so the map reads top-down like the browser.
+        PlaceTiles(f, wallLayer);
+
+        var actors = new GameObject("Demons").transform;
+        var claws = new List<LuminarClaw>();
+        foreach (Demon d in f.demons)
+        {
+            string label = d.boss ? $"BOSS {d.name} (claw stand-in)" : $"Claw {d.x},{d.y}";
+            LuminarClaw c = MakeClaw(new Vector3(d.x, 0, -d.y), d.hp, d.level, label);
+            c.transform.SetParent(actors, true);
+            claws.Add(c);
+        }
+
+        LuminarKnight knight = MakeKnight(new Vector3(f.arrive.x, 0, -f.arrive.y));
+        Wire(knight, claws, wallLayer);
+
+        string safeTown = new string(f.town.Where(char.IsLetterOrDigit).ToArray());
+        Save(scene, $"Chapel{f.chapel}_{safeTown}_Floor{f.floor}_{f.type}");
+    }
+
+    // 1 browser tile = 1 Unity unit. Tile (x, y) sits at world (x, 0, -y), so the map reads top-down like the browser.
+    static Transform PlaceTiles(Floor f, int wallLayer)
+    {
         var level = new GameObject($"{f.town} floor {f.floor} ({f.type})").transform;
         var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
         floor.name = "Floor";
@@ -124,21 +145,7 @@ public static class LuminarSceneBuilder
             }
         }
 
-        var actors = new GameObject("Demons").transform;
-        var claws = new List<LuminarClaw>();
-        foreach (Demon d in f.demons)
-        {
-            string label = d.boss ? $"BOSS {d.name} (claw stand-in)" : $"Claw {d.x},{d.y}";
-            LuminarClaw c = MakeClaw(new Vector3(d.x, 0, -d.y), d.hp, d.level, label);
-            c.transform.SetParent(actors, true);
-            claws.Add(c);
-        }
-
-        LuminarKnight knight = MakeKnight(new Vector3(f.arrive.x, 0, -f.arrive.y));
-        Wire(knight, claws, wallLayer);
-
-        string safeTown = new string(f.town.Where(char.IsLetterOrDigit).ToArray());
-        Save(scene, $"Chapel{f.chapel}_{safeTown}_Floor{f.floor}_{f.type}");
+        return level;
     }
 
     // ---------- shared pieces ----------

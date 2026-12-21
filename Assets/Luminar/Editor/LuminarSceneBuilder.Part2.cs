@@ -1,0 +1,341 @@
+using System.Collections.Generic;
+using System.Linq;
+using TMPro;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using Object = UnityEngine.Object;
+
+// Part 2 scenes: the Hearthvale sanctum (gate, Shadow Imp, General Aiden, Canvas HUD)
+// and a village day/night test (clock, villagers, day and night guards).
+public static partial class LuminarSceneBuilder
+{
+    // ---------- 3. Hearthvale sanctum ----------
+
+    [MenuItem("Luminar/3. Build Hearthvale Sanctum (Shadow Imp + trial)", priority = 3)]
+    public static void BuildHearthvaleSanctum()
+    {
+        if (!TmpReady()) return;
+        Floor source = LoadFloors().floors.FirstOrDefault(f => f.chapel == 0 && f.type == "sanctum");
+        if (source == null) { EditorUtility.DisplayDialog("Luminar", "Hearthvale sanctum data is missing from chapel_floors.json.", "OK"); return; }
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        int wallLayer = EnsureLayer(WallLayerName);
+        Scene scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+
+        // The real 15 x 11 sanctum from head.js, plus a short entry hall below it so there is a gate to open.
+        Floor f = WithEntryHall(source, out int gateX, out int gateY);
+        PlaceTiles(f, wallLayer);
+
+        Material wallMat = Mat("Gate", new Color(0.35f, 0.25f, 0.18f));
+        GameObject gate = Wall(new Vector3(gateX, 0, -gateY), new Vector3(1, WallHeight, 1), wallMat, wallLayer, "Gate");
+
+        // Knight + interactor
+        LuminarKnight knight = MakeKnight(new Vector3(gateX, 0, -(gateY + 2)));
+        Wire(knight, new LuminarClaw[0], wallLayer);
+        knight.enemy = null;
+        var interactor = knight.gameObject.AddComponent<LuminarInteractor>();
+        interactor.walls = 1 << wallLayer;
+        knight.interactions = interactor;
+        knight.showDebugHud = false;
+
+        // Guardian (Shadow Imp) at its real spawn tile.
+        Demon imp = source.demons.First(d => d.boss);
+        GameObject guardian = Actor($"Guardian - {imp.name}", new Vector3(imp.x, 0, -imp.y), Mat("Guardian", new Color(0.65f, 0.55f, 0.98f)));
+        var guardianHealth = guardian.AddComponent<LuminarHealth>();
+        guardianHealth.maxHP = imp.hp;   // 276
+        guardian.transform.localScale = Vector3.one * 1.25f;
+
+        // Encounter
+        var encounterGo = new GameObject("Chapel Encounter");
+        var encounter = encounterGo.AddComponent<LuminarChapelEncounter>();
+        encounter.player = knight;
+        encounter.guardianHealth = guardianHealth;
+        encounter.tellMesh = guardian.GetComponentInChildren<MeshRenderer>();
+        encounter.walls = 1 << wallLayer;
+        encounter.guardianLevel = Mathf.Max(1, imp.level); // 6
+        knight.chapel = encounter;
+        interactor.chapel = encounter;
+
+        // Gate use marker, on the approach side, not parented to the gate.
+        var gateUse = new GameObject("Gate Use");
+        gateUse.transform.position = new Vector3(gateX, 0, -(gateY + 1));
+        var gatePoint = gateUse.AddComponent<LuminarUsePoint>();
+        gatePoint.action = LuminarUsePoint.ActionKind.GuardianDoor;
+        gatePoint.label = "Sanctum";
+        gatePoint.reach = 1f;
+        gatePoint.barrier = gate;
+        gatePoint.chapel = encounter;
+
+        // General Aiden at the altar, with his own floor-level use point.
+        Vector3 altar = AltarPosition(source);
+        GameObject aiden = Npc("General Aiden", altar, Mat("General", new Color(0.95f, 0.85f, 0.45f)));
+        var aidenUse = new GameObject("General Aiden Use");
+        aidenUse.transform.position = altar + Vector3.back * 0.6f;
+        var aidenPoint = aidenUse.AddComponent<LuminarUsePoint>();
+        aidenPoint.action = LuminarUsePoint.ActionKind.General;
+        aidenPoint.label = "General Aiden";
+        aidenPoint.chapel = encounter;
+        aidenPoint.reach = 1.7f;
+
+        interactor.points = new[] { gatePoint, aidenPoint };
+
+        BuildHud(knight, interactor, encounter);
+        Save(scene, "HearthvaleSanctum");
+    }
+
+    static Floor WithEntryHall(Floor src, out int gateX, out int gateY)
+    {
+        var rows = src.rows.Select(r => r.Split(',').Select(int.Parse).ToArray()).ToList();
+        int w = src.width;
+        gateX = src.arrive.x;          // 7: the column the browser enters on
+        gateY = src.height - 1;        // bottom wall row
+        rows[gateY][gateX] = 0;        // gap for the gate cube
+        for (int i = 0; i < 3; i++)
+        {
+            var row = Enumerable.Repeat(1, w).ToArray();
+            if (i < 2) for (int x = gateX - 1; x <= gateX + 1; x++) row[x] = 0;
+            rows.Add(row);
+        }
+        return new Floor
+        {
+            chapel = src.chapel, town = src.town, floor = src.floor, type = src.type,
+            width = w, height = rows.Count,
+            rows = rows.Select(r => string.Join(",", r)).ToArray(),
+            arrive = new Point { x = gateX, y = gateY + 2 },
+            demons = new Demon[0], chests = src.chests,
+        };
+    }
+
+    static Vector3 AltarPosition(Floor f)
+    {
+        for (int y = 0; y < f.height; y++)
+        {
+            int[] row = f.rows[y].Split(',').Select(int.Parse).ToArray();
+            for (int x = 0; x < row.Length; x++) if (row[x] == 7) return new Vector3(x, 0, -y);
+        }
+        return new Vector3(f.width / 2, 0, -1);
+    }
+
+    // ---------- 4. Village day and night ----------
+
+    [MenuItem("Luminar/4. Build Village Day-Night Test", priority = 4)]
+    public static void BuildVillage()
+    {
+        if (!TmpReady()) return;
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        int wallLayer = EnsureLayer(WallLayerName);
+        Scene scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+
+        GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+        ground.name = "Ground";
+        ground.transform.localScale = new Vector3(3, 1, 3); // 30 x 30
+        ground.GetComponent<Renderer>().sharedMaterial = Mat("Grass", new Color(0.36f, 0.48f, 0.30f));
+
+        Material houseMat = Mat("House", new Color(0.70f, 0.58f, 0.42f));
+        // Houses face south; each door marker sits just outside the front wall.
+        Transform houseA = House("House A", new Vector3(-6, 0, 8), houseMat, wallLayer);
+        Transform houseB = House("House B", new Vector3(6, 0, 8), houseMat, wallLayer);
+        Transform barracks = House("Barracks", new Vector3(0, 0, 11), Mat("Barracks", new Color(0.50f, 0.50f, 0.55f)), wallLayer);
+        Wall(new Vector3(0, 0, -9), new Vector3(6, 3f, 1), houseMat, wallLayer, "Village Gate Wall");
+
+        LuminarKnight knight = MakeKnight(new Vector3(0, 0, -4));
+        Wire(knight, new LuminarClaw[0], wallLayer);
+        knight.enemy = null;
+        var interactor = knight.gameObject.AddComponent<LuminarInteractor>();
+        interactor.walls = 1 << wallLayer;
+        knight.interactions = interactor;
+        knight.showDebugHud = false;
+
+        var clockGo = new GameObject("Village Clock");
+        var clock = clockGo.AddComponent<LuminarVillageClock>();
+        clock.interactions = interactor;
+        clock.advance = false;     // Scrub Day Fraction in Play Mode (0.75, 0.81, 0.87, 0.32).
+        clock.dayFraction = 0.5f;
+
+        var points = new List<LuminarUsePoint>();
+        // An adult with a bend in the path, a child on a straight lane, and the two guards.
+        points.Add(Villager("Martha (adult)", LuminarNpcRoutine.Role.Adult, "v:hearthvale:martha", clock,
+            Marker("Post Martha", new Vector3(-3, 0, 1)), Marker("Door House A", houseA.position + new Vector3(0, 0, -2.1f)),
+            new[] { Marker("Bend Martha", new Vector3(-6, 0, 2)) },
+            new[] { "Good day, knight.", "The children run home first when the bells ring at dusk." }, new Color(0.80f, 0.45f, 0.35f)));
+        points.Add(Villager("Benji (child)", LuminarNpcRoutine.Role.Child, "v:hearthvale:benji", clock,
+            Marker("Post Benji", new Vector3(4, 0, 0)), Marker("Door House B", houseB.position + new Vector3(0, 0, -2.1f)),
+            new Transform[0],
+            new[] { "Are you going to the chapel? Mother says not to go near it." }, new Color(0.45f, 0.70f, 0.85f), 0.75f));
+
+        Transform watchPost = Marker("Post Watch", new Vector3(0, 0, -7.5f));
+        Transform barracksDoor = Marker("Door Barracks", barracks.position + new Vector3(0, 0, -2.1f));
+        points.Add(Villager("Day Guard", LuminarNpcRoutine.Role.DayGuard, "g:hearthvale:day", clock,
+            watchPost, barracksDoor, new[] { Marker("Path Day Guard", new Vector3(-0.4f, 0, 2)) },
+            new[] { "All quiet. The night watch takes over at dusk." }, new Color(0.55f, 0.60f, 0.70f)));
+        points.Add(Villager("Night Guard", LuminarNpcRoutine.Role.NightGuard, "g:hearthvale:night", clock,
+            watchPost, barracksDoor, new[] { Marker("Path Night Guard", new Vector3(0.4f, 0, 2)) },
+            new[] { "Stay near the lanterns after dark." }, new Color(0.30f, 0.32f, 0.45f), 1f, lantern: true));
+
+        interactor.points = points.ToArray();
+        BuildHud(knight, interactor, null);
+        Selection.activeGameObject = clockGo;
+        Save(scene, "VillageDayNight");
+    }
+
+    static Transform House(string name, Vector3 at, Material m, int wallLayer)
+    {
+        GameObject go = Wall(at, new Vector3(4, 3f, 4), m, wallLayer, name);
+        return go.transform;
+    }
+
+    static Transform Marker(string name, Vector3 at)
+    {
+        var markers = GameObject.Find("Markers") ?? new GameObject("Markers");
+        var go = new GameObject(name);
+        go.transform.SetParent(markers.transform, false);
+        go.transform.position = at;
+        return go.transform;
+    }
+
+    // NPC body: capsule with its collider (so the knight bumps into it), on no special layer.
+    static GameObject Npc(string name, Vector3 at, Material m, float scale = 1f)
+    {
+        var root = new GameObject(name);
+        root.transform.position = at;
+        GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        body.name = "Visual";
+        body.transform.SetParent(root.transform, false);
+        body.transform.localPosition = new Vector3(0, 0.8f * scale, 0);
+        body.transform.localScale = new Vector3(0.56f, 0.8f, 0.56f) * scale;
+        body.GetComponent<Renderer>().sharedMaterial = m;
+        return root;
+    }
+
+    static LuminarUsePoint Villager(string name, LuminarNpcRoutine.Role role, string key, LuminarVillageClock clock,
+        Transform post, Transform door, Transform[] path, string[] lines, Color color, float scale = 1f, bool lantern = false)
+    {
+        GameObject actor = Npc(name, post.position, Mat("NPC " + name.Split(' ')[0], color), scale);
+
+        var talk = new GameObject("Talk");
+        talk.transform.SetParent(actor.transform, false); // floor level, child of the actor
+        var point = talk.AddComponent<LuminarUsePoint>();
+        point.action = LuminarUsePoint.ActionKind.Talk;
+        point.label = name.Split(' ')[0];
+        point.lines = lines;
+
+        var routineGo = new GameObject($"Routine - {name}"); // separate, always active
+        var routine = routineGo.AddComponent<LuminarNpcRoutine>();
+        routine.role = role;
+        routine.scheduleKey = key;
+        routine.clock = clock;
+        routine.actor = actor.transform;
+        routine.post = post;
+        routine.door = door;
+        routine.pathToDoor = path;
+
+        if (lantern)
+        {
+            var lightGo = new GameObject("Lantern");
+            lightGo.transform.SetParent(actor.transform, false);
+            lightGo.transform.localPosition = new Vector3(0.3f, 1.3f, 0.3f);
+            var light = lightGo.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.range = 6f;
+            light.intensity = 2f;
+            light.color = new Color(1f, 0.78f, 0.45f);
+            routine.lantern = light;
+        }
+        return point;
+    }
+
+    // ---------- Canvas HUD (TextMeshPro + filled Images) ----------
+
+    static bool TmpReady()
+    {
+        if (Resources.Load<TMP_Settings>("TMP Settings") != null) return true;
+        EditorUtility.DisplayDialog("Luminar",
+            "TextMeshPro's essential resources aren't imported yet.\n\nUse Window > TextMeshPro > Import TMP Essential Resources, then run this menu item again.",
+            "OK");
+        return false;
+    }
+
+    static void BuildHud(LuminarKnight knight, LuminarInteractor interactor, LuminarChapelEncounter chapel)
+    {
+        var canvasGo = new GameObject("HUD Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        canvasGo.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+        var scaler = canvasGo.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920, 1080);
+        scaler.matchWidthOrHeight = 0.5f;
+        Transform root = canvasGo.transform;
+        Sprite sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+
+        var hud = canvasGo.AddComponent<LuminarHud>();
+        hud.player = knight;
+        hud.interactions = interactor;
+        hud.chapel = chapel;
+
+        // Top left: player bar + text
+        Bar(root, "Player HP", new Vector2(0, 1), new Vector2(40, -40), new Vector2(420, 26), new Color(0.30f, 0.70f, 0.45f), sprite, out hud.playerFill);
+        hud.playerText = Text(root, "Player Text", new Vector2(0, 1), new Vector2(40, -72), new Vector2(600, 40), 28, TextAlignmentOptions.TopLeft);
+
+        // Top center: boss group (hidden until the fight)
+        var bossGroup = new GameObject("Boss Group", typeof(RectTransform));
+        bossGroup.transform.SetParent(root, false);
+        Stretch(bossGroup.GetComponent<RectTransform>());
+        hud.bossGroup = bossGroup;
+        Bar(bossGroup.transform, "Boss HP", new Vector2(0.5f, 1), new Vector2(0, -50), new Vector2(800, 24), new Color(0.65f, 0.55f, 0.98f), sprite, out hud.bossFill);
+        hud.bossText = Text(bossGroup.transform, "Boss Text", new Vector2(0.5f, 1), new Vector2(0, -80), new Vector2(800, 40), 28, TextAlignmentOptions.Top);
+
+        // Status (outside the boss group), panel, prompt
+        hud.statusText = Text(root, "Status Text", new Vector2(0.5f, 1), new Vector2(0, -125), new Vector2(1000, 40), 26, TextAlignmentOptions.Top);
+        hud.panelText = Text(root, "Panel Text", new Vector2(0.5f, 0), new Vector2(0, 150), new Vector2(1300, 260), 30, TextAlignmentOptions.BottomLeft);
+        hud.promptText = Text(root, "Prompt Text", new Vector2(0.5f, 0), new Vector2(0, 50), new Vector2(900, 50), 28, TextAlignmentOptions.Bottom);
+    }
+
+    static RectTransform Rect(Transform parent, string name, Vector2 anchor, Vector2 pos, Vector2 size)
+    {
+        var go = new GameObject(name, typeof(RectTransform));
+        go.transform.SetParent(parent, false);
+        var rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = rt.anchorMax = rt.pivot = anchor;
+        rt.anchoredPosition = pos;
+        rt.sizeDelta = size;
+        return rt;
+    }
+
+    static void Stretch(RectTransform rt)
+    {
+        rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
+        rt.offsetMin = rt.offsetMax = Vector2.zero;
+    }
+
+    static TMP_Text Text(Transform parent, string name, Vector2 anchor, Vector2 pos, Vector2 size, float fontSize, TextAlignmentOptions align)
+    {
+        RectTransform rt = Rect(parent, name, anchor, pos, size);
+        var t = rt.gameObject.AddComponent<TextMeshProUGUI>();
+        t.fontSize = fontSize;
+        t.alignment = align;
+        t.textWrappingMode = TextWrappingModes.Normal;
+        t.outlineWidth = 0.2f;
+        t.text = "";
+        return t;
+    }
+
+    static void Bar(Transform parent, string name, Vector2 anchor, Vector2 pos, Vector2 size, Color fill, Sprite sprite, out Image fillImage)
+    {
+        RectTransform back = Rect(parent, name + " Background", anchor, pos, size);
+        var bg = back.gameObject.AddComponent<Image>();
+        bg.sprite = sprite;
+        bg.type = Image.Type.Sliced;
+        bg.color = new Color(0, 0, 0, 0.55f);
+
+        RectTransform front = Rect(back, name + " Fill", new Vector2(0.5f, 0.5f), Vector2.zero, size);
+        Stretch(front);
+        fillImage = front.gameObject.AddComponent<Image>();
+        fillImage.sprite = sprite;
+        fillImage.color = fill;
+        fillImage.type = Image.Type.Filled;
+        fillImage.fillMethod = Image.FillMethod.Horizontal;
+        fillImage.fillOrigin = (int)Image.OriginHorizontal.Left;
+        fillImage.fillAmount = 1f;
+    }
+}

@@ -5,7 +5,16 @@ using UnityEngine.InputSystem;
 public sealed class LuminarKnight : MonoBehaviour
 {
     public LuminarOrbit orbit;
-    public LuminarClaw enemy;              // Current target. Auto-picks the nearest claw when empty or dead.
+    public LuminarClaw enemy;              // Current claw. Auto-picks the nearest living claw when empty or dead.
+    public LuminarChapelEncounter chapel;
+    public LuminarInteractor interactions;
+    public Animator rollAnimator;          // Optional child Animator, root motion off.
+    public bool showDebugHud = true;       // Uncheck when the Canvas HUD is wired.
+    public bool IsDodging => dodgeLeft > 0f;
+    public string Feedback => feedback;
+    static readonly int Roll = Animator.StringToHash("Roll");
+    static readonly int Backstep = Animator.StringToHash("Backstep");
+
     public LayerMask walls;
     public float baseSpeed = 4.6f;         // chapel.js: speed
     public float actorPace = 0.78f;        // core.js: FOOT_PACE with chapel actorS
@@ -35,9 +44,18 @@ public sealed class LuminarKnight : MonoBehaviour
     void Update()
     {
         if (!Health.Alive) return;
-        // Unity port: lets one knight fight a whole floor of claws (the guide's slice had one).
+        // Unity port: lets one knight fight a whole floor of claws (Part 1's slice had one).
         if (enemy == null || enemy.Health == null || !enemy.Health.Alive)
             enemy = LuminarClaw.Nearest(transform.position);
+
+        if (interactions != null && interactions.ControlsLocked)
+        {
+            guarding = false;
+            swingLeft = dodgeLeft = bufferUntil = 0f;
+            hitPending = false;
+            MoveWithGravity(Vector3.zero, false, Time.deltaTime);
+            return;
+        }
 
         Keyboard k = Keyboard.current; Mouse m = Mouse.current; Gamepad g = Gamepad.current;
         float dt = Time.deltaTime, now = Time.time;
@@ -65,11 +83,15 @@ public sealed class LuminarKnight : MonoBehaviour
         if (dodge && now >= nextDodge && dodgeLeft <= 0f && swingLeft <= SwingTime / 2f)
         {
             swingLeft = 0f; hitPending = false;
-            dodgeDir = wish.sqrMagnitude > 0.04f ? wish.normalized : -transform.forward;
-            if (wish.sqrMagnitude > 0.04f) transform.rotation = Quaternion.LookRotation(dodgeDir);
+            bool moving = wish.sqrMagnitude > 0.1f * 0.1f;
+            dodgeDir = moving ? wish.normalized : -transform.forward;
+            if (moving) transform.rotation = Quaternion.LookRotation(dodgeDir);
             dodgeLeft = DodgeTime; nextDodge = now + DodgeCooldown;
-            safeUntil = Mathf.Max(safeUntil, now + (wish.sqrMagnitude > 0.04f ? 26f : 22f) / 60f);
-            feedback = "Dodged";
+            // Browser uses 26 ticks if the moving roll clip plays; keep Part 1's
+            // moving-roll timing even on a capsule. Backstep uses 22 ticks.
+            safeUntil = Mathf.Max(safeUntil, now + (moving ? 26f : 22f) / 60f);
+            if (rollAnimator != null) rollAnimator.SetTrigger(moving ? Roll : Backstep);
+            feedback = moving ? "Roll" : "Backstep";
         }
 
         if (dodgeLeft <= 0f && wish.sqrMagnitude > 0f)
@@ -84,7 +106,8 @@ public sealed class LuminarKnight : MonoBehaviour
         float mul = swingLeft > 0f ? (swingLeft > SwingTime * 0.35f ? 0.25f : 0.6f) : guarding ? 0.6f : 1f;
         Vector3 move = wish * (baseSpeed * actorPace * (crouch ? 0.45f : sprint ? 1f : 0.66f) * mul * dt);
 
-        if (dodgeLeft > 0f)
+        bool rolledThisFrame = IsDodging;
+        if (rolledThisFrame)
         {
             float step = Mathf.Min(dodgeLeft, dt);
             // Average of a linear easing curve, matching about 2.4 tiles from the JS's nine eased steps.
@@ -94,58 +117,80 @@ public sealed class LuminarKnight : MonoBehaviour
         }
 
         bool jump = (k != null && k.spaceKey.wasPressedThisFrame) || (g != null && g.buttonSouth.wasPressedThisFrame);
-        if (motor.isGrounded && vy <= 0f) vy = jump && dodgeLeft <= 0f ? JumpVelocity : -2f;
-        move.y = vy * dt - 0.5f * Gravity * dt * dt;
-        vy -= Gravity * dt;
-
-        CollisionFlags touches = motor.Move(move);
-        if ((touches & CollisionFlags.Above) != 0 && vy > 0f) vy = 0f;
-        if ((touches & CollisionFlags.Below) != 0 && vy < 0f) vy = -2f;
+        MoveWithGravity(move, jump && !rolledThisFrame, dt);
 
         if (swingLeft <= 0f) return;
         swingLeft = Mathf.Max(0f, swingLeft - dt);
         if (hitPending && SwingTime - swingLeft >= HitAt) { hitPending = false; ResolveSwing(); }
     }
 
-    void ResolveSwing()
+    void MoveWithGravity(Vector3 move, bool jump, float dt)
     {
-        if (enemy == null || !enemy.Health.Alive) { feedback = "Miss"; return; }
-        Vector3 delta = enemy.transform.position - transform.position;
+        if (motor.isGrounded && vy <= 0f) vy = jump ? JumpVelocity : -2f;
+        move.y = vy * dt - 0.5f * Gravity * dt * dt;
+        vy -= Gravity * dt;
+        CollisionFlags touches = motor.Move(move);
+        if ((touches & CollisionFlags.Above) != 0 && vy > 0f) vy = 0f;
+        if ((touches & CollisionFlags.Below) != 0 && vy < 0f) vy = -2f;
+    }
+
+    bool InSwordArc(Transform target, out float squaredDistance)
+    {
+        Vector3 delta = target.position - transform.position;
         float height = Mathf.Abs(delta.y);
         delta.y = 0f;
-        if (height > 1.1f || delta.sqrMagnitude > Reach * Reach
-            || (delta.sqrMagnitude > 0.0001f && Vector3.Angle(transform.forward, delta) > ArcHalf)
-            || Physics.Linecast(transform.position + Vector3.up, enemy.transform.position + Vector3.up, walls, QueryTriggerInteraction.Ignore))
-        { feedback = "Miss"; return; }
+        squaredDistance = delta.sqrMagnitude;
+        return height <= 1.1f && squaredDistance <= Reach * Reach
+            && (squaredDistance < 0.0001f || Vector3.Angle(transform.forward, delta) <= ArcHalf)
+            && !Physics.Linecast(transform.position + Vector3.up, target.position + Vector3.up, walls, QueryTriggerInteraction.Ignore);
+    }
+
+    void ResolveSwing()
+    {
+        float bossDistance = float.PositiveInfinity, clawDistance = float.PositiveInfinity;
+        bool boss = chapel != null && chapel.CanTarget && InSwordArc(chapel.Guardian, out bossDistance);
+        bool claw = enemy != null && enemy.isActiveAndEnabled && enemy.Health.Alive && InSwordArc(enemy.transform, out clawDistance);
+        if (!boss && !claw) { feedback = "Miss"; return; }
 
         int damage = Mathf.Max(1, attack + Random.Range(-2, 3));            // combat.js: light x1.0, jitter -2 to +2
         if (Random.value < 0.06f) damage = Mathf.RoundToInt(damage * 1.8f); // starter stats + base crit
+
+        if (boss && (!claw || bossDistance <= clawDistance))
+        {
+            int applied = chapel.ReceiveSword(damage);
+            feedback = applied > 0 ? $"Sword hit: {applied}" : "Guardian braced.";
+            return;
+        }
+
         if (enemy.Staggered) damage = Mathf.RoundToInt(damage * 1.5f);      // combat.js: parry opening
         enemy.ReceiveSword(damage);
         feedback = enemy.Health.Alive ? $"Sword hit: {damage}"
                  : LuminarClaw.Remaining == 0 ? "Room clear!" : $"Demon down. {LuminarClaw.Remaining} left.";
     }
 
-    public DefenseResult ReceiveClaw(int damage)
+    public DefenseResult ReceiveClaw(int damage) => ReceiveStrike(damage);
+
+    public DefenseResult ReceiveStrike(int damage, bool unblockable = false)
     {
         if (!Health.Alive || Time.time < safeUntil) return DefenseResult.Miss;
-        if (guarding && Time.time - guardSince < 0.2f) // combat.js: base parry window (200 ms)
+        if (!unblockable && guarding && Time.time - guardSince < 0.2f) // combat.js: base parry window (200 ms)
         {
             safeUntil = Time.time + 16f / 60f;
             feedback = "Parry! Strike while it reels.";
             return DefenseResult.Parry;
         }
-        if (guarding) damage = Mathf.Max(1, Mathf.CeilToInt(damage * 0.1f));
+        bool blocked = !unblockable && guarding;
+        if (blocked) damage = Mathf.Max(1, Mathf.CeilToInt(damage * 0.1f));
         safeUntil = Time.time + 26f / 60f; // combat.js: chapel post-hit immunity
         Health.Hurt(damage);
-        feedback = guarding ? $"Blocked: {damage}" : $"Claw hit: {damage}";
-        return guarding ? DefenseResult.Block : DefenseResult.Hit;
+        feedback = blocked ? $"Blocked: {damage}" : $"Hit: {damage}";
+        return blocked ? DefenseResult.Block : DefenseResult.Hit;
     }
 
     void OnGUI()
     {
         // Editor/desktop diagnostic HUD only. Replace with a Canvas for the real game.
-        if (Health == null) return;
+        if (!showDebugHud || Health == null) return;
         GUI.Label(new Rect(12, 12, 300, 24), $"Knight: {Health.HP} / {Health.maxHP} HP");
         if (enemy != null && enemy.Health != null)
             GUI.Label(new Rect(12, 36, 300, 24), $"Claw: {enemy.Health.HP} / {enemy.Health.maxHP} HP");
