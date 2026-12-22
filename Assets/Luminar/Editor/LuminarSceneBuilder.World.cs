@@ -1,0 +1,303 @@
+using System;
+using System.IO;
+using System.IO.Compression;
+using TMPro;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using Object = UnityEngine.Object;
+
+// Menu 6: the whole realm as Unity terrain, from the files Tools/world/build_world.py writes.
+// Mountains, valleys, rivers, lakes, sea, painted biomes and a flat plot for every village.
+public static partial class LuminarSceneBuilder
+{
+    const string WorldDir = Root + "/World";
+
+    [Serializable] class WorldMeta
+    {
+        public float[] size; public int heightRes; public int alphaRes; public float seaLevel; public int splats;
+        public WorldLayer[] layers; public WorldVillage[] villages; public WorldRiver[] rivers; public WorldLake[] lakes;
+    }
+    [Serializable] class WorldLayer { public string name; public float[] color; }
+    [Serializable] class WorldVillage { public string name; public int chapter; public float x, y, z; public float radius; }
+    [Serializable] class WorldRiver { public string name; public float[] points; }   // x, water y, z, half-width repeating
+    [Serializable] class WorldLake { public string name; public float x, z, rx, rz, level; }
+
+    [MenuItem("Luminar/6. Build World Terrain (2x plan)", priority = 6)]
+    public static void BuildWorld()
+    {
+        if (!TmpReady()) return;
+        string dir = Path.Combine(Application.dataPath, "Luminar", "World");
+        string metaPath = Path.Combine(dir, "world.json");
+        if (!File.Exists(metaPath))
+        {
+            EditorUtility.DisplayDialog("Luminar", "Assets/Luminar/World/world.json is missing. Run Tools/world/build_world.py first.", "OK");
+            return;
+        }
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        var meta = JsonUtility.FromJson<WorldMeta>(File.ReadAllText(metaPath));
+        int wallLayer = EnsureLayer(WallLayerName);
+        Scene scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+        AfternoonLight();
+        RenderSettings.fogStartDistance = 250f;   // see across the realm, softened by distance
+        RenderSettings.fogEndDistance = 2600f;
+
+        EditorUtility.DisplayProgressBar("Luminar world", "Reading heights", 0.1f);
+        try
+        {
+            TerrainData data = MakeTerrainData(meta, dir);
+            GameObject terrainGo = Terrain.CreateTerrainGameObject(data);
+            terrainGo.name = "Luminar Terrain";
+            terrainGo.layer = wallLayer;   // the camera pulls in against hillsides instead of going through them
+            terrainGo.isStatic = true;
+            Terrain terrain = terrainGo.GetComponent<Terrain>();
+            terrain.heightmapPixelError = 4;
+            terrain.basemapDistance = 1200;
+            Shader terrainShader = Shader.Find("Universal Render Pipeline/Terrain/Lit");
+            if (terrainShader != null)
+            {
+                string mp = $"{WorldDir}/Generated/Terrain Lit.mat";
+                var mat = AssetDatabase.LoadAssetAtPath<Material>(mp);
+                if (mat == null) { mat = new Material(terrainShader); AssetDatabase.CreateAsset(mat, mp); }
+                terrain.materialTemplate = mat;
+            }
+
+            EditorUtility.DisplayProgressBar("Luminar world", "Water", 0.8f);
+            BuildWater(meta);
+            EditorUtility.DisplayProgressBar("Luminar world", "Village plots", 0.9f);
+            Transform[] plots = VillagePlots(meta);
+
+            // The knight starts on the Hearthvale plot; T / Shift+T jump between plots for testing.
+            LuminarKnight knight = MakeKnight(plots[0].position + Vector3.up * 0.2f);
+            Wire(knight, new LuminarClaw[0], wallLayer);
+            knight.enemy = null;
+            knight.showDebugHud = false;
+            var interactor = knight.gameObject.AddComponent<LuminarInteractor>();
+            interactor.walls = 1 << wallLayer;
+            knight.interactions = interactor;
+            var travel = knight.gameObject.AddComponent<LuminarTravelKeys>();
+            travel.stops = plots;
+            travel.names = Array.ConvertAll(meta.villages, v => v.name);
+            knight.orbit.distance = 4.2f;
+            knight.orbit.pivotHeight = 1.55f;
+            knight.orbit.shoulder = 0.55f;
+            Camera cam = knight.orbit.GetComponent<Camera>();
+            cam.farClipPlane = 4000f;
+            // face north-east, toward Crystal Peak, from the start
+            knight.orbit.yawStart = 35f;
+            knight.transform.rotation = Quaternion.Euler(0, 35f, 0);
+
+            BuildHud(knight, interactor, null, mockupLayout: true, questTitle: "The new Luminar", questStep: "Walk the land. T jumps to the next village plot.");
+        }
+        finally { EditorUtility.ClearProgressBar(); }
+        Save(scene, "LuminarWorld");
+    }
+
+    static TerrainData MakeTerrainData(WorldMeta meta, string dir)
+    {
+        EnsureFolder($"{WorldDir}/Generated");
+        int n = meta.heightRes;
+        var data = new TerrainData();
+        data.heightmapResolution = n;                                   // resolution first, then size
+        data.size = new Vector3(meta.size[0], meta.size[1], meta.size[2]);
+
+        byte[] raw;
+        using (var file = File.OpenRead(Path.Combine(dir, "heights.r16.gz")))
+        using (var gz = new GZipStream(file, CompressionMode.Decompress))
+        using (var mem = new MemoryStream()) { gz.CopyTo(mem); raw = mem.ToArray(); }
+        if (raw.Length != n * n * 2) throw new InvalidDataException($"heights.r16.gz holds {raw.Length} bytes, expected {n * n * 2}");
+        var heights = new float[n, n];
+        for (int z = 0; z < n; z++)
+            for (int x = 0; x < n; x++)
+            {
+                int i = (z * n + x) * 2;
+                heights[z, x] = (raw[i] | (raw[i + 1] << 8)) / 65535f;
+            }
+        data.SetHeights(0, 0, heights);
+
+        // Ground paint: one flat-coloured layer per biome, weights from the splat images
+        var layers = new TerrainLayer[meta.layers.Length];
+        for (int l = 0; l < layers.Length; l++)
+        {
+            WorldLayer wl = meta.layers[l];
+            var c = new Color(wl.color[0], wl.color[1], wl.color[2]);
+            string safe = wl.name.Replace(' ', '_');
+            string texPath = $"{WorldDir}/Generated/Ground_{safe}.asset";
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+            if (tex == null)
+            {
+                tex = new Texture2D(32, 32, TextureFormat.RGBA32, true) { name = "Ground " + wl.name };
+                var rand = new System.Random(l * 97 + 13);
+                var px = new Color[32 * 32];
+                for (int i = 0; i < px.Length; i++) { float j = 0.94f + 0.12f * (float)rand.NextDouble(); px[i] = new Color(c.r * j, c.g * j, c.b * j, 1); }
+                tex.SetPixels(px); tex.Apply();
+                AssetDatabase.CreateAsset(tex, texPath);
+            }
+            string layerPath = $"{WorldDir}/Generated/Ground_{safe}.terrainlayer";
+            var layer = AssetDatabase.LoadAssetAtPath<TerrainLayer>(layerPath);
+            if (layer == null)
+            {
+                layer = new TerrainLayer { diffuseTexture = tex, tileSize = new Vector2(6, 6), smoothness = 0.05f };
+                AssetDatabase.CreateAsset(layer, layerPath);
+            }
+            layers[l] = layer;
+        }
+        data.terrainLayers = layers;
+
+        int res = meta.alphaRes;
+        data.alphamapResolution = res;
+        var maps = new float[res, res, layers.Length];
+        for (int k = 0; k < meta.splats; k++)
+        {
+            var img = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            img.LoadImage(File.ReadAllBytes(Path.Combine(dir, $"splat{k}.png")));   // row 0 of the pixels = south edge
+            if (img.width != res || img.height != res) throw new InvalidDataException($"splat{k}.png is {img.width}x{img.height}, expected {res}");
+            Color32[] p = img.GetPixels32();
+            for (int y = 0; y < res; y++)
+                for (int x = 0; x < res; x++)
+                {
+                    Color32 c = p[y * res + x];
+                    int b = k * 4;
+                    if (b < layers.Length) maps[y, x, b] = c.r / 255f;
+                    if (b + 1 < layers.Length) maps[y, x, b + 1] = c.g / 255f;
+                    if (b + 2 < layers.Length) maps[y, x, b + 2] = c.b / 255f;
+                    if (b + 3 < layers.Length) maps[y, x, b + 3] = c.a / 255f;
+                }
+            Object.DestroyImmediate(img);
+        }
+        for (int y = 0; y < res; y++)                                    // weights must add up to 1
+            for (int x = 0; x < res; x++)
+            {
+                float sum = 0;
+                for (int l = 0; l < layers.Length; l++) sum += maps[y, x, l];
+                if (sum <= 0.0001f) { maps[y, x, 0] = 1; continue; }
+                for (int l = 0; l < layers.Length; l++) maps[y, x, l] /= sum;
+            }
+        data.SetAlphamaps(0, 0, maps);
+
+        string dataPath = $"{WorldDir}/Generated/LuminarTerrain.asset";
+        AssetDatabase.DeleteAsset(dataPath);
+        AssetDatabase.CreateAsset(data, dataPath);
+        return data;
+    }
+
+    static void BuildWater(WorldMeta meta)
+    {
+        Transform root = new GameObject("Water").transform;
+        Material sea = WaterMat("Look Sea", new Color(0.17f, 0.43f, 0.54f));
+        Material fresh = WaterMat("Look Fresh Water", new Color(0.25f, 0.56f, 0.71f));
+
+        // Sea: one wide sheet at sea level, reaching past the horizon fog
+        GameObject s = GameObject.CreatePrimitive(PrimitiveType.Plane);
+        s.name = "Sea";
+        s.transform.SetParent(root, false);
+        s.transform.position = new Vector3(meta.size[0] / 2f, meta.seaLevel, meta.size[2] / 2f);
+        s.transform.localScale = new Vector3(900, 1, 900);  // 9 km
+        Object.DestroyImmediate(s.GetComponent<MeshCollider>());
+        s.GetComponent<Renderer>().sharedMaterial = sea;
+
+        foreach (WorldLake lake in meta.lakes)
+        {
+            if (Mathf.Abs(lake.level - meta.seaLevel) < 0.05f) continue;   // the lagoon is the sea itself
+            GameObject l = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            l.name = lake.name;
+            l.transform.SetParent(root, false);
+            l.transform.position = new Vector3(lake.x, lake.level, lake.z);
+            l.transform.localScale = new Vector3(lake.rx * 2.1f, 0.02f, lake.rz * 2.1f);
+            Object.DestroyImmediate(l.GetComponent<CapsuleCollider>());
+            l.GetComponent<Renderer>().sharedMaterial = fresh;
+        }
+
+        foreach (WorldRiver river in meta.rivers)
+        {
+            var go = new GameObject(river.name);
+            go.transform.SetParent(root, false);
+            go.AddComponent<MeshFilter>().sharedMesh = RiverMesh(river);
+            go.AddComponent<MeshRenderer>().sharedMaterial = fresh;
+        }
+    }
+
+    static Material WaterMat(string name, Color c)
+    {
+        Material m = Mat(name, c);
+        if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.75f);
+        return m;
+    }
+
+    // A flat ribbon along the river at its water height, saved as a mesh asset so the scene keeps it.
+    static Mesh RiverMesh(WorldRiver river)
+    {
+        float[] p = river.points;
+        int count = p.Length / 4;
+        var verts = new Vector3[count * 2];
+        var tris = new int[(count - 1) * 6];
+        for (int i = 0; i < count; i++)
+        {
+            Vector3 at = new Vector3(p[i * 4], p[i * 4 + 1], p[i * 4 + 2]);
+            int a = Mathf.Max(0, i - 1), b = Mathf.Min(count - 1, i + 1);
+            Vector3 dir = new Vector3(p[b * 4] - p[a * 4], 0, p[b * 4 + 2] - p[a * 4 + 2]).normalized;
+            Vector3 side = new Vector3(dir.z, 0, -dir.x) * p[i * 4 + 3];   // to the right of the flow
+            verts[i * 2] = at - side;
+            verts[i * 2 + 1] = at + side;
+        }
+        for (int i = 0; i < count - 1; i++)
+        {
+            int v = i * 2, t = i * 6;
+            tris[t] = v; tris[t + 1] = v + 2; tris[t + 2] = v + 1;
+            tris[t + 3] = v + 1; tris[t + 4] = v + 2; tris[t + 5] = v + 3;
+        }
+        var mesh = new Mesh { name = river.name, vertices = verts, triangles = tris };
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+        string path = $"{WorldDir}/Generated/River_{river.name.Replace(' ', '_')}.asset";
+        AssetDatabase.DeleteAsset(path);
+        AssetDatabase.CreateAsset(mesh, path);
+        return mesh;
+    }
+
+    // Each village gets a flat plot (already levelled in the terrain), a ring showing its edge, and a banner.
+    static Transform[] VillagePlots(WorldMeta meta)
+    {
+        Transform root = new GameObject("Village Plots").transform;
+        Material ring = Matte("Plot Ring", new Color(0.62f, 0.47f, 0.32f));
+        Material pole = Matte("Look Timber", WarmTimber);
+        Material chapterFlag = Matte("Plot Flag Chapter", new Color(0.95f, 0.76f, 0.30f));
+        Material plainFlag = Matte("Plot Flag", new Color(0.92f, 0.90f, 0.84f));
+        var plots = new Transform[meta.villages.Length];
+        for (int i = 0; i < meta.villages.Length; i++)
+        {
+            WorldVillage v = meta.villages[i];
+            var plot = new GameObject($"{v.chapter:00} {v.name}").transform;
+            plot.SetParent(root, false);
+            plot.position = new Vector3(v.x, v.y, v.z);
+            plots[i] = plot;
+
+            GameObject edge = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            edge.name = "Plot Edge";
+            edge.transform.SetParent(plot, false);
+            edge.transform.localPosition = new Vector3(0, 0.03f, 0);
+            edge.transform.localScale = new Vector3(v.radius * 2, 0.02f, v.radius * 2);
+            Object.DestroyImmediate(edge.GetComponent<CapsuleCollider>());
+            edge.GetComponent<Renderer>().sharedMaterial = ring;
+
+            Column(plot, "Banner Pole", plot.position + new Vector3(4, 0, 4), 0.3f, 9f, pole);
+            GameObject flag = Solid("Banner", plot, plot.position + new Vector3(4.9f, 7.6f, 4), new Vector3(1.6f, 2.4f, 0.06f), Quaternion.identity,
+                v.chapter > 0 ? chapterFlag : plainFlag);
+            Object.DestroyImmediate(flag.GetComponent<BoxCollider>());
+
+            var labelGo = new GameObject("Name");
+            labelGo.transform.SetParent(plot, false);
+            labelGo.transform.position = plot.position + new Vector3(4, 11f, 4);
+            var label = labelGo.AddComponent<TextMeshPro>();
+            label.text = v.chapter > 0 ? $"{v.name}\n<size=60%>Chapter {v.chapter}</size>" : v.name;
+            label.fontSize = 28;
+            label.alignment = TextAlignmentOptions.Center;
+            label.color = Color.white;
+            label.outlineWidth = 0.2f;
+            label.rectTransform.sizeDelta = new Vector2(30, 8);
+            labelGo.AddComponent<LuminarFaceCamera>();
+        }
+        return plots;
+    }
+}

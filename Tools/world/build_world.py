@@ -1,0 +1,255 @@
+"""Turn plan.py into Unity terrain data.
+
+usage:  python3 Tools/world/build_world.py            (needs numpy, opencv-python, pillow)
+
+Writes Assets/Luminar/World/:
+  heights.r16.gz   2049 x 2049 heights, uint16 little-endian, row 0 = south edge, 0..MAX_HEIGHT metres
+  splat0..2.png    ground paint weights, 4 layers per RGBA image (north at the top of the image)
+  world.json       sizes, layers, villages, rivers, lakes for the Unity builder
+  preview.png      a shaded map to look at
+Nothing is hand-sculpted: change plan.py and run this again.
+"""
+import gzip, json, math, os, sys, zlib
+import numpy as np, cv2
+from PIL import Image
+
+sys.path.insert(0, os.path.dirname(__file__))
+import plan as P
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+OUT = os.path.join(ROOT, "Assets", "Luminar", "World")
+os.makedirs(OUT, exist_ok=True)
+
+MPU = P.METRES_PER_UNIT
+WORLD_X, WORLD_Z = P.MAP_W * MPU, P.MAP_H * MPU
+CELL = 1.2                                   # metres per working pixel (square, so distances are true)
+GW, GH = int(round(WORLD_X / CELL)), int(round(WORLD_Z / CELL))
+HRES, ARES = 2049, 1024                      # Unity heightmap and paint resolution
+rng = np.random.default_rng(7)
+
+def px(p):  # map units -> working pixel (col, row from the north)
+    return (p[0] * MPU / CELL, p[1] * MPU / CELL)
+
+def catmull(pts, closed=False, step=2.0):
+    """Smooth the plan's points the same way the plan page draws them."""
+    n = len(pts); out = []
+    g = (lambda i: pts[i % n]) if closed else (lambda i: pts[max(0, min(n - 1, i))])
+    for i in range(n if closed else n - 1):
+        p0, p1, p2, p3 = (np.array(g(i + k), float) for k in (-1, 0, 1, 2))
+        seg = max(2, int(np.linalg.norm(p2 - p1) / step))
+        for s in range(seg):
+            t = s / seg; t2, t3 = t * t, t * t * t
+            out.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3))
+    if not closed: out.append(np.array(pts[-1], float))
+    return np.array(out)
+
+def poly_mask(pts, blur_m=0.0):
+    m = np.zeros((GH, GW), np.float32)
+    c = np.array([px(p) for p in catmull(pts, closed=True)], np.int32)
+    cv2.fillPoly(m, [c], 1.0)
+    if blur_m > 0: m = cv2.GaussianBlur(m, (0, 0), blur_m / CELL)
+    return m
+
+def line_field(pts):
+    """Distance (metres) to a smoothed polyline, plus 0..1 position along it for the nearest point."""
+    curve = catmull(pts, step=1.0)
+    img = np.full((GH, GW), 255, np.uint8)
+    cum = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(curve, axis=0), axis=1))])
+    tcanvas = np.zeros((GH, GW), np.float32)
+    for (a, b, ta, tb) in zip(curve[:-1], curve[1:], cum[:-1], cum[1:]):
+        pa, pb = tuple(int(round(v)) for v in px(a)), tuple(int(round(v)) for v in px(b))
+        cv2.line(img, pa, pb, 0, 1)
+        cv2.line(tcanvas, pa, pb, float((ta + tb) / 2 / max(cum[-1], 1e-6)), 1)
+    _, labels = cv2.distanceTransformWithLabels(img, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+    dist = cv2.distanceTransform(img, cv2.DIST_L2, cv2.DIST_MASK_PRECISE)
+    zero = img == 0
+    lut = np.zeros(labels.max() + 1, np.float32)
+    lut[labels[zero]] = tcanvas[zero]
+    return dist * CELL, cv2.GaussianBlur(lut[labels], (0, 0), 6)
+
+def fbm(scale_m, octaves=4, seed=0):
+    r = np.random.default_rng(seed); out = np.zeros((GH, GW), np.float32); amp = 1.0; tot = 0
+    for o in range(octaves):
+        s = scale_m / (2 ** o)
+        gw, gh = max(2, int(WORLD_X / s) + 2), max(2, int(WORLD_Z / s) + 2)
+        out += amp * cv2.resize(r.random((gh, gw), np.float32), (GW, GH), interpolation=cv2.INTER_CUBIC)
+        tot += amp; amp *= 0.5
+    return out / tot  # about 0..1
+
+smooth = lambda e0, e1, x: np.clip((x - e0) / (e1 - e0), 0, 1) ** 2 * (3 - 2 * np.clip((x - e0) / (e1 - e0), 0, 1))
+
+print(f"world {WORLD_X:.0f} x {WORLD_Z:.0f} m, working grid {GW} x {GH}")
+
+# ---------- land and sea ----------
+land = poly_mask(P.COAST)
+inland = cv2.distanceTransform((land > 0.5).astype(np.uint8), cv2.DIST_L2, cv2.DIST_MASK_PRECISE) * CELL
+offshore = cv2.distanceTransform((land < 0.5).astype(np.uint8), cv2.DIST_L2, cv2.DIST_MASK_PRECISE) * CELL
+n_low, n_mid = fbm(900, 4, 1), fbm(220, 4, 2)
+h = P.SEA_LEVEL + 2 + 26 * smooth(0, 320, inland) + 14 * n_low + 4 * n_mid  # rolling lowland, beaches at the coast
+
+# Dust Basin: a closed bowl, dry because the hills around it take the rain
+basin = poly_mask(P.REGIONS["basin"], 120)
+dunes = 2.5 * np.sin((xx_d := np.mgrid[0:GH, 0:GW][1].astype(np.float32)) * CELL / 38 + np.mgrid[0:GH, 0:GW][0] * CELL / 61 + 9 * fbm(500, 2, 4)) * fbm(260, 2, 3)
+h = h * (1 - basin) + (34 + dunes + 4 * n_mid) * basin
+
+# ---------- ranges ----------
+for name, pts, peak, half_w, ridged in P.RIDGES:
+    d, t = line_field(pts)
+    along = 0.65 + 0.35 * np.sin(math.pi * np.clip(t, 0, 1))            # higher in the middle of a range
+    fall = 0.5 + 0.5 * np.cos(np.pi * np.clip(d / half_w, 0, 1))   # rounded crest, gentle foot
+    var = fbm(half_w * 1.5, 4, zlib.crc32(name.encode()) % 1000)
+    if ridged:
+        rid = 1 - np.abs(2 * fbm(half_w * 0.8, 3, zlib.crc32(name.encode()) % 977) - 1)
+        var = 0.55 * var + 0.45 * rid
+    h += peak * fall * along * (0.55 + 0.6 * var)
+
+# Hellgate volcano: a cone with a crater
+vx, vy = px((P.VOLCANO["x"], P.VOLCANO["y"]))
+yy, xx = np.mgrid[0:GH, 0:GW].astype(np.float32)
+dv = np.hypot(xx - vx, yy - vy) * CELL
+cone = P.VOLCANO["height"] * np.clip(1 - dv / P.VOLCANO["radius_m"], 0, 1) ** 1.35
+crater = np.clip(1 - dv / P.VOLCANO["crater_m"], 0, 1)
+h = np.maximum(h, h * 0.4 + cone) - 70 * smooth(0, 1, crater)
+
+# Low wet ground: the marsh and Thornwood lowland
+marsh = poly_mask(P.REGIONS["marsh"], 90)
+h = h * (1 - marsh) + (P.SEA_LEVEL + 1.5 + 1.5 * n_mid) * marsh
+thorn = poly_mask(P.REGIONS["thorn"], 140)
+h = h * (1 - 0.6 * thorn) + (30 + 8 * n_low) * 0.6 * thorn
+
+# Sea floor
+h = np.where(land > 0.5, h, P.SEA_LEVEL - np.minimum(offshore * 0.08, 18))
+coast_blend = smooth(0, 60, inland)
+h = np.where(land > 0.5, P.SEA_LEVEL - 0.5 + (h - P.SEA_LEVEL + 0.5) * coast_blend, h)
+
+# ---------- lakes ----------
+lake_info = []
+for L in P.LAKES:
+    cx, cy = px((L["x"], L["y"])); rx, ry = L["rx"] * MPU / CELL, L["ry"] * MPU / CELL
+    e = ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2
+    rim = (e > 1.0) & (e < 1.6)
+    level = L["level"] if L["level"] is not None else float(np.percentile(h[rim], 10)) - 1.5
+    inside = smooth(1.35, 0.85, e)                      # 1 inside, 0 outside
+    bed = level - 3 - 2 * smooth(1, 0, e)
+    h = h * (1 - inside) + np.minimum(h, bed) * inside
+    shore = (e >= 0.85) & (e < 1.6)
+    h = np.where(shore, np.maximum(h, level + 0.4 + (e - 0.85) * 4), h)   # a clean shore just above the water
+    lake_info.append(dict(name=L["name"], x=L["x"] * MPU, z=(P.MAP_H - L["y"]) * MPU, rx=L["rx"] * MPU, rz=L["ry"] * MPU, level=round(level, 2)))
+print("lakes", [(l["name"], l["level"]) for l in lake_info])
+
+# ---------- rivers: always downhill ----------
+river_info = []
+for R in P.RIVERS:
+    curve = catmull(R["pts"], step=1.0)
+    samples = []
+    for p in curve:
+        c, r = px(p); c, r = int(np.clip(c, 0, GW - 1)), int(np.clip(r, 0, GH - 1))
+        samples.append(float(h[max(0, r - 6):r + 7, max(0, c - 6):c + 7].min()))  # lowest ground near the line
+    bed = np.minimum.accumulate(np.array(samples) - 2.0)            # never climbs
+    if R.get("from_lake"):
+        lv = next(l["level"] for l in lake_info if l["name"] == R["from_lake"])
+        bed = np.minimum.accumulate(np.minimum(bed, lv - 2.0))
+    bed = np.maximum(bed, P.SEA_LEVEL - 1.5)
+    # paint bed heights into a grid by nearest centre-line point
+    img = np.full((GH, GW), 255, np.uint8); bedc = np.zeros((GH, GW), np.float32)
+    for (a, b, ba, bb) in zip(curve[:-1], curve[1:], bed[:-1], bed[1:]):
+        pa, pb = tuple(int(round(v)) for v in px(a)), tuple(int(round(v)) for v in px(b))
+        cv2.line(img, pa, pb, 0, 1); cv2.line(bedc, pa, pb, float((ba + bb) / 2), 1)
+    _, labels = cv2.distanceTransformWithLabels(img, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+    dist = cv2.distanceTransform(img, cv2.DIST_L2, cv2.DIST_MASK_PRECISE)
+    zero = img == 0; lut = np.zeros(labels.max() + 1, np.float32); lut[labels[zero]] = bedc[zero]
+    bedf, d = cv2.GaussianBlur(lut[labels], (0, 0), 5), dist * CELL   # blur hides seams between centre-line points
+    hw = R["width"] / 2
+    # A valley, not a trench: the deeper the river sits below the land, the wider the valley it has carved.
+    depth = np.maximum(h - bedf, 0)
+    vw = cv2.GaussianBlur(np.clip(depth * 4.0, 40, 320), (0, 0), 25)   # valley half-width beyond the banks, metres
+    keep = smooth(0, 1, np.clip((d - hw) / vw, 0, 1))        # 0 at the water's edge, 1 at the valley rim
+    bank = bedf + 1.2 * np.clip(d / hw, 0, 1) ** 2
+    h = np.where(d < hw + vw, np.minimum(h, bank + (h - bank) * keep), h)
+    water = bed + 1.6
+    step = max(1, len(curve) // 60)
+    pts3 = [[round(float(p[0] * MPU), 2), round(float(w), 2), round(float((P.MAP_H - p[1]) * MPU), 2), round(hw + 1.0, 2)]
+            for p, w in list(zip(curve, water))[::step] + [(curve[-1], water[-1])]]
+    river_info.append(dict(name=R["name"], points=[v for p in pts3 for v in p]))   # flat: x, water y, z, half-width, ...
+    print(f"river {R['name']}: water {water[0]:.1f} m -> {water[-1]:.1f} m")
+
+# ---------- village plots: flat ground, safely above water ----------
+village_info = []
+for name, x, y, ch, rad in P.VILLAGES:
+    cx, cy = px((x, y)); d = np.hypot(xx - cx, yy - cy) * CELL
+    core = d < rad
+    level = max(float(np.median(h[core])), P.SEA_LEVEL + 2.5)
+    w = smooth(rad + 45, rad, d)
+    h = h * (1 - w) + level * w
+    village_info.append(dict(name=name, chapter=ch, x=round(x * MPU, 1), z=round((P.MAP_H - y) * MPU, 1), y=round(level, 2), radius=rad))
+print("villages", [(v["name"], round(v["y"])) for v in village_info])
+
+h = np.clip(h, 0, P.MAX_HEIGHT - 1)
+
+# ---------- ground paint ----------
+gy, gx = np.gradient(h, CELL)
+slope = np.degrees(np.arctan(np.hypot(gx, gy)))
+W = {}
+W["Meadow"] = np.ones_like(h)
+W["Fell grass"] = poly_mask(P.REGIONS["fells"], 60) * 1.5
+W["Iron rock"] = poly_mask(P.REGIONS["iron"], 60) * 1.6
+W["Dry scrub"] = poly_mask(P.REGIONS["scrub"], 90) * 1.4
+W["Desert sand"] = poly_mask(P.REGIONS["basin"], 70) * 2.2
+W["Forest floor"] = np.maximum(poly_mask(P.REGIONS["thorn"], 60), poly_mask(P.REGIONS["conifer"], 60)) * 1.6
+W["Ash"] = np.maximum(poly_mask(P.REGIONS["ash"], 80) * 1.6, poly_mask(P.REGIONS["hellgate"], 50) * 2.4)
+W["Marsh"] = np.maximum(poly_mask(P.REGIONS["marsh"], 70), poly_mask(P.REGIONS["saltmarsh"], 70)) * 1.7
+sp = P.SALT_PAN; spx, spy = px((sp["x"], sp["y"]))
+pan = smooth(1.25, 0.8, ((xx - spx) / (sp["rx"] * MPU / CELL)) ** 2 + ((yy - spy) / (sp["ry"] * MPU / CELL)) ** 2)
+W["Sand and salt"] = np.maximum(pan * 4, smooth(P.SEA_LEVEL + 3.5, P.SEA_LEVEL + 1.0, h) * (land > 0.3) * 3)
+road = np.full((GH, GW), np.inf, np.float32)
+for r in P.ROADS: road = np.minimum(road, line_field(r)[0])
+W["Road dirt"] = smooth(3.8, 2.2, road) * 6
+W["Rock"] = smooth(32, 42, slope) * 4 + smooth(240, 300, h) * 2
+W["Snow"] = smooth(330, 370, h + 25 * n_mid) * 8 * (1 - poly_mask(P.REGIONS["hellgate"], 60))   # a hot volcano keeps no snow
+names = [n for n, _ in P.LAYERS]
+stack = np.stack([W.get(n, np.zeros_like(h)) for n in names]).astype(np.float32)
+stack /= stack.sum(0, keepdims=True)
+
+# ---------- write for Unity ----------
+hU = cv2.resize(h, (HRES, HRES), interpolation=cv2.INTER_AREA)[::-1]        # row 0 = south for TerrainData
+with gzip.open(os.path.join(OUT, "heights.r16.gz"), "wb", 9) as f:
+    f.write(np.round(hU / P.MAX_HEIGHT * 65535).astype("<u2").tobytes())
+for k in range(math.ceil(len(names) / 4)):
+    ch = [cv2.resize(stack[i], (ARES, ARES), interpolation=cv2.INTER_AREA) if i < len(names) else np.zeros((ARES, ARES)) for i in range(4 * k, 4 * k + 4)]
+    Image.fromarray((np.clip(np.stack(ch, -1), 0, 1) * 255).astype(np.uint8), "RGBA").save(os.path.join(OUT, f"splat{k}.png"))
+roads3 = [[[round(px_[0] * MPU, 1), round((P.MAP_H - px_[1]) * MPU, 1)] for px_ in catmull(r, step=20)] for r in P.ROADS]
+meta = dict(size=[round(WORLD_X, 2), P.MAX_HEIGHT, round(WORLD_Z, 2)], heightRes=HRES, alphaRes=ARES, seaLevel=P.SEA_LEVEL,
+            layers=[dict(name=n, color=list(c)) for n, c in P.LAYERS], splats=math.ceil(len(names) / 4),
+            villages=village_info, rivers=river_info, lakes=lake_info, roads=[dict(points=[v for p in r for v in p]) for r in roads3])
+json.dump(meta, open(os.path.join(OUT, "world.json"), "w"), indent=1)
+
+# ---------- preview: painted map with hill shading ----------
+cols = np.array([c for _, c in P.LAYERS], np.float32)
+rgb = np.einsum("lhw,lc->hwc", stack, cols)
+light = np.clip(0.75 + (-gx * 0.7 + gy * 0.7) * 0.9, 0.35, 1.25)[..., None]   # sun from the north-west
+rgb = rgb * light
+waterm = (h < P.SEA_LEVEL - 0.2)[..., None]
+rgb = np.where(waterm, np.array([0.17, 0.43, 0.54]) * (0.85 + 0.15 * smooth(-18, 0, h - P.SEA_LEVEL))[..., None], rgb)
+for L in lake_info:
+    cx, cy = px((L["x"] / MPU, P.MAP_H - L["z"] / MPU))
+    e = ((xx - cx) / (L["rx"] / CELL)) ** 2 + ((yy - cy) / (L["rz"] / CELL)) ** 2
+    rgb[(e < 1) & (h < L["level"])] = (0.25, 0.56, 0.71)
+for R in river_info:
+    q = np.array(R["points"]).reshape(-1, 4)
+    pts = np.array([[p[0] / CELL, (WORLD_Z - p[2]) / CELL] for p in q], np.int32)
+    cv2.polylines(rgb, [pts], False, (0.25, 0.56, 0.71), max(2, int(q[0][3] / CELL)))
+img = (np.clip(rgb, 0, 1) * 255).astype(np.uint8)
+img = cv2.resize(img, (1000, int(1000 * GH / GW)), interpolation=cv2.INTER_AREA)
+for v in village_info:
+    c = (int(v["x"] / WORLD_X * 1000), int((WORLD_Z - v["z"]) / WORLD_Z * img.shape[0]))
+    cv2.circle(img, c, 9, (242, 193, 78) if v["chapter"] else (255, 255, 255), -1, cv2.LINE_AA)
+    cv2.circle(img, c, 9, (20, 20, 20), 2, cv2.LINE_AA)
+    cv2.putText(img, v["name"], (c[0] + 12, c[1] - 8), cv2.FONT_HERSHEY_DUPLEX, 0.6, (20, 20, 20), 4, cv2.LINE_AA)
+    cv2.putText(img, v["name"], (c[0] + 12, c[1] - 8), cv2.FONT_HERSHEY_DUPLEX, 0.6, (255, 255, 255), 1, cv2.LINE_AA)
+Image.fromarray(img).save(os.path.join(OUT, "preview.png"))
+
+# ---------- checks ----------
+land_px = land > 0.5
+walk = (slope < 45) & land_px & (h > P.SEA_LEVEL)
+print(f"highest point {h.max():.0f} m; land walkable (< 45 deg) {walk.sum() / max(1, (land_px & (h > P.SEA_LEVEL)).sum()) * 100:.1f}%")
+print("wrote", OUT)

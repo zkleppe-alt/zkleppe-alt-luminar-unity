@@ -26,6 +26,8 @@ Menus 3 and 4 need TextMeshPro's essential resources. If Unity says they're miss
 
 - **Luminar → 5. Build Hearthvale Look Test (art bible scale)** — the "one scene before we set the rules" from *The look of Hearthvale*: two two-storey houses you can walk into (6 m ridge, 60 cm eaves, 1.25 × 2.4 m doors), a 4 m lane, boulders, trees, a river bend with a 2 m footbridge, the hilltop castle, windmill and waterfall as silhouettes, warm afternoon light and fog. Behind-the-shoulder camera and the mockup's HUD layout (quest top left, crest and health bottom left, controller hints bottom right). A villager by the west house door to talk to.
 
+- **Luminar → 6. Build World Terrain (2x plan)** — the whole realm from the world plan: real mountains (Crystal Massif to about 450 m), the walled Dust Basin, the Hellgate volcano, rivers that run downhill in their own valleys, lakes, the sea, painted biomes and a levelled plot with a banner for each of the eleven villages. About 2.3 × 2.5 km. The knight starts at Hearthvale; press **T** to jump to the next village plot (Shift+T goes back). Building it takes a little while.
+
 Scenes save to `Assets/Luminar/Scenes/` and are added to Build Settings, so **File → Build Profiles → Windows → Build** makes a test copy (guide day 7).
 
 Press **Play**, click the Game view to capture the mouse, and fight.
@@ -71,6 +73,17 @@ Changes from the guide's scripts, both marked `Unity port` in the code: the knig
 - On the menu-2 chapel floors, bosses are still **claw stand-ins**. Only Hearthvale's Shadow Imp has a real fight (menu 3), and it leaves out multi-hit combos, flight, clones and the shockwave.
 - No animation, lock-on, combos, heavy/ranged attacks, gear, saves or puzzles yet. The blessing records +2 skill points and the staff reward ID in memory only.
 - Narrow maze corridors (1 tile) will push the camera in a lot; that matches the browser's 3-tile chapel camera, but it's the first thing to feel out.
+
+## The world plan → terrain
+
+`Tools/world/plan.py` holds the realm: coastline, ranges, rivers, lakes, regions, villages and roads, on the same 1000 × 1100 map as the plan page. `Tools/world/build_world.py` turns it into `Assets/Luminar/World/` (heights, ground paint, water and plots, plus `preview.png` to look at). Change the plan, then:
+
+```
+pip install numpy opencv-python pillow     # once
+python3 Tools/world/build_world.py
+```
+
+and run menu 6 again. Nothing is sculpted by hand, so the plan stays the single source of truth.
 
 ## If `git pull` fails or you unzipped files by hand
 
