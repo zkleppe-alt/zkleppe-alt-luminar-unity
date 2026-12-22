@@ -219,12 +219,19 @@ for name, kind, x, y, rad, face in P.LANDMARKS:
     landmark_info.append(dict(name=name.strip(), kind=kind, x=round(x * MPU, 1), z=round((P.MAP_H - y) * MPU, 1), y=round(level, 2), radius=rad, facing=face))
 print("landmarks", [(l["name"], round(l["y"])) for l in landmark_info])
 
+bridges = []   # where a trail crosses a river: Unity builds a footbridge between the two banks
 # ---------- trails: smooth the ground along each so it can always be walked ----------
 for tr in P.TRAILS:
     curve = catmull(tr, step=1.0)
     samp = np.array([h[int(np.clip(px(p)[1], 0, GH - 1)), int(np.clip(px(p)[0], 0, GW - 1))] for p in curve])
     seglen = np.linalg.norm(np.diff(curve, axis=0), axis=1).mean() * MPU
-    prof = cv2.GaussianBlur(samp.reshape(1, -1).astype(np.float32), (0, 0), max(1.0, 30 / seglen)).ravel()   # ~30 m of averaging
+    prof = cv2.GaussianBlur(samp.reshape(1, -1).astype(np.float32), (0, 0), max(1.0, 12 / seglen)).ravel().astype(np.float64)
+    # Hold the trail to a real grade: wherever it is steeper, share the difference out (cut above, fill below)
+    dmax = math.tan(math.radians(P.TRAIL_MAX_GRADE)) * seglen
+    for _ in range(20000):
+        dd = np.diff(prof); ex = np.sign(dd) * np.clip(np.abs(dd) - dmax, 0, None)
+        if np.abs(ex).max() < 1e-3: break
+        prof[:-1] += ex / 2; prof[1:] -= ex / 2
     img = np.full((GH, GW), 255, np.uint8); pc = np.zeros((GH, GW), np.float32)
     for (a_, b_, ha, hb) in zip(curve[:-1], curve[1:], prof[:-1], prof[1:]):
         pa, pb = tuple(int(round(v)) for v in px(a_)), tuple(int(round(v)) for v in px(b_))
@@ -232,10 +239,29 @@ for tr in P.TRAILS:
     _, labels = cv2.distanceTransformWithLabels(img, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
     d = cv2.distanceTransform(img, cv2.DIST_L2, cv2.DIST_MASK_PRECISE) * CELL
     zero = img == 0; lut = np.zeros(labels.max() + 1, np.float32); lut[labels[zero]] = pc[zero]
-    w = smooth(9, 3, d)
+    w = smooth(9, 3, d) * smooth(2, 8, river_edge)   # leave river channels alone; the trail fords or bridges them
     h = h * (1 - w) + cv2.GaussianBlur(lut[labels], (0, 0), 3) * w
-    grade = np.degrees(np.arctan(np.abs(np.diff(prof)) / seglen))
-    print(f"trail from {tr[0]}: steepest {grade.max():.0f} deg, average {grade.mean():.0f} deg")
+    after = np.array([h[int(np.clip(px(p)[1], 0, GH - 1)), int(np.clip(px(p)[0], 0, GW - 1))] for p in curve])
+    re_ = np.array([river_edge[int(np.clip(px(p)[1], 0, GH - 1)), int(np.clip(px(p)[0], 0, GW - 1))] for p in curve])
+    wetrun = re_ < 4
+    k = 0
+    while k < len(curve):
+        if wetrun[k]:
+            e = k
+            while e + 1 < len(curve) and wetrun[e + 1]: e += 1
+            a_, b_ = max(0, k - 2), min(len(curve) - 1, e + 2)
+            ends = []
+            for j in (a_, b_):
+                gx, gy = px(curve[j]); ends += [round(float(gx * CELL), 2), round(float(after[j]), 2), round(float(WORLD_Z - gy * CELL), 2)]
+            bridges.append(ends); k = e + 1
+        k += 1
+    step5 = max(1, int(round(5 / seglen)))   # measure over ~5 m, as a walker feels it
+    grade = np.degrees(np.arctan(np.abs(after[step5:] - after[:-step5]) / (seglen * step5)))
+    near_water = np.convolve(wetrun.astype(float), np.ones(2 * step5 + 5), 'same')[:len(grade)] > 0
+    grade = np.where(near_water, 0, grade)   # bridged
+    print(f"trail from {tr[0]}: {len(curve) * seglen:.0f} m long, climbs {after.max() - after.min():.0f} m; "
+          f"steepest {grade.max():.0f} deg, average {grade.mean():.0f} deg, cut/fill up to {np.abs(prof - samp).max():.0f} m")
+    for k in np.argsort(-grade)[:3]: print("   steepest at", np.round(curve[k], 1), f"{grade[k]:.0f} deg")
 
 # Where to stand in each place: the nearest dry, level spot to its centre (a river may run through a village)
 for p_ in village_info + landmark_info:
@@ -252,6 +278,7 @@ for p_ in village_info + landmark_info:
     else:
         p_["spawn"] = [p_["x"], p_["y"], p_["z"]]
 moved = [(p_["name"], round(math.hypot(p_["spawn"][0] - p_["x"], p_["spawn"][2] - p_["z"]))) for p_ in village_info + landmark_info if p_["spawn"][0] != p_["x"] or p_["spawn"][2] != p_["z"]]
+print("footbridges:", len(bridges))
 print("stand-spots moved off water (m):", [m_ for m_ in moved if m_[1] > 2])
 
 h = np.clip(h, 0, P.MAX_HEIGHT - 1)
@@ -356,7 +383,8 @@ for k in range(math.ceil(len(names) / 4)):
 roads3 = [[[round(px_[0] * MPU, 1), round((P.MAP_H - px_[1]) * MPU, 1)] for px_ in catmull(r, step=20)] for r in P.ROADS]
 meta = dict(size=[round(WORLD_X, 2), P.MAX_HEIGHT, round(WORLD_Z, 2)], heightRes=HRES, alphaRes=ARES, seaLevel=P.SEA_LEVEL,
             layers=[dict(name=n, color=list(c)) for n, c in P.LAYERS], splats=math.ceil(len(names) / 4),
-            villages=village_info, landmarks=landmark_info, rivers=river_info, lakes=lake_info, roads=[dict(points=[v for p in r for v in p]) for r in roads3])
+            villages=village_info, landmarks=landmark_info, rivers=river_info, lakes=lake_info, roads=[dict(points=[v for p in r for v in p]) for r in roads3],
+            bridges=[dict(ends=b) for b in bridges])
 json.dump(meta, open(os.path.join(OUT, "world.json"), "w"), indent=1)
 
 # ---------- preview: painted map with hill shading ----------

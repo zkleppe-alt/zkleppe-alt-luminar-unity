@@ -17,8 +17,9 @@ public static partial class LuminarSceneBuilder
     [Serializable] class WorldMeta
     {
         public float[] size; public int heightRes; public int alphaRes; public float seaLevel; public int splats;
-        public WorldLayer[] layers; public WorldVillage[] villages; public WorldLandmark[] landmarks; public WorldRiver[] rivers; public WorldLake[] lakes;
+        public WorldLayer[] layers; public WorldVillage[] villages; public WorldLandmark[] landmarks; public WorldRiver[] rivers; public WorldLake[] lakes; public WorldBridge[] bridges;
     }
+    [Serializable] class WorldBridge { public float[] ends; }
     [Serializable] class WorldLayer { public string name; public float[] color; }
     [Serializable] class WorldVillage { public string name; public int chapter; public float x, y, z; public float radius; public float[] spawn; }
     [Serializable] class WorldLandmark { public string name, kind; public float x, y, z, radius, facing; public float[] spawn; }
@@ -70,6 +71,7 @@ public static partial class LuminarSceneBuilder
             BuildWater(meta);
             EditorUtility.DisplayProgressBar("Luminar world", "Village plots", 0.9f);
             Transform[] villagePlots = VillagePlots(meta, terrain);
+            Bridges(meta);
             Transform[] places = Landmarks(meta);
             Transform[] plots = new Transform[villagePlots.Length + places.Length];
             villagePlots.CopyTo(plots, 0);
@@ -269,6 +271,40 @@ public static partial class LuminarSceneBuilder
     }
 
     // Each village gets a flat plot (already levelled in the terrain), a ring showing its edge, and a banner.
+    // Timber footbridges where a trail crosses a river
+    static void Bridges(WorldMeta meta)
+    {
+        if (meta.bridges == null || meta.bridges.Length == 0) return;
+        Transform root = new GameObject("Footbridges").transform;
+        Material timber = Matte("Bridge Timber", new Color(0.55f, 0.40f, 0.26f));
+        Material stone = Matte("Bridge Stone", new Color(0.66f, 0.63f, 0.57f));
+        foreach (WorldBridge b in meta.bridges)
+        {
+            if (b.ends == null || b.ends.Length != 6) continue;
+            var a = new Vector3(b.ends[0], b.ends[1], b.ends[2]);
+            var c = new Vector3(b.ends[3], b.ends[4], b.ends[5]);
+            Vector3 run = c - a;
+            float length = run.magnitude + 3f;   // reaches a little onto each bank
+            Quaternion rot = Quaternion.LookRotation(run.normalized, Vector3.up);
+            Vector3 mid = (a + c) * 0.5f + Vector3.up * 0.25f;
+            var t = new GameObject("Footbridge").transform;
+            t.SetParent(root, false);
+            Solid("Deck", t, mid, new Vector3(2.4f, 0.25f, length), rot, timber);
+            foreach (int side in new[] { -1, 1 })
+            {
+                Vector3 off = rot * new Vector3(side * 1.15f, 0, 0);
+                Solid("Rail", t, mid + off + Vector3.up * 0.95f, new Vector3(0.12f, 0.12f, length), rot, timber);
+                for (int p = 0; p <= 6; p++)
+                {
+                    Vector3 at = Vector3.Lerp(a, c, p / 6f) + off + Vector3.up * 0.25f;
+                    Solid("Post", t, at + Vector3.up * 0.45f, new Vector3(0.14f, 0.9f, 0.14f), rot, timber);
+                }
+            }
+            foreach (Vector3 end in new[] { a, c })
+                Solid("Abutment", t, end + Vector3.up * -0.4f, new Vector3(3f, 1.2f, 1.6f), rot, stone);
+        }
+    }
+
     static Vector3 Spawn(float[] s, float x, float y, float z) =>
         s != null && s.Length == 3 ? new Vector3(s[0], s[1], s[2]) : new Vector3(x, y, z);
 
