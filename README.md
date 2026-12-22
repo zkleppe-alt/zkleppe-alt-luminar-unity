@@ -103,3 +103,8 @@ python3 Tools/export_chapels.py /path/to/your/3dlumi/checkout
 - The southern isles now sit out at sea: 460–600 m of open water from the mainland, so reaching them is a real sail.
 - Mount Tabor is lower (about 135 m) and broader, built from natural terraces with short rises; a trail climbs it at an easy grade.
 - Villages and landmarks have dry stand-spots, so T (and the start of menu 6) never drops the knight into a river. The brown plot disc is replaced by small edge stakes.
+
+### The Crystal Stair and the Crystalpeak lift
+- A sketchy mountain trail from Crystalpeak up to the Crystal Lookout (about 400 m): switchbacks, two cliff ledges with timber walkways and a rope rail with posts missing, two tunnels cut through rock spurs (lamps and crystal veins inside), and long stone stairs.
+- The basket lift rides 52 m up the cliff from the town's north edge to the first ledge. Walk into the basket and press E (gamepad Y) to ride up or down; it fetches itself if it's waiting at the other end.
+- Tunnels open the terrain with Terrain Holes. If the mouths look closed, check that "Terrain Holes" is ticked on the URP asset (Project Settings > Graphics > the URP asset > Rendering).

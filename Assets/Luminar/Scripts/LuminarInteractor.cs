@@ -18,6 +18,7 @@ public sealed class LuminarInteractor : MonoBehaviour
     Action<int> chooseAnswer;
 
     public bool ControlsLocked { get; private set; }
+    public bool ExternalLock;               // set while something else carries the knight (the lift)
     public string Prompt { get; private set; }
     public string Panel { get; private set; }
 
@@ -26,6 +27,7 @@ public sealed class LuminarInteractor : MonoBehaviour
     void Update()
     {
         Prompt = ""; Panel = "";
+        if (ExternalLock) { ControlsLocked = true; return; }
         bool modalAtStart = lines != null || answers != null;
         if (!player.Health.Alive) { ControlsLocked = false; return; }
 

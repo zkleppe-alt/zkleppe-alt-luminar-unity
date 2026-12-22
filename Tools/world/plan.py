@@ -86,6 +86,7 @@ LANDMARKS = [
     ("Forest of Disillusionment ", "arch", 150, 840, 12, 0),         # south hollow, from the Saltmere road
     ("Old Man Mario's Hut", "hut", 214, 690, 10, 0),                 # wood's edge east of the Homestead
     ("Aldric's Falls", "cave", 150, 640, 10, 0),                     # Sir Aldric's retreat behind the waterfall
+    ("Crystal Lookout", "lookout", 620, 94, 7, 0),                   # the summit dais at the top of the Crystal Stair
     ("Mistral Isle", "isle", 156, 1284, 10, 0),
     ("Mount Tabor", "isle", 444, 1304, 12, 0),
     ("Sunfall Atoll", "isle", 720, 1256, 8, 0),
@@ -137,3 +138,20 @@ TREE_CELL = 5.0            # metres between candidate spots; lower = denser ever
 # Orchard blocks in map units: (x0, y0, x1, y1) laid out in rows near the farming villages
 ORCHARDS = [(150, 245, 176, 268), (100, 662, 118, 690), (182, 668, 196, 692)]   # Hearthvale, and the Homestead meadow
 OASIS = ("Dusthaven", 30, 60)   # trees in a ring this many map units from the village: an oasis
+
+
+# ---------- the Crystal Stair: Crystalpeak's mountain trail to the summit lookout ----------
+# Each point names the kind of trail that LEAVES it, up to the next point:
+#   path   - a dug-in trail, switchbacking
+#   ledge  - a narrow, sketchy shelf on the cliff, with timber walkways where it is thinnest
+#   stairs - stone steps cut straight up a steep gully
+#   tunnel - a walkway cut through the rock (the mountain is built up over it)
+PEAK_TRAIL = dict(name="The Crystal Stair", max_grade=dict(path=14, ledge=12, stairs=33, tunnel=10), pts=[
+    (582,232,"path"), (558,226,"path"), (578,220,"path"), (552,212,"stairs"), (566,204,"path"),
+    (588,207,"ledge"),                      # the lift head: ride up from town, or walk
+    (618,196,"tunnel"), (640,178,"path"),
+    (606,166,"path"), (638,156,"stairs"), (614,148,"stairs"), (590,140,"stairs"),   # the long gully stair
+    (602,130,"ledge"), (640,124,"tunnel"), (660,108,"stairs"), (640,98,"path"), (620,94,"end"),
+])
+# The basket lift: from the town's north edge straight up the cliff to the ledge where the trail turns
+LIFT = dict(name="Crystalpeak Lift", head=(588,207), head_height=196, toward=(588,216), jib_m=5.5)

@@ -294,6 +294,136 @@ for ti, tr in enumerate(P.TRAILS):
           f"steepest {grade.max():.0f} deg, average {grade.mean():.0f} deg, cut/fill up to {np.abs(prof - samp).max():.0f} m")
     for k in np.argsort(-grade)[:3]: print("   steepest at", np.round(curve[k], 1), f"{grade[k]:.0f} deg")
 
+# ---------- the Crystal Stair and the Crystalpeak lift ----------
+def curve_with_index(pts, step=0.5):
+    """catmull, but also says which control segment each sample belongs to"""
+    n = len(pts); out = []; idx = []
+    g = lambda i: pts[max(0, min(n - 1, i))]
+    for i in range(n - 1):
+        p0, p1, p2, p3 = (np.array(g(i + k), float) for k in (-1, 0, 1, 2))
+        seg = max(2, int(np.linalg.norm(p2 - p1) / step))
+        for s_ in range(seg):
+            t = s_ / seg; t2, t3 = t * t, t * t * t
+            out.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3)); idx.append(i)
+    out.append(np.array(pts[-1], float)); idx.append(n - 2)
+    return np.array(out), np.array(idx)
+
+def to_world(q, y):
+    gx, gy = px(q); return [round(float(gx * CELL), 2), round(float(y), 2), round(float(WORLD_Z - gy * CELL), 2)]
+
+def h_at(q):
+    gx, gy = px(q); return float(h[int(np.clip(gy, 0, GH - 1)), int(np.clip(gx, 0, GW - 1))])
+
+def polyline_labels(curve_pts, values, mask):
+    """distance (m) to the masked runs of a polyline and the value carried by its nearest point"""
+    img = np.full((GH, GW), 255, np.uint8); pc = np.zeros((GH, GW), np.float32)
+    for j in range(len(curve_pts) - 1):
+        if not (mask[j] and mask[j + 1]): continue
+        a_, b_, va, vb = curve_pts[j], curve_pts[j + 1], values[j], values[j + 1]
+        pa, pb = tuple(int(round(v)) for v in px(a_)), tuple(int(round(v)) for v in px(b_))
+        cv2.line(img, pa, pb, 0, 1); cv2.line(pc, pa, pb, float((va + vb) / 2), 1)
+    _, labels = cv2.distanceTransformWithLabels(img, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+    d = cv2.distanceTransform(img, cv2.DIST_L2, cv2.DIST_MASK_PRECISE) * CELL
+    zero = img == 0; lut = np.zeros(labels.max() + 1, np.float32); lut[labels[zero]] = pc[zero]
+    return d, lut[labels]
+
+# The lift: a sheer cliff from the town up to a ledge, the basket hanging from a jib over the edge
+L = P.LIFT
+hx, hy = px(L["head"]); tx_, ty_ = px(L["toward"])
+dirv = np.array([tx_ - hx, ty_ - hy], float); dirv /= np.linalg.norm(dirv)
+s_m = ((xx - hx) * dirv[0] + (yy - hy) * dirv[1]) * CELL          # metres out from the head toward the town
+lat = np.abs((xx - hx) * -dirv[1] + (yy - hy) * dirv[0]) * CELL
+foot_xy = np.array([hx, hy]) + dirv * L["jib_m"] / CELL
+foot_level = float(np.median(h[np.hypot(xx - foot_xy[0], yy - foot_xy[1]) * CELL < 4]))
+cliff = np.clip((s_m - 2.4) / 1.2, 0, 1)                            # 1.2 m: as sheer as the ground can be
+target = L["head_height"] * (1 - cliff) + foot_level * cliff
+w = smooth(16, 9, lat) * smooth(-16, -7, s_m) * smooth(16, 10, s_m)
+h = h * (1 - w) + target * w
+lift_info = dict(name=L["name"], head=to_world(L["head"], L["head_height"]),
+                 foot=[round(float(foot_xy[0] * CELL), 2), round(foot_level, 2), round(float(WORLD_Z - foot_xy[1] * CELL), 2)],
+                 toward=[round(float(dirv[0]), 3), 0, round(float(-dirv[1]), 3)], jib=L["jib_m"])
+print(f"lift: {foot_level:.0f} m -> {L['head_height']} m, a {L['head_height'] - foot_level:.0f} m ride")
+
+T = P.PEAK_TRAIL
+cp_pts = [(x, y) for x, y, k in T["pts"]]; kinds_cp = [k for x, y, k in T["pts"]]
+curve, segi = curve_with_index(cp_pts)
+kinds = np.array([kinds_cp[i] for i in segi])
+seglen = np.linalg.norm(np.diff(curve, axis=0), axis=1).mean() * MPU
+samp = np.array([h_at(q) for q in curve], float)
+# Through a tunnel the floor runs straight from portal to portal, whatever the rock above does
+tun = kinds == "tunnel"
+k = 0
+while k < len(curve):
+    if tun[k]:
+        e = k
+        while e + 1 < len(curve) and tun[e + 1]: e += 1
+        a_, b_ = max(0, k - 1), min(len(curve) - 1, e + 1)
+        samp[a_:b_ + 1] = np.linspace(samp[a_], samp[b_], b_ - a_ + 1); k = e + 1
+    k += 1
+prof = cv2.GaussianBlur(samp.reshape(1, -1).astype(np.float32), (0, 0), max(1.0, 6 / seglen)).ravel().astype(np.float64)
+prof[0], prof[-1] = samp[0], samp[-1]
+# the lift head and the lookout stay where they are
+fixed = np.zeros(len(curve), bool); fixed[0] = fixed[-1] = True
+head_i = int(np.argmin(np.linalg.norm(curve - np.array(L["head"], float), axis=1))); prof[head_i] = L["head_height"]; fixed[head_i] = True
+dmax = np.array([math.tan(math.radians(T["max_grade"][kinds[i] if kinds[i] in T["max_grade"] else "path"])) * seglen for i in range(len(curve) - 1)])
+for _ in range(40000):
+    dd = np.diff(prof); ex = np.sign(dd) * np.clip(np.abs(dd) - dmax, 0, None)
+    if np.abs(ex).max() < 1e-3: break
+    lo = np.where(fixed[:-1], 0, 0.5); hi = np.where(fixed[1:], 0, 0.5)
+    both = lo + hi; both[both == 0] = 1
+    prof[:-1] += ex * lo / both * (lo + hi); prof[1:] -= ex * hi / both * (lo + hi)
+over = np.abs(np.diff(prof)) - dmax
+print(f"Crystal Stair: worst grade overshoot {over.max():.2f} m per sample (0 = every kind within its limit)")
+
+# Rock over the tunnels: from 5 m over the mouth to at least 11 m inside, falling away like a spur
+if tun.any():
+    along = np.zeros(len(curve))
+    k = 0
+    while k < len(curve):
+        if tun[k]:
+            e = k
+            while e + 1 < len(curve) and tun[e + 1]: e += 1
+            idx_ = np.arange(k, e + 1); along[idx_] = np.minimum(idx_ - k, e - idx_) * seglen; k = e + 1
+        k += 1
+    d_t, roof_t = polyline_labels(curve, prof + 5 + np.minimum(along, 10) * 0.6, tun)
+    rib = roof_t + 4 * fbm(30, 3, 31) - 0.9 * np.maximum(d_t - 7, 0)
+    h = np.where(d_t < 45, np.maximum(h, rib), h)
+
+# Grade the open-air trail into the mountain: wide for paths, a shelf for stairs, thin for ledges
+for kind, core, edge in (("path", 2.2, 7.0), ("stairs", 1.7, 5.0), ("ledge", 1.0, 3.2)):
+    sel = kinds == kind
+    if not sel.any(): continue
+    m_ = np.convolve(sel.astype(float), np.ones(3), "same") > 0   # overlap a little at the joins
+    d_k, val = polyline_labels(curve, prof, m_)
+    w = smooth(edge, core, d_k) * smooth(2, 8, river_edge)
+    h = h * (1 - w) + cv2.GaussianBlur(val, (0, 0), 1.5) * w
+
+peak_open_d = polyline_labels(curve, prof, ~tun)[0]   # painted as trail and kept clear of trees
+after = np.array([h_at(q) for q in curve])
+peak_trail = dict(name=T["name"], tunnels=[], ledges=[], stairs=[])
+k = 0
+while k < len(curve):
+    e = k
+    while e + 1 < len(curve) and kinds[e + 1] == kinds[k]: e += 1
+    pts_ = []
+    for j in range(max(0, k - 1), min(len(curve), e + 2)):
+        pts_ += to_world(curve[j], prof[j] if kinds[k] == "tunnel" else after[j])
+    if kinds[k] == "tunnel": peak_trail["tunnels"].append(dict(points=pts_))
+    elif kinds[k] == "ledge": peak_trail["ledges"].append(dict(points=pts_))
+    elif kinds[k] == "stairs": stairs.append(pts_)
+    k = e + 1
+open_air = ~tun
+walk = np.where(tun, prof, after)
+gr = np.degrees(np.arctan(np.abs(walk[3:] - walk[:-3]) / (3 * seglen)))
+length = len(curve) * seglen
+print(f"Crystal Stair: {length:.0f} m from {after[0]:.0f} m to {after[-1]:.0f} m; "
+      f"{(tun.sum() * seglen):.0f} m of tunnel in {len(peak_trail['tunnels'])}, {len(peak_trail['ledges'])} ledges; "
+      + ", ".join(f"{kd} steepest {gr[(kinds[:-3] == kd)].max():.0f} deg" for kd in ("path", "ledge", "stairs", "tunnel") if (kinds[:-3] == kd).any()))
+print(f"   ground vs planned trail level: off by up to {np.abs(after - prof)[~tun].max():.1f} m")
+for j in np.argsort(-gr)[:8]: print("     steep", np.round(curve[j], 1), kinds[j], f"{gr[j]:.0f} deg", "off", round(float(after[j] - prof[j]), 1))
+cover = [h_at(q) - prof[j] for j, q in enumerate(curve) if tun[j]]
+print(f"   rock over the tunnels: least {min(cover):.0f} m")
+
 # Where to stand in each place: the nearest dry, level spot to its centre (a river may run through a village)
 for p_ in village_info + landmark_info:
     cx, cy = p_["x"] / CELL, (WORLD_Z - p_["z"]) / CELL
@@ -335,6 +465,7 @@ road = np.full((GH, GW), np.inf, np.float32)
 for r in P.ROADS: road = np.minimum(road, line_field(r)[0])
 paths = np.full((GH, GW), np.inf, np.float32)
 for r in P.PATHS: paths = np.minimum(paths, line_field(r)[0])
+paths = np.minimum(paths, peak_open_d)
 W["Road dirt"] = np.maximum(smooth(3.8, 2.2, road), smooth(2.2, 1.2, paths)) * 6
 road = np.minimum(road, paths + 1.5)          # paths keep trees off them too
 W["Rock"] = smooth(32, 42, slope) * 4 + smooth(240, 300, h) * 2 + poly_mask(P.REGIONS["tabor"], 30) * smooth(90, 160, h) * 3
@@ -415,7 +546,8 @@ roads3 = [[[round(px_[0] * MPU, 1), round((P.MAP_H - px_[1]) * MPU, 1)] for px_ 
 meta = dict(size=[round(WORLD_X, 2), P.MAX_HEIGHT, round(WORLD_Z, 2)], heightRes=HRES, alphaRes=ARES, seaLevel=P.SEA_LEVEL,
             layers=[dict(name=n, color=list(c)) for n, c in P.LAYERS], splats=math.ceil(len(names) / 4),
             villages=village_info, landmarks=landmark_info, rivers=river_info, lakes=lake_info, roads=[dict(points=[v for p in r for v in p]) for r in roads3],
-            bridges=[dict(ends=b) for b in bridges], stairs=[dict(points=s_) for s_ in stairs])
+            bridges=[dict(ends=b) for b in bridges], stairs=[dict(points=s_) for s_ in stairs],
+            peakTrail=peak_trail, lift=lift_info)
 json.dump(meta, open(os.path.join(OUT, "world.json"), "w"), indent=1)
 
 # ---------- preview: painted map with hill shading ----------

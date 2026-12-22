@@ -18,10 +18,13 @@ public static partial class LuminarSceneBuilder
     [Serializable] class WorldMeta
     {
         public float[] size; public int heightRes; public int alphaRes; public float seaLevel; public int splats;
-        public WorldLayer[] layers; public WorldVillage[] villages; public WorldLandmark[] landmarks; public WorldRiver[] rivers; public WorldLake[] lakes; public WorldBridge[] bridges; public WorldStairs[] stairs;
+        public WorldLayer[] layers; public WorldVillage[] villages; public WorldLandmark[] landmarks; public WorldRiver[] rivers; public WorldLake[] lakes; public WorldBridge[] bridges; public WorldStairs[] stairs; public WorldPeakTrail peakTrail; public WorldLift lift;
     }
     [Serializable] class WorldBridge { public float[] ends; }
     [Serializable] class WorldStairs { public float[] points; }
+    [Serializable] class WorldRun { public float[] points; }
+    [Serializable] class WorldPeakTrail { public string name; public WorldRun[] tunnels; public WorldRun[] ledges; }
+    [Serializable] class WorldLift { public string name; public float[] head, foot, toward; public float jib; }
     [Serializable] class WorldLayer { public string name; public float[] color; }
     [Serializable] class WorldVillage { public string name; public int chapter; public float x, y, z; public float radius; public float[] spawn; }
     [Serializable] class WorldLandmark { public string name, kind; public float x, y, z, radius, facing; public float[] spawn; }
@@ -75,6 +78,9 @@ public static partial class LuminarSceneBuilder
             Transform[] villagePlots = VillagePlots(meta, terrain);
             Bridges(meta);
             Stairs(meta);
+            Tunnels(meta, terrain);
+            Ledges(meta, terrain);
+            LuminarUsePoint[] liftStops = Lift(meta);
             Transform[] places = Landmarks(meta);
             Transform[] plots = new Transform[villagePlots.Length + places.Length];
             villagePlots.CopyTo(plots, 0);
@@ -88,6 +94,7 @@ public static partial class LuminarSceneBuilder
             var interactor = knight.gameObject.AddComponent<LuminarInteractor>();
             interactor.walls = 1 << wallLayer;
             knight.interactions = interactor;
+            interactor.points = liftStops;
             var travel = knight.gameObject.AddComponent<LuminarTravelKeys>();
             travel.stops = plots;
             var stopNames = new System.Collections.Generic.List<string>(Array.ConvertAll(meta.villages, v => v.name));
@@ -274,6 +281,289 @@ public static partial class LuminarSceneBuilder
     }
 
     // Each village gets a flat plot (already levelled in the terrain), a ring showing its edge, and a banner.
+    static Material Glow(string name, Color c, float strength)
+    {
+        Material m = Matte(name, c);
+        if (m.HasProperty("_EmissionColor"))
+        {
+            m.EnableKeyword("_EMISSION");
+            m.SetColor("_EmissionColor", c * strength);
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+            EditorUtility.SetDirty(m);
+        }
+        return m;
+    }
+
+    static List<Vector3> Points(float[] flat)
+    {
+        var list = new List<Vector3>();
+        if (flat != null) for (int k = 0; k + 2 < flat.Length; k += 3) list.Add(new Vector3(flat[k], flat[k + 1], flat[k + 2]));
+        return list;
+    }
+
+    // Walkways cut through the rock: holes in the terrain at the mouths, a stone-lined bore inside, lamps and crystal veins
+    static void Tunnels(WorldMeta meta, Terrain terrain)
+    {
+        if (meta.peakTrail == null || meta.peakTrail.tunnels == null || meta.peakTrail.tunnels.Length == 0) return;
+        TerrainData data = terrain.terrainData;
+        Vector3 origin = terrain.GetPosition();
+        int res = data.holesResolution;
+        bool[,] solid = data.GetHoles(0, 0, res, res);
+        float cellX = data.size.x / res, cellZ = data.size.z / res;
+        const float clear = 4.2f, half = 1.8f, wall = 0.6f;
+
+        Transform root = new GameObject(meta.peakTrail.name + " Tunnels").transform;
+        Material rock = Matte("Tunnel Rock", new Color(0.34f, 0.33f, 0.36f));
+        Material floorM = Matte("Tunnel Floor", new Color(0.46f, 0.43f, 0.40f));
+        Material dressed = Matte("Tunnel Portal Stone", new Color(0.70f, 0.67f, 0.61f));
+        Material lamp = Glow("Tunnel Lamp", new Color(1f, 0.72f, 0.38f), 3f);
+        Material crystal = Glow("Tunnel Crystal", new Color(0.55f, 0.85f, 1f), 2.2f);
+        int holes = 0, tn = 0;
+
+        foreach (WorldRun run in meta.peakTrail.tunnels)
+        {
+            List<Vector3> p = Points(run.points);
+            if (p.Count < 2) continue;
+            Transform t = new GameObject($"Tunnel {++tn}").transform;
+            t.SetParent(root, false);
+
+            // 1. open the mountain where the rock over the floor is thinner than the bore
+            for (int j = 0; j + 1 < p.Count; j++)
+            {
+                Vector3 a = p[j] - origin, b = p[j + 1] - origin;
+                int x0 = Mathf.Max(0, (int)((Mathf.Min(a.x, b.x) - 4) / cellX)), x1 = Mathf.Min(res - 1, (int)((Mathf.Max(a.x, b.x) + 4) / cellX));
+                int z0 = Mathf.Max(0, (int)((Mathf.Min(a.z, b.z) - 4) / cellZ)), z1 = Mathf.Min(res - 1, (int)((Mathf.Max(a.z, b.z) + 4) / cellZ));
+                for (int z = z0; z <= z1; z++)
+                    for (int x = x0; x <= x1; x++)
+                    {
+                        var c = new Vector3((x + 0.5f) * cellX, 0, (z + 0.5f) * cellZ);
+                        Vector3 ab = new Vector3(b.x - a.x, 0, b.z - a.z);
+                        float u = Mathf.Clamp01(Vector3.Dot(new Vector3(c.x - a.x, 0, c.z - a.z), ab) / Mathf.Max(1e-4f, ab.sqrMagnitude));
+                        Vector3 near = new Vector3(a.x, 0, a.z) + ab * u;
+                        if ((c - near).magnitude > half + wall + 0.4f) continue;
+                        float floorY = Mathf.Lerp(a.y, b.y, u) + origin.y;
+                        float ground = terrain.SampleHeight(c + origin) + origin.y;
+                        if (ground < floorY + clear + 1.2f && solid[z, x]) { solid[z, x] = false; holes++; }
+                    }
+            }
+
+            // 2. the bore: floor, walls, chamfered roof, in short straight pieces
+            for (int j = 0; j + 1 < p.Count; j += 2)
+            {
+                Vector3 a = p[j], b = p[Mathf.Min(j + 2, p.Count - 1)];
+                Vector3 run3 = b - a;
+                if (run3.sqrMagnitude < 0.01f) continue;
+                Quaternion r = Quaternion.LookRotation(run3.normalized, Vector3.up);
+                Vector3 mid = (a + b) * 0.5f;
+                float len = run3.magnitude + 0.25f;
+                Solid("Floor", t, mid + r * new Vector3(0, -0.25f, 0), new Vector3(half * 2 + wall * 2, 0.5f, len), r, floorM);
+                foreach (int side in new[] { -1, 1 })
+                {
+                    Solid("Wall", t, mid + r * new Vector3(side * (half + wall * 0.5f), clear * 0.5f, 0), new Vector3(wall, clear + 0.6f, len), r, rock);
+                    Solid("Haunch", t, mid + r * new Vector3(side * (half - 0.35f), clear - 0.35f, 0), new Vector3(1.2f, 0.5f, len),
+                          r * Quaternion.Euler(0, 0, side * -40f), rock);
+                }
+                Solid("Roof", t, mid + r * new Vector3(0, clear + 0.3f, 0), new Vector3(half * 2 + wall * 2, 0.6f, len), r, rock);
+
+                int k = j / 2;
+                if (k % 7 == 3)   // a lamp in a niche, sides taking turns
+                {
+                    int side = (k / 7) % 2 == 0 ? -1 : 1;
+                    Vector3 at = mid + r * new Vector3(side * (half - 0.15f), 2.4f, 0);
+                    GameObject l = Solid("Lamp", t, at, new Vector3(0.25f, 0.35f, 0.25f), r, lamp);
+                    Object.DestroyImmediate(l.GetComponent<BoxCollider>());
+                    var light = new GameObject("Lamp Light").AddComponent<Light>();
+                    light.transform.SetParent(l.transform, false);
+                    light.type = LightType.Point; light.range = 11f; light.intensity = 2.2f; light.color = new Color(1f, 0.75f, 0.45f);
+                    light.shadows = LightShadows.None;
+                }
+                if (k % 4 == 1)   // a crystal vein catching the light
+                {
+                    int side = k % 8 == 1 ? 1 : -1;
+                    for (int c = 0; c < 3; c++)
+                    {
+                        Vector3 at = mid + r * new Vector3(side * (half - 0.05f), 1.2f + c * 0.45f, -0.6f + c * 0.5f);
+                        GameObject g = Solid("Crystal", t, at, new Vector3(0.18f, 0.5f - c * 0.1f, 0.18f), r * Quaternion.Euler(20 * c, 45, side * 25), crystal);
+                        Object.DestroyImmediate(g.GetComponent<BoxCollider>());
+                    }
+                }
+            }
+
+            // 3. dressed-stone portals at both mouths
+            foreach (bool start in new[] { true, false })
+            {
+                Vector3 m0 = start ? p[0] : p[p.Count - 1];
+                Vector3 inward = start ? p[Mathf.Min(2, p.Count - 1)] - p[0] : p[Mathf.Max(0, p.Count - 3)] - p[p.Count - 1];
+                inward.y = 0;
+                Quaternion r = Quaternion.LookRotation(inward.normalized, Vector3.up);
+                foreach (int side in new[] { -1, 1 })
+                    Solid("Portal Jamb", t, m0 + r * new Vector3(side * (half + 1.1f), 2.6f, 0), new Vector3(2.2f, 5.6f, 1.2f), r, dressed);
+                Solid("Portal Lintel", t, m0 + r * new Vector3(0, clear + 1.0f, 0), new Vector3(half * 2 + 4.4f, 2.0f, 1.3f), r, dressed);
+                Solid("Keystone", t, m0 + r * new Vector3(0, clear + 0.55f, -0.7f), new Vector3(0.8f, 1.1f, 0.3f), r, dressed);
+            }
+        }
+        data.SetHoles(0, 0, solid);
+        Debug.Log($"Luminar: {tn} tunnels on {meta.peakTrail.name}, {holes} terrain cells opened at their mouths.");
+    }
+
+    // The sketchy cliff shelves: timber walkways bolted out over the drop, and a rope rail with posts missing
+    static void Ledges(WorldMeta meta, Terrain terrain)
+    {
+        if (meta.peakTrail == null || meta.peakTrail.ledges == null) return;
+        Transform root = new GameObject(meta.peakTrail.name + " Ledges").transform;
+        Material plank = Matte("Ledge Plank", new Color(0.50f, 0.37f, 0.25f));
+        Material weathered = Matte("Ledge Weathered Plank", new Color(0.58f, 0.50f, 0.40f));
+        Material iron = Matte("Ledge Iron", new Color(0.18f, 0.18f, 0.20f));
+        Material ropeM = Matte("Ledge Rope", new Color(0.72f, 0.62f, 0.44f));
+        float Ground(Vector3 v) => terrain.SampleHeight(v) + terrain.GetPosition().y;
+        int n = 0;
+        foreach (WorldRun run in meta.peakTrail.ledges)
+        {
+            List<Vector3> p = Points(run.points);
+            if (p.Count < 3) continue;
+            Transform t = new GameObject("Ledge").transform;
+            t.SetParent(root, false);
+            Vector3 lastPost = Vector3.zero; bool havePost = false;
+            float walked = 0, nextPlank = 0, nextPost = 0;
+            for (int j = 1; j < p.Count; j++)
+            {
+                Vector3 a = p[j - 1], b = p[j];
+                Vector3 dir = Flat(b) - Flat(a);
+                float step = dir.magnitude;
+                if (step < 0.01f) continue;
+                dir /= step;
+                walked += step;
+                Vector3 side = new Vector3(dir.z, 0, -dir.x);
+                float dropR = b.y - Ground(b + side * 3.5f), dropL = b.y - Ground(b - side * 3.5f);
+                Vector3 outward = dropR > dropL ? side : -side;     // the drop side
+                float drop = Mathf.Max(dropR, dropL);
+                Quaternion r = Quaternion.LookRotation(dir, Vector3.up);
+                if (drop > 3f && walked >= nextPlank)              // planks bolted out over the drop
+                {
+                    nextPlank = walked + 0.85f;
+                    GameObject pl = Solid("Plank", t, b + outward * 1.15f + Vector3.up * 0.04f,
+                        new Vector3(1.5f, 0.09f, 0.75f), r * Quaternion.Euler(0, (n % 5 - 2) * 2.5f, (n % 3 - 1) * 1.5f), n % 4 == 0 ? weathered : plank);
+                    if (n % 3 == 0)
+                        Solid("Bracket", t, b + outward * 1.5f + Vector3.up * -0.55f, new Vector3(0.1f, 1.2f, 0.1f), r * Quaternion.AngleAxis(38f, dir) , iron);
+                    n++;
+                }
+                if (walked >= nextPost)                            // a rope rail, a few posts long gone
+                {
+                    nextPost = walked + 3.2f;
+                    int k = (int)(walked / 3.2f);
+                    if (k % 4 == 3) { havePost = false; continue; }
+                    Vector3 post = b + outward * 1.85f;
+                    post.y = Ground(b) + 0.04f;
+                    Solid("Post", t, post + Vector3.up * 0.55f, new Vector3(0.12f, 1.1f, 0.12f), r * Quaternion.Euler(0, 0, (k % 3 - 1) * 6f), plank);
+                    Vector3 tie = post + Vector3.up * 1.0f;
+                    if (havePost)
+                    {
+                        Vector3 span = tie - lastPost;
+                        GameObject rope = Solid("Rope", t, (tie + lastPost) * 0.5f + Vector3.down * 0.12f, new Vector3(0.04f, 0.04f, span.magnitude),
+                            Quaternion.LookRotation(span.normalized, Vector3.up), ropeM);
+                        Object.DestroyImmediate(rope.GetComponent<BoxCollider>());   // it won't hold you
+                    }
+                    lastPost = tie; havePost = true;
+                }
+            }
+        }
+        Debug.Log($"Luminar: {n} walkway planks on the cliff ledges.");
+    }
+
+    // The basket lift (browser V378): deck, gantry and jib at the top, a bell frame at the foot, a working basket
+    static LuminarUsePoint[] Lift(WorldMeta meta)
+    {
+        WorldLift L = meta.lift;
+        if (L == null || L.head == null || L.head.Length != 3) return new LuminarUsePoint[0];
+        var head = new Vector3(L.head[0], L.head[1], L.head[2]);
+        var foot = new Vector3(L.foot[0], L.foot[1], L.foot[2]);
+        var toward = new Vector3(L.toward[0], 0, L.toward[2]).normalized;   // from the head out over the town
+        Quaternion r = Quaternion.LookRotation(toward, Vector3.up);
+        Vector3 tip = head + toward * L.jib;
+        Material timber = Matte("Lift Timber", new Color(0.48f, 0.34f, 0.22f));
+        Material dark = Matte("Lift Dark Timber", new Color(0.30f, 0.21f, 0.14f));
+        Material iron = Matte("Ledge Iron", new Color(0.18f, 0.18f, 0.20f));
+        Material wicker = Matte("Lift Wicker", new Color(0.70f, 0.56f, 0.34f));
+        Material ropeM = Matte("Ledge Rope", new Color(0.72f, 0.62f, 0.44f));
+        Material bronze = Matte("Lift Bell", new Color(0.70f, 0.52f, 0.22f));
+        Transform root = new GameObject(L.name).transform;
+        Vector3 P(Vector3 at, float x, float y, float z) => at + r * new Vector3(x, y, z);
+
+        // the top: a deck reaching out over the edge, two posts, a crossbeam and the jib to the pulley
+        Solid("Deck", root, P(head, 0, 0.1f, 1.6f), new Vector3(3.4f, 0.25f, 5.6f), r, timber);
+        foreach (int s in new[] { -1, 1 })
+        {
+            Solid("Gantry Post", root, P(head, s * 1.6f, 3.0f, 0.4f), new Vector3(0.3f, 6f, 0.3f), r, dark);
+            Solid("Deck Rail", root, P(head, s * 1.65f, 1.05f, 2.0f), new Vector3(0.1f, 0.1f, 4.6f), r, timber);
+            Solid("Rail Post", root, P(head, s * 1.65f, 0.6f, 3.9f), new Vector3(0.12f, 1.0f, 0.12f), r, timber);
+        }
+        Solid("Crossbeam", root, P(head, 0, 5.9f, 0.4f), new Vector3(3.6f, 0.3f, 0.35f), r, dark);
+        Solid("Jib", root, P(head, 0, 6.2f, (L.jib + 0.4f) * 0.5f), new Vector3(0.32f, 0.32f, L.jib + 1.2f), r, dark);
+        Solid("Jib Brace", root, P(head, 0, 4.9f, 1.8f), new Vector3(0.22f, 0.22f, 3.4f), r * Quaternion.Euler(-35, 0, 0), dark);
+        GameObject wheel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        wheel.name = "Pulley"; wheel.transform.SetParent(root, false);
+        wheel.transform.SetPositionAndRotation(tip + Vector3.up * 5.85f, r * Quaternion.Euler(0, 0, 90));
+        wheel.transform.localScale = new Vector3(0.8f, 0.08f, 0.8f);
+        wheel.GetComponent<Renderer>().sharedMaterial = iron;
+        Object.DestroyImmediate(wheel.GetComponent<Collider>());
+        GameObject drum = GameObject.CreatePrimitive(PrimitiveType.Cylinder);   // the winch, with capstan spokes
+        drum.name = "Winch Drum"; drum.transform.SetParent(root, false);
+        drum.transform.SetPositionAndRotation(P(head, 0, 0.9f, -0.6f), r * Quaternion.Euler(0, 0, 90));
+        drum.transform.localScale = new Vector3(0.7f, 1.1f, 0.7f);
+        drum.GetComponent<Renderer>().sharedMaterial = dark;
+        for (int k = 0; k < 4; k++)
+            Solid("Capstan Spoke", root, P(head, 1.3f, 0.9f, -0.6f), new Vector3(0.08f, 1.8f, 0.08f), r * Quaternion.Euler(k * 45, 0, 0), timber);
+
+        // the foot: a frame with the bell, on the town side of where the basket lands
+        foreach (int s in new[] { -1, 1 })
+            Solid("Bell Frame Post", root, P(foot, s * 1.6f, 1.4f, 1.8f), new Vector3(0.22f, 2.8f, 0.22f), r, dark);
+        Solid("Bell Beam", root, P(foot, 0, 2.85f, 1.8f), new Vector3(3.6f, 0.22f, 0.25f), r, dark);
+        GameObject bell = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        bell.name = "Bell"; bell.transform.SetParent(root, false);
+        bell.transform.SetPositionAndRotation(P(foot, 0, 2.45f, 1.8f), r);
+        bell.transform.localScale = new Vector3(0.45f, 0.55f, 0.45f);
+        bell.GetComponent<Renderer>().sharedMaterial = bronze;
+        Object.DestroyImmediate(bell.GetComponent<Collider>());
+
+        // the basket: a wicker cage, open front and back so you walk in from the deck or the street
+        Transform basket = new GameObject("Basket").transform;
+        basket.SetParent(root, false);
+        basket.SetPositionAndRotation(new Vector3(tip.x, foot.y + 0.05f, tip.z), r);
+        Solid("Basket Floor", basket, basket.position + Vector3.up * 0.06f, new Vector3(1.9f, 0.12f, 1.9f), r, timber);
+        foreach (int s in new[] { -1, 1 })
+        {
+            Solid("Basket Side", basket, basket.position + r * new Vector3(s * 0.92f, 0.6f, 0), new Vector3(0.08f, 1.1f, 1.9f), r, wicker);
+            foreach (int f in new[] { -1, 1 })
+                Solid("Basket Post", basket, basket.position + r * new Vector3(s * 0.92f, 1.2f, f * 0.92f), new Vector3(0.1f, 2.4f, 0.1f), r, dark);
+        }
+        Solid("Basket Hoop", basket, basket.position + Vector3.up * 2.35f, new Vector3(1.95f, 0.1f, 1.95f), r, dark);
+        GameObject rope = Solid("Lift Rope", root, tip + Vector3.up * 3f, new Vector3(0.06f, 1f, 0.06f), Quaternion.identity, ropeM);
+        Object.DestroyImmediate(rope.GetComponent<BoxCollider>());
+
+        var lift = root.gameObject.AddComponent<LuminarLift>();
+        lift.basket = basket; lift.rope = rope.transform;
+        lift.pulley = tip + Vector3.up * 5.85f;
+        lift.footY = foot.y + 0.05f;
+        lift.headY = head.y + 0.1f;                          // flush with the deck
+        lift.headLanding = P(head, 0, 0.35f, 0.2f);
+        lift.footLanding = foot + toward * 2.6f + Vector3.up * 0.3f;
+
+        var stops = new LuminarUsePoint[2];
+        for (int e = 0; e < 2; e++)
+        {
+            var go = new GameObject(e == 0 ? "Lift Foot Landing" : "Lift Head Landing");
+            go.transform.SetParent(root, false);
+            go.transform.position = e == 0 ? new Vector3(tip.x, foot.y + 0.3f, tip.z) + toward * 1.4f : P(head, 0, 0.35f, 1.5f);
+            var use = go.AddComponent<LuminarUsePoint>();
+            use.action = LuminarUsePoint.ActionKind.Ride;
+            use.label = L.name; use.lift = lift; use.liftTop = e == 1;
+            use.reach = 2.6f;
+            stops[e] = use;
+        }
+        Debug.Log($"Luminar: {L.name}, a {head.y - foot.y:0} m ride.");
+        return stops;
+    }
+
     // Stone steps on the hairpin turns: even 16 cm risers (the knight steps up to 30 cm), treads follow the bend
     static void Stairs(WorldMeta meta)
     {
@@ -465,6 +755,28 @@ public static partial class LuminarSceneBuilder
                     Solid("Hall Roof", t, P(9.5f, 5.6f, 0), new Vector3(9.6f, 1.2f, 7.6f), r, slate);
                     labelY = 32f;
                     break;
+                case "lookout":   // the summit dais: a low octagon, a parapet open to the trail, a beacon and a spyglass
+                {
+                    Solid("Dais", t, P(0, 0.12f, 0), new Vector3(7f, 0.24f, 7f), r, grey);
+                    Solid("Dais Corners", t, P(0, 0.12f, 0), new Vector3(7f, 0.24f, 7f), r * Quaternion.Euler(0, 45, 0), grey);
+                    for (int k = 0; k < 8; k++)
+                    {
+                        if (k == 4) continue;   // the gap where the trail arrives
+                        Quaternion kr = r * Quaternion.Euler(0, k * 45f, 0);
+                        Solid("Parapet", t, at + kr * new Vector3(0, 0.65f, 3.75f), new Vector3(2.9f, 0.9f, 0.45f), kr, stone);
+                    }
+                    Column(t, "Beacon Plinth", P(0, 0.24f, 1.8f), 1.1f, 1.2f, grey);
+                    GameObject fire = Solid("Beacon", t, P(0, 1.65f, 1.8f), new Vector3(0.7f, 0.4f, 0.7f), r, Glow("Beacon Fire", new Color(1f, 0.55f, 0.2f), 4f));
+                    Object.DestroyImmediate(fire.GetComponent<BoxCollider>());
+                    var beam = new GameObject("Beacon Light").AddComponent<Light>();
+                    beam.transform.SetParent(fire.transform, false);
+                    beam.type = LightType.Point; beam.range = 16f; beam.intensity = 2.5f; beam.color = new Color(1f, 0.65f, 0.35f); beam.shadows = LightShadows.None;
+                    Solid("Spyglass Post", t, P(-2.2f, 0.8f, 2.6f), new Vector3(0.15f, 1.1f, 0.15f), r, timber);
+                    Solid("Spyglass", t, P(-2.2f, 1.42f, 2.75f), new Vector3(0.12f, 0.12f, 0.8f), r * Quaternion.Euler(-12, 20, 0), slate);
+                    Solid("Bench", t, P(2.0f, 0.5f, -0.4f), new Vector3(0.6f, 0.2f, 2.2f), r, timber);
+                    labelY = 6f;
+                    break;
+                }
                 case "ruin":   // broken walls of the old chapel
                     Solid("Wall N", t, P(0, 1.8f, 4f), new Vector3(8f, 3.6f, 0.7f), r, grey);
                     Solid("Wall W", t, P(-4f, 1.1f, 0.5f), new Vector3(0.7f, 2.2f, 7f), r, grey);
