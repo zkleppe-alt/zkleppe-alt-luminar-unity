@@ -3,20 +3,20 @@
 Everything is drawn on a 1000 x 1100 map, north up, x to the east, y to the SOUTH (like the plan page).
 build_world.py turns it into Unity terrain. Edit this file and rerun to reshape the world.
 """
-MAP_W, MAP_H = 1000, 1100
+MAP_W, MAP_H = 1000, 1200   # 1200 tall: room for the southern isles
 WORLD_SCALE = 2.0                          # agreed: 2x the browser game's distances
 METRES_PER_UNIT = 760 * 1.5 / 1000 * WORLD_SCALE   # browser 760 tiles x 1.5 m, spread over 1000 units -> 2.28 m
 SEA_LEVEL = 20.0                           # metres; terrain spans 0..MAX_HEIGHT
 MAX_HEIGHT = 700.0
 
-COAST = [(70,95),(150,60),(260,72),(360,50),(470,66),(560,45),(680,60),(780,40),(880,70),(950,130),(968,230),(932,300),
+COAST = [(70,110),(105,60),(150,18),(205,6),(262,16),(300,48),(360,52),(470,66),(560,45),(680,60),(780,40),(880,70),(950,130),(968,230),(932,300),
          (952,400),(925,500),(960,580),(985,660),(952,742),(932,820),(902,880),(882,960),(800,1010),(704,1002),(662,1032),
          (620,1002),(540,1022),(450,1042),(360,1012),(262,1040),(180,1002),(110,962),(80,900),(50,820),(70,730),(40,650),
          (76,560),(45,470),(70,380),(40,290),(60,200)]
 
 # Ranges: (name, centre line, peak metres above the land, half-width metres, ridged?)
 RIDGES = [
-    ("Hearth Fells",   [(112,132),(200,118),(292,124)],             90, 230, False),
+    ("Scholar's Mount",[(158,54),(199,32),(246,54)],                300, 330, True),   # the Northern Reach; Mario's tower on top
     ("Ironback Hills", [(132,322),(200,362),(234,410),(252,508)],   130, 240, True),
     ("Crystal Massif", [(524,124),(640,102),(760,92),(822,142)],    430, 420, True),
     ("The Divide",     [(602,282),(616,402),(582,562),(562,628)],   170, 230, True),
@@ -24,12 +24,17 @@ RIDGES = [
     ("Dust Rim SW",    [(318,520),(352,566),(408,588)],              55, 140, False),   # gap at x 410-480: the Thorn Gap
     ("Dust Rim SE",    [(486,588),(536,566),(560,520)],              60, 140, False),
     ("Stormgate Heights",[(700,902),(780,912),(852,912)],            75, 140, False),
+    ("Aldric's Bluff",  [(126,644),(172,636)],                         30,  55, False),   # the waterfall cave
 ]
 VOLCANO = dict(x=875, y=168, height=390, radius_m=260, crater_m=42)
 
 # Regions (soft-edged) that shape the ground and its paint
 REGIONS = {
-    "fells":   [(90,112),(300,92),(332,160),(252,212),(122,200)],
+    "fells":   [(100,60),(300,52),(330,150),(268,200),(120,196)],          # the Reach's green slopes
+    "disillusion": [(62,520),(210,518),(246,600),(232,720),(200,830),(100,846),(55,760),(56,620)],  # Forest of Disillusionment
+    "mistral": [(118,1112),(150,1092),(205,1092),(234,1118),(214,1150),(160,1156),(124,1140)],
+    "tabor":   [(392,1128),(420,1098),(462,1106),(474,1144),(446,1178),(404,1170)],
+    "sunfall": [(632,1124),(660,1090),(718,1088),(748,1122),(724,1160),(664,1162)],
     "iron":    [(92,300),(252,288),(302,360),(292,520),(200,562),(110,502),(80,402)],
     "scrub":   [(300,232),(520,212),(585,300),(585,480),(520,568),(392,590),(300,520),(282,380)],
     "basin":   [(330,260),(500,242),(552,305),(552,462),(498,532),(402,552),(330,494),(312,380)],
@@ -45,12 +50,17 @@ SALT_PAN = dict(x=420, y=420, rx=58, ry=30)
 # Lakes: level None = settle on the ground where it lies
 LAKES = [
     dict(name="Crystal Lake", x=650, y=226, rx=46, ry=22, level=None),
+    dict(name="The Tarn", x=232, y=89, rx=9, ry=6.5, level=None),          # Northern Reach mountain lake (fishing)
+    dict(name="Glade Pool", x=238, y=128, rx=4, ry=3.5, level=None),        # below the waterfall
+    dict(name="Aldric's Pool", x=150, y=652, rx=6, ry=4, level=None),       # under the falls by Sir Aldric's cave
     dict(name="Shadow Mere",  x=862, y=692, rx=52, ry=30, level=21.2),
     dict(name="Saltmere Lagoon", x=212, y=936, rx=62, ry=28, level=SEA_LEVEL),
 ]
 # Rivers flow from the first point to the last; widths in metres
 RIVERS = [
-    dict(name="Hearth River",  width=13, pts=[(150,110),(172,162),(192,222),(250,282),(306,342),(300,452),(286,532),(266,622),(232,722),(202,822),(190,900),(205,930)]),
+    dict(name="Hearth River",  width=13, pts=[(128,150),(160,182),(192,222),(250,282),(306,342),(300,452),(286,532),(266,622),(240,722),(214,822),(196,900),(205,930)]),
+    dict(name="Tarn Beck",     width=6,  pts=[(236,96),(240,126),(232,160),(212,186),(186,204)], from_lake="The Tarn"),
+    dict(name="Aldric's Run",  width=5,  pts=[(156,655),(200,674),(240,700)], from_lake="Aldric's Pool"),
     dict(name="Iron Beck",     width=8,  pts=[(150,432),(212,452),(298,462)]),
     dict(name="Great River",   width=20, pts=[(650,248),(660,340),(690,420),(680,520),(670,600),(660,700),(650,800),(645,900),(640,1015)], from_lake="Crystal Lake"),
     dict(name="Shadow Branch", width=11, pts=[(670,622),(742,652),(812,682),(840,690)]),
@@ -61,13 +71,34 @@ DRY_WASHES = [[(360,282),(392,352),(414,404)], [(522,332),(462,400),(444,414)]]
 
 # Villages in chapter order (0 = not a chapter). Plot radius in metres.
 VILLAGES = [
-    ("Hearthvale",195,230,1,70),("Ironhold",160,430,2,60),("Homestead",265,640,0,70),("Saltmere",150,925,3,65),
+    ("Hearthvale",195,230,1,70),("Ironhold",160,430,2,60),("Homestead",150,690,0,85),("Saltmere",150,925,3,65),
     ("Thornwood",440,790,4,65),("Dusthaven",470,470,5,60),("Crystalpeak",594,236,6,55),("Ashfield",760,470,7,65),
     ("Stormgate",650,955,8,95),("Shadowmere",842,762,9,60),("Hellgate",875,170,10,50),
+    ("Highmeadow",164,135,0,45),     # the Reach's hamlet: shepherds, beekeeper, the school's farm
+]
+# Places that are not villages: (name, kind, x, y, flat radius m, facing degrees: 0 = arch spans east-west)
+LANDMARKS = [
+    ("The Scholar's Way", "arch", 199, 182, 14, 0),                   # the seminary gate north of Hearthvale
+    ("Mario's Tower School", "tower", 199, 34, 30, 0),               # the seminary on the summit
+    ("Ruined Chapel", "ruin", 243, 146, 12, 0),
+    ("Hermit's Cell", "cell", 161, 68, 8, 0),
+    ("Forest of Disillusionment", "arch", 150, 528, 12, 0),          # north hollow, from the Ironhold road
+    ("Forest of Disillusionment ", "arch", 150, 840, 12, 0),         # south hollow, from the Saltmere road
+    ("Old Man Mario's Hut", "hut", 214, 690, 10, 0),                 # wood's edge east of the Homestead
+    ("Aldric's Falls", "cave", 150, 640, 10, 0),                     # Sir Aldric's retreat behind the waterfall
+    ("Mistral Isle", "isle", 176, 1124, 10, 0),
+    ("Mount Tabor", "isle", 432, 1138, 10, 0),
+    ("Sunfall Atoll", "isle", 690, 1094, 8, 0),
+]
+# The three southern isles (Mistral's downs, Mount Tabor's peak, Sunfall's low atoll), shaped by these regions
+ISLANDS = [
+    dict(name="Mistral Isle", region="mistral", kind="downs", peak=45),
+    dict(name="Mount Tabor", region="tabor", kind="peak", peak=230, x=432, y=1138),
+    dict(name="Sunfall Atoll", region="sunfall", kind="atoll", x=690, y=1125, lagoon=(26, 18)),
 ]
 ROADS = [  # chapter path, then the Homestead link
     [(195,230),(245,300),(292,360),(250,412),(160,430)],
-    [(160,430),(255,470),(290,540),(265,640),(232,760),(190,870),(150,925)],
+    [(160,430),(255,470),(290,540),(282,640),(254,760),(206,870),(150,925)],
     [(150,925),(255,965),(350,935),(410,860),(440,790)],
     [(440,790),(452,700),(430,610),(470,470)],
     [(470,470),(518,385),(560,300),(594,236)],
@@ -75,7 +106,14 @@ ROADS = [  # chapter path, then the Homestead link
     [(760,470),(692,560),(672,700),(656,850),(650,955)],
     [(650,955),(748,882),(812,812),(842,762)],
     [(842,762),(900,600),(912,462),(892,300),(875,170)],
-    [(195,230),(262,300),(300,380),(296,500),(265,640)],
+]
+# Paths: narrower trails (the Scholar's Way switchbacks, the forest tracks)
+PATHS = [
+    [(199,212),(199,182),(226,166),(176,150),(226,132),(178,114),(222,98),(178,80),(220,64),(186,48),(199,36)],
+    [(176,150),(164,135)],                                   # to Highmeadow
+    [(255,470),(204,502),(150,528),(140,585),(150,650)],     # north hollow to the Homestead
+    [(206,870),(150,840),(146,770),(150,730)],               # south hollow to the Homestead
+    [(150,690),(214,690)],                                   # to Mario's hut
 ]
 
 # Ground paint, in Unity layer order. Colours are the art bible's starting palette.
@@ -91,5 +129,5 @@ LAYERS = [
 TREE_KINDS = ["Oak", "Thornwood giant", "Pine", "Orchard", "Willow", "Dead tree", "Shrub"]
 TREE_CELL = 5.0            # metres between candidate spots; lower = denser everywhere
 # Orchard blocks in map units: (x0, y0, x1, y1) laid out in rows near the farming villages
-ORCHARDS = [(150, 245, 176, 268), (288, 598, 322, 630), (232, 664, 262, 690)]
+ORCHARDS = [(150, 245, 176, 268), (100, 662, 118, 690), (182, 668, 196, 692)]   # Hearthvale, and the Homestead meadow
 OASIS = ("Dusthaven", 30, 60)   # trees in a ring this many map units from the village: an oasis

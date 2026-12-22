@@ -17,10 +17,11 @@ public static partial class LuminarSceneBuilder
     [Serializable] class WorldMeta
     {
         public float[] size; public int heightRes; public int alphaRes; public float seaLevel; public int splats;
-        public WorldLayer[] layers; public WorldVillage[] villages; public WorldRiver[] rivers; public WorldLake[] lakes;
+        public WorldLayer[] layers; public WorldVillage[] villages; public WorldLandmark[] landmarks; public WorldRiver[] rivers; public WorldLake[] lakes;
     }
     [Serializable] class WorldLayer { public string name; public float[] color; }
     [Serializable] class WorldVillage { public string name; public int chapter; public float x, y, z; public float radius; }
+    [Serializable] class WorldLandmark { public string name, kind; public float x, y, z, radius, facing; }
     [Serializable] class WorldRiver { public string name; public float[] points; }   // x, water y, z, half-width repeating
     [Serializable] class WorldLake { public string name; public float x, z, rx, rz, level; }
 
@@ -68,7 +69,11 @@ public static partial class LuminarSceneBuilder
             EditorUtility.DisplayProgressBar("Luminar world", "Water", 0.8f);
             BuildWater(meta);
             EditorUtility.DisplayProgressBar("Luminar world", "Village plots", 0.9f);
-            Transform[] plots = VillagePlots(meta);
+            Transform[] villagePlots = VillagePlots(meta);
+            Transform[] places = Landmarks(meta);
+            Transform[] plots = new Transform[villagePlots.Length + places.Length];
+            villagePlots.CopyTo(plots, 0);
+            places.CopyTo(plots, villagePlots.Length);
 
             // The knight starts on the Hearthvale plot; T / Shift+T jump between plots for testing.
             LuminarKnight knight = MakeKnight(plots[0].position + Vector3.up * 0.2f);
@@ -80,7 +85,9 @@ public static partial class LuminarSceneBuilder
             knight.interactions = interactor;
             var travel = knight.gameObject.AddComponent<LuminarTravelKeys>();
             travel.stops = plots;
-            travel.names = Array.ConvertAll(meta.villages, v => v.name);
+            var stopNames = new System.Collections.Generic.List<string>(Array.ConvertAll(meta.villages, v => v.name));
+            if (meta.landmarks != null) stopNames.AddRange(Array.ConvertAll(meta.landmarks, l => l.name));
+            travel.names = stopNames.ToArray();
             knight.orbit.distance = 4.2f;
             knight.orbit.pivotHeight = 1.55f;
             knight.orbit.shoulder = 0.55f;
@@ -304,5 +311,111 @@ public static partial class LuminarSceneBuilder
             labelGo.AddComponent<LuminarFaceCamera>();
         }
         return plots;
+    }
+
+    // ---------- landmarks: the seminary, its gate, the forest arches, the huts, the ruin and the cave ----------
+
+    static Transform[] Landmarks(WorldMeta meta)
+    {
+        if (meta.landmarks == null) return new Transform[0];
+        Transform root = new GameObject("Landmarks").transform;
+        Material stone = Matte("Look Stone", SunlitStone);
+        Material grey = Matte("Landmark Grey Stone", new Color(0.62f, 0.60f, 0.58f));
+        Material timber = Matte("Look Timber", WarmTimber);
+        Material roof = Matte("Look Roof", Terracotta);
+        Material slate = Matte("Landmark Slate", new Color(0.30f, 0.33f, 0.40f));
+        Material dark = Matte("Landmark Shadow", new Color(0.08f, 0.08f, 0.10f));
+        Material falls = Matte("Look Falls", new Color(0.85f, 0.93f, 0.97f));
+        Material forestSign = Matte("Landmark Forest Green", new Color(0.16f, 0.29f, 0.16f));
+        var stops = new Transform[meta.landmarks.Length];
+        for (int i = 0; i < meta.landmarks.Length; i++)
+        {
+            WorldLandmark l = meta.landmarks[i];
+            var at = new Vector3(l.x, l.y, l.z);
+            Transform t = new GameObject(l.name).transform;
+            t.SetParent(root, false);
+            t.SetPositionAndRotation(at, Quaternion.Euler(0, l.facing, 0));
+            Quaternion r = t.rotation;
+            Vector3 P(float x, float y, float z) => at + r * new Vector3(x, y, z);
+            float labelY = 8f;
+            switch (l.kind)
+            {
+                case "arch":   // two pillars and a lintel across the road, the name carved on a board
+                {
+                    bool forest = l.name.StartsWith("Forest");
+                    Material m = forest ? timber : stone;
+                    Solid("Pillar W", t, P(-2.8f, 2.6f, 0), new Vector3(1.1f, 5.2f, 1.1f), r, m);
+                    Solid("Pillar E", t, P(2.8f, 2.6f, 0), new Vector3(1.1f, 5.2f, 1.1f), r, m);
+                    Solid("Lintel", t, P(0, 5.6f, 0), new Vector3(7.4f, 0.9f, 1.3f), r, m);
+                    GameObject board = Solid("Name Board", t, P(0, 4.5f, -0.7f), new Vector3(4.6f, 0.9f, 0.12f), r, forest ? forestSign : timber);
+                    Object.DestroyImmediate(board.GetComponent<BoxCollider>());
+                    labelY = 7.5f;
+                    break;
+                }
+                case "tower":  // the seminary: a round tower with a hall beside it
+                    Column(t, "Tower", at, 9f, 24f, grey);
+                    Column(t, "Tower Parapet", at + Vector3.up * 24f, 10.4f, 1.4f, grey);
+                    Column(t, "Tower Roof", at + Vector3.up * 25.4f, 7.5f, 3.5f, slate);
+                    Solid("Tower Door", t, P(0, 1.3f, -4.45f), new Vector3(1.4f, 2.6f, 0.2f), r, dark);
+                    for (int w = 0; w < 4; w++)
+                    {
+                        Quaternion wr = r * Quaternion.Euler(0, w * 90 + 45, 0);
+                        GameObject win = Solid("Window", t, at + wr * new Vector3(0, 14f + (w % 2) * 4f, -4.52f), new Vector3(0.8f, 1.4f, 0.1f), wr, dark);
+                        Object.DestroyImmediate(win.GetComponent<BoxCollider>());
+                    }
+                    Solid("Lecture Hall", t, P(9.5f, 2.5f, 0), new Vector3(9f, 5f, 7f), r, grey);
+                    Solid("Hall Roof", t, P(9.5f, 5.6f, 0), new Vector3(9.6f, 1.2f, 7.6f), r, slate);
+                    labelY = 32f;
+                    break;
+                case "ruin":   // broken walls of the old chapel
+                    Solid("Wall N", t, P(0, 1.8f, 4f), new Vector3(8f, 3.6f, 0.7f), r, grey);
+                    Solid("Wall W", t, P(-4f, 1.1f, 0.5f), new Vector3(0.7f, 2.2f, 7f), r, grey);
+                    Solid("Wall E stub", t, P(4f, 2.6f, 2f), new Vector3(0.7f, 5.2f, 3f), r, grey);
+                    Solid("Fallen Block", t, P(1.5f, 0.35f, -2f), new Vector3(1.6f, 0.7f, 1f), r * Quaternion.Euler(0, 25, 0), grey);
+                    Solid("Fallen Block 2", t, P(-1.8f, 0.3f, -3f), new Vector3(1.2f, 0.6f, 0.9f), r * Quaternion.Euler(0, -40, 0), grey);
+                    labelY = 8f;
+                    break;
+                case "cell":   // the hermit's stone cell
+                    Solid("Cell", t, P(0, 1.3f, 0), new Vector3(3.4f, 2.6f, 3.4f), r, grey);
+                    Solid("Cell Roof", t, P(0, 2.8f, 0), new Vector3(3.9f, 0.4f, 3.9f), r, slate);
+                    Solid("Cell Door", t, P(0, 0.9f, -1.72f), new Vector3(0.9f, 1.8f, 0.1f), r, dark);
+                    labelY = 6f;
+                    break;
+                case "hut":    // Old Man Mario's hut at the wood's edge
+                    Solid("Hut", t, P(0, 1.5f, 0), new Vector3(4.5f, 3f, 4f), r, timber);
+                    Solid("Hut Roof W", t, P(-1.2f, 3.5f, 0), new Vector3(3f, 0.25f, 4.8f), r * Quaternion.Euler(0, 0, 32), roof);
+                    Solid("Hut Roof E", t, P(1.2f, 3.5f, 0), new Vector3(3f, 0.25f, 4.8f), r * Quaternion.Euler(0, 0, -32), roof);
+                    Solid("Hut Door", t, P(0, 1f, -2.02f), new Vector3(1f, 2f, 0.1f), r, dark);
+                    labelY = 7f;
+                    break;
+                case "cave":   // Sir Aldric's cave behind a waterfall in the bluff
+                {
+                    GameObject rock = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                    rock.name = "Bluff Rock";
+                    rock.transform.SetParent(t, false);
+                    rock.transform.position = P(0, 4f, 4f);
+                    rock.transform.localScale = new Vector3(16f, 12f, 9f);
+                    rock.GetComponent<Renderer>().sharedMaterial = grey;
+                    Solid("Cave Mouth", t, P(0, 1.6f, -0.3f), new Vector3(2.6f, 3.2f, 0.2f), r, dark);
+                    GameObject fall = Solid("Waterfall", t, P(0, 4.5f, -0.6f), new Vector3(3.2f, 9f, 0.25f), r, falls);
+                    Object.DestroyImmediate(fall.GetComponent<BoxCollider>());   // walk through the falls into the cave
+                    labelY = 12f;
+                    break;
+                }
+            }
+            var labelGo = new GameObject("Name");
+            labelGo.transform.SetParent(t, false);
+            labelGo.transform.position = at + Vector3.up * labelY;
+            var label = labelGo.AddComponent<TextMeshPro>();
+            label.text = l.name;
+            label.fontSize = 20;
+            label.alignment = TextAlignmentOptions.Center;
+            label.color = new Color(1f, 0.93f, 0.75f);
+            label.outlineWidth = 0.2f;
+            label.rectTransform.sizeDelta = new Vector2(30, 6);
+            labelGo.AddComponent<LuminarFaceCamera>();
+            stops[i] = t;
+        }
+        return stops;
     }
 }

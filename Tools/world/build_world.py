@@ -82,6 +82,12 @@ print(f"world {WORLD_X:.0f} x {WORLD_Z:.0f} m, working grid {GW} x {GH}")
 
 # ---------- land and sea ----------
 land = poly_mask(P.COAST)
+yy, xx = np.mgrid[0:GH, 0:GW].astype(np.float32)
+for I in P.ISLANDS:
+    land = np.maximum(land, poly_mask(P.REGIONS[I["region"]]))
+    if I["kind"] == "atoll":
+        lx, ly = px((I["x"], I["y"])); rx_, ry_ = (v * MPU / CELL for v in I["lagoon"])
+        land[((xx - lx) / rx_) ** 2 + ((yy - ly) / ry_) ** 2 < 1] = 0
 inland = cv2.distanceTransform((land > 0.5).astype(np.uint8), cv2.DIST_L2, cv2.DIST_MASK_PRECISE) * CELL
 offshore = cv2.distanceTransform((land < 0.5).astype(np.uint8), cv2.DIST_L2, cv2.DIST_MASK_PRECISE) * CELL
 n_low, n_mid = fbm(900, 4, 1), fbm(220, 4, 2)
@@ -105,11 +111,22 @@ for name, pts, peak, half_w, ridged in P.RIDGES:
 
 # Hellgate volcano: a cone with a crater
 vx, vy = px((P.VOLCANO["x"], P.VOLCANO["y"]))
-yy, xx = np.mgrid[0:GH, 0:GW].astype(np.float32)
 dv = np.hypot(xx - vx, yy - vy) * CELL
 cone = P.VOLCANO["height"] * np.clip(1 - dv / P.VOLCANO["radius_m"], 0, 1) ** 1.35
 crater = np.clip(1 - dv / P.VOLCANO["crater_m"], 0, 1)
 h = np.maximum(h, h * 0.4 + cone) - 70 * smooth(0, 1, crater)
+
+# The isles: Mistral's rolling downs, Mount Tabor's peak, Sunfall's low sandy ring
+for I in P.ISLANDS:
+    im = poly_mask(P.REGIONS[I["region"]], 40)
+    if I["kind"] == "downs":
+        h += im * I["peak"] * (0.4 + 0.6 * fbm(160, 3, 21))
+    elif I["kind"] == "peak":
+        tx_, ty_ = px((I["x"], I["y"]))
+        dt_ = np.hypot(xx - tx_, yy - ty_) * CELL
+        h += im * I["peak"] * (0.5 + 0.5 * np.cos(np.pi * np.clip(dt_ / 105, 0, 1))) * (0.75 + 0.35 * fbm(70, 3, 22))
+    elif I["kind"] == "atoll":
+        h = np.where(im > 0.05, np.minimum(h, P.SEA_LEVEL + 1.5 + 2.5 * n_mid), h)
 
 # Low wet ground: the marsh and Thornwood lowland
 marsh = poly_mask(P.REGIONS["marsh"], 90)
@@ -183,10 +200,18 @@ for name, x, y, ch, rad in P.VILLAGES:
     cx, cy = px((x, y)); d = np.hypot(xx - cx, yy - cy) * CELL
     core = d < rad
     level = max(float(np.median(h[core])), P.SEA_LEVEL + 2.5)
-    w = smooth(rad + 45, rad, d)
+    w = smooth(rad + 45, rad, d) * smooth(2, 8, river_edge)     # keep any river channel that runs through
     h = h * (1 - w) + level * w
     village_info.append(dict(name=name, chapter=ch, x=round(x * MPU, 1), z=round((P.MAP_H - y) * MPU, 1), y=round(level, 2), radius=rad))
 print("villages", [(v["name"], round(v["y"])) for v in village_info])
+landmark_info = []
+for name, kind, x, y, rad, face in P.LANDMARKS:
+    cx, cy = px((x, y)); d = np.hypot(xx - cx, yy - cy) * CELL
+    level = max(float(np.median(h[d < rad])), P.SEA_LEVEL + 2.0)
+    w = smooth(rad + 18, rad, d) * smooth(2, 8, river_edge)
+    h = h * (1 - w) + level * w
+    landmark_info.append(dict(name=name.strip(), kind=kind, x=round(x * MPU, 1), z=round((P.MAP_H - y) * MPU, 1), y=round(level, 2), radius=rad, facing=face))
+print("landmarks", [(l["name"], round(l["y"])) for l in landmark_info])
 
 h = np.clip(h, 0, P.MAX_HEIGHT - 1)
 
@@ -199,16 +224,21 @@ W["Fell grass"] = poly_mask(P.REGIONS["fells"], 60) * 1.5
 W["Iron rock"] = poly_mask(P.REGIONS["iron"], 60) * 1.6
 W["Dry scrub"] = poly_mask(P.REGIONS["scrub"], 90) * 1.4
 W["Desert sand"] = poly_mask(P.REGIONS["basin"], 70) * 2.2
-W["Forest floor"] = np.maximum(poly_mask(P.REGIONS["thorn"], 60), poly_mask(P.REGIONS["conifer"], 60)) * 1.6
+W["Forest floor"] = np.maximum.reduce([poly_mask(P.REGIONS[k], 60) for k in ("thorn", "conifer", "disillusion")]) * 1.6
+W["Fell grass"] = np.maximum(W["Fell grass"], poly_mask(P.REGIONS["mistral"], 30) * 1.6)
 W["Ash"] = np.maximum(poly_mask(P.REGIONS["ash"], 80) * 1.6, poly_mask(P.REGIONS["hellgate"], 50) * 2.4)
 W["Marsh"] = np.maximum(poly_mask(P.REGIONS["marsh"], 70), poly_mask(P.REGIONS["saltmarsh"], 70)) * 1.7
 sp = P.SALT_PAN; spx, spy = px((sp["x"], sp["y"]))
 pan = smooth(1.25, 0.8, ((xx - spx) / (sp["rx"] * MPU / CELL)) ** 2 + ((yy - spy) / (sp["ry"] * MPU / CELL)) ** 2)
-W["Sand and salt"] = np.maximum(pan * 4, smooth(P.SEA_LEVEL + 3.5, P.SEA_LEVEL + 1.0, h) * (land > 0.3) * 3)
+W["Sand and salt"] = np.maximum.reduce([pan * 4, smooth(P.SEA_LEVEL + 3.5, P.SEA_LEVEL + 1.0, h) * (land > 0.3) * 3,
+                                     poly_mask(P.REGIONS["sunfall"], 20) * 5])
 road = np.full((GH, GW), np.inf, np.float32)
 for r in P.ROADS: road = np.minimum(road, line_field(r)[0])
-W["Road dirt"] = smooth(3.8, 2.2, road) * 6
-W["Rock"] = smooth(32, 42, slope) * 4 + smooth(240, 300, h) * 2
+paths = np.full((GH, GW), np.inf, np.float32)
+for r in P.PATHS: paths = np.minimum(paths, line_field(r)[0])
+W["Road dirt"] = np.maximum(smooth(3.8, 2.2, road), smooth(2.2, 1.2, paths)) * 6
+road = np.minimum(road, paths + 1.5)          # paths keep trees off them too
+W["Rock"] = smooth(32, 42, slope) * 4 + smooth(240, 300, h) * 2 + poly_mask(P.REGIONS["tabor"], 30) * smooth(90, 160, h) * 3
 W["Snow"] = smooth(330, 370, h + 25 * n_mid) * 8 * (1 - poly_mask(P.REGIONS["hellgate"], 60))   # a hot volcano keeps no snow
 names = [n for n, _ in P.LAYERS]
 stack = np.stack([W.get(n, np.zeros_like(h)) for n in names]).astype(np.float32)
@@ -229,20 +259,23 @@ for v in village_info:
 ok = (at(land, cx_, cy_) > 0.5) & (hh > P.SEA_LEVEL + 3) & ~at(wet, cx_, cy_) & (re_ > 3) & (sl < 40) & (rd > 6) & ~plot_clear
 ok &= at(W["Snow"], cx_, cy_) < 0.5
 m = lambda name, blur=40: at(poly_mask(P.REGIONS[name], blur), cx_, cy_)
-fells, iron, scrub, basin, thornm, conif, ash, marshm, saltm, hell = (m(k) for k in
-    ["fells", "iron", "scrub", "basin", "thorn", "conifer", "ash", "marsh", "saltmarsh", "hellgate"])
+fells, iron, scrub, basin, thornm, conif, ash, marshm, saltm, hell, dis, mis, tab, sun = (m(k) for k in
+    ["fells", "iron", "scrub", "basin", "thorn", "conifer", "ash", "marsh", "saltmarsh", "hellgate", "disillusion", "mistral", "tabor", "sunfall"])
+for l in landmark_info:
+    plot_clear |= np.hypot(cx_ - l["x"] / CELL, cy_ - (WORLD_Z - l["z"]) / CELL) * CELL < l["radius"] + 8
 copse = at(smooth(0.58, 0.68, fbm(420, 3, 11)), cx_, cy_)        # clumps of woodland in open country
 lowland = smooth(160, 110, hh)
 dry = np.maximum(basin, 0.6 * scrub)
 pine_band = smooth(95, 140, hh) * smooth(330, 290, hh)
-open_land = np.clip(1 - np.maximum.reduce([fells, iron, scrub, thornm, conif, ash, marshm, saltm, hell]), 0, 1)
+open_land = np.clip(1 - np.maximum.reduce([fells, iron, scrub, thornm, conif, ash, marshm, saltm, hell, dis, mis, tab, sun]), 0, 1)
 dens = np.zeros((len(P.TREE_KINDS), cx_.size), np.float32)      # chance per 5 m cell
-dens[0] = open_land * lowland * (0.025 + 0.38 * copse) + fells * 0.06 + thornm * 0.50
-dens[1] = thornm * 0.025
-dens[2] = np.maximum(conif * 0.55, pine_band * 0.45) * (1 - dry) * (1 - ash) * (1 - hell) + iron * 0.04
+dens[0] = open_land * lowland * (0.025 + 0.38 * copse) + fells * 0.06 + thornm * 0.50 + dis * 0.55 + mis * 0.02 * (1 + 8 * copse)
+dens[1] = thornm * 0.025 + dis * 0.012
+dens[2] = np.maximum(conif * 0.55, pine_band * 0.45) * (1 - dry) * (1 - ash) * (1 - hell) + iron * 0.04 + dis * 0.2 + tab * 0.3
 dens[4] = (re_ < 22) * lowland * 0.30 * (1 - dry) + marshm * 0.06
 dens[5] = ash * 0.03 + hell * smooth(260, 200, hh) * 0.03 + marshm * 0.04
-dens[6] = scrub * (1 - basin) * 0.07 + iron * 0.08 + saltm * 0.03 + fells * 0.02
+dens[6] = scrub * (1 - basin) * 0.07 + iron * 0.08 + saltm * 0.03 + fells * 0.02 + mis * 0.05 + sun * 0.06 + tab * 0.04
+dens[4] += sun * 0.03
 dens *= ok[None, :]
 dens[[0, 1, 3, 4, 5, 6]] *= (sl < 33)[None, :]          # only pines cling to the steepest slopes
 total = dens.sum(0)
@@ -282,7 +315,7 @@ for k in range(math.ceil(len(names) / 4)):
 roads3 = [[[round(px_[0] * MPU, 1), round((P.MAP_H - px_[1]) * MPU, 1)] for px_ in catmull(r, step=20)] for r in P.ROADS]
 meta = dict(size=[round(WORLD_X, 2), P.MAX_HEIGHT, round(WORLD_Z, 2)], heightRes=HRES, alphaRes=ARES, seaLevel=P.SEA_LEVEL,
             layers=[dict(name=n, color=list(c)) for n, c in P.LAYERS], splats=math.ceil(len(names) / 4),
-            villages=village_info, rivers=river_info, lakes=lake_info, roads=[dict(points=[v for p in r for v in p]) for r in roads3])
+            villages=village_info, landmarks=landmark_info, rivers=river_info, lakes=lake_info, roads=[dict(points=[v for p in r for v in p]) for r in roads3])
 json.dump(meta, open(os.path.join(OUT, "world.json"), "w"), indent=1)
 
 # ---------- preview: painted map with hill shading ----------
@@ -311,6 +344,10 @@ for v in village_info:
     cv2.circle(img, c, 9, (20, 20, 20), 2, cv2.LINE_AA)
     cv2.putText(img, v["name"], (c[0] + 12, c[1] - 8), cv2.FONT_HERSHEY_DUPLEX, 0.6, (20, 20, 20), 4, cv2.LINE_AA)
     cv2.putText(img, v["name"], (c[0] + 12, c[1] - 8), cv2.FONT_HERSHEY_DUPLEX, 0.6, (255, 255, 255), 1, cv2.LINE_AA)
+for l in landmark_info:
+    c = (int(l["x"] / WORLD_X * 1000), int((WORLD_Z - l["z"]) / WORLD_Z * img.shape[0]))
+    cv2.drawMarker(img, c, (255, 255, 255), cv2.MARKER_DIAMOND, 12, 3, cv2.LINE_AA)
+    cv2.drawMarker(img, c, (30, 30, 30), cv2.MARKER_DIAMOND, 12, 1, cv2.LINE_AA)
 Image.fromarray(img).save(os.path.join(OUT, "preview.png"))
 
 # ---------- checks ----------
