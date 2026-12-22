@@ -2,25 +2,25 @@
  "village": "Hearthvale",
  "centre": [
   444.6,
-  51.82,
+  52.32,
   2667.6
  ],
  "square": {
-  "x": -17.0,
-  "z": -12.0,
-  "w": 28.0,
-  "d": 22.0,
+  "x": -20.74,
+  "z": -14.64,
+  "w": 34.0,
+  "d": 27.0,
   "yaw": 0.0
  },
  "buildings": [
   {
    "kind": "chapel",
    "name": "Hearthvale Chapel",
-   "x": -39,
-   "z": -12,
-   "yaw": 90.0,
-   "w": 8.0,
-   "d": 14.0,
+   "x": -52,
+   "z": -14.6,
+   "yaw": 90.1,
+   "w": 10.8,
+   "d": 18.9,
    "resident": "The chapel",
    "lines": [
     "The door is barred from inside. Something stirs beneath the floor.",
@@ -30,8 +30,8 @@
   {
    "kind": "well",
    "name": "The Well",
-   "x": -17.0,
-   "z": -12.0,
+   "x": -20.74,
+   "z": -14.64,
    "yaw": 0,
    "w": 2.4,
    "d": 2.4
@@ -39,71 +39,71 @@
   {
    "kind": "stall",
    "name": "Market Stall 1",
-   "x": -28.0,
-   "z": -3.5,
+   "x": -32.74,
+   "z": -4.14,
    "yaw": 180.0,
-   "w": 3.4,
-   "d": 2.2
+   "w": 4.59,
+   "d": 2.97
   },
   {
    "kind": "stall",
    "name": "Market Stall 2",
-   "x": -22.0,
-   "z": -3.5,
+   "x": -25.74,
+   "z": -4.14,
    "yaw": 180.0,
-   "w": 3.4,
-   "d": 2.2
+   "w": 4.59,
+   "d": 2.97
   },
   {
    "kind": "stall",
    "name": "Market Stall 3",
-   "x": -16.0,
-   "z": -3.5,
+   "x": -18.74,
+   "z": -4.14,
    "yaw": 180.0,
-   "w": 3.4,
-   "d": 2.2
+   "w": 4.59,
+   "d": 2.97
   },
   {
    "kind": "stall",
    "name": "Market Stall 4",
-   "x": -28.0,
-   "z": -20.5,
+   "x": -32.74,
+   "z": -25.14,
    "yaw": 0.0,
-   "w": 3.4,
-   "d": 2.2
+   "w": 4.59,
+   "d": 2.97
   },
   {
    "kind": "stall",
    "name": "Market Stall 5",
-   "x": -22.0,
-   "z": -20.5,
+   "x": -25.74,
+   "z": -25.14,
    "yaw": 0.0,
-   "w": 3.4,
-   "d": 2.2
+   "w": 4.59,
+   "d": 2.97
   },
   {
    "kind": "stall",
    "name": "Market Stall 6",
-   "x": -12.0,
-   "z": -20.5,
+   "x": -18.74,
+   "z": -25.14,
    "yaw": 0.0,
-   "w": 3.4,
-   "d": 2.2
+   "w": 4.59,
+   "d": 2.97
   },
   {
    "kind": "stage",
    "name": "The Stage",
-   "x": -5.5,
-   "z": -14.0,
+   "x": -7.24,
+   "z": -16.64,
    "yaw": 270,
-   "w": 6.0,
-   "d": 4.0
+   "w": 8.1,
+   "d": 5.4
   },
   {
    "kind": "tree",
    "name": "The Square Oak",
-   "x": -25.0,
-   "z": -11.0,
+   "x": -29.74,
+   "z": -13.64,
    "yaw": 0,
    "w": 1.0,
    "d": 1.0
@@ -111,8 +111,8 @@
   {
    "kind": "board",
    "name": "The Notice Board",
-   "x": -7.5,
-   "z": -3.5,
+   "x": -8.74,
+   "z": -4.14,
    "yaw": 225,
    "w": 1.8,
    "d": 0.3
@@ -120,74 +120,74 @@
   {
    "kind": "cottage",
    "name": "Martha's Bakehouse",
-   "x": -4,
-   "z": -32,
+   "x": -4.88,
+   "z": -39.04,
    "yaw": 327.0,
-   "w": 7.5,
-   "d": 6.0
+   "w": 10.12,
+   "d": 8.1
   },
   {
    "kind": "cottage",
    "name": "The Weaver's House",
-   "x": -42,
-   "z": -36,
+   "x": -51.24,
+   "z": -43.92,
    "yaw": 46.2,
-   "w": 6.0,
-   "d": 4.6
+   "w": 8.1,
+   "d": 6.21
   },
   {
    "kind": "cottage",
    "name": "The Carpenter's House",
-   "x": -16,
-   "z": -38,
+   "x": -19.52,
+   "z": -46.36,
    "yaw": 357.8,
-   "w": 6.0,
-   "d": 6.0
+   "w": 8.1,
+   "d": 8.1
   },
   {
    "kind": "cottage",
    "name": "The Farmer's Cottage",
-   "x": -54,
-   "z": -6,
+   "x": -65.88,
+   "z": -7.32,
    "yaw": 99.2,
-   "w": 6.0,
-   "d": 6.0
+   "w": 8.1,
+   "d": 8.1
   },
   {
    "kind": "cottage",
    "name": "Widow Ruth's Cottage",
-   "x": -44,
-   "z": 12,
+   "x": -53.68,
+   "z": 14.64,
    "yaw": 131.6,
-   "w": 6.0,
-   "d": 4.6
+   "w": 8.1,
+   "d": 6.21
   },
   {
    "kind": "cottage",
    "name": "Amos the Shepherd's Cottage",
-   "x": -42,
-   "z": 30,
+   "x": -51.24,
+   "z": 36.6,
    "yaw": 149.2,
-   "w": 6.0,
-   "d": 7.0
+   "w": 8.1,
+   "d": 9.45
   },
   {
    "kind": "cottage",
    "name": "The Beekeeper's Cottage",
-   "x": -24,
-   "z": 14,
+   "x": -29.28,
+   "z": 17.08,
    "yaw": 164.9,
-   "w": 6.0,
-   "d": 5.4
+   "w": 8.1,
+   "d": 7.29
   },
   {
    "kind": "cottage",
    "name": "The Down House",
-   "x": -60,
-   "z": 18,
+   "x": -73.2,
+   "z": 21.96,
    "yaw": 124.9,
-   "w": 6.6,
-   "d": 7.2,
+   "w": 8.91,
+   "d": 9.72,
    "resident": "Phoebe the dairywoman",
    "lines": [
     "Churning since dawn. Butter won’t come if you hurry it — like most good things."
@@ -196,11 +196,11 @@
   {
    "kind": "cottage",
    "name": "The Lake House",
-   "x": -54,
-   "z": -22,
+   "x": -65.88,
+   "z": -26.84,
    "yaw": 74.9,
-   "w": 6.9,
-   "d": 7.5,
+   "w": 9.32,
+   "d": 10.12,
    "resident": "Master Ferrier",
    "lines": [
     "Our eldest went to sea, off past Saltmere. His letters come twice a year. My wife reads them till the ink wears off."
@@ -209,27 +209,27 @@
   {
    "kind": "mill",
    "name": "The Mill",
-   "x": -1.72,
-   "z": 33.94,
+   "x": -2.25,
+   "z": 38.91,
    "yaw": 227.0,
-   "w": 7.5,
-   "d": 6.0,
+   "w": 10.12,
+   "d": 8.1,
    "wheel": [
-    -6.04,
-    29.92
+    -8.47,
+    33.11
    ]
   },
   {
    "kind": "sawmill",
    "name": "The Sawmill",
-   "x": 34.41,
-   "z": -4.83,
+   "x": 40.02,
+   "z": -6.45,
    "yaw": 227.0,
-   "w": 9.0,
-   "d": 7.0,
+   "w": 12.15,
+   "d": 9.45,
    "wheel": [
-    30.1,
-    -8.86
+    33.8,
+    -12.24
    ]
   },
   {
@@ -244,8 +244,8 @@
   {
    "kind": "bridge",
    "name": "The Sawmill Bridge",
-   "x": 35.4,
-   "z": -27.16,
+   "x": 40.85,
+   "z": -33.01,
    "yaw": 47.0,
    "w": 3.0,
    "d": 27.0
@@ -253,11 +253,11 @@
   {
    "kind": "log",
    "name": "The Sawyer's House",
-   "x": 50,
-   "z": -8,
-   "yaw": 302.6,
-   "w": 6.6,
-   "d": 7.2,
+   "x": 61.0,
+   "z": -9.76,
+   "yaw": 297.7,
+   "w": 8.91,
+   "d": 9.72,
    "storeys": 1,
    "balcony": false,
    "resident": "Martha",
@@ -269,11 +269,11 @@
   {
    "kind": "log",
    "name": "The Cooper's House",
-   "x": 44,
-   "z": 14,
-   "yaw": 270.5,
-   "w": 6.6,
-   "d": 7.2,
+   "x": 53.68,
+   "z": 17.08,
+   "yaw": 265.8,
+   "w": 8.91,
+   "d": 9.72,
    "storeys": 1,
    "balcony": false,
    "resident": "Eli the cooper",
@@ -285,11 +285,11 @@
   {
    "kind": "log",
    "name": "Hilltop Lodge",
-   "x": 40,
-   "z": 38,
-   "yaw": 226.1,
-   "w": 7.2,
-   "d": 7.8,
+   "x": 48.8,
+   "z": 46.36,
+   "yaw": 226.2,
+   "w": 9.72,
+   "d": 10.53,
    "storeys": 2,
    "balcony": true,
    "resident": "Dinah",
@@ -301,11 +301,11 @@
   {
    "kind": "log",
    "name": "The High House",
-   "x": 30,
-   "z": 54,
-   "yaw": 200.3,
-   "w": 7.2,
-   "d": 7.8,
+   "x": 36.6,
+   "z": 65.88,
+   "yaw": 202.4,
+   "w": 9.72,
+   "d": 10.53,
    "storeys": 2,
    "balcony": true,
    "resident": "Mother Ashby",
@@ -317,11 +317,11 @@
   {
    "kind": "log",
    "name": "The Trapper's House",
-   "x": 52,
-   "z": 24,
-   "yaw": 255.1,
-   "w": 6.6,
-   "d": 7.2,
+   "x": 63.44,
+   "z": 29.28,
+   "yaw": 252.7,
+   "w": 8.91,
+   "d": 9.72,
    "storeys": 1,
    "balcony": false,
    "resident": "Leah",
@@ -332,11 +332,11 @@
   {
    "kind": "log",
    "name": "Hannah's House",
-   "x": 60,
-   "z": 4,
-   "yaw": 282.9,
-   "w": 6.6,
-   "d": 7.2,
+   "x": 73.2,
+   "z": 4.88,
+   "yaw": 279.2,
+   "w": 8.91,
+   "d": 9.72,
    "storeys": 1,
    "balcony": false,
    "resident": "Little Tom",
@@ -348,49 +348,49 @@
   {
    "kind": "log",
    "name": "The Miller's House",
-   "x": -16,
-   "z": 50,
-   "yaw": 138.8,
-   "w": 6.6,
-   "d": 7.2,
+   "x": -12.0,
+   "z": 50.02,
+   "yaw": 142.7,
+   "w": 8.91,
+   "d": 9.72,
    "storeys": 1,
    "balcony": false
   },
   {
    "kind": "barn",
    "name": "The Barn",
-   "x": -32,
-   "z": -50,
+   "x": -39.04,
+   "z": -61.0,
    "yaw": 50.2,
-   "w": 9.0,
-   "d": 12.0
+   "w": 12.15,
+   "d": 16.2
   },
   {
    "kind": "pen",
    "name": "The Goat Pen",
-   "x": -16,
-   "z": -52,
+   "x": -19.52,
+   "z": -63.44,
    "yaw": 341.6,
-   "w": 10.0,
-   "d": 8.0
+   "w": 13.5,
+   "d": 10.8
   },
   {
    "kind": "watchtower",
    "name": "The Watchtower",
-   "x": 21.56,
-   "z": -48.42,
+   "x": 26.3,
+   "z": -59.07,
    "yaw": 0.0,
-   "w": 3.6,
-   "d": 3.6
+   "w": 4.86,
+   "d": 4.86
   },
   {
    "kind": "log",
    "name": "The Watchman's House",
-   "x": 4,
-   "z": -50,
+   "x": 4.88,
+   "z": -61.0,
    "yaw": 331.1,
-   "w": 7.2,
-   "d": 7.8,
+   "w": 9.72,
+   "d": 10.53,
    "storeys": 2,
    "balcony": true,
    "resident": "Judith",
@@ -402,26 +402,26 @@
   {
    "kind": "garden",
    "name": "The Farmer's Garden",
-   "x": -54,
-   "z": 6,
+   "x": -65.88,
+   "z": 7.32,
    "yaw": 0,
-   "w": 8.0,
-   "d": 5.0
+   "w": 10.8,
+   "d": 6.75
   },
   {
    "kind": "garden",
    "name": "Keturah's Peas",
-   "x": -46,
-   "z": 0,
+   "x": -56.12,
+   "z": 0.0,
    "yaw": 90,
-   "w": 6.0,
-   "d": 4.0
+   "w": 8.1,
+   "d": 5.4
   },
   {
    "kind": "hives",
    "name": "The Beehives",
-   "x": -30,
-   "z": 23,
+   "x": -36.6,
+   "z": 28.06,
    "yaw": 0,
    "w": 5.0,
    "d": 3.0
@@ -429,8 +429,8 @@
   {
    "kind": "woodpile",
    "name": "Woodpile",
-   "x": 58,
-   "z": -14,
+   "x": 70.76,
+   "z": -17.08,
    "yaw": 90,
    "w": 3.0,
    "d": 1.2
@@ -438,8 +438,8 @@
   {
    "kind": "woodpile",
    "name": "Woodpile",
-   "x": -4,
-   "z": -46,
+   "x": -4.88,
+   "z": -56.12,
    "yaw": 0,
    "w": 3.0,
    "d": 1.2
@@ -447,8 +447,8 @@
   {
    "kind": "washing",
    "name": "Washing Line",
-   "x": -31,
-   "z": -38,
+   "x": -37.82,
+   "z": -46.36,
    "yaw": 60,
    "w": 6.0,
    "d": 0.2
@@ -456,8 +456,8 @@
   {
    "kind": "henhouse",
    "name": "Hen House",
-   "x": -28,
-   "z": -32,
+   "x": -34.16,
+   "z": -39.04,
    "yaw": 200,
    "w": 2.4,
    "d": 1.8
@@ -466,8 +466,8 @@
  "lanes": [
   {
    "points": [
-    -3.0,
-    -8.0,
+    -3.74,
+    -9.64,
     -4.84,
     -4.51
    ]
@@ -476,32 +476,32 @@
    "points": [
     15.64,
     14.58,
-    14.0,
-    30.0,
-    9.0,
+    17.08,
+    36.6,
+    9.1,
     41.0
    ]
   },
   {
    "points": [
-    -9.0,
-    -23.0,
-    2.0,
-    -26.0,
-    14.0,
-    -44.0,
-    34.8,
-    -49.2,
-    52.0,
-    -74.0
+    -12.74,
+    -28.14,
+    2.44,
+    -31.72,
+    17.08,
+    -53.68,
+    42.46,
+    -60.02,
+    63.44,
+    -90.28
    ]
   },
   {
    "points": [
     15.64,
     14.58,
-    30.0,
-    4.0,
+    36.6,
+    4.88,
     45.64,
     -17.61
    ]
@@ -510,43 +510,43 @@
    "points": [
     25.16,
     -36.7,
-    26.0,
-    -38.0
+    31.72,
+    -46.36
    ]
   },
   {
    "points": [
-    -31.0,
-    -6.0,
-    -40.0,
-    2.0,
-    -56.0,
-    14.0
+    -37.74,
+    -8.64,
+    -48.8,
+    2.44,
+    -68.32,
+    17.08
    ]
   },
   {
    "points": [
-    -23.0,
-    -23.0,
-    -20.0,
-    -30.0,
-    -30.0,
-    -42.0
+    -26.74,
+    -28.14,
+    -24.4,
+    -36.6,
+    -36.6,
+    -51.24
    ]
   },
   {
    "points": [
-    14.0,
-    30.0,
-    34.0,
-    44.0,
-    48.0,
-    30.0
+    17.08,
+    36.6,
+    41.48,
+    53.68,
+    58.56,
+    36.6
    ]
   }
  ],
  "palisade": {
-  "radius": 60.0,
+  "radius": 73.2,
   "from_deg": -110.0,
   "to_deg": -45.0,
   "gate_deg": -54.7,

@@ -38,24 +38,34 @@ O = A + U * np.dot(-A, U)                    # the river point nearest the centr
 def on_river(s, d): p = O + U * s + N * d; return round(float(p[0]), 2), round(float(p[1]), 2)
 RIVER_YAW = math.degrees(math.atan2(U[0], U[1]))   # facing downstream
 
+# Scale (Zak, Dec 2026: "the houses seem really small"): the browser footprints in tiles x 1.5 m read small
+# beside a 1.8 m knight. Fable-style, buildings are drawn bigger than life: footprints x FOOT, and the whole
+# village spread out by SPREAD so the lanes between them stay generous. The kit's storeys are 3.6 m and doors 2.7 m.
+FOOT = 1.35
+SPREAD = 1.22
+def K(x, z): return (x * SPREAD, z * SPREAD)
+GROW = {"log", "cottage", "chapel", "mill", "sawmill", "barn", "watchtower", "stall", "stage", "pen", "garden"}
+
 def face(x, z, tx, tz): return round(math.degrees(math.atan2(tx - x, tz - z)) % 360, 1)
 
 # The town square: the heart of the village, where the river crossing, the chapel and the gate road meet.
 # Fairs, market day and feast days happen here: stalls round the edge, a stage, the well in the middle.
-SQUARE = dict(x=-17.0, z=-12.0, w=28.0, d=22.0, yaw=0.0)
+SQUARE = dict(x=-17.0 * SPREAD, z=-12.0 * SPREAD, w=34.0, d=27.0, yaw=0.0)
 GREEN = (SQUARE["x"], SQUARE["z"])
 B = []   # buildings
-def add(kind, name, x, z, yaw, w, d, **kw): B.append(dict(kind=kind, name=name, x=round(x, 2), z=round(z, 2), yaw=round(yaw, 1), w=w, d=d, **kw))
+def add(kind, name, x, z, yaw, w, d, **kw):
+    if kind in GROW: w, d = round(w * FOOT, 2), round(d * FOOT, 2)
+    B.append(dict(kind=kind, name=name, x=round(x, 2), z=round(z, 2), yaw=round(yaw, 1), w=w, d=d, **kw))
 
 # --- the green, the chapel and the valley cottages (south-west bank) ---
-add("chapel", "Hearthvale Chapel", -39, -12, face(-39, -12, *GREEN), 8.0, 14.0)   # its door opens onto the square
+add("chapel", "Hearthvale Chapel", -52, -14.6, face(-52, -14.6, *GREEN), 8.0, 14.0)   # its door opens onto the square
 add("well", "The Well", GREEN[0], GREEN[1], 0, 2.4, 2.4)                            # the square's centre
-for i, (sx_, sz_) in enumerate([(-11, 8.5), (-5, 8.5), (1, 8.5), (-11, -8.5), (-5, -8.5), (5, -8.5)]):   # market stalls on the long sides
+for i, (sx_, sz_) in enumerate([(-12, 10.5), (-5, 10.5), (2, 10.5), (-12, -10.5), (-5, -10.5), (2, -10.5)]):   # market stalls on the long sides
     x_, z_ = GREEN[0] + sx_, GREEN[1] + sz_
     add("stall", f"Market Stall {i + 1}", x_, z_, face(x_, z_, x_, GREEN[1]), 3.4, 2.2)
-add("stage", "The Stage", GREEN[0] + 11.5, GREEN[1] - 2, 270, 6.0, 4.0)               # feast days, preaching, music; faces the square
-add("tree", "The Square Oak", GREEN[0] - 8, GREEN[1] + 1, 0, 1.0, 1.0)
-add("board", "The Notice Board", GREEN[0] + 9.5, GREEN[1] + 8.5, 225, 1.8, 0.3)
+add("stage", "The Stage", GREEN[0] + 13.5, GREEN[1] - 2, 270, 6.0, 4.0)               # feast days, preaching, music; faces the square
+add("tree", "The Square Oak", GREEN[0] - 9, GREEN[1] + 1, 0, 1.0, 1.0)
+add("board", "The Notice Board", GREEN[0] + 12, GREEN[1] + 10.5, 225, 1.8, 0.3)
 cottages = [
     ("Martha's Bakehouse", -4, -32, 7.5, 6.0),
     ("The Weaver's House", -42, -36, 6.0, 4.6),
@@ -68,12 +78,13 @@ cottages = [
     ("The Lake House", -54, -22, 6.9, 7.5),
 ]
 for name, x, z, w, d in cottages:
+    x, z = K(x, z)
     add("cottage", name, x, z, face(x, z, *GREEN), w, d)
 
 # --- the river: mill, sawmill and two plank bridges ---
-mx, mz = on_river(-26, 14.5); add("mill", "The Mill", mx, mz, (RIVER_YAW + 90) % 360, 7.5, 6.0, wheel=on_river(-26, 8.6))
-sx, sz = on_river(27, 14.5); add("sawmill", "The Sawmill", sx, sz, (RIVER_YAW + 90) % 360, 9.0, 7.0, wheel=on_river(27, 8.6))
-for s_, nm in ((0, "The Village Bridge"), (44, "The Sawmill Bridge")):
+mx, mz = on_river(-30, 17.5); add("mill", "The Mill", mx, mz, (RIVER_YAW + 90) % 360, 7.5, 6.0, wheel=on_river(-30, 9.0))
+sx, sz = on_river(32, 17.5); add("sawmill", "The Sawmill", sx, sz, (RIVER_YAW + 90) % 360, 9.0, 7.0, wheel=on_river(32, 9.0))
+for s_, nm in ((0, "The Village Bridge"), (52, "The Sawmill Bridge")):
     a = on_river(s_, -13.5); b = on_river(s_, 13.5)
     add("bridge", nm, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, face(*a, *b), 3.0, 27.0)
 
@@ -85,38 +96,39 @@ logs = [
     ("The High House", 30, 54, 2, True, "Mother Ashby"),
     ("The Trapper's House", 52, 24, 1, False, "Leah"),
     ("Hannah's House", 60, 4, 1, False, "Little Tom"),
-    ("The Miller's House", -16, 50, 1, False, None),
+    ("The Miller's House", -9.84, 41.0, 1, False, None),   # beside the mill, clear of Tarn Beck
 ]
 for name, x, z, st, bal, who in logs:
+    x, z = K(x, z)
     add("log", name, x, z, face(x, z, *on_river(0, 13.5)), 6.6 if st == 1 else 7.2, 7.2 if st == 1 else 7.8, storeys=st, balcony=bal)
-add("barn", "The Barn", -32, -50, face(-32, -50, -20, -40), 9.0, 12.0)
-add("pen", "The Goat Pen", -16, -52, face(-16, -52, -20, -40), 10.0, 8.0)
+add("barn", "The Barn", *K(-32, -50), face(*K(-32, -50), *K(-20, -40)), 9.0, 12.0)
+add("pen", "The Goat Pen", *K(-16, -52), face(*K(-16, -52), *K(-20, -40)), 10.0, 8.0)
 
 # --- the watch: palisade arc on the south-west bank with the gate on the road, the tower and the watchman's house ---
 GATE_ANGLE = math.degrees(math.atan2(-0.82, 0.58))      # the road out to Ironhold, measured from east
-add("watchtower", "The Watchtower", 53 * math.cos(math.radians(-66)), 53 * math.sin(math.radians(-66)), face(0, -58, 0, 0), 3.6, 3.6)
-add("log", "The Watchman's House", 4, -50, face(4, -50, *GREEN), 7.2, 7.8, storeys=2, balcony=True)
-PALISADE = dict(radius=60.0, from_deg=-110.0, to_deg=-45.0, gate_deg=round(GATE_ANGLE, 1), gate_width=5.0)
+add("watchtower", "The Watchtower", *K(53 * math.cos(math.radians(-66)), 53 * math.sin(math.radians(-66))), face(0, -58, 0, 0), 3.6, 3.6)
+add("log", "The Watchman's House", *K(4, -50), face(*K(4, -50), *GREEN), 7.2, 7.8, storeys=2, balcony=True)
+PALISADE = dict(radius=60.0 * SPREAD, from_deg=-110.0, to_deg=-45.0, gate_deg=round(GATE_ANGLE, 1), gate_width=5.0)
 
 # --- yards ---
-add("garden", "The Farmer's Garden", -54, 6, 0, 8.0, 5.0)
-add("garden", "Keturah's Peas", -46, 0, 90, 6.0, 4.0)
-add("hives", "The Beehives", -30, 23, 0, 5.0, 3.0)
-add("woodpile", "Woodpile", 58, -14, 90, 3.0, 1.2)
-add("woodpile", "Woodpile", -4, -46, 0, 3.0, 1.2)
-add("washing", "Washing Line", -31, -38, 60, 6.0, 0.2)
-add("henhouse", "Hen House", -28, -32, 200, 2.4, 1.8)
+add("garden", "The Farmer's Garden", *K(-54, 6), 0, 8.0, 5.0)
+add("garden", "Keturah's Peas", *K(-46, 0), 90, 6.0, 4.0)
+add("hives", "The Beehives", *K(-30, 23), 0, 5.0, 3.0)
+add("woodpile", "Woodpile", *K(58, -14), 90, 3.0, 1.2)
+add("woodpile", "Woodpile", *K(-4, -46), 0, 3.0, 1.2)
+add("washing", "Washing Line", *K(-31, -38), 60, 6.0, 0.2)
+add("henhouse", "Hen House", *K(-28, -32), 200, 2.4, 1.8)
 
 # --- lanes (painted as dirt, kept clear of trees) ---
 LANES = [
-    [(GREEN[0] + 14, GREEN[1] + 4), on_river(0, -14)],                # the square to the village bridge
-    [on_river(0, 14), (14, 30), (9, 41)],                             # over the river to the Scholar's Way
-    [(GREEN[0] + 8, GREEN[1] - 11), (2, -26), (14, -44), (34.8, -49.2), (52, -74)],   # the square to the gate and the road out
-    [on_river(0, 14), (30, 4), on_river(44, 14)],                     # along the north-east bank
-    [on_river(44, -14), (26, -38)],                                   # the sawmill bridge to the gate lane
-    [(GREEN[0] - 14, GREEN[1] + 6), (-40, 2), (-56, 14)],             # west lane
-    [(GREEN[0] - 6, GREEN[1] - 11), (-20, -30), (-30, -42)],           # south lane to the barn
-    [(14, 30), (34, 44), (48, 30)],                                   # up to the lodge and the high house
+    [(GREEN[0] + 17, GREEN[1] + 5), on_river(0, -14)],                # the square to the village bridge
+    [on_river(0, 14), K(14, 30), (9.1, 41.0)],   # the trail starts here (plan TRAILS)                             # over the river to the Scholar's Way
+    [(GREEN[0] + 8, GREEN[1] - 13.5), K(2, -26), K(14, -44), K(34.8, -49.2), K(52, -74)],   # the square to the gate and the road out
+    [on_river(0, 14), K(30, 4), on_river(44, 14)],                     # along the north-east bank
+    [on_river(44, -14), K(26, -38)],                                   # the sawmill bridge to the gate lane
+    [(GREEN[0] - 17, GREEN[1] + 6), K(-40, 2), K(-56, 14)],             # west lane
+    [(GREEN[0] - 6, GREEN[1] - 13.5), K(-20, -30), K(-30, -42)],           # south lane to the barn
+    [K(14, 30), K(34, 44), K(48, 30)],                                   # up to the lodge and the high house
 ]
 
 # --- folk: porch-sitters and workers (browser hearthvale.js), and who answers each door ---
@@ -190,7 +202,7 @@ for b in B:
 problems = []
 def corners(b, pad=0.0):
     yaw = math.radians(b["yaw"]); f = np.array([math.sin(yaw), math.cos(yaw)]); r = np.array([f[1], -f[0]])
-    extra_front = 2.6 if b["kind"] == "log" else 1.6 if b["kind"] == "cottage" else 0
+    extra_front = 3.4 if b["kind"] == "log" else 2.0 if b["kind"] == "cottage" else 4.0 if b["kind"] == "chapel" else 0
     hw, hd = b["w"] / 2 + pad, b["d"] / 2 + pad
     c = np.array([b["x"], b["z"]])
     return [c + r * sx * hw + f * (sz * hd + (extra_front if sz > 0 else 0)) for sx in (-1, 1) for sz in (-1, 1)]
@@ -198,7 +210,7 @@ for b in B:
     if b["kind"] in ("bridge", "mill", "sawmill"): continue
     for p in corners(b):
         if abs(river_d(*p)) < HALF + 2.5: problems.append(f"{b['name']} is in the river"); break
-    if max(math.hypot(*p) for p in corners(b)) > 68: problems.append(f"{b['name']} reaches past the plot")
+    if max(math.hypot(*p) for p in corners(b)) > 84: problems.append(f"{b['name']} reaches past the plot")
 solid = [b for b in B if b["kind"] not in ("bridge",)]
 for i, a in enumerate(solid):
     for b in solid[i + 1:]:
