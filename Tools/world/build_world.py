@@ -121,10 +121,16 @@ for I in P.ISLANDS:
     im = poly_mask(P.REGIONS[I["region"]], 40)
     if I["kind"] == "downs":
         h += im * I["peak"] * (0.4 + 0.6 * fbm(160, 3, 21))
-    elif I["kind"] == "peak":
+    elif I["kind"] == "tiered":
+        # A broad, low mountain in natural steps: plateaus joined by slopes still gentle enough to climb.
         tx_, ty_ = px((I["x"], I["y"]))
-        dt_ = np.hypot(xx - tx_, yy - ty_) * CELL
-        h += im * I["peak"] * (0.5 + 0.5 * np.cos(np.pi * np.clip(dt_ / 105, 0, 1))) * (0.75 + 0.35 * fbm(70, 3, 22))
+        rx_m, ry_m = I["radius_m"]                                                      # an oval to fit the island
+        dt_ = np.hypot((xx - tx_) * CELL / rx_m, (yy - ty_) * CELL / ry_m) * (0.88 + 0.24 * fbm(160, 2, 23))   # wobbly edges
+        rise = I["peak"] * (0.5 + 0.5 * np.cos(np.pi * np.clip(dt_, 0, 1)))
+        t = (rise + 5 * fbm(60, 3, 24)) / I["tier_m"]
+        r0 = I.get("riser", 0.5)
+        step_ = np.floor(t) + smooth(1 - r0, 1.0, t - np.floor(t))                    # a level shelf, then a rise
+        h += im * ((1 - I["tiers"]) * rise + I["tiers"] * step_ * I["tier_m"])
     elif I["kind"] == "atoll":
         h = np.where(im > 0.05, np.minimum(h, P.SEA_LEVEL + 1.5 + 2.5 * n_mid), h)
 
@@ -212,6 +218,41 @@ for name, kind, x, y, rad, face in P.LANDMARKS:
     h = h * (1 - w) + level * w
     landmark_info.append(dict(name=name.strip(), kind=kind, x=round(x * MPU, 1), z=round((P.MAP_H - y) * MPU, 1), y=round(level, 2), radius=rad, facing=face))
 print("landmarks", [(l["name"], round(l["y"])) for l in landmark_info])
+
+# ---------- trails: smooth the ground along each so it can always be walked ----------
+for tr in P.TRAILS:
+    curve = catmull(tr, step=1.0)
+    samp = np.array([h[int(np.clip(px(p)[1], 0, GH - 1)), int(np.clip(px(p)[0], 0, GW - 1))] for p in curve])
+    seglen = np.linalg.norm(np.diff(curve, axis=0), axis=1).mean() * MPU
+    prof = cv2.GaussianBlur(samp.reshape(1, -1).astype(np.float32), (0, 0), max(1.0, 30 / seglen)).ravel()   # ~30 m of averaging
+    img = np.full((GH, GW), 255, np.uint8); pc = np.zeros((GH, GW), np.float32)
+    for (a_, b_, ha, hb) in zip(curve[:-1], curve[1:], prof[:-1], prof[1:]):
+        pa, pb = tuple(int(round(v)) for v in px(a_)), tuple(int(round(v)) for v in px(b_))
+        cv2.line(img, pa, pb, 0, 1); cv2.line(pc, pa, pb, float((ha + hb) / 2), 1)
+    _, labels = cv2.distanceTransformWithLabels(img, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+    d = cv2.distanceTransform(img, cv2.DIST_L2, cv2.DIST_MASK_PRECISE) * CELL
+    zero = img == 0; lut = np.zeros(labels.max() + 1, np.float32); lut[labels[zero]] = pc[zero]
+    w = smooth(9, 3, d)
+    h = h * (1 - w) + cv2.GaussianBlur(lut[labels], (0, 0), 3) * w
+    grade = np.degrees(np.arctan(np.abs(np.diff(prof)) / seglen))
+    print(f"trail from {tr[0]}: steepest {grade.max():.0f} deg, average {grade.mean():.0f} deg")
+
+# Where to stand in each place: the nearest dry, level spot to its centre (a river may run through a village)
+for p_ in village_info + landmark_info:
+    cx, cy = p_["x"] / CELL, (WORLD_Z - p_["z"]) / CELL
+    r = int(p_["radius"] / CELL) + 2
+    y0, y1, x0, x1 = max(0, int(cy) - r), min(GH, int(cy) + r + 1), max(0, int(cx) - r), min(GW, int(cx) + r + 1)
+    sub_y, sub_x = np.mgrid[y0:y1, x0:x1]
+    dist = np.hypot(sub_x - cx, sub_y - cy) * CELL
+    ok_ = (river_edge[y0:y1, x0:x1] > 8) & ~wet[y0:y1, x0:x1] & (dist <= p_["radius"]) & (np.abs(h[y0:y1, x0:x1] - p_["y"]) < 0.6)
+    if ok_.any():
+        k = np.argmin(np.where(ok_, dist, np.inf))
+        sy_, sx_ = np.unravel_index(k, ok_.shape)
+        p_["spawn"] = [round(float((x0 + sx_) * CELL), 1), round(float(h[y0 + sy_, x0 + sx_]), 2), round(float(WORLD_Z - (y0 + sy_) * CELL), 1)]
+    else:
+        p_["spawn"] = [p_["x"], p_["y"], p_["z"]]
+moved = [(p_["name"], round(math.hypot(p_["spawn"][0] - p_["x"], p_["spawn"][2] - p_["z"]))) for p_ in village_info + landmark_info if p_["spawn"][0] != p_["x"] or p_["spawn"][2] != p_["z"]]
+print("stand-spots moved off water (m):", [m_ for m_ in moved if m_[1] > 2])
 
 h = np.clip(h, 0, P.MAX_HEIGHT - 1)
 

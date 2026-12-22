@@ -20,8 +20,8 @@ public static partial class LuminarSceneBuilder
         public WorldLayer[] layers; public WorldVillage[] villages; public WorldLandmark[] landmarks; public WorldRiver[] rivers; public WorldLake[] lakes;
     }
     [Serializable] class WorldLayer { public string name; public float[] color; }
-    [Serializable] class WorldVillage { public string name; public int chapter; public float x, y, z; public float radius; }
-    [Serializable] class WorldLandmark { public string name, kind; public float x, y, z, radius, facing; }
+    [Serializable] class WorldVillage { public string name; public int chapter; public float x, y, z; public float radius; public float[] spawn; }
+    [Serializable] class WorldLandmark { public string name, kind; public float x, y, z, radius, facing; public float[] spawn; }
     [Serializable] class WorldRiver { public string name; public float[] points; }   // x, water y, z, half-width repeating
     [Serializable] class WorldLake { public string name; public float x, z, rx, rz, level; }
 
@@ -69,7 +69,7 @@ public static partial class LuminarSceneBuilder
             EditorUtility.DisplayProgressBar("Luminar world", "Water", 0.8f);
             BuildWater(meta);
             EditorUtility.DisplayProgressBar("Luminar world", "Village plots", 0.9f);
-            Transform[] villagePlots = VillagePlots(meta);
+            Transform[] villagePlots = VillagePlots(meta, terrain);
             Transform[] places = Landmarks(meta);
             Transform[] plots = new Transform[villagePlots.Length + places.Length];
             villagePlots.CopyTo(plots, 0);
@@ -269,7 +269,10 @@ public static partial class LuminarSceneBuilder
     }
 
     // Each village gets a flat plot (already levelled in the terrain), a ring showing its edge, and a banner.
-    static Transform[] VillagePlots(WorldMeta meta)
+    static Vector3 Spawn(float[] s, float x, float y, float z) =>
+        s != null && s.Length == 3 ? new Vector3(s[0], s[1], s[2]) : new Vector3(x, y, z);
+
+    static Transform[] VillagePlots(WorldMeta meta, Terrain terrain)
     {
         Transform root = new GameObject("Village Plots").transform;
         Material ring = Matte("Plot Ring", new Color(0.62f, 0.47f, 0.32f));
@@ -282,16 +285,19 @@ public static partial class LuminarSceneBuilder
             WorldVillage v = meta.villages[i];
             var plot = new GameObject($"{v.chapter:00} {v.name}").transform;
             plot.SetParent(root, false);
-            plot.position = new Vector3(v.x, v.y, v.z);
+            plot.position = Spawn(v.spawn, v.x, v.y, v.z);   // a dry spot: a river may run through the village
             plots[i] = plot;
 
-            GameObject edge = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            edge.name = "Plot Edge";
-            edge.transform.SetParent(plot, false);
-            edge.transform.localPosition = new Vector3(0, 0.03f, 0);
-            edge.transform.localScale = new Vector3(v.radius * 2, 0.02f, v.radius * 2);
-            Object.DestroyImmediate(edge.GetComponent<CapsuleCollider>());
-            edge.GetComponent<Renderer>().sharedMaterial = ring;
+            // Short stakes mark the edge of the levelled plot; each sits on the real ground
+            var centre = new Vector3(v.x, v.y, v.z);
+            for (int s = 0; s < 20; s++)
+            {
+                float a = s * Mathf.PI * 2f / 20f;
+                Vector3 at = centre + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * v.radius;
+                at.y = terrain.SampleHeight(at) + terrain.GetPosition().y;
+                if (at.y < meta.seaLevel + 0.3f) continue;
+                Column(plot, "Plot Stake", at, 0.25f, 1.1f, ring);
+            }
 
             Column(plot, "Banner Pole", plot.position + new Vector3(4, 0, 4), 0.3f, 9f, pole);
             GameObject flag = Solid("Banner", plot, plot.position + new Vector3(4.9f, 7.6f, 4), new Vector3(1.6f, 2.4f, 0.06f), Quaternion.identity,
@@ -414,7 +420,12 @@ public static partial class LuminarSceneBuilder
             label.outlineWidth = 0.2f;
             label.rectTransform.sizeDelta = new Vector2(30, 6);
             labelGo.AddComponent<LuminarFaceCamera>();
-            stops[i] = t;
+            // T brings you to a spot in front of the place, never inside it
+            float front = l.kind == "tower" ? 8f : l.kind == "ruin" ? 7f : l.kind == "arch" || l.kind == "isle" ? 0f : 5f;
+            var stand = new GameObject("Stand").transform;
+            stand.SetParent(t, false);
+            stand.position = Spawn(l.spawn, l.x, l.y, l.z) + r * new Vector3(0, 0, -front);
+            stops[i] = stand;
         }
         return stops;
     }

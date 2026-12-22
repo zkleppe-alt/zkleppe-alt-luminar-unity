@@ -98,3 +98,8 @@ cd ~/luminar-unity && git fetch && git reset --hard origin/main
 ```
 python3 Tools/export_chapels.py /path/to/your/3dlumi/checkout
 ```
+
+### Latest world changes
+- The southern isles now sit out at sea: 460–600 m of open water from the mainland, so reaching them is a real sail.
+- Mount Tabor is lower (about 135 m) and broader, built from natural terraces with short rises; a trail climbs it at an easy grade.
+- Villages and landmarks have dry stand-spots, so T (and the start of menu 6) never drops the knight into a river. The brown plot disc is replaced by small edge stakes.

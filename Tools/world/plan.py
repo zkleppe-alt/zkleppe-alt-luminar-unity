@@ -3,7 +3,7 @@
 Everything is drawn on a 1000 x 1100 map, north up, x to the east, y to the SOUTH (like the plan page).
 build_world.py turns it into Unity terrain. Edit this file and rerun to reshape the world.
 """
-MAP_W, MAP_H = 1000, 1200   # 1200 tall: room for the southern isles
+MAP_W, MAP_H = 1000, 1400   # 1400 tall: the southern isles lie out across open water
 WORLD_SCALE = 2.0                          # agreed: 2x the browser game's distances
 METRES_PER_UNIT = 760 * 1.5 / 1000 * WORLD_SCALE   # browser 760 tiles x 1.5 m, spread over 1000 units -> 2.28 m
 SEA_LEVEL = 20.0                           # metres; terrain spans 0..MAX_HEIGHT
@@ -32,9 +32,9 @@ VOLCANO = dict(x=875, y=168, height=390, radius_m=260, crater_m=42)
 REGIONS = {
     "fells":   [(100,60),(300,52),(330,150),(268,200),(120,196)],          # the Reach's green slopes
     "disillusion": [(62,520),(210,518),(246,600),(232,720),(200,830),(100,846),(55,760),(56,620)],  # Forest of Disillusionment
-    "mistral": [(118,1112),(150,1092),(205,1092),(234,1118),(214,1150),(160,1156),(124,1140)],
-    "tabor":   [(392,1128),(420,1098),(462,1106),(474,1144),(446,1178),(404,1170)],
-    "sunfall": [(632,1124),(660,1090),(718,1088),(748,1122),(724,1160),(664,1162)],
+    "mistral": [(98,1272),(130,1252),(185,1252),(214,1278),(194,1310),(140,1316),(104,1300)],    # ~230 units (520 m) off Saltmere
+    "tabor":   [(352,1300),(380,1256),(440,1240),(506,1252),(536,1296),(516,1346),(452,1368),(386,1358)],  # wide and low
+    "sunfall": [(662,1284),(690,1250),(748,1248),(778,1282),(754,1320),(694,1322)],
     "iron":    [(92,300),(252,288),(302,360),(292,520),(200,562),(110,502),(80,402)],
     "scrub":   [(300,232),(520,212),(585,300),(585,480),(520,568),(392,590),(300,520),(282,380)],
     "basin":   [(330,260),(500,242),(552,305),(552,462),(498,532),(402,552),(330,494),(312,380)],
@@ -86,15 +86,15 @@ LANDMARKS = [
     ("Forest of Disillusionment ", "arch", 150, 840, 12, 0),         # south hollow, from the Saltmere road
     ("Old Man Mario's Hut", "hut", 214, 690, 10, 0),                 # wood's edge east of the Homestead
     ("Aldric's Falls", "cave", 150, 640, 10, 0),                     # Sir Aldric's retreat behind the waterfall
-    ("Mistral Isle", "isle", 176, 1124, 10, 0),
-    ("Mount Tabor", "isle", 432, 1138, 10, 0),
-    ("Sunfall Atoll", "isle", 690, 1094, 8, 0),
+    ("Mistral Isle", "isle", 156, 1284, 10, 0),
+    ("Mount Tabor", "isle", 444, 1304, 12, 0),
+    ("Sunfall Atoll", "isle", 720, 1256, 8, 0),
 ]
 # The three southern isles (Mistral's downs, Mount Tabor's peak, Sunfall's low atoll), shaped by these regions
 ISLANDS = [
     dict(name="Mistral Isle", region="mistral", kind="downs", peak=45),
-    dict(name="Mount Tabor", region="tabor", kind="peak", peak=230, x=432, y=1138),
-    dict(name="Sunfall Atoll", region="sunfall", kind="atoll", x=690, y=1125, lagoon=(26, 18)),
+    dict(name="Mount Tabor", region="tabor", kind="tiered", peak=95, x=444, y=1304, radius_m=(225, 160), tier_m=16, tiers=0.65, riser=0.5),   # natural shelves and short cliffs; the trail climbs them
+    dict(name="Sunfall Atoll", region="sunfall", kind="atoll", x=720, y=1285, lagoon=(26, 18)),
 ]
 ROADS = [  # chapter path, then the Homestead link
     [(195,230),(245,300),(292,360),(250,412),(160,430)],
@@ -108,8 +108,12 @@ ROADS = [  # chapter path, then the Homestead link
     [(842,762),(900,600),(912,462),(892,300),(875,170)],
 ]
 # Paths: narrower trails (the Scholar's Way switchbacks, the forest tracks)
-PATHS = [
-    [(199,212),(199,182),(226,166),(176,150),(226,132),(178,114),(222,98),(178,80),(220,64),(186,48),(199,36)],
+# Trails are paths whose ground is smoothed along their length so they are always walkable
+TRAILS = [
+    [(199,212),(199,182),(226,166),(176,150),(226,132),(178,114),(222,98),(178,80),(220,64),(186,48),(199,36)],   # the Scholar's Way
+    [(444,1244),(498,1262),(518,1302),(486,1342),(420,1346),(384,1310),(406,1272),(462,1270),(488,1300),(464,1326),(426,1318),(430,1296),(444,1304)],  # up Mount Tabor
+]
+PATHS = TRAILS + [
     [(176,150),(164,135)],                                   # to Highmeadow
     [(255,470),(204,502),(150,528),(140,585),(150,650)],     # north hollow to the Homestead
     [(206,870),(150,840),(146,770),(150,730)],               # south hollow to the Homestead
