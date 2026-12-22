@@ -79,7 +79,7 @@ public sealed class LuminarKnight : MonoBehaviour
         if (wantsSprint) { sprint = !sprint; if (sprint) crouch = false; }
         if (wantsCrouch) { crouch = !crouch; if (crouch) sprint = false; }
 
-        bool guardInput = (m != null && m.rightButton.isPressed) || (g != null && g.leftShoulder.isPressed);
+        bool guardInput = (m != null && m.rightButton.isPressed) || (k != null && k.kKey.isPressed) || (g != null && g.leftShoulder.isPressed);
         if (guardInput && !guarding) guardSince = now;
         guarding = guardInput;
 
@@ -102,6 +102,7 @@ public sealed class LuminarKnight : MonoBehaviour
             transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(wish), 1080f * dt);
 
         bool swing = (m != null && (orbit == null ? Cursor.lockState == CursorLockMode.Locked : orbit.MouseWasLocked) && m.leftButton.wasPressedThisFrame)
+                     || (k != null && k.jKey.wasPressedThisFrame)
                      || (g != null && (g.buttonWest.wasPressedThisFrame || g.rightTrigger.wasPressedThisFrame));
         if (swing && swingLeft <= SwingTime * 0.6f) bufferUntil = now + 20f / 60f;
         if (swingLeft <= 0f && dodgeLeft <= 0f && bufferUntil > now) { swingLeft = SwingTime; hitPending = true; bufferUntil = 0f; }

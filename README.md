@@ -33,8 +33,8 @@ Press **Play**, click the Game view to capture the mouse, and fight.
 | Move / look | WASD / mouse | Left stick / right stick |
 | Jump | Space | A |
 | Dodge | C or Left Alt | B |
-| Light swing | Left click | X or RT |
-| Guard (tap just before a rake = parry) | Right mouse | LB |
+| Light swing | Left click or J | X or RT |
+| Guard (tap just before a rake = parry) | Right mouse or K | LB |
 | Sprint / crouch toggle | V / Left Ctrl | L3 / R3 |
 | Talk / open / next line | E | Y |
 | Drink a potion | Q or P | RB |
