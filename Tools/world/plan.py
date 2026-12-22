@@ -151,7 +151,8 @@ PEAK_TRAIL = dict(name="The Crystal Stair", max_grade=dict(path=14, ledge=12, st
     (588,207,"ledge"),                      # the lift head: ride up from town, or walk
     (618,196,"tunnel"), (640,178,"path"),
     (606,166,"path"), (638,156,"stairs"), (614,148,"stairs"), (590,140,"stairs"),   # the long gully stair
-    (602,130,"ledge"), (640,124,"tunnel"), (660,108,"stairs"), (640,98,"path"), (620,94,"end"),
+    (602,130,"ledge"), (640,124,"tunnel"), (655,112,"path"), (662,107,"stairs"),   # out of the tunnel into the open, then the hairpin
+     (640,98,"path"), (620,94,"end"),
 ])
 # The basket lift: from the town's north edge straight up the cliff to the ledge where the trail turns
 LIFT = dict(name="Crystalpeak Lift", head=(588,207), head_height=196, toward=(588,216), jib_m=7.5)   # the basket hangs well clear of the cliff foot

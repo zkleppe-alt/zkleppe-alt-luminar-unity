@@ -330,7 +330,7 @@ public static partial class LuminarSceneBuilder
 
             // 1. open the mountain where the rock over the floor is thinner than the bore.
             //    Only over the bore itself: not past its ends (the cutting stays solid ground) and not wider than its walls.
-            for (int j = 1; j + 2 < p.Count; j++)
+            for (int j = 0; j + 1 < p.Count; j++)   // the whole bore, mouths included (the aprons carry the floor on past them)
             {
                 Vector3 a = p[j] - origin, b = p[j + 1] - origin;
                 int x0 = Mathf.Max(0, (int)((Mathf.Min(a.x, b.x) - 4) / cellX)), x1 = Mathf.Min(res - 1, (int)((Mathf.Max(a.x, b.x) + 4) / cellX));
@@ -398,8 +398,13 @@ public static partial class LuminarSceneBuilder
                 Vector3 m0 = start ? p[0] : p[p.Count - 1];
                 Vector3 outward = start ? p[0] - p[Mathf.Min(2, p.Count - 1)] : p[p.Count - 1] - p[Mathf.Max(0, p.Count - 3)];
                 if (outward.sqrMagnitude < 0.01f) continue;
-                Quaternion ro = Quaternion.LookRotation(outward.normalized, Vector3.up);
-                Solid("Mouth Apron", t, m0 + ro * new Vector3(0, -0.3f, 1.5f), new Vector3(half * 2 + wall * 2, 0.6f, 4f), ro, floorM);
+                outward.y = 0; outward.Normalize();
+                // a ramp from the bore's floor to the ground 4.5 m out, so the step at the mouth is never too tall
+                Vector3 far = m0 + outward * 4.5f;
+                far.y = terrain.SampleHeight(far) + origin.y;
+                Vector3 slope = far - m0;
+                Quaternion ro = Quaternion.LookRotation(slope.normalized, Vector3.up);
+                Solid("Mouth Ramp", t, (m0 + far) * 0.5f + ro * new Vector3(0, -0.3f, -0.4f), new Vector3(half * 2 + wall * 2, 0.6f, slope.magnitude + 1.2f), ro, floorM);
             }
 
             // 3. dressed-stone portals at both mouths
