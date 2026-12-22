@@ -338,7 +338,9 @@ foot_level = float(np.median(h[np.hypot(xx - foot_xy[0], yy - foot_xy[1]) * CELL
 cliff = np.clip((s_m - 2.4) / 1.2, 0, 1)                            # 1.2 m: as sheer as the ground can be
 target = L["head_height"] * (1 - cliff) + foot_level * cliff
 w = smooth(16, 9, lat) * smooth(-16, -7, s_m) * smooth(16, 10, s_m)
-h = h * (1 - w) + target * w
+lift_w = smooth(16, 9, lat) * smooth(-16, -7, s_m) * smooth(16, 10, s_m)
+h = h * (1 - lift_w) + target * lift_w
+lift_target = target
 lift_info = dict(name=L["name"], head=to_world(L["head"], L["head_height"]),
                  foot=[round(float(foot_xy[0] * CELL), 2), round(foot_level, 2), round(float(WORLD_Z - foot_xy[1] * CELL), 2)],
                  toward=[round(float(dirv[0]), 3), 0, round(float(-dirv[1]), 3)], jib=L["jib_m"])
@@ -398,6 +400,8 @@ for kind, core, edge in (("path", 2.2, 7.0), ("stairs", 1.7, 5.0), ("ledge", 1.0
     w = smooth(edge, core, d_k) * smooth(2, 8, river_edge)
     h = h * (1 - w) + cv2.GaussianBlur(val, (0, 0), 1.5) * w
 
+# the trail's grading spills round the lift head: cut the cliff sheer again so the basket hangs clear
+h = h * (1 - lift_w) + lift_target * lift_w
 peak_open_d = polyline_labels(curve, prof, ~tun)[0]   # painted as trail and kept clear of trees
 after = np.array([h_at(q) for q in curve])
 peak_trail = dict(name=T["name"], tunnels=[], ledges=[], stairs=[])

@@ -503,12 +503,13 @@ public static partial class LuminarSceneBuilder
         Vector3 P(Vector3 at, float x, float y, float z) => at + r * new Vector3(x, y, z);
 
         // the top: a deck reaching out over the edge, two posts, a crossbeam and the jib to the pulley
-        Solid("Deck", root, P(head, 0, 0.1f, 1.6f), new Vector3(3.4f, 0.25f, 5.6f), r, timber);
+        Solid("Deck", root, P(head, 0, 0.1f, (L.jib - 2.15f) * 0.5f), new Vector3(3.4f, 0.25f, L.jib + 0.25f), r, timber);   // reaches out over the edge to the basket
         foreach (int s in new[] { -1, 1 })
         {
             Solid("Gantry Post", root, P(head, s * 1.6f, 3.0f, 0.4f), new Vector3(0.3f, 6f, 0.3f), r, dark);
-            Solid("Deck Rail", root, P(head, s * 1.65f, 1.05f, 2.0f), new Vector3(0.1f, 0.1f, 4.6f), r, timber);
-            Solid("Rail Post", root, P(head, s * 1.65f, 0.6f, 3.9f), new Vector3(0.12f, 1.0f, 0.12f), r, timber);
+            Solid("Deck Rail", root, P(head, s * 1.65f, 1.05f, (L.jib - 1.6f) * 0.5f), new Vector3(0.1f, 0.1f, L.jib), r, timber);
+            Solid("Rail Post", root, P(head, s * 1.65f, 0.6f, L.jib - 1.6f), new Vector3(0.12f, 1.0f, 0.12f), r, timber);
+            Solid("Deck Strut", root, P(head, s * 1.4f, -1.6f, L.jib - 2.6f), new Vector3(0.2f, 0.2f, 4.2f), r * Quaternion.Euler(40, 0, 0), timber);
         }
         Solid("Crossbeam", root, P(head, 0, 5.9f, 0.4f), new Vector3(3.6f, 0.3f, 0.35f), r, dark);
         Solid("Jib", root, P(head, 0, 6.2f, (L.jib + 0.4f) * 0.5f), new Vector3(0.32f, 0.32f, L.jib + 1.2f), r, dark);
@@ -566,7 +567,7 @@ public static partial class LuminarSceneBuilder
         {
             var go = new GameObject(e == 0 ? "Lift Foot Landing" : "Lift Head Landing");
             go.transform.SetParent(root, false);
-            go.transform.position = e == 0 ? new Vector3(tip.x, foot.y + 0.3f, tip.z) + toward * 1.4f : P(head, 0, 0.35f, 1.5f);
+            go.transform.position = e == 0 ? new Vector3(tip.x, foot.y + 0.3f, tip.z) + toward * 1.4f : P(head, 0, 0.35f, L.jib - 2.4f);
             var use = go.AddComponent<LuminarUsePoint>();
             use.action = LuminarUsePoint.ActionKind.Ride;
             use.label = L.name; use.lift = lift; use.liftTop = e == 1;
