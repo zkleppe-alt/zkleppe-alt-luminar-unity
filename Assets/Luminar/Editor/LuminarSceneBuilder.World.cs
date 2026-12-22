@@ -54,6 +54,8 @@ public static partial class LuminarSceneBuilder
             Terrain terrain = terrainGo.GetComponent<Terrain>();
             terrain.heightmapPixelError = 4;
             terrain.basemapDistance = 1200;
+            EditorUtility.DisplayProgressBar("Luminar world", "Planting trees", 0.7f);
+            PlantTrees(data, terrain, dir);
             Shader terrainShader = Shader.Find("Universal Render Pipeline/Terrain/Lit");
             if (terrainShader != null)
             {

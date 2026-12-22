@@ -85,3 +85,11 @@ LAYERS = [
     ("Rock",        (0.52,0.48,0.45)), ("Snow",        (0.95,0.96,0.98)), ("Ash",         (0.66,0.64,0.62)),
     ("Marsh",       (0.38,0.42,0.30)), ("Road dirt",   (0.62,0.47,0.32)), ("Sand and salt",(0.90,0.86,0.74)),
 ]
+
+# ---------- planting ----------
+# Tree kinds, in the order Unity builds them (sizes are rough metres; the builder makes the shapes)
+TREE_KINDS = ["Oak", "Thornwood giant", "Pine", "Orchard", "Willow", "Dead tree", "Shrub"]
+TREE_CELL = 5.0            # metres between candidate spots; lower = denser everywhere
+# Orchard blocks in map units: (x0, y0, x1, y1) laid out in rows near the farming villages
+ORCHARDS = [(150, 245, 176, 268), (288, 598, 322, 630), (232, 664, 262, 690)]
+OASIS = ("Dusthaven", 30, 60)   # trees in a ring this many map units from the village: an oasis

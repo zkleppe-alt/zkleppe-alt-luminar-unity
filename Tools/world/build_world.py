@@ -124,6 +124,8 @@ h = np.where(land > 0.5, P.SEA_LEVEL - 0.5 + (h - P.SEA_LEVEL + 0.5) * coast_ble
 
 # ---------- lakes ----------
 lake_info = []
+wet = np.zeros((GH, GW), bool)            # lake water, for planting
+river_edge = np.full((GH, GW), np.inf, np.float32)   # metres from the nearest river's water edge
 for L in P.LAKES:
     cx, cy = px((L["x"], L["y"])); rx, ry = L["rx"] * MPU / CELL, L["ry"] * MPU / CELL
     e = ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2
@@ -134,6 +136,7 @@ for L in P.LAKES:
     h = h * (1 - inside) + np.minimum(h, bed) * inside
     shore = (e >= 0.85) & (e < 1.6)
     h = np.where(shore, np.maximum(h, level + 0.4 + (e - 0.85) * 4), h)   # a clean shore just above the water
+    wet |= e < 1.05
     lake_info.append(dict(name=L["name"], x=L["x"] * MPU, z=(P.MAP_H - L["y"]) * MPU, rx=L["rx"] * MPU, rz=L["ry"] * MPU, level=round(level, 2)))
 print("lakes", [(l["name"], l["level"]) for l in lake_info])
 
@@ -160,6 +163,7 @@ for R in P.RIVERS:
     zero = img == 0; lut = np.zeros(labels.max() + 1, np.float32); lut[labels[zero]] = bedc[zero]
     bedf, d = cv2.GaussianBlur(lut[labels], (0, 0), 5), dist * CELL   # blur hides seams between centre-line points
     hw = R["width"] / 2
+    river_edge = np.minimum(river_edge, d - hw)
     # A valley, not a trench: the deeper the river sits below the land, the wider the valley it has carved.
     depth = np.maximum(h - bedf, 0)
     vw = cv2.GaussianBlur(np.clip(depth * 4.0, 40, 320), (0, 0), 25)   # valley half-width beyond the banks, metres
@@ -210,6 +214,64 @@ names = [n for n, _ in P.LAYERS]
 stack = np.stack([W.get(n, np.zeros_like(h)) for n in names]).astype(np.float32)
 stack /= stack.sum(0, keepdims=True)
 
+# ---------- planting: each kind grows where the land suits it ----------
+def at(field, X, Y):
+    return field[np.clip(Y, 0, GH - 1), np.clip(X, 0, GW - 1)]
+step = P.TREE_CELL / CELL
+gy_, gx_ = np.mgrid[0:GH:step, 0:GW:step]
+cx_ = (gx_ + rng.random(gx_.shape) * step).astype(int).ravel()
+cy_ = (gy_ + rng.random(gy_.shape) * step).astype(int).ravel()
+hh, sl, rd, re_ = at(h, cx_, cy_), at(slope, cx_, cy_), at(road, cx_, cy_), at(river_edge, cx_, cy_)
+plot_clear = np.zeros(cx_.shape, bool)
+for v in village_info:
+    vx_, vy_ = v["x"] / CELL, (WORLD_Z - v["z"]) / CELL
+    plot_clear |= np.hypot(cx_ - vx_, cy_ - vy_) * CELL < v["radius"] + 14
+ok = (at(land, cx_, cy_) > 0.5) & (hh > P.SEA_LEVEL + 3) & ~at(wet, cx_, cy_) & (re_ > 3) & (sl < 40) & (rd > 6) & ~plot_clear
+ok &= at(W["Snow"], cx_, cy_) < 0.5
+m = lambda name, blur=40: at(poly_mask(P.REGIONS[name], blur), cx_, cy_)
+fells, iron, scrub, basin, thornm, conif, ash, marshm, saltm, hell = (m(k) for k in
+    ["fells", "iron", "scrub", "basin", "thorn", "conifer", "ash", "marsh", "saltmarsh", "hellgate"])
+copse = at(smooth(0.58, 0.68, fbm(420, 3, 11)), cx_, cy_)        # clumps of woodland in open country
+lowland = smooth(160, 110, hh)
+dry = np.maximum(basin, 0.6 * scrub)
+pine_band = smooth(95, 140, hh) * smooth(330, 290, hh)
+open_land = np.clip(1 - np.maximum.reduce([fells, iron, scrub, thornm, conif, ash, marshm, saltm, hell]), 0, 1)
+dens = np.zeros((len(P.TREE_KINDS), cx_.size), np.float32)      # chance per 5 m cell
+dens[0] = open_land * lowland * (0.025 + 0.38 * copse) + fells * 0.06 + thornm * 0.50
+dens[1] = thornm * 0.025
+dens[2] = np.maximum(conif * 0.55, pine_band * 0.45) * (1 - dry) * (1 - ash) * (1 - hell) + iron * 0.04
+dens[4] = (re_ < 22) * lowland * 0.30 * (1 - dry) + marshm * 0.06
+dens[5] = ash * 0.03 + hell * smooth(260, 200, hh) * 0.03 + marshm * 0.04
+dens[6] = scrub * (1 - basin) * 0.07 + iron * 0.08 + saltm * 0.03 + fells * 0.02
+dens *= ok[None, :]
+dens[[0, 1, 3, 4, 5, 6]] *= (sl < 33)[None, :]          # only pines cling to the steepest slopes
+total = dens.sum(0)
+keep = rng.random(total.size) < np.clip(total, 0, 0.95)
+pick = np.array([rng.choice(len(P.TREE_KINDS), p=dens[:, i] / dens[:, i].sum()) for i in np.flatnonzero(keep)], int)
+tx, ty, tk = cx_[keep], cy_[keep], pick
+extra = []
+# orchards in rows, and the Dusthaven oasis ring
+for (x0, y0, x1, y1) in P.ORCHARDS:
+    for yy_m in np.arange(y0 * MPU, y1 * MPU, 6.0):
+        for xx_m in np.arange(x0 * MPU, x1 * MPU, 7.0):
+            extra.append((xx_m / CELL + rng.normal(0, 0.3), yy_m / CELL + rng.normal(0, 0.3), 3))
+ov = next(v for v in village_info if v["name"] == P.OASIS[0])
+for a in np.linspace(0, 2 * np.pi, 70, endpoint=False):
+    r_ = rng.uniform(P.OASIS[1], P.OASIS[2]) * MPU / CELL
+    extra.append((ov["x"] / CELL + np.cos(a) * r_, (WORLD_Z - ov["z"]) / CELL + np.sin(a) * r_, 4))
+ex = np.array(extra)
+exi, eyi = ex[:, 0].astype(int), ex[:, 1].astype(int)
+eok = (at(h, exi, eyi) > P.SEA_LEVEL + 2) & (at(slope, exi, eyi) < 30) & (at(road, exi, eyi) > 5) & (at(river_edge, exi, eyi) > 4) & ~at(wet, exi, eyi)
+for v in village_info:
+    eok &= np.hypot(exi - v["x"] / CELL, eyi - (WORLD_Z - v["z"]) / CELL) * CELL > v["radius"] + 8
+tx = np.concatenate([tx, ex[eok, 0]]); ty = np.concatenate([ty, ex[eok, 1]]); tk = np.concatenate([tk, ex[eok, 2].astype(int)])
+scale = np.clip(rng.normal(1.0, 0.16, tk.size), 0.7, 1.4)
+trees = dict(kinds=P.TREE_KINDS, k=tk.tolist(),
+             x=np.round(tx * CELL, 1).tolist(), z=np.round(WORLD_Z - ty * CELL, 1).tolist(),
+             s=np.round(scale, 2).tolist(), r=np.round(rng.uniform(0, 360, tk.size), 0).tolist())
+json.dump(trees, open(os.path.join(OUT, "trees.json"), "w"), separators=(",", ":"))
+print("trees", tk.size, {n: int((tk == i).sum()) for i, n in enumerate(P.TREE_KINDS)})
+
 # ---------- write for Unity ----------
 hU = cv2.resize(h, (HRES, HRES), interpolation=cv2.INTER_AREA)[::-1]        # row 0 = south for TerrainData
 with gzip.open(os.path.join(OUT, "heights.r16.gz"), "wb", 9) as f:
@@ -238,6 +300,9 @@ for R in river_info:
     q = np.array(R["points"]).reshape(-1, 4)
     pts = np.array([[p[0] / CELL, (WORLD_Z - p[2]) / CELL] for p in q], np.int32)
     cv2.polylines(rgb, [pts], False, (0.25, 0.56, 0.71), max(2, int(q[0][3] / CELL)))
+tree_col = [(0.20, 0.36, 0.16), (0.12, 0.28, 0.12), (0.14, 0.30, 0.20), (0.42, 0.55, 0.22), (0.38, 0.52, 0.28), (0.30, 0.25, 0.22), (0.40, 0.42, 0.24)]
+for X_, Y_, K_ in zip(tx.astype(int), ty.astype(int), tk):
+    cv2.circle(rgb, (X_, Y_), 3 if K_ != 1 else 5, tree_col[K_], -1)
 img = (np.clip(rgb, 0, 1) * 255).astype(np.uint8)
 img = cv2.resize(img, (1000, int(1000 * GH / GW)), interpolation=cv2.INTER_AREA)
 for v in village_info:
