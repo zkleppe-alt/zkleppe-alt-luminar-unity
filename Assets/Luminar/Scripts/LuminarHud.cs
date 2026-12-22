@@ -15,7 +15,7 @@ public sealed class LuminarHud : MonoBehaviour
     {
         if (player == null || player.Health == null) return;
         LuminarHealth hp = player.Health;
-        Write(playerText, $"Knight: {hp.HP} / {hp.maxHP}");
+        Write(playerText, $"Knight Lv {player.level}: {hp.HP} / {hp.maxHP}   Potions {player.potions} (Q / RB)");
         Fill(playerFill, hp);
 
         bool showBoss = chapel != null && chapel.CanTarget;

@@ -19,7 +19,11 @@ public sealed class LuminarKnight : MonoBehaviour
     public float baseSpeed = 4.6f;         // chapel.js: speed
     public float actorPace = 0.78f;        // core.js: FOOT_PACE with chapel actorS
     public int attack = 12;                // systems.json: level 1 with the Rusty Old Sword
-    public const int Defense = 0;          // systems.json: unarmored level 1
+    public int defense = 0;                // systems.json: unarmored level 1 (state.js recalc adds floor(1.5 per level) + gear)
+    public int level = 1;                  // Display only here; stats are set directly above.
+    public int potions = 0;                // systems.json POTIONS.potion
+    public int potionHeal = 40;            // systems.json: Healing Potion +40 HP
+    public GameObject guardVisual;         // Optional shield shape shown while guarding.
 
     public LuminarHealth Health { get; private set; }
     public enum DefenseResult { Miss, Hit, Block, Parry }
@@ -116,12 +120,31 @@ public sealed class LuminarKnight : MonoBehaviour
             dodgeLeft -= step;
         }
 
+        bool drink = (k != null && (k.qKey.wasPressedThisFrame || k.pKey.wasPressedThisFrame)) || (g != null && g.rightShoulder.wasPressedThisFrame);
+        if (drink) DrinkPotion();
+
         bool jump = (k != null && k.spaceKey.wasPressedThisFrame) || (g != null && g.buttonSouth.wasPressedThisFrame);
         MoveWithGravity(move, jump && !rolledThisFrame, dt);
 
         if (swingLeft <= 0f) return;
         swingLeft = Mathf.Max(0f, swingLeft - dt);
         if (hitPending && SwingTime - swingLeft >= HitAt) { hitPending = false; ResolveSwing(); }
+    }
+
+    void DrinkPotion()
+    {
+        if (potions <= 0) { feedback = "No healing potions left"; return; }
+        if (Health.HP >= Health.maxHP) { feedback = "Already at full health"; return; }
+        potions--;
+        int healed = Health.Heal(potionHeal);
+        feedback = $"Potion: +{healed} HP ({potions} left)";
+        LuminarFx.Pop(gameObject, $"+{healed}", LuminarFx.Heal, false);
+    }
+
+    void LateUpdate()
+    {
+        bool show = guarding && Health != null && Health.Alive;
+        if (guardVisual != null && guardVisual.activeSelf != show) guardVisual.SetActive(show);
     }
 
     void MoveWithGravity(Vector3 move, bool jump, float dt)
@@ -150,6 +173,7 @@ public sealed class LuminarKnight : MonoBehaviour
         float bossDistance = float.PositiveInfinity, clawDistance = float.PositiveInfinity;
         bool boss = chapel != null && chapel.CanTarget && InSwordArc(chapel.Guardian, out bossDistance);
         bool claw = enemy != null && enemy.isActiveAndEnabled && enemy.Health.Alive && InSwordArc(enemy.transform, out clawDistance);
+        LuminarFx.Arc(transform, Reach, ArcHalf);
         if (!boss && !claw) { feedback = "Miss"; return; }
 
         int damage = Mathf.Max(1, attack + Random.Range(-2, 3));            // combat.js: light x1.0, jitter -2 to +2
@@ -158,11 +182,14 @@ public sealed class LuminarKnight : MonoBehaviour
         if (boss && (!claw || bossDistance <= clawDistance))
         {
             int applied = chapel.ReceiveSword(damage);
+            if (applied > 0) LuminarFx.Pop(chapel.Guardian.gameObject, applied.ToString(), LuminarFx.Damage, true);
+            else LuminarFx.Pop(chapel.Guardian.gameObject, "braced", LuminarFx.Muted, false);
             feedback = applied > 0 ? $"Sword hit: {applied}" : "Guardian braced.";
             return;
         }
 
         if (enemy.Staggered) damage = Mathf.RoundToInt(damage * 1.5f);      // combat.js: parry opening
+        LuminarFx.Pop(enemy.gameObject, damage.ToString(), LuminarFx.Damage, true); // before it can vanish
         enemy.ReceiveSword(damage);
         feedback = enemy.Health.Alive ? $"Sword hit: {damage}"
                  : LuminarClaw.Remaining == 0 ? "Room clear!" : $"Demon down. {LuminarClaw.Remaining} left.";
@@ -177,12 +204,14 @@ public sealed class LuminarKnight : MonoBehaviour
         {
             safeUntil = Time.time + 16f / 60f;
             feedback = "Parry! Strike while it reels.";
+            LuminarFx.Pop(gameObject, "Parry!", LuminarFx.Gold, false);
             return DefenseResult.Parry;
         }
         bool blocked = !unblockable && guarding;
         if (blocked) damage = Mathf.Max(1, Mathf.CeilToInt(damage * 0.1f));
         safeUntil = Time.time + 26f / 60f; // combat.js: chapel post-hit immunity
         Health.Hurt(damage);
+        LuminarFx.Pop(gameObject, blocked ? $"block {damage}" : $"-{damage}", blocked ? LuminarFx.Muted : LuminarFx.Hurt, !blocked);
         feedback = blocked ? $"Blocked: {damage}" : $"Hit: {damage}";
         return blocked ? DefenseResult.Block : DefenseResult.Hit;
     }

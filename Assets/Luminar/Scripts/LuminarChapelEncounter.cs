@@ -130,7 +130,7 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
                 if (see && facing && height <= 1.1f && gap <= Reach[p])
                 {
                     // bossfight.js level scaling + combat.js Hearthvale tune (0.70), then starter defense.
-                    int damage = Mathf.Max(1, Mathf.RoundToInt((6f + guardianLevel * 0.9f) * DamageMul[p] * (enraged ? 1.4f : 1f) * 0.70f - LuminarKnight.Defense * 0.5f));
+                    int damage = Mathf.Max(1, Mathf.RoundToInt((6f + guardianLevel * 0.9f) * DamageMul[p] * (enraged ? 1.4f : 1f) * 0.70f - player.defense * 0.5f));
                     if (player.ReceiveStrike(damage, unblockable: p > 0) == LuminarKnight.DefenseResult.Parry)
                     {
                         Enter(Beat.Stagger, 72f / 60f); // Reuse the Part 1 stagger length.

@@ -85,7 +85,7 @@ public sealed class LuminarClaw : MonoBehaviour
                     && (Crossed(previous, 5f / 60f) || Crossed(previous, 14f / 60f)))
                 {
                     // combat.js: chapel 0 tier 0.70; claw multiplier 0.70; unarmored level 1.
-                    int damage = Mathf.Max(1, Mathf.RoundToInt((8f + demonLevel * 0.7f) * 0.7f * 0.7f - LuminarKnight.Defense * 0.5f));
+                    int damage = Mathf.Max(1, Mathf.RoundToInt((8f + demonLevel * 0.7f) * 0.7f * 0.7f - player.defense * 0.5f));
                     if (player.ReceiveClaw(damage) == LuminarKnight.DefenseResult.Parry)
                     {
                         nextWindup = Time.time + 80f / 60f;

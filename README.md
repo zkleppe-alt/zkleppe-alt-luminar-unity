@@ -19,7 +19,7 @@ The **Luminar** menu at the top of the editor does the guide's steps 3–6 for y
 - **Luminar → 1. Build Gray-Box Slice (one claw)** — the guide's room: floor, a wall, a pillar, Knight, one Claw (35 HP), camera wired, `ChapelWall` layer created.
 - **Luminar → 2. Build Chapel Floor…** — pick any of the 40 real floors (10 chapels × maze / library / doctrine / sanctum) exported from 3dlumi's `CHAPELS` data. Walls, columns, chests, lecterns and the plaza are placed at 1 tile = 1 unit; every demon spawns as a claw with its real HP and level. Hearthvale's first maze is `0: Hearthvale / floor 0 - maze`.
 
-- **Luminar → 3. Build Hearthvale Sanctum (Shadow Imp + trial)** — *Part 2.* The real Hearthvale sanctum with a short entry hall and a gate. Open the gate (E / Y), fight the Shadow Imp (276 HP, three phases; phases 2–3 can't be blocked, so roll), then talk to General Aiden at the altar for the Scripture trial and blessing. Comes with the Canvas HUD (HP bars, boss bar, prompts, dialogue).
+- **Luminar → 3. Build Hearthvale Sanctum (Shadow Imp + trial)** — *Part 2.* The real Hearthvale sanctum with a short entry hall and a gate. Open the gate (E / Y), fight the Shadow Imp (276 HP, three phases; phases 2–3 can't be blocked, so roll), then talk to General Aiden at the altar for the Scripture trial and blessing. Comes with the Canvas HUD (HP bars, boss bar, prompts, dialogue). The knight starts with the stats he'd really have on arriving there: level 3, 124 HP, 24 attack, 3 defense and 2 potions.
 - **Luminar → 4. Build Village Day-Night Test** — *Part 2.* Houses, a barracks, an adult, a child, and day and night guards on the original 72-minute clock. The clock starts paused at midday and is selected for you: in Play Mode, drag **Day Fraction** to 0.75 / 0.81 / 0.87 / 0.32 and watch people head home and the lantern guard come out. Talk to anyone with E / Y.
 
 Menus 3 and 4 need TextMeshPro's essential resources. If Unity says they're missing, use **Window → TextMeshPro → Import TMP Essential Resources** and run the menu again.
@@ -37,6 +37,7 @@ Press **Play**, click the Game view to capture the mouse, and fight.
 | Guard (tap just before a rake = parry) | Right mouse | LB |
 | Sprint / crouch toggle | V / Left Ctrl | L3 / R3 |
 | Talk / open / next line | E | Y |
+| Drink a potion | Q or P | RB |
 | Trial answer | 1–4 | D-pad Up / Right / Down / Left |
 | Free mouse | Esc | — |
 

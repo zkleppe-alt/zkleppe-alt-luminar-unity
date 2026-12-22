@@ -154,6 +154,17 @@ public static partial class LuminarSceneBuilder
     {
         GameObject go = Actor("Knight", at, Mat("Knight", new Color(0.30f, 0.62f, 0.55f)));
         var knight = go.AddComponent<LuminarKnight>(); // adds LuminarHealth (100 HP)
+
+        // Gray-box shield shape, shown only while guarding.
+        GameObject shield = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        shield.name = "Guard Shield";
+        shield.transform.SetParent(go.transform, false);
+        shield.transform.localPosition = new Vector3(0, 0.9f, 0.42f);
+        shield.transform.localScale = new Vector3(0.6f, 0.8f, 0.08f);
+        Object.DestroyImmediate(shield.GetComponent<BoxCollider>());
+        shield.GetComponent<Renderer>().sharedMaterial = Mat("Shield", new Color(0.85f, 0.70f, 0.30f));
+        shield.SetActive(false);
+        knight.guardVisual = shield;
         return knight;
     }
 

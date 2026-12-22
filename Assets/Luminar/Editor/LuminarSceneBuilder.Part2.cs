@@ -39,6 +39,7 @@ public static partial class LuminarSceneBuilder
         interactor.walls = 1 << wallLayer;
         knight.interactions = interactor;
         knight.showDebugHud = false;
+        ApplyHearthvaleArrival(knight);
 
         // Guardian (Shadow Imp) at its real spawn tile.
         Demon imp = source.demons.First(d => d.boss);
@@ -83,6 +84,20 @@ public static partial class LuminarSceneBuilder
 
         BuildHud(knight, interactor, encounter);
         Save(scene, "HearthvaleSanctum");
+    }
+
+    // What a knight has on reaching the Shadow Imp after clearing the Hearthvale maze (V415 data):
+    // 11 maze demons x 9 XP = 99 XP -> level 3 (xpNext 20, then 7*lv*lv + 20 = 48).
+    // state.js recalc: +3 attack, +1.5 defense (floored) and +12 max HP per level after 1.
+    // Maze chests: Short Sword (+6 attack) and 2 Healing Potions (+40 HP each).
+    static void ApplyHearthvaleArrival(LuminarKnight knight)
+    {
+        knight.level = 3;
+        knight.GetComponent<LuminarHealth>().maxHP = 100 + 2 * 12; // 124
+        knight.attack = 12 + 2 * 3 + 6;                            // 24
+        knight.defense = (int)(2 * 3 / 2f);                        // 3
+        knight.potions = 2;
+        knight.potionHeal = 40;
     }
 
     static Floor WithEntryHall(Floor src, out int gateX, out int gateY)
