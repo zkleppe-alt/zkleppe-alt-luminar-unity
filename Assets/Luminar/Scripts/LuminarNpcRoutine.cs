@@ -30,7 +30,7 @@ public sealed class LuminarNpcRoutine : MonoBehaviour
         // routine.js: children go first, adult and morning departure times are staggered.
         go = guard ? 0.84f : (role == Role.Child ? 0.80f : 0.832f) + 0.026f * Stagger("go");
         back = guard ? 0.28f : 0.272f + 0.04f * Stagger("back");
-        speed = (0.95f + 0.25f * Stagger("spd")) * 1.4f;
+        speed = (0.95f + 0.25f * Stagger("spd")) * 1.4f * LuminarScale.Tile;
         outside = ShouldBeOutside();
         Transform start = outside ? post : door;
         actor.SetPositionAndRotation(start.position, start.rotation);

@@ -16,7 +16,7 @@ public sealed class LuminarKnight : MonoBehaviour
     static readonly int Backstep = Animator.StringToHash("Backstep");
 
     public LayerMask walls;
-    public float baseSpeed = 4.6f;         // chapel.js: speed
+    public float baseSpeed = 4.6f * LuminarScale.Tile; // chapel.js: speed (tiles), in metres
     public float actorPace = 0.78f;        // core.js: FOOT_PACE with chapel actorS
     public int attack = 12;                // systems.json: level 1 with the Rusty Old Sword
     public int defense = 0;                // systems.json: unarmored level 1 (state.js recalc adds floor(1.5 per level) + gear)
@@ -28,9 +28,9 @@ public sealed class LuminarKnight : MonoBehaviour
     public LuminarHealth Health { get; private set; }
     public enum DefenseResult { Miss, Hit, Block, Parry }
 
-    const float JumpVelocity = 4.9f, Gravity = 17f;              // core.js
+    const float JumpVelocity = 4.9f * LuminarScale.Tile, Gravity = 17f * LuminarScale.Tile; // core.js, same airtime
     const float HitAt = 11f / 60f, SwingTime = 24f / 60f;        // combat.js: effective light timings
-    const float Reach = 2.4f, ArcHalf = 86.4f;                   // combat.js: 1.5 + 0.9; pi * 0.48 radians
+    const float Reach = 2.4f * LuminarScale.Tile, ArcHalf = 86.4f;                   // combat.js: 1.5 + 0.9; pi * 0.48 radians
     const float DodgeTime = 9f / 60f, DodgeCooldown = 32f / 60f; // combat.js
 
     CharacterController motor;
@@ -117,7 +117,7 @@ public sealed class LuminarKnight : MonoBehaviour
             float step = Mathf.Min(dodgeLeft, dt);
             // Average of a linear easing curve, matching about 2.4 tiles from the JS's nine eased steps.
             float remaining = (dodgeLeft - step * 0.5f) / DodgeTime;
-            move = dodgeDir * (22.5f * (0.386111f + 0.65f * remaining) * step);
+            move = dodgeDir * (22.5f * LuminarScale.Tile * (0.386111f + 0.65f * remaining) * step);
             dodgeLeft -= step;
         }
 
@@ -164,7 +164,7 @@ public sealed class LuminarKnight : MonoBehaviour
         float height = Mathf.Abs(delta.y);
         delta.y = 0f;
         squaredDistance = delta.sqrMagnitude;
-        return height <= 1.1f && squaredDistance <= Reach * Reach
+        return height <= 1.1f * LuminarScale.Tile && squaredDistance <= Reach * Reach
             && (squaredDistance < 0.0001f || Vector3.Angle(transform.forward, delta) <= ArcHalf)
             && !Physics.Linecast(transform.position + Vector3.up, target.position + Vector3.up, walls, QueryTriggerInteraction.Ignore);
     }

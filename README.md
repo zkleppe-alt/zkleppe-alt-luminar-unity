@@ -24,6 +24,8 @@ The **Luminar** menu at the top of the editor does the guide's steps 3–6 for y
 
 Menus 3 and 4 need TextMeshPro's essential resources. If Unity says they're missing, use **Window → TextMeshPro → Import TMP Essential Resources** and run the menu again.
 
+- **Luminar → 5. Build Hearthvale Look Test (art bible scale)** — the "one scene before we set the rules" from *The look of Hearthvale*: two two-storey houses you can walk into (6 m ridge, 60 cm eaves, 1.25 × 2.4 m doors), a 4 m lane, boulders, trees, a river bend with a 2 m footbridge, the hilltop castle, windmill and waterfall as silhouettes, warm afternoon light and fog. Behind-the-shoulder camera and the mockup's HUD layout (quest top left, crest and health bottom left, controller hints bottom right). A villager by the west house door to talk to.
+
 Scenes save to `Assets/Luminar/Scenes/` and are added to Build Settings, so **File → Build Profiles → Windows → Build** makes a test copy (guide day 7).
 
 Press **Play**, click the Game view to capture the mouse, and fight.
@@ -41,6 +43,12 @@ Press **Play**, click the Game view to capture the mouse, and fight.
 | Trial answer | 1–4 | D-pad Up / Right / Down / Left |
 | Free mouse | Esc | — |
 
+## Scale: 1 unit = 1 metre, 1 browser tile = 1.5 m
+
+The project follows the art bible: the knight is 1.8 m tall. Every number taken from the browser game is still written in tiles in the code and multiplied by `LuminarScale.Tile` (in `Scripts/LuminarScale.cs`), so the browser's timings and proportions are kept. At 1.5 m per tile the knight walks 3.6 m/s and sprints 5.4 m/s, chapel corridors are 1.5 m wide, a roll covers 3.6 m and the sword reaches 3.6 m. Change that one number to try a different scale; then rebuild the scenes.
+
+**Rebuild scenes after pulling.** Scenes store the values they were built with, so run the Luminar menu items again to pick up changes.
+
 ## What's in here
 
 ```
@@ -48,6 +56,7 @@ Assets/Luminar/
   Scripts/   Part 1: LuminarHealth, LuminarOrbit, LuminarKnight, LuminarClaw
              Part 2: LuminarUsePoint, LuminarInteractor, LuminarChapelEncounter, LuminarHud,
                      LuminarVillageClock, LuminarNpcRoutine  (Knight and Health replaced by Part 2's)
+             Ours:   LuminarScale (tile -> metres), LuminarFx (hit feedback), LuminarSpin
   Editor/    LuminarSceneBuilder.cs  (the Luminar menu)
   Data/      chapel_floors.json  (exported)   systems.json  (copied as-is from 3dlumi)
   Art/Knight Knight.glb (KayKit, CC0) + LICENSES.md
@@ -62,6 +71,14 @@ Changes from the guide's scripts, both marked `Unity port` in the code: the knig
 - On the menu-2 chapel floors, bosses are still **claw stand-ins**. Only Hearthvale's Shadow Imp has a real fight (menu 3), and it leaves out multi-hit combos, flight, clones and the shockwave.
 - No animation, lock-on, combos, heavy/ranged attacks, gear, saves or puzzles yet. The blessing records +2 skill points and the staff reward ID in memory only.
 - Narrow maze corridors (1 tile) will push the camera in a lot; that matches the browser's 3-tile chapel camera, but it's the first thing to feel out.
+
+## If `git pull` fails or you unzipped files by hand
+
+This puts your copy exactly in step with GitHub. It only touches the project's own files, never your Unity settings, packages or the graphics files you copied in:
+
+```
+cd ~/luminar-unity && git fetch && git reset --hard origin/main
+```
 
 ## Re-export after changing chapels in the browser game
 

@@ -38,7 +38,7 @@ public sealed class LuminarClaw : MonoBehaviour
     static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
     // combat.js: dungeon claw aggro 3, wind-up 14 ticks, rake 18, recovery 22, at 60 Hz.
-    const float Aggro = 3f, Windup = 14f / 60f, Rake = 18f / 60f, Recover = 22f / 60f;
+    const float Aggro = 3f * LuminarScale.Tile, Windup = 14f / 60f, Rake = 18f / 60f, Recover = 22f / 60f;
 
     void Awake()
     {
@@ -57,7 +57,7 @@ public sealed class LuminarClaw : MonoBehaviour
         float height = Mathf.Abs(delta.y);
         delta.y = 0f;
         float gap = delta.magnitude;
-        bool see = height < 1.1f && !Physics.Linecast(transform.position + Vector3.up, player.transform.position + Vector3.up, walls, QueryTriggerInteraction.Ignore);
+        bool see = height < 1.1f * LuminarScale.Tile && !Physics.Linecast(transform.position + Vector3.up, player.transform.position + Vector3.up, walls, QueryTriggerInteraction.Ignore);
         Vector3 travel = Vector3.zero;
 
         if ((phase == Phase.Approach || phase == Phase.Windup) && gap > 0.001f && gap <= Aggro && see)
@@ -69,8 +69,8 @@ public sealed class LuminarClaw : MonoBehaviour
                 if (!see || gap > Aggro) break;
                 // JS press speed: 0.8 * (1/16) * 0.8 * 60 = 2.4. No patrol or pack circling.
                 // Start closer than the JS 2.4 trigger to keep this simplified lunge threatening.
-                if (gap > 1.32f) travel = delta.normalized * Mathf.Min(2.4f * dt, gap - 1.32f);
-                if (gap <= 1.36f && Time.time >= nextWindup) Enter(Phase.Windup);
+                if (gap > 1.32f * LuminarScale.Tile) travel = delta.normalized * Mathf.Min(2.4f * LuminarScale.Tile * dt, gap - 1.32f * LuminarScale.Tile);
+                if (gap <= 1.36f * LuminarScale.Tile && Time.time >= nextWindup) Enter(Phase.Windup);
                 break;
 
             case Phase.Windup:
@@ -80,8 +80,8 @@ public sealed class LuminarClaw : MonoBehaviour
 
             case Phase.Rake:
                 // JS lunges on two beats; here it advances smoothly during the short rake.
-                travel = transform.forward * (2.25f * Mathf.Min(dt, Mathf.Max(0, Rake - previous)));
-                if (see && gap < 1.25f && gap > 0.001f && Vector3.Dot(transform.forward, delta / gap) > 0.3f
+                travel = transform.forward * (2.25f * LuminarScale.Tile * Mathf.Min(dt, Mathf.Max(0, Rake - previous)));
+                if (see && gap < 1.25f * LuminarScale.Tile && gap > 0.001f && Vector3.Dot(transform.forward, delta / gap) > 0.3f
                     && (Crossed(previous, 5f / 60f) || Crossed(previous, 14f / 60f)))
                 {
                     // combat.js: chapel 0 tier 0.70; claw multiplier 0.70; unarmored level 1.
@@ -110,7 +110,7 @@ public sealed class LuminarClaw : MonoBehaviour
         }
 
         if (motor.isGrounded && vy < 0f) vy = -2f;
-        vy -= 17f * dt;
+        vy -= 17f * LuminarScale.Tile * dt;
         travel.y = vy * dt;
         motor.Move(travel);
     }

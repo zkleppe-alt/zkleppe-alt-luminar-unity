@@ -13,7 +13,8 @@ public static partial class LuminarSceneBuilder
 {
     const string Root = "Assets/Luminar";
     const string WallLayerName = "ChapelWall";
-    const float WallHeight = 2.4f;
+    const float T = LuminarScale.Tile;     // metres per browser tile
+    const float WallHeight = 2.4f * T;      // 3.6 m chapel walls
 
     // ---------- 1. The guide's one-room fight ----------
 
@@ -30,14 +31,15 @@ public static partial class LuminarSceneBuilder
         GameObject floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
         floor.name = "Floor";
         floor.transform.position = Vector3.zero;
+        floor.transform.localScale = Vector3.one * T;
         floor.GetComponent<Renderer>().sharedMaterial = floorMat;
 
         // A short wall and a pillar to test camera pull-in and blocked swings.
-        Wall(new Vector3(-2.5f, 0, 0), new Vector3(0.6f, WallHeight, 4f), wallMat, wallLayer, "Wall");
-        Wall(new Vector3(2f, 0, 0.5f), new Vector3(0.8f, WallHeight, 0.8f), wallMat, wallLayer, "Pillar");
+        Wall(new Vector3(-2.5f, 0, 0) * T, new Vector3(0.6f * T, WallHeight, 4f * T), wallMat, wallLayer, "Wall");
+        Wall(new Vector3(2f, 0, 0.5f) * T, new Vector3(0.8f * T, WallHeight, 0.8f * T), wallMat, wallLayer, "Pillar");
 
-        LuminarKnight knight = MakeKnight(new Vector3(0, 0, -2));
-        LuminarClaw claw = MakeClaw(new Vector3(0, 0, 2), 35, 3, "Claw");
+        LuminarKnight knight = MakeKnight(new Vector3(0, 0, -2) * T);
+        LuminarClaw claw = MakeClaw(new Vector3(0, 0, 2) * T, 35, 3, "Claw");
         Wire(knight, new[] { claw }, wallLayer);
 
         Save(scene, "ChapelSlice");
@@ -93,27 +95,27 @@ public static partial class LuminarSceneBuilder
         foreach (Demon d in f.demons)
         {
             string label = d.boss ? $"BOSS {d.name} (claw stand-in)" : $"Claw {d.x},{d.y}";
-            LuminarClaw c = MakeClaw(new Vector3(d.x, 0, -d.y), d.hp, d.level, label);
+            LuminarClaw c = MakeClaw(new Vector3(d.x, 0, -d.y) * T, d.hp, d.level, label);
             c.transform.SetParent(actors, true);
             claws.Add(c);
         }
 
-        LuminarKnight knight = MakeKnight(new Vector3(f.arrive.x, 0, -f.arrive.y));
+        LuminarKnight knight = MakeKnight(new Vector3(f.arrive.x, 0, -f.arrive.y) * T);
         Wire(knight, claws, wallLayer);
 
         string safeTown = new string(f.town.Where(char.IsLetterOrDigit).ToArray());
         Save(scene, $"Chapel{f.chapel}_{safeTown}_Floor{f.floor}_{f.type}");
     }
 
-    // 1 browser tile = 1 Unity unit. Tile (x, y) sits at world (x, 0, -y), so the map reads top-down like the browser.
+    // Tile (x, y) sits at world (x, 0, -y) * T metres, so the map reads top-down like the browser.
     static Transform PlaceTiles(Floor f, int wallLayer)
     {
         var level = new GameObject($"{f.town} floor {f.floor} ({f.type})").transform;
         var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
         floor.name = "Floor";
         floor.transform.SetParent(level, false);
-        floor.transform.position = new Vector3((f.width - 1) / 2f, -0.05f, -(f.height - 1) / 2f);
-        floor.transform.localScale = new Vector3(f.width, 0.1f, f.height);
+        floor.transform.position = new Vector3((f.width - 1) / 2f * T, -0.05f, -(f.height - 1) / 2f * T);
+        floor.transform.localScale = new Vector3(f.width * T, 0.1f, f.height * T);
         floor.GetComponent<Renderer>().sharedMaterial = Mat("Floor", new Color(0.33f, 0.30f, 0.34f));
 
         for (int y = 0; y < f.height; y++)
@@ -122,22 +124,22 @@ public static partial class LuminarSceneBuilder
             for (int x = 0; x < row.Length; x++)
             {
                 if (row[x] == 0 || !Tiles.TryGetValue(row[x], out var t)) continue;
-                var at = new Vector3(x, 0, -y);
+                var at = new Vector3(x, 0, -y) * T;
                 Material m = Mat(t.name, t.color);
                 GameObject go;
                 switch (t.kind)
                 {
                     case Kind.Wall:
-                        go = Wall(at, new Vector3(1, WallHeight, 1), m, wallLayer, $"{t.name} {x},{y}");
+                        go = Wall(at, new Vector3(T, WallHeight, T), m, wallLayer, $"{t.name} {x},{y}");
                         break;
                     case Kind.Step:
-                        go = Box(at, new Vector3(1, 0.2f, 1), m, $"{t.name} {x},{y}");
+                        go = Box(at, new Vector3(T, 0.25f, T), m, $"{t.name} {x},{y}");
                         break;
                     case Kind.Prop:
-                        go = Box(at, new Vector3(0.6f, 0.9f, 0.6f), m, $"{t.name} {x},{y}");
+                        go = Box(at, new Vector3(0.6f * T, 1.1f, 0.6f * T), m, $"{t.name} {x},{y}");
                         break;
                     default: // flat marker, no collider
-                        go = Box(at + Vector3.up * 0.001f, new Vector3(1, 0.02f, 1), m, $"{t.name} {x},{y}");
+                        go = Box(at + Vector3.up * 0.001f, new Vector3(T, 0.02f, T), m, $"{t.name} {x},{y}");
                         Object.DestroyImmediate(go.GetComponent<Collider>());
                         break;
                 }
@@ -152,20 +154,40 @@ public static partial class LuminarSceneBuilder
 
     static LuminarKnight MakeKnight(Vector3 at)
     {
-        GameObject go = Actor("Knight", at, Mat("Knight", new Color(0.30f, 0.62f, 0.55f)));
+        GameObject go = Actor("Knight", at, Mat("Knight Silver", new Color(0.72f, 0.74f, 0.78f)));
         var knight = go.AddComponent<LuminarKnight>(); // adds LuminarHealth (100 HP)
+        float r = LuminarScale.ActorRadius;
+
+        // Gray-box identity from the art bible: blue cape, red plume, gold Jerusalem-style cross.
+        Object.DestroyImmediate(go.transform.Find("Facing").gameObject); // the chest cross shows facing now
+        Material cape = Mat("Knight Cape", new Color(0.19f, 0.24f, 0.42f));
+        Material plume = Mat("Knight Plume", new Color(0.75f, 0.15f, 0.13f));
+        Material gold = Mat("Knight Gold", new Color(0.83f, 0.66f, 0.29f));
+        Trim(go.transform, "Cape", new Vector3(0, 0.95f, -(r + 0.03f)), new Vector3(0.75f, 1.25f, 0.05f), cape);
+        Trim(go.transform, "Plume", new Vector3(0, 1.92f, -0.05f), new Vector3(0.1f, 0.32f, 0.45f), plume);
+        Trim(go.transform, "Back Cross V", new Vector3(0, 1.05f, -(r + 0.07f)), new Vector3(0.08f, 0.5f, 0.02f), gold);
+        Trim(go.transform, "Back Cross H", new Vector3(0, 1.15f, -(r + 0.07f)), new Vector3(0.32f, 0.08f, 0.02f), gold);
+        Trim(go.transform, "Chest Cross V", new Vector3(0, 1.2f, r + 0.02f), new Vector3(0.07f, 0.36f, 0.02f), gold);
+        Trim(go.transform, "Chest Cross H", new Vector3(0, 1.28f, r + 0.02f), new Vector3(0.24f, 0.07f, 0.02f), gold);
 
         // Gray-box shield shape, shown only while guarding.
-        GameObject shield = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        shield.name = "Guard Shield";
-        shield.transform.SetParent(go.transform, false);
-        shield.transform.localPosition = new Vector3(0, 0.9f, 0.42f);
-        shield.transform.localScale = new Vector3(0.6f, 0.8f, 0.08f);
-        Object.DestroyImmediate(shield.GetComponent<BoxCollider>());
-        shield.GetComponent<Renderer>().sharedMaterial = Mat("Shield", new Color(0.85f, 0.70f, 0.30f));
+        GameObject shield = Trim(go.transform, "Guard Shield", new Vector3(0, 1.0f, r + 0.12f), new Vector3(0.65f, 0.9f, 0.08f), Mat("Shield", new Color(0.85f, 0.70f, 0.30f)));
         shield.SetActive(false);
         knight.guardVisual = shield;
         return knight;
+    }
+
+    // A collider-free box parented to an actor.
+    static GameObject Trim(Transform parent, string name, Vector3 localPos, Vector3 size, Material m)
+    {
+        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        go.name = name;
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = localPos;
+        go.transform.localScale = size;
+        Object.DestroyImmediate(go.GetComponent<BoxCollider>());
+        go.GetComponent<Renderer>().sharedMaterial = m;
+        return go;
     }
 
     static LuminarClaw MakeClaw(Vector3 at, int hp, int level, string name)
@@ -187,7 +209,7 @@ public static partial class LuminarSceneBuilder
         orbit.target = knight.transform;
         orbit.walls = walls;
         // Park the editor camera roughly where the orbit will put it.
-        cam.transform.SetPositionAndRotation(knight.transform.position + new Vector3(0, 2.1f, -2.9f), Quaternion.Euler(15f, 0, 0));
+        cam.transform.SetPositionAndRotation(knight.transform.position + new Vector3(0, 2.6f, -4.3f), Quaternion.Euler(15f, 0, 0));
 
         knight.orbit = orbit;
         knight.walls = walls;
@@ -201,13 +223,14 @@ public static partial class LuminarSceneBuilder
         var root = new GameObject(name);
         root.transform.position = at;
         var cc = root.AddComponent<CharacterController>();
-        cc.height = 1.6f; cc.radius = 0.28f; cc.center = new Vector3(0, 0.8f, 0); cc.stepOffset = 0.25f;
+        float h = LuminarScale.KnightHeight, r = LuminarScale.ActorRadius;
+        cc.height = h; cc.radius = r; cc.center = new Vector3(0, h / 2f, 0); cc.stepOffset = 0.3f;
 
         GameObject vis = GameObject.CreatePrimitive(PrimitiveType.Capsule);
         vis.name = "Visual";
         vis.transform.SetParent(root.transform, false);
-        vis.transform.localPosition = new Vector3(0, 0.8f, 0);
-        vis.transform.localScale = new Vector3(0.56f, 0.8f, 0.56f);
+        vis.transform.localPosition = new Vector3(0, h / 2f, 0);
+        vis.transform.localScale = new Vector3(2f * r, h / 2f, 2f * r); // Unity's capsule is 2 units tall, 1 wide
         Object.DestroyImmediate(vis.GetComponent<CapsuleCollider>());
         vis.GetComponent<Renderer>().sharedMaterial = mat;
 
@@ -215,7 +238,7 @@ public static partial class LuminarSceneBuilder
         GameObject nose = GameObject.CreatePrimitive(PrimitiveType.Cube);
         nose.name = "Facing";
         nose.transform.SetParent(root.transform, false);
-        nose.transform.localPosition = new Vector3(0, 1.2f, 0.3f);
+        nose.transform.localPosition = new Vector3(0, 1.4f, r + 0.05f);
         nose.transform.localScale = new Vector3(0.12f, 0.12f, 0.2f);
         Object.DestroyImmediate(nose.GetComponent<BoxCollider>());
         nose.GetComponent<Renderer>().sharedMaterial = Mat("Facing", new Color(0.95f, 0.95f, 0.9f));

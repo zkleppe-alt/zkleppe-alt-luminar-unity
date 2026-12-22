@@ -29,10 +29,10 @@ public static partial class LuminarSceneBuilder
         PlaceTiles(f, wallLayer);
 
         Material wallMat = Mat("Gate", new Color(0.35f, 0.25f, 0.18f));
-        GameObject gate = Wall(new Vector3(gateX, 0, -gateY), new Vector3(1, WallHeight, 1), wallMat, wallLayer, "Gate");
+        GameObject gate = Wall(new Vector3(gateX, 0, -gateY) * T, new Vector3(T, WallHeight, T), wallMat, wallLayer, "Gate");
 
         // Knight + interactor
-        LuminarKnight knight = MakeKnight(new Vector3(gateX, 0, -(gateY + 2)));
+        LuminarKnight knight = MakeKnight(new Vector3(gateX, 0, -(gateY + 2)) * T);
         Wire(knight, new LuminarClaw[0], wallLayer);
         knight.enemy = null;
         var interactor = knight.gameObject.AddComponent<LuminarInteractor>();
@@ -43,7 +43,7 @@ public static partial class LuminarSceneBuilder
 
         // Guardian (Shadow Imp) at its real spawn tile.
         Demon imp = source.demons.First(d => d.boss);
-        GameObject guardian = Actor($"Guardian - {imp.name}", new Vector3(imp.x, 0, -imp.y), Mat("Guardian", new Color(0.65f, 0.55f, 0.98f)));
+        GameObject guardian = Actor($"Guardian - {imp.name}", new Vector3(imp.x, 0, -imp.y) * T, Mat("Guardian", new Color(0.65f, 0.55f, 0.98f)));
         var guardianHealth = guardian.AddComponent<LuminarHealth>();
         guardianHealth.maxHP = imp.hp;   // 276
         guardian.transform.localScale = Vector3.one * 1.25f;
@@ -61,24 +61,23 @@ public static partial class LuminarSceneBuilder
 
         // Gate use marker, on the approach side, not parented to the gate.
         var gateUse = new GameObject("Gate Use");
-        gateUse.transform.position = new Vector3(gateX, 0, -(gateY + 1));
+        gateUse.transform.position = new Vector3(gateX, 0, -(gateY + 1)) * T;
         var gatePoint = gateUse.AddComponent<LuminarUsePoint>();
         gatePoint.action = LuminarUsePoint.ActionKind.GuardianDoor;
         gatePoint.label = "Sanctum";
-        gatePoint.reach = 1f;
+        gatePoint.reach = 1f * T;
         gatePoint.barrier = gate;
         gatePoint.chapel = encounter;
 
         // General Aiden at the altar, with his own floor-level use point.
-        Vector3 altar = AltarPosition(source);
+        Vector3 altar = AltarPosition(source) * T;
         GameObject aiden = Npc("General Aiden", altar, Mat("General", new Color(0.95f, 0.85f, 0.45f)));
         var aidenUse = new GameObject("General Aiden Use");
-        aidenUse.transform.position = altar + Vector3.back * 0.6f;
+        aidenUse.transform.position = altar + Vector3.back * (0.6f * T);
         var aidenPoint = aidenUse.AddComponent<LuminarUsePoint>();
         aidenPoint.action = LuminarUsePoint.ActionKind.General;
         aidenPoint.label = "General Aiden";
         aidenPoint.chapel = encounter;
-        aidenPoint.reach = 1.7f;
 
         interactor.points = new[] { gatePoint, aidenPoint };
 
@@ -145,17 +144,17 @@ public static partial class LuminarSceneBuilder
 
         GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
         ground.name = "Ground";
-        ground.transform.localScale = new Vector3(3, 1, 3); // 30 x 30
+        ground.transform.localScale = new Vector3(3, 1, 3) * T; // 45 x 45 m
         ground.GetComponent<Renderer>().sharedMaterial = Mat("Grass", new Color(0.36f, 0.48f, 0.30f));
 
         Material houseMat = Mat("House", new Color(0.70f, 0.58f, 0.42f));
         // Houses face south; each door marker sits just outside the front wall.
-        Transform houseA = House("House A", new Vector3(-6, 0, 8), houseMat, wallLayer);
-        Transform houseB = House("House B", new Vector3(6, 0, 8), houseMat, wallLayer);
-        Transform barracks = House("Barracks", new Vector3(0, 0, 11), Mat("Barracks", new Color(0.50f, 0.50f, 0.55f)), wallLayer);
-        Wall(new Vector3(0, 0, -9), new Vector3(6, 3f, 1), houseMat, wallLayer, "Village Gate Wall");
+        Transform houseA = House("House A", new Vector3(-6, 0, 8) * T, houseMat, wallLayer);
+        Transform houseB = House("House B", new Vector3(6, 0, 8) * T, houseMat, wallLayer);
+        Transform barracks = House("Barracks", new Vector3(0, 0, 11) * T, Mat("Barracks", new Color(0.50f, 0.50f, 0.55f)), wallLayer);
+        Wall(new Vector3(0, 0, -9) * T, new Vector3(6, 3f, 1) * T, houseMat, wallLayer, "Village Gate Wall");
 
-        LuminarKnight knight = MakeKnight(new Vector3(0, 0, -4));
+        LuminarKnight knight = MakeKnight(new Vector3(0, 0, -4) * T);
         Wire(knight, new LuminarClaw[0], wallLayer);
         knight.enemy = null;
         var interactor = knight.gameObject.AddComponent<LuminarInteractor>();
@@ -172,21 +171,21 @@ public static partial class LuminarSceneBuilder
         var points = new List<LuminarUsePoint>();
         // An adult with a bend in the path, a child on a straight lane, and the two guards.
         points.Add(Villager("Martha (adult)", LuminarNpcRoutine.Role.Adult, "v:hearthvale:martha", clock,
-            Marker("Post Martha", new Vector3(-3, 0, 1)), Marker("Door House A", houseA.position + new Vector3(0, 0, -2.1f)),
-            new[] { Marker("Bend Martha", new Vector3(-6, 0, 2)) },
+            Marker("Post Martha", new Vector3(-3, 0, 1) * T), Marker("Door House A", houseA.position + new Vector3(0, 0, -2.1f) * T),
+            new[] { Marker("Bend Martha", new Vector3(-6, 0, 2) * T) },
             new[] { "Good day, knight.", "The children run home first when the bells ring at dusk." }, new Color(0.80f, 0.45f, 0.35f)));
         points.Add(Villager("Benji (child)", LuminarNpcRoutine.Role.Child, "v:hearthvale:benji", clock,
-            Marker("Post Benji", new Vector3(4, 0, 0)), Marker("Door House B", houseB.position + new Vector3(0, 0, -2.1f)),
+            Marker("Post Benji", new Vector3(4, 0, 0) * T), Marker("Door House B", houseB.position + new Vector3(0, 0, -2.1f) * T),
             new Transform[0],
             new[] { "Are you going to the chapel? Mother says not to go near it." }, new Color(0.45f, 0.70f, 0.85f), 0.75f));
 
-        Transform watchPost = Marker("Post Watch", new Vector3(0, 0, -7.5f));
-        Transform barracksDoor = Marker("Door Barracks", barracks.position + new Vector3(0, 0, -2.1f));
+        Transform watchPost = Marker("Post Watch", new Vector3(0, 0, -7.5f) * T);
+        Transform barracksDoor = Marker("Door Barracks", barracks.position + new Vector3(0, 0, -2.1f) * T);
         points.Add(Villager("Day Guard", LuminarNpcRoutine.Role.DayGuard, "g:hearthvale:day", clock,
-            watchPost, barracksDoor, new[] { Marker("Path Day Guard", new Vector3(-0.4f, 0, 2)) },
+            watchPost, barracksDoor, new[] { Marker("Path Day Guard", new Vector3(-0.4f, 0, 2) * T) },
             new[] { "All quiet. The night watch takes over at dusk." }, new Color(0.55f, 0.60f, 0.70f)));
         points.Add(Villager("Night Guard", LuminarNpcRoutine.Role.NightGuard, "g:hearthvale:night", clock,
-            watchPost, barracksDoor, new[] { Marker("Path Night Guard", new Vector3(0.4f, 0, 2)) },
+            watchPost, barracksDoor, new[] { Marker("Path Night Guard", new Vector3(0.4f, 0, 2) * T) },
             new[] { "Stay near the lanterns after dark." }, new Color(0.30f, 0.32f, 0.45f), 1f, lantern: true));
 
         interactor.points = points.ToArray();
@@ -197,7 +196,7 @@ public static partial class LuminarSceneBuilder
 
     static Transform House(string name, Vector3 at, Material m, int wallLayer)
     {
-        GameObject go = Wall(at, new Vector3(4, 3f, 4), m, wallLayer, name);
+        GameObject go = Wall(at, new Vector3(4, 3f, 4) * T, m, wallLayer, name);
         return go.transform;
     }
 
@@ -218,8 +217,9 @@ public static partial class LuminarSceneBuilder
         GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
         body.name = "Visual";
         body.transform.SetParent(root.transform, false);
-        body.transform.localPosition = new Vector3(0, 0.8f * scale, 0);
-        body.transform.localScale = new Vector3(0.56f, 0.8f, 0.56f) * scale;
+        float h = LuminarScale.KnightHeight * scale, r = LuminarScale.ActorRadius * scale;
+        body.transform.localPosition = new Vector3(0, h / 2f, 0);
+        body.transform.localScale = new Vector3(2f * r, h / 2f, 2f * r);
         body.GetComponent<Renderer>().sharedMaterial = m;
         return root;
     }
@@ -250,10 +250,10 @@ public static partial class LuminarSceneBuilder
         {
             var lightGo = new GameObject("Lantern");
             lightGo.transform.SetParent(actor.transform, false);
-            lightGo.transform.localPosition = new Vector3(0.3f, 1.3f, 0.3f);
+            lightGo.transform.localPosition = new Vector3(0.35f, 1.6f, 0.35f);
             var light = lightGo.AddComponent<Light>();
             light.type = LightType.Point;
-            light.range = 6f;
+            light.range = 9f;
             light.intensity = 2f;
             light.color = new Color(1f, 0.78f, 0.45f);
             routine.lantern = light;
@@ -272,7 +272,8 @@ public static partial class LuminarSceneBuilder
         return false;
     }
 
-    static void BuildHud(LuminarKnight knight, LuminarInteractor interactor, LuminarChapelEncounter chapel)
+    static void BuildHud(LuminarKnight knight, LuminarInteractor interactor, LuminarChapelEncounter chapel,
+        bool mockupLayout = false, string questTitle = null, string questStep = null)
     {
         var canvasGo = new GameObject("HUD Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         canvasGo.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
@@ -288,9 +289,36 @@ public static partial class LuminarSceneBuilder
         hud.interactions = interactor;
         hud.chapel = chapel;
 
-        // Top left: player bar + text
-        Bar(root, "Player HP", new Vector2(0, 1), new Vector2(40, -40), new Vector2(420, 26), new Color(0.30f, 0.70f, 0.45f), sprite, out hud.playerFill);
-        hud.playerText = Text(root, "Player Text", new Vector2(0, 1), new Vector2(40, -72), new Vector2(600, 40), 28, TextAlignmentOptions.TopLeft);
+        if (!mockupLayout)
+        {
+            // Top left: player bar + text
+            Bar(root, "Player HP", new Vector2(0, 1), new Vector2(40, -40), new Vector2(420, 26), new Color(0.30f, 0.70f, 0.45f), sprite, out hud.playerFill);
+            hud.playerText = Text(root, "Player Text", new Vector2(0, 1), new Vector2(40, -72), new Vector2(600, 40), 28, TextAlignmentOptions.TopLeft);
+        }
+        else
+        {
+            // Art bible layout: quest top left, crest + meters bottom left, controller hints bottom right.
+            RectTransform questPanel = Rect(root, "Quest Panel", new Vector2(0, 1), new Vector2(36, -36), new Vector2(560, 92));
+            var panelBg = questPanel.gameObject.AddComponent<Image>();
+            panelBg.sprite = sprite; panelBg.type = Image.Type.Sliced; panelBg.color = new Color(0.05f, 0.05f, 0.08f, 0.55f);
+            TMP_Text title = Text(questPanel, "Quest Title", new Vector2(0, 1), new Vector2(18, -10), new Vector2(530, 40), 30, TextAlignmentOptions.TopLeft);
+            title.text = questTitle ?? "";
+            title.color = new Color(1f, 0.86f, 0.55f);
+            TMP_Text step = Text(questPanel, "Quest Step", new Vector2(0, 1), new Vector2(18, -50), new Vector2(530, 34), 24, TextAlignmentOptions.TopLeft);
+            step.text = questStep ?? "";
+
+            RectTransform crest = Rect(root, "Crest", new Vector2(0, 0), new Vector2(36, 36), new Vector2(86, 100));
+            var crestImg = crest.gameObject.AddComponent<Image>();
+            crestImg.sprite = sprite; crestImg.type = Image.Type.Sliced; crestImg.color = new Color(0.19f, 0.24f, 0.42f);
+            TMP_Text cross = Text(crest, "Crest Cross", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(86, 100), 56, TextAlignmentOptions.Center);
+            cross.text = "<b>+</b>"; // placeholder emblem until the real crest art
+            cross.color = new Color(0.83f, 0.66f, 0.29f);
+            Bar(root, "Player HP", new Vector2(0, 0), new Vector2(136, 92), new Vector2(380, 22), new Color(0.80f, 0.22f, 0.20f), sprite, out hud.playerFill);
+            hud.playerText = Text(root, "Player Text", new Vector2(0, 0), new Vector2(136, 40), new Vector2(700, 44), 24, TextAlignmentOptions.BottomLeft);
+
+            TMP_Text hints = Text(root, "Controller Hints", new Vector2(1, 0), new Vector2(-36, 36), new Vector2(360, 170), 22, TextAlignmentOptions.BottomRight);
+            hints.text = "Strike  X / J\nGuard  LB / K\nRoll  B / C\nUse  Y / E\nSprint  L3 / V";
+        }
 
         // Top center: boss group (hidden until the fight)
         var bossGroup = new GameObject("Boss Group", typeof(RectTransform));

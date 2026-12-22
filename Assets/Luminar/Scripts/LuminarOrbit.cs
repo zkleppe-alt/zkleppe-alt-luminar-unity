@@ -7,8 +7,9 @@ public sealed class LuminarOrbit : MonoBehaviour
 {
     public Transform target;
     public LayerMask walls;               // Select ChapelWall. Exclude the knight and enemy.
-    public float distance = 3f;           // chapel.js: cam.dist; 1 tile = 1 Unity unit for this slice
-    public float pivotHeight = 1.25f;     // starter, sized to the 1.6-unit capsule
+    public float distance = 3f * LuminarScale.Tile; // chapel.js: cam.dist (tiles), in metres
+    public float pivotHeight = 1.5f;      // shoulder height of the 1.8 m knight
+    public float shoulder = 0f;           // Sideways offset in metres; positive keeps the knight left of centre.
     public float yawStart;
 
     public Quaternion Planar => Quaternion.Euler(0f, yaw, 0f);
@@ -56,8 +57,13 @@ public sealed class LuminarOrbit : MonoBehaviour
     void LateUpdate()
     {
         if (target == null) return;
-        Vector3 pivot = target.position + Vector3.up * pivotHeight;
         Quaternion aim = Quaternion.Euler(pitch, yaw, 0f);
+        Vector3 side = Quaternion.Euler(0f, yaw, 0f) * Vector3.right * shoulder;
+        Vector3 pivot = target.position + Vector3.up * pivotHeight;
+        // Slide out to the shoulder first, stopping short of any wall, then pull back.
+        if (shoulder != 0f && Physics.SphereCast(pivot, 0.16f, side.normalized, out RaycastHit sideHit, Mathf.Abs(shoulder), walls, QueryTriggerInteraction.Ignore))
+            side = side.normalized * Mathf.Max(0f, sideHit.distance - 0.05f);
+        pivot += side;
         Vector3 back = aim * Vector3.back;
         float room = distance;
         if (Physics.SphereCast(pivot, 0.16f, back, out RaycastHit hit, distance, walls, QueryTriggerInteraction.Ignore))

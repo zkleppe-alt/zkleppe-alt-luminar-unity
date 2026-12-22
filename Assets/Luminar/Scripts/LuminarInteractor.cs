@@ -103,7 +103,7 @@ public sealed class LuminarInteractor : MonoBehaviour
             float height = Mathf.Abs(delta.y);
             delta.y = 0f;
             float sq = delta.sqrMagnitude;
-            if (height > 1.1f || sq > p.reach * p.reach || sq >= distance) continue;
+            if (height > 1.1f * LuminarScale.Tile || sq > p.reach * p.reach || sq >= distance) continue;
             Vector3 lift = Vector3.up * 0.8f;
             if (Physics.Linecast(transform.position + lift, p.transform.position + lift, walls, QueryTriggerInteraction.Ignore)) continue;
             best = p; distance = sq;

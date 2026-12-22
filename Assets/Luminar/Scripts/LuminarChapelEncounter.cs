@@ -39,7 +39,7 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
     // One representative attack per phase from bossfight.js, grounded and with no lunge.
     // Wind-up in ticks, reach in tiles; arc half-angle in radians. Spin has no facing check.
     static readonly float[] Windup = { 26f / 60f, 20f / 60f, 20f / 60f };
-    static readonly float[] Reach = { 1.8f, 2.3f, 1.7f };
+    static readonly float[] Reach = { 1.8f * LuminarScale.Tile, 2.3f * LuminarScale.Tile, 1.7f * LuminarScale.Tile };
     static readonly float[] DamageMul = { 1f, 1.2f, 1.5f };
     static readonly string[] AttackName = { "Claw", "Tail sweep (roll away)", "Slam (roll away)" };
     static readonly string[] Answers =
@@ -116,18 +116,18 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
         switch (beat)
         {
             case Beat.Approach:
-                if (!see || height > 1.1f) break;
+                if (!see || height > 1.1f * LuminarScale.Tile) break;
                 if (gap > 0.001f) Guardian.rotation = Quaternion.LookRotation(delta);
-                float stoppingGap = Reach[p] - 0.15f;
+                float stoppingGap = Reach[p] - 0.15f * LuminarScale.Tile;
                 // bossfight.js: base 0.062 tiles per tick. No air/strafe multiplier.
-                if (gap > stoppingGap) step = delta.normalized * Mathf.Min(0.062f * 60f * dt, gap - stoppingGap);
+                if (gap > stoppingGap) step = delta.normalized * Mathf.Min(0.062f * 60f * LuminarScale.Tile * dt, gap - stoppingGap);
                 if (timer <= 0f && gap <= Reach[p]) { Enter(Beat.Tell, Windup[p]); Status = AttackName[p]; }
                 break;
 
             case Beat.Tell:
                 if (timer > 0f) break;
                 bool facing = p == 1 || gap < 0.001f || Vector3.Angle(Guardian.forward, delta) <= 0.95f * Mathf.Rad2Deg;
-                if (see && facing && height <= 1.1f && gap <= Reach[p])
+                if (see && facing && height <= 1.1f * LuminarScale.Tile && gap <= Reach[p])
                 {
                     // bossfight.js level scaling + combat.js Hearthvale tune (0.70), then starter defense.
                     int damage = Mathf.Max(1, Mathf.RoundToInt((6f + guardianLevel * 0.9f) * DamageMul[p] * (enraged ? 1.4f : 1f) * 0.70f - player.defense * 0.5f));
@@ -154,7 +154,7 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
         }
 
         if (motor.isGrounded && verticalSpeed < 0f) verticalSpeed = -2f;
-        verticalSpeed -= 17f * dt;
+        verticalSpeed -= 17f * LuminarScale.Tile * dt;
         step.y = verticalSpeed * dt;
         motor.Move(step);
     }

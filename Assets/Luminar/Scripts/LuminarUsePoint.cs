@@ -5,7 +5,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
     public enum ActionKind { Talk, Door, GuardianDoor, General }
     public ActionKind action;
     public string label = "Villager";
-    [Min(0.1f)] public float reach = 1.7f; // core.js: default nearest check
+    [Min(0.1f)] public float reach = 1.7f * LuminarScale.Tile; // core.js: default nearest check (tiles), in metres
     [TextArea] public string[] lines;
     public GameObject barrier;             // Closed mesh/collider. Keep this point on a separate object.
     public LuminarChapelEncounter chapel;

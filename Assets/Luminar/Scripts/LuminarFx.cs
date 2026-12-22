@@ -36,7 +36,7 @@ public sealed class LuminarFx : MonoBehaviour
     public static void Pop(GameObject target, string text, Color color, bool flash)
     {
         if (target == null) return;
-        Vector3 at = target.transform.position + Vector3.up * (1.9f * target.transform.lossyScale.y);
+        Vector3 at = target.transform.position + Vector3.up * ((LuminarScale.KnightHeight + 0.3f) * target.transform.lossyScale.y);
         I.StartCoroutine(I.Number(at, text, color));
         if (flash)
         {
@@ -70,7 +70,7 @@ public sealed class LuminarFx : MonoBehaviour
         go.transform.position = at + new Vector3(Random.Range(-0.15f, 0.15f), 0, 0);
         var label = go.AddComponent<TextMeshPro>();
         label.text = text;
-        label.fontSize = 4f;
+        label.fontSize = 5f;
         label.fontStyle = FontStyles.Bold;
         label.alignment = TextAlignmentOptions.Center;
         label.color = color;
