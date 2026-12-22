@@ -70,12 +70,12 @@ cottages = [
     ("Martha's Bakehouse", -4, -32, 7.5, 6.0),
     ("The Weaver's House", -42, -36, 6.0, 4.6),
     ("The Carpenter's House", -16, -38, 6.0, 6.0),
-    ("The Farmer's Cottage", -54, -6, 6.0, 6.0),
+    ("The Farmer's Cottage", -55.7, -1.6, 6.0, 6.0),
     ("Widow Ruth's Cottage", -44, 12, 6.0, 4.6),
     ("Amos the Shepherd's Cottage", -42, 30, 6.0, 7.0),
     ("The Beekeeper's Cottage", -24, 14, 6.0, 5.4),
     ("The Down House", -60, 18, 6.6, 7.2),
-    ("The Lake House", -54, -22, 6.9, 7.5),
+    ("The Lake House", -56, -31, 6.9, 7.5),
 ]
 for name, x, z, w, d in cottages:
     x, z = K(x, z)
@@ -91,11 +91,11 @@ for s_, nm in ((0, "The Village Bridge"), (52, "The Sawmill Bridge")):
 # --- log houses on the north-east bank (porches; the two-storey ones with balconies and a side stair) ---
 logs = [
     ("The Sawyer's House", 50, -8, 1, False, "Martha"),
-    ("The Cooper's House", 44, 14, 1, False, "Eli the cooper"),
+    ("The Cooper's House", 42, 8, 1, False, "Eli the cooper"),
     ("Hilltop Lodge", 40, 38, 2, True, "Dinah"),
     ("The High House", 30, 54, 2, True, "Mother Ashby"),
     ("The Trapper's House", 52, 24, 1, False, "Leah"),
-    ("Hannah's House", 60, 4, 1, False, "Little Tom"),
+    ("Hannah's House", 62, -1, 1, False, "Little Tom"),
     ("The Miller's House", -9.84, 41.0, 1, False, None),   # beside the mill, clear of Tarn Beck
 ]
 for name, x, z, st, bal, who in logs:
@@ -111,11 +111,11 @@ add("log", "The Watchman's House", *K(4, -50), face(*K(4, -50), *GREEN), 7.2, 7.
 PALISADE = dict(radius=60.0 * SPREAD, from_deg=-110.0, to_deg=-45.0, gate_deg=round(GATE_ANGLE, 1), gate_width=5.0)
 
 # --- yards ---
-add("garden", "The Farmer's Garden", *K(-54, 6), 0, 8.0, 5.0)
-add("garden", "Keturah's Peas", *K(-46, 0), 90, 6.0, 4.0)
+add("garden", "The Farmer's Garden", *K(-55.7, 7.4), 0, 8.0, 5.0)
+add("garden", "Keturah's Peas", *K(-36, -2), 90, 6.0, 4.0)
 add("hives", "The Beehives", *K(-30, 23), 0, 5.0, 3.0)
 add("woodpile", "Woodpile", *K(58, -14), 90, 3.0, 1.2)
-add("woodpile", "Woodpile", *K(-4, -46), 0, 3.0, 1.2)
+add("woodpile", "Woodpile", *K(-10, -40), 0, 3.0, 1.2)
 add("washing", "Washing Line", *K(-31, -38), 60, 6.0, 0.2)
 add("henhouse", "Hen House", *K(-28, -32), 200, 2.4, 1.8)
 
@@ -212,10 +212,17 @@ for b in B:
         if abs(river_d(*p)) < HALF + 2.5: problems.append(f"{b['name']} is in the river"); break
     if max(math.hypot(*p) for p in corners(b)) > 84: problems.append(f"{b['name']} reaches past the plot")
 solid = [b for b in B if b["kind"] not in ("bridge",)]
+def overlap(a, b, gap=1.0):
+    """separating-axis test on the two footprints (porches included), with a walking gap between them"""
+    pa, pb = np.array(corners(a, gap / 2)), np.array(corners(b, gap / 2))
+    for poly in (pa, pb):
+        for i in range(4):
+            e = poly[(i + 1) % 4] - poly[i]; ax_ = np.array([-e[1], e[0]])
+            if pa.dot(ax_).max() < pb.dot(ax_).min() or pb.dot(ax_).max() < pa.dot(ax_).min(): return False
+    return True
 for i, a in enumerate(solid):
     for b in solid[i + 1:]:
-        if math.hypot(a["x"] - b["x"], a["z"] - b["z"]) < (max(a["w"], a["d"]) + max(b["w"], b["d"])) / 2 + 0.5:
-            problems.append(f"{a['name']} overlaps {b['name']}")
+        if overlap(a, b): problems.append(f"{a['name']} overlaps {b['name']}")
 for b in B:
     if b["kind"] in ("mill", "sawmill"):
         d0 = river_d(b["x"], b["z"]); print(f"{b['name']}: {d0:.1f} m from the river's middle (bank at {HALF:.1f})")
