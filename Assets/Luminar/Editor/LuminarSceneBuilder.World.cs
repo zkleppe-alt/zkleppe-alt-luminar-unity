@@ -453,11 +453,15 @@ public static partial class LuminarSceneBuilder
                 Quaternion r = Quaternion.LookRotation(dir, Vector3.up);
                 if (drop > 3f && walked >= nextPlank)              // planks bolted out over the drop
                 {
-                    nextPlank = walked + 0.85f;
-                    GameObject pl = Solid("Plank", t, b + outward * 1.15f + Vector3.up * 0.04f,
-                        new Vector3(1.5f, 0.09f, 0.75f), r * Quaternion.Euler(0, (n % 5 - 2) * 2.5f, (n % 3 - 1) * 1.5f), n % 4 == 0 ? weathered : plank);
+                    nextPlank = walked + 0.6f;                         // planks overlap: no gaps to catch a foot
+                    float top = Mathf.Max(b.y, Ground(b)) + 0.05f;      // flush with the shelf, never sunk into it
+                    Solid("Plank", t, new Vector3(b.x, top - 0.05f, b.z) + outward * 0.9f,
+                        new Vector3(1.9f, 0.1f, 0.8f), r * Quaternion.Euler(0, (n % 5 - 2) * 1.5f, 0), n % 4 == 0 ? weathered : plank);
                     if (n % 3 == 0)
-                        Solid("Bracket", t, b + outward * 1.5f + Vector3.up * -0.55f, new Vector3(0.1f, 1.2f, 0.1f), r * Quaternion.AngleAxis(38f, dir) , iron);
+                    {
+                        GameObject br = Solid("Bracket", t, b + outward * 1.6f + Vector3.up * -0.6f, new Vector3(0.1f, 1.1f, 0.1f), r * Quaternion.AngleAxis(38f, dir), iron);
+                        Object.DestroyImmediate(br.GetComponent<BoxCollider>());
+                    }
                     n++;
                 }
                 if (walked >= nextPost)                            // a rope rail, a few posts long gone
@@ -465,7 +469,7 @@ public static partial class LuminarSceneBuilder
                     nextPost = walked + 3.2f;
                     int k = (int)(walked / 3.2f);
                     if (k % 4 == 3) { havePost = false; continue; }
-                    Vector3 post = b + outward * 1.85f;
+                    Vector3 post = b + outward * 1.95f;   // at the walkway's outer edge
                     post.y = Ground(b) + 0.04f;
                     Solid("Post", t, post + Vector3.up * 0.55f, new Vector3(0.12f, 1.1f, 0.12f), r * Quaternion.Euler(0, 0, (k % 3 - 1) * 6f), plank);
                     Vector3 tie = post + Vector3.up * 1.0f;
@@ -507,7 +511,7 @@ public static partial class LuminarSceneBuilder
         foreach (int s in new[] { -1, 1 })
         {
             Solid("Gantry Post", root, P(head, s * 1.6f, 3.0f, 0.4f), new Vector3(0.3f, 6f, 0.3f), r, dark);
-            Solid("Deck Rail", root, P(head, s * 1.65f, 1.05f, (L.jib - 1.6f) * 0.5f), new Vector3(0.1f, 0.1f, L.jib), r, timber);
+            Solid("Deck Rail", root, P(head, s * 1.65f, 1.05f, (L.jib + 0.6f) * 0.5f), new Vector3(0.1f, 0.1f, L.jib - 3.6f), r, timber);   // only over the drop
             Solid("Rail Post", root, P(head, s * 1.65f, 0.6f, L.jib - 1.6f), new Vector3(0.12f, 1.0f, 0.12f), r, timber);
             Solid("Deck Strut", root, P(head, s * 1.4f, -1.6f, L.jib - 2.6f), new Vector3(0.2f, 0.2f, 4.2f), r * Quaternion.Euler(40, 0, 0), timber);
         }
@@ -522,11 +526,11 @@ public static partial class LuminarSceneBuilder
         Object.DestroyImmediate(wheel.GetComponent<Collider>());
         GameObject drum = GameObject.CreatePrimitive(PrimitiveType.Cylinder);   // the winch, with capstan spokes
         drum.name = "Winch Drum"; drum.transform.SetParent(root, false);
-        drum.transform.SetPositionAndRotation(P(head, 0, 0.9f, -0.6f), r * Quaternion.Euler(0, 0, 90));
-        drum.transform.localScale = new Vector3(0.7f, 1.1f, 0.7f);
+        drum.transform.SetPositionAndRotation(P(head, -2.6f, 0.9f, 0.4f), r * Quaternion.Euler(90, 0, 0));   // beside the deck, out of the way
+        drum.transform.localScale = new Vector3(0.7f, 0.6f, 0.7f);
         drum.GetComponent<Renderer>().sharedMaterial = dark;
         for (int k = 0; k < 4; k++)
-            Solid("Capstan Spoke", root, P(head, 1.3f, 0.9f, -0.6f), new Vector3(0.08f, 1.8f, 0.08f), r * Quaternion.Euler(k * 45, 0, 0), timber);
+            Solid("Capstan Spoke", root, P(head, -2.6f, 0.9f, -0.35f), new Vector3(0.08f, 1.6f, 0.08f), r * Quaternion.Euler(0, 0, k * 45), timber);
 
         // the foot: a frame with the bell, on the town side of where the basket lands
         foreach (int s in new[] { -1, 1 })
@@ -554,12 +558,16 @@ public static partial class LuminarSceneBuilder
         GameObject rope = Solid("Lift Rope", root, tip + Vector3.up * 3f, new Vector3(0.06f, 1f, 0.06f), Quaternion.identity, ropeM);
         Object.DestroyImmediate(rope.GetComponent<BoxCollider>());
 
+        // Solid() marks pieces static, and static pieces are baked in place: the basket and rope must stay movable
+        foreach (Transform piece in basket.GetComponentsInChildren<Transform>(true)) piece.gameObject.isStatic = false;
+        rope.isStatic = false;
+
         var lift = root.gameObject.AddComponent<LuminarLift>();
         lift.basket = basket; lift.rope = rope.transform;
         lift.pulley = tip + Vector3.up * 5.85f;
         lift.footY = foot.y + 0.05f;
         lift.headY = head.y + 0.1f;                          // flush with the deck
-        lift.headLanding = P(head, 0, 0.35f, 0.2f);
+        lift.headLanding = P(head, 0, 0.35f, -0.4f);   // off the back of the deck, onto the ledge path
         lift.footLanding = foot + toward * 2.6f + Vector3.up * 0.3f;
 
         var stops = new LuminarUsePoint[2];

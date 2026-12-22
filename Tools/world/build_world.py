@@ -392,7 +392,7 @@ if tun.any():
     h = np.where(d_t < 45, np.maximum(h, rib), h)
 
 # Grade the open-air trail into the mountain: wide for paths, a shelf for stairs, thin for ledges
-for kind, core, edge in (("path", 2.2, 7.0), ("stairs", 1.7, 5.0), ("ledge", 1.0, 3.2)):
+for kind, core, edge in (("path", 2.2, 7.0), ("stairs", 1.7, 5.0), ("ledge", 1.6, 4.4)):   # ledges: wide enough to walk, still a drop
     sel = kinds == kind
     if not sel.any(): continue
     m_ = np.convolve(sel.astype(float), np.ones(3), "same") > 0   # overlap a little at the joins
