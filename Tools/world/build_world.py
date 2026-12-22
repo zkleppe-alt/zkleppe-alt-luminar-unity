@@ -470,6 +470,15 @@ for r in P.ROADS: road = np.minimum(road, line_field(r)[0])
 paths = np.full((GH, GW), np.inf, np.float32)
 for r in P.PATHS: paths = np.minimum(paths, line_field(r)[0])
 paths = np.minimum(paths, peak_open_d)
+# village lanes, from each village's layout (Tools/world/villages/*.json, written by its .py)
+import glob as _glob
+for vf in sorted(_glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "villages", "*.json"))):
+    lay = json.load(open(vf)); vc = next(v for v in village_info if v["name"] == lay["village"])
+    for L in lay["lanes"]:
+        q = np.array(L["points"]).reshape(-1, 2)
+        pts_ = [((vc["x"] + x) / MPU, P.MAP_H - (vc["z"] + z) / MPU) for x, z in q]
+        paths = np.minimum(paths, line_field(pts_)[0] + 0.3)
+    print("lanes painted for", lay["village"])
 W["Road dirt"] = np.maximum(smooth(3.8, 2.2, road), smooth(2.2, 1.2, paths)) * 6
 road = np.minimum(road, paths + 1.5)          # paths keep trees off them too
 W["Rock"] = smooth(32, 42, slope) * 4 + smooth(240, 300, h) * 2 + poly_mask(P.REGIONS["tabor"], 30) * smooth(90, 160, h) * 3
@@ -553,6 +562,11 @@ meta = dict(size=[round(WORLD_X, 2), P.MAX_HEIGHT, round(WORLD_Z, 2)], heightRes
             bridges=[dict(ends=b) for b in bridges], stairs=[dict(points=s_) for s_ in stairs],
             peakTrail=peak_trail, lift=lift_info)
 json.dump(meta, open(os.path.join(OUT, "world.json"), "w"), indent=1)
+# each village's layout goes to Unity as it is (menu 6 builds the village from it)
+import shutil as _shutil
+os.makedirs(os.path.join(OUT, "Villages"), exist_ok=True)
+for vf in sorted(_glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "villages", "*.json"))):
+    _shutil.copy(vf, os.path.join(OUT, "Villages", os.path.basename(vf)))
 
 # ---------- preview: painted map with hill shading ----------
 cols = np.array([c for _, c in P.LAYERS], np.float32)

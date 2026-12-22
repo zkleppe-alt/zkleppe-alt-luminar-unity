@@ -1,0 +1,829 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+// Menu 6, villages: each village is built from its layout (Tools/world/villages/<name>.py -> World/Villages/<name>.json).
+// Hearthvale first: the browser's V374 hillside village re-laid in its new plot, round a town square.
+// Every building is made in its own frame: +z is the way its front door faces.
+public static partial class LuminarSceneBuilder
+{
+    [Serializable] class VillageLayout { public string village; public float[] centre; public VSquare square; public VBuilding[] buildings; public VLane[] lanes; public VPalisade palisade; public VFolk[] folk; }
+    [Serializable] class VSquare { public float x, z, w, d, yaw; }
+    [Serializable] class VBuilding { public string kind, name, resident; public float x, z, yaw, w, d; public int storeys; public bool balcony; public float[] wheel; public string[] lines; }
+    [Serializable] class VLane { public float[] points; }
+    [Serializable] class VPalisade { public float radius, from_deg, to_deg, gate_deg, gate_width; }
+    [Serializable] class VFolk { public string name, look, at; public bool sit, work, top, night; public string[] lines; }
+
+    // the look of Hearthvale: warm timber, terracotta and plaster in the valley, dark logs and shingles on the hill
+    static Material vLog, vLogDark, vShingle, vPlaster, vTimber, vTerracotta, vStone, vDarkStone, vShutter, vFlowers, vGlass, vDoor,
+                    vPlank, vStraw, vCloth, vGreen, vSoil, vIron, vLampLit, vPaving, vAwningA, vAwningB, vWater;
+
+    static void VillageMaterials()
+    {
+        vLog = Matte("Village Log", new Color(0.50f, 0.34f, 0.22f));
+        vLogDark = Matte("Village Log Shadow", new Color(0.30f, 0.20f, 0.13f));
+        vShingle = Matte("Village Shingle", new Color(0.36f, 0.29f, 0.25f));
+        vPlaster = Matte("Look Plaster", Plaster);
+        vTimber = Matte("Look Timber", WarmTimber);
+        vTerracotta = Matte("Look Roof", Terracotta);
+        vStone = Matte("Look Stone", SunlitStone);
+        vDarkStone = Matte("Village Fieldstone", new Color(0.55f, 0.52f, 0.48f));
+        vShutter = Matte("Village Red Shutter", new Color(0.62f, 0.20f, 0.16f));
+        vFlowers = Matte("Village Flowers", new Color(0.86f, 0.42f, 0.55f));
+        vGlass = Matte("Look Window", new Color(0.16f, 0.17f, 0.22f));
+        vDoor = Matte("Village Door", new Color(0.34f, 0.22f, 0.14f));
+        vPlank = Matte("Village Plank", new Color(0.62f, 0.47f, 0.32f));
+        vStraw = Matte("Village Straw", new Color(0.83f, 0.70f, 0.42f));
+        vCloth = Matte("Village Linen", new Color(0.93f, 0.91f, 0.84f));
+        vGreen = Matte("Village Crops", new Color(0.36f, 0.56f, 0.22f));
+        vSoil = Matte("Village Soil", new Color(0.40f, 0.29f, 0.20f));
+        vIron = Matte("Ledge Iron", new Color(0.18f, 0.18f, 0.20f));
+        vLampLit = Glow("Village Lamp", new Color(1f, 0.74f, 0.40f), 2.5f);
+        vPaving = Matte("Village Paving", new Color(0.72f, 0.66f, 0.56f));
+        vAwningA = Matte("Village Awning Red", new Color(0.72f, 0.26f, 0.20f));
+        vAwningB = Matte("Village Awning Blue", new Color(0.26f, 0.40f, 0.62f));
+        vWater = Matte("Look Water", Water);
+    }
+
+    // A building's frame. Put() places a box in it; positions are local metres with y up from the floor.
+    sealed class Frame
+    {
+        public Transform root;
+        public float floor;          // world height of the floor
+        public int wallLayer;
+        public GameObject Put(string name, Vector3 local, Vector3 size, Material m, Vector3 euler = default, bool collide = true, bool wall = false)
+        {
+            GameObject go = Solid(name, root, root.TransformPoint(local), size, root.rotation * Quaternion.Euler(euler), m, wall ? wallLayer : -1);
+            if (!collide) Object.DestroyImmediate(go.GetComponent<Collider>());
+            return go;
+        }
+        public Vector3 World(Vector3 local) => root.TransformPoint(local);
+    }
+
+    static float GroundAt(Terrain terrain, Vector3 p) => terrain.SampleHeight(p) + terrain.GetPosition().y;
+
+    static Frame MakeFrame(Transform parent, string name, Vector3 centre, float yaw, float w, float d, Terrain terrain, int wallLayer, float raise = 0.12f)
+    {
+        var t = new GameObject(name).transform;
+        t.SetParent(parent, false);
+        t.rotation = Quaternion.Euler(0, yaw, 0);
+        // stand on the highest ground under the footprint, so no corner floats or sinks
+        float top = float.MinValue, low = float.MaxValue;
+        for (int i = -1; i <= 1; i++)
+            for (int j = -1; j <= 1; j++)
+            {
+                Vector3 p = centre + t.rotation * new Vector3(i * w * 0.5f, 0, j * d * 0.5f);
+                float g = GroundAt(terrain, p);
+                top = Mathf.Max(top, g); low = Mathf.Min(low, g);
+            }
+        t.position = new Vector3(centre.x, top + raise, centre.z);
+        var f = new Frame { root = t, floor = top + raise, wallLayer = wallLayer };
+        if (top - low > 0.05f || raise > 0.2f)   // a footing down to the lowest ground
+            f.Put("Footing", new Vector3(0, -(top + raise - low) * 0.5f - 0.3f, 0), new Vector3(w + 0.2f, top + raise - low + 0.6f, d + 0.2f), vDarkStone);
+        return f;
+    }
+
+    // ---------- the pieces ----------
+
+    static void Gable(Frame f, string name, float y, float w, float rise, float d, Material m, bool alongZ)
+    {
+        var g = new GameObject(name);
+        g.transform.SetParent(f.root, false);
+        g.transform.localPosition = new Vector3(0, y, 0);
+        g.transform.localRotation = alongZ ? Quaternion.identity : Quaternion.Euler(0, 90, 0);
+        g.AddComponent<MeshFilter>().sharedMesh = PrismMesh(alongZ ? w : d, rise, alongZ ? d : w);
+        g.AddComponent<MeshRenderer>().sharedMaterial = m;
+        g.isStatic = true;
+    }
+
+    // Two roof slabs meeting at a ridge. alongZ: the ridge runs front to back (gable over the door).
+    static void Roof(Frame f, float eaves, float rise, float w, float d, float overhang, Material m, bool alongZ)
+    {
+        float span = alongZ ? w : d, length = (alongZ ? d : w) + 2 * overhang;
+        float run = span / 2f + overhang, pitch = Mathf.Atan2(rise, span / 2f);
+        float slab = run / Mathf.Cos(pitch), drop = run * Mathf.Tan(pitch);
+        foreach (int s in new[] { 1, -1 })
+        {
+            float off = s * run / 2f, y = eaves + rise - drop / 2f + 0.12f;
+            if (alongZ)
+                f.Put("Roof", new Vector3(off, y, 0), new Vector3(slab, 0.2f, length), m, new Vector3(0, 0, -s * pitch * Mathf.Rad2Deg), true, true);
+            else
+                f.Put("Roof", new Vector3(0, y, off), new Vector3(length, 0.2f, slab), m, new Vector3(s * pitch * Mathf.Rad2Deg, 0, 0), true, true);
+        }
+        f.Put("Ridge", new Vector3(0, eaves + rise + 0.14f, 0), alongZ ? new Vector3(0.28f, 0.28f, length) : new Vector3(length, 0.28f, 0.28f), vLogDark, default, false);
+    }
+
+    static void Window(Frame f, Vector3 at, float facingYaw, bool shutters, bool flowers)
+    {
+        Vector3 fwd = Quaternion.Euler(0, facingYaw, 0) * Vector3.forward, right = Quaternion.Euler(0, facingYaw, 0) * Vector3.right;
+        Vector3 e = new Vector3(0, facingYaw, 0);
+        f.Put("Window", at + fwd * 0.04f, new Vector3(0.8f, 0.9f, 0.06f), vGlass, e, false);
+        f.Put("Window Frame", at + fwd * 0.06f + Vector3.down * 0.5f, new Vector3(1.0f, 0.1f, 0.1f), vTimber, e, false);
+        if (shutters)
+            foreach (int s in new[] { -1, 1 })
+                f.Put("Shutter", at + fwd * 0.06f + right * s * 0.62f, new Vector3(0.42f, 0.95f, 0.05f), vShutter, e, false);
+        if (flowers)
+        {
+            f.Put("Flower Box", at + fwd * 0.22f + Vector3.down * 0.6f, new Vector3(0.9f, 0.18f, 0.3f), vTimber, e, false);
+            f.Put("Flowers", at + fwd * 0.22f + Vector3.down * 0.45f, new Vector3(0.8f, 0.14f, 0.22f), vFlowers, e, false);
+        }
+    }
+
+    static void Lantern(Frame f, Vector3 at, float range = 7f)
+    {
+        f.Put("Lantern", at, new Vector3(0.22f, 0.32f, 0.22f), vLampLit, default, false);
+        var lg = new GameObject("Lantern Light").AddComponent<Light>();
+        lg.transform.SetParent(f.root, false);
+        lg.transform.localPosition = at;
+        lg.type = LightType.Point; lg.range = range; lg.intensity = 1.4f; lg.color = new Color(1f, 0.74f, 0.42f); lg.shadows = LightShadows.None;
+        lg.gameObject.AddComponent<LuminarNightLight>();
+    }
+
+    static void Bench(Frame f, Vector3 at, float yaw, float length = 1.6f)
+    {
+        Vector3 e = new Vector3(0, yaw, 0);
+        f.Put("Bench Seat", at + Vector3.up * 0.42f, new Vector3(length, 0.08f, 0.4f), vPlank, e);
+        Quaternion r = Quaternion.Euler(e);
+        foreach (int s in new[] { -1, 1 })
+            f.Put("Bench Leg", at + r * new Vector3(s * (length / 2 - 0.15f), 0.2f, 0), new Vector3(0.1f, 0.4f, 0.34f), vTimber, e, false);
+    }
+
+    static void Barrel(Frame f, Vector3 at)
+    {
+        f.Put("Barrel", at + Vector3.up * 0.45f, new Vector3(0.6f, 0.9f, 0.6f), vTimber, new Vector3(0, 45, 0));
+        f.Put("Barrel Hoop", at + Vector3.up * 0.7f, new Vector3(0.64f, 0.06f, 0.64f), vIron, new Vector3(0, 45, 0), false);
+    }
+
+    static LuminarUsePoint DoorPoint(Frame f, Vector3 local, string who, string[] lines)
+    {
+        if (string.IsNullOrEmpty(who) || lines == null || lines.Length == 0) return null;
+        var go = new GameObject("Door (" + who + ")");
+        go.transform.SetParent(f.root, false);
+        go.transform.localPosition = local;
+        var u = go.AddComponent<LuminarUsePoint>();
+        u.action = LuminarUsePoint.ActionKind.Talk;
+        u.label = f.root.name; u.verb = "Knock at"; u.speaker = who; u.lines = lines; u.reach = 2.2f;
+        return u;
+    }
+
+    // ---------- buildings ----------
+
+    // The hill houses (V374): notched logs, a steep shingled gable over the door, crossed horns, a stone chimney,
+    // red shutters and flower boxes, and a deep porch with a bench, a lantern and a barrel.
+    // Two-storey houses have a balcony over the porch and a stair up the side.
+    static Transform LogHouse(Transform parent, VBuilding b, Vector3 c, Terrain terrain, int wallLayer, List<LuminarUsePoint> points, out Vector3 porchSeat, out Vector3 door)
+    {
+        Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w, b.d + 5.4f, terrain, wallLayer);
+        f.root.position += f.root.rotation * Vector3.back * 0f;
+        float W = b.w, D = b.d, H = b.storeys >= 2 ? 5.8f : 3.3f, t = 0.36f;
+        // walls (logs: a solid wall with darker seams every 30 cm)
+        f.Put("Wall Back", new Vector3(0, H / 2, -D / 2 + t / 2), new Vector3(W, H, t), vLog, default, true, true);
+        f.Put("Wall Front", new Vector3(0, H / 2, D / 2 - t / 2), new Vector3(W, H, t), vLog, default, true, true);
+        foreach (int s in new[] { -1, 1 })
+            f.Put("Wall Side", new Vector3(s * (W / 2 - t / 2), H / 2, 0), new Vector3(t, H, D), vLog, default, true, true);
+        for (float y = 0.3f; y < H - 0.1f; y += 0.3f)
+        {
+            f.Put("Log Seam", new Vector3(0, y, D / 2 + 0.005f), new Vector3(W, 0.05f, 0.03f), vLogDark, default, false);
+            f.Put("Log Seam", new Vector3(0, y, -D / 2 - 0.005f), new Vector3(W, 0.05f, 0.03f), vLogDark, default, false);
+            foreach (int s in new[] { -1, 1 })
+                f.Put("Log Seam", new Vector3(s * (W / 2 + 0.005f), y, 0), new Vector3(0.03f, 0.05f, D), vLogDark, default, false);
+        }
+        foreach (int sx in new[] { -1, 1 })   // notched corners: log ends crossing
+            foreach (int sz in new[] { -1, 1 })
+                for (float y = 0.15f; y < H; y += 0.6f)
+                    f.Put("Log End", new Vector3(sx * (W / 2 + 0.05f), y, sz * (D / 2 + 0.05f)), new Vector3(0.55f, 0.26f, 0.55f), vLog, new Vector3(0, 45, 0), false);
+        // the steep gable over the door, ridge front to back
+        float rise = W * 0.62f;
+        Gable(f, "Gables", H, W, rise, D, vLog, true);
+        Roof(f, H, rise, W, D, 0.7f, vShingle, true);
+        foreach (int s in new[] { -1, 1 })   // crossed horns at the gable peaks
+        {
+            float z = s * (D / 2 + 0.7f);
+            f.Put("Horn", new Vector3(-0.3f, H + rise + 0.45f, z), new Vector3(0.14f, 1.2f, 0.14f), vLogDark, new Vector3(0, 0, -35), false);
+            f.Put("Horn", new Vector3(0.3f, H + rise + 0.45f, z), new Vector3(0.14f, 1.2f, 0.14f), vLogDark, new Vector3(0, 0, 35), false);
+        }
+        f.Put("Chimney", new Vector3(W / 2 - 0.9f, (H + rise + 1.2f) / 2, -D / 2 + 1.1f), new Vector3(0.9f, H + rise + 1.2f, 0.9f), vDarkStone);
+        // door, windows
+        f.Put("Door", new Vector3(0, 1.1f, D / 2 + 0.03f), new Vector3(1.1f, 2.2f, 0.08f), vDoor, default, false);
+        f.Put("Door Frame", new Vector3(0, 2.28f, D / 2 + 0.06f), new Vector3(1.4f, 0.16f, 0.12f), vLogDark, default, false);
+        foreach (int s in new[] { -1, 1 })
+        {
+            Window(f, new Vector3(s * W * 0.3f, 1.6f, D / 2), 0, true, true);
+            Window(f, new Vector3(s * (W / 2), 1.6f, 0), s * 90, true, false);
+            if (b.storeys >= 2) Window(f, new Vector3(s * W * 0.3f, 4.2f, D / 2), 0, true, s < 0);
+        }
+        // the porch: a deck the width of the house, on short stilts, its roof (or the balcony) on posts
+        const float porchDepth = 2.6f;
+        float pz = D / 2 + porchDepth / 2;
+        f.Put("Porch Deck", new Vector3(0, -0.06f, pz), new Vector3(W + 0.4f, 0.12f, porchDepth), vPlank);
+        foreach (int s in new[] { -1, 1 })
+        {
+            f.Put("Porch Post", new Vector3(s * (W / 2 - 0.05f), 1.4f, D / 2 + porchDepth - 0.15f), new Vector3(0.2f, 2.8f, 0.2f), vLogDark);
+            f.Put("Stilt", new Vector3(s * (W / 2 - 0.05f), -0.5f, D / 2 + porchDepth - 0.15f), new Vector3(0.22f, 0.9f, 0.22f), vLogDark, default, false);
+        }
+        if (b.balcony && b.storeys >= 2)
+        {
+            // the balcony over the porch, railed; reached by a stair up the right-hand side
+            float by = 2.95f;
+            f.Put("Balcony", new Vector3(0.6f, by, pz), new Vector3(W + 1.6f, 0.14f, porchDepth), vPlank);
+            f.Put("Balcony Rail Front", new Vector3(0, by + 0.55f, D / 2 + porchDepth - 0.1f), new Vector3(W + 0.4f, 0.08f, 0.08f), vLogDark);
+            f.Put("Balcony Rail Left", new Vector3(-W / 2 - 0.1f, by + 0.55f, pz), new Vector3(0.08f, 0.08f, porchDepth), vLogDark);
+            for (float x = -W / 2; x <= W / 2 + 0.01f; x += 0.6f)
+                f.Put("Baluster", new Vector3(x, by + 0.3f, D / 2 + porchDepth - 0.1f), new Vector3(0.06f, 0.5f, 0.06f), vLogDark, default, false);
+            f.Put("Upper Door", new Vector3(0, by + 1.1f, D / 2 + 0.03f), new Vector3(1.0f, 2.1f, 0.08f), vDoor, default, false);
+            // stair: 18 cm risers along the right side, climbing toward the front, landing beside the balcony
+            int steps = Mathf.CeilToInt(by / 0.18f);
+            float rise1 = by / steps, tread = 0.3f, sx = W / 2 + 0.75f;
+            for (int i = 0; i < steps; i++)
+            {
+                float top = (i + 1) * rise1, z = D / 2 + porchDepth * 0.5f - (steps - 1 - i) * tread - 0.4f;
+                f.Put("Stair Step", new Vector3(sx, top / 2 - 0.05f, z), new Vector3(1.0f, top + 0.1f, tread + 0.02f), vPlank);
+            }
+            f.Put("Stair Rail", new Vector3(sx + 0.5f, by * 0.5f + 0.9f, D / 2 + porchDepth * 0.5f - steps * tread * 0.5f), new Vector3(0.07f, 0.07f, steps * tread + 0.4f), vLogDark,
+                  new Vector3(-Mathf.Atan2(by, steps * tread) * Mathf.Rad2Deg, 0, 0), false);
+        }
+        else
+        {
+            float py = 2.7f;
+            f.Put("Porch Roof", new Vector3(0, py + 0.25f, pz + 0.1f), new Vector3(W + 0.8f, 0.14f, porchDepth + 0.6f), vShingle, new Vector3(-12, 0, 0));
+            f.Put("Porch Beam", new Vector3(0, py, D / 2 + porchDepth - 0.15f), new Vector3(W, 0.2f, 0.2f), vLogDark, default, false);
+        }
+        Bench(f, new Vector3(-W * 0.28f, 0, D / 2 + 0.45f), 0);
+        Lantern(f, new Vector3(W / 2 - 0.15f, 2.2f, D / 2 + porchDepth - 0.15f));
+        Barrel(f, new Vector3(W / 2 - 0.55f, 0, D / 2 + 0.55f));
+        porchSeat = f.World(new Vector3(-W * 0.28f, 0.42f, D / 2 + 0.45f));
+        door = f.World(new Vector3(0, 0, D / 2 + 0.9f));
+        var dp = DoorPoint(f, new Vector3(0, 0, D / 2 + 1.0f), b.resident, b.lines);
+        if (dp != null) points.Add(dp);
+        return f.root;
+    }
+
+    // The valley cottages: a fieldstone plinth, plaster and timber walls, a terracotta roof along the front,
+    // and a little lean-to over the door with a bench, a lantern and flowers.
+    static Transform Cottage(Transform parent, VBuilding b, Vector3 c, Terrain terrain, int wallLayer, List<LuminarUsePoint> points, out Vector3 porchSeat, out Vector3 door)
+    {
+        Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w, b.d + 3f, terrain, wallLayer);
+        float W = b.w, D = b.d, H = 3.0f, t = 0.3f;
+        f.Put("Plinth", new Vector3(0, -0.15f, 0), new Vector3(W + 0.3f, 0.5f, D + 0.3f), vDarkStone);
+        f.Put("Wall Back", new Vector3(0, H / 2, -D / 2 + t / 2), new Vector3(W, H, t), vPlaster, default, true, true);
+        f.Put("Wall Front", new Vector3(0, H / 2, D / 2 - t / 2), new Vector3(W, H, t), vPlaster, default, true, true);
+        foreach (int s in new[] { -1, 1 })
+            f.Put("Wall Side", new Vector3(s * (W / 2 - t / 2), H / 2, 0), new Vector3(t, H, D), vPlaster, default, true, true);
+        foreach (int sx in new[] { -1, 1 })
+            foreach (int sz in new[] { -1, 1 })
+                f.Put("Corner Post", new Vector3(sx * W / 2, H / 2, sz * D / 2), new Vector3(0.3f, H, 0.3f), vTimber, default, false);
+        f.Put("Beam Front", new Vector3(0, 2.2f, D / 2 + 0.02f), new Vector3(W, 0.18f, 0.1f), vTimber, default, false);
+        f.Put("Beam Back", new Vector3(0, 2.2f, -D / 2 - 0.02f), new Vector3(W, 0.18f, 0.1f), vTimber, default, false);
+        // side-gabled: the ridge runs along the front
+        float rise = D * 0.45f;
+        Gable(f, "Gables", H, W, rise, D, vPlaster, false);
+        Roof(f, H, rise, W, D, 0.55f, vTerracotta, false);
+        f.Put("Chimney", new Vector3(-W / 2 + 0.8f, (H + rise + 1.0f) / 2, -0.2f), new Vector3(0.7f, H + rise + 1.0f, 0.7f), vStone);
+        f.Put("Door", new Vector3(W * 0.12f, 1.05f, D / 2 + 0.03f), new Vector3(1.0f, 2.1f, 0.08f), vDoor, default, false);
+        Window(f, new Vector3(-W * 0.25f, 1.55f, D / 2), 0, true, true);
+        Window(f, new Vector3(W * 0.38f, 1.55f, D / 2), 0, true, true);
+        Window(f, new Vector3(0, 1.55f, -D / 2), 180, false, false);
+        // lean-to over the door
+        f.Put("Lean-to", new Vector3(W * 0.12f, 2.5f, D / 2 + 0.75f), new Vector3(2.4f, 0.12f, 1.7f), vTerracotta, new Vector3(-18, 0, 0));
+        foreach (int s in new[] { -1, 1 })
+            f.Put("Lean-to Post", new Vector3(W * 0.12f + s * 1.05f, 1.15f, D / 2 + 1.45f), new Vector3(0.14f, 2.3f, 0.14f), vTimber);
+        f.Put("Doorstep", new Vector3(W * 0.12f, -0.05f, D / 2 + 0.8f), new Vector3(2.2f, 0.12f, 1.6f), vDarkStone);
+        Bench(f, new Vector3(-W * 0.3f, 0, D / 2 + 0.55f), 0, 1.4f);
+        Lantern(f, new Vector3(W * 0.12f + 1.05f, 2.0f, D / 2 + 1.45f));
+        f.Put("Flower Tub", new Vector3(W * 0.12f - 1.4f, 0.25f, D / 2 + 1.2f), new Vector3(0.5f, 0.5f, 0.5f), vTimber);
+        f.Put("Flowers", new Vector3(W * 0.12f - 1.4f, 0.58f, D / 2 + 1.2f), new Vector3(0.44f, 0.2f, 0.44f), vFlowers, default, false);
+        porchSeat = f.World(new Vector3(-W * 0.3f, 0.42f, D / 2 + 0.55f));
+        door = f.World(new Vector3(W * 0.12f, 0, D / 2 + 0.9f));
+        var dp = DoorPoint(f, new Vector3(W * 0.12f, 0, D / 2 + 1.0f), b.resident, b.lines);
+        if (dp != null) points.Add(dp);
+        return f.root;
+    }
+
+    static void Chapel(Transform parent, VBuilding b, Vector3 c, Terrain terrain, int wallLayer, List<LuminarUsePoint> points)
+    {
+        Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w + 1, b.d + 1, terrain, wallLayer, 0.25f);
+        float W = b.w, D = b.d, H = 5.2f;
+        foreach (int s in new[] { -1, 1 })
+        {
+            f.Put("Wall Side", new Vector3(s * (W / 2 - 0.3f), H / 2, 0), new Vector3(0.6f, H, D), vStone, default, true, true);
+            for (int i = -2; i <= 2; i++)
+                Window(f, new Vector3(s * (W / 2 - 0.02f), 2.8f, i * 2.4f), s * 90, false, false);
+            for (int i = -3; i <= 3; i += 2)
+                f.Put("Buttress", new Vector3(s * (W / 2 + 0.25f), 1.6f, i * 2.0f), new Vector3(0.5f, 3.2f, 0.7f), vStone);
+        }
+        f.Put("Wall Back", new Vector3(0, H / 2, -D / 2 + 0.3f), new Vector3(W, H, 0.6f), vStone, default, true, true);
+        f.Put("Wall Front", new Vector3(0, H / 2, D / 2 - 0.3f), new Vector3(W, H, 0.6f), vStone, default, true, true);
+        float rise = W * 0.75f;
+        Gable(f, "Gables", H, W, rise, D, vStone, true);
+        Roof(f, H, rise, W, D, 0.5f, vShingle, true);
+        // the bell tower over the door, with its spire
+        float tz = D / 2 + 1.4f;
+        f.Put("Tower", new Vector3(0, 5.0f, tz), new Vector3(3.2f, 10f, 3.2f), vStone, default, true, true);
+        foreach (int s in new[] { -1, 1 })
+            f.Put("Belfry Opening", new Vector3(s * 1.61f, 8.4f, tz), new Vector3(0.04f, 1.6f, 1.0f), vGlass, new Vector3(0, 0, 0), false);
+        f.Put("Belfry Opening", new Vector3(0, 8.4f, tz + 1.61f), new Vector3(1.0f, 1.6f, 0.04f), vGlass, default, false);
+        var spire = new GameObject("Spire");
+        spire.transform.SetParent(f.root, false);
+        spire.transform.localPosition = new Vector3(0, 10f, tz);
+        spire.transform.localRotation = Quaternion.Euler(0, 45, 0);
+        spire.transform.localScale = new Vector3(2.4f, 6.5f, 2.4f);
+        spire.AddComponent<MeshFilter>().sharedMesh = ConeMesh(4);
+        spire.AddComponent<MeshRenderer>().sharedMaterial = vShingle;
+        f.Put("Cross Upright", new Vector3(0, 17.2f, tz), new Vector3(0.14f, 1.4f, 0.14f), Matte("Look Gold", new Color(0.85f, 0.68f, 0.30f)), default, false);
+        f.Put("Cross Arm", new Vector3(0, 17.4f, tz), new Vector3(0.8f, 0.14f, 0.14f), Matte("Look Gold", new Color(0.85f, 0.68f, 0.30f)), default, false);
+        f.Put("Chapel Door", new Vector3(0, 1.3f, tz + 1.62f), new Vector3(1.6f, 2.6f, 0.1f), vDoor, default, false);
+        f.Put("Door Arch", new Vector3(0, 2.75f, tz + 1.65f), new Vector3(2.0f, 0.3f, 0.14f), vDarkStone, default, false);
+        f.Put("Chapel Steps", new Vector3(0, -0.12f, tz + 2.4f), new Vector3(3.6f, 0.24f, 1.6f), vDarkStone);
+        var dp = DoorPoint(f, new Vector3(0, 0, tz + 2.6f), b.resident, b.lines);
+        if (dp != null) points.Add(dp);
+    }
+
+    // A water wheel turning in the river, its axle running into the building
+    static void WaterWheel(Transform parent, Vector3 wheelAt, Vector3 building, Terrain terrain)
+    {
+        Vector3 axis = building - wheelAt; axis.y = 0; axis.Normalize();
+        var wheel = new GameObject("Water Wheel").transform;
+        wheel.SetParent(parent, false);
+        float water = villageCentre.y - 1.0f;                       // the river runs about a metre under the village
+        wheel.position = new Vector3(wheelAt.x, water + 1.9f, wheelAt.z);   // the lowest paddles dip under the surface
+        wheel.rotation = Quaternion.LookRotation(axis, Vector3.up);    // local z = the axle
+        const float R = 2.8f;
+        for (int k = 0; k < 12; k++)
+        {
+            Quaternion a = Quaternion.Euler(0, 0, k * 30);
+            foreach (float z in new[] { -0.6f, 0.6f })
+            {
+                GameObject spoke = Solid("Spoke", wheel, wheel.TransformPoint(a * new Vector3(0, R / 2, z)), new Vector3(0.12f, R, 0.12f), wheel.rotation * a, vLogDark);
+                Object.DestroyImmediate(spoke.GetComponent<Collider>()); spoke.isStatic = false;
+            }
+            GameObject paddle = Solid("Paddle", wheel, wheel.TransformPoint(a * new Vector3(0, R, 0)), new Vector3(0.12f, 0.7f, 1.5f), wheel.rotation * a, vPlank);
+            Object.DestroyImmediate(paddle.GetComponent<Collider>()); paddle.isStatic = false;
+            GameObject rim = Solid("Rim", wheel, wheel.TransformPoint(a * Quaternion.Euler(0, 0, 15) * new Vector3(0, R * 0.97f, 0)), new Vector3(1.5f, 0.12f, 1.55f), wheel.rotation * a * Quaternion.Euler(0, 0, 15), vTimber);
+            Object.DestroyImmediate(rim.GetComponent<Collider>()); rim.isStatic = false;
+        }
+        GameObject hub = Solid("Hub", wheel, wheel.position, new Vector3(0.6f, 0.6f, 1.6f), wheel.rotation, vIron);
+        Object.DestroyImmediate(hub.GetComponent<Collider>()); hub.isStatic = false;
+        wheel.gameObject.AddComponent<LuminarSpin>().degreesPerSecond = new Vector3(0, 0, -24f);
+        float reach = Vector3.Distance(new Vector3(wheelAt.x, 0, wheelAt.z), new Vector3(building.x, 0, building.z));
+        Solid("Axle", parent, wheel.position + axis * reach * 0.5f, new Vector3(0.24f, 0.24f, reach), wheel.rotation, vLogDark);
+    }
+
+    static void Mill(Transform parent, VBuilding b, Vector3 c, Terrain terrain, int wallLayer, bool saw, List<LuminarUsePoint> points)
+    {
+        Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w, b.d, terrain, wallLayer, 0.3f);
+        float W = b.w, D = b.d;
+        if (!saw)
+        {
+            // the corn mill: a stone ground floor, a timber upper floor, a steep roof
+            foreach (int s in new[] { -1, 1 })
+                f.Put("Wall Side", new Vector3(s * (W / 2 - 0.3f), 1.6f, 0), new Vector3(0.6f, 3.2f, D), vDarkStone, default, true, true);
+            f.Put("Wall Back", new Vector3(0, 1.6f, -D / 2 + 0.3f), new Vector3(W, 3.2f, 0.6f), vDarkStone, default, true, true);
+            f.Put("Wall Front", new Vector3(0, 1.6f, D / 2 - 0.3f), new Vector3(W, 3.2f, 0.6f), vDarkStone, default, true, true);
+            f.Put("Upper Floor", new Vector3(0, 4.6f, 0), new Vector3(W + 0.4f, 2.8f, D + 0.4f), vPlank, default, true, true);
+            Roof(f, 6.0f, W * 0.55f, W + 0.4f, D + 0.4f, 0.6f, vShingle, false);
+            Gable(f, "Gables", 6.0f, W + 0.4f, W * 0.55f, D + 0.4f, vPlank, false);
+            f.Put("Mill Door", new Vector3(W * 0.2f, 1.1f, D / 2 + 0.03f), new Vector3(1.4f, 2.2f, 0.08f), vDoor, default, false);
+            Window(f, new Vector3(-W * 0.25f, 4.6f, D / 2 + 0.2f), 0, true, false);
+            f.Put("Sacks", new Vector3(-W * 0.3f, 0.35f, D / 2 + 0.8f), new Vector3(1.4f, 0.7f, 0.8f), vCloth, default, true);
+        }
+        else
+        {
+            // the sawmill: an open shed on a raised deck, the frame saw and a log on its carriage, planks stacked
+            f.Put("Deck", new Vector3(0, -0.1f, 0), new Vector3(W, 0.4f, D), vPlank);
+            for (int i = -1; i <= 1; i++)
+                foreach (int s in new[] { -1, 1 })
+                    f.Put("Shed Post", new Vector3(s * (W / 2 - 0.2f), 1.8f, i * (D / 2 - 0.2f)), new Vector3(0.28f, 3.6f, 0.28f), vLogDark);
+            Roof(f, 3.6f, 1.6f, W, D, 0.6f, vShingle, true);
+            f.Put("Back Wall", new Vector3(0, 1.8f, -D / 2 + 0.15f), new Vector3(W, 3.6f, 0.3f), vPlank, default, true, true);
+            f.Put("Saw Frame L", new Vector3(-0.7f, 1.6f, 0), new Vector3(0.22f, 3.2f, 0.22f), vLogDark);
+            f.Put("Saw Frame R", new Vector3(0.7f, 1.6f, 0), new Vector3(0.22f, 3.2f, 0.22f), vLogDark);
+            f.Put("Saw Head", new Vector3(0, 3.1f, 0), new Vector3(1.6f, 0.24f, 0.24f), vLogDark, default, false);
+            f.Put("Saw Blade", new Vector3(0, 1.9f, 0), new Vector3(0.04f, 2.2f, 0.18f), vIron, default, false);
+            f.Put("Carriage", new Vector3(0, 0.55f, 0), new Vector3(1.0f, 0.2f, D - 1.2f), vTimber);
+            f.Put("Log", new Vector3(0, 0.95f, 1.2f), new Vector3(0.62f, 0.62f, 3.6f), vLog);
+            for (int i = 0; i < 5; i++)
+                f.Put("Planks", new Vector3(W / 2 - 1.2f, 0.18f + i * 0.12f, -0.5f), new Vector3(1.2f, 0.1f, 3.4f), vPlank, new Vector3(0, i * 2, 0));
+            f.Put("Sawdust", new Vector3(-W / 2 + 1.3f, 0.2f, 1.6f), new Vector3(1.6f, 0.4f, 1.3f), vStraw, new Vector3(0, 20, 0), false);
+        }
+        if (b.wheel != null && b.wheel.Length == 2)
+        {
+            Vector3 wc = Centre(b.wheel[0], b.wheel[1]);
+            WaterWheel(f.root, wc, f.root.position, terrain);
+        }
+        var dp = DoorPoint(f, new Vector3(0, 0, D / 2 + 1.0f), b.resident, b.lines);
+        if (dp != null) points.Add(dp);
+    }
+
+    static Vector3 villageCentre;
+    static Vector3 Centre(float x, float z) => new Vector3(villageCentre.x + x, villageCentre.y, villageCentre.z + z);
+
+    // A plank bridge with a gentle hump, railed both sides, on piles in the river
+    static void PlankBridge(Transform parent, VBuilding b, Vector3 c, Terrain terrain)
+    {
+        var root = new GameObject(b.name).transform;
+        root.SetParent(parent, false);
+        Quaternion r = Quaternion.Euler(0, b.yaw, 0);
+        Vector3 a = c - r * Vector3.forward * (b.d / 2), e = c + r * Vector3.forward * (b.d / 2);
+        a.y = GroundAt(terrain, a); e.y = GroundAt(terrain, e);
+        const int pieces = 9;
+        float hump = 0.9f, W = b.w;
+        Vector3 Pt(float u) => Vector3.Lerp(a, e, u) + Vector3.up * (Mathf.Sin(u * Mathf.PI) * hump + 0.02f);
+        for (int i = 0; i < pieces; i++)
+        {
+            Vector3 p0 = Pt(i / (float)pieces), p1 = Pt((i + 1) / (float)pieces);
+            Quaternion q = Quaternion.LookRotation(p1 - p0, Vector3.up);
+            Vector3 m = (p0 + p1) / 2;
+            Solid("Deck", root, m + q * Vector3.down * 0.08f, new Vector3(W, 0.16f, (p1 - p0).magnitude + 0.05f), q, vPlank);
+            foreach (int s in new[] { -1, 1 })
+            {
+                GameObject rail = Solid("Rail", root, m + q * new Vector3(s * (W / 2 - 0.05f), 1.0f, 0), new Vector3(0.1f, 0.1f, (p1 - p0).magnitude + 0.05f), q, vLogDark);
+                Object.DestroyImmediate(rail.GetComponent<Collider>());
+                Solid("Rail Post", root, p0 + q * new Vector3(s * (W / 2 - 0.05f), 0.5f, 0), new Vector3(0.12f, 1.0f, 0.12f), q, vLogDark);
+                if (i > 0 && i < pieces && i % 2 == 0)
+                {
+                    float waterY = Mathf.Min(a.y, e.y) - 2.5f;
+                    Vector3 pile = p0 + q * new Vector3(s * (W / 2 - 0.2f), 0, 0);
+                    GameObject pl = Solid("Pile", root, new Vector3(pile.x, (pile.y + waterY) / 2, pile.z), new Vector3(0.3f, pile.y - waterY, 0.3f), Quaternion.identity, vLogDark);
+                    Object.DestroyImmediate(pl.GetComponent<Collider>());
+                }
+            }
+        }
+    }
+
+    static void Barn(Transform parent, VBuilding b, Vector3 c, Terrain terrain, int wallLayer)
+    {
+        Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w, b.d, terrain, wallLayer);
+        float W = b.w, D = b.d, H = 4.6f, t = 0.2f;
+        f.Put("Wall Back", new Vector3(0, H / 2, -D / 2), new Vector3(W, H, t), vPlank, default, true, true);
+        foreach (int s in new[] { -1, 1 })
+        {
+            f.Put("Wall Side", new Vector3(s * W / 2, H / 2, 0), new Vector3(t, H, D), vPlank, default, true, true);
+            f.Put("Wall Front", new Vector3(s * (W / 4 + 0.9f), H / 2, D / 2), new Vector3(W / 2 - 1.8f, H, t), vPlank, default, true, true);
+            // the big doors stand open
+            f.Put("Barn Door", new Vector3(s * 3.3f, 1.7f, D / 2 + 1.0f), new Vector3(0.12f, 3.4f, 1.8f), vTimber, new Vector3(0, s * 10, 0));
+        }
+        f.Put("Door Head", new Vector3(0, 3.9f, D / 2), new Vector3(3.6f, 1.4f, t), vPlank, default, true, true);
+        for (float x = -W / 2; x <= W / 2; x += 0.5f)
+            f.Put("Board Seam", new Vector3(x, H / 2, -D / 2 - 0.11f), new Vector3(0.04f, H, 0.02f), vLogDark, default, false);
+        float rise = W * 0.5f;
+        Gable(f, "Gables", H, W, rise, D, vPlank, true);
+        Roof(f, H, rise, W, D, 0.5f, vShingle, true);
+        f.Put("Loft Door", new Vector3(0, H + 1.2f, D / 2 + 0.03f), new Vector3(1.6f, 1.6f, 0.06f), vGlass, default, false);
+        f.Put("Hay", new Vector3(0, H + 0.9f, D / 2 - 0.3f), new Vector3(1.4f, 0.8f, 0.5f), vStraw, default, false);
+        f.Put("Hoist Beam", new Vector3(0, H + 2.4f, D / 2 + 0.9f), new Vector3(0.22f, 0.22f, 2.0f), vLogDark, default, false);
+        for (int i = 0; i < 3; i++)
+            f.Put("Hay Bale", new Vector3(-2.4f + i * 1.3f, 0.4f, D / 2 - 1.6f), new Vector3(1.2f, 0.8f, 0.8f), vStraw);
+    }
+
+    static void Pen(Transform parent, VBuilding b, Vector3 c, Terrain terrain)
+    {
+        Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w, b.d, terrain, -1, 0.02f);
+        float W = b.w, D = b.d;
+        void FenceRun(Vector3 p0, Vector3 p1)
+        {
+            Vector3 run = p1 - p0; float len = run.magnitude;
+            float yaw = Mathf.Atan2(run.x, run.z) * Mathf.Rad2Deg;
+            for (int k = 0; k <= Mathf.CeilToInt(len / 2f); k++)
+                f.Put("Fence Post", Vector3.Lerp(p0, p1, k / Mathf.Max(1f, Mathf.Ceil(len / 2f))) + Vector3.up * 0.55f, new Vector3(0.14f, 1.1f, 0.14f), vLogDark);
+            foreach (float y in new[] { 0.45f, 0.9f })
+                f.Put("Fence Rail", (p0 + p1) / 2 + Vector3.up * y, new Vector3(0.08f, 0.1f, len), vTimber, new Vector3(0, yaw, 0));
+        }
+        Vector3 bl = new Vector3(-W / 2, 0, -D / 2), br = new Vector3(W / 2, 0, -D / 2), fl = new Vector3(-W / 2, 0, D / 2), fr = new Vector3(W / 2, 0, D / 2);
+        FenceRun(bl, br); FenceRun(bl, fl); FenceRun(br, fr);
+        FenceRun(fl, new Vector3(-0.8f, 0, D / 2)); FenceRun(new Vector3(0.8f, 0, D / 2), fr);   // a gap for the gate
+        f.Put("Trough", new Vector3(W / 2 - 1.2f, 0.25f, -D / 2 + 0.8f), new Vector3(1.6f, 0.5f, 0.5f), vTimber);
+        var goats = new[] { new Vector3(-2.5f, 0, -1.5f), new Vector3(1.0f, 0, -2.2f), new Vector3(2.6f, 0, 0.8f), new Vector3(-1.2f, 0, 1.6f) };
+        for (int i = 0; i < goats.Length; i++)
+        {
+            Material coat = i == 0 ? vCloth : Matte("Village Goat", new Color(0.55f, 0.45f, 0.36f));   // Abigail is the little white one
+            float s = i == 0 ? 0.75f : 1f, yaw = i * 77f;
+            Quaternion q = Quaternion.Euler(0, yaw, 0);
+            Vector3 g = goats[i];
+            f.Put(i == 0 ? "Abigail" : "Goat", g + Vector3.up * 0.55f * s, new Vector3(0.4f, 0.4f, 0.9f) * s, coat, new Vector3(0, yaw, 0));
+            f.Put("Goat Head", g + q * new Vector3(0, 0.85f, 0.5f) * s, new Vector3(0.24f, 0.3f, 0.34f) * s, coat, new Vector3(-20, yaw, 0), false);
+            foreach (int sx in new[] { -1, 1 })
+                foreach (int sz in new[] { -1, 1 })
+                    f.Put("Goat Leg", g + q * new Vector3(sx * 0.14f, 0.18f, sz * 0.32f) * s, new Vector3(0.08f, 0.36f, 0.08f) * s, vLogDark, new Vector3(0, yaw, 0), false);
+        }
+    }
+
+    static void Watchtower(Transform parent, VBuilding b, Vector3 c, Terrain terrain, out Vector3 top)
+    {
+        Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w, b.d, terrain, -1, 0.02f);
+        float W = b.w, H = 7f;
+        foreach (int sx in new[] { -1, 1 })
+            foreach (int sz in new[] { -1, 1 })
+            {
+                f.Put("Leg", new Vector3(sx * W / 2, (H + 3.2f) / 2, sz * W / 2), new Vector3(0.3f, H + 3.2f, 0.3f), vLogDark);
+                f.Put("Brace", new Vector3(sx * W / 2, H * 0.45f, 0), new Vector3(0.14f, H * 0.95f, 0.14f), vLog, new Vector3(sz * 38, 0, 0), false);
+            }
+        f.Put("Platform", new Vector3(0, H, 0), new Vector3(W + 0.6f, 0.2f, W + 0.6f), vPlank);
+        foreach (int s in new[] { -1, 1 })
+        {
+            f.Put("Parapet", new Vector3(s * (W / 2 + 0.25f), H + 0.55f, 0), new Vector3(0.1f, 0.9f, W + 0.6f), vPlank);
+            f.Put("Parapet", new Vector3(0, H + 0.55f, s * (W / 2 + 0.25f)), new Vector3(W + 0.6f, 0.9f, 0.1f), vPlank);
+        }
+        f.Put("Tower Roof", new Vector3(0, H + 3.4f, 0), new Vector3(W + 1.4f, 0.2f, W + 1.4f), vShingle);
+        f.Put("Brazier", new Vector3(W / 2 - 0.4f, H + 0.5f, -W / 2 + 0.4f), new Vector3(0.6f, 0.4f, 0.6f), vIron);
+        Lantern(f, new Vector3(W / 2 - 0.4f, H + 0.85f, -W / 2 + 0.4f), 14f);
+        // the ladder up the front
+        f.Put("Ladder Rail L", new Vector3(-0.35f, H / 2, W / 2 + 0.25f), new Vector3(0.08f, H, 0.08f), vTimber, new Vector3(-6, 0, 0), false);
+        f.Put("Ladder Rail R", new Vector3(0.35f, H / 2, W / 2 + 0.25f), new Vector3(0.08f, H, 0.08f), vTimber, new Vector3(-6, 0, 0), false);
+        for (float y = 0.3f; y < H; y += 0.35f)
+            f.Put("Rung", new Vector3(0, y, W / 2 + 0.25f + (H / 2 - y) * 0.1f), new Vector3(0.7f, 0.05f, 0.05f), vTimber, default, false);
+        top = f.World(new Vector3(0.4f, H + 0.1f, 0.3f));
+    }
+
+    static void Palisade(Transform parent, VPalisade p, Terrain terrain, out Vector3 gateInside)
+    {
+        var root = new GameObject("Palisade").transform;
+        root.SetParent(parent, false);
+        float step = 0.48f / p.radius * Mathf.Rad2Deg, gateHalf = p.gate_width / 2f / p.radius * Mathf.Rad2Deg;
+        int n = 0;
+        for (float a = p.from_deg; a <= p.to_deg; a += step)
+        {
+            if (Mathf.Abs(Mathf.DeltaAngle(a, p.gate_deg)) < gateHalf) continue;
+            Vector3 at = Centre(Mathf.Cos(a * Mathf.Deg2Rad) * p.radius, Mathf.Sin(a * Mathf.Deg2Rad) * p.radius);
+            float g = GroundAt(terrain, at), h = 3.2f + ((n * 7) % 5) * 0.12f;
+            Solid("Stake", root, new Vector3(at.x, g + h / 2 - 0.3f, at.z), new Vector3(0.44f, h, 0.44f), Quaternion.Euler(0, -a, 0), vLog);
+            GameObject tip = Solid("Stake Point", root, new Vector3(at.x, g + h - 0.3f, at.z), new Vector3(0.3f, 0.3f, 0.3f), Quaternion.Euler(45, -a, 45), vLog);
+            Object.DestroyImmediate(tip.GetComponent<Collider>());
+            n++;
+        }
+        // the gate: tall posts, a lintel with the village's name board, the leaves standing open, lanterns
+        float ga = p.gate_deg * Mathf.Deg2Rad;
+        Vector3 gc = Centre(Mathf.Cos(ga) * p.radius, Mathf.Sin(ga) * p.radius);
+        Vector3 outward = new Vector3(Mathf.Cos(ga), 0, Mathf.Sin(ga));
+        Quaternion gr = Quaternion.LookRotation(outward, Vector3.up);
+        float gy = GroundAt(terrain, gc);
+        var gate = new GameObject("East Gate").transform;
+        gate.SetParent(root, false); gate.SetPositionAndRotation(new Vector3(gc.x, gy, gc.z), gr);
+        var f = new Frame { root = gate, floor = gy };
+        foreach (int s in new[] { -1, 1 })
+        {
+            f.Put("Gate Post", new Vector3(s * (p.gate_width / 2 + 0.2f), 2.3f, 0), new Vector3(0.6f, 4.6f, 0.6f), vLogDark);
+            f.Put("Gate Leaf", new Vector3(s * (p.gate_width / 2 + 0.1f), 1.5f, -1.2f), new Vector3(0.14f, 2.9f, 2.2f), vLog, new Vector3(0, s * 8, 0));
+            Lantern(f, new Vector3(s * (p.gate_width / 2 + 0.2f), 3.4f, 0.45f));
+        }
+        f.Put("Gate Lintel", new Vector3(0, 4.4f, 0), new Vector3(p.gate_width + 1.6f, 0.5f, 0.6f), vLogDark);
+        f.Put("Name Board", new Vector3(0, 3.75f, 0.35f), new Vector3(2.6f, 0.6f, 0.08f), vPlank, default, false);
+        gateInside = gate.TransformPoint(new Vector3(1.2f, 0, -2.0f));
+    }
+
+    // The town square: paving, the well in the middle, market stalls, a stage, the oak, benches, lamp posts and a notice board
+    static void TownSquare(Transform parent, VSquare s, Terrain terrain, int wallLayer)
+    {
+        Vector3 c = Centre(s.x, s.z);
+        Frame f = MakeFrame(parent, "Town Square", c, s.yaw, s.w, s.d, terrain, -1, 0.04f);
+        f.Put("Paving", new Vector3(0, -0.06f, 0), new Vector3(s.w, 0.14f, s.d), vPaving);
+        for (float x = -s.w / 2 + 2; x < s.w / 2; x += 2)   // the setts' joints
+            f.Put("Sett Joint", new Vector3(x, 0.012f, 0), new Vector3(0.05f, 0.01f, s.d), vDarkStone, default, false);
+        for (float z = -s.d / 2 + 2; z < s.d / 2; z += 2)
+            f.Put("Sett Joint", new Vector3(0, 0.012f, z), new Vector3(s.w, 0.01f, 0.05f), vDarkStone, default, false);
+        foreach (int k in new[] { -1, 1 })   // kerbs
+        {
+            f.Put("Kerb", new Vector3(k * s.w / 2, 0.02f, 0), new Vector3(0.3f, 0.2f, s.d + 0.3f), vDarkStone, default, false);
+            f.Put("Kerb", new Vector3(0, 0.02f, k * s.d / 2), new Vector3(s.w + 0.3f, 0.2f, 0.3f), vDarkStone, default, false);
+        }
+        foreach (int sx in new[] { -1, 1 })   // lamp posts and benches at the corners
+            foreach (int sz in new[] { -1, 1 })
+            {
+                Vector3 corner = new Vector3(sx * (s.w / 2 - 1.2f), 0, sz * (s.d / 2 - 1.2f));
+                f.Put("Lamp Post", corner + Vector3.up * 1.6f, new Vector3(0.16f, 3.2f, 0.16f), vIron);
+                Lantern(f, corner + Vector3.up * 3.3f, 10f);
+                Bench(f, corner + new Vector3(-sx * 2.2f, 0, 0), 90);
+            }
+    }
+
+    static void Well(Transform parent, VBuilding b, Vector3 c, Terrain terrain)
+    {
+        Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w, b.d, terrain, -1, 0.04f);
+        for (int k = 0; k < 8; k++)   // an octagonal stone ring
+        {
+            Quaternion q = Quaternion.Euler(0, k * 45, 0);
+            f.Put("Well Stone", q * new Vector3(0, 0.45f, 1.0f), new Vector3(0.9f, 0.9f, 0.3f), vStone, new Vector3(0, k * 45, 0));
+        }
+        f.Put("Well Water", new Vector3(0, 0.2f, 0), new Vector3(1.7f, 0.05f, 1.7f), vWater, default, false);
+        foreach (int s in new[] { -1, 1 })
+            f.Put("Well Post", new Vector3(s * 1.05f, 1.3f, 0), new Vector3(0.16f, 2.6f, 0.16f), vTimber);
+        f.Put("Well Roof", new Vector3(0, 2.75f, 0), new Vector3(2.8f, 0.14f, 2.4f), vTerracotta, new Vector3(0, 0, 0), false);
+        f.Put("Windlass", new Vector3(0, 1.9f, 0), new Vector3(2.0f, 0.14f, 0.14f), vLogDark, default, false);
+        f.Put("Bucket", new Vector3(0.3f, 1.4f, 0), new Vector3(0.3f, 0.3f, 0.3f), vTimber, default, false);
+    }
+
+    static void Stall(Transform parent, VBuilding b, Vector3 c, Terrain terrain, int index)
+    {
+        Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w, b.d, terrain, -1, 0.06f);
+        float W = b.w, D = b.d;
+        foreach (int sx in new[] { -1, 1 })
+            foreach (int sz in new[] { -1, 1 })
+                f.Put("Stall Post", new Vector3(sx * (W / 2 - 0.1f), sz > 0 ? 1.1f : 1.3f, sz * (D / 2 - 0.1f)), new Vector3(0.12f, sz > 0 ? 2.2f : 2.6f, 0.12f), vTimber);
+        f.Put("Counter", new Vector3(0, 0.5f, D / 2 - 0.3f), new Vector3(W, 1.0f, 0.5f), vPlank);
+        f.Put("Awning", new Vector3(0, 2.45f, 0.1f), new Vector3(W + 0.4f, 0.06f, D + 0.6f), index % 2 == 0 ? vAwningA : vAwningB, new Vector3(-12, 0, 0), false);
+        // empty for now: market day (browser V309) fills them
+        f.Put("Crate", new Vector3(-W / 2 + 0.5f, 0.25f, -D / 2 + 0.5f), new Vector3(0.6f, 0.5f, 0.6f), vTimber);
+    }
+
+    static void Stage(Transform parent, VBuilding b, Vector3 c, Terrain terrain)
+    {
+        Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w, b.d, terrain, -1, 0.06f);
+        float W = b.w, D = b.d, top = 0.28f;   // low enough to step straight up (the knight steps 30 cm)
+        f.Put("Stage Boards", new Vector3(0, top / 2 - 0.05f, 0), new Vector3(W, top + 0.1f, D), vPlank);
+        foreach (int s in new[] { -1, 1 })
+            f.Put("Stage Post", new Vector3(s * (W / 2 - 0.15f), 1.7f, -D / 2 + 0.15f), new Vector3(0.18f, 3.4f, 0.18f), vTimber);
+        f.Put("Stage Beam", new Vector3(0, 3.35f, -D / 2 + 0.15f), new Vector3(W, 0.18f, 0.18f), vTimber, default, false);
+        for (int k = 0; k < 7; k++)   // bunting
+            f.Put("Bunting", new Vector3(-W / 2 + 0.5f + k * (W - 1f) / 6f, 3.05f, -D / 2 + 0.2f), new Vector3(0.35f, 0.4f, 0.02f), k % 2 == 0 ? vAwningA : vAwningB, new Vector3(0, 0, 45), false);
+    }
+
+    static void Garden(Transform parent, VBuilding b, Vector3 c, Terrain terrain)
+    {
+        Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w, b.d, terrain, -1, 0.02f);
+        f.Put("Bed", new Vector3(0, 0.02f, 0), new Vector3(b.w, 0.08f, b.d), vSoil, default, false);
+        for (float x = -b.w / 2 + 0.6f; x < b.w / 2; x += 0.9f)
+            f.Put("Crop Row", new Vector3(x, 0.22f, 0), new Vector3(0.35f, 0.35f, b.d - 0.6f), vGreen, default, false);
+        foreach (int s in new[] { -1, 1 })
+        {
+            f.Put("Garden Rail", new Vector3(0, 0.5f, s * b.d / 2), new Vector3(b.w, 0.08f, 0.08f), vTimber);
+            f.Put("Garden Rail", new Vector3(s * b.w / 2, 0.5f, 0), new Vector3(0.08f, 0.08f, b.d), vTimber);
+        }
+    }
+
+    static void Yard(Transform parent, VBuilding b, Vector3 c, Terrain terrain)
+    {
+        Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w, b.d, terrain, -1, 0.02f);
+        switch (b.kind)
+        {
+            case "hives":
+                for (int k = 0; k < 4; k++)
+                {
+                    Column(f.root, "Skep", f.World(new Vector3(-1.8f + k * 1.2f, 0, 0)), 0.7f, 0.5f, vStraw);
+                    Column(f.root, "Skep Top", f.World(new Vector3(-1.8f + k * 1.2f, 0.5f, 0)), 0.45f, 0.3f, vStraw);
+                }
+                break;
+            case "woodpile":
+                for (int row = 0; row < 3; row++)
+                    for (int k = 0; k < 6 - row; k++)
+                        f.Put("Firewood", new Vector3(-1.2f + k * 0.48f + row * 0.24f, 0.2f + row * 0.36f, 0), new Vector3(0.38f, 0.38f, 1.0f), vLog);
+                f.Put("Chopping Block", new Vector3(2.0f, 0.3f, 0.6f), new Vector3(0.5f, 0.6f, 0.5f), vLogDark);
+                break;
+            case "washing":
+                foreach (int s in new[] { -1, 1 })
+                    f.Put("Line Post", new Vector3(s * b.w / 2, 1.0f, 0), new Vector3(0.1f, 2.0f, 0.1f), vTimber);
+                f.Put("Line", new Vector3(0, 1.9f, 0), new Vector3(b.w, 0.02f, 0.02f), vCloth, default, false);
+                for (int k = 0; k < 4; k++)
+                    f.Put("Washing", new Vector3(-b.w / 2 + 0.9f + k * 1.4f, 1.5f, 0), new Vector3(0.9f, 0.75f, 0.03f), k % 2 == 0 ? vCloth : vAwningB, default, false);
+                break;
+            case "henhouse":
+                f.Put("Hen House", new Vector3(0, 0.7f, 0), new Vector3(b.w, 1.0f, b.d), vPlank);
+                f.Put("Hen Roof", new Vector3(0, 1.3f, 0), new Vector3(b.w + 0.3f, 0.1f, b.d + 0.4f), vShingle, new Vector3(-10, 0, 0));
+                f.Put("Hen Ramp", new Vector3(0, 0.25f, b.d / 2 + 0.4f), new Vector3(0.4f, 0.04f, 1.0f), vPlank, new Vector3(25, 0, 0), false);
+                break;
+            case "board":
+                foreach (int s in new[] { -1, 1 })
+                    f.Put("Board Post", new Vector3(s * 0.8f, 1.0f, 0), new Vector3(0.12f, 2.0f, 0.12f), vTimber);
+                f.Put("Notice Board", new Vector3(0, 1.45f, 0), new Vector3(1.8f, 0.9f, 0.08f), vPlank);
+                for (int k = 0; k < 3; k++)
+                    f.Put("Notice", new Vector3(-0.5f + k * 0.5f, 1.45f + (k % 2) * 0.1f, 0.05f), new Vector3(0.36f, 0.48f, 0.01f), vCloth, default, false);
+                f.Put("Board Roof", new Vector3(0, 2.05f, 0), new Vector3(2.1f, 0.08f, 0.5f), vShingle, default, false);
+                break;
+            case "tree":
+                Tree(b.name, f.root.position);
+                break;
+        }
+    }
+
+    // ---------- folk ----------
+
+    static Color LookColor(string look) => look switch
+    {
+        "peasantF" => new Color(0.66f, 0.36f, 0.30f),
+        "elder" => new Color(0.52f, 0.50f, 0.56f),
+        "child" => new Color(0.42f, 0.62f, 0.78f),
+        "soldier" => new Color(0.50f, 0.54f, 0.62f),
+        _ => new Color(0.46f, 0.52f, 0.30f),
+    };
+
+    // A villager: a coloured body and a head, standing (or sitting) where they belong, with something to say
+    static LuminarUsePoint Person(Transform parent, VFolk who, Vector3 at, float yaw, bool sitting)
+    {
+        float scale = who.look == "child" ? 0.72f : who.look == "elder" ? 0.95f : 1f;
+        GameObject actor = Npc(who.name, at, Mat("NPC " + who.look, LookColor(who.look)), scale);
+        actor.transform.SetParent(parent, true);
+        actor.transform.rotation = Quaternion.Euler(0, yaw, 0);
+        Transform body = actor.transform.Find("Visual");
+        float h = LuminarScale.KnightHeight * scale;
+        if (sitting && body != null)   // sat on the bench: shorter, the seat taking the legs
+        {
+            body.localScale = new Vector3(body.localScale.x, body.localScale.y * 0.62f, body.localScale.z);
+            body.localPosition = new Vector3(0, h * 0.31f, 0);
+            h *= 0.62f;
+        }
+        var head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        head.name = "Head"; head.transform.SetParent(actor.transform, false);
+        head.transform.localPosition = new Vector3(0, h + 0.12f * scale, 0);
+        head.transform.localScale = Vector3.one * 0.3f * scale;
+        head.GetComponent<Renderer>().sharedMaterial = Mat("NPC Skin", new Color(0.88f, 0.70f, 0.56f));
+        Object.DestroyImmediate(head.GetComponent<Collider>());
+        if (who.look == "soldier")
+        {
+            var helm = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            helm.name = "Helm"; helm.transform.SetParent(actor.transform, false);
+            helm.transform.localPosition = new Vector3(0, h + 0.24f, 0);
+            helm.transform.localScale = new Vector3(0.33f, 0.06f, 0.33f);
+            helm.GetComponent<Renderer>().sharedMaterial = vIron;
+            Object.DestroyImmediate(helm.GetComponent<Collider>());
+        }
+        var talk = new GameObject("Talk");
+        talk.transform.SetParent(actor.transform, false);
+        var point = talk.AddComponent<LuminarUsePoint>();
+        point.action = LuminarUsePoint.ActionKind.Talk;
+        point.label = who.name;
+        point.lines = who.lines;
+        point.reach = 2.4f;
+        return point;
+    }
+
+    // ---------- the whole village ----------
+
+    static void BuildVillages(Terrain terrain, int wallLayer, LuminarVillageClock clock, List<LuminarUsePoint> points)
+    {
+        string dir = $"{WorldDir}/Villages";
+        if (!Directory.Exists(dir)) return;
+        VillageMaterials();
+        foreach (string file in Directory.GetFiles(dir, "*.json"))
+        {
+            var lay = JsonUtility.FromJson<VillageLayout>(File.ReadAllText(file));
+            if (lay == null || lay.buildings == null || lay.centre == null) continue;
+            villageCentre = new Vector3(lay.centre[0], lay.centre[1], lay.centre[2]);
+            Transform root = new GameObject(lay.village + " (village)").transform;
+            var seats = new Dictionary<string, Vector3>();
+            var doors = new Dictionary<string, Vector3>();
+            var places = new Dictionary<string, Vector3>();
+            Vector3 towerTop = Vector3.zero, gateInside = Vector3.zero;
+            if (lay.square != null && lay.square.w > 0) TownSquare(root, lay.square, terrain, wallLayer);
+            int stalls = 0;
+            foreach (VBuilding b in lay.buildings)
+            {
+                Vector3 c = Centre(b.x, b.z);
+                c.y = GroundAt(terrain, c);
+                places[b.name] = c;
+                switch (b.kind)
+                {
+                    case "log": { LogHouse(root, b, c, terrain, wallLayer, points, out Vector3 seat, out Vector3 door); seats[b.name] = seat; doors[b.name] = door; break; }
+                    case "cottage": { Cottage(root, b, c, terrain, wallLayer, points, out Vector3 seat, out Vector3 door); seats[b.name] = seat; doors[b.name] = door; break; }
+                    case "chapel": Chapel(root, b, c, terrain, wallLayer, points); break;
+                    case "mill": Mill(root, b, c, terrain, wallLayer, false, points); break;
+                    case "sawmill": Mill(root, b, c, terrain, wallLayer, true, points); break;
+                    case "bridge": PlankBridge(root, b, c, terrain); break;
+                    case "barn": Barn(root, b, c, terrain, wallLayer); break;
+                    case "pen": Pen(root, b, c, terrain); break;
+                    case "watchtower": Watchtower(root, b, c, terrain, out towerTop); break;
+                    case "well": Well(root, b, c, terrain); break;
+                    case "stall": Stall(root, b, c, terrain, stalls++); break;
+                    case "stage": Stage(root, b, c, terrain); break;
+                    case "garden": Garden(root, b, c, terrain); break;
+                    default: Yard(root, b, c, terrain); break;
+                }
+            }
+            if (lay.palisade != null && lay.palisade.radius > 0) Palisade(root, lay.palisade, terrain, out gateInside);
+
+            // folk: porch-sitters go in at dusk and come out at dawn (their routine walks them to the door); workers keep their posts
+            int n = 0;
+            if (lay.folk != null)
+                foreach (VFolk who in lay.folk)
+                {
+                    Vector3 at; float yaw;
+                    if (who.sit && seats.TryGetValue(who.at, out Vector3 seat))
+                    {
+                        at = seat + Vector3.down * 0.42f; yaw = Quaternion.LookRotation(doors[who.at] - seat).eulerAngles.y + 180f;
+                    }
+                    else if (who.top && towerTop != Vector3.zero) { at = towerTop; yaw = 160f; }
+                    else if (who.at == "gate" && gateInside != Vector3.zero) { at = gateInside; yaw = 0f; }
+                    else if (places.TryGetValue(who.at, out Vector3 p)) { at = p + new Vector3(1.8f, 0, 2.4f); at.y = GroundAt(terrain, at); yaw = 200f; }
+                    else continue;
+                    LuminarUsePoint talk = Person(root, who, at, yaw, who.sit);
+                    points.Add(talk);
+                    if (who.sit && doors.TryGetValue(who.at, out Vector3 door) && clock != null)
+                    {
+                        Transform post = Marker($"Post {who.name}", at);
+                        post.rotation = Quaternion.Euler(0, yaw, 0);
+                        Transform doorMark = Marker($"Door {who.name}", door);
+                        var routine = new GameObject($"Routine - {who.name}").AddComponent<LuminarNpcRoutine>();
+                        routine.transform.SetParent(root, false);
+                        routine.role = LuminarNpcRoutine.Role.Adult;
+                        routine.scheduleKey = $"v:{lay.village.ToLowerInvariant()}:{who.name.ToLowerInvariant()}";
+                        routine.clock = clock;
+                        routine.actor = talk.transform.parent;
+                        routine.post = post; routine.door = doorMark;
+                        routine.pathToDoor = new Transform[0];
+                    }
+                    n++;
+                }
+            Debug.Log($"Luminar: built {lay.village} — {lay.buildings.Length} buildings and yards, {n} villagers.");
+        }
+    }
+}

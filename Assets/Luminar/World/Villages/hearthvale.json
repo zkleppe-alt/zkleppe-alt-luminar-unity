@@ -1,0 +1,677 @@
+{
+ "village": "Hearthvale",
+ "centre": [
+  444.6,
+  51.82,
+  2667.6
+ ],
+ "square": {
+  "x": -17.0,
+  "z": -12.0,
+  "w": 28.0,
+  "d": 22.0,
+  "yaw": 0.0
+ },
+ "buildings": [
+  {
+   "kind": "chapel",
+   "name": "Hearthvale Chapel",
+   "x": -39,
+   "z": -12,
+   "yaw": 90.0,
+   "w": 8.0,
+   "d": 14.0,
+   "resident": "The chapel",
+   "lines": [
+    "The door is barred from inside. Something stirs beneath the floor.",
+    "(The trial of General Aiden is built in its own scene for now: Luminar menu 3.)"
+   ]
+  },
+  {
+   "kind": "well",
+   "name": "The Well",
+   "x": -17.0,
+   "z": -12.0,
+   "yaw": 0,
+   "w": 2.4,
+   "d": 2.4
+  },
+  {
+   "kind": "stall",
+   "name": "Market Stall 1",
+   "x": -28.0,
+   "z": -3.5,
+   "yaw": 180.0,
+   "w": 3.4,
+   "d": 2.2
+  },
+  {
+   "kind": "stall",
+   "name": "Market Stall 2",
+   "x": -22.0,
+   "z": -3.5,
+   "yaw": 180.0,
+   "w": 3.4,
+   "d": 2.2
+  },
+  {
+   "kind": "stall",
+   "name": "Market Stall 3",
+   "x": -16.0,
+   "z": -3.5,
+   "yaw": 180.0,
+   "w": 3.4,
+   "d": 2.2
+  },
+  {
+   "kind": "stall",
+   "name": "Market Stall 4",
+   "x": -28.0,
+   "z": -20.5,
+   "yaw": 0.0,
+   "w": 3.4,
+   "d": 2.2
+  },
+  {
+   "kind": "stall",
+   "name": "Market Stall 5",
+   "x": -22.0,
+   "z": -20.5,
+   "yaw": 0.0,
+   "w": 3.4,
+   "d": 2.2
+  },
+  {
+   "kind": "stall",
+   "name": "Market Stall 6",
+   "x": -12.0,
+   "z": -20.5,
+   "yaw": 0.0,
+   "w": 3.4,
+   "d": 2.2
+  },
+  {
+   "kind": "stage",
+   "name": "The Stage",
+   "x": -5.5,
+   "z": -14.0,
+   "yaw": 270,
+   "w": 6.0,
+   "d": 4.0
+  },
+  {
+   "kind": "tree",
+   "name": "The Square Oak",
+   "x": -25.0,
+   "z": -11.0,
+   "yaw": 0,
+   "w": 1.0,
+   "d": 1.0
+  },
+  {
+   "kind": "board",
+   "name": "The Notice Board",
+   "x": -7.5,
+   "z": -3.5,
+   "yaw": 225,
+   "w": 1.8,
+   "d": 0.3
+  },
+  {
+   "kind": "cottage",
+   "name": "Martha's Bakehouse",
+   "x": -4,
+   "z": -32,
+   "yaw": 327.0,
+   "w": 7.5,
+   "d": 6.0
+  },
+  {
+   "kind": "cottage",
+   "name": "The Weaver's House",
+   "x": -42,
+   "z": -36,
+   "yaw": 46.2,
+   "w": 6.0,
+   "d": 4.6
+  },
+  {
+   "kind": "cottage",
+   "name": "The Carpenter's House",
+   "x": -16,
+   "z": -38,
+   "yaw": 357.8,
+   "w": 6.0,
+   "d": 6.0
+  },
+  {
+   "kind": "cottage",
+   "name": "The Farmer's Cottage",
+   "x": -54,
+   "z": -6,
+   "yaw": 99.2,
+   "w": 6.0,
+   "d": 6.0
+  },
+  {
+   "kind": "cottage",
+   "name": "Widow Ruth's Cottage",
+   "x": -44,
+   "z": 12,
+   "yaw": 131.6,
+   "w": 6.0,
+   "d": 4.6
+  },
+  {
+   "kind": "cottage",
+   "name": "Amos the Shepherd's Cottage",
+   "x": -42,
+   "z": 30,
+   "yaw": 149.2,
+   "w": 6.0,
+   "d": 7.0
+  },
+  {
+   "kind": "cottage",
+   "name": "The Beekeeper's Cottage",
+   "x": -24,
+   "z": 14,
+   "yaw": 164.9,
+   "w": 6.0,
+   "d": 5.4
+  },
+  {
+   "kind": "cottage",
+   "name": "The Down House",
+   "x": -60,
+   "z": 18,
+   "yaw": 124.9,
+   "w": 6.6,
+   "d": 7.2,
+   "resident": "Phoebe the dairywoman",
+   "lines": [
+    "Churning since dawn. Butter won’t come if you hurry it — like most good things."
+   ]
+  },
+  {
+   "kind": "cottage",
+   "name": "The Lake House",
+   "x": -54,
+   "z": -22,
+   "yaw": 74.9,
+   "w": 6.9,
+   "d": 7.5,
+   "resident": "Master Ferrier",
+   "lines": [
+    "Our eldest went to sea, off past Saltmere. His letters come twice a year. My wife reads them till the ink wears off."
+   ]
+  },
+  {
+   "kind": "mill",
+   "name": "The Mill",
+   "x": -1.72,
+   "z": 33.94,
+   "yaw": 227.0,
+   "w": 7.5,
+   "d": 6.0,
+   "wheel": [
+    -6.04,
+    29.92
+   ]
+  },
+  {
+   "kind": "sawmill",
+   "name": "The Sawmill",
+   "x": 34.41,
+   "z": -4.83,
+   "yaw": 227.0,
+   "w": 9.0,
+   "d": 7.0,
+   "wheel": [
+    30.1,
+    -8.86
+   ]
+  },
+  {
+   "kind": "bridge",
+   "name": "The Village Bridge",
+   "x": 5.39,
+   "z": 5.04,
+   "yaw": 47.0,
+   "w": 3.0,
+   "d": 27.0
+  },
+  {
+   "kind": "bridge",
+   "name": "The Sawmill Bridge",
+   "x": 35.4,
+   "z": -27.16,
+   "yaw": 47.0,
+   "w": 3.0,
+   "d": 27.0
+  },
+  {
+   "kind": "log",
+   "name": "The Sawyer's House",
+   "x": 50,
+   "z": -8,
+   "yaw": 302.6,
+   "w": 6.6,
+   "d": 7.2,
+   "storeys": 1,
+   "balcony": false,
+   "resident": "Martha",
+   "lines": [
+    "Gideon’s at the saw — you’ll hear him before you see him. Sit, sit. There’s bread.",
+    "He carves a dove for every child born in the vale. There’s one on the shelf he’s not given away yet."
+   ]
+  },
+  {
+   "kind": "log",
+   "name": "The Cooper's House",
+   "x": 44,
+   "z": 14,
+   "yaw": 270.5,
+   "w": 6.6,
+   "d": 7.2,
+   "storeys": 1,
+   "balcony": false,
+   "resident": "Eli the cooper",
+   "lines": [
+    "Staves, hoops and patience — that’s a barrel. Rush any one of the three and it leaks.",
+    "Every hoop I set, I say a word for the one who’ll fill it. Wine for a wedding, salt pork for the winter, rainwater for a widow."
+   ]
+  },
+  {
+   "kind": "log",
+   "name": "Hilltop Lodge",
+   "x": 40,
+   "z": 38,
+   "yaw": 226.1,
+   "w": 7.2,
+   "d": 7.8,
+   "storeys": 2,
+   "balcony": true,
+   "resident": "Dinah",
+   "lines": [
+    "Father Silas built every wall of this lodge himself. He’ll tell you so, more than once.",
+    "Go on up if you like — the view from the balcony is the best in the vale."
+   ]
+  },
+  {
+   "kind": "log",
+   "name": "The High House",
+   "x": 30,
+   "z": 54,
+   "yaw": 200.3,
+   "w": 7.2,
+   "d": 7.8,
+   "storeys": 2,
+   "balcony": true,
+   "resident": "Mother Ashby",
+   "lines": [
+    "Six of us under this roof and the hens besides. It’s never quiet and I wouldn’t have it any other way.",
+    "The twins are upstairs, supposed to be napping. They are not napping."
+   ]
+  },
+  {
+   "kind": "log",
+   "name": "The Trapper's House",
+   "x": 52,
+   "z": 24,
+   "yaw": 255.1,
+   "w": 6.6,
+   "d": 7.2,
+   "storeys": 1,
+   "balcony": false,
+   "resident": "Leah",
+   "lines": [
+    "Jonas sets his lines in the high wood and walks them every dawn. I mend what he wears out — which is everything."
+   ]
+  },
+  {
+   "kind": "log",
+   "name": "Hannah's House",
+   "x": 60,
+   "z": 4,
+   "yaw": 282.9,
+   "w": 6.6,
+   "d": 7.2,
+   "storeys": 1,
+   "balcony": false,
+   "resident": "Little Tom",
+   "lines": [
+    "Hannah says I’m not to let the kid goats in the house. That one’s not a kid goat, it’s a visitor.",
+    "There’s cheese in the basket for you! Hannah said if a knight came by."
+   ]
+  },
+  {
+   "kind": "log",
+   "name": "The Miller's House",
+   "x": -16,
+   "z": 50,
+   "yaw": 138.8,
+   "w": 6.6,
+   "d": 7.2,
+   "storeys": 1,
+   "balcony": false
+  },
+  {
+   "kind": "barn",
+   "name": "The Barn",
+   "x": -32,
+   "z": -50,
+   "yaw": 50.2,
+   "w": 9.0,
+   "d": 12.0
+  },
+  {
+   "kind": "pen",
+   "name": "The Goat Pen",
+   "x": -16,
+   "z": -52,
+   "yaw": 341.6,
+   "w": 10.0,
+   "d": 8.0
+  },
+  {
+   "kind": "watchtower",
+   "name": "The Watchtower",
+   "x": 21.56,
+   "z": -48.42,
+   "yaw": 0.0,
+   "w": 3.6,
+   "d": 3.6
+  },
+  {
+   "kind": "log",
+   "name": "The Watchman's House",
+   "x": 4,
+   "z": -50,
+   "yaw": 331.1,
+   "w": 7.2,
+   "d": 7.8,
+   "storeys": 2,
+   "balcony": true,
+   "resident": "Judith",
+   "lines": [
+    "My Caleb keeps the tower, and I keep Caleb fed. Somebody has to watch the watchman.",
+    "His logbook’s upstairs on the desk. He writes in it every night, even when nothing happens."
+   ]
+  },
+  {
+   "kind": "garden",
+   "name": "The Farmer's Garden",
+   "x": -54,
+   "z": 6,
+   "yaw": 0,
+   "w": 8.0,
+   "d": 5.0
+  },
+  {
+   "kind": "garden",
+   "name": "Keturah's Peas",
+   "x": -46,
+   "z": 0,
+   "yaw": 90,
+   "w": 6.0,
+   "d": 4.0
+  },
+  {
+   "kind": "hives",
+   "name": "The Beehives",
+   "x": -30,
+   "z": 23,
+   "yaw": 0,
+   "w": 5.0,
+   "d": 3.0
+  },
+  {
+   "kind": "woodpile",
+   "name": "Woodpile",
+   "x": 58,
+   "z": -14,
+   "yaw": 90,
+   "w": 3.0,
+   "d": 1.2
+  },
+  {
+   "kind": "woodpile",
+   "name": "Woodpile",
+   "x": -4,
+   "z": -46,
+   "yaw": 0,
+   "w": 3.0,
+   "d": 1.2
+  },
+  {
+   "kind": "washing",
+   "name": "Washing Line",
+   "x": -31,
+   "z": -38,
+   "yaw": 60,
+   "w": 6.0,
+   "d": 0.2
+  },
+  {
+   "kind": "henhouse",
+   "name": "Hen House",
+   "x": -28,
+   "z": -32,
+   "yaw": 200,
+   "w": 2.4,
+   "d": 1.8
+  }
+ ],
+ "lanes": [
+  {
+   "points": [
+    -3.0,
+    -8.0,
+    -4.84,
+    -4.51
+   ]
+  },
+  {
+   "points": [
+    15.64,
+    14.58,
+    14.0,
+    30.0,
+    9.0,
+    41.0
+   ]
+  },
+  {
+   "points": [
+    -9.0,
+    -23.0,
+    2.0,
+    -26.0,
+    14.0,
+    -44.0,
+    34.8,
+    -49.2,
+    52.0,
+    -74.0
+   ]
+  },
+  {
+   "points": [
+    15.64,
+    14.58,
+    30.0,
+    4.0,
+    45.64,
+    -17.61
+   ]
+  },
+  {
+   "points": [
+    25.16,
+    -36.7,
+    26.0,
+    -38.0
+   ]
+  },
+  {
+   "points": [
+    -31.0,
+    -6.0,
+    -40.0,
+    2.0,
+    -56.0,
+    14.0
+   ]
+  },
+  {
+   "points": [
+    -23.0,
+    -23.0,
+    -20.0,
+    -30.0,
+    -30.0,
+    -42.0
+   ]
+  },
+  {
+   "points": [
+    14.0,
+    30.0,
+    34.0,
+    44.0,
+    48.0,
+    30.0
+   ]
+  }
+ ],
+ "palisade": {
+  "radius": 60.0,
+  "from_deg": -110.0,
+  "to_deg": -45.0,
+  "gate_deg": -54.7,
+  "gate_width": 5.0
+ },
+ "folk": [
+  {
+   "name": "Grandmother Lois",
+   "look": "peasantF",
+   "at": "The Weaver's House",
+   "sit": true,
+   "lines": [
+    "Sit a while, if your legs are tired. I’ve sat on this porch fifty summers.",
+    "I taught my daughter her letters from the Psalms, and she taught hers. “Thy word is a lamp unto my feet.”",
+    "The new houses up the hill? Young folk like a view. I like my own front step."
+   ]
+  },
+  {
+   "name": "Uncle Barnabas",
+   "look": "peasant",
+   "at": "The Carpenter's House",
+   "sit": true,
+   "lines": [
+    "Whittling a whistle for the miller’s boy. Hold still and you’ll hear it when it’s done.",
+    "Barnabas means “son of encouragement”. I try to live up to it — come by any time you need a kind word.",
+    "The sawmill’s brought work to the vale. Good timber off the hill, good planks for the porches."
+   ]
+  },
+  {
+   "name": "Keturah",
+   "look": "peasantF",
+   "at": "The Farmer's Cottage",
+   "sit": true,
+   "lines": [
+    "Shelling peas for supper. The garden’s been good to us this year.",
+    "“Consider the lilies of the field, how they grow.” I do, every morning, out here.",
+    "If you see Farmer Eli, tell him the peas are ready and so is his pie."
+   ]
+  },
+  {
+   "name": "Old Jethro",
+   "look": "elder",
+   "at": "Martha's Bakehouse",
+   "sit": true,
+   "lines": [
+    "Martha lets me sit on her bench. Best spot in the vale for watching the road.",
+    "I’ve seen knights come through before. None so polite as you.",
+    "When the bell rings on the Lord’s day, I’m first through the chapel door. Slowest, too."
+   ]
+  },
+  {
+   "name": "Old Silas",
+   "look": "elder",
+   "at": "Hilltop Lodge",
+   "sit": true,
+   "lines": [
+    "Built this lodge with my own hands, log by log, when the hill was all trees.",
+    "From my balcony I can see the whole vale. Go on up and look — the stair’s round the side.",
+    "“I will lift up mine eyes unto the hills.” I just never had to lift them far."
+   ]
+  },
+  {
+   "name": "Hannah the goatherd",
+   "look": "peasantF",
+   "at": "Hannah's House",
+   "sit": true,
+   "lines": [
+    "My goats are down in the pen by the barn, past the chapel. Mind the billy, he butts.",
+    "Goat’s milk, goat’s cheese, and a goat’s opinion about everything.",
+    "I named the little white one Abigail. She’s wiser than the rest of them put together."
+   ]
+  },
+  {
+   "name": "Gideon the sawyer",
+   "look": "peasant",
+   "at": "The Sawmill",
+   "work": true,
+   "lines": [
+    "Mind the blade! The stream does the work — the wheel turns, the saw runs, and I feed it oak.",
+    "Every porch in this valley is planked from my saw. Good, honest boards.",
+    "Gideon in the Book threshed wheat in a winepress, hiding. I saw logs in the open and sing while I do it."
+   ]
+  },
+  {
+   "name": "Caleb the watchman",
+   "look": "soldier",
+   "at": "The Watchtower",
+   "work": true,
+   "top": true,
+   "lines": [
+    "All quiet on the road. A merchant’s cart this morning, a shepherd at noon.",
+    "My namesake went up into the hills at eighty-five and said “give me this mountain”. I only climb this ladder.",
+    "You can see the whole vale from up here."
+   ]
+  },
+  {
+   "name": "A gate guard",
+   "look": "soldier",
+   "at": "gate",
+   "work": true,
+   "night": true,
+   "lines": [
+    "The palisade’s new, but the timber’s good — Gideon cut every stake.",
+    "We open the gate at dawn and keep a lantern lit all night."
+   ]
+  },
+  {
+   "name": "Mercy",
+   "look": "child",
+   "at": "The Goat Pen",
+   "work": true,
+   "lines": [
+    "I’m helping Hannah with the goats! She lets me feed the little ones.",
+    "The barn loft smells like summer. Don’t fall in the hay."
+   ]
+  },
+  {
+   "name": "Asher the mill-boy",
+   "look": "child",
+   "at": "The Mill",
+   "work": true,
+   "lines": [
+    "I grease the gears. Mister Gideon says a squeak is the mill asking for help.",
+    "The wheel turns the shaft, the shaft turns the cogs — all from the river! Isn’t it wonderful?"
+   ]
+  }
+ ]
+}

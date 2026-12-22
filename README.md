@@ -108,3 +108,10 @@ python3 Tools/export_chapels.py /path/to/your/3dlumi/checkout
 - A sketchy mountain trail from Crystalpeak up to the Crystal Lookout (about 400 m): switchbacks, two cliff ledges with timber walkways and a rope rail with posts missing, two tunnels cut through rock spurs (lamps and crystal veins inside), and long stone stairs.
 - The basket lift rides 52 m up the cliff from the town's north edge to the first ledge. Walk into the basket and press E (gamepad Y) to ride up or down; it fetches itself if it's waiting at the other end.
 - Tunnels open the terrain with Terrain Holes. If the mouths look closed, check that "Terrain Holes" is ticked on the URP asset (Project Settings > Graphics > the URP asset > Rendering).
+
+### Hearthvale (the first village)
+- Laid out in `Tools/world/villages/hearthvale.py` (run it, then `build_world.py`); menu 6 builds it from `World/Villages/hearthvale.json`. A map of it is in `Tools/world/villages/hearthvale-layout.png`.
+- A paved town square at the heart, where the bridge, the chapel and the gate road meet: the well in the middle, six market stalls, a stage, the oak, benches and lamp posts, the notice board. Fairs and market days happen here.
+- The browser village's buildings: hill log houses with porches (balconies and side stairs on the two-storey ones), valley cottages, the chapel with its bell tower, the mill and the sawmill with turning water wheels, two plank bridges, the barn and goat pen, the watchtower, and the palisade with its gate on the road.
+- Villagers from the browser game with their own lines. Porch-sitters walk home at dusk and come out at dawn. Knock at doors (E) to meet who lives there.
+- N jumps to dusk or dawn: lanterns light at night.

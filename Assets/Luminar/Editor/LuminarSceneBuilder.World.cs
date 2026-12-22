@@ -94,7 +94,17 @@ public static partial class LuminarSceneBuilder
             var interactor = knight.gameObject.AddComponent<LuminarInteractor>();
             interactor.walls = 1 << wallLayer;
             knight.interactions = interactor;
-            interactor.points = liftStops;
+            // the village clock (folk go home at dusk, lanterns light), then the villages themselves
+            var clock = new GameObject("Village Clock").AddComponent<LuminarVillageClock>();
+            clock.interactions = interactor;
+            clock.dayFraction = 0.42f;
+            clock.testKeys = true;
+            GameObject sunGo = GameObject.Find("Directional Light");   // the new scene's sun
+            if (sunGo != null) clock.sun = sunGo.GetComponent<Light>();
+            var usePoints = new System.Collections.Generic.List<LuminarUsePoint>(liftStops);
+            EditorUtility.DisplayProgressBar("Luminar world", "Villages", 0.95f);
+            BuildVillages(terrain, wallLayer, clock, usePoints);
+            interactor.points = usePoints.ToArray();
             knight.gameObject.AddComponent<LuminarFallGuard>();   // if you ever drop out of the world, back to solid ground
             var travel = knight.gameObject.AddComponent<LuminarTravelKeys>();
             travel.stops = plots;
@@ -113,7 +123,7 @@ public static partial class LuminarSceneBuilder
             knight.orbit.yawStart = 35f;
             knight.transform.rotation = Quaternion.Euler(0, 35f, 0);
 
-            BuildHud(knight, interactor, null, mockupLayout: true, questTitle: "The new Luminar", questStep: "F to fly and look around. T jumps to the next village.");
+            BuildHud(knight, interactor, null, mockupLayout: true, questTitle: "The new Luminar", questStep: "Explore Hearthvale: E to talk or knock. N for dusk or dawn. F to fly, T to travel.");
         }
         finally { EditorUtility.ClearProgressBar(); }
         Save(scene, "LuminarWorld");
