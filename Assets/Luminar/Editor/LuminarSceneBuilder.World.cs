@@ -86,11 +86,14 @@ public static partial class LuminarSceneBuilder
             knight.orbit.shoulder = 0.55f;
             Camera cam = knight.orbit.GetComponent<Camera>();
             cam.farClipPlane = 4000f;
+            var fly = cam.gameObject.AddComponent<LuminarFlyCam>();   // F to fly over the realm and look
+            fly.knight = knight;
+            fly.orbit = knight.orbit;
             // face north-east, toward Crystal Peak, from the start
             knight.orbit.yawStart = 35f;
             knight.transform.rotation = Quaternion.Euler(0, 35f, 0);
 
-            BuildHud(knight, interactor, null, mockupLayout: true, questTitle: "The new Luminar", questStep: "Walk the land. T jumps to the next village plot.");
+            BuildHud(knight, interactor, null, mockupLayout: true, questTitle: "The new Luminar", questStep: "F to fly and look around. T jumps to the next village.");
         }
         finally { EditorUtility.ClearProgressBar(); }
         Save(scene, "LuminarWorld");
