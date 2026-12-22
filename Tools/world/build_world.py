@@ -219,9 +219,10 @@ for name, kind, x, y, rad, face in P.LANDMARKS:
     landmark_info.append(dict(name=name.strip(), kind=kind, x=round(x * MPU, 1), z=round((P.MAP_H - y) * MPU, 1), y=round(level, 2), radius=rad, facing=face))
 print("landmarks", [(l["name"], round(l["y"])) for l in landmark_info])
 
+stairs = []    # stone steps on hairpin turns: Unity lays a step every ~0.7 m along these points
 bridges = []   # where a trail crosses a river: Unity builds a footbridge between the two banks
 # ---------- trails: smooth the ground along each so it can always be walked ----------
-for tr in P.TRAILS:
+for ti, tr in enumerate(P.TRAILS):
     curve = catmull(tr, step=1.0)
     samp = np.array([h[int(np.clip(px(p)[1], 0, GH - 1)), int(np.clip(px(p)[0], 0, GW - 1))] for p in curve])
     seglen = np.linalg.norm(np.diff(curve, axis=0), axis=1).mean() * MPU
@@ -259,6 +260,36 @@ for tr in P.TRAILS:
     grade = np.degrees(np.arctan(np.abs(after[step5:] - after[:-step5]) / (seglen * step5)))
     near_water = np.convolve(wetrun.astype(float), np.ones(2 * step5 + 5), 'same')[:len(grade)] > 0
     grade = np.where(near_water, 0, grade)   # bridged
+    if P.TRAIL_STEPS[ti]:
+        dist_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(curve, axis=0), axis=1) * MPU)])
+        want = np.zeros(len(curve), bool)
+        cp = np.array(tr, float)
+        for j in range(1, len(cp) - 1):
+            u_, v_ = cp[j] - cp[j - 1], cp[j + 1] - cp[j]
+            turn = math.degrees(math.acos(np.clip(np.dot(u_, v_) / (np.linalg.norm(u_) * np.linalg.norm(v_)), -1, 1)))
+            if turn < 100: continue   # only the hairpins
+            apex = np.argmin(np.linalg.norm(curve - cp[j], axis=1))
+            want |= np.abs(dist_ - dist_[apex]) < 11
+        want[:len(grade)] |= grade > 14
+        want &= ~(np.convolve(wetrun.astype(float), np.ones(9), 'same') > 0)
+        k = 0
+        while k < len(curve):
+            if want[k]:
+                e = k
+                while e + 1 < len(curve) and want[e + 1]: e += 1
+                if dist_[e] - dist_[k] > 4:
+                    sel = np.arange(k, e + 1)
+                    ts = np.arange(dist_[k], dist_[e], 0.7)
+                    pts3 = []
+                    for t_ in ts:
+                        j = np.searchsorted(dist_, t_)
+                        j = min(max(j, 1), len(curve) - 1); f = (t_ - dist_[j - 1]) / max(1e-6, dist_[j] - dist_[j - 1])
+                        q = curve[j - 1] * (1 - f) + curve[j] * f
+                        gx, gy = px(q)
+                        pts3 += [round(float(gx * CELL), 2), round(float(after[j - 1] * (1 - f) + after[j] * f), 2), round(float(WORLD_Z - gy * CELL), 2)]
+                    stairs.append(pts3)
+                k = e + 1
+            k += 1
     print(f"trail from {tr[0]}: {len(curve) * seglen:.0f} m long, climbs {after.max() - after.min():.0f} m; "
           f"steepest {grade.max():.0f} deg, average {grade.mean():.0f} deg, cut/fill up to {np.abs(prof - samp).max():.0f} m")
     for k in np.argsort(-grade)[:3]: print("   steepest at", np.round(curve[k], 1), f"{grade[k]:.0f} deg")
@@ -278,7 +309,7 @@ for p_ in village_info + landmark_info:
     else:
         p_["spawn"] = [p_["x"], p_["y"], p_["z"]]
 moved = [(p_["name"], round(math.hypot(p_["spawn"][0] - p_["x"], p_["spawn"][2] - p_["z"]))) for p_ in village_info + landmark_info if p_["spawn"][0] != p_["x"] or p_["spawn"][2] != p_["z"]]
-print("footbridges:", len(bridges))
+print("footbridges:", len(bridges), "| stone stairs:", len(stairs), "with", sum(len(s_) // 3 for s_ in stairs), "steps")
 print("stand-spots moved off water (m):", [m_ for m_ in moved if m_[1] > 2])
 
 h = np.clip(h, 0, P.MAX_HEIGHT - 1)
@@ -384,7 +415,7 @@ roads3 = [[[round(px_[0] * MPU, 1), round((P.MAP_H - px_[1]) * MPU, 1)] for px_ 
 meta = dict(size=[round(WORLD_X, 2), P.MAX_HEIGHT, round(WORLD_Z, 2)], heightRes=HRES, alphaRes=ARES, seaLevel=P.SEA_LEVEL,
             layers=[dict(name=n, color=list(c)) for n, c in P.LAYERS], splats=math.ceil(len(names) / 4),
             villages=village_info, landmarks=landmark_info, rivers=river_info, lakes=lake_info, roads=[dict(points=[v for p in r for v in p]) for r in roads3],
-            bridges=[dict(ends=b) for b in bridges])
+            bridges=[dict(ends=b) for b in bridges], stairs=[dict(points=s_) for s_ in stairs])
 json.dump(meta, open(os.path.join(OUT, "world.json"), "w"), indent=1)
 
 # ---------- preview: painted map with hill shading ----------

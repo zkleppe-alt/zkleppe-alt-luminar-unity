@@ -110,6 +110,7 @@ ROADS = [  # chapter path, then the Homestead link
 # Paths: narrower trails (the Scholar's Way switchbacks, the forest tracks)
 # Trails are paths whose ground is smoothed along their length so they are always walkable
 TRAIL_MAX_GRADE = 10   # degrees (~18%): steeper than this, the ground is cut or filled
+TRAIL_STEPS = [True, False]   # stone steps on the hairpin turns (Scholar's Way only)
 TRAILS = [
     [(199,212),(199,182),(186,158),(204,134),(226,122),(162,110),(226,98),(162,86),(214,74),(176,62),(220,52),(182,44),(199,40)],   # the Scholar's Way: easy through the foothills, long switchbacks up the steep upper mount
     [(444,1244),(498,1262),(518,1302),(486,1342),(420,1346),(384,1310),(406,1272),(462,1270),(488,1300),(464,1326),(426,1318),(430,1296),(444,1304)],  # up Mount Tabor

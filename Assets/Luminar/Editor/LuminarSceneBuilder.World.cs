@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.IO;
 using System.IO.Compression;
@@ -17,9 +18,10 @@ public static partial class LuminarSceneBuilder
     [Serializable] class WorldMeta
     {
         public float[] size; public int heightRes; public int alphaRes; public float seaLevel; public int splats;
-        public WorldLayer[] layers; public WorldVillage[] villages; public WorldLandmark[] landmarks; public WorldRiver[] rivers; public WorldLake[] lakes; public WorldBridge[] bridges;
+        public WorldLayer[] layers; public WorldVillage[] villages; public WorldLandmark[] landmarks; public WorldRiver[] rivers; public WorldLake[] lakes; public WorldBridge[] bridges; public WorldStairs[] stairs;
     }
     [Serializable] class WorldBridge { public float[] ends; }
+    [Serializable] class WorldStairs { public float[] points; }
     [Serializable] class WorldLayer { public string name; public float[] color; }
     [Serializable] class WorldVillage { public string name; public int chapter; public float x, y, z; public float radius; public float[] spawn; }
     [Serializable] class WorldLandmark { public string name, kind; public float x, y, z, radius, facing; public float[] spawn; }
@@ -72,6 +74,7 @@ public static partial class LuminarSceneBuilder
             EditorUtility.DisplayProgressBar("Luminar world", "Village plots", 0.9f);
             Transform[] villagePlots = VillagePlots(meta, terrain);
             Bridges(meta);
+            Stairs(meta);
             Transform[] places = Landmarks(meta);
             Transform[] plots = new Transform[villagePlots.Length + places.Length];
             villagePlots.CopyTo(plots, 0);
@@ -271,6 +274,59 @@ public static partial class LuminarSceneBuilder
     }
 
     // Each village gets a flat plot (already levelled in the terrain), a ring showing its edge, and a banner.
+    // Stone steps on the hairpin turns: even 16 cm risers (the knight steps up to 30 cm), treads follow the bend
+    static void Stairs(WorldMeta meta)
+    {
+        if (meta.stairs == null || meta.stairs.Length == 0) return;
+        Transform root = new GameObject("Stone Steps").transform;
+        Material[] stones =
+        {
+            Matte("Step Stone A", new Color(0.64f, 0.61f, 0.55f)),
+            Matte("Step Stone B", new Color(0.58f, 0.56f, 0.51f)),
+            Matte("Step Stone C", new Color(0.69f, 0.65f, 0.58f)),
+        };
+        const float riser = 0.16f, maxTread = 2.2f, width = 2.3f;
+        int n = 0;
+        foreach (WorldStairs st in meta.stairs)
+        {
+            if (st.points == null || st.points.Length < 6) continue;
+            var pts = new List<Vector3>();
+            var raw = new List<Vector3>();
+            for (int k = 0; k + 2 < st.points.Length; k += 3) raw.Add(new Vector3(st.points[k], st.points[k + 1], st.points[k + 2]));
+            if (raw[raw.Count - 1].y < raw[0].y) raw.Reverse();   // always build climbing
+            for (int k = 0; k + 1 < raw.Count; k++)                 // every 7 cm, so no riser is ever taller than one step
+                for (int s = 0; s < 10; s++) pts.Add(Vector3.Lerp(raw[k], raw[k + 1], s / 10f));
+            pts.Add(raw[raw.Count - 1]);
+            var flight = new GameObject("Hairpin Steps").transform;
+            flight.SetParent(root, false);
+
+            float level = pts[0].y;
+            int start = 0;
+            for (int k = 1; k < pts.Count; k++)
+            {
+                bool rise = pts[k].y - level >= riser;
+                bool last = k == pts.Count - 1;
+                float span = Vector3.Distance(Flat(pts[start]), Flat(pts[k]));
+                if (!rise && !last && span < maxTread) continue;
+                // one tread from pts[start] to pts[k], its top just above the ground it covers
+                Vector3 a = pts[start], b = pts[k];
+                Vector3 dir = Flat(b) - Flat(a);
+                if (dir.sqrMagnitude < 0.01f) dir = Flat(pts[Mathf.Min(k + 1, pts.Count - 1)]) - Flat(a);
+                Quaternion rot = Quaternion.LookRotation(dir.normalized, Vector3.up);
+                float depth = Mathf.Max(0.5f, dir.magnitude) + 0.12f;
+                float top = level + riser;
+                Vector3 mid = (Flat(a) + Flat(b)) * 0.5f;
+                Solid("Step", flight, new Vector3(mid.x, top - 0.6f, mid.z), new Vector3(width + 0.1f * (n % 3), 1.2f, depth), rot, stones[n % 3]);
+                n++;
+                if (rise) level += riser;
+                start = k;
+            }
+        }
+        Debug.Log($"Luminar: laid {n} stone steps on the hairpin turns.");
+    }
+
+    static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0, v.z);
+
     // Timber footbridges where a trail crosses a river
     static void Bridges(WorldMeta meta)
     {
