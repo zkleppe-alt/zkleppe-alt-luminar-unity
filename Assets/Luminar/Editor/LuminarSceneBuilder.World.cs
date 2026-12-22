@@ -95,6 +95,7 @@ public static partial class LuminarSceneBuilder
             interactor.walls = 1 << wallLayer;
             knight.interactions = interactor;
             interactor.points = liftStops;
+            knight.gameObject.AddComponent<LuminarFallGuard>();   // if you ever drop out of the world, back to solid ground
             var travel = knight.gameObject.AddComponent<LuminarTravelKeys>();
             travel.stops = plots;
             var stopNames = new System.Collections.Generic.List<string>(Array.ConvertAll(meta.villages, v => v.name));
@@ -327,8 +328,9 @@ public static partial class LuminarSceneBuilder
             Transform t = new GameObject($"Tunnel {++tn}").transform;
             t.SetParent(root, false);
 
-            // 1. open the mountain where the rock over the floor is thinner than the bore
-            for (int j = 0; j + 1 < p.Count; j++)
+            // 1. open the mountain where the rock over the floor is thinner than the bore.
+            //    Only over the bore itself: not past its ends (the cutting stays solid ground) and not wider than its walls.
+            for (int j = 1; j + 2 < p.Count; j++)
             {
                 Vector3 a = p[j] - origin, b = p[j + 1] - origin;
                 int x0 = Mathf.Max(0, (int)((Mathf.Min(a.x, b.x) - 4) / cellX)), x1 = Mathf.Min(res - 1, (int)((Mathf.Max(a.x, b.x) + 4) / cellX));
@@ -338,9 +340,10 @@ public static partial class LuminarSceneBuilder
                     {
                         var c = new Vector3((x + 0.5f) * cellX, 0, (z + 0.5f) * cellZ);
                         Vector3 ab = new Vector3(b.x - a.x, 0, b.z - a.z);
-                        float u = Mathf.Clamp01(Vector3.Dot(new Vector3(c.x - a.x, 0, c.z - a.z), ab) / Mathf.Max(1e-4f, ab.sqrMagnitude));
+                        float u = Vector3.Dot(new Vector3(c.x - a.x, 0, c.z - a.z), ab) / Mathf.Max(1e-4f, ab.sqrMagnitude);
+                        if (u < 0f || u > 1f) continue;
                         Vector3 near = new Vector3(a.x, 0, a.z) + ab * u;
-                        if ((c - near).magnitude > half + wall + 0.4f) continue;
+                        if ((c - near).magnitude > half + wall * 0.5f) continue;
                         float floorY = Mathf.Lerp(a.y, b.y, u) + origin.y;
                         float ground = terrain.SampleHeight(c + origin) + origin.y;
                         if (ground < floorY + clear + 1.2f && solid[z, x]) { solid[z, x] = false; holes++; }
@@ -387,6 +390,16 @@ public static partial class LuminarSceneBuilder
                         Object.DestroyImmediate(g.GetComponent<BoxCollider>());
                     }
                 }
+            }
+
+            // the floor carries on into each cutting, so there is never a gap at the mouth
+            foreach (bool start in new[] { true, false })
+            {
+                Vector3 m0 = start ? p[0] : p[p.Count - 1];
+                Vector3 outward = start ? p[0] - p[Mathf.Min(2, p.Count - 1)] : p[p.Count - 1] - p[Mathf.Max(0, p.Count - 3)];
+                if (outward.sqrMagnitude < 0.01f) continue;
+                Quaternion ro = Quaternion.LookRotation(outward.normalized, Vector3.up);
+                Solid("Mouth Apron", t, m0 + ro * new Vector3(0, -0.3f, 1.5f), new Vector3(half * 2 + wall * 2, 0.6f, 4f), ro, floorM);
             }
 
             // 3. dressed-stone portals at both mouths
