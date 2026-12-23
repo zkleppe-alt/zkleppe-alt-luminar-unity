@@ -1,0 +1,215 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+
+// The save (browser state.js, in Unity): the knight, the clock, the journal and finds, the story and its quests.
+// One file per slot in Application.persistentDataPath (luminar-slot1.json). It saves itself when the story moves on,
+// on a find, a rest or a purchase, every minute, when you go through a door to another scene, and when you quit.
+// F5 saves now; F9 loads the last save. It carries the knight from scene to scene (the chapel and back).
+[DefaultExecutionOrder(-50)]
+public sealed class LuminarGame : MonoBehaviour
+{
+    [Serializable] public class SaveData
+    {
+        public int version = 1;
+        public string scene;
+        public float[] pos;            // where the knight stood (world scene)
+        public float yaw;
+        public int day = 1;
+        public float dayFraction = 0.42f;
+        public int level = 1, xp, gold, potions, hp = -1;
+        public int chapels;
+        public List<string> flags = new List<string>();
+        public List<LuminarJournal.Entry> journal = new List<LuminarJournal.Entry>();
+        public List<LuminarStory.QuestState> quests = new List<LuminarStory.QuestState>();
+        public string savedAt;
+    }
+
+    public static LuminarGame Current { get; private set; }
+    public int slot = 1;
+    public string firstQuest = "c1";
+    public float autosaveSeconds = 60f;
+
+    // set when going through a door: the scene to arrive in and where
+    static string arriveScene, arriveAt;
+    float autosaveAt, saveSoon = -1f;
+    string toast;
+    float toastUntil;
+
+    public static string PathFor(int slot) => Path.Combine(Application.persistentDataPath, $"luminar-slot{slot}.json");
+    public bool HasSave => File.Exists(PathFor(slot));
+
+    void Awake()
+    {
+        if (Current != null && Current != this) { Destroy(gameObject); return; }   // the one from the scene before carries on
+        Current = this;
+        DontDestroyOnLoad(gameObject);
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        LuminarStory.Changed += SaveSoon;
+        LuminarJournal.Written += SaveSoon;
+    }
+
+    void OnDestroy()
+    {
+        if (Current != this) return;
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        LuminarStory.Changed -= SaveSoon;
+        LuminarJournal.Written -= SaveSoon;
+    }
+
+    void Start() => StartCoroutine(Arrive(SceneManager.GetActiveScene(), true));
+
+    void OnSceneLoaded(Scene scene, LoadSceneMode mode) { if (Current == this) StartCoroutine(Arrive(scene, false)); }
+
+    IEnumerator Arrive(Scene scene, bool first)
+    {
+        yield return null;   // let the scene's own Start run (knight, clock)
+        var knight = FindFirstObjectByType<LuminarKnight>();
+        if (first)
+        {
+            if (HasSave) Apply(Read(slot), knight, true);
+            else { LuminarStory.Reset(); LuminarJournal.Restore(null); LuminarStory.Begin(firstQuest); }   // a new game
+        }
+        else if (pending != null) Apply(pending, knight, false);
+        pending = null;
+        // arriving through a door: stand at its spot
+        if (!string.IsNullOrEmpty(arriveAt) && arriveScene == scene.name && knight != null)
+        {
+            var spot = GameObject.Find(arriveAt);
+            if (spot != null) Place(knight, spot.transform.position, spot.transform.eulerAngles.y);
+            arriveAt = null;
+        }
+        // the sanctum is fought at the strength of a knight who cleared its maze (the maze isn't built yet)
+        if (knight != null && knight.chapel != null && knight.level < 3) { LuminarProgress.SetLevel(knight, 3); knight.potions = Mathf.Max(knight.potions, 2); }
+        autosaveAt = Time.time + autosaveSeconds;
+    }
+
+    SaveData pending;
+
+    void Update()
+    {
+        var kb = Keyboard.current;
+        if (kb != null && kb.f5Key.wasPressedThisFrame) { Save(); Notify("Saved."); }
+        if (kb != null && kb.f9Key.wasPressedThisFrame && HasSave) { LoadSaved(); }
+        if (saveSoon > 0 && Time.time > saveSoon) { saveSoon = -1f; Save(); }
+        if (Time.time > autosaveAt) { autosaveAt = Time.time + autosaveSeconds; Save(); }
+        // go steps: is the knight at the place the quest wants?
+        var step = LuminarStory.CurrentStep;
+        if (step != null && step.kind == "go")
+        {
+            var knight = FindFirstObjectByType<LuminarKnight>();
+            if (knight != null)
+                foreach (var p in FindObjectsByType<LuminarPlace>(FindObjectsSortMode.None))
+                    if (string.Equals(p.placeName, step.who, StringComparison.OrdinalIgnoreCase)
+                        && Vector3.Distance(Flat(p.transform.position), Flat(knight.transform.position)) < p.radius)
+                    { LuminarStory.Reached(p.placeName, knight.GetComponent<LuminarInteractor>()); break; }
+        }
+    }
+
+    void OnApplicationQuit() { if (Current == this) Save(); }
+
+    void SaveSoon() => saveSoon = Time.time + 0.5f;
+
+    static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0, v.z);
+
+    // ---------- going through a door to another scene ----------
+    public void Travel(string scene, string arriveAtObject)
+    {
+        if (!Application.CanStreamedLevelBeLoaded(scene)) { Notify($"The scene “{scene}” isn't in File > Build Profiles yet. Run menu 6 again (it adds it)."); return; }
+        pending = Capture(includePosition: SceneManager.GetActiveScene().name != scene);
+        Save(pending);
+        arriveScene = scene; arriveAt = arriveAtObject;
+        SceneManager.LoadScene(scene);
+    }
+
+    // ---------- save and load ----------
+    public void Save() => Save(Capture(true));
+
+    void Save(SaveData d)
+    {
+        try
+        {
+            d.savedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+            File.WriteAllText(PathFor(slot), JsonUtility.ToJson(d, true));
+        }
+        catch (Exception e) { Debug.LogWarning("Luminar: couldn't save: " + e.Message); }
+    }
+
+    public static SaveData Read(int slot)
+    {
+        try { return JsonUtility.FromJson<SaveData>(File.ReadAllText(PathFor(slot))); }
+        catch { return null; }
+    }
+
+    void LoadSaved()
+    {
+        var d = Read(slot);
+        if (d == null) return;
+        if (!string.IsNullOrEmpty(d.scene) && d.scene != SceneManager.GetActiveScene().name && Application.CanStreamedLevelBeLoaded(d.scene))
+        { pending = d; SceneManager.LoadScene(d.scene); return; }
+        Apply(d, FindFirstObjectByType<LuminarKnight>(), true);
+        Notify("Loaded the last save.");
+    }
+
+    SaveData Capture(bool includePosition)
+    {
+        var d = new SaveData { scene = SceneManager.GetActiveScene().name };
+        var knight = FindFirstObjectByType<LuminarKnight>();
+        if (knight != null)
+        {
+            d.level = knight.level; d.xp = knight.xp; d.gold = knight.gold; d.potions = knight.potions;
+            d.hp = knight.Health != null ? knight.Health.HP : -1;
+            if (includePosition && knight.chapel == null)   // never save a spot inside a chapel scene
+            {
+                Vector3 p = knight.transform.position;
+                d.pos = new[] { p.x, p.y, p.z }; d.yaw = knight.transform.eulerAngles.y;
+            }
+            else { var old = HasSave ? Read(slot) : null; if (old != null) { d.pos = old.pos; d.yaw = old.yaw; d.scene = old.scene; } }
+        }
+        var clock = LuminarVillageClock.Main;
+        if (clock != null) { d.day = clock.day; d.dayFraction = clock.dayFraction; }
+        d.chapels = LuminarStory.Chapels;
+        d.flags = new List<string>(LuminarStory.Flags);
+        d.quests = new List<LuminarStory.QuestState>(LuminarStory.Quests);
+        d.journal = new List<LuminarJournal.Entry>(LuminarJournal.Entries);
+        return d;
+    }
+
+    void Apply(SaveData d, LuminarKnight knight, bool position)
+    {
+        if (d == null) return;
+        LuminarStory.Reset();
+        LuminarStory.Chapels = d.chapels;
+        foreach (var f in d.flags) LuminarStory.Flags.Add(f);
+        LuminarStory.Quests.AddRange(d.quests);
+        if (LuminarStory.Quests.Count == 0) LuminarStory.Begin(firstQuest);
+        LuminarJournal.Restore(d.journal);
+        var clock = LuminarVillageClock.Main;
+        if (clock != null) { clock.day = d.day; clock.dayFraction = d.dayFraction; }
+        if (knight == null) return;
+        LuminarProgress.SetLevel(knight, d.level);
+        knight.xp = d.xp; knight.gold = d.gold; knight.potions = d.potions;
+        if (d.hp > 0 && knight.Health != null) knight.Health.SetHP(d.hp);
+        if (position && d.pos != null && d.pos.Length == 3 && d.scene == SceneManager.GetActiveScene().name)
+            Place(knight, new Vector3(d.pos[0], d.pos[1] + 0.2f, d.pos[2]), d.yaw);
+    }
+
+    static void Place(LuminarKnight knight, Vector3 at, float yaw)
+    {
+        var cc = knight.GetComponent<CharacterController>();
+        if (cc != null) cc.enabled = false;
+        knight.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
+        if (cc != null) cc.enabled = true;
+    }
+
+    void Notify(string text) { toast = text; toastUntil = Time.time + 2.5f; }
+
+    void OnGUI()
+    {
+        if (Time.time < toastUntil) GUI.Label(new Rect(Screen.width / 2f - 220, 40, 440, 24), toast);
+    }
+}

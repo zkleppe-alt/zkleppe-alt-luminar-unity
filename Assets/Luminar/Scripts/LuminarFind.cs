@@ -21,7 +21,7 @@ public sealed class LuminarFind : MonoBehaviour
             var knight = actor.GetComponent<LuminarKnight>();
             if (knight != null)
             {
-                knight.xp += 25;
+                LuminarProgress.GainXp(knight, 25);
                 if (give == "potion") knight.potions++;
                 if (give == "gold") knight.gold += 20;
             }
@@ -33,10 +33,17 @@ public sealed class LuminarFind : MonoBehaviour
 // The knight's journal (browser JOURNAL): for now it lives for the session; the story data and saving step will keep it.
 public static class LuminarJournal
 {
-    public struct Entry { public string id, place, text; }
+    [System.Serializable] public struct Entry { public string id, place, text; }
     static readonly List<Entry> entries = new List<Entry>();
     static readonly HashSet<string> found = new HashSet<string>();
     public static IReadOnlyList<Entry> Entries => entries;
+    public static event System.Action Written;   // LuminarGame saves
+    public static void Restore(List<Entry> saved)
+    {
+        entries.Clear(); found.Clear();
+        if (saved == null) return;
+        foreach (var e in saved) { entries.Add(e); if (!string.IsNullOrEmpty(e.id)) found.Add(e.id); }
+    }
     public static string ToastText { get; private set; }
     public static float ToastUntil { get; private set; }
 
@@ -45,6 +52,7 @@ public static class LuminarJournal
     {
         if (!found.Add(id)) return;
         entries.Add(new Entry { id = id, place = place, text = text });
+        Written?.Invoke();
         Debug.Log($"Journal ({place}): {text}");
     }
     public static void Toast(string text) { ToastText = text; ToastUntil = Time.time + 4f; }

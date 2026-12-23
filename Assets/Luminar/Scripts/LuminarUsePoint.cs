@@ -2,7 +2,7 @@ using UnityEngine;
 
 public sealed class LuminarUsePoint : MonoBehaviour
 {
-    public enum ActionKind { Talk, Door, GuardianDoor, General, Ride, Find, Rest, Buy, Game }
+    public enum ActionKind { Talk, Door, GuardianDoor, General, Ride, Find, Rest, Buy, Game, Enter }
     public ActionKind action;
     public string label = "Villager";
     [Min(0.1f)] public float reach = 1.7f * LuminarScale.Tile; // core.js: default nearest check (tiles), in metres
@@ -17,6 +17,10 @@ public sealed class LuminarUsePoint : MonoBehaviour
     public int price;                      // Buy: gold
     public string give = "potion";        // Buy: what you get (a healing food counts as a potion)
     public LuminarFairGame game;           // Game: the fair game
+    public string scene;                   // Enter: the scene beyond the door
+    public string arriveAt;                // Enter: the object you stand at on arrival (empty: the scene's own start)
+    public string afterFlag;               // Talk: once this story flag is set (e.g. chapel:0) ...
+    [TextArea] public string[] linesAfter; // ... they say these instead
     public bool blessingRequired;          // Use on a separate exit / next-chapter door.
     bool opened;
 
@@ -28,13 +32,30 @@ public sealed class LuminarUsePoint : MonoBehaviour
         : action == ActionKind.Rest ? "Rest at " + label
         : action == ActionKind.Buy ? $"Buy {label} ({price} gold)"
         : action == ActionKind.Game ? "Play " + label
+        : action == ActionKind.Enter ? (blessingRequired ? "Return to " : "Enter ") + label
         : !string.IsNullOrEmpty(verb) ? verb + " " + label
         : (action == ActionKind.Talk || action == ActionKind.General ? "Talk to " : "Open ") + label;
 
     public void Use(LuminarInteractor actor)
     {
         if (!Visible) return;
-        if (action == ActionKind.Talk) { actor.Say(string.IsNullOrEmpty(speaker) ? label : speaker, lines); return; }
+        if (action == ActionKind.Talk)
+        {
+            string who = string.IsNullOrEmpty(speaker) ? label : speaker;
+            if (LuminarStory.TryTalk(who, actor)) return;   // the quest has something for them to say
+            bool after = !string.IsNullOrEmpty(afterFlag) && LuminarStory.Flags.Contains(afterFlag) && linesAfter != null && linesAfter.Length > 0;
+            actor.Say(who, after ? linesAfter : lines);
+            return;
+        }
+        if (action == ActionKind.Enter)
+        {
+            if (!string.IsNullOrEmpty(afterFlag) && LuminarStory.Flags.Contains(afterFlag) && linesAfter != null && linesAfter.Length > 0)
+            { actor.Say(label, linesAfter); return; }
+            if (blessingRequired && (chapel == null || !chapel.Cleansed)) { actor.Say(label, new[] { "Receive the general's blessing first." }); return; }
+            if (LuminarGame.Current != null) LuminarGame.Current.Travel(scene, arriveAt);
+            else UnityEngine.SceneManagement.SceneManager.LoadScene(scene);
+            return;
+        }
         if (action == ActionKind.Ride) { lift.Ride(actor, liftTop); return; }
         if (action == ActionKind.Find) { if (find != null) find.Look(actor); return; }
         if (action == ActionKind.Game) { if (game != null) game.Play(actor); return; }
@@ -47,6 +68,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
             if (give == "potion") buyer.potions++;
             actor.Say(speaker ?? label, lines != null && lines.Length > 0 ? lines : new[] { "There you are. Mind it’s still warm." });
             LuminarJournal.Toast($"Bought {label}.  −{price} gold");
+            if (LuminarGame.Current != null) LuminarGame.Current.Save();
             return;
         }
         if (action == ActionKind.Rest)
@@ -59,6 +81,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
             if (night) clock.SkipToMorning();
             actor.Say(label, lines != null && lines.Length > 0 ? lines : new[] { night ? "You sleep through the night and wake to the river and the bread from Martha's." : "You rest a while by the window over the river." });
             LuminarJournal.Toast("Rested: health restored.");
+            if (LuminarGame.Current != null) LuminarGame.Current.Save();
             return;
         }
         if (action == ActionKind.General) { chapel.OpenTrial(actor); return; }

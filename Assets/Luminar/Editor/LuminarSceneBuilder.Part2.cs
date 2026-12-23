@@ -79,10 +79,23 @@ public static partial class LuminarSceneBuilder
         aidenPoint.label = "General Aiden";
         aidenPoint.chapel = encounter;
 
-        interactor.points = new[] { gatePoint, aidenPoint };
+        // the way back to Hearthvale (the world scene), once the general has blessed you
+        var exitUse = new GameObject("Return to Hearthvale");
+        exitUse.transform.position = new Vector3(gateX, 0, -(gateY + 2)) * T;
+        var exitPoint = exitUse.AddComponent<LuminarUsePoint>();
+        exitPoint.action = LuminarUsePoint.ActionKind.Enter;
+        exitPoint.label = "Hearthvale";
+        exitPoint.scene = "LuminarWorld";
+        exitPoint.arriveAt = "Chapel Arrival";
+        exitPoint.blessingRequired = true;
+        exitPoint.chapel = encounter;
+        exitPoint.reach = 1.4f * T;
 
+        interactor.points = new[] { gatePoint, aidenPoint, exitPoint };
+
+        new GameObject("Luminar Game (save)").AddComponent<LuminarGame>();
         BuildHud(knight, interactor, encounter);
-        Save(scene, "HearthvaleSanctum");
+        Save(scene, "HearthvaleSanctum");   // Save also puts it in the build list, so the world's chapel door can open it
     }
 
     // What a knight has on reaching the Shadow Imp after clearing the Hearthvale maze (V415 data):
@@ -303,9 +316,11 @@ public static partial class LuminarSceneBuilder
             panelBg.sprite = sprite; panelBg.type = Image.Type.Sliced; panelBg.color = new Color(0.05f, 0.05f, 0.08f, 0.55f);
             TMP_Text title = Text(questPanel, "Quest Title", new Vector2(0, 1), new Vector2(18, -10), new Vector2(530, 40), 30, TextAlignmentOptions.TopLeft);
             title.text = questTitle ?? "";
+            hud.questTitle = title;
             title.color = new Color(1f, 0.86f, 0.55f);
             TMP_Text step = Text(questPanel, "Quest Step", new Vector2(0, 1), new Vector2(18, -50), new Vector2(530, 34), 24, TextAlignmentOptions.TopLeft);
             step.text = questStep ?? "";
+            hud.questStep = step;
 
             RectTransform crest = Rect(root, "Crest", new Vector2(0, 0), new Vector2(36, 36), new Vector2(86, 100));
             var crestImg = crest.gameObject.AddComponent<Image>();

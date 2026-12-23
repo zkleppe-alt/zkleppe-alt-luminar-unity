@@ -1,0 +1,92 @@
+"""The story, as data for Unity.
+
+Reads the browser game's built data (3dlumi/src/data/built/head.js, read only) and writes
+Assets/Luminar/Resources/Story/story.json, which Unity loads at play (Resources.Load "Story/story"):
+
+  stages     the browser's story stages: c0..c10 (chapels cleansed), won, hunt, pret, taken (engine/dialogue.js)
+  chapels    the ten town chapels: general, guardian, doctrine, the false doctrine and its verses, the trial
+             question, the general's fall, the books, the reward (CHAPELS)
+  sideQuests every town's side quests: giver, ask / wait / found / done lines, journal, verse (SIDEQUEST_DATA)
+  quests     the main story as Unity runs it, written here (chapter 1 first): steps of talk / go / chapel
+
+Usage:  python3 export_story.py [path/to/3dlumi]      (default: ../../../zkleppe-alt/3dlumi, then ~/3dlumi)
+Run it again whenever the browser data or the quests below change, then commit story.json.
+"""
+import json, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "..", "..", "Assets", "Luminar", "Resources", "Story", "story.json")
+
+def find_repo():
+    cands = sys.argv[1:] + [os.path.join(HERE, "..", "..", "..", "zkleppe-alt", "3dlumi"), os.path.expanduser("~/3dlumi"), os.path.join(HERE, "..", "..", "..", "3dlumi")]
+    for c in cands:
+        if os.path.exists(os.path.join(c, "src", "data", "built", "head.js")): return c
+    sys.exit("Can't find the browser repo (3dlumi). Pass its path: python3 export_story.py /path/to/3dlumi")
+
+def const(src, name):
+    i = src.index(f"const {name}=") + len(f"const {name}=")
+    val, _ = json.JSONDecoder().raw_decode(src[i:])
+    return val
+
+repo = find_repo()
+src = open(os.path.join(repo, "src", "data", "built", "head.js"), encoding="utf-8", errors="ignore").read()
+dialogue = const(src, "DIALOGUE_DATA")
+chapels_raw = const(src, "CHAPELS")
+side_raw = const(src, "SIDEQUEST_DATA")
+towns = ["Hearthvale", "Ironhold", "Saltmere", "Thornwood", "Dusthaven", "Crystalpeak", "Ashfield", "Stormgate", "Shadowmere", "Hellgate"]
+
+def strip_tags(s): 
+    import re
+    return re.sub(r"<[^>]+>", "", s)
+
+chapels = []
+for k in sorted(chapels_raw, key=int):
+    c = chapels_raw[k]; td = c["td"]; fd = c.get("falseDoctrine") or {}; tr = c.get("trial") or {}
+    chapels.append(dict(
+        index=int(k), town=td["name"], general=td["general"], guardian=td["boss"], guardianHp=td.get("bossHp", 0), level=td.get("lvl", 1),
+        doctrine=td.get("head", ""), division=td.get("div", ""),
+        falseClaim=fd.get("claim", ""), verses=[dict(reference=v["ref"], text=v["text"], right=bool(v.get("right"))) for v in fd.get("verses", [])],
+        trialQuestion=tr.get("q", ""), trialAnswers=tr.get("o", []), trialRight=tr.get("a", 0), trialExplain=tr.get("ex", ""),
+        fall=c.get("fall", ""), reward=c.get("reward") or "",
+        books=[dict(title=b["title"], lines=[strip_tags(x) for x in b["lines"]]) for b in c.get("books", [])]))
+
+side = []
+for town_key, qs in (side_raw.get("quests") or {}).items():
+    for q in qs:
+        side.append(dict(town=towns[int(town_key)] if town_key.isdigit() and int(town_key) < len(towns) else town_key,
+                         id=q["id"], kind=q.get("kind", ""), level=q.get("level", 0),
+                         giver=(q.get("giver") or {}).get("name", ""), ask=q.get("ask", []), wait=q.get("wait", []),
+                         found=q.get("found", []), done=q.get("done", []), journal=q.get("journal", ""), verse=q.get("verse", "")))
+
+# ---------- the main story, as Unity runs it ----------
+# step kinds:  talk (to who, by their name),  go (reach a place, by its name),  chapel (cleanse chapel N)
+# A step's lines are what that person says while the step is on. Rewards: xp, gold. "next" starts another quest.
+QUESTS = [
+    dict(id="c1", chapter=1, title="Yea, Hath God Said?",
+         start="The chapel bell of Hearthvale has been silent since the new moon.",
+         steps=[
+             dict(kind="talk", who="Old Jethro", text="Ask Old Jethro on the bakehouse bench why the bell is silent.", lines=[
+                 "You’ve noticed the bell. Everyone has. It’s not rung since the new moon.",
+                 "General Aiden kept the chapel — kept it nine years. Then something came up out of the floor and he went quiet, and the doors barred themselves from inside.",
+                 "Folk who put their ear to the door say there’s a voice under the floor, asking one thing over and over: “Yea, hath God said?”",
+                 "You’re a knight. Will you go and see? The chapel’s on the square — you can’t miss the tower."]),
+             dict(kind="go", who="Hearthvale Chapel", text="Go to the chapel on the town square."),
+             dict(kind="chapel", chapel=0, text="Go into the chapel and free General Aiden from the Shadow Imp."),
+             dict(kind="talk", who="Old Jethro", text="Tell Old Jethro the chapel is free.", lines=[
+                 "I heard it! The bell, this morning — the whole vale stopped in the street to listen.",
+                 "The General’s himself again? Thank God. Thank God, and thank you.",
+                 "“The grass withereth, the flower fadeth: but the word of our God shall stand for ever.” That’s what my mother used to say when the bell rang.",
+                 "There are nine other chapels in Luminar, knight, and I hear the same silence on the road from Ironhold."]),
+         ],
+         journal="Hearthvale’s chapel bell rings again. The Shadow Imp held General Aiden with the oldest question there is — “yea, hath God said?” — and the answer was the Word itself, written down and kept.",
+         xp=60, gold=25, next="c2"),
+    dict(id="c2", chapter=2, title="The Silence on the Road",
+         start="Old Jethro hears the same silence from Ironhold.",
+         steps=[dict(kind="go", who="Ironhold", text="Take the road south-east to Ironhold. (Ironhold is built next.)")],
+         journal="", xp=0, gold=0, next=""),
+]
+
+out = dict(source="3dlumi src/data/built/head.js", stages=dialogue.get("stages", []), chapels=chapels, sideQuests=side, quests=QUESTS)
+os.makedirs(os.path.dirname(OUT), exist_ok=True)
+json.dump(out, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+print(f"story.json: {len(chapels)} chapels, {len(side)} side quests, {len(QUESTS)} main quests, stages {out['stages']}")

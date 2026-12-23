@@ -104,6 +104,15 @@ public static partial class LuminarSceneBuilder
             var usePoints = new System.Collections.Generic.List<LuminarUsePoint>(liftStops);
             EditorUtility.DisplayProgressBar("Luminar world", "Villages", 0.95f);
             BuildVillages(terrain, wallLayer, clock, usePoints);
+            // the save and the story (LuminarGame carries the knight to the chapel and back)
+            new GameObject("Luminar Game (save)").AddComponent<LuminarGame>();
+            if (System.IO.File.Exists($"{Root}/Scenes/HearthvaleSanctum.unity"))
+            {
+                var list = new System.Collections.Generic.List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+                if (!list.Exists(s => s.path == $"{Root}/Scenes/HearthvaleSanctum.unity")) list.Add(new EditorBuildSettingsScene($"{Root}/Scenes/HearthvaleSanctum.unity", true));
+                EditorBuildSettings.scenes = list.ToArray();
+            }
+            else Debug.LogWarning("Luminar: run menu 3 (Hearthvale Sanctum) once, so the chapel door has a scene to open.");
             interactor.points = usePoints.ToArray();
             knight.gameObject.AddComponent<LuminarFallGuard>();   // if you ever drop out of the world, back to solid ground
             var travel = knight.gameObject.AddComponent<LuminarTravelKeys>();
@@ -706,6 +715,8 @@ public static partial class LuminarSceneBuilder
             plot.SetParent(root, false);
             plot.position = Spawn(v.spawn, v.x, v.y, v.z);   // a dry spot: a river may run through the village
             plots[i] = plot;
+            var place = plot.gameObject.AddComponent<LuminarPlace>();
+            place.placeName = v.name; place.radius = v.radius;
 
             // Short stakes mark the edge of the levelled plot; each sits on the real ground
             var centre = new Vector3(v.x, v.y, v.z);
@@ -867,6 +878,8 @@ public static partial class LuminarSceneBuilder
             stand.SetParent(t, false);
             stand.position = Spawn(l.spawn, l.x, l.y, l.z) + r * new Vector3(0, 0, -front);
             stops[i] = stand;
+            var lp = t.gameObject.AddComponent<LuminarPlace>();
+            lp.placeName = l.name; lp.radius = Mathf.Max(10f, l.radius * 1.5f);
         }
         return stops;
     }

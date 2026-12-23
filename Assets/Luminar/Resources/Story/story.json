@@ -1,0 +1,1494 @@
+{
+ "source": "3dlumi src/data/built/head.js",
+ "stages": [
+  "c0",
+  "c1",
+  "c2",
+  "c3",
+  "c4",
+  "c5",
+  "c6",
+  "c7",
+  "c8",
+  "c9",
+  "c10",
+  "won",
+  "hunt",
+  "pret",
+  "taken"
+ ],
+ "chapels": [
+  {
+   "index": 0,
+   "town": "Hearthvale",
+   "general": "General Aiden",
+   "guardian": "Shadow Imp",
+   "guardianHp": 30,
+   "level": 3,
+   "doctrine": "Bibliology — Doctrine of Scripture",
+   "division": "The Law (Torah) 📜",
+   "falseClaim": "These words are the words of men, and what wise men wrote, wiser men may better.",
+   "verses": [
+    {
+     "reference": "2 Tim 3:16",
+     "text": "All scripture is given by inspiration of God, and is profitable for doctrine.",
+     "right": true
+    },
+    {
+     "reference": "John 3:16",
+     "text": "For God so loved the world, that he gave his only begotten Son.",
+     "right": false
+    },
+    {
+     "reference": "Ps 23:1",
+     "text": "The LORD is my shepherd; I shall not want.",
+     "right": false
+    },
+    {
+     "reference": "Rom 8:28",
+     "text": "All things work together for good to them that love God.",
+     "right": false
+    }
+   ],
+   "trialQuestion": "What does the inspiration of Scripture (2 Tim 3:16) mean?",
+   "trialAnswers": [
+    "The Bible contains helpful ideas that inspired by wise men",
+    "God breathed out the very words of Scripture through human authors",
+    "The authors were in a trance and their personalities had no role",
+    "Only the original manuscripts were inspired; copies are unreliable"
+   ],
+   "trialRight": 1,
+   "trialExplain": "Bibliology teaches that Scripture is 'God-breathed' (theopneustos) — God so superintended the human authors that they freely wrote exactly what He intended, making the Bible fully divine AND fully human in authorship. It is therefore inerrant in all it affirms and sufficient for all of life and godliness (2 Tim 3:16–17; 2 Pet 1:20–21).",
+   "fall": "General Aiden held the wall at Hearthvale for nine years and never once opened the book he swore by. He had it all by heart, he said, and the heart is a warm place to keep a thing. When the Shadow Imp came it asked him only what it had asked in the garden — yea, hath God said? — and he reached for the page and found he had only ever had the memory of it.",
+   "reward": "staff_aiden",
+   "books": [
+    {
+     "title": "Of the guardian of this place",
+     "lines": [
+      "Of the guardian of this placeThey set down here what was learned of Shadow Imp, at the cost you would expect.",
+      "The volleyIt looses a volley of bolts straight down its facing — step out of the line, do not back away along it. It tells you plainly, and you have a moment.",
+      "The chargeIt lowers itself and charges — it cannot turn once committed, so break sideways at the last moment. It tells you plainly, and you have a moment.",
+      "In all of itRead the tell, not the blow. Ⓑ to dodge; strike after it has committed, never before."
+     ]
+    },
+    {
+     "title": "The doctrine General Aiden kept",
+     "lines": [
+      "General Aiden will ask you what you know.He will not ask it kindly, and he will not ask it twice. Read, then.",
+      "Bibliology teaches that Scripture is 'God-breathed' (theopneustos) — God so superintended the human authors that they freely wrote exactly what He intended, making the Bible fully divine AND fully human in authorship. It is therefore inerrant in all it affirms and sufficient for all of life and godliness (2 Tim 3:16–17; 2 Pet 1:20–21).",
+      "Learn it, do not memorise it.He can tell the difference. He died for the difference."
+     ]
+    },
+    {
+     "title": "How General Aiden fell",
+     "lines": [
+      "How General Aiden fell",
+      "General Aiden held the wall at Hearthvale for nine years and never once opened the book he swore by. He had it all by heart, he said, and the heart is a warm place to keep a thing. When the Shadow Imp came it asked him only what it had asked in the garden — yea, hath God said? — and he reached for the page and found he had only ever had the memory of it.",
+      "And so the chapel is uncleanand Shadow Imp keeps the sanctum, and General Aiden waits bound above it for a knight who will answer better than he did."
+     ]
+    }
+   ]
+  },
+  {
+   "index": 1,
+   "town": "Ironhold",
+   "general": "General Miriam",
+   "guardian": "Iron Wraith",
+   "guardianHp": 45,
+   "level": 5,
+   "doctrine": "Theology Proper — Doctrine of God",
+   "division": "Historical Books 🏛️",
+   "falseClaim": "God has need of us. Withhold your service and you diminish Him.",
+   "verses": [
+    {
+     "reference": "Acts 17:25",
+     "text": "Neither is worshipped with men’s hands, as though he needed any thing.",
+     "right": true
+    },
+    {
+     "reference": "Matt 6:33",
+     "text": "Seek ye first the kingdom of God, and his righteousness.",
+     "right": false
+    },
+    {
+     "reference": "Prov 3:5",
+     "text": "Trust in the LORD with all thine heart; and lean not unto thine own understanding.",
+     "right": false
+    },
+    {
+     "reference": "Phil 4:13",
+     "text": "I can do all things through Christ which strengtheneth me.",
+     "right": false
+    }
+   ],
+   "trialQuestion": "The attribute of God's 'aseity' (self-existence) means:",
+   "trialAnswers": [
+    "God is all-powerful and can do anything He wills",
+    "God exists completely from Himself, needing nothing outside Himself",
+    "God is present everywhere at all times",
+    "God has always existed and had no beginning"
+   ],
+   "trialRight": 1,
+   "trialExplain": "Theology Proper studies the nature and attributes of God. God's aseity (from Latin a se — 'of Himself') means He is entirely self-sufficient — the uncaused cause who depends on nothing for His existence or perfection. He is 'I AM WHO I AM' (Exodus 3:14). Everything else exists contingently; God exists necessarily. This grounds all other doctrines.",
+   "fall": "General Miriam of Ironhold forged her own armour and would take no gift she had not earned. She prayed as a soldier reports: stating her position, requesting nothing. The Iron Wraith did not break her guard. It simply stood, and let her swing, and waited for the end of a strength that had never come from anywhere but herself.",
+   "reward": "armor_miriam",
+   "books": [
+    {
+     "title": "Of the guardian of this place",
+     "lines": [
+      "Of the guardian of this placeThey set down here what was learned of Iron Wraith, at the cost you would expect.",
+      "The chargeIt lowers itself and charges — it cannot turn once committed, so break sideways at the last moment. It tells you plainly, and you have a moment.",
+      "The slamIt raises up and slams the ground, throwing a ring outward — put distance between you before it lands, or be moving through the gap. It tells you plainly, and you have a moment.",
+      "The volleyIt looses a volley of bolts straight down its facing — step out of the line, do not back away along it. The tell is short.",
+      "In all of itRead the tell, not the blow. Ⓑ to dodge; strike after it has committed, never before."
+     ]
+    },
+    {
+     "title": "The doctrine General Miriam kept",
+     "lines": [
+      "General Miriam will ask you what you know.She will not ask it kindly, and she will not ask it twice. Read, then.",
+      "Theology Proper studies the nature and attributes of God. God's aseity (from Latin a se — 'of Himself') means He is entirely self-sufficient — the uncaused cause who depends on nothing for His existence or perfection. He is 'I AM WHO I AM' (Exodus 3:14). Everything else exists contingently; God exists necessarily. This grounds all other doctrines.",
+      "Learn it, do not memorise it.He can tell the difference. He died for the difference."
+     ]
+    },
+    {
+     "title": "How General Miriam fell",
+     "lines": [
+      "How General Miriam fell",
+      "General Miriam of Ironhold forged her own armour and would take no gift she had not earned. She prayed as a soldier reports: stating her position, requesting nothing. The Iron Wraith did not break her guard. It simply stood, and let her swing, and waited for the end of a strength that had never come from anywhere but herself.",
+      "And so the chapel is uncleanand Iron Wraith keeps the sanctum, and General Miriam waits bound above it for a knight who will answer better than she did."
+     ]
+    }
+   ]
+  },
+  {
+   "index": 2,
+   "town": "Saltmere",
+   "general": "General Caleb",
+   "guardian": "Tide Specter",
+   "guardianHp": 55,
+   "level": 8,
+   "doctrine": "Anthropology — Doctrine of Man",
+   "division": "Wisdom & Poetry 🎵",
+   "falseClaim": "Some men bear the image of God. The rest are beasts that have learned to speak.",
+   "verses": [
+    {
+     "reference": "Gen 1:27",
+     "text": "So God created man in his own image, in the image of God created he him.",
+     "right": true
+    },
+    {
+     "reference": "Josh 1:9",
+     "text": "Be strong and of a good courage; be not afraid, neither be thou dismayed.",
+     "right": false
+    },
+    {
+     "reference": "Ps 119:105",
+     "text": "Thy word is a lamp unto my feet, and a light unto my path.",
+     "right": false
+    },
+    {
+     "reference": "Isa 40:31",
+     "text": "They that wait upon the LORD shall renew their strength.",
+     "right": false
+    }
+   ],
+   "trialQuestion": "What does the Imago Dei (Image of God) in man primarily refer to?",
+   "trialAnswers": [
+    "Human beings physically resemble God",
+    "Humans are rational, moral, and relational beings who reflect God's character and represent Him on earth",
+    "Only Adam and Eve bore God's image; it was entirely lost at the Fall",
+    "The image of God refers only to man's immortal soul"
+   ],
+   "trialRight": 1,
+   "trialExplain": "Anthropology teaches that humans are made in the Imago Dei (Gen 1:26–27) — we uniquely reflect God in rationality, morality, creativity, relational capacity, and dominion (representing God on earth). The Fall marred but did not erase the image (Gen 9:6; James 3:9). Christ is the perfect image of God (Col 1:15) and redeems us into conformity to that image (Rom 8:29).",
+   "fall": "General Caleb kept the ledgers of Saltmere and came, by degrees, to read his people as tonnage. Souls became hands, hands became numbers, numbers became acceptable losses. The Tide Specter took the ones he had stopped counting first, and he did not know they were gone until the column would not balance.",
+   "reward": "gaunt_caleb",
+   "books": [
+    {
+     "title": "Of the guardian of this place",
+     "lines": [
+      "Of the guardian of this placeThey set down here what was learned of Tide Specter, at the cost you would expect.",
+      "The spreadIt throws a ring of bolts in every direction at once — there is no outrunning it, so close the distance and be inside the ring when it opens. It tells you plainly, and you have a moment.",
+      "The waveIt draws the flood up into a wall and looses it across the whole hall — a shield is no use against water, and it reaches every corner. Get onto a counting-stone: the wave breaks lower there, and you wade too slowly to outrun it in the channels. It tells you plainly, and you have a moment.",
+      "The volleyIt looses a volley of bolts straight down its facing — step out of the line, do not back away along it. The tell is short.",
+      "The chargeIt lowers itself and charges — it cannot turn once committed, so break sideways at the last moment. It tells you plainly, and you have a moment.",
+      "In all of itRead the tell, not the blow. Ⓑ to dodge; strike after it has committed, never before."
+     ]
+    },
+    {
+     "title": "The doctrine General Caleb kept",
+     "lines": [
+      "General Caleb will ask you what you know.He will not ask it kindly, and he will not ask it twice. Read, then.",
+      "Anthropology teaches that humans are made in the Imago Dei (Gen 1:26–27) — we uniquely reflect God in rationality, morality, creativity, relational capacity, and dominion (representing God on earth). The Fall marred but did not erase the image (Gen 9:6; James 3:9). Christ is the perfect image of God (Col 1:15) and redeems us into conformity to that image (Rom 8:29).",
+      "Learn it, do not memorise it.He can tell the difference. He died for the difference."
+     ]
+    },
+    {
+     "title": "How General Caleb fell",
+     "lines": [
+      "How General Caleb fell",
+      "General Caleb kept the ledgers of Saltmere and came, by degrees, to read his people as tonnage. Souls became hands, hands became numbers, numbers became acceptable losses. The Tide Specter took the ones he had stopped counting first, and he did not know they were gone until the column would not balance.",
+      "And so the chapel is uncleanand Tide Specter keeps the sanctum, and General Caleb waits bound above it for a knight who will answer better than he did."
+     ]
+    }
+   ]
+  },
+  {
+   "index": 3,
+   "town": "Thornwood",
+   "general": "General Deborah",
+   "guardian": "Root Fiend",
+   "guardianHp": 65,
+   "level": 11,
+   "doctrine": "Hamartiology — Doctrine of Sin",
+   "division": "Major Prophets 🔥",
+   "falseClaim": "Sin is a sickness caught from without. Guard the gate and the heart stays clean.",
+   "verses": [
+    {
+     "reference": "Jer 17:9",
+     "text": "The heart is deceitful above all things, and desperately wicked: who can know it?",
+     "right": true
+    },
+    {
+     "reference": "Matt 11:28",
+     "text": "Come unto me, all ye that labour and are heavy laden, and I will give you rest.",
+     "right": false
+    },
+    {
+     "reference": "Ps 46:1",
+     "text": "God is our refuge and strength, a very present help in trouble.",
+     "right": false
+    },
+    {
+     "reference": "1 Cor 13:4",
+     "text": "Charity suffereth long, and is kind; charity envieth not.",
+     "right": false
+    }
+   ],
+   "trialQuestion": "What is 'original sin' in Christian theology?",
+   "trialAnswers": [
+    "The specific sins of Adam and Eve in the Garden only",
+    "The tendency humans have to sin that is learned from bad examples",
+    "The inherited guilt and corrupted nature all humans possess because of Adam's first sin",
+    "The first sin a person commits when they reach the age of accountability"
+   ],
+   "trialRight": 2,
+   "trialExplain": "Hamartiology (the study of sin) teaches that in Adam's fall, all humanity fell with him — both his guilt (imputed sin) and a corrupted nature (inherited depravity) passed to all people (Rom 5:12–19). This is not just imitation of Adam; it is real legal and moral solidarity with him as our representative head. We are 'by nature children of wrath' (Eph 2:3) before personal transgressions.",
+   "fall": "General Deborah burned the rot out of Thornwood twice and both times looked outward for the root. She was certain the corruption came in over the wall, because she had examined the wall and not herself. The Root Fiend had been under her own floor since the first spring, and it grew, as such things do, in the dark she never brought a lamp to.",
+   "reward": "helm_deborah",
+   "books": [
+    {
+     "title": "Of the guardian of this place",
+     "lines": [
+      "Of the guardian of this placeThey set down here what was learned of Root Fiend, at the cost you would expect.",
+      "The summonIt calls lesser things up out of the floor — kill them quickly or they will pin you when the next telegraph comes. It tells you plainly, and you have a moment.",
+      "The spreadIt throws a ring of bolts in every direction at once — there is no outrunning it, so close the distance and be inside the ring when it opens. The tell is short.",
+      "The chargeIt lowers itself and charges — it cannot turn once committed, so break sideways at the last moment. The tell is short.",
+      "In all of itRead the tell, not the blow. Ⓑ to dodge; strike after it has committed, never before."
+     ]
+    },
+    {
+     "title": "The doctrine General Deborah kept",
+     "lines": [
+      "General Deborah will ask you what you know.She will not ask it kindly, and she will not ask it twice. Read, then.",
+      "Hamartiology (the study of sin) teaches that in Adam's fall, all humanity fell with him — both his guilt (imputed sin) and a corrupted nature (inherited depravity) passed to all people (Rom 5:12–19). This is not just imitation of Adam; it is real legal and moral solidarity with him as our representative head. We are 'by nature children of wrath' (Eph 2:3) before personal transgressions.",
+      "Learn it, do not memorise it.He can tell the difference. He died for the difference."
+     ]
+    },
+    {
+     "title": "How General Deborah fell",
+     "lines": [
+      "How General Deborah fell",
+      "General Deborah burned the rot out of Thornwood twice and both times looked outward for the root. She was certain the corruption came in over the wall, because she had examined the wall and not herself. The Root Fiend had been under her own floor since the first spring, and it grew, as such things do, in the dark she never brought a lamp to.",
+      "And so the chapel is uncleanand Root Fiend keeps the sanctum, and General Deborah waits bound above it for a knight who will answer better than she did."
+     ]
+    }
+   ]
+  },
+  {
+   "index": 4,
+   "town": "Dusthaven",
+   "general": "General Josiah",
+   "guardian": "Ember Hollow",
+   "guardianHp": 75,
+   "level": 13,
+   "doctrine": "Christology — Doctrine of Christ",
+   "division": "Minor Prophets 📯",
+   "falseClaim": "He was a good man and a great teacher, and He was nothing more than that.",
+   "verses": [
+    {
+     "reference": "John 1:14",
+     "text": "And the Word was made flesh, and dwelt among us, full of grace and truth.",
+     "right": true
+    },
+    {
+     "reference": "Prov 15:1",
+     "text": "A soft answer turneth away wrath: but grievous words stir up anger.",
+     "right": false
+    },
+    {
+     "reference": "Eccl 3:1",
+     "text": "To every thing there is a season, and a time to every purpose under the heaven.",
+     "right": false
+    },
+    {
+     "reference": "Ps 27:1",
+     "text": "The LORD is my light and my salvation; whom shall I fear?",
+     "right": false
+    }
+   ],
+   "trialQuestion": "The Hypostatic Union (defined at Chalcedon, 451 AD) teaches that Jesus Christ is:",
+   "trialAnswers": [
+    "Fully divine but only appeared to be human (Docetism)",
+    "A great human elevated to divine status at His baptism (Adoptionism)",
+    "Truly and fully God AND truly and fully human in one person, without confusion or separation",
+    "Half divine and half human, a blended mixture of the two natures"
+   ],
+   "trialRight": 2,
+   "trialExplain": "Christology — the study of Christ's person and work — culminates in Chalcedon: one person (hypostasis), two complete natures (divine and human), without confusion, change, division, or separation. This is vital: only one who is truly God can save, and only one who is truly man can represent us (Heb 2:14–17; 4:15; John 1:14). The heresy Docetism denied His humanity; Arianism denied His divinity.",
+   "fall": "General Josiah of Dusthaven preached a Christ he found easier to carry: a fine teacher, a brave man, a lamp for the road — and nothing that a man might need saving by. His people loved the sermons. When the Ember Hollow came through the grain it burned everything that could not save them, and there was a great deal of it.",
+   "reward": "cloak_josiah",
+   "books": [
+    {
+     "title": "Of the guardian of this place",
+     "lines": [
+      "Of the guardian of this placeThey set down here what was learned of Ember Hollow, at the cost you would expect.",
+      "The volleyIt looses a volley of bolts straight down its facing — step out of the line, do not back away along it. The tell is very short — watch for it.",
+      "The slamIt raises up and slams the ground, throwing a ring outward — put distance between you before it lands, or be moving through the gap. It tells you plainly, and you have a moment.",
+      "The chargeIt lowers itself and charges — it cannot turn once committed, so break sideways at the last moment. The tell is short.",
+      "In all of itRead the tell, not the blow. Ⓑ to dodge; strike after it has committed, never before."
+     ]
+    },
+    {
+     "title": "The doctrine General Josiah kept",
+     "lines": [
+      "General Josiah will ask you what you know.He will not ask it kindly, and he will not ask it twice. Read, then.",
+      "Christology — the study of Christ's person and work — culminates in Chalcedon: one person (hypostasis), two complete natures (divine and human), without confusion, change, division, or separation. This is vital: only one who is truly God can save, and only one who is truly man can represent us (Heb 2:14–17; 4:15; John 1:14). The heresy Docetism denied His humanity; Arianism denied His divinity.",
+      "Learn it, do not memorise it.He can tell the difference. He died for the difference."
+     ]
+    },
+    {
+     "title": "How General Josiah fell",
+     "lines": [
+      "How General Josiah fell",
+      "General Josiah of Dusthaven preached a Christ he found easier to carry: a fine teacher, a brave man, a lamp for the road — and nothing that a man might need saving by. His people loved the sermons. When the Ember Hollow came through the grain it burned everything that could not save them, and there was a great deal of it.",
+      "And so the chapel is uncleanand Ember Hollow keeps the sanctum, and General Josiah waits bound above it for a knight who will answer better than he did."
+     ]
+    }
+   ]
+  },
+  {
+   "index": 5,
+   "town": "Crystalpeak",
+   "general": "General Lydia",
+   "guardian": "Frost Revenant",
+   "guardianHp": 85,
+   "level": 15,
+   "doctrine": "Soteriology — Doctrine of Salvation",
+   "division": "The Gospels ✝️",
+   "falseClaim": "Labour without ceasing, and at the last your works shall be weighed, and so shall you be saved.",
+   "verses": [
+    {
+     "reference": "Eph 2:8-9",
+     "text": "For by grace are ye saved through faith; it is the gift of God: not of works.",
+     "right": true
+    },
+    {
+     "reference": "James 1:19",
+     "text": "Let every man be swift to hear, slow to speak, slow to wrath.",
+     "right": false
+    },
+    {
+     "reference": "Ps 133:1",
+     "text": "Behold, how good and how pleasant it is for brethren to dwell together in unity!",
+     "right": false
+    },
+    {
+     "reference": "Prov 22:6",
+     "text": "Train up a child in the way he should go: and when he is old, he will not depart from it.",
+     "right": false
+    }
+   ],
+   "trialQuestion": "Justification in Reformed soteriology means:",
+   "trialAnswers": [
+    "God makes the sinner inwardly righteous through a process of moral improvement",
+    "God declares the sinner righteous based on Christ's righteousness imputed to them through faith alone",
+    "Faith and baptism together bring about our right standing before God",
+    "God forgives our sins but leaves us to earn our standing through obedience"
+   ],
+   "trialRight": 1,
+   "trialExplain": "Soteriology (the study of salvation) distinguishes justification (legal declaration) from sanctification (moral transformation). Justification is forensic: God declares guilty sinners righteous because Christ's perfect obedience is credited (imputed) to them through faith alone — not faith plus works (Rom 3:21–24; 4:5). This is the article by which the Church stands or falls (Luther).",
+   "fall": "General Lydia of Crystalpeak was pardoned and could not believe it, so she set out to deserve it. Every night she rose to pay down a debt that had been torn up years before. The Frost Revenant never struck her once. It only let her work, out in the cold, until she had earned everything and could no longer feel her hands.",
+   "reward": "ring_lydia",
+   "books": [
+    {
+     "title": "Of the guardian of this place",
+     "lines": [
+      "Of the guardian of this placeThey set down here what was learned of Frost Revenant, at the cost you would expect.",
+      "The spreadIt throws a ring of bolts in every direction at once — there is no outrunning it, so close the distance and be inside the ring when it opens. The tell is short.",
+      "The volleyIt looses a volley of bolts straight down its facing — step out of the line, do not back away along it. The tell is very short — watch for it.",
+      "The slamIt raises up and slams the ground, throwing a ring outward — put distance between you before it lands, or be moving through the gap. The tell is short.",
+      "In all of itRead the tell, not the blow. Ⓑ to dodge; strike after it has committed, never before."
+     ]
+    },
+    {
+     "title": "The doctrine General Lydia kept",
+     "lines": [
+      "General Lydia will ask you what you know.She will not ask it kindly, and she will not ask it twice. Read, then.",
+      "Soteriology (the study of salvation) distinguishes justification (legal declaration) from sanctification (moral transformation). Justification is forensic: God declares guilty sinners righteous because Christ's perfect obedience is credited (imputed) to them through faith alone — not faith plus works (Rom 3:21–24; 4:5). This is the article by which the Church stands or falls (Luther).",
+      "Learn it, do not memorise it.He can tell the difference. He died for the difference."
+     ]
+    },
+    {
+     "title": "How General Lydia fell",
+     "lines": [
+      "How General Lydia fell",
+      "General Lydia of Crystalpeak was pardoned and could not believe it, so she set out to deserve it. Every night she rose to pay down a debt that had been torn up years before. The Frost Revenant never struck her once. It only let her work, out in the cold, until she had earned everything and could no longer feel her hands.",
+      "And so the chapel is uncleanand Frost Revenant keeps the sanctum, and General Lydia waits bound above it for a knight who will answer better than she did."
+     ]
+    }
+   ]
+  },
+  {
+   "index": 6,
+   "town": "Ashfield",
+   "general": "General Gideon",
+   "guardian": "Char Demon",
+   "guardianHp": 95,
+   "level": 19,
+   "doctrine": "Pneumatology — Doctrine of the Spirit",
+   "division": "Acts 🕊️",
+   "falseClaim": "The Spirit is only a name men give to their own zeal when it burns hot.",
+   "verses": [
+    {
+     "reference": "John 14:26",
+     "text": "But the Comforter, which is the Holy Ghost, whom the Father will send in my name.",
+     "right": true
+    },
+    {
+     "reference": "Ps 19:1",
+     "text": "The heavens declare the glory of God; and the firmament sheweth his handywork.",
+     "right": false
+    },
+    {
+     "reference": "Prov 16:9",
+     "text": "A man’s heart deviseth his way: but the LORD directeth his steps.",
+     "right": false
+    },
+    {
+     "reference": "Isa 55:8",
+     "text": "For my thoughts are not your thoughts, neither are your ways my ways.",
+     "right": false
+    }
+   ],
+   "trialQuestion": "What is regeneration (the 'new birth') in pneumatology?",
+   "trialAnswers": [
+    "The process of spiritual growth that happens over a lifetime of obedience",
+    "Baptism, which washes away original sin and begins the Christian life",
+    "The Spirit's sovereign work of giving spiritual life to the dead sinner, enabling repentance and faith",
+    "The point when a Christian reaches full spiritual maturity and stops sinning"
+   ],
+   "trialRight": 2,
+   "trialExplain": "Pneumatology (the study of the Holy Spirit) teaches that regeneration is the Spirit's sovereign, monergistic act of making spiritually dead sinners alive (John 3:3–8; Ezek 36:26–27). It precedes and enables saving faith — we do not choose to be born again any more than we chose natural birth. The Spirit 'blows where He wills' (John 3:8). This is why election is unconditional and grace irresistible.",
+   "fall": "General Gideon of Ashfield mistook the heat of his own zeal for the fire that fell at Pentecost. He was loud, and tireless, and certain, and he called all of it the Spirit because it felt like power. The Char Demon gave him every bit of the fire he had been asking for, and Ashfield burned for eleven days.",
+   "reward": "sword_gideon",
+   "books": [
+    {
+     "title": "Of the guardian of this place",
+     "lines": [
+      "Of the guardian of this placeThey set down here what was learned of Char Demon, at the cost you would expect.",
+      "The chargeIt lowers itself and charges — it cannot turn once committed, so break sideways at the last moment. The tell is very short — watch for it.",
+      "The summonIt calls lesser things up out of the floor — kill them quickly or they will pin you when the next telegraph comes. The tell is short.",
+      "The spreadIt throws a ring of bolts in every direction at once — there is no outrunning it, so close the distance and be inside the ring when it opens. The tell is short.",
+      "The volleyIt looses a volley of bolts straight down its facing — step out of the line, do not back away along it. The tell is very short — watch for it.",
+      "In all of itRead the tell, not the blow. Ⓑ to dodge; strike after it has committed, never before."
+     ]
+    },
+    {
+     "title": "The doctrine General Gideon kept",
+     "lines": [
+      "General Gideon will ask you what you know.He will not ask it kindly, and he will not ask it twice. Read, then.",
+      "Pneumatology (the study of the Holy Spirit) teaches that regeneration is the Spirit's sovereign, monergistic act of making spiritually dead sinners alive (John 3:3–8; Ezek 36:26–27). It precedes and enables saving faith — we do not choose to be born again any more than we chose natural birth. The Spirit 'blows where He wills' (John 3:8). This is why election is unconditional and grace irresistible.",
+      "Learn it, do not memorise it.He can tell the difference. He died for the difference."
+     ]
+    },
+    {
+     "title": "How General Gideon fell",
+     "lines": [
+      "How General Gideon fell",
+      "General Gideon of Ashfield mistook the heat of his own zeal for the fire that fell at Pentecost. He was loud, and tireless, and certain, and he called all of it the Spirit because it felt like power. The Char Demon gave him every bit of the fire he had been asking for, and Ashfield burned for eleven days.",
+      "And so the chapel is uncleanand Char Demon keeps the sanctum, and General Gideon waits bound above it for a knight who will answer better than he did."
+     ]
+    }
+   ]
+  },
+  {
+   "index": 7,
+   "town": "Stormgate",
+   "general": "General Ruth",
+   "guardian": "Thunder Lord",
+   "guardianHp": 110,
+   "level": 24,
+   "doctrine": "Ecclesiology — Doctrine of the Church",
+   "division": "Pauline Epistles ✉️",
+   "falseClaim": "The church is the building. Keep the stones and you have kept the church.",
+   "verses": [
+    {
+     "reference": "1 Cor 12:27",
+     "text": "Now ye are the body of Christ, and members in particular.",
+     "right": true
+    },
+    {
+     "reference": "Ps 121:1",
+     "text": "I will lift up mine eyes unto the hills, from whence cometh my help.",
+     "right": false
+    },
+    {
+     "reference": "Prov 27:17",
+     "text": "Iron sharpeneth iron; so a man sharpeneth the countenance of his friend.",
+     "right": false
+    },
+    {
+     "reference": "Eccl 4:9",
+     "text": "Two are better than one; because they have a good reward for their labour.",
+     "right": false
+    }
+   ],
+   "trialQuestion": "What are the two marks of a true church (according to the Reformation tradition)?",
+   "trialAnswers": [
+    "Apostolic succession and valid sacraments administered by ordained clergy",
+    "Large membership and a visible impact on the surrounding community",
+    "The right preaching of the Word and the right administration of the sacraments",
+    "Spiritual gifts including tongues and prophecy being practiced regularly"
+   ],
+   "trialRight": 2,
+   "trialExplain": "Ecclesiology (the study of the Church) identifies two marks of the true Church: (1) the pure preaching of the Gospel, and (2) the right administration of the sacraments (baptism and the Lord's Supper). Some add church discipline as a third mark. The Church is the covenant community — the Body of Christ, the Bride of the Lamb — gathered by the Spirit around Word and sacrament (Eph 2:19–22; 1 Tim 3:15).",
+   "fall": "General Ruth, captain of the king’s guard at Stormgate, kept King Karl’s door for ten years and never once asked after his soul. She counted stones and not sheep; she mended the gates while the word went unpreached in his hall. The thing she guarded him from was already inside him. When the dark came, it was the king’s own hand, crackling with storm-light, that struck her down at his side.",
+   "reward": "shield_ruth",
+   "books": [
+    {
+     "title": "Of the guardian of this place",
+     "lines": [
+      "Of the guardian of this placeThey set down here what was learned of Thunder Lord, at the cost you would expect.",
+      "The slamIt raises up and slams the ground, throwing a ring outward — put distance between you before it lands, or be moving through the gap. The tell is short.",
+      "The volleyIt looses a volley of bolts straight down its facing — step out of the line, do not back away along it. The tell is very short — watch for it.",
+      "The chargeIt lowers itself and charges — it cannot turn once committed, so break sideways at the last moment. The tell is very short — watch for it.",
+      "The spreadIt throws a ring of bolts in every direction at once — there is no outrunning it, so close the distance and be inside the ring when it opens. The tell is very short — watch for it.",
+      "In all of itRead the tell, not the blow. Ⓑ to dodge; strike after it has committed, never before."
+     ]
+    },
+    {
+     "title": "The doctrine General Ruth kept",
+     "lines": [
+      "General Ruth will ask you what you know.She will not ask it kindly, and she will not ask it twice. Read, then.",
+      "Ecclesiology (the study of the Church) identifies two marks of the true Church: (1) the pure preaching of the Gospel, and (2) the right administration of the sacraments (baptism and the Lord's Supper). Some add church discipline as a third mark. The Church is the covenant community — the Body of Christ, the Bride of the Lamb — gathered by the Spirit around Word and sacrament (Eph 2:19–22; 1 Tim 3:15).",
+      "Learn it, do not memorise it.He can tell the difference. He died for the difference."
+     ]
+    },
+    {
+     "title": "How General Ruth fell",
+     "lines": [
+      "How General Ruth fell",
+      "General Ruth, captain of the king’s guard at Stormgate, kept King Karl’s door for ten years and never once asked after his soul. She counted stones and not sheep; she mended the gates while the word went unpreached in his hall. The thing she guarded him from was already inside him. When the dark came, it was the king’s own hand, crackling with storm-light, that struck her down at his side.",
+      "And so the chapel is uncleanand Thunder Lord keeps the sanctum in the king it wears, and General Ruth waits bound above it for a knight who will answer better than she did."
+     ]
+    }
+   ]
+  },
+  {
+   "index": 8,
+   "town": "Shadowmere",
+   "general": "General Samuel",
+   "guardian": "Dark Paladin",
+   "guardianHp": 130,
+   "level": 29,
+   "doctrine": "Angelology — Doctrine of Angels",
+   "division": "General Epistles 📨",
+   "falseClaim": "There are no devils. What men call demons are only the shapes of their own fear.",
+   "verses": [
+    {
+     "reference": "Eph 6:12",
+     "text": "For we wrestle not against flesh and blood, but against principalities, against powers.",
+     "right": true
+    },
+    {
+     "reference": "Ps 91:1",
+     "text": "He that dwelleth in the secret place of the most High shall abide under the shadow of the Almighty.",
+     "right": false
+    },
+    {
+     "reference": "Prov 18:10",
+     "text": "The name of the LORD is a strong tower: the righteous runneth into it, and is safe.",
+     "right": false
+    },
+    {
+     "reference": "Isa 41:10",
+     "text": "Fear thou not; for I am with thee: be not dismayed; for I am thy God.",
+     "right": false
+    }
+   ],
+   "trialQuestion": "What does Scripture teach about demons?",
+   "trialAnswers": [
+    "Demons are symbolic representations of evil impulses within the human heart",
+    "Demons are fallen angels who rebelled with Satan and actively work to oppose God's purposes and deceive humanity",
+    "Demons can possess Christians and permanently steal their salvation",
+    "Demons are equal in power to God's holy angels, creating a cosmic balance of good and evil"
+   ],
+   "trialRight": 1,
+   "trialExplain": "Angelology/Demonology teaches that demons are real spiritual beings — fallen angels who followed Satan in his rebellion (Jude 6; Rev 12:9; 2 Pet 2:4). They actively oppose God's work and can afflict, tempt, and oppress (but not possess true believers who are sealed by the Spirit, 1 John 4:4). Satan is not God's equal — he is a created being operating only within God's sovereign permission (Job 1–2; Luke 10:18).",
+   "fall": "General Samuel of Shadowmere studied the enemy longer than any man living, and study became familiarity, and familiarity became a kind of respect. He could name every rank of them and admired the discipline of several. The Dark Paladin came to him wearing the shape he had learned to admire, and he lowered his sword to look closer.",
+   "reward": "bow_samuel",
+   "books": [
+    {
+     "title": "Of the guardian of this place",
+     "lines": [
+      "Of the guardian of this placeThey set down here what was learned of Dark Paladin, at the cost you would expect.",
+      "The summonIt calls lesser things up out of the floor — kill them quickly or they will pin you when the next telegraph comes. The tell is very short — watch for it.",
+      "The chargeIt lowers itself and charges — it cannot turn once committed, so break sideways at the last moment. The tell is very short — watch for it.",
+      "The spreadIt throws a ring of bolts in every direction at once — there is no outrunning it, so close the distance and be inside the ring when it opens. The tell is very short — watch for it.",
+      "The volleyIt looses a volley of bolts straight down its facing — step out of the line, do not back away along it. The tell is very short — watch for it.",
+      "In all of itRead the tell, not the blow. Ⓑ to dodge; strike after it has committed, never before."
+     ]
+    },
+    {
+     "title": "The doctrine General Samuel kept",
+     "lines": [
+      "General Samuel will ask you what you know.He will not ask it kindly, and he will not ask it twice. Read, then.",
+      "Angelology/Demonology teaches that demons are real spiritual beings — fallen angels who followed Satan in his rebellion (Jude 6; Rev 12:9; 2 Pet 2:4). They actively oppose God's work and can afflict, tempt, and oppress (but not possess true believers who are sealed by the Spirit, 1 John 4:4). Satan is not God's equal — he is a created being operating only within God's sovereign permission (Job 1–2; Luke 10:18).",
+      "Learn it, do not memorise it.He can tell the difference. He died for the difference."
+     ]
+    },
+    {
+     "title": "How General Samuel fell",
+     "lines": [
+      "How General Samuel fell",
+      "General Samuel of Shadowmere studied the enemy longer than any man living, and study became familiarity, and familiarity became a kind of respect. He could name every rank of them and admired the discipline of several. The Dark Paladin came to him wearing the shape he had learned to admire, and he lowered his sword to look closer.",
+      "And so the chapel is uncleanand Dark Paladin keeps the sanctum, and General Samuel waits bound above it for a knight who will answer better than he did."
+     ]
+    }
+   ]
+  },
+  {
+   "index": 9,
+   "town": "Hellgate",
+   "general": "General Michael",
+   "guardian": "Void Champion",
+   "guardianHp": 160,
+   "level": 35,
+   "doctrine": "Eschatology — Doctrine of Last Things",
+   "division": "Revelation 👑",
+   "falseClaim": "There is nothing after. The last day ends in silence, and the silence is all.",
+   "verses": [
+    {
+     "reference": "1 Thess 4:16",
+     "text": "For the Lord himself shall descend from heaven with a shout, with the voice of the archangel.",
+     "right": true
+    },
+    {
+     "reference": "Ps 30:5",
+     "text": "Weeping may endure for a night, but joy cometh in the morning.",
+     "right": false
+    },
+    {
+     "reference": "Lam 3:23",
+     "text": "They are new every morning: great is thy faithfulness.",
+     "right": false
+    },
+    {
+     "reference": "Rom 5:8",
+     "text": "While we were yet sinners, Christ died for us.",
+     "right": false
+    }
+   ],
+   "trialQuestion": "What is the Christian hope of resurrection (eschatology)?",
+   "trialAnswers": [
+    "The soul is immortal and escapes the body at death for eternity in heaven — the body is left behind",
+    "At Christ's return, the dead are raised bodily, the living transformed, and a new creation is established in which God dwells with His people forever",
+    "Resurrection is a spiritual metaphor for moral renewal in this life",
+    "Only martyrs and great saints will receive resurrection bodies; ordinary believers receive spiritual existence"
+   ],
+   "trialRight": 1,
+   "trialExplain": "Eschatology (last things) teaches that the Christian hope is bodily resurrection — not escape from creation but its renewal. At Christ's return (parousia), the dead in Christ are raised, the living transformed (1 Cor 15:51–54; 1 Thess 4:16–17), and God establishes a new heavens and new earth where He dwells face-to-face with His people forever (Rev 21:1–5). The resurrection of Christ is the 'firstfruits' that guarantees ours (1 Cor 15:20–23).",
+   "fall": "General Michael of Hellgate fought as though the last day hung on the strength of his arm, and so he had no rest in him and no joy either. Hope, for him, was a thing he was holding up. The Void Champion offered to take the weight, and showed him an ending with nothing on the other side of it, and for one moment he was grateful.",
+   "reward": "armor_michael",
+   "books": [
+    {
+     "title": "Of the guardian of this place",
+     "lines": [
+      "Of the guardian of this placeThey set down here what was learned of Void Champion, at the cost you would expect.",
+      "The spreadIt throws a ring of bolts in every direction at once — there is no outrunning it, so close the distance and be inside the ring when it opens. The tell is very short — watch for it.",
+      "The chargeIt lowers itself and charges — it cannot turn once committed, so break sideways at the last moment. The tell is very short — watch for it.",
+      "The slamIt raises up and slams the ground, throwing a ring outward — put distance between you before it lands, or be moving through the gap. The tell is very short — watch for it.",
+      "The volleyIt looses a volley of bolts straight down its facing — step out of the line, do not back away along it. The tell is very short — watch for it.",
+      "The summonIt calls lesser things up out of the floor — kill them quickly or they will pin you when the next telegraph comes. The tell is very short — watch for it.",
+      "In all of itRead the tell, not the blow. Ⓑ to dodge; strike after it has committed, never before."
+     ]
+    },
+    {
+     "title": "The doctrine General Michael kept",
+     "lines": [
+      "General Michael will ask you what you know.He will not ask it kindly, and he will not ask it twice. Read, then.",
+      "Eschatology (last things) teaches that the Christian hope is bodily resurrection — not escape from creation but its renewal. At Christ's return (parousia), the dead in Christ are raised, the living transformed (1 Cor 15:51–54; 1 Thess 4:16–17), and God establishes a new heavens and new earth where He dwells face-to-face with His people forever (Rev 21:1–5). The resurrection of Christ is the 'firstfruits' that guarantees ours (1 Cor 15:20–23).",
+      "Learn it, do not memorise it.He can tell the difference. He died for the difference."
+     ]
+    },
+    {
+     "title": "How General Michael fell",
+     "lines": [
+      "How General Michael fell",
+      "General Michael of Hellgate fought as though the last day hung on the strength of his arm, and so he had no rest in him and no joy either. Hope, for him, was a thing he was holding up. The Void Champion offered to take the weight, and showed him an ending with nothing on the other side of it, and for one moment he was grateful.",
+      "And so the chapel is uncleanand Void Champion keeps the sanctum, and General Michael waits bound above it for a knight who will answer better than he did."
+     ]
+    }
+   ]
+  }
+ ],
+ "sideQuests": [
+  {
+   "town": "Hearthvale",
+   "id": "q0a",
+   "kind": "tomb",
+   "level": 0,
+   "giver": "Widow Hannah",
+   "ask": [
+    "My husband's father, old Ezra, was the best shepherd Hearthvale ever had. He's buried in the catacombs, in the great hall below.",
+    "Fifteen years I've not been able to go down to him. Would you find his tomb, knight? Say his name there, for me. There was a little carved lamb he kept — it should be with him."
+   ],
+   "wait": [
+    "Old Ezra's tomb is in the great hall of the catacombs — a lamb carved at the head of it, like all the shepherds'."
+   ],
+   "found": [
+    "A shepherd's tomb, a lamb carved at its head — EZRA, KEEPER OF THE NINETY AND NINE.",
+    "On the lid, in the dust, a little lamb carved out of olive wood, worn smooth by a thumb. You say his name aloud, and take it up."
+   ],
+   "done": [
+    "You found him. You said his name. ...Thank you.",
+    "He carved this for his son the year he was born — my husband carried it every day of his life. I want it in your keeping now, knight. Put it somewhere it can see the sheep."
+   ],
+   "journal": "Widow Hannah of Hearthvale asked me to find her father-in-law's tomb in the catacombs. I said Old Ezra's name over it and brought her the lamb he carved.",
+   "verse": "“I am the good shepherd: the good shepherd giveth his life for the sheep.” — John 10:11"
+  },
+  {
+   "town": "Hearthvale",
+   "id": "q0b",
+   "kind": "lost",
+   "level": 0,
+   "giver": "Martha the baker",
+   "ask": [
+    "My boy Asa went down into the catacombs after a dare and he hasn't come up. That was yesterday, knight. Yesterday!",
+    "He'll be hiding somewhere. He always hides. Please — find him."
+   ],
+   "wait": [
+    "Asa's somewhere down below. He hides when he's frightened — in a corner, in the dark."
+   ],
+   "found": [],
+   "done": [
+    "He came up the stair an hour ago with dust on his face and a hundred stories. I've not let go of him since.",
+    "There's a loaf for you every morning, knight, for as long as I've an oven. God bless you."
+   ],
+   "journal": "Martha the baker's boy Asa went down into Hearthvale's catacombs on a dare and hid. I found him and sent him home.",
+   "verse": "“For the Son of man is come to seek and to save that which was lost.” — Luke 19:10"
+  },
+  {
+   "town": "Hearthvale",
+   "id": "q0c",
+   "kind": "relic",
+   "level": 0,
+   "giver": "Brother Silas",
+   "ask": [
+    "There's a story the brothers tell — that when the chasm was cut, the first abbot hid the old psalter on the far side of it, where only a shepherd's crook could reach.",
+    "If it's still there, it should come home. The far side of the chasm, knight, on the first level, under the wall."
+   ],
+   "wait": [
+    "The far side of the chasm on the first level — the side you can only swing to. Look under the wall."
+   ],
+   "found": [
+    "Wedged behind a loose stone at the foot of the wall — a book wrapped in oilcloth. The old psalter, every page whole.",
+    "Someone has written in the margin, in brown ink: “I will lift up mine eyes unto the hills.”"
+   ],
+   "done": [
+    "The old psalter! The abbot's own hand in the margins!",
+    "We'll read from it at matins tomorrow, for the first time in a hundred years. Thank you, knight."
+   ],
+   "journal": "Brother Silas told me the first abbot hid the old psalter across the chasm in Hearthvale's catacombs. I swung over with the crook and brought it home.",
+   "verse": "“I will lift up mine eyes unto the hills, from whence cometh my help.” — Psalm 121:1"
+  },
+  {
+   "town": "Ironhold",
+   "id": "q1a",
+   "kind": "tomb",
+   "level": 0,
+   "giver": "Old Jabal",
+   "ask": [
+    "My father's buried down in the undercroft, by the old rails. Tubalcain, they called him — the best smith in Ironhold before the General.",
+    "His anvil's down there with him. They'd not let us bring it up when the dark came. Would you go and see him, knight? Tell him his boy's still at the forge."
+   ],
+   "wait": [
+    "My father lies in the undercroft by the old rails, on the first level. His anvil's beside him."
+   ],
+   "found": [
+    "By the old rails, a smith's grave cut in the floor — TUBALCAIN, WHO STRUCK TRUE — and beside it a little old anvil, hand-sized, the kind a boy learns on.",
+    "You tell him his son is still at the forge. Then you take up the anvil."
+   ],
+   "done": [
+    "That's the one I learned on! He made it for me when I was six. I thought it was lost.",
+    "You keep it, knight. Put it where you'll see it. A man ought to remember who taught him."
+   ],
+   "journal": "Old Jabal of Ironhold asked me to visit his father's grave in the undercroft. I told Tubalcain his son is still at the forge, and brought back the little anvil Jabal learned on.",
+   "verse": "“Train up a child in the way he should go: and when he is old, he will not depart from it.” — Proverbs 22:6"
+  },
+  {
+   "town": "Ironhold",
+   "id": "q1b",
+   "kind": "lost",
+   "level": 0,
+   "giver": "Zillah the ore-wife",
+   "ask": [
+    "My husband Enoch went down the adit for the old ore carts. He said there was good iron still down there. That was three days ago.",
+    "He's stubborn, knight. He'll be down there trying to shift something on his own."
+   ],
+   "wait": [
+    "Enoch went after the ore carts in the undercroft. He'll be by the forge hall, pushing at something too heavy for him."
+   ],
+   "found": [],
+   "done": [
+    "He's home. He's said sorry four times and I've told him to stop.",
+    "He's going back down for the carts next week — with three of the neighbours. Thank you, knight."
+   ],
+   "journal": "Zillah's husband Enoch was trapped by his own stubbornness in Ironhold's undercroft, trying to move the ore carts alone. I sent him home.",
+   "verse": "“Two are better than one; because they have a good reward for their labour.” — Ecclesiastes 4:9"
+  },
+  {
+   "town": "Ironhold",
+   "id": "q1c",
+   "kind": "relic",
+   "level": 0,
+   "giver": "Brother Tubal",
+   "ask": [
+    "While I was in that cage, knight, I hid something — behind the stones at the back, where the shadow couldn't see. The forge-lamp's wick-cutter. The last thing from the chapel forge.",
+    "If you're down there again — the cage room, behind the cracked wall in the deep workings. Bring it up?"
+   ],
+   "wait": [
+    "The cage room in the deep workings, behind the wall the hammer broke. Behind the stones at the back."
+   ],
+   "found": [
+    "Behind a loose stone at the back of the cage room — an iron wick-cutter, black with age, its handle worn bright.",
+    "Scratched into it: “Thy word is a lamp.”"
+   ],
+   "done": [
+    "That's it! The wick-cutter. Fifteen years I trimmed the forge-lamp with it in my head, every night, in that cage.",
+    "It goes back on its hook in the chapel forge. Thank you, knight — the lamps will be trimmed right again."
+   ],
+   "journal": "Brother Tubal hid the forge-lamp's wick-cutter in his cage in Ironhold's deep workings. I brought it up for him.",
+   "verse": "“Thy word is a lamp unto my feet, and a light unto my path.” — Psalm 119:105"
+  },
+  {
+   "town": "Saltmere",
+   "id": "q2a",
+   "kind": "tomb",
+   "level": 0,
+   "giver": "Old Peter",
+   "ask": [
+    "My wife is buried in the net-menders' crypt. Dorcas. She mended every net in Saltmere for forty years.",
+    "Her needle's with her. Would you go down, knight, and read her name? Nobody's read it since the shadow."
+   ],
+   "wait": [
+    "Dorcas lies in the net-menders' crypt, on the first level — the hall with the anchors on the tombs."
+   ],
+   "found": [
+    "A tomb with an anchor at its head — DORCAS, WHO MENDED. You read the name aloud.",
+    "On the lid lies a wooden net-needle and a small hand-rack with an old net still on it, half mended."
+   ],
+   "done": [
+    "Her needle. And the net she was on when she — when the dark came.",
+    "Hang it at your homestead, knight. Let it dry in the sun. She'd have liked that."
+   ],
+   "journal": "Old Peter of Saltmere asked me to read his wife Dorcas's name in the net-menders' crypt. I did, and brought back her needle and the net she never finished.",
+   "verse": "“She stretcheth out her hand to the poor; yea, she reacheth forth her hands to the needy.” — Proverbs 31:20"
+  },
+  {
+   "town": "Saltmere",
+   "id": "q2b",
+   "kind": "lost",
+   "level": 0,
+   "giver": "Rhoda",
+   "ask": [
+    "My brother Jonah went into the sea-caves at low tide to look for crabs. Then the tide came in.",
+    "He's a good climber. He'll have got up somewhere high. Please, knight — before it comes in again."
+   ],
+   "wait": [
+    "Jonah went into the flooded galleries. He'll be up on the high ground at the far end, away from the water."
+   ],
+   "found": [],
+   "done": [
+    "He's home! Wet and blue and very pleased with his crab.",
+    "He's not allowed in the caves again until he's forty. Thank you, knight. God keep you."
+   ],
+   "journal": "Rhoda's little brother Jonah was caught by the tide in Saltmere's flooded galleries. I found him on the high ground and sent him home.",
+   "verse": "“When thou passest through the waters, I will be with thee.” — Isaiah 43:2"
+  },
+  {
+   "town": "Saltmere",
+   "id": "q2c",
+   "kind": "relic",
+   "level": 0,
+   "giver": "Brother Andrew",
+   "ask": [
+    "The old bell-founder's seal was lost when the galleries flooded — the stamp the General used on every ledger. It went down under the water.",
+    "At low tide the floor of the galleries shows. If you can turn the tide, knight, look for it on the floor."
+   ],
+   "wait": [
+    "The founder's seal is on the floor of the flooded galleries — you'll only reach it at low water."
+   ],
+   "found": [
+    "Half buried in the silt on the gallery floor — a heavy bronze seal. Not a ledger seal. On its face, instead of numbers, a fish and a name: “Every one.”"
+   ],
+   "done": [
+    "“Every one.” I never knew what was on it. The General had it turned to the wall, they say.",
+    "We'll seal the new name-books with it. Thank you, knight."
+   ],
+   "journal": "Brother Andrew asked me to find the old seal lost in Saltmere's flooded galleries. At low tide I found it on the floor — not numbers on it, but a fish and the words “Every one.”",
+   "verse": "“Fear not: for I have redeemed thee, I have called thee by thy name; thou art mine.” — Isaiah 43:1"
+  },
+  {
+   "town": "Thornwood",
+   "id": "q3a",
+   "kind": "tomb",
+   "level": 0,
+   "giver": "Old Gideon the woodsman",
+   "ask": [
+    "My grandfather's buried in the root-crypt. Elah. He planted half the trees in this wood.",
+    "His axe-head went down with him. If the roots haven't got it, would you bring it up? I'd like my boy to have it."
+   ],
+   "wait": [
+    "Elah lies in the root-crypt, the first level — an oak leaf carved at the head."
+   ],
+   "found": [
+    "A tomb with an oak leaf at its head, roots split right through it — ELAH, WHO PLANTED.",
+    "Tangled in the roots, an old axe-head, its edge still keen. You work it free and take it up."
+   ],
+   "done": [
+    "His axe! The roots didn't have it. Look — still sharp.",
+    "I'll put a new haft to it. And you keep the old stump it'll sit on, knight — he felled it the year I was born."
+   ],
+   "journal": "Old Gideon of Thornwood asked me to find his grandfather Elah's tomb among the roots. I brought back Elah's axe-head, still sharp.",
+   "verse": "“He shall be like a tree planted by the rivers of water.” — Psalm 1:3"
+  },
+  {
+   "town": "Thornwood",
+   "id": "q3b",
+   "kind": "lost",
+   "level": 0,
+   "giver": "Tirzah the forager",
+   "ask": [
+    "My husband went down into the dark galleries after the glowing fungus — it fetches a good price. He hasn't come back.",
+    "He'll have lost the light. Please, knight."
+   ],
+   "wait": [
+    "Abel's somewhere in the dark galleries, where the glowing fungus grows. He'll have lost his way when the dark closed in."
+   ],
+   "found": [],
+   "done": [
+    "He's home. He's thrown the fungus in the river and says he'll never go down for it again.",
+    "Thank you, knight. Here — the last of it, for your lamp."
+   ],
+   "journal": "Tirzah's husband Abel lost his way in the dark galleries under Thornwood. I found him sitting still in the dark and sent him home.",
+   "verse": "“The people that walked in darkness have seen a great light.” — Isaiah 9:2"
+  },
+  {
+   "town": "Thornwood",
+   "id": "q3c",
+   "kind": "relic",
+   "level": 0,
+   "giver": "Brother Ash",
+   "ask": [
+    "When the roots first came, the abbot hid the chapel's communion cup at the very centre of the galleries — and then the roots grew over it.",
+    "If the heart of the roots is ever burned, knight, the cup will be in there with it."
+   ],
+   "wait": [
+    "The cup is in the heart-chamber of the dark galleries, behind the roots. Only a lamp that carries its own light will burn them."
+   ],
+   "found": [
+    "In the corner of the heart-chamber, under the ash of the roots — a plain wooden cup, black with age and unbroken."
+   ],
+   "done": [
+    "The cup! Plain wood — the abbot would never have gold for it.",
+    "We'll use it on the Lord's day. Thank you, knight."
+   ],
+   "journal": "Brother Ash told me the chapel's communion cup was hidden in the heart of Thornwood's dark galleries. I found it after the roots burned.",
+   "verse": "“This cup is the new testament in my blood.” — 1 Corinthians 11:25"
+  },
+  {
+   "town": "Dusthaven",
+   "id": "q4a",
+   "kind": "tomb",
+   "level": 0,
+   "giver": "Old Hagar",
+   "ask": [
+    "My mother led caravans across the sand for fifty years. Keturah. She's buried in the cisterns under the well.",
+    "Her water-jar's with her — she never crossed the sand without it. Would you visit her, knight?"
+   ],
+   "wait": [
+    "Keturah lies in the great cistern, the first level — a rayed sun on her tomb."
+   ],
+   "found": [
+    "A tomb with a rayed sun at its head — KETURAH, WHO KNEW THE WELLS.",
+    "Beside it stands a tall clay water-jar, sealed with wax. It is still full. You take it up."
+   ],
+   "done": [
+    "Still full! She always said: never cross the sand with an empty jar.",
+    "Keep it at your homestead, knight. Keep it full."
+   ],
+   "journal": "Old Hagar of Dusthaven asked me to visit her mother Keturah in the cisterns. I brought back her water-jar — still full after fifteen years.",
+   "verse": "“Whosoever drinketh of the water that I shall give him shall never thirst.” — John 4:14"
+  },
+  {
+   "town": "Dusthaven",
+   "id": "q4b",
+   "kind": "lost",
+   "level": 0,
+   "giver": "Jethro the trader",
+   "ask": [
+    "My daughter went down to the Hall of the Teacher. She says she wants to see the images — everyone's always talked about them.",
+    "That was this morning. The dark comes up out of that hall, knight. Please."
+   ],
+   "wait": [
+    "Zipporah went down to the Hall of the Teacher. She'll be in the long gallery by it."
+   ],
+   "found": [],
+   "done": [
+    "She's home — and she's been at the brothers' door since dawn, asking questions.",
+    "Thank you, knight. I think she found more down there than images."
+   ],
+   "journal": "Jethro's daughter Zipporah went down to see the images in Dusthaven's Hall of the Teacher and found them hollow. I sent her home.",
+   "verse": "“Little children, keep yourselves from idols.” — 1 John 5:21"
+  },
+  {
+   "town": "Dusthaven",
+   "id": "q4c",
+   "kind": "relic",
+   "level": 0,
+   "giver": "Brother Elam",
+   "ask": [
+    "Before the images were made, there was a plain wooden cross in that hall. They put it away in the vault behind the images.",
+    "If the images ever come down and the vault opens, knight — bring it out."
+   ],
+   "wait": [
+    "The old cross is in the vault behind the images in the Hall of the Teacher."
+   ],
+   "found": [
+    "In the back of the vault, wrapped in a moth-eaten cloth — a plain wooden cross, rough-cut, no gilt on it anywhere."
+   ],
+   "done": [
+    "That's it. No gilt. Nothing on it but the shape of it.",
+    "It'll stand in the hall where the images stood. Thank you, knight."
+   ],
+   "journal": "Brother Elam told me there was a plain cross put away behind the images in Dusthaven's Hall of the Teacher. When the images fell I brought it out.",
+   "verse": "“But God forbid that I should glory, save in the cross of our Lord Jesus Christ.” — Galatians 6:14"
+  },
+  {
+   "town": "Crystalpeak",
+   "id": "q5a",
+   "kind": "tomb",
+   "level": 0,
+   "giver": "Old Silas the guide",
+   "ask": [
+    "My father guided pilgrims up the mountain for forty years. He's buried in the crypt under the cathedral — Zacchaeus.",
+    "He always carried a stone up from the valley, every climb, and left it at the top. Would you visit him, knight?"
+   ],
+   "wait": [
+    "Zacchaeus lies in the frost hall, the first level of the crypts — a star of frost on his tomb."
+   ],
+   "found": [
+    "A tomb with a frost-star at its head — ZACCHAEUS, WHO SHOWED THE WAY.",
+    "On the lid, a little cairn of valley stones, one from every climb. You say his name and gather them up."
+   ],
+   "done": [
+    "His stones. He said every one was a prayer he didn't have the words for.",
+    "Stack them at your homestead, knight. Add one now and then."
+   ],
+   "journal": "Old Silas of Crystalpeak asked me to visit his father Zacchaeus in the crypts. I brought back his cairn of valley stones — one for every climb.",
+   "verse": "“I will lift up mine eyes unto the hills.” — Psalm 121:1"
+  },
+  {
+   "town": "Crystalpeak",
+   "id": "q5b",
+   "kind": "lost",
+   "level": 0,
+   "giver": "Sister Phoebe",
+   "ask": [
+    "Brother Matthias went down to the frozen falls to pray. He does it to punish himself, I think — the way the General did.",
+    "He's been down there all night. It's so cold, knight."
+   ],
+   "wait": [
+    "Matthias went down to the frozen falls. He'll be kneeling somewhere in the cavern."
+   ],
+   "found": [],
+   "done": [
+    "He's home. He's by the fire and he's eaten three bowls of soup.",
+    "He says he's going to try resting instead. Thank you, knight."
+   ],
+   "journal": "Sister Phoebe asked me to find Brother Matthias, who went down to Crystalpeak's frozen falls to punish himself. I sent him home to the fire.",
+   "verse": "“Come unto me, all ye that labour and are heavy laden, and I will give you rest.” — Matthew 11:28"
+  },
+  {
+   "town": "Crystalpeak",
+   "id": "q5c",
+   "kind": "relic",
+   "level": 0,
+   "giver": "Brother Simeon",
+   "ask": [
+    "The cathedral's pardon-book is up on the high ledge in the frost hall. The General put it up there herself, the night she was pardoned — then never let herself climb up to read it.",
+    "If you can get up there, knight, bring it down."
+   ],
+   "wait": [
+    "The pardon-book is on the high ledge in the frost hall, on the first level. The ledge is too high and slick to climb."
+   ],
+   "found": [
+    "On the high ledge, under a crust of frost — a small book. Inside, one entry, in the old abbot's hand: “LYDIA. Pardoned in full. Nothing owing.”"
+   ],
+   "done": [
+    "“Nothing owing.” She never read it. Fifteen years, and she never read it.",
+    "I'll take it to her myself. Thank you, knight."
+   ],
+   "journal": "Brother Simeon asked me to bring down the pardon-book from the high ledge in Crystalpeak's frost hall. It had one entry: Lydia, pardoned in full, nothing owing.",
+   "verse": "“There is therefore now no condemnation to them which are in Christ Jesus.” — Romans 8:1"
+  },
+  {
+   "town": "Ashfield",
+   "id": "q6a",
+   "kind": "tomb",
+   "level": 0,
+   "giver": "Old Naomi",
+   "ask": [
+    "My grandmother kept the hearth of the old inn for sixty years. Jael. She's buried in the cellars.",
+    "Her hearthstone went down with her — the one the whole town warmed its hands at. Would you visit her, knight?"
+   ],
+   "wait": [
+    "Jael lies in the cellar hall, the first level — a flame carved at the head of her tomb."
+   ],
+   "found": [
+    "A tomb with a flame at its head — JAEL, WHO KEPT THE HEARTH.",
+    "Beside it, a flat round hearthstone, blackened and smooth. It is still faintly warm. You take it up."
+   ],
+   "done": [
+    "Still warm. After all of it. That's her hearth fire, knight — the right kind of fire.",
+    "Put it at your homestead and light it of a winter's night."
+   ],
+   "journal": "Old Naomi of Ashfield asked me to visit her grandmother Jael in the cellars. I brought back the old inn's hearthstone — still faintly warm.",
+   "verse": "“Is not my word like as a fire? saith the LORD.” — Jeremiah 23:29"
+  },
+  {
+   "town": "Ashfield",
+   "id": "q6b",
+   "kind": "lost",
+   "level": 0,
+   "giver": "Joab the bellows-man",
+   "ask": [
+    "My boy Eli went down into the burnt galleries. He says he heard someone calling his name down there.",
+    "Fifteen years, nobody's been calling down there. Please, knight."
+   ],
+   "wait": [
+    "Eli went into the burnt galleries, listening for whoever was calling."
+   ],
+   "found": [],
+   "done": [
+    "He's home. He keeps saying someone called him. Like the boy in the temple.",
+    "Maybe someone did. Thank you, knight."
+   ],
+   "journal": "Joab's boy Eli went into Ashfield's burnt galleries because he heard someone calling his name. I found him listening in the smoke and sent him home.",
+   "verse": "“Speak, LORD; for thy servant heareth.” — 1 Samuel 3:9"
+  },
+  {
+   "town": "Ashfield",
+   "id": "q6c",
+   "kind": "relic",
+   "level": 0,
+   "giver": "Brother Hadad",
+   "ask": [
+    "There's a side vault off the cellar hall that the ash choked to the roof during the fire. The chapel's old Pentecost banner was in there — the one with the dove.",
+    "No one could dig it out. Maybe a good wind could."
+   ],
+   "wait": [
+    "The ash-choked side vault off the cellar hall, the first level. Only a good wind would clear it."
+   ],
+   "found": [
+    "In the corner of the side vault, folded small and only a little scorched — a white banner, a dove worked on it in silver thread."
+   ],
+   "done": [
+    "The dove! The General had it taken down and his own banner put up — a fire. Just a fire.",
+    "The dove goes back up over the altar. Thank you, knight."
+   ],
+   "journal": "Brother Hadad told me the old Pentecost banner was buried in an ash-choked vault under Ashfield. I blew the ash away with Gideon's horn and brought out the dove.",
+   "verse": "“And the Holy Ghost descended in a bodily shape like a dove upon him.” — Luke 3:22"
+  },
+  {
+   "town": "Stormgate",
+   "id": "q7a",
+   "kind": "tomb",
+   "level": 0,
+   "giver": "Old Benaiah",
+   "ask": [
+    "I served under the General's father in the guard. My brother Ira is buried in the royal crypt, with the guard.",
+    "His shield's hung on his tomb. I'd like it home. Would you go down, knight? Tell him the guard is still keeping."
+   ],
+   "wait": [
+    "Ira lies in the crypt hall with the guard, the first level — a shield carved on his tomb."
+   ],
+   "found": [
+    "A guardsman's tomb with a shield carved at its head — IRA, WHO KEPT THE GATE AND THE PEOPLE IN IT.",
+    "On the lid, his round shield on its old wooden stand. You tell him the guard is still keeping, and take it up."
+   ],
+   "done": [
+    "“And the people in it.” He made them carve that. He said a gate's no use if you forget who's behind it.",
+    "Stand it at your homestead, knight. Let it keep your gate."
+   ],
+   "journal": "Old Benaiah of Stormgate asked me to visit his brother Ira in the royal crypt. I brought back his shield — his tomb says he kept the gate and the people in it.",
+   "verse": "“The LORD is my rock, and my fortress... my shield.” — Psalm 18:2"
+  },
+  {
+   "town": "Stormgate",
+   "id": "q7b",
+   "kind": "lost",
+   "level": 0,
+   "giver": "Leah the seamstress",
+   "ask": [
+    "My husband's in the guard. He went down into the storm galleries on his own to see what the noise was — he wouldn't wait for the others.",
+    "He's not come up. Please, knight."
+   ],
+   "wait": [
+    "Uriah went into the storm galleries alone. He'll be somewhere out of the lightning's reach."
+   ],
+   "found": [],
+   "done": [
+    "He's home. He's told the whole watch he was a fool, and they all agreed with him.",
+    "Thank you, knight. He's going to be a better guardsman for it."
+   ],
+   "journal": "Leah's husband Uriah went into Stormgate's storm galleries alone. I found him sheltering and sent him home — he learned a guard keeps the others.",
+   "verse": "“Bear ye one another's burdens, and so fulfil the law of Christ.” — Galatians 6:2"
+  },
+  {
+   "town": "Stormgate",
+   "id": "q7c",
+   "kind": "relic",
+   "level": 0,
+   "giver": "Sergeant Abner",
+   "ask": [
+    "There's a side tomb off the crypt hall behind a storm-column's lightning. The old guard roll is in there — every name that ever kept the king's door, and the names of the people they kept.",
+    "Nobody can get past that lightning. Not without the right shield."
+   ],
+   "wait": [
+    "The guard roll is in the side tomb off the crypt hall, behind the storm-column's lightning."
+   ],
+   "found": [
+    "On a shelf in the side tomb, a long scroll in a copper case. The guard roll — and on the back of it, in a later hand, column after column of other names: the people."
+   ],
+   "done": [
+    "The people on the back. Ruth's mother started that list. Ruth never added to it.",
+    "She'll add to it now. Thank you, knight."
+   ],
+   "journal": "Sergeant Abner told me the old guard roll lay behind the lightning in Stormgate's royal crypt. With Ruth's shield I brought it out — and on its back, the names of the people.",
+   "verse": "“He calleth his own sheep by name, and leadeth them out.” — John 10:3"
+  },
+  {
+   "town": "Shadowmere",
+   "id": "q8a",
+   "kind": "tomb",
+   "level": 0,
+   "giver": "Old Mordecai",
+   "ask": [
+    "I rode with the knights before my knees went. My captain, Sir Gareth, is laid in the barrow hall — the first level.",
+    "His helm's on his tomb. I'd have it home. Would you go down and tell him the road is still kept?"
+   ],
+   "wait": [
+    "Sir Gareth lies in the barrow hall, the first level — a helm carved at the head of his tomb."
+   ],
+   "found": [
+    "A knight's tomb with a helm carved at its head — GARETH, WHO KEPT THE ROAD AND LOOKED TO THE LORD.",
+    "His helm sits on the lid, dented, polished by the brothers. You tell him the road is still kept, and take it up."
+   ],
+   "done": [
+    "“Looked to the Lord.” He made us carve that. He said a knight who looks too long at the dark starts walking toward it.",
+    "Set it up at your homestead, knight. Let it keep the road to your door."
+   ],
+   "journal": "Old Mordecai of Shadowmere asked me to visit his captain, Sir Gareth, in the knights' barrow. I brought back his helm — his tomb says he looked to the Lord.",
+   "verse": "“Looking unto Jesus the author and finisher of our faith.” — Hebrews 12:2"
+  },
+  {
+   "town": "Shadowmere",
+   "id": "q8b",
+   "kind": "lost",
+   "level": 0,
+   "giver": "Hannah the reed-cutter",
+   "ask": [
+    "My boy Tobiah went into the barrow. He wanted to see the drowned knights — he's read every story about them twice.",
+    "He's not come up. Please, knight."
+   ],
+   "wait": [
+    "Tobiah went down into the drowned galleries. He'll be on the far shore if he got across at all."
+   ],
+   "found": [],
+   "done": [
+    "He's home and dry, and he's put the knight-stories under his bed and asked for the Gospels instead.",
+    "Thank you, knight. I think he saw what he needed to."
+   ],
+   "journal": "Hannah's boy Tobiah went into Shadowmere's drowned galleries to see the knights of the stories. I found him cold on the far shore and sent him home — the dark wasn't grand after all.",
+   "verse": "“Whatsoever things are lovely... think on these things.” — Philippians 4:8"
+  },
+  {
+   "town": "Shadowmere",
+   "id": "q8c",
+   "kind": "relic",
+   "level": 0,
+   "giver": "Brother Ansel",
+   "ask": [
+    "There's a ledge in the drowned galleries the water never reaches. The knights' roll of honour is up there — every man who rode the marsh road, and the night he fell.",
+    "You'd need to get across the water, and then up. Nobody has done both in twelve years."
+   ],
+   "wait": [
+    "The knights' roll is on the high ledge in the drowned galleries, across the water."
+   ],
+   "found": [
+    "On the ledge, a roll of vellum in an oiled case. The knights of Shadowmere — and beside each name, in another hand, a verse."
+   ],
+   "done": [
+    "The verses. Their wives wrote those in, one by one, the night each man fell.",
+    "We'll read it at the chapel on the feast of the knights. Thank you."
+   ],
+   "journal": "Brother Ansel told me of the knights' roll on the high ledge in Shadowmere's drowned galleries. With the Tide Bell and Lydia's rope I brought it down — a verse beside every name.",
+   "verse": "“Precious in the sight of the LORD is the death of his saints.” — Psalm 116:15"
+  },
+  {
+   "town": "Hellgate",
+   "id": "q9a",
+   "kind": "tomb",
+   "level": 0,
+   "giver": "Widow Naomi",
+   "ask": [
+    "My husband Eli walked here from Saltmere to pray at the gate against the dark. He died the first winter. He's laid in the ossuary hall, near the top.",
+    "His staff is on his tomb, and his shell. I'd like them home, knight. Tell him I came after him."
+   ],
+   "wait": [
+    "Eli lies in the ossuary hall, the first level — a shell carved on his tomb."
+   ],
+   "found": [
+    "A pilgrim's tomb with a scallop shell cut at its head — ELI OF SALTMERE, WHO CAME TO PRAY AND STAYED.",
+    "His staff lies on the lid, the shell tied to it. You tell him she came after him, and take them up."
+   ],
+   "done": [
+    "“Came to pray and stayed.” That's Eli. He never could leave a thing half done.",
+    "Stand it at your homestead, knight. Every road has an end, he used to say. Mind you look for it."
+   ],
+   "journal": "Widow Naomi of Hellgate asked me to visit her husband Eli in the pilgrims' ossuary. I brought back his staff and shell — he came to pray, and stayed.",
+   "verse": "“For here have we no continuing city, but we seek one to come.” — Hebrews 13:14"
+  },
+  {
+   "town": "Hellgate",
+   "id": "q9b",
+   "kind": "lost",
+   "level": 0,
+   "giver": "Captain Joab",
+   "ask": [
+    "One of my sergeants, Ira, went down into the void galleries after the General's old trumpet. He says if he finds it he'll blow it and end all this himself.",
+    "He's not come up. Find him, knight, before he finds something worse."
+   ],
+   "wait": [
+    "Sergeant Ira went into the void galleries. He'll be past the lightning, if he got through it."
+   ],
+   "found": [],
+   "done": [
+    "He's back on the gate. He told the watch the ending isn't ours to bring, and the watch told him they could have told him that.",
+    "Thank you, knight."
+   ],
+   "journal": "Captain Joab's sergeant Ira went into Hellgate's void galleries to end the war himself. I found him past the lightning and sent him back to keep the gate.",
+   "verse": "“Be ye also patient; stablish your hearts: for the coming of the Lord draweth nigh.” — James 5:8"
+  },
+  {
+   "town": "Hellgate",
+   "id": "q9c",
+   "kind": "relic",
+   "level": 0,
+   "giver": "Brother Jude",
+   "ask": [
+    "There is a little crypt off the ossuary hall, up behind the roots. The book of names is there — ten thousand pilgrims, every one.",
+    "The roots grew across it in the dark and nothing burns them. Nothing we have."
+   ],
+   "wait": [
+    "The book of names is in the little crypt off the ossuary hall, behind the roots, in the dark."
+   ],
+   "found": [
+    "In the little crypt, on a lectern gone green, the book of names — ten thousand of them, a hundred to a page."
+   ],
+   "done": [
+    "Every one by name. We'll read them again, a hundred a night, the way we used to.",
+    "Thank you, knight. They're not forgotten. They never were — but now we can say them."
+   ],
+   "journal": "Brother Jude told me the pilgrims' book of names lay behind the roots in Hellgate's ossuary. With Deborah's lantern I burned the way clear and brought it out.",
+   "verse": "“Rejoice, because your names are written in heaven.” — Luke 10:20"
+  }
+ ],
+ "quests": [
+  {
+   "id": "c1",
+   "chapter": 1,
+   "title": "Yea, Hath God Said?",
+   "start": "The chapel bell of Hearthvale has been silent since the new moon.",
+   "steps": [
+    {
+     "kind": "talk",
+     "who": "Old Jethro",
+     "text": "Ask Old Jethro on the bakehouse bench why the bell is silent.",
+     "lines": [
+      "You’ve noticed the bell. Everyone has. It’s not rung since the new moon.",
+      "General Aiden kept the chapel — kept it nine years. Then something came up out of the floor and he went quiet, and the doors barred themselves from inside.",
+      "Folk who put their ear to the door say there’s a voice under the floor, asking one thing over and over: “Yea, hath God said?”",
+      "You’re a knight. Will you go and see? The chapel’s on the square — you can’t miss the tower."
+     ]
+    },
+    {
+     "kind": "go",
+     "who": "Hearthvale Chapel",
+     "text": "Go to the chapel on the town square."
+    },
+    {
+     "kind": "chapel",
+     "chapel": 0,
+     "text": "Go into the chapel and free General Aiden from the Shadow Imp."
+    },
+    {
+     "kind": "talk",
+     "who": "Old Jethro",
+     "text": "Tell Old Jethro the chapel is free.",
+     "lines": [
+      "I heard it! The bell, this morning — the whole vale stopped in the street to listen.",
+      "The General’s himself again? Thank God. Thank God, and thank you.",
+      "“The grass withereth, the flower fadeth: but the word of our God shall stand for ever.” That’s what my mother used to say when the bell rang.",
+      "There are nine other chapels in Luminar, knight, and I hear the same silence on the road from Ironhold."
+     ]
+    }
+   ],
+   "journal": "Hearthvale’s chapel bell rings again. The Shadow Imp held General Aiden with the oldest question there is — “yea, hath God said?” — and the answer was the Word itself, written down and kept.",
+   "xp": 60,
+   "gold": 25,
+   "next": "c2"
+  },
+  {
+   "id": "c2",
+   "chapter": 2,
+   "title": "The Silence on the Road",
+   "start": "Old Jethro hears the same silence from Ironhold.",
+   "steps": [
+    {
+     "kind": "go",
+     "who": "Ironhold",
+     "text": "Take the road south-east to Ironhold. (Ironhold is built next.)"
+    }
+   ],
+   "journal": "",
+   "xp": 0,
+   "gold": 0,
+   "next": ""
+  }
+ ]
+}

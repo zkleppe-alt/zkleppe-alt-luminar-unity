@@ -10,12 +10,15 @@ public sealed class LuminarHud : MonoBehaviour
     public TMP_Text playerText, bossText, promptText, panelText, statusText;
     public Image playerFill, bossFill;   // Image Type: Filled, Fill Method: Horizontal.
     public GameObject bossGroup;         // Child of Canvas with bossText, bossFill and its background.
+    public TMP_Text questTitle, questStep;   // the story's current quest (LuminarStory), when there is one
 
     void LateUpdate()
     {
         if (player == null || player.Health == null) return;
         LuminarHealth hp = player.Health;
-        Write(playerText, $"Knight Lv {player.level}: {hp.HP} / {hp.maxHP}   Potions {player.potions} (Q / RB)   Gold {player.gold}   XP {player.xp}");
+        Write(playerText, $"Knight Lv {player.level}: {hp.HP} / {hp.maxHP}   Potions {player.potions} (Q / RB)   Gold {player.gold}   XP {player.xp} / {LuminarProgress.XpNext(player.level)}");
+        var step = LuminarStory.CurrentStep;
+        if (step != null) { Write(questTitle, LuminarStory.CurrentTitle); Write(questStep, step.text); }
         Fill(playerFill, hp);
 
         bool showBoss = chapel != null && chapel.CanTarget;

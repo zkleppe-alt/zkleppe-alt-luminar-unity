@@ -10,6 +10,7 @@ public sealed class LuminarHealth : MonoBehaviour
 
     // Chapel blessing: restore a living actor; never use it as a resurrection.
     public void RestoreFull() { if (Alive) HP = maxHP; }
+    public void SetHP(int value) => HP = Mathf.Clamp(value, 1, maxHP);   // a loaded save
 
     // Potion: heals a living actor up to max. Returns the HP actually restored.
     public int Heal(int amount)

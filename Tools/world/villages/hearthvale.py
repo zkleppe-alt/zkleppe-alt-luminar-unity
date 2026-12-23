@@ -93,7 +93,8 @@ add("inn", "Hearth & Home Inn", ix, iz, (RIVER_YAW + 90) % 360, 9.4, 6.9, folk=[
     dict(name="Bess the innkeeper", look="peasantF", at="bar", lines=[
         "Rest a while, traveller. There’s a room made up upstairs — the middle one, with the river under the window.",
         "Stew’s on the fire and the bread’s from Martha’s. Sit anywhere the cat isn’t.",
-        "“I was a stranger, and ye took me in.” My mother hung that over the door, and I keep to it."]),
+        "“I was a stranger, and ye took me in.” My mother hung that over the door, and I keep to it."],
+        after=["The whole common room went quiet when the bell rang — then everybody wanted ale at once.", "Your room’s yours whenever you’re through, knight. No charge for the one who brought the bell back."]),
     dict(name="A patron", look="peasant", at="table", lines=[
         "Warmest hearth in Hearthvale, this.", "The innkeeper's stew could raise the dead. Almost."]),
     dict(name="Ellie", look="child", at="floor", lines=[
@@ -155,11 +156,11 @@ FOLK = [
     dict(name="Grandmother Lois", look="peasantF", at="The Weaver's House", sit=True, lines=[
         "Sit a while, if your legs are tired. I’ve sat on this porch fifty summers.",
         "I taught my daughter her letters from the Psalms, and she taught hers. “Thy word is a lamp unto my feet.”",
-        "The new houses up the hill? Young folk like a view. I like my own front step."]),
+        "The new houses up the hill? Young folk like a view. I like my own front step."], after=["Did you hear the bell this morning? Fifty summers on this porch and I’ve never been so glad of a noise.", "“The word of our God shall stand for ever.” I taught my daughter that one too."]),
     dict(name="Uncle Barnabas", look="peasant", at="The Carpenter's House", sit=True, lines=[
         "Whittling a whistle for the miller’s boy. Hold still and you’ll hear it when it’s done.",
         "Barnabas means “son of encouragement”. I try to live up to it — come by any time you need a kind word.",
-        "The sawmill’s brought work to the vale. Good timber off the hill, good planks for the porches."]),
+        "The sawmill’s brought work to the vale. Good timber off the hill, good planks for the porches."], after=["The chapel’s open! I whittled a little bell for the miller’s boy to celebrate. He rings it constantly.", "Son of encouragement, that’s me — and I’ve never had an easier day of it."]),
     dict(name="Keturah", look="peasantF", at="The Farmer's Cottage", sit=True, lines=[
         "Shelling peas for supper. The garden’s been good to us this year.",
         "“Consider the lilies of the field, how they grow.” I do, every morning, out here.",
@@ -167,7 +168,7 @@ FOLK = [
     dict(name="Old Jethro", look="elder", at="Martha's Bakehouse", sit=True, lines=[
         "Martha lets me sit on her bench. Best spot in the vale for watching the road.",
         "I’ve seen knights come through before. None so polite as you.",
-        "When the bell rings on the Lord’s day, I’m first through the chapel door. Slowest, too."]),
+        "When the bell rings on the Lord’s day, I’m first through the chapel door. Slowest, too."], after=["The bell! You did that, didn’t you. Sit a minute — it sounds better from Martha’s bench.", "I’ve seen knights come through before. None that brought the bell back."]),
     dict(name="Old Silas", look="elder", at="Hilltop Lodge", sit=True, lines=[
         "Built this lodge with my own hands, log by log, when the hill was all trees.",
         "From my balcony I can see the whole vale. Go on up and look — the stair’s round the side.",
@@ -183,7 +184,7 @@ FOLK = [
     dict(name="Caleb the watchman", look="soldier", at="The Watchtower", work=True, top=True, lines=[
         "All quiet on the road. A merchant’s cart this morning, a shepherd at noon.",
         "My namesake went up into the hills at eighty-five and said “give me this mountain”. I only climb this ladder.",
-        "You can see the whole vale from up here."]),
+        "You can see the whole vale from up here."], after=["I log it every night: “Clear.” Tonight I wrote “The bell rang.” First new thing in the book in a month.", "All quiet on the road — the good kind of quiet, now."]),
     dict(name="A gate guard", look="soldier", at="gate", work=True, night=True, lines=[
         "The palisade’s new, but the timber’s good — Gideon cut every stake.",
         "We open the gate at dawn and keep a lantern lit all night."]),

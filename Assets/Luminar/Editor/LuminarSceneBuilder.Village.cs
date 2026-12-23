@@ -25,7 +25,7 @@ public static partial class LuminarSceneBuilder
     [Serializable] class VMarketGame { public string kind, name; public float x, z; }
     [Serializable] class VMarketFolk { public string name, look; public float x, z; public string[] lines; }
     [Serializable] class VPalisade { public float radius, from_deg, to_deg, gate_deg, gate_width; }
-    [Serializable] class VFolk { public string name, look, at; public bool sit, work, top, night; public string[] lines; }
+    [Serializable] class VFolk { public string name, look, at; public bool sit, work, top, night; public string[] lines, after; }
 
     // the look of Hearthvale: warm timber, terracotta and plaster in the valley, dark logs and shingles on the hill
     static Material vLog, vLogDark, vShingle, vPlaster, vTimber, vTerracotta, vStone, vDarkStone, vShutter, vFlowers, vGlass, vDoor,
@@ -1153,8 +1153,22 @@ public static partial class LuminarSceneBuilder
         f.Put("Chapel Door", new Vector3(0, 1.7f, tz + 2.12f), new Vector3(2.0f, 3.4f, 0.1f), vDoor, default, false);
         f.Put("Door Arch", new Vector3(0, 3.55f, tz + 2.15f), new Vector3(2.6f, 0.36f, 0.16f), vDarkStone, default, false);
         f.Put("Chapel Steps", new Vector3(0, -0.12f, tz + 3.0f), new Vector3(4.4f, 0.24f, 1.8f), vDarkStone);
-        var dp = DoorPoint(f, new Vector3(0, 0, tz + 3.2f), b.resident, b.lines);
-        if (dp != null) points.Add(dp);
+        // the door: into the chapel (the Hearthvale sanctum scene, menu 3) until it's cleansed; after, the chapel at peace
+        var door = new GameObject("Chapel Door");
+        door.transform.SetParent(f.root, false);
+        door.transform.localPosition = new Vector3(0, 0, tz + 3.2f);
+        var enter = door.AddComponent<LuminarUsePoint>();
+        enter.action = LuminarUsePoint.ActionKind.Enter; enter.label = b.name; enter.scene = "HearthvaleSanctum"; enter.reach = 2.6f;
+        enter.afterFlag = "chapel:0";
+        enter.linesAfter = new[] { "The chapel is quiet and full of light. General Aiden keeps the door again, his book open on the lectern now.",
+                                   "“Thy word is a lamp unto my feet, and a light unto my path.” is chalked fresh above the font." };
+        points.Add(enter);
+        var arrive = new GameObject("Chapel Arrival");   // where you come out, back from the sanctum
+        arrive.transform.SetParent(f.root, false);
+        arrive.transform.localPosition = new Vector3(0, 0.2f, tz + 5.0f);
+        arrive.transform.localRotation = Quaternion.identity;
+        var place = f.root.gameObject.AddComponent<LuminarPlace>();
+        place.placeName = b.name; place.radius = 16f;
     }
 
     // A water wheel turning in the river, its axle running into the building
@@ -1721,6 +1735,7 @@ public static partial class LuminarSceneBuilder
         point.label = who.name;
         point.lines = who.lines;
         point.reach = 2.4f;
+        if (who.after != null && who.after.Length > 0) { point.afterFlag = "chapel:0"; point.linesAfter = who.after; }   // once Hearthvale's chapel is free
         return point;
     }
 

@@ -194,7 +194,9 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
         stage = Stage.Cleansed;
         EarnedSkillPoints += 2;
         player.Health.RestoreFull();
-        Status = "Hearthvale cleansed. Blessing received.";
+        Status = "Hearthvale cleansed. Blessing received. Return to Hearthvale by the gate.";
+        LuminarProgress.GainXp(player, 40);   // the guardian and the general's blessing
+        LuminarStory.CleanseChapel(0, player.GetComponent<LuminarInteractor>());
         onCleansed?.Invoke();
     }
 
