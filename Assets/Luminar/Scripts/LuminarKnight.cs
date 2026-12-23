@@ -107,7 +107,13 @@ public sealed partial class LuminarKnight : MonoBehaviour
             feedback = moving ? "Roll" : "Backstep";
         }
 
-        if (dodgeLeft <= 0f && wish.sqrMagnitude > 0f)
+        FocusUpdate(k, m, g);
+        if (dodgeLeft <= 0f && Focus != null)   // fixed on a foe: always facing it; W A S D close in, back off and circle
+        {
+            Vector3 toFoe = Focus.position - transform.position; toFoe.y = 0f;
+            if (toFoe.sqrMagnitude > 0.01f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(toFoe), 720f * dt);
+        }
+        else if (dodgeLeft <= 0f && wish.sqrMagnitude > 0f)
             transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(wish), 1080f * dt);
 
         bool swing = (m != null && (orbit == null ? Cursor.lockState == CursorLockMode.Locked : orbit.MouseWasLocked) && m.leftButton.wasPressedThisFrame)

@@ -732,4 +732,80 @@ public sealed partial class LuminarKnight
         Move = Moves.Free; Working = Chores.None; feedback = "";
         var d = workDone; workDone = null; d?.Invoke();
     }
+
+    // ---------- focus: fix on a foe (R, the middle mouse button, or the left trigger) ----------
+    // Press to fix on the foe most in front of you (within 14 m, in sight); press again to let go. While fixed, the camera
+    // keeps it in view, you always face it, and W A S D close in, back off and circle. If it falls, the next foe close by is
+    // taken up; if it gets too far or out of sight for a moment, the focus drops.
+
+    public Transform Focus { get; private set; }
+    LuminarHealth focusHealth;
+    GameObject focusMarker;
+    float focusLostAt = -1f;
+
+    void FocusUpdate(UnityEngine.InputSystem.Keyboard k, UnityEngine.InputSystem.Mouse m, UnityEngine.InputSystem.Gamepad g)
+    {
+        bool press = (k != null && k.rKey.wasPressedThisFrame) || (m != null && m.middleButton.wasPressedThisFrame) || (g != null && g.leftTrigger.wasPressedThisFrame);
+        if (press) { if (Focus != null) SetFocus(null, null); else FocusBest(14f, true); }
+        if (Focus == null) return;
+        bool alive = focusHealth != null && focusHealth.Alive && Focus.gameObject.activeInHierarchy;
+        if (!alive) { SetFocus(null, null); FocusBest(10f, false); return; }
+        Vector3 d = Focus.position - transform.position;
+        bool seen = !Physics.Linecast(transform.position + Vector3.up * 1.2f, Focus.position + Vector3.up * 1.0f, walls, QueryTriggerInteraction.Ignore);
+        if (seen) focusLostAt = -1f; else if (focusLostAt < 0f) focusLostAt = Time.time;
+        if (d.magnitude > 20f || (focusLostAt > 0f && Time.time - focusLostAt > 1.5f)) SetFocus(null, null);
+        if (focusMarker != null && Focus != null)
+        {
+            float top = Focus.localScale.y * 2.25f;
+            focusMarker.transform.SetPositionAndRotation(Focus.position + Vector3.up * (top + 0.15f * Mathf.Sin(Time.time * 4f)), Quaternion.Euler(45f, Time.time * 120f, 45f));
+        }
+    }
+
+    // the foe most in front of the camera, within range and in sight
+    void FocusBest(float range, bool sayIfNone)
+    {
+        Vector3 ahead = orbit != null ? orbit.Planar * Vector3.forward : transform.forward;
+        Transform best = null; LuminarHealth bestH = null; float bestScore = float.MaxValue;
+        void Consider(Transform t, LuminarHealth h)
+        {
+            if (t == null || h == null || !h.Alive || !t.gameObject.activeInHierarchy) return;
+            Vector3 d = t.position - transform.position;
+            if (Mathf.Abs(d.y) > 3f) return;
+            d.y = 0f;
+            float dist = d.magnitude;
+            if (dist > range) return;
+            float angle = Vector3.Angle(ahead, d);
+            if (angle > 80f && dist > 3f) return;
+            if (Physics.Linecast(transform.position + Vector3.up * 1.2f, t.position + Vector3.up * 1.0f, walls, QueryTriggerInteraction.Ignore)) return;
+            float score = dist + angle * 0.06f;
+            if (score < bestScore) { bestScore = score; best = t; bestH = h; }
+        }
+        foreach (var c in LuminarClaw.Live) if (c != null) Consider(c.transform, c.Health);
+        if (chapel != null && chapel.CanTarget) Consider(chapel.Guardian, chapel.guardianHealth);
+        if (best == null) { if (sayIfNone) feedback = "Nothing to fix on."; return; }
+        SetFocus(best, bestH);
+    }
+
+    void SetFocus(Transform t, LuminarHealth h)
+    {
+        Focus = t; focusHealth = h; focusLostAt = -1f;
+        if (orbit != null) orbit.focus = t;
+        if (t != null)
+        {
+            if (focusMarker == null)
+            {
+                focusMarker = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                focusMarker.name = "Focus Marker";
+                Destroy(focusMarker.GetComponent<Collider>());
+                focusMarker.transform.localScale = Vector3.one * 0.22f;
+                var sh = Shader.Find("Universal Render Pipeline/Unlit");
+                var mat = new Material(sh != null ? sh : Shader.Find("Unlit/Color")) { color = new Color(1f, 0.78f, 0.25f) };
+                if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", new Color(1f, 0.78f, 0.25f));
+                focusMarker.GetComponent<Renderer>().sharedMaterial = mat;
+            }
+            focusMarker.SetActive(true);
+            feedback = "Focused on " + t.name;
+        }
+        else if (focusMarker != null) focusMarker.SetActive(false);
+    }
 }

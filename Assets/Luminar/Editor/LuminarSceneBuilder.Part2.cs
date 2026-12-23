@@ -328,8 +328,8 @@ public static partial class LuminarSceneBuilder
             Bar(root, "Player HP", new Vector2(0, 0), new Vector2(136, 92), new Vector2(380, 22), new Color(0.80f, 0.22f, 0.20f), sprite, out hud.playerFill);
             hud.playerText = Text(root, "Player Text", new Vector2(0, 0), new Vector2(136, 40), new Vector2(700, 44), 24, TextAlignmentOptions.BottomLeft);
 
-            TMP_Text hints = Text(root, "Controller Hints", new Vector2(1, 0), new Vector2(-36, 36), new Vector2(360, 170), 22, TextAlignmentOptions.BottomRight);
-            hints.text = "Strike  X / J\nGuard  LB / K\nRoll  B / C\nUse  Y / E\nSprint  L3 / V";
+            TMP_Text hints = Text(root, "Controller Hints", new Vector2(1, 0), new Vector2(-36, 36), new Vector2(360, 200), 22, TextAlignmentOptions.BottomRight);
+            hints.text = "Strike  X / J\nGuard  LB / K\nRoll  B / C\nFocus  LT / R\nUse  Y / E\nSprint  L3 / V";
         }
 
         // Top center: boss group (hidden until the fight)

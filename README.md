@@ -104,6 +104,8 @@ Menu **7. Build Parkour Yard** makes a test scene with one station per move and 
   torch), `LuminarSocket` (a niche, pen or axle: E puts the held thing in, E takes it out; on when the right kind is in it),
   `LuminarSheep` (a lamb that wanders and can't be thrown), and `LuminarLock` (a door that slides open when all its switches
   are on: plates, braziers, sockets). Yard stations 11 to 13 show them.
+- Focus (R, middle mouse, or the left trigger): fix on the foe most in front of you; the camera keeps it in view, you
+  face it, and W A S D close in, back off and circle. Press again to let go; when it falls the next one near is taken up.
 - Jumps forgive a little: just after running off an edge, or pressed just before landing.
 
 `Assets/Luminar/Scripts/LuminarMoves.cs` lists the measures, and the catacombs are built to its "build" numbers.

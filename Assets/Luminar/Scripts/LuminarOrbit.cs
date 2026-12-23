@@ -11,6 +11,7 @@ public sealed class LuminarOrbit : MonoBehaviour
     public float pivotHeight = 1.5f;      // shoulder height of the 1.8 m knight
     public float shoulder = 0f;           // Sideways offset in metres; positive keeps the knight left of centre.
     public float yawStart;
+    public Transform focus;               // a foe the knight has fixed on: the camera swings round to keep it in view
 
     public Quaternion Planar => Quaternion.Euler(0f, yaw, 0f);
     public bool MouseWasLocked { get; private set; }
@@ -33,6 +34,15 @@ public sealed class LuminarOrbit : MonoBehaviour
         if (keys != null && keys.escapeKey.wasPressedThisFrame) Cursor.lockState = CursorLockMode.None;
         if (mouse != null && mouse.leftButton.wasPressedThisFrame) Cursor.lockState = CursorLockMode.Locked;
 
+        if (focus != null && target != null)
+        {
+            // fixed on a foe: look past the knight at it (the mouse and stick only tilt the view)
+            Vector3 d = focus.position - target.position; d.y = 0f;
+            if (d.sqrMagnitude > 0.01f) yaw = Mathf.MoveTowardsAngle(yaw, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 300f * Time.deltaTime);
+            if (mouse != null && Cursor.lockState == CursorLockMode.Locked) pitch -= mouse.delta.ReadValue().y * 0.0019f * Mathf.Rad2Deg;
+            pitch = Mathf.Clamp(pitch, 0.02f * Mathf.Rad2Deg, 1.3f * Mathf.Rad2Deg);
+            return;
+        }
         if (mouse != null && Cursor.lockState == CursorLockMode.Locked)
         {
             Vector2 delta = mouse.delta.ReadValue();
