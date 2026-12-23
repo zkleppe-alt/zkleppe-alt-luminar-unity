@@ -60,7 +60,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
             guarding = false;
             swingLeft = dodgeLeft = bufferUntil = 0f;
             hitPending = false;
-            MoveWithGravity(Vector3.zero, false, Time.deltaTime);
+            if (!Traversing) MoveWithGravity(Vector3.zero, false, Time.deltaTime);   // reading something under the water or on a ledge: stay put
             return;
         }
 

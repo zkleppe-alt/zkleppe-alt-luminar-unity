@@ -123,7 +123,9 @@ public static partial class LuminarSceneBuilder
         // 8. Swimming: a raised pool, 2 m deep
         sx = 57f;
         Sign(sx, "Swimming", "Climb the steps and jump in: in water over 1.25 m deep you swim.",
-             "Space dives: standing still, straight down; moving, a shallow dive forward.", "Sprint (V) off the rim to go in head first with a shallow dive. Swim into the side and you climb out.");
+             "Space or Ctrl dives under. Under the water: Space up, Ctrl down, W A S D along. Watch your breath.",
+             "Something glints on the bottom in the far corner: swim down to it and press E.",
+             "Sprint (V) off the rim to go in head first with a fast glide. Swim into the side and you climb out.");
         const float poolW = 8f, poolD = 8f, rim = 2.2f, water = 2.0f, t = 0.5f;
         Block("Pool Wall Front", sx, 0, 1f, poolW + 2 * t, rim, t, stone);
         Block("Pool Wall Back", sx, 0, 1f + poolD + t, poolW + 2 * t, rim, t, stone);
@@ -137,6 +139,20 @@ public static partial class LuminarSceneBuilder
         Object.DestroyImmediate(pool.GetComponent<BoxCollider>());
         pool.GetComponent<Renderer>().sharedMaterial = WaterMat("Look Fresh Water", new Color(0.25f, 0.56f, 0.71f));
         var pw = pool.AddComponent<LuminarWaterBody>(); pw.kind = LuminarWaterBody.Kind.Box; pw.level = water; pw.size = new Vector3(poolW, 0, poolD);
+        // a find on the bottom, to test diving for things (hide them the same way in rivers, ponds and lakes)
+        Vector3 coinAt = new Vector3(sx + 2.6f, 0f, 1f + poolD - 1.2f);
+        var coin = Solid("Old Coin", yard, coinAt + Vector3.up * 0.04f, new Vector3(0.22f, 0.04f, 0.22f), Quaternion.Euler(0, 30, 0), Glow("Yard Coin", new Color(0.95f, 0.80f, 0.35f), 1.2f));
+        coin.GetComponent<Collider>().enabled = false;
+        var findGo = new GameObject("Find: An old silver coin");
+        findGo.transform.SetParent(yard, false);
+        findGo.transform.position = coinAt + Vector3.up * 0.3f;
+        var find = findGo.AddComponent<LuminarFind>();
+        find.id = "yard:coin"; find.who = "An old silver coin"; find.place = "The parkour yard"; find.give = "gold";
+        find.lines = new[] { "A silver coin, black with age, lying in the silt.", "Someone threw it in for luck once." };
+        find.journal = "Dived for an old silver coin at the bottom of the yard's pool.";
+        var findPoint = findGo.AddComponent<LuminarUsePoint>();
+        findPoint.action = LuminarUsePoint.ActionKind.Find; findPoint.label = "An old silver coin"; findPoint.find = find; findPoint.reach = 1.6f; findPoint.underwater = true;
+        signs.Add(findPoint);
 
         LuminarKnight knight = MakeKnight(new Vector3(0, 0, -8));
         Wire(knight, new LuminarClaw[0], wallLayer);

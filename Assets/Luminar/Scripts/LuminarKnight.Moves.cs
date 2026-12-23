@@ -8,9 +8,10 @@ using UnityEngine;
 //   Crouch (Ctrl) and walk to an edge: he stops at it; keep walking and he lowers himself to hang.
 //   Walk into ivy or a ladder: climb. W / S up and down, A / D sideways (ivy), Space jump off, Ctrl let go; over the top by himself.
 //   Ctrl: crouch low (1.15 m) to get under things; he stands back up only where there's room. Ctrl while sprinting: slide.
-//   Deep water (chest high): he swims. Space dives under for a moment; swim into a bank or a low wall to climb out.
-//   Shallow dive: sprint (or sprint-jump) off a bank into deep water and he goes in head first, gliding fast just under the
-//   surface. Swimming, Space while moving does the same short glide; Space while still dives straight down.
+//   Deep water (chest high): he swims. Swim into a bank or a low wall to climb out.
+//   Diving: swimming, Space or Ctrl takes him under. Under the water: Space up, Ctrl down, W A S D along; he stays at his depth,
+//   can pick things up off the bottom (E), and has about 20 s of breath (then he's pushed up, and it hurts). Running into
+//   deep water at a sprint, he goes in head first with a fast shallow glide.
 public sealed partial class LuminarKnight
 {
     public enum Moves { Free, Hang, Climb, Mantle, Swim }
@@ -19,7 +20,7 @@ public sealed partial class LuminarKnight
 
     float groundedAt = -9f, jumpPressedAt = -9f, pushAt = -1f, dropAt = -1f, noGrabUntil, modeSince;
     bool hangReleased;      // forward let go of since he caught the ledge (so holding W from the jump doesn't pull him straight up)
-    float slideLeft, diveT = -1f, diveReadyAt, glideT = -1f;
+    float slideLeft, glideT = -1f;
     Vector3 glideDir;
     Vector3 slideDir;
     Transform body;         // everything you see of him; squashed when crouching
@@ -270,14 +271,14 @@ public sealed partial class LuminarKnight
     void StartSwim(Vector3 runningDir)
     {
         ForceStand();
-        Move = Moves.Swim; modeSince = Time.time; vy = 0f; sprint = false; diveT = -1f; glideT = -1f;
+        Move = Moves.Swim; modeSince = Time.time; vy = 0f; sprint = false; glideT = -1f; underwater = false;
         feedback = "Swimming. Space dives under · swim into a bank to climb out";
         if (runningDir != Vector3.zero) StartGlide(runningDir);   // in at a run: a shallow dive
     }
 
     void StartGlide(Vector3 dir)
     {
-        glideT = 0f; glideDir = dir; diveT = -1f;
+        glideT = 0f; glideDir = dir;
         transform.rotation = Quaternion.LookRotation(dir);
         feedback = "Shallow dive";
     }
@@ -299,7 +300,7 @@ public sealed partial class LuminarKnight
 
     void TraverseUpdate(Vector3 wish, Vector2 axes, bool jumpPressed, bool crouchPressed, bool sprintPressed, float dt)
     {
-        if (Move == Moves.Swim) { SwimUpdate(wish, jumpPressed || crouchPressed, sprintPressed, dt); return; }
+        if (Move == Moves.Swim) { SwimUpdate(wish, jumpPressed, crouchPressed, sprintPressed, dt); return; }
         if (Move == Moves.Mantle)
         {
             mT += dt / mDur;
@@ -367,49 +368,112 @@ public sealed partial class LuminarKnight
         else if (upIn < -0.1f && Physics.Raycast(feet + Vector3.up * 0.1f, Vector3.down, 0.35f, Mask, NoTriggers)) { Move = Moves.Free; feedback = ""; }
     }
 
-    void SwimUpdate(Vector3 wish, bool divePressed, bool sprintPressed, float dt)
+    // ---------- swimming, and under the water ----------
+
+    bool underwater;
+    float breath = LuminarMoves.Breath, diveKick, drownTick, underSince;
+    public bool Underwater => Move == Moves.Swim && underwater;
+    public static bool Diving { get; private set; }   // the knight is under the water (things on the bottom can be picked up)
+    public float BreathLeft => breath / LuminarMoves.Breath;
+
+    void SwimUpdate(Vector3 wish, bool jumpPressed, bool crouchPressed, bool sprintPressed, float dt)
     {
         Vector3 feet = transform.position;
         if (sprintPressed) sprint = !sprint;
-        if (!LuminarWaterBody.SurfaceAt(feet, out float surface)) { Move = Moves.Free; return; }
-        // shallow enough to stand (the bottom right under him): wade out
-        if (Physics.Raycast(feet + Vector3.up * 0.6f, Vector3.down, out RaycastHit bed, 0.9f, Mask, NoTriggers) && Solidish(bed.collider)
-            && surface - bed.point.y < LuminarMoves.SwimDepth - 0.1f)
-        { Move = Moves.Free; vy = 0f; feedback = ""; return; }
-        // climb out onto a bank or a low wall
-        if (wish.sqrMagnitude > 0.25f && FindLedge(feet, wish, 0.6f, 2.1f, R + 0.45f, out Vector3 face, out Vector3 n, out float top))
-        { StartMantle(face, n, top, 0.45f); return; }
-        // a short dive under, then back up
-        if (divePressed && diveT < 0f && glideT < 0f && Time.time >= diveReadyAt)
+        if (!LuminarWaterBody.SurfaceAt(feet, out float surface)) { Surface(); Move = Moves.Free; return; }
+        float floatY = surface - LuminarMoves.SwimFloat;
+
+        if (!underwater)
         {
-            if (wish.sqrMagnitude > 0.25f) StartGlide(wish.normalized);   // moving: a shallow dive forward
-            else { diveT = 0f; feedback = "Dive"; }                       // still: straight down
+            breath = Mathf.Min(LuminarMoves.Breath, breath + LuminarMoves.Breath * 0.5f * dt);
+            // shallow enough to stand (the bottom right under him): wade out
+            if (Physics.Raycast(feet + Vector3.up * 0.6f, Vector3.down, out RaycastHit bed, 0.9f, Mask, NoTriggers) && Solidish(bed.collider)
+                && surface - bed.point.y < LuminarMoves.SwimDepth - 0.1f)
+            { Move = Moves.Free; vy = 0f; feedback = ""; return; }
+            // climb out onto a bank or a low wall
+            if (glideT < 0f && wish.sqrMagnitude > 0.25f && FindLedge(feet, wish, 0.6f, 2.1f, R + 0.45f, out Vector3 face, out Vector3 n, out float top))
+            { StartMantle(face, n, top, 0.45f); return; }
         }
-        float under = 0f;
+
+        // a running dive in: head first, just under the surface, fast and slowing; steer a little
         if (glideT >= 0f)
         {
-            // head first, just under the surface, fast and slowing; steer a little
             glideT += dt;
             float u = Mathf.Clamp01(glideT / LuminarMoves.GlideTime);
             if (wish.sqrMagnitude > 0.25f) glideDir = Vector3.RotateTowards(glideDir, wish.normalized, 1.2f * dt, 0f);
             Vector3 g = glideDir * (baseSpeed * actorPace * Mathf.Lerp(1.5f, 0.5f, u) * dt);
-            g.y = (surface - LuminarMoves.SwimFloat - LuminarMoves.GlideDepth * Mathf.Sin(Mathf.PI * u) - feet.y) * Mathf.Min(1f, 6f * dt);
+            g.y = (floatY - LuminarMoves.GlideDepth * Mathf.Sin(Mathf.PI * u) - feet.y) * Mathf.Min(1f, 6f * dt);
             transform.rotation = Quaternion.LookRotation(glideDir);
             motor.Move(g);
-            if (u >= 1f) { glideT = -1f; diveReadyAt = Time.time + 0.4f; feedback = "Swimming"; }
+            if (u >= 1f) { glideT = -1f; feedback = "Swimming. Space or Ctrl dives under"; }
             return;
         }
-        if (diveT >= 0f)
-        {
-            diveT += dt;
-            under = LuminarMoves.DiveDepth * Mathf.Sin(Mathf.PI * Mathf.Clamp01(diveT / LuminarMoves.DiveTime));
-            if (diveT >= LuminarMoves.DiveTime) { diveT = -1f; diveReadyAt = Time.time + 0.5f; }
-        }
-        float targetY = surface - LuminarMoves.SwimFloat - under;
+
+        var kb = UnityEngine.InputSystem.Keyboard.current; var pad = UnityEngine.InputSystem.Gamepad.current;
+        bool upHeld = (kb != null && kb.spaceKey.isPressed) || (pad != null && pad.buttonSouth.isPressed);
+        bool downHeld = (kb != null && kb.leftCtrlKey.isPressed) || (pad != null && (pad.rightStickButton.isPressed || pad.leftTrigger.isPressed));
         float speed = baseSpeed * actorPace * (sprint ? 0.62f : 0.42f);
-        Vector3 move = wish * (speed * dt);
-        move.y = (targetY - feet.y) * Mathf.Min(1f, 5f * dt);
+        Vector3 move = wish * (speed * (underwater ? 0.8f : 1f) * dt);
         if (wish.sqrMagnitude > 0f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(wish), 540f * dt);
+
+        if (!underwater)
+        {
+            if (jumpPressed || crouchPressed) { GoUnder(); }
+            else { move.y = (floatY - feet.y) * Mathf.Min(1f, 5f * dt); motor.Move(move); return; }
+        }
+
+        // under the water: Space up, Ctrl down, otherwise he stays at his depth; the breath runs down
+        float vert = (upHeld ? 1f : 0f) - (downHeld ? 1f : 0f);
+        if (diveKick > 0f) { diveKick -= dt; vert = Mathf.Min(vert, -1f); }
+        breath -= dt;
+        if (breath <= 0f)
+        {
+            breath = 0f; vert = 1f;                       // out of breath: up he goes, and it hurts
+            drownTick -= dt;
+            if (drownTick <= 0f) { drownTick = 1f; Health.Hurt(LuminarMoves.DrownDamage); LuminarFx.Pop(gameObject, $"-{LuminarMoves.DrownDamage}", LuminarFx.Hurt, true); }
+        }
+        move.y = vert * LuminarMoves.UnderSpeed * dt;
+        if (feet.y + move.y >= floatY && Time.time - underSince > 0.5f && vert >= 0f) { move.y = floatY - feet.y; Surface(); }
         motor.Move(move);
+        if (underwater)
+        {
+            int dots = Mathf.CeilToInt(BreathLeft * 10f);
+            feedback = "Breath " + new string('●', dots) + new string('○', 10 - dots) + "   Space up · Ctrl down · E pick up";
+        }
     }
+
+    void GoUnder()
+    {
+        underwater = true; Diving = true; underSince = Time.time; diveKick = 0.45f; drownTick = 1f;
+        feedback = "Under the water";
+        UnderwaterLook(true);
+    }
+
+    void Surface()
+    {
+        if (!underwater) return;
+        underwater = false; Diving = false;
+        UnderwaterLook(false);
+        feedback = breath <= 0.01f ? "Gasping for air." : "Swimming. Space or Ctrl dives under";
+    }
+
+    // under the water the world goes green-blue and close
+    bool fogSaved, oldFog; Color oldFogColor; FogMode oldFogMode; float oldDensity, oldStart, oldEnd;
+    void UnderwaterLook(bool under)
+    {
+        if (under)
+        {
+            if (!fogSaved) { fogSaved = true; oldFog = RenderSettings.fog; oldFogColor = RenderSettings.fogColor; oldFogMode = RenderSettings.fogMode; oldDensity = RenderSettings.fogDensity; oldStart = RenderSettings.fogStartDistance; oldEnd = RenderSettings.fogEndDistance; }
+            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Exponential; RenderSettings.fogDensity = 0.11f;
+            RenderSettings.fogColor = new Color(0.12f, 0.32f, 0.36f);
+        }
+        else if (fogSaved)
+        {
+            fogSaved = false;
+            RenderSettings.fog = oldFog; RenderSettings.fogColor = oldFogColor; RenderSettings.fogMode = oldFogMode;
+            RenderSettings.fogDensity = oldDensity; RenderSettings.fogStartDistance = oldStart; RenderSettings.fogEndDistance = oldEnd;
+        }
+    }
+
+    void OnDisable() { Diving = false; UnderwaterLook(false); }
 }

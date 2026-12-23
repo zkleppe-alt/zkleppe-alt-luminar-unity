@@ -22,12 +22,14 @@ public sealed class LuminarUsePoint : MonoBehaviour
     public string afterFlag;               // Talk: once this story flag is set (e.g. chapel:0) ...
     public string insideSpot;              // Enter: once afterFlag is set, step in to this object (the cleansed chapel's nave)
     [TextArea] public string[] linesAfter; // ... they say these instead
+    public bool underwater;                // Find: only reachable by diving down to it (the bottom of a pond, a river, a lake)
     public bool blessingRequired;          // Use on a separate exit / next-chapter door.
     bool opened;
 
     public bool Visible => isActiveAndEnabled && !opened
         && (action != ActionKind.General || (chapel != null && chapel.GeneralAvailable))
-        && (action != ActionKind.Ride || (lift != null && !lift.Moving));
+        && (action != ActionKind.Ride || (lift != null && !lift.Moving))
+        && (!underwater || LuminarKnight.Diving);
     public string Prompt => action == ActionKind.Ride ? "Ride the lift " + (liftTop ? "down" : "up")
         : action == ActionKind.Find ? "Look at " + label
         : action == ActionKind.Rest ? "Rest at " + label
