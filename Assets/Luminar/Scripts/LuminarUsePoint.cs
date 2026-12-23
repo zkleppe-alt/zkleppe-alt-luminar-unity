@@ -2,7 +2,7 @@ using UnityEngine;
 
 public sealed class LuminarUsePoint : MonoBehaviour
 {
-    public enum ActionKind { Talk, Door, GuardianDoor, General, Ride, Find, Rest, Buy, Game, Enter, Sit, Lie, Mount, PickUp }
+    public enum ActionKind { Talk, Door, GuardianDoor, General, Ride, Find, Rest, Buy, Game, Enter, Sit, Lie, Mount, PickUp, Place, Take, Light }
     public ActionKind action;
     public string label = "Villager";
     [Min(0.1f)] public float reach = 1.7f * LuminarScale.Tile; // core.js: default nearest check (tiles), in metres
@@ -26,6 +26,8 @@ public sealed class LuminarUsePoint : MonoBehaviour
     public float seatYaw = float.NaN;      // Lie: which way the bed runs (degrees); NaN: sit facing back the way he came
     public LuminarSteed steed;             // Mount: the horse
     public LuminarCarryable carry;         // PickUp: the thing to lift
+    public LuminarSocket socket;           // Place / Take: the niche, pen or wagon
+    public LuminarBrazier brazier;         // Light: a brazier (light it from a lit torch, or light the torch from it)
     public bool underwater;                // Find: only reachable by diving down to it (the bottom of a pond, a river, a lake)
     public bool blessingRequired;          // Use on a separate exit / next-chapter door.
     bool opened;
@@ -35,7 +37,12 @@ public sealed class LuminarUsePoint : MonoBehaviour
         && (action != ActionKind.Ride || (lift != null && !lift.Moving))
         && (!underwater || LuminarKnight.Diving)
         && (action != ActionKind.Mount || (steed != null && steed.Rider == null))
-        && (action != ActionKind.PickUp || (carry != null && !carry.Held && !carry.Broken && !carry.Moving));
+        && (action != ActionKind.PickUp || (carry != null && !carry.Held && !carry.Broken && !carry.Moving && !carry.Socketed))
+        && (action != ActionKind.Place || (socket != null && socket.CanTake(Held)))
+        && (action != ActionKind.Take || (socket != null && socket.CanGiveBack && Held == null))
+        && (action != ActionKind.Light || (brazier != null && Held != null && Held.kind == "torch" && Held.lit != brazier.lit));
+    static LuminarCarryable Held => LuminarKnight.Main != null ? LuminarKnight.Main.Carried : null;
+    public bool HandsFull => action == ActionKind.Place || action == ActionKind.Light;   // what E does with something in his hands
     public string Prompt => action == ActionKind.Ride ? "Ride the lift " + (liftTop ? "down" : "up")
         : action == ActionKind.Find ? "Look at " + label
         : action == ActionKind.Rest ? "Rest at " + label
@@ -45,6 +52,9 @@ public sealed class LuminarUsePoint : MonoBehaviour
         : action == ActionKind.Lie ? "Lie on " + label
         : action == ActionKind.Mount ? "Mount " + label
         : action == ActionKind.PickUp ? "Pick up " + label
+        : action == ActionKind.Place ? $"Put the {(Held != null ? Held.itemName : "it")} {label}"
+        : action == ActionKind.Take ? $"Take the {(socket != null && socket.Item != null ? socket.Item.itemName : "it")}"
+        : action == ActionKind.Light ? (Held != null && Held.lit ? "Light " + label : "Light the torch at " + label)
         : action == ActionKind.Enter ? (blessingRequired ? "Return to " : "Enter ") + label
         : !string.IsNullOrEmpty(verb) ? verb + " " + label
         : (action == ActionKind.Talk || action == ActionKind.General ? "Talk to " : "Open ") + label;
@@ -81,6 +91,15 @@ public sealed class LuminarUsePoint : MonoBehaviour
             var sitter = actor.GetComponent<LuminarKnight>();
             Transform at = seat != null ? seat : transform;
             if (sitter != null) sitter.SitOn(at.position, seatYaw, action == ActionKind.Lie);
+            return;
+        }
+        if (action == ActionKind.Place) { var k = actor.GetComponent<LuminarKnight>(); if (k != null) socket.Put(k); return; }
+        if (action == ActionKind.Take) { var k = actor.GetComponent<LuminarKnight>(); if (k != null) socket.Take(k); return; }
+        if (action == ActionKind.Light)
+        {
+            var torch = Held;
+            if (torch == null) return;
+            if (torch.lit) brazier.SetLit(true); else torch.SetLit(true);
             return;
         }
         if (action == ActionKind.PickUp) { var lifter = actor.GetComponent<LuminarKnight>(); if (lifter != null) lifter.PickUp(carry); return; }

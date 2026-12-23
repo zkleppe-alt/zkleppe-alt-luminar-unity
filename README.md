@@ -100,6 +100,10 @@ Menu **7. Build Parkour Yard** makes a test scene with one station per move and 
 - Carrying (`LuminarCarryable`): E picks up a pot or crate, E sets it down, strike (J / click) throws. Pots break on a hard
   hit and give up what's inside (gold, a draught, or a hidden object such as a key: `reveal`); thrown things hurt what they hit.
   Crates are heavy: slow to carry, can't be thrown, and hold down a `LuminarPressurePlate` (which opens bars, gates...).
+- Puzzle pieces: `LuminarBrazier` (light from a torch; timed ones gutter out), `LuminarBurnable` (cobwebs burn near a lit
+  torch), `LuminarSocket` (a niche, pen or axle: E puts the held thing in, E takes it out; on when the right kind is in it),
+  `LuminarSheep` (a lamb that wanders and can't be thrown), and `LuminarLock` (a door that slides open when all its switches
+  are on: plates, braziers, sockets). Yard stations 11 to 13 show them.
 - Jumps forgive a little: just after running off an edge, or pressed just before landing.
 
 `Assets/Luminar/Scripts/LuminarMoves.cs` lists the measures, and the catacombs are built to its "build" numbers.

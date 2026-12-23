@@ -45,6 +45,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
     {
         motor = GetComponent<CharacterController>();
         Health = GetComponent<LuminarHealth>();
+        Main = this;
         InitMoves();
     }
 

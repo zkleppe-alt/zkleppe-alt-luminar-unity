@@ -144,4 +144,138 @@ public static partial class LuminarSceneBuilder
         points.Add(p);
         return item;
     }
+
+    // ---------- puzzle things: torches, braziers, lambs, wheels, skulls, crosses, and the sockets they go in ----------
+
+    // a carryable built from boxes: the first box carries the collider; the rest are looks
+    static LuminarCarryable MakeItem(Transform parent, Vector3 at, string label, string kind, bool heavy, float mass,
+                                     List<LuminarUsePoint> points, params (Vector3 pos, Vector3 size, Material m)[] boxes)
+    {
+        var root = new GameObject(label);
+        root.transform.SetParent(parent, false);
+        root.transform.position = at;
+        for (int i = 0; i < boxes.Length; i++)
+        {
+            var b = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            b.name = i == 0 ? "Body" : "Part";
+            b.transform.SetParent(root.transform, false);
+            b.transform.localPosition = boxes[i].pos; b.transform.localScale = boxes[i].size;
+            b.GetComponent<Renderer>().sharedMaterial = boxes[i].m;
+            if (i > 0) Object.DestroyImmediate(b.GetComponent<Collider>());
+        }
+        var rb = root.AddComponent<Rigidbody>();
+        rb.mass = mass; rb.interpolation = RigidbodyInterpolation.Interpolate;
+        var item = root.AddComponent<LuminarCarryable>();
+        item.itemName = label; item.kind = kind; item.heavy = heavy; item.breakable = false;
+        var pt = new GameObject("Pick Up");
+        pt.transform.SetParent(root.transform, false);
+        var p = pt.AddComponent<LuminarUsePoint>();
+        p.action = LuminarUsePoint.ActionKind.PickUp; p.label = "the " + label; p.carry = item; p.reach = 1.7f;
+        points.Add(p);
+        return item;
+    }
+
+    static GameObject Flame(Transform parent, Vector3 local, float size, float range)
+    {
+        var f = new GameObject("Flame");
+        f.transform.SetParent(parent, false);
+        f.transform.localPosition = local;
+        var core = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        core.name = "Fire"; core.transform.SetParent(f.transform, false);
+        core.transform.localScale = new Vector3(size, size * 1.6f, size); core.transform.localRotation = Quaternion.Euler(0, 45, 0);
+        core.GetComponent<Renderer>().sharedMaterial = Glow("Yard Fire", new Color(1f, 0.55f, 0.18f), 3f);
+        Object.DestroyImmediate(core.GetComponent<Collider>());
+        var tip = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        tip.name = "Fire Tip"; tip.transform.SetParent(f.transform, false);
+        tip.transform.localPosition = new Vector3(0, size * 1.1f, 0); tip.transform.localScale = new Vector3(size * 0.55f, size * 0.9f, size * 0.55f);
+        tip.GetComponent<Renderer>().sharedMaterial = Glow("Yard Fire Tip", new Color(1f, 0.85f, 0.35f), 3f);
+        Object.DestroyImmediate(tip.GetComponent<Collider>());
+        var light = new GameObject("Fire Light").AddComponent<Light>();
+        light.transform.SetParent(f.transform, false); light.transform.localPosition = Vector3.up * size;
+        light.type = LightType.Point; light.range = range; light.intensity = 2.2f; light.color = new Color(1f, 0.7f, 0.4f); light.shadows = LightShadows.None;
+        return f;
+    }
+
+    static LuminarCarryable MakeTorch(Transform parent, Vector3 at, bool lit, List<LuminarUsePoint> points)
+    {
+        Material wood = Matte("Look Timber", WarmTimber), pitch = Matte("Torch Pitch", new Color(0.18f, 0.13f, 0.10f));
+        var t = MakeItem(parent, at + Vector3.up * 0.06f, "torch", "torch", false, 1f, points,
+            (new Vector3(0, 0, 0), new Vector3(0.07f, 0.7f, 0.07f), wood), (new Vector3(0, 0.38f, 0), new Vector3(0.12f, 0.14f, 0.12f), pitch));
+        t.transform.rotation = Quaternion.Euler(0, 0, 90);           // lying on the ground; it stands up in his hands
+        t.flame = Flame(t.transform, new Vector3(0, 0.5f, 0), 0.12f, 7f);
+        t.lit = lit; t.flame.SetActive(lit);
+        return t;
+    }
+
+    static LuminarBrazier MakeBrazier(Transform parent, Vector3 at, bool lit, float burnSeconds, string label, List<LuminarUsePoint> points)
+    {
+        Material iron = Mat("Village Iron", new Color(0.30f, 0.30f, 0.32f)), coal = Matte("Torch Pitch", new Color(0.18f, 0.13f, 0.10f));
+        var root = new GameObject(label);
+        root.transform.SetParent(parent, false); root.transform.position = at;
+        Solid("Brazier Stand", root.transform, at + Vector3.up * 0.45f, new Vector3(0.16f, 0.9f, 0.16f), Quaternion.identity, iron);
+        Solid("Brazier Bowl", root.transform, at + Vector3.up * 0.98f, new Vector3(0.6f, 0.18f, 0.6f), Quaternion.Euler(0, 45, 0), iron);
+        Solid("Brazier Coals", root.transform, at + Vector3.up * 1.08f, new Vector3(0.44f, 0.06f, 0.44f), Quaternion.identity, coal).GetComponent<Collider>().enabled = false;
+        var b = root.AddComponent<LuminarBrazier>();
+        b.flame = Flame(root.transform, new Vector3(0, 1.2f, 0), 0.22f, 9f);
+        b.lit = lit; b.burnSeconds = burnSeconds; b.flame.SetActive(lit);
+        var pt = new GameObject("Light Point"); pt.transform.SetParent(root.transform, false);
+        var p = pt.AddComponent<LuminarUsePoint>();
+        p.action = LuminarUsePoint.ActionKind.Light; p.label = label; p.brazier = b; p.reach = 1.8f;
+        points.Add(p);
+        return b;
+    }
+
+    // a socket: E puts what you're holding there (and takes it out again unless it locks once right)
+    static LuminarSocket MakeSocket(Transform parent, Vector3 snapAt, Quaternion facing, string wants, string label, List<LuminarUsePoint> points, float reach = 1.8f)
+    {
+        var root = new GameObject("Socket (" + wants + ")");
+        root.transform.SetParent(parent, false);
+        root.transform.SetPositionAndRotation(snapAt, facing);
+        var sock = root.AddComponent<LuminarSocket>();
+        sock.wants = wants; sock.snap = root.transform;
+        var put = new GameObject("Put Here"); put.transform.SetParent(root.transform, false);
+        var p = put.AddComponent<LuminarUsePoint>();
+        p.action = LuminarUsePoint.ActionKind.Place; p.label = label; p.socket = sock; p.reach = reach;
+        var take = new GameObject("Take Out"); take.transform.SetParent(root.transform, false);
+        var q = take.AddComponent<LuminarUsePoint>();
+        q.action = LuminarUsePoint.ActionKind.Take; q.label = label; q.socket = sock; q.reach = reach;
+        points.Add(p); points.Add(q);
+        return sock;
+    }
+
+    static LuminarCarryable MakeSkull(Transform parent, Vector3 at, List<LuminarUsePoint> points)
+    {
+        Material bone = Matte("Yard Bone", new Color(0.86f, 0.82f, 0.70f)), dark = Matte("Rig Dark", new Color(0.08f, 0.07f, 0.07f));
+        return MakeItem(parent, at + Vector3.up * 0.13f, "skull", "skull", false, 1.5f, points,
+            (Vector3.zero, new Vector3(0.22f, 0.22f, 0.25f), bone), (new Vector3(0, -0.12f, 0.04f), new Vector3(0.15f, 0.06f, 0.14f), bone),
+            (new Vector3(-0.05f, 0.01f, 0.126f), new Vector3(0.06f, 0.06f, 0.01f), dark), (new Vector3(0.05f, 0.01f, 0.126f), new Vector3(0.06f, 0.06f, 0.01f), dark));
+    }
+
+    static LuminarCarryable MakeCross(Transform parent, Vector3 at, string colourName, Color colour, List<LuminarUsePoint> points)
+    {
+        Material m = Mat("Yard Cross " + colourName, colour);
+        return MakeItem(parent, at + Vector3.up * 0.2f, colourName + " cross", "cross-" + colourName, false, 1f, points,
+            (Vector3.zero, new Vector3(0.08f, 0.4f, 0.06f), m), (new Vector3(0, 0.07f, 0), new Vector3(0.28f, 0.08f, 0.06f), m));
+    }
+
+    static LuminarCarryable MakeWheel(Transform parent, Vector3 at, List<LuminarUsePoint> points)
+    {
+        Material wood = Matte("Look Timber", WarmTimber), iron = Mat("Village Iron", new Color(0.30f, 0.30f, 0.32f));
+        var w = MakeItem(parent, at + Vector3.up * 0.47f, "cart wheel", "wheel", true, 15f, points,
+            (Vector3.zero, new Vector3(0.12f, 0.9f, 0.9f), wood), (Vector3.zero, new Vector3(0.14f, 0.95f, 0.18f), iron),
+            (Vector3.zero, new Vector3(0.14f, 0.18f, 0.95f), iron), (Vector3.zero, new Vector3(0.2f, 0.22f, 0.22f), iron));
+        return w;
+    }
+
+    static LuminarCarryable MakeLamb(Transform parent, Vector3 at, List<LuminarUsePoint> points)
+    {
+        Material wool = Matte("Yard Wool", new Color(0.93f, 0.92f, 0.86f)), face = Matte("Yard Lamb Face", new Color(0.22f, 0.18f, 0.16f));
+        var l = MakeItem(parent, at + Vector3.up * 0.32f, "lost lamb", "sheep", false, 6f, points,
+            (Vector3.zero, new Vector3(0.42f, 0.34f, 0.62f), wool), (new Vector3(0, 0.12f, 0.36f), new Vector3(0.17f, 0.18f, 0.2f), face),
+            (new Vector3(-0.12f, -0.24f, 0.2f), new Vector3(0.06f, 0.18f, 0.06f), face), (new Vector3(0.12f, -0.24f, 0.2f), new Vector3(0.06f, 0.18f, 0.06f), face),
+            (new Vector3(-0.12f, -0.24f, -0.2f), new Vector3(0.06f, 0.18f, 0.06f), face), (new Vector3(0.12f, -0.24f, -0.2f), new Vector3(0.06f, 0.18f, 0.06f), face));
+        l.noThrow = true;
+        l.gameObject.AddComponent<LuminarSheep>();
+        return l;
+    }
 }

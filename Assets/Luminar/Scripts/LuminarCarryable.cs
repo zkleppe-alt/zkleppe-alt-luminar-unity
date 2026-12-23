@@ -9,6 +9,10 @@ using UnityEngine;
 public sealed class LuminarCarryable : MonoBehaviour
 {
     public string itemName = "pot";
+    public string kind = "pot";             // what sockets and pens look for: torch, sheep, wheel, skull, cross-red...
+    public bool noThrow;                     // a lamb: set down, never thrown
+    public bool lit;                         // a torch: burning
+    public GameObject flame;                 // a torch's flame (and its light), shown while lit
     public bool heavy;
     public bool breakable = true;
     public float breakSpeed = 4.5f;          // m/s against something to smash it (a throw is 8)
@@ -19,6 +23,10 @@ public sealed class LuminarCarryable : MonoBehaviour
 
     public bool Held { get; private set; }
     public bool Broken { get; private set; }
+    public bool Socketed { get; private set; }
+    public static readonly System.Collections.Generic.List<LuminarCarryable> All = new System.Collections.Generic.List<LuminarCarryable>();
+    void OnEnable() => All.Add(this);
+    void OnDisable() => All.Remove(this);
     public bool Moving => !Held && rb != null && !rb.isKinematic && rb.linearVelocity.sqrMagnitude > 0.25f;
     public float HalfHeight { get; private set; } = 0.25f;
 
@@ -34,11 +42,25 @@ public sealed class LuminarCarryable : MonoBehaviour
         var r = GetComponentInChildren<Renderer>();
         if (r != null) HalfHeight = r.bounds.extents.y;
         if (reveal != null) reveal.SetActive(false);
+        if (flame != null) flame.SetActive(lit);
     }
+
+    public void SetLit(bool on) { lit = on; if (flame != null) flame.SetActive(on); }
+
+    // fitted into a socket, a pen, a wagon: held there, not loose
+    public void SocketInto(Transform at)
+    {
+        Held = false; Socketed = true;
+        rb.isKinematic = true; rb.detectCollisions = true;
+        transform.SetParent(at, false);
+        transform.localPosition = Vector3.zero; transform.localRotation = Quaternion.identity;
+    }
+
+    public void Unsocket() { Socketed = false; }
 
     public void Hold(Transform at, LuminarKnight by)
     {
-        Held = true; thrower = by;
+        Held = true; Socketed = false; thrower = by;
         rb.isKinematic = true; rb.detectCollisions = false;
         transform.SetParent(at, false);
         transform.localPosition = Vector3.zero; transform.localRotation = Quaternion.identity;

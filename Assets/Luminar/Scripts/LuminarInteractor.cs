@@ -55,9 +55,14 @@ public sealed class LuminarInteractor : MonoBehaviour
         }
         else if (player.Carrying)
         {
-            // hands full: E sets it down (the strike button throws, in LuminarKnight)
-            if (use) player.SetDown();
-            else Prompt = player.Carried.heavy ? "E / Y Set down" : "E / Y Set down · J / X Throw";
+            // hands full: E puts it where it goes (a socket, a pen, a brazier) if one's at hand, else sets it down;
+            // the strike button throws (in LuminarKnight)
+            var spot = Nearest(handsFull: true);
+            var held = player.Carried;
+            string throwHint = held.heavy || held.noThrow ? "" : " · J / X Throw";
+            if (spot != null) { if (use) spot.Use(this); else Prompt = "E / Y " + spot.Prompt + throwHint; }
+            else if (use) player.SetDown();
+            else Prompt = "E / Y Set down" + throwHint;
         }
         else if (chapel == null || !chapel.InFight)
         {
@@ -99,14 +104,14 @@ public sealed class LuminarInteractor : MonoBehaviour
         ControlsLocked = true;
     }
 
-    LuminarUsePoint Nearest()
+    LuminarUsePoint Nearest(bool handsFull = false)
     {
         LuminarUsePoint best = null;
         float distance = float.PositiveInfinity;
         if (points == null) return best;
         foreach (var p in points)
         {
-            if (p == null || !p.Visible) continue;
+            if (p == null || !p.Visible || p.HandsFull != handsFull) continue;
             Vector3 delta = p.transform.position - transform.position;
             float height = Mathf.Abs(delta.y);
             delta.y = 0f;

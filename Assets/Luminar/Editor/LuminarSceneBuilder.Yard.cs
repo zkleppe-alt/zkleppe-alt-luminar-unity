@@ -203,6 +203,86 @@ public static partial class LuminarSceneBuilder
         plate.hideWhenPressed = new[] { bars.gameObject };
         MakeCarryable(yard, new Vector3(sx + 3f, 0, 10.3f), "pot", false, clay, signs, gold: 25);
 
+        // 11. Torches and braziers: light the torch, light both braziers while they burn, burn the cobweb
+        sx = 100f;
+        Sign(sx, "Torches and braziers", "Pick up the torch (E) and light it at the fire (E). A lit torch lights braziers and burns away cobwebs.",
+             "The two braziers by the door only burn for 25 seconds: get both burning at once and the door opens.");
+        MakeTorch(yard, new Vector3(sx - 3.5f, 0, 1f), false, signs);
+        MakeBrazier(yard, new Vector3(sx - 3.5f, 0, 3.5f), true, 0f, "the fire", signs);
+        var b1 = MakeBrazier(yard, new Vector3(sx - 1.6f, 0, 8f), false, 25f, "the left brazier", signs);
+        var b2 = MakeBrazier(yard, new Vector3(sx + 1.6f, 0, 8f), false, 25f, "the right brazier", signs);
+        LuminarLock FrontDoor(float x, float z, string name, params MonoBehaviour[] sw)
+        {
+            foreach (int s in new[] { -1, 1 }) Block(name + " Side", x + s * 1.35f, 0, z + 1.15f, 0.3f, 2.8f, 2.3f, stone);
+            Block(name + " Back", x, 0, z + 2.3f, 3f, 2.8f, 0.3f, stone);
+            Block(name + " Roof", x, 2.8f, z + 1.15f, 3f, 0.25f, 2.6f, stone);
+            var door = Block(name + " Door", x, 0, z, 2.4f, 2.8f, 0.25f, dark);
+            door.isStatic = false;
+            var lk = new GameObject(name + " Lock").AddComponent<LuminarLock>();
+            lk.transform.SetParent(yard, false);
+            lk.slide = door.transform; lk.switches = sw;
+            return lk;
+        }
+        FrontDoor(sx, 9.5f, "Brazier Door", b1, b2);
+        MakeCarryable(yard, new Vector3(sx, 0, 10.6f), "pot", false, clay, signs, gold: 15);
+        // the cobweb across a little passage
+        foreach (int s in new[] { -1, 1 }) Block("Web Passage Wall", sx + 5f + s * 1.0f, 0, 3f, 0.3f, 2.4f, 3f, stone);
+        var web = Block("Cobweb", sx + 5f, 0, 1.6f, 1.7f, 2.3f, 0.05f, Matte("Yard Cobweb", new Color(0.85f, 0.85f, 0.82f)));
+        web.isStatic = false; web.AddComponent<LuminarBurnable>();
+
+        // 12. A lost lamb and a broken cart: carry each where it belongs
+        sx = 114f;
+        Sign(sx, "The lamb and the cart", "A lamb has strayed: pick it up (it won't be thrown) and put it in the pen (E at the gate).",
+             "The cart has lost a wheel. It's heavy: carry it to the cart and fit it (E).");
+        MakeLamb(yard, new Vector3(sx - 2f, 0, 1.5f), signs);
+        foreach (int s in new[] { -1, 1 }) Block("Pen Rail", sx - 3f + s * 1.6f, 0.5f, 7f, 0.1f, 0.1f, 3.2f, timber);
+        Block("Pen Back Rail", sx - 3f, 0.5f, 8.6f, 3.2f, 0.1f, 0.1f, timber);
+        foreach (int sxx in new[] { -1, 1 }) foreach (int sz in new[] { -1, 1 }) Block("Pen Post", sx - 3f + sxx * 1.6f, 0, 7f + sz * 1.6f, 0.12f, 1.0f, 0.12f, timber);
+        var pen = MakeSocket(yard, new Vector3(sx - 3f, 0.32f, 7.2f), Quaternion.identity, "sheep", "in the pen", signs, 2.6f);
+        pen.acceptAny = false; pen.lockWhenRight = true; pen.gold = 5;
+        pen.rightMessage = "The lamb trots off to the others. The shepherd will be glad.";
+        // the cart, missing its left wheel
+        Block("Cart Bed", sx + 3f, 0.7f, 7f, 1.5f, 0.15f, 2.4f, timber);
+        foreach (int s in new[] { -1, 1 }) Block("Cart Side", sx + 3f + s * 0.72f, 0.85f, 7f, 0.06f, 0.35f, 2.4f, timber);
+        Block("Cart Axle", sx + 3f, 0.42f, 7f, 1.9f, 0.08f, 0.08f, timber);
+        Block("Cart Prop", sx + 2.4f, 0, 7f, 0.2f, 0.42f, 0.2f, stone);
+        var wheelOn = Block("Cart Wheel (right)", sx + 3.95f, 0, 7f, 0.12f, 0.9f, 0.9f, timber);
+        var axle = MakeSocket(yard, new Vector3(sx + 2.05f, 0.46f, 7f), Quaternion.identity, "wheel", "on the cart", signs, 2.4f);
+        axle.acceptAny = false; axle.lockWhenRight = true; axle.gold = 10;   // the wheel itself goes on the axle
+        axle.rightMessage = "The wheel goes on with a knock. The cart's whole again.";
+        MakeWheel(yard, new Vector3(sx + 5f, 0, 2f), signs);
+
+        // 13. The niches: a skull and two coloured crosses, in the right places, open the door
+        sx = 128f;
+        Sign(sx, "The niches", "Three niches in the wall, each marked: a skull, a red cross, a blue cross.",
+             "Carry the right thing to each (E to put it in, E to take it back out). A gold cross lies about to fool you.");
+        Block("Niche Wall", sx - 1.4f, 0, 6f, 6.2f, 3f, 0.6f, stone);            // a gap at sx + 2.6 for the door
+        Block("Niche Wall End", sx + 4f, 0, 6f, 1f, 3f, 0.6f, stone);
+        foreach (float wx in new[] { sx + 1.55f, sx + 3.65f }) Block("Niche Alcove Side", wx, 0, 7.45f, 0.3f, 3f, 2.3f, stone);
+        Block("Niche Alcove Back", sx + 2.6f, 0, 8.6f, 2.4f, 3f, 0.3f, stone);
+        string[] wants = { "skull", "cross-red", "cross-blue" };
+        Color[] marks = { new Color(0.86f, 0.82f, 0.70f), new Color(0.75f, 0.16f, 0.14f), new Color(0.20f, 0.30f, 0.70f) };
+        var niches = new List<MonoBehaviour>();
+        for (int i = 0; i < 3; i++)
+        {
+            float nx = sx - 3f + i * 1.6f;
+            Block("Niche Shelf", nx, 1.0f, 5.55f, 0.6f, 0.06f, 0.35f, dark);
+            Block("Niche Mark", nx, 1.75f, 5.69f, 0.14f, 0.14f, 0.02f, Matte("Yard Mark " + i, marks[i])).GetComponent<Collider>().enabled = false;
+            var n = MakeSocket(yard, new Vector3(nx, 1.25f, 5.55f), Quaternion.Euler(0, 180f, 0), wants[i], "in the niche", signs, 1.7f);   // facing out
+            niches.Add(n);
+        }
+        // the door in the same wall, to the right of the niches
+        var nicheDoor = Block("Niche Door", sx + 2.6f, 0, 6f, 1.8f, 2.6f, 0.65f, dark);
+        nicheDoor.isStatic = false;
+        var nicheLock = new GameObject("Niche Lock").AddComponent<LuminarLock>();
+        nicheLock.transform.SetParent(yard, false); nicheLock.slide = nicheDoor.transform; nicheLock.switches = niches.ToArray();
+        nicheLock.message = "All three in their places. The door sinks into the floor.";
+        MakeCarryable(yard, new Vector3(sx + 2.6f, 0, 7.6f), "pot", false, clay, signs, potion: true);
+        MakeSkull(yard, new Vector3(sx - 2.5f, 0, 1.0f), signs);
+        MakeCross(yard, new Vector3(sx - 0.5f, 0, 0.6f), "red", marks[1], signs);
+        MakeCross(yard, new Vector3(sx + 1.2f, 0, 1.4f), "blue", marks[2], signs);
+        MakeCross(yard, new Vector3(sx + 3f, 0, 0.8f), "gold", new Color(0.85f, 0.68f, 0.30f), signs);
+
         LuminarKnight knight = MakeKnight(new Vector3(0, 0, -8));
         Wire(knight, new LuminarClaw[0], wallLayer);
         knight.enemy = null;
@@ -214,7 +294,7 @@ public static partial class LuminarSceneBuilder
         knight.gameObject.AddComponent<LuminarFallGuard>();
         knight.orbit.distance = 5.2f;
         BuildHud(knight, interactor, null, mockupLayout: true, questTitle: "The parkour yard",
-                 questStep: "Ten stations, left to right. Read each sign (E). V sprint, Ctrl crouch, Space jump.");
+                 questStep: "Thirteen stations, left to right. Read each sign (E). V sprint, Ctrl crouch, Space jump.");
         Save(scene, "ParkourYard");
     }
 }

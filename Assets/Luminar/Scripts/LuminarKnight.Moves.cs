@@ -626,6 +626,7 @@ public sealed partial class LuminarKnight
 
     Transform carryPoint;
     public LuminarCarryable Carried { get; private set; }
+    public static LuminarKnight Main { get; private set; }   // the player's knight (use points ask what he's holding)
     public bool Carrying => Carried != null;
 
     public bool PickUp(LuminarCarryable item)
@@ -656,11 +657,19 @@ public sealed partial class LuminarKnight
     {
         if (Carried == null) return;
         if (Carried.heavy) { Drop(transform.forward * 1.5f); return; }   // too heavy to throw: a shove
+        if (Carried.noThrow) { string n = Carried.itemName; SetDown(); feedback = $"You set the {n} down gently: it won't be thrown."; return; }
         Vector3 dir = wish.sqrMagnitude > 0.25f ? wish.normalized : transform.forward;
         transform.rotation = Quaternion.LookRotation(dir);
         LuminarCarryable item = Carried; Carried = null;
         item.Release(dir * LuminarMoves.ThrowSpeed + Vector3.up * LuminarMoves.ThrowLift, this);
         feedback = "Throw";
+    }
+
+    // a socket, a pen or a wagon takes it out of his hands
+    public LuminarCarryable TakeFromHands()
+    {
+        LuminarCarryable item = Carried; Carried = null; feedback = "";
+        return item;
     }
 
     void Drop(Vector3 velocity)
