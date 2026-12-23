@@ -126,8 +126,9 @@ Rebuild a scene (its menu) to get the new bodies.
 
 ## The Ossuary of the Shepherds (Hearthvale's catacombs, menu 8)
 
-The way into Hearthvale's chapel is down: the mausoleum in the churchyard (beside the chapel) leads into the catacombs,
-and the catacombs lead up into the nave (the sanctum, menu 3). Build order: menu 3, menu 8, then menu 6.
+The chapel is barred, and the villagers send you to Amos the shepherd: the way in is the old shepherds' tomb up on the
+sheep hill, above the pasture past the chapel. Its stair goes down into the catacombs, and the catacombs lead up into the
+nave (the sanctum, menu 3). Build order: menu 3, menu 8, then menu 6.
 
 - **Ground:** the great hall (four demons; clearing them opens the main doorway under the landing), the west wing
   (any weight on the plate lifts the cell bars, only while it stays: stand on it to see, set the crate on it to keep them up; a small key; a passage too dark to enter: the lantern), the east wing (burn the cobweb with a torch;
@@ -200,7 +201,10 @@ python3 Tools/export_chapels.py /path/to/your/3dlumi/checkout
 
 ### Hearthvale (the first village)
 - Laid out in `Tools/world/villages/hearthvale.py` (run it, then `build_world.py`); menu 6 builds it from `World/Villages/hearthvale.json`. A map of it is in `Tools/world/villages/hearthvale-layout.png`.
-- A paved town square at the heart, where the bridge, the chapel and the gate road meet: the well in the middle, six market stalls, a stage, the oak, benches and lamp posts, the notice board. Fairs and market days happen here.
+- Laid out the way a real village grows, along its river (Dec 2026): the Ironhold road comes up the south-west bank as the High Street (the bakehouse on the corner, the carpenter's, the watchman's), to the market square by the bridge; Chapel Lane climbs to the chapel on its rise; Back Lane runs behind the High Street to the farm out past the palisade; over the bridge the log houses step up the north-east bank along a winding lane to Hilltop Lodge. Every house faces its lane, a few degrees off true, with fruit trees in the back gardens, willows on the banks and oaks between.
+- The ground rises from the river on both banks. Every building stands on its own level pad (cut into the slope or banked up), and the lanes are graded so they can always be walked (`terrain` in the layout; `build_world.py` shapes the ground from it).
+- The sheep hill: past the chapel the track climbs through Amos's pasture (open gates top and bottom, the flock grazing) to the old shepherds' tomb on the hillside, 22 m above the square, its door ajar: the way down into the Ossuary.
+- The market square by the bridge, its long sides along the river: the well in the middle, six market stalls, a stage, the oak, benches and lamp posts, the notice board. Fairs and market days happen here.
 - The browser village's buildings: hill log houses with porches (balconies and side stairs on the two-storey ones), valley cottages, the chapel with its bell tower, the mill and the sawmill with turning water wheels, two plank bridges, the barn and goat pen, the watchtower, and the palisade with its gate on the road.
 - Villagers from the browser game with their own lines. Porch-sitters walk home at dusk and come out at dawn. Knock at doors (E) to meet who lives there.
 - N jumps to dusk or dawn: lanterns light at night.

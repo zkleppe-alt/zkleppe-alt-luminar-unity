@@ -201,13 +201,35 @@ for R in P.RIVERS:
     print(f"river {R['name']}: water {water[0]:.1f} m -> {water[-1]:.1f} m")
 
 # ---------- village plots: flat ground, safely above water ----------
+# A village laid out by its own generator (Tools/world/villages/*.py) can ask for more: "terrain" in its layout gives the
+# ground's rise and fall across the plot (relief), a level pad under each building, lanes held to a walkable slope, and
+# places no wild tree may grow. The relief goes on here; the pads and lanes after the trails (below).
+import glob as _glob
+LAYOUTS = {}
+for vf in sorted(_glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "villages", "*.json"))):
+    _lay = json.load(open(vf))
+    if "village" in _lay: LAYOUTS[_lay["village"]] = _lay
+def village_xy(vname):
+    """working-grid position of every cell, in metres from the village centre (x east, z north)"""
+    v_ = next(p_ for p_ in P.VILLAGES if p_[0] == vname)
+    return xx * CELL - v_[1] * MPU, (WORLD_Z - yy * CELL) - (P.MAP_H - v_[2]) * MPU
 village_info = []
 for name, x, y, ch, rad in P.VILLAGES:
     cx, cy = px((x, y)); d = np.hypot(xx - cx, yy - cy) * CELL
     core = d < rad
     level = max(float(np.median(h[core])), P.SEA_LEVEL + 2.5)
     w = smooth(rad + 45, rad, d) * smooth(2, 8, river_edge)     # keep any river channel that runs through
-    h = h * (1 - w) + level * w
+    target = np.full_like(h, level)
+    T_ = LAYOUTS.get(name, {}).get("terrain")
+    if T_:
+        vx_, vz_ = village_xy(name)
+        for r_ in T_.get("relief", []):
+            if r_["kind"] == "slope":
+                along = (vx_ - r_["x"]) * r_["nx"] + (vz_ - r_["z"]) * r_["nz"]
+                target += r_["rise"] * smooth(r_["d0"], r_["d1"], along)
+            elif r_["kind"] == "hill":
+                target += r_["h"] * smooth(r_["r"], 0, np.hypot(vx_ - r_["x"], vz_ - r_["z"]))
+    h = h * (1 - w) + target * w
     village_info.append(dict(name=name, chapter=ch, x=round(x * MPU, 1), z=round((P.MAP_H - y) * MPU, 1), y=round(level, 2), radius=rad))
 print("villages", [(v["name"], round(v["y"])) for v in village_info])
 landmark_info = []
@@ -428,6 +450,58 @@ for j in np.argsort(-gr)[:8]: print("     steep", np.round(curve[j], 1), kinds[j
 cover = [h_at(q) - prof[j] for j, q in enumerate(curve) if tun[j]]
 print(f"   rock over the tunnels: least {min(cover):.0f} m")
 
+# ---------- a level pad under every building, then the village lanes held to a walkable slope ----------
+def grade_lane(pts_m, inner, outer, vname):
+    v_ = next(p_ for p_ in P.VILLAGES if p_[0] == vname)
+    pts_ = [((v_[1] * MPU + x_) / MPU, ((P.MAP_H - v_[2]) * MPU + z_) / MPU) for x_, z_ in pts_m]   # plan units, y south
+    pts_ = [(a_, P.MAP_H - b_) for a_, b_ in pts_]
+    curve = catmull(pts_, step=0.5)
+    samp = np.array([h[int(np.clip(px(p)[1], 0, GH - 1)), int(np.clip(px(p)[0], 0, GW - 1))] for p in curve])
+    seglen = max(np.linalg.norm(np.diff(curve, axis=0), axis=1).mean() * MPU, 0.2)
+    prof = cv2.GaussianBlur(samp.reshape(1, -1).astype(np.float32), (0, 0), max(1.0, 6 / seglen)).ravel().astype(np.float64)
+    dmax = math.tan(math.radians(P.TRAIL_MAX_GRADE)) * seglen
+    for _ in range(20000):
+        dd = np.diff(prof); ex = np.sign(dd) * np.clip(np.abs(dd) - dmax, 0, None)
+        if np.abs(ex).max() < 1e-3: break
+        prof[:-1] += ex / 2; prof[1:] -= ex / 2
+    cols = [px(p) for p in curve]
+    xs_ = [c[0] for c in cols]; ys_ = [c[1] for c in cols]; m_ = int(outer / CELL) + 4
+    x0, x1 = max(0, int(min(xs_)) - m_), min(GW, int(max(xs_)) + m_ + 1); y0, y1 = max(0, int(min(ys_)) - m_), min(GH, int(max(ys_)) + m_ + 1)
+    img = np.full((y1 - y0, x1 - x0), 255, np.uint8); pc = np.zeros(img.shape, np.float32)
+    for (a_, b_), ha, hb in zip(zip(cols[:-1], cols[1:]), prof[:-1], prof[1:]):
+        pa = (int(round(a_[0])) - x0, int(round(a_[1])) - y0); pb = (int(round(b_[0])) - x0, int(round(b_[1])) - y0)
+        cv2.line(img, pa, pb, 0, 1); cv2.line(pc, pa, pb, float((ha + hb) / 2), 1)
+    _, labels = cv2.distanceTransformWithLabels(img, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+    dd_ = cv2.distanceTransform(img, cv2.DIST_L2, cv2.DIST_MASK_PRECISE) * CELL
+    zero = img == 0; lut = np.zeros(labels.max() + 1, np.float32); lut[labels[zero]] = pc[zero]
+    w_ = smooth(outer, inner, dd_) * smooth(2, 8, river_edge[y0:y1, x0:x1])
+    sub = h[y0:y1, x0:x1]
+    h[y0:y1, x0:x1] = sub * (1 - w_) + cv2.GaussianBlur(lut[labels], (0, 0), 1.2) * w_
+    after = np.array([h[int(np.clip(px(p)[1], 0, GH - 1)), int(np.clip(px(p)[0], 0, GW - 1))] for p in curve])
+    st = max(1, int(round(4 / seglen)))
+    return float(np.degrees(np.arctan(np.abs(after[st:] - after[:-st]) / (seglen * st))).max()) if len(after) > st else 0.0
+def level_pad(corners_m, blend, vname):
+    v_ = next(p_ for p_ in P.VILLAGES if p_[0] == vname)
+    poly = np.array([px(((v_[1] * MPU + x_) / MPU, P.MAP_H - ((P.MAP_H - v_[2]) * MPU + z_) / MPU)) for x_, z_ in corners_m])
+    m_ = int(blend / CELL) + 3
+    x0, x1 = max(0, int(poly[:, 0].min()) - m_), min(GW, int(poly[:, 0].max()) + m_ + 1); y0, y1 = max(0, int(poly[:, 1].min()) - m_), min(GH, int(poly[:, 1].max()) + m_ + 1)
+    mask = np.zeros((y1 - y0, x1 - x0), np.uint8)
+    cv2.fillPoly(mask, [np.round(poly - [x0, y0]).astype(np.int32)[[0, 1, 3, 2]]], 1)   # corners come as (-,-), (-,+), (+,-), (+,+)
+    if not mask.any(): return 0.0
+    sub = h[y0:y1, x0:x1]; target = float(np.median(sub[mask > 0]))
+    dist = cv2.distanceTransform((1 - mask).astype(np.uint8), cv2.DIST_L2, cv2.DIST_MASK_PRECISE) * CELL
+    w_ = smooth(blend, 0, dist) * smooth(2, 8, river_edge[y0:y1, x0:x1])
+    rise = float(np.abs(sub[mask > 0] - target).max())
+    h[y0:y1, x0:x1] = sub * (1 - w_) + target * w_
+    return rise
+for vname, lay_ in LAYOUTS.items():
+    T_ = lay_.get("terrain")
+    if not T_: continue
+    cut = [(p_["name"], level_pad(p_["corners"], p_["blend"], vname)) for p_ in T_.get("pads", [])]
+    steep = [grade_lane(np.array(g_["points"]).reshape(-1, 2).tolist(), g_["inner"], g_["outer"], vname) for g_ in T_.get("grade", [])]   # lanes last: they ramp into the pads
+    print(f"{vname}: lanes graded (steepest {max(steep):.0f} deg), {len(cut)} pads levelled (most cut or filled: "
+          + ", ".join(f"{n_} {r_:.1f} m" for n_, r_ in sorted(cut, key=lambda c: -c[1])[:3]) + ")")
+
 # Where to stand in each place: the nearest dry, level spot to its centre (a river may run through a village)
 for p_ in village_info + landmark_info:
     cx, cy = p_["x"] / CELL, (WORLD_Z - p_["z"]) / CELL
@@ -471,10 +545,7 @@ paths = np.full((GH, GW), np.inf, np.float32)
 for r in P.PATHS: paths = np.minimum(paths, line_field(r)[0])
 paths = np.minimum(paths, peak_open_d)
 # village lanes, from each village's layout (Tools/world/villages/*.json, written by its .py)
-import glob as _glob
-for vf in sorted(_glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "villages", "*.json"))):
-    lay = json.load(open(vf))
-    if "village" not in lay: continue   # source data (e.g. the browser's interiors), not a layout
+for lay in LAYOUTS.values():
     vc = next(v for v in village_info if v["name"] == lay["village"])
     for L in lay["lanes"]:
         q = np.array(L["points"]).reshape(-1, 2)
@@ -508,6 +579,10 @@ fells, iron, scrub, basin, thornm, conif, ash, marshm, saltm, hell, dis, mis, ta
     ["fells", "iron", "scrub", "basin", "thorn", "conifer", "ash", "marsh", "saltmarsh", "hellgate", "disillusion", "mistral", "tabor", "sunfall"])
 for l in landmark_info:
     plot_clear |= np.hypot(cx_ - l["x"] / CELL, cy_ - (WORLD_Z - l["z"]) / CELL) * CELL < l["radius"] + 8
+for lay in LAYOUTS.values():   # a village's own places no wild tree may grow (its sheep hill, its farm past the plot)
+    vc = next(v for v in village_info if v["name"] == lay["village"])
+    for x_, z_, r_ in lay.get("terrain", {}).get("clear", []):
+        plot_clear |= np.hypot(cx_ - (vc["x"] + x_) / CELL, cy_ - (WORLD_Z - vc["z"] - z_) / CELL) * CELL < r_
 copse = at(smooth(0.58, 0.68, fbm(420, 3, 11)), cx_, cy_)        # clumps of woodland in open country
 lowland = smooth(160, 110, hh)
 dry = np.maximum(basin, 0.6 * scrub)
@@ -542,7 +617,18 @@ exi, eyi = ex[:, 0].astype(int), ex[:, 1].astype(int)
 eok = (at(h, exi, eyi) > P.SEA_LEVEL + 2) & (at(slope, exi, eyi) < 30) & (at(road, exi, eyi) > 5) & (at(river_edge, exi, eyi) > 4) & ~at(wet, exi, eyi)
 for v in village_info:
     eok &= np.hypot(exi - v["x"] / CELL, eyi - (WORLD_Z - v["z"]) / CELL) * CELL > v["radius"] + 8
+for lay in LAYOUTS.values():
+    vc = next(v for v in village_info if v["name"] == lay["village"])
+    for x_, z_, r_ in lay.get("terrain", {}).get("clear", []):
+        eok &= np.hypot(exi - (vc["x"] + x_) / CELL, eyi - (WORLD_Z - vc["z"] - z_) / CELL) * CELL > r_
 tx = np.concatenate([tx, ex[eok, 0]]); ty = np.concatenate([ty, ex[eok, 1]]); tk = np.concatenate([tk, ex[eok, 2].astype(int)])
+for lay in LAYOUTS.values():   # the trees a village plants itself, among its houses
+    vc = next(v for v in village_info if v["name"] == lay["village"])
+    own = [((vc["x"] + x_) / CELL, (WORLD_Z - vc["z"] - z_) / CELL, P.TREE_KINDS.index(k_)) for x_, z_, k_ in lay.get("trees", [])]
+    if own:
+        own = np.array(own)
+        tx = np.concatenate([tx, own[:, 0]]); ty = np.concatenate([ty, own[:, 1]]); tk = np.concatenate([tk, own[:, 2].astype(int)])
+        print("trees planted in", lay["village"], len(own))
 scale = np.clip(rng.normal(1.0, 0.16, tk.size), 0.7, 1.4)
 trees = dict(kinds=P.TREE_KINDS, k=tk.tolist(),
              x=np.round(tx * CELL, 1).tolist(), z=np.round(WORLD_Z - ty * CELL, 1).tolist(),

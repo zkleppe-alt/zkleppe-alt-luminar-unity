@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
-// Menu 8: the Ossuary of the Shepherds, Hearthvale's catacombs, under the chapel. Down from the mausoleum in the churchyard.
+// Menu 8: the Ossuary of the Shepherds, Hearthvale's catacombs, under the chapel. Down from the old shepherds' tomb on the sheep hill.
 //
 //   GROUND (y 0)    the great hall (24 x 24 m, two storeys), four demons; west wing (burial shelves, the crate and the
 //                   plate, a small key behind bars; a passage too dark to enter: the lantern); east wing (a cobweb to burn,
@@ -287,16 +287,16 @@ public static partial class LuminarSceneBuilder
         var other = new List<LuminarClaw>();
         Material clay = Matte("Yard Clay", new Color(0.70f, 0.42f, 0.28f));
 
-        // ===== the entrance stair, down from the mausoleum =====
+        // ===== the entrance stair, down from the shepherds' tomb =====
         CRoom("The Stair Down", -1.5f, -10f, 1.5f, -0.5f, 0f, 7f, skip: "N");
         StairsZ("Entrance Steps", -1.5f, 1.5f, -1.5f, -9.5f, 0f, 4f, -0.4f);
         CB("Entrance Top Landing", -1.5f, -0.4f, -10f, 1.5f, 4f, -9.5f, cFloor);
-        var daylight = new GameObject("Daylight from the mausoleum").AddComponent<Light>();
+        var daylight = new GameObject("Daylight from the tomb door").AddComponent<Light>();
         daylight.transform.SetParent(cata, false); daylight.transform.position = new Vector3(0, 6.5f, -9.6f); daylight.transform.rotation = Quaternion.Euler(70, 0, 0);
         daylight.type = LightType.Spot; daylight.range = 14f; daylight.spotAngle = 70f; daylight.intensity = 3f; daylight.color = new Color(1f, 0.95f, 0.85f);
-        var up = new GameObject("Up to the Churchyard"); up.transform.SetParent(cata, false); up.transform.position = new Vector3(0, 4f, -9.6f);
+        var up = new GameObject("Up to the Sheep Hill"); up.transform.SetParent(cata, false); up.transform.position = new Vector3(0, 4f, -9.6f);
         var upPoint = up.AddComponent<LuminarUsePoint>();
-        upPoint.action = LuminarUsePoint.ActionKind.Enter; upPoint.label = "the churchyard"; upPoint.scene = "LuminarWorld"; upPoint.arriveAt = "Mausoleum Arrival"; upPoint.reach = 2f;
+        upPoint.action = LuminarUsePoint.ActionKind.Enter; upPoint.label = "the sheep hill"; upPoint.scene = "LuminarWorld"; upPoint.arriveAt = "Tomb Arrival"; upPoint.reach = 2f;
         cPoints.Add(upPoint);
         var arrive = new GameObject("Catacomb Arrival"); arrive.transform.SetParent(cata, false);
         arrive.transform.position = new Vector3(0, 0.1f, 1.5f);

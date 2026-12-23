@@ -1444,21 +1444,34 @@
       "You’ve noticed the bell. Everyone has. It’s not rung since the new moon.",
       "General Aiden kept the chapel — kept it nine years. Then something came up out of the floor and he went quiet, and the doors barred themselves from inside.",
       "Folk who put their ear to the door say there’s a voice under the floor, asking one thing over and over: “Yea, hath God said?”",
-      "You’re a knight. Will you go and see? The chapel’s on the square — you can’t miss the tower.",
-      "If the doors won’t give, the old brothers always said the first way in was down: the mausoleum in the churchyard, and up through the catacombs."
+      "You’re a knight. Will you go and see? Up Chapel Lane from the square — you can’t miss the tower.",
+      "And if the doors won’t give — ask about. Amos the shepherd swears he’s heard things up on the sheep hill, of a night."
      ]
     },
     {
      "kind": "go",
      "who": "Hearthvale Chapel",
      "skipIf": "chapel:0",
-     "text": "Go to the chapel on the town square."
+     "text": "Go up Chapel Lane from the square to the chapel."
+    },
+    {
+     "kind": "talk",
+     "who": "Amos the Shepherd",
+     "skipIf": "chapel:0",
+     "text": "The chapel is barred from inside. Ask Amos the shepherd, out with his flock on the sheep hill past the chapel, what he has heard.",
+     "lines": [
+      "The chapel? Barred, aye. And I’ll tell you where the sound comes from, knight, because it isn’t the chapel.",
+      "The flock won’t graze up by the old tomb after dusk. They stand in a ring facing the stone door, every one of them, and bleat — like there’s a lamb inside crying back.",
+      "I’ve kept sheep on this hill fifty years. That door has never once been open. Last week I found it ajar.",
+      "My father said when a shepherd died they carried him up here to that tomb, and the brothers took him down a stair, and laid him under the chapel. One house above the ground, and one below.",
+      "If you mean to go in, the track goes on up through the pasture to the tomb. Mind the ewes — and God go with you."
+     ]
     },
     {
      "kind": "go",
-     "who": "The Mausoleum",
+     "who": "The Shepherds' Tomb",
      "skipIf": "chapel:0",
-     "text": "The chapel doors are barred. Go down through the mausoleum in the churchyard."
+     "text": "Climb through the pasture to the old shepherds’ tomb on the hillside. Its door stands ajar, and a stair goes down."
     },
     {
      "kind": "chapel",

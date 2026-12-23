@@ -126,7 +126,7 @@ public static partial class LuminarSceneBuilder
                 if (!list.Exists(s => s.path == $"{Root}/Scenes/HearthvaleCatacombs.unity")) list.Add(new EditorBuildSettingsScene($"{Root}/Scenes/HearthvaleCatacombs.unity", true));
                 EditorBuildSettings.scenes = list.ToArray();
             }
-            else Debug.LogWarning("Luminar: run menu 8 (the catacombs) once, so the mausoleum has a scene to go down into.");
+            else Debug.LogWarning("Luminar: run menu 8 (the catacombs) once, so the shepherds' tomb has a scene to go down into.");
             interactor.points = usePoints.ToArray();
             knight.gameObject.AddComponent<LuminarFallGuard>();   // if you ever drop out of the world, back to solid ground
             var travel = knight.gameObject.AddComponent<LuminarTravelKeys>();

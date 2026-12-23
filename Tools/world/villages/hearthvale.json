@@ -6,11 +6,11 @@
   2667.6
  ],
  "square": {
-  "x": -22.78,
-  "z": -16.080000000000002,
+  "x": -23.03,
+  "z": -18.73,
   "w": 34.0,
   "d": 27.0,
-  "yaw": 0.0
+  "yaw": 47.0
  },
  "market": {
   "weekday": 1,
@@ -92,22 +92,22 @@
    {
     "kind": "strength",
     "name": "the Test of Strength",
-    "x": -13.280000000000001,
-    "z": -20.080000000000002
+    "x": -19.48,
+    "z": -28.41
    },
    {
     "kind": "rings",
     "name": "Ring Toss",
-    "x": -19.28,
-    "z": -11.580000000000002
+    "x": -17.35,
+    "z": -18.22
    }
   ],
   "folk": [
    {
     "name": "A villager at the stalls",
     "look": "peasant",
-    "x": -28.78,
-    "z": -9.580000000000002,
+    "x": -22.37,
+    "z": -9.91,
     "lines": [
      "Monday’s the best day of the week. Don’t tell the pastor."
     ]
@@ -115,8 +115,8 @@
    {
     "name": "A woman with a basket",
     "look": "peasantF",
-    "x": -22.28,
-    "z": -22.580000000000002,
+    "x": -27.44,
+    "z": -23.53,
     "lines": [
      "Cheese, then cloth, then a honey cake for walking home. That’s the order. Always."
     ]
@@ -130,11 +130,101 @@
  },
  "buildings": [
   {
+   "kind": "well",
+   "name": "The Well",
+   "x": -23.03,
+   "z": -18.73,
+   "yaw": 0,
+   "w": 2.4,
+   "d": 2.4
+  },
+  {
+   "kind": "stall",
+   "name": "Market Stall 1",
+   "x": -23.53,
+   "z": -2.79,
+   "yaw": 227.0,
+   "w": 5.44,
+   "d": 3.52
+  },
+  {
+   "kind": "stall",
+   "name": "Market Stall 2",
+   "x": -18.76,
+   "z": -7.91,
+   "yaw": 227.0,
+   "w": 5.44,
+   "d": 3.52
+  },
+  {
+   "kind": "stall",
+   "name": "Market Stall 3",
+   "x": -13.99,
+   "z": -13.03,
+   "yaw": 227.0,
+   "w": 5.44,
+   "d": 3.52
+  },
+  {
+   "kind": "stall",
+   "name": "Market Stall 4",
+   "x": -38.89,
+   "z": -17.11,
+   "yaw": 47.0,
+   "w": 5.44,
+   "d": 3.52
+  },
+  {
+   "kind": "stall",
+   "name": "Market Stall 5",
+   "x": -34.12,
+   "z": -22.23,
+   "yaw": 47.0,
+   "w": 5.44,
+   "d": 3.52
+  },
+  {
+   "kind": "stall",
+   "name": "Market Stall 6",
+   "x": -29.35,
+   "z": -27.35,
+   "yaw": 47.0,
+   "w": 5.44,
+   "d": 3.52
+  },
+  {
+   "kind": "stage",
+   "name": "The Stage",
+   "x": -15.29,
+   "z": -29.97,
+   "yaw": 317.0,
+   "w": 9.6,
+   "d": 6.4
+  },
+  {
+   "kind": "tree",
+   "name": "The Square Oak",
+   "x": -28.43,
+   "z": -11.46,
+   "yaw": 0,
+   "w": 1.0,
+   "d": 1.0
+  },
+  {
+   "kind": "board",
+   "name": "The Notice Board",
+   "x": -7.17,
+   "z": -20.35,
+   "yaw": 272.0,
+   "w": 1.8,
+   "d": 0.3
+  },
+  {
    "kind": "chapel",
    "name": "Hearthvale Chapel",
-   "x": -59,
-   "z": -16.08,
-   "yaw": 90.0,
+   "x": -54.49,
+   "z": -48.05,
+   "yaw": 47.0,
    "w": 12.8,
    "d": 22.4,
    "resident": "The chapel",
@@ -144,101 +234,88 @@
    ]
   },
   {
-   "kind": "well",
-   "name": "The Well",
-   "x": -22.78,
-   "z": -16.08,
-   "yaw": 0,
-   "w": 2.4,
-   "d": 2.4
+   "kind": "cottage",
+   "name": "Widow Ruth's Cottage",
+   "x": -52.18,
+   "z": -22.66,
+   "yaw": 133.0,
+   "w": 12.48,
+   "d": 9.57,
+   "home": {
+    "id": "ruth",
+    "trade": "widow",
+    "bedrooms": [
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "Widow Ruth",
+      "look": "elder",
+      "at": "trade",
+      "lines": [
+       "Come in, come in. I don’t get many knights. I don’t get many anyone, but Naomi comes for the yarn.",
+       "That chair by the fire was my Samuel’s. I still set his cup out some mornings. Then I laugh at myself and drink it."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "chair",
+     "who": "Samuel’s chair",
+     "lines": [
+      "An old armchair worn smooth on the arms, a carved cup on the hearth beside it. Burned into the back of the chair:",
+      "“Whither thou goest, I will go; and where thou lodgest, I will lodge.” — Ruth 1:16"
+     ],
+     "journal": "Widow Ruth of Hearthvale keeps her husband Samuel’s chair by the fire, Ruth 1:16 burned into its back: “Whither thou goest, I will go.”",
+     "give": "",
+     "at": "hearth"
+    }
+   }
   },
   {
-   "kind": "stall",
-   "name": "Market Stall 1",
-   "x": -34.78,
-   "z": -5.58,
-   "yaw": 180.0,
-   "w": 5.44,
-   "d": 3.52
-  },
-  {
-   "kind": "stall",
-   "name": "Market Stall 2",
-   "x": -27.78,
-   "z": -5.58,
-   "yaw": 180.0,
-   "w": 5.44,
-   "d": 3.52
-  },
-  {
-   "kind": "stall",
-   "name": "Market Stall 3",
-   "x": -20.78,
-   "z": -5.58,
-   "yaw": 180.0,
-   "w": 5.44,
-   "d": 3.52
-  },
-  {
-   "kind": "stall",
-   "name": "Market Stall 4",
-   "x": -34.78,
-   "z": -26.58,
-   "yaw": 0.0,
-   "w": 5.44,
-   "d": 3.52
-  },
-  {
-   "kind": "stall",
-   "name": "Market Stall 5",
-   "x": -27.78,
-   "z": -26.58,
-   "yaw": 0.0,
-   "w": 5.44,
-   "d": 3.52
-  },
-  {
-   "kind": "stall",
-   "name": "Market Stall 6",
-   "x": -20.78,
-   "z": -26.58,
-   "yaw": 0.0,
-   "w": 5.44,
-   "d": 3.52
-  },
-  {
-   "kind": "stage",
-   "name": "The Stage",
-   "x": -9.28,
-   "z": -18.08,
-   "yaw": 270,
-   "w": 9.6,
-   "d": 6.4
-  },
-  {
-   "kind": "tree",
-   "name": "The Square Oak",
-   "x": -31.78,
-   "z": -15.08,
-   "yaw": 0,
-   "w": 1.0,
-   "d": 1.0
-  },
-  {
-   "kind": "board",
-   "name": "The Notice Board",
-   "x": -10.78,
-   "z": -5.58,
-   "yaw": 225,
-   "w": 1.8,
-   "d": 0.3
+   "kind": "cottage",
+   "name": "The Beekeeper's Cottage",
+   "x": -29.05,
+   "z": -48.94,
+   "yaw": 321.0,
+   "w": 12.48,
+   "d": 11.23,
+   "home": {
+    "id": "bees",
+    "trade": "beekeeper",
+    "bedrooms": [
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "Hester the beekeeper",
+      "look": "peasantF",
+      "at": "trade",
+      "lines": [
+       "Mind the smoker, it’s still warm. The bees don’t mind it; they think the meadow’s on fire and fill up on honey.",
+       "Honey never spoils, did you know? They found a jar in an old king’s tomb, still sweet. Like a good word."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "honey",
+     "who": "A jar of honey",
+     "lines": [
+      "A jar of dark heather honey, the comb still in it, a label in neat letters:",
+      "“Pleasant words are as an honeycomb, sweet to the soul, and health to the bones.” — Proverbs 16:24",
+      "(You take the jar: it heals like a draught.)"
+     ],
+     "journal": "Hester the beekeeper of Hearthvale labels her honey with Proverbs 16:24: “Pleasant words are as an honeycomb, sweet to the soul.”",
+     "give": "potion",
+     "at": "shelf"
+    }
+   }
   },
   {
    "kind": "cottage",
    "name": "Martha's Bakehouse",
-   "x": -1.34,
-   "z": -40.2,
-   "yaw": 318.4,
+   "x": 0.4,
+   "z": -36.54,
+   "yaw": 48.6,
    "w": 15.6,
    "d": 12.48,
    "home": {
@@ -275,48 +352,10 @@
   },
   {
    "kind": "cottage",
-   "name": "The Weaver's House",
-   "x": -53.6,
-   "z": -53.6,
-   "yaw": 39.4,
-   "w": 12.48,
-   "d": 9.57,
-   "home": {
-    "id": "weave",
-    "trade": "weaver",
-    "bedrooms": [
-     "double"
-    ],
-    "folk": [
-     {
-      "name": "Naomi the weaver",
-      "look": "peasantF",
-      "at": "trade",
-      "lines": [
-       "Warp first, then weft, over and under, a thousand times a day. My mother wove like this, and hers.",
-       "Ruth down the lane spins my wool. We were both widowed the same winter. We keep each other going."
-      ]
-     }
-    ],
-    "find": {
-     "kind": "cloth",
-     "who": "The cloth on the loom",
-     "lines": [
-      "A length of blue cloth half-woven on the loom, the shuttle resting in it, a pattern of little doves along its edge.",
-      "Cut into the loom’s beam: “My days are swifter than a weaver’s shuttle.” — Job 7:6"
-     ],
-     "journal": "Naomi the weaver of Hearthvale has Job 7:6 cut into her loom: “My days are swifter than a weaver’s shuttle.” She weaves doves along the edge of every cloth.",
-     "give": "",
-     "at": "trade"
-    }
-   }
-  },
-  {
-   "kind": "cottage",
    "name": "The Carpenter's House",
-   "x": -25.46,
-   "z": -50.92,
-   "yaw": 4.4,
+   "x": 11.26,
+   "z": -49.66,
+   "yaw": 47.0,
    "w": 12.48,
    "d": 12.48,
    "home": {
@@ -352,10 +391,48 @@
   },
   {
    "kind": "cottage",
+   "name": "The Weaver's House",
+   "x": -19.02,
+   "z": -65.57,
+   "yaw": 51.0,
+   "w": 12.48,
+   "d": 9.57,
+   "home": {
+    "id": "weave",
+    "trade": "weaver",
+    "bedrooms": [
+     "double"
+    ],
+    "folk": [
+     {
+      "name": "Naomi the weaver",
+      "look": "peasantF",
+      "at": "trade",
+      "lines": [
+       "Warp first, then weft, over and under, a thousand times a day. My mother wove like this, and hers.",
+       "Ruth down the lane spins my wool. We were both widowed the same winter. We keep each other going."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "cloth",
+     "who": "The cloth on the loom",
+     "lines": [
+      "A length of blue cloth half-woven on the loom, the shuttle resting in it, a pattern of little doves along its edge.",
+      "Cut into the loom’s beam: “My days are swifter than a weaver’s shuttle.” — Job 7:6"
+     ],
+     "journal": "Naomi the weaver of Hearthvale has Job 7:6 cut into her loom: “My days are swifter than a weaver’s shuttle.” She weaves doves along the edge of every cloth.",
+     "give": "",
+     "at": "trade"
+    }
+   }
+  },
+  {
+   "kind": "cottage",
    "name": "The Farmer's Cottage",
-   "x": -74.64,
-   "z": 4.02,
-   "yaw": 111.2,
+   "x": -5.48,
+   "z": -83.03,
+   "yaw": 47.0,
    "w": 12.48,
    "d": 12.48,
    "home": {
@@ -391,48 +468,10 @@
   },
   {
    "kind": "cottage",
-   "name": "Widow Ruth's Cottage",
-   "x": -58.96,
-   "z": 16.08,
-   "yaw": 131.6,
-   "w": 12.48,
-   "d": 9.57,
-   "home": {
-    "id": "ruth",
-    "trade": "widow",
-    "bedrooms": [
-     "single"
-    ],
-    "folk": [
-     {
-      "name": "Widow Ruth",
-      "look": "elder",
-      "at": "trade",
-      "lines": [
-       "Come in, come in. I don’t get many knights. I don’t get many anyone, but Naomi comes for the yarn.",
-       "That chair by the fire was my Samuel’s. I still set his cup out some mornings. Then I laugh at myself and drink it."
-      ]
-     }
-    ],
-    "find": {
-     "kind": "chair",
-     "who": "Samuel’s chair",
-     "lines": [
-      "An old armchair worn smooth on the arms, a carved cup on the hearth beside it. Burned into the back of the chair:",
-      "“Whither thou goest, I will go; and where thou lodgest, I will lodge.” — Ruth 1:16"
-     ],
-     "journal": "Widow Ruth of Hearthvale keeps her husband Samuel’s chair by the fire, Ruth 1:16 burned into its back: “Whither thou goest, I will go.”",
-     "give": "",
-     "at": "hearth"
-    }
-   }
-  },
-  {
-   "kind": "cottage",
    "name": "Amos the Shepherd's Cottage",
-   "x": -71.02,
-   "z": 45.56,
-   "yaw": 142.0,
+   "x": -54.07,
+   "z": -76.37,
+   "yaw": 143.0,
    "w": 12.48,
    "d": 14.56,
    "home": {
@@ -444,12 +483,12 @@
     ],
     "folk": [
      {
-      "name": "Amos the shepherd",
-      "look": "peasant",
+      "name": "Ada, Amos's wife",
+      "look": "peasantF",
       "at": "hearth",
       "lines": [
-       "The flock’s up on the downs with my boy tonight. I came down for my supper and I’ll go back up for the dark.",
-       "I lost one last spring, in the rocks above the Scholar’s Way. Left the ninety-nine and went looking. Found her, too."
+       "Amos is up the hill with the flock. He comes home later every night, and quieter.",
+       "He lost one last spring, in the rocks above the Scholar’s Way. Left the ninety-nine and went looking. Found her, too."
       ]
      }
     ],
@@ -464,45 +503,6 @@
      "journal": "Amos the shepherd of Hearthvale has Psalm 23 carved down his crook: “The Lord is my shepherd; I shall not want.” He left the ninety-nine for the one.",
      "give": "potion",
      "at": "trade"
-    }
-   }
-  },
-  {
-   "kind": "cottage",
-   "name": "The Beekeeper's Cottage",
-   "x": -49.58,
-   "z": 34.84,
-   "yaw": 152.2,
-   "w": 12.48,
-   "d": 11.23,
-   "home": {
-    "id": "bees",
-    "trade": "beekeeper",
-    "bedrooms": [
-     "single"
-    ],
-    "folk": [
-     {
-      "name": "Hester the beekeeper",
-      "look": "peasantF",
-      "at": "trade",
-      "lines": [
-       "Mind the smoker, it’s still warm. The bees don’t mind it; they think the meadow’s on fire and fill up on honey.",
-       "Honey never spoils, did you know? They found a jar in an old king’s tomb, still sweet. Like a good word."
-      ]
-     }
-    ],
-    "find": {
-     "kind": "honey",
-     "who": "A jar of honey",
-     "lines": [
-      "A jar of dark heather honey, the comb still in it, a label in neat letters:",
-      "“Pleasant words are as an honeycomb, sweet to the soul, and health to the bones.” — Proverbs 16:24",
-      "(You take the jar: it heals like a draught.)"
-     ],
-     "journal": "Hester the beekeeper of Hearthvale labels her honey with Proverbs 16:24: “Pleasant words are as an honeycomb, sweet to the soul.”",
-     "give": "potion",
-     "at": "shelf"
     }
    }
   },
@@ -614,9 +614,9 @@
   {
    "kind": "log",
    "name": "The Sawyer's House",
-   "x": 67.0,
-   "z": -10.72,
-   "yaw": 295.8,
+   "x": 66.32,
+   "z": 7.13,
+   "yaw": 231.0,
    "w": 13.73,
    "d": 14.98,
    "storeys": 1,
@@ -656,9 +656,9 @@
   {
    "kind": "log",
    "name": "The Cooper's House",
-   "x": 50.92,
-   "z": 14.74,
-   "yaw": 269.2,
+   "x": 23.65,
+   "z": 41.18,
+   "yaw": 223.0,
    "w": 13.73,
    "d": 14.98,
    "storeys": 1,
@@ -695,51 +695,92 @@
   },
   {
    "kind": "log",
-   "name": "Hilltop Lodge",
-   "x": 53.6,
-   "z": 50.92,
-   "yaw": 226.3,
-   "w": 14.98,
-   "d": 16.22,
-   "storeys": 2,
-   "balcony": true,
+   "name": "The Trapper's House",
+   "x": 87.17,
+   "z": -3.51,
+   "yaw": 315.8,
+   "w": 13.73,
+   "d": 14.98,
+   "storeys": 1,
+   "balcony": false,
    "home": {
-    "id": "lodge",
-    "trade": "builder",
+    "id": "trap",
+    "trade": "trapper",
+    "bedrooms": [
+     "double",
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "Leah",
+      "look": "peasantF",
+      "at": "table",
+      "lines": [
+       "Jonas sets his lines in the high wood and walks them every dawn. I mend what he wears out — which is everything.",
+       "He left something on the chest for you. He said you’d know what to do with it."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "pouch",
+     "who": "A pouch on the chest",
+     "lines": [
+      "A leather pouch, a note tied to it in Jonas’s big hand: “Bounty for the wolf that took the Ashbys’ lambs. I don’t want money for keeping the hill safe. Give it to someone who needs it more — or use it on the road.”",
+      "(You take the pouch: 20 gold.)"
+     ],
+     "journal": "Jonas the trapper of Hearthvale wouldn’t keep the bounty for the wolf he killed — he left it for me to give to someone who needs it more.",
+     "give": "gold",
+     "at": "chest"
+    }
+   }
+  },
+  {
+   "kind": "log",
+   "name": "Hannah's House",
+   "x": 71.21,
+   "z": 25.36,
+   "yaw": 288.2,
+   "w": 13.73,
+   "d": 14.98,
+   "storeys": 1,
+   "balcony": false,
+   "home": {
+    "id": "goat",
+    "trade": "dairy",
     "bedrooms": [
      "single",
      "single"
     ],
     "folk": [
      {
-      "name": "Dinah",
-      "look": "peasantF",
-      "at": "hearth",
+      "name": "Little Tom",
+      "look": "child",
+      "at": "table",
       "lines": [
-       "Father Silas built every wall of this lodge himself. He’ll tell you so, more than once.",
-       "Go on up if you like — the view from the balcony is the best in the vale."
+       "Hannah says I’m not to let the kid goats in the house. That one’s not a kid goat, it’s a visitor.",
+       "There’s cheese in the basket for you! Hannah said if a knight came by."
       ]
      }
     ],
     "find": {
-     "kind": "book",
-     "who": "Old Silas’s Bible",
+     "kind": "basket",
+     "who": "A basket by the hearth",
      "lines": [
-      "A Bible worn soft as cloth, open on the bed-shelf. A pressed harebell marks Psalm 90:",
-      "“Let the beauty of the Lord our God be upon us: and establish thou the work of our hands upon us.”"
+      "A basket with a cloth over it and a note: “For the knight, if he comes by — goat’s-milk cheese and a flask of honey-milk. God keep you. — Hannah.”",
+      "(You take the flask: a healing draught.)"
      ],
-     "journal": "In Hilltop Lodge, Old Silas’s Bible, a harebell pressed at Psalm 90:17: “establish thou the work of our hands.” He built the lodge log by log and prayed over every one.",
-     "give": "",
-     "at": "left"
+     "journal": "Hannah the goatherd left a basket out for me in her house up the hill at Hearthvale: cheese and a flask of honey-milk. “Given to hospitality.” (Romans 12:13)",
+     "give": "potion",
+     "at": "hearth"
     }
    }
   },
   {
    "kind": "log",
    "name": "The High House",
-   "x": 40.2,
-   "z": 72.36,
-   "yaw": 203.2,
+   "x": 35.85,
+   "z": 66.22,
+   "yaw": 151.1,
    "w": 14.98,
    "d": 16.22,
    "storeys": 2,
@@ -786,83 +827,42 @@
   },
   {
    "kind": "log",
-   "name": "The Trapper's House",
-   "x": 69.68,
-   "z": 32.16,
-   "yaw": 251.8,
-   "w": 13.73,
-   "d": 14.98,
-   "storeys": 1,
-   "balcony": false,
+   "name": "Hilltop Lodge",
+   "x": 66.75,
+   "z": 59.48,
+   "yaw": 216.8,
+   "w": 14.98,
+   "d": 16.22,
+   "storeys": 2,
+   "balcony": true,
    "home": {
-    "id": "trap",
-    "trade": "trapper",
-    "bedrooms": [
-     "double",
-     "single"
-    ],
-    "folk": [
-     {
-      "name": "Leah",
-      "look": "peasantF",
-      "at": "table",
-      "lines": [
-       "Jonas sets his lines in the high wood and walks them every dawn. I mend what he wears out — which is everything.",
-       "He left something on the chest for you. He said you’d know what to do with it."
-      ]
-     }
-    ],
-    "find": {
-     "kind": "pouch",
-     "who": "A pouch on the chest",
-     "lines": [
-      "A leather pouch, a note tied to it in Jonas’s big hand: “Bounty for the wolf that took the Ashbys’ lambs. I don’t want money for keeping the hill safe. Give it to someone who needs it more — or use it on the road.”",
-      "(You take the pouch: 20 gold.)"
-     ],
-     "journal": "Jonas the trapper of Hearthvale wouldn’t keep the bounty for the wolf he killed — he left it for me to give to someone who needs it more.",
-     "give": "gold",
-     "at": "chest"
-    }
-   }
-  },
-  {
-   "kind": "log",
-   "name": "Hannah's House",
-   "x": 80.4,
-   "z": 6.7,
-   "yaw": 276.6,
-   "w": 13.73,
-   "d": 14.98,
-   "storeys": 1,
-   "balcony": false,
-   "home": {
-    "id": "goat",
-    "trade": "dairy",
+    "id": "lodge",
+    "trade": "builder",
     "bedrooms": [
      "single",
      "single"
     ],
     "folk": [
      {
-      "name": "Little Tom",
-      "look": "child",
-      "at": "table",
+      "name": "Dinah",
+      "look": "peasantF",
+      "at": "hearth",
       "lines": [
-       "Hannah says I’m not to let the kid goats in the house. That one’s not a kid goat, it’s a visitor.",
-       "There’s cheese in the basket for you! Hannah said if a knight came by."
+       "Father Silas built every wall of this lodge himself. He’ll tell you so, more than once.",
+       "Go on up if you like — the view from the balcony is the best in the vale."
       ]
      }
     ],
     "find": {
-     "kind": "basket",
-     "who": "A basket by the hearth",
+     "kind": "book",
+     "who": "Old Silas’s Bible",
      "lines": [
-      "A basket with a cloth over it and a note: “For the knight, if he comes by — goat’s-milk cheese and a flask of honey-milk. God keep you. — Hannah.”",
-      "(You take the flask: a healing draught.)"
+      "A Bible worn soft as cloth, open on the bed-shelf. A pressed harebell marks Psalm 90:",
+      "“Let the beauty of the Lord our God be upon us: and establish thou the work of our hands upon us.”"
      ],
-     "journal": "Hannah the goatherd left a basket out for me in her house up the hill at Hearthvale: cheese and a flask of honey-milk. “Given to hospitality.” (Romans 12:13)",
-     "give": "potion",
-     "at": "hearth"
+     "journal": "In Hilltop Lodge, Old Silas’s Bible, a harebell pressed at Psalm 90:17: “establish thou the work of our hands.” He built the lodge log by log and prayed over every one.",
+     "give": "",
+     "at": "left"
     }
    }
   },
@@ -910,9 +910,9 @@
   {
    "kind": "log",
    "name": "The Down House",
-   "x": -80.4,
-   "z": 25.46,
-   "yaw": 96.7,
+   "x": -55.66,
+   "z": 19.21,
+   "yaw": 46.2,
    "w": 13.73,
    "d": 14.98,
    "storeys": 1,
@@ -949,79 +949,11 @@
    }
   },
   {
-   "kind": "barn",
-   "name": "The Barn",
-   "x": -42.88,
-   "z": -67.0,
-   "yaw": 50.2,
-   "w": 14.4,
-   "d": 19.2
-  },
-  {
-   "kind": "pen",
-   "name": "The Goat Pen",
-   "x": -21.44,
-   "z": -69.68,
-   "yaw": 341.6,
-   "w": 10.0,
-   "d": 8.0
-  },
-  {
-   "kind": "watchtower",
-   "name": "The Watchtower",
-   "x": 28.89,
-   "z": -64.88,
-   "yaw": 0.0,
-   "w": 5.76,
-   "d": 5.76
-  },
-  {
-   "kind": "log",
-   "name": "The Watchman's House",
-   "x": 5.36,
-   "z": -67.0,
-   "yaw": 331.1,
-   "w": 14.98,
-   "d": 16.22,
-   "storeys": 2,
-   "balcony": true,
-   "home": {
-    "id": "watch",
-    "trade": "watch",
-    "bedrooms": [
-     "double",
-     "study"
-    ],
-    "folk": [
-     {
-      "name": "Judith",
-      "look": "elder",
-      "at": "hearth",
-      "lines": [
-       "My Caleb keeps the tower, and I keep Caleb fed. Somebody has to watch the watchman.",
-       "His logbook’s upstairs on the desk. He writes in it every night, even when nothing happens."
-      ]
-     }
-    ],
-    "find": {
-     "kind": "log",
-     "who": "Caleb’s watch-book",
-     "lines": [
-      "A logbook, every night entered in a careful hand: “Clear. Wind from the west. Nothing on the road.” Night after night. On the first page:",
-      "“Watchman, what of the night? The watchman said, The morning cometh.” — Isaiah 21:11-12"
-     ],
-     "journal": "Caleb the watchman of Hearthvale keeps a log of every night from his tower: “Watchman, what of the night? … The morning cometh.” (Isaiah 21:11-12)",
-     "give": "",
-     "at": "right"
-    }
-   }
-  },
-  {
    "kind": "log",
    "name": "The Lake House",
-   "x": -73.7,
-   "z": -34.84,
-   "yaw": 69.8,
+   "x": -72.95,
+   "z": 30.43,
+   "yaw": 47.8,
    "w": 14.98,
    "d": 16.22,
    "storeys": 2,
@@ -1058,65 +990,153 @@
    }
   },
   {
+   "kind": "barn",
+   "name": "The Barn",
+   "x": 41.39,
+   "z": -98.12,
+   "yaw": 226.2,
+   "w": 14.4,
+   "d": 19.2
+  },
+  {
+   "kind": "pen",
+   "name": "The Goat Pen",
+   "x": 23.93,
+   "z": -111.66,
+   "yaw": 47.0,
+   "w": 10.0,
+   "d": 8.0
+  },
+  {
+   "kind": "watchtower",
+   "name": "The Watchtower",
+   "x": 35.22,
+   "z": -72.43,
+   "yaw": 47.0,
+   "w": 5.76,
+   "d": 5.76
+  },
+  {
+   "kind": "log",
+   "name": "The Watchman's House",
+   "x": 19.92,
+   "z": -64.82,
+   "yaw": 47.8,
+   "w": 14.98,
+   "d": 16.22,
+   "storeys": 2,
+   "balcony": true,
+   "home": {
+    "id": "watch",
+    "trade": "watch",
+    "bedrooms": [
+     "double",
+     "study"
+    ],
+    "folk": [
+     {
+      "name": "Judith",
+      "look": "elder",
+      "at": "hearth",
+      "lines": [
+       "My Caleb keeps the tower, and I keep Caleb fed. Somebody has to watch the watchman.",
+       "His logbook’s upstairs on the desk. He writes in it every night, even when nothing happens."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "log",
+     "who": "Caleb’s watch-book",
+     "lines": [
+      "A logbook, every night entered in a careful hand: “Clear. Wind from the west. Nothing on the road.” Night after night. On the first page:",
+      "“Watchman, what of the night? The watchman said, The morning cometh.” — Isaiah 21:11-12"
+     ],
+     "journal": "Caleb the watchman of Hearthvale keeps a log of every night from his tower: “Watchman, what of the night? … The morning cometh.” (Isaiah 21:11-12)",
+     "give": "",
+     "at": "right"
+    }
+   }
+  },
+  {
+   "kind": "tomb",
+   "name": "The Shepherds' Tomb",
+   "x": -62.43,
+   "z": -112.86,
+   "yaw": 55.0,
+   "w": 5.0,
+   "d": 6.0
+  },
+  {
+   "kind": "pasture",
+   "name": "The Sheep Pasture",
+   "x": -42.44,
+   "z": -107.91,
+   "yaw": 55.0,
+   "w": 28.0,
+   "d": 17.0,
+   "gate": -1,
+   "sheep": 9
+  },
+  {
    "kind": "garden",
    "name": "The Farmer's Garden",
-   "x": -64.32,
-   "z": -8.04,
-   "yaw": 0,
+   "x": -2.57,
+   "z": -100.82,
+   "yaw": 47.0,
    "w": 8.0,
    "d": 5.0
   },
   {
    "kind": "garden",
    "name": "Keturah's Peas",
-   "x": -50.92,
-   "z": -5.36,
-   "yaw": 90,
+   "x": -24.69,
+   "z": -85.89,
+   "yaw": 47.0,
    "w": 6.0,
    "d": 4.0
   },
   {
    "kind": "hives",
    "name": "The Beehives",
-   "x": -61.64,
-   "z": 53.6,
-   "yaw": 0,
+   "x": -22.91,
+   "z": -55.53,
+   "yaw": 317.0,
    "w": 5.0,
    "d": 3.0
   },
   {
    "kind": "woodpile",
    "name": "Woodpile",
-   "x": 77.72,
-   "z": -18.76,
-   "yaw": 90,
+   "x": 47.17,
+   "z": 5.68,
+   "yaw": 137.0,
    "w": 3.0,
    "d": 1.2
   },
   {
    "kind": "woodpile",
    "name": "Woodpile",
-   "x": -9.38,
-   "z": -57.62,
-   "yaw": 0,
+   "x": -12.37,
+   "z": -37.5,
+   "yaw": 47.0,
    "w": 3.0,
    "d": 1.2
   },
   {
    "kind": "washing",
    "name": "Washing Line",
-   "x": -41.54,
-   "z": -50.92,
-   "yaw": 60,
+   "x": -30.04,
+   "z": -77.21,
+   "yaw": 147.0,
    "w": 6.0,
    "d": 0.2
   },
   {
    "kind": "henhouse",
    "name": "Hen House",
-   "x": -37.52,
-   "z": -42.88,
-   "yaw": 200,
+   "x": 4.94,
+   "z": -88.35,
+   "yaw": 67.0,
    "w": 2.4,
    "d": 1.8
   }
@@ -1124,97 +1144,141 @@
  "lanes": [
   {
    "points": [
-    -5.78,
-    -11.08,
-    -4.84,
-    -4.51
+    -6.21,
+    -3.05,
+    -14.89,
+    -8.41
    ]
   },
   {
    "points": [
+    -1.93,
+    -22.3,
+    13.52,
+    -25.68
+   ]
+  },
+  {
+   "points": [
+    -32.54,
+    -27.6,
+    -42.78,
+    -37.14
+   ]
+  },
+  {
+   "points": [
+    -35.47,
+    -30.32,
+    -19.74,
+    -45.73,
+    -0.65,
+    -66.22,
+    16.45,
+    -83.09,
+    21.6,
+    -97.42,
+    29.79,
+    -106.2
+   ]
+  },
+  {
+   "points": [
+    -35.47,
+    -30.32,
+    -41.82,
+    -49.91,
+    -39.69,
+    -69.8,
+    -38.82,
+    -85.39,
+    -31.79,
+    -100.45,
+    -35.48,
+    -103.03,
+    -34.82,
+    -113.56,
+    -49.49,
+    -103.08,
+    -49.4,
+    -112.79,
+    -52.27,
+    -114.79,
+    -57.11,
+    -109.13,
+    -58.83,
+    -110.34
+   ]
+  },
+  {
+   "points": [
+    -28.77,
+    -0.84,
+    -42.46,
+    12.38,
+    -45.42,
+    28.75,
+    -60.52,
+    42.02
+   ]
+  },
+  {
+   "points": [
+    15.27,
+    14.24,
+    27.83,
+    19.1,
+    41.18,
+    16.51,
+    50.16,
+    30.34,
+    46.46,
+    46.04,
+    52.42,
+    54.32,
+    60.8,
+    51.2
+   ]
+  },
+  {
+   "points": [
+    -0.76,
+    51.24,
+    14.87,
+    33.0,
     15.64,
     14.58,
-    18.76,
-    40.2,
+    35.96,
+    8.91,
+    46.6,
+    -0.31,
+    54.32,
+    -12.26,
+    51.09,
+    -23.46
+   ]
+  },
+  {
+   "points": [
+    27.83,
+    19.1,
     9.1,
     41.0
    ]
   },
   {
    "points": [
-    -14.78,
-    -29.58,
-    2.68,
-    -34.84,
-    18.76,
-    -58.96,
-    46.63,
-    -65.93,
-    69.68,
-    -99.16
-   ]
-  },
-  {
-   "points": [
-    15.64,
-    14.58,
-    40.2,
-    5.36,
-    45.64,
-    -17.61
-   ]
-  },
-  {
-   "points": [
-    25.16,
-    -36.7,
-    34.84,
-    -50.92
-   ]
-  },
-  {
-   "points": [
-    -39.78,
-    -10.08,
-    -53.6,
-    2.68,
-    -75.04,
-    18.76
-   ]
-  },
-  {
-   "points": [
-    -26.78,
-    -2.58,
-    -35.84,
-    7.18
-   ]
-  },
-  {
-   "points": [
-    -28.78,
-    -29.58,
-    -26.8,
-    -40.2,
-    -40.2,
-    -56.28
-   ]
-  },
-  {
-   "points": [
-    18.76,
-    40.2,
-    45.56,
-    58.96,
-    64.32,
-    40.2
+    51.09,
+    -23.46,
+    33.34,
+    -45.48
    ]
   }
  ],
  "palisade": {
   "radius": 80.4,
-  "from_deg": -110.0,
-  "to_deg": -45.0,
+  "from_deg": -78.0,
+  "to_deg": -48.5,
   "gate_deg": -54.7,
   "gate_width": 5.0
  },
@@ -1225,6 +1289,7 @@
    "at": "The Weaver's House",
    "sit": true,
    "lines": [
+    "Have you heard it? Something under Hearthvale, of a night. Ask Amos the shepherd — he hears more than the rest of us, up on that hill.",
     "Sit a while, if your legs are tired. I’ve sat on this porch fifty summers.",
     "I taught my daughter her letters from the Psalms, and she taught hers. “Thy word is a lamp unto my feet.”",
     "The new houses up the hill? Young folk like a view. I like my own front step."
@@ -1240,6 +1305,7 @@
    "at": "The Carpenter's House",
    "sit": true,
    "lines": [
+    "The chapel’s been barred from the inside since the new moon. Nobody’s found another way in. Mind you, nobody’s asked Amos.",
     "Whittling a whistle for the miller’s boy. Hold still and you’ll hear it when it’s done.",
     "Barnabas means “son of encouragement”. I try to live up to it — come by any time you need a kind word.",
     "The sawmill’s brought work to the vale. Good timber off the hill, good planks for the porches."
@@ -1339,32 +1405,33 @@
    "name": "Widow Hannah",
    "look": "elder",
    "at": "Hearthvale Chapel",
-   "offset": [
-    -0.5,
-    -14.5
-   ],
-   "face": 5.7,
+   "face": 322.7,
    "lines": [
     "I come up to the churchyard most days. I can’t go down to him, but I can stand over him.",
     "The lamb’s in good hands now. I sleep easier for it."
+   ],
+   "offset": [
+    9.52,
+    -10.95
    ]
   },
   {
    "name": "Brother Silas",
    "look": "brother",
    "at": "Hearthvale Chapel",
-   "offset": [
-    17.6,
-    -4.4
-   ],
-   "face": 90.0,
+   "face": 47.0,
    "lines": [
+    "When a shepherd died, the brothers carried him up the sheep hill to the old tomb, and down. Down to us. Ask Amos where the door is.",
     "The brothers kept the lamps below for four hundred years. Then the shadow came, and we came up, and the lamps went out.",
     "Brother Hollis says we’ll go back down when the chapel’s clean. I’ll believe it when I hear the bell."
    ],
    "after": [
     "The bell! We take the lamps down tomorrow. Four hundred years, and we nearly let them go out.",
     "Matins from the old psalter every morning now, if it’s come home."
+   ],
+   "offset": [
+    15.87,
+    8.79
    ]
   },
   {
@@ -1386,6 +1453,1514 @@
     "I grease the gears. Mister Gideon says a squeak is the mill asking for help.",
     "The wheel turns the shaft, the shaft turns the cogs — all from the river! Isn’t it wonderful?"
    ]
+  },
+  {
+   "name": "Amos the Shepherd",
+   "look": "elder",
+   "at": "The Sheep Pasture",
+   "work": true,
+   "offset": [
+    10.39,
+    3.12
+   ],
+   "face": 255.0,
+   "lines": [
+    "Up here with the flock since I could walk. Fifty years on this hill.",
+    "The flock won’t graze up by the old tomb after dusk. They stand in a ring facing the stone door and bleat, every one of them.",
+    "“The Lord is my shepherd; I shall not want.” My father carved it on my first crook. It’s on this one too."
+   ],
+   "after": [
+    "The flock grazes up by the tomb again, bold as you like. Whatever was down there, it’s quiet now.",
+    "You went down, didn’t you. God keep you, knight. I heard the bell from up here."
+   ]
   }
+ ],
+ "terrain": {
+  "relief": [
+   {
+    "kind": "slope",
+    "x": 5.398690919903316,
+    "z": 5.031663234413212,
+    "nx": 0.7315359888411838,
+    "nz": 0.681802828558339,
+    "d0": 24.0,
+    "d1": 96.0,
+    "rise": 7.0
+   },
+   {
+    "kind": "slope",
+    "x": 5.398690919903316,
+    "z": 5.031663234413212,
+    "nx": -0.7315359888411838,
+    "nz": -0.681802828558339,
+    "d0": 46.0,
+    "d1": 100.0,
+    "rise": 3.0
+   },
+   {
+    "kind": "hill",
+    "x": -54.49,
+    "z": -48.05,
+    "r": 24.0,
+    "h": 1.4
+   }
+  ],
+  "pads": [
+   {
+    "name": "The Town Square",
+    "corners": [
+     [
+      -45.91,
+      -15.45
+     ],
+     [
+      -24.7,
+      4.32
+     ],
+     [
+      -21.36,
+      -41.78
+     ],
+     [
+      -0.15,
+      -22.01
+     ]
+    ],
+    "blend": 6.0
+   },
+   {
+    "name": "Hearthvale Chapel",
+    "corners": [
+     [
+      -68.46,
+      -50.96
+     ],
+     [
+      -47.69,
+      -31.59
+     ],
+     [
+      -58.37,
+      -61.78
+     ],
+     [
+      -37.6,
+      -42.41
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Widow Ruth's Cottage",
+    "corners": [
+     [
+      -51.47,
+      -13.42
+     ],
+     [
+      -41.55,
+      -22.67
+     ],
+     [
+      -61.35,
+      -24.01
+     ],
+     [
+      -51.42,
+      -33.26
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Beekeeper's Cottage",
+    "corners": [
+     [
+      -30.51,
+      -58.64
+     ],
+     [
+      -40.1,
+      -46.8
+     ],
+     [
+      -19.26,
+      -49.52
+     ],
+     [
+      -28.85,
+      -37.69
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Martha's Bakehouse",
+    "corners": [
+     [
+      -10.85,
+      -34.73
+     ],
+     [
+      1.51,
+      -23.83
+     ],
+     [
+      0.79,
+      -47.93
+     ],
+     [
+      13.15,
+      -37.03
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Carpenter's House",
+    "corners": [
+     [
+      1.03,
+      -49.3
+     ],
+     [
+      13.08,
+      -38.06
+     ],
+     [
+      10.9,
+      -59.89
+     ],
+     [
+      22.96,
+      -48.65
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Weaver's House",
+    "corners": [
+     [
+      -28.07,
+      -63.58
+     ],
+     [
+      -17.53,
+      -55.04
+     ],
+     [
+      -18.96,
+      -74.84
+     ],
+     [
+      -8.41,
+      -66.3
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Farmer's Cottage",
+    "corners": [
+     [
+      -15.71,
+      -82.67
+     ],
+     [
+      -3.66,
+      -71.43
+     ],
+     [
+      -5.84,
+      -93.26
+     ],
+     [
+      6.22,
+      -82.02
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Amos the Shepherd's Cottage",
+    "corners": [
+     [
+      -53.27,
+      -65.4
+     ],
+     [
+      -42.1,
+      -80.22
+     ],
+     [
+      -64.84,
+      -74.11
+     ],
+     [
+      -53.67,
+      -88.94
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Hearth & Home Inn",
+    "corners": [
+     [
+      -15.89,
+      14.56
+     ],
+     [
+      -29.67,
+      1.71
+     ],
+     [
+      -27.51,
+      27.02
+     ],
+     [
+      -41.29,
+      14.17
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Sawyer's House",
+    "corners": [
+     [
+      77.87,
+      6.36
+     ],
+     [
+      62.03,
+      -6.46
+     ],
+     [
+      67.97,
+      18.59
+     ],
+     [
+      52.13,
+      5.76
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Cooper's House",
+    "corners": [
+     [
+      35.19,
+      42.03
+     ],
+     [
+      21.29,
+      27.12
+     ],
+     [
+      23.69,
+      52.75
+     ],
+     [
+      9.79,
+      37.85
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Trapper's House",
+    "corners": [
+     [
+      87.45,
+      -15.08
+     ],
+     [
+      73.24,
+      -0.47
+     ],
+     [
+      98.73,
+      -4.11
+     ],
+     [
+      84.52,
+      10.5
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Hannah's House",
+    "corners": [
+     [
+      76.82,
+      15.24
+     ],
+     [
+      57.46,
+      21.6
+     ],
+     [
+      81.73,
+      30.18
+     ],
+     [
+      62.37,
+      36.55
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The High House",
+    "corners": [
+     [
+      38.88,
+      78.3
+     ],
+     [
+      49.33,
+      59.37
+     ],
+     [
+      24.01,
+      70.09
+     ],
+     [
+      34.46,
+      51.16
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Hilltop Lodge",
+    "corners": [
+     [
+      79.01,
+      61.69
+     ],
+     [
+      66.05,
+      44.38
+     ],
+     [
+      65.41,
+      71.86
+     ],
+     [
+      52.46,
+      54.55
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Miller's House",
+    "corners": [
+     [
+      -11.62,
+      66.41
+     ],
+     [
+      0.07,
+      49.71
+     ],
+     [
+      -24.5,
+      57.38
+     ],
+     [
+      -12.81,
+      40.69
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Down House",
+    "corners": [
+     [
+      -67.23,
+      19.01
+     ],
+     [
+      -52.52,
+      33.12
+     ],
+     [
+      -56.34,
+      7.66
+     ],
+     [
+      -41.63,
+      21.76
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Lake House",
+    "corners": [
+     [
+      -85.4,
+      30.6
+     ],
+     [
+      -69.39,
+      45.12
+     ],
+     [
+      -74.0,
+      18.02
+     ],
+     [
+      -57.98,
+      32.54
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Barn",
+    "corners": [
+     [
+      54.72,
+      -96.7
+     ],
+     [
+      39.41,
+      -111.38
+     ],
+     [
+      43.37,
+      -84.86
+     ],
+     [
+      28.06,
+      -99.54
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Goat Pen",
+    "corners": [
+     [
+      16.18,
+      -110.68
+     ],
+     [
+      23.49,
+      -103.86
+     ],
+     [
+      24.37,
+      -119.46
+     ],
+     [
+      31.68,
+      -112.64
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Watchtower",
+    "corners": [
+     [
+      29.74,
+      -72.24
+     ],
+     [
+      35.41,
+      -66.95
+     ],
+     [
+      35.03,
+      -77.91
+     ],
+     [
+      40.7,
+      -72.62
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Watchman's House",
+    "corners": [
+     [
+      7.47,
+      -64.65
+     ],
+     [
+      23.48,
+      -50.13
+     ],
+     [
+      18.87,
+      -77.23
+     ],
+     [
+      34.89,
+      -62.71
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Shepherds' Tomb",
+    "corners": [
+     [
+      -67.71,
+      -112.29
+     ],
+     [
+      -61.16,
+      -107.7
+     ],
+     [
+      -63.7,
+      -118.02
+     ],
+     [
+      -57.15,
+      -113.43
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Farmer's Garden",
+    "corners": [
+     [
+      -8.54,
+      -99.55
+     ],
+     [
+      -3.42,
+      -94.78
+     ],
+     [
+      -1.72,
+      -106.86
+     ],
+     [
+      3.4,
+      -102.09
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Keturah's Peas",
+    "corners": [
+     [
+      -29.61,
+      -85.01
+     ],
+     [
+      -25.22,
+      -80.92
+     ],
+     [
+      -24.16,
+      -90.86
+     ],
+     [
+      -19.77,
+      -86.77
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Beehives",
+    "corners": [
+     [
+      -23.76,
+      -59.75
+     ],
+     [
+      -27.17,
+      -56.09
+     ],
+     [
+      -18.65,
+      -54.97
+     ],
+     [
+      -22.06,
+      -51.31
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Woodpile",
+    "corners": [
+     [
+      47.91,
+      8.56
+     ],
+     [
+      50.09,
+      6.21
+     ],
+     [
+      44.25,
+      5.15
+     ],
+     [
+      46.43,
+      2.8
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Woodpile",
+    "corners": [
+     [
+      -15.25,
+      -36.76
+     ],
+     [
+      -12.9,
+      -34.58
+     ],
+     [
+      -11.84,
+      -40.42
+     ],
+     [
+      -9.49,
+      -38.24
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Washing Line",
+    "corners": [
+     [
+      -27.28,
+      -74.11
+     ],
+     [
+      -26.09,
+      -75.95
+     ],
+     [
+      -33.99,
+      -78.47
+     ],
+     [
+      -32.8,
+      -80.31
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Hen House",
+    "corners": [
+     [
+      2.33,
+      -87.07
+     ],
+     [
+      5.83,
+      -85.58
+     ],
+     [
+      4.05,
+      -91.12
+     ],
+     [
+      7.55,
+      -89.63
+     ]
+    ],
+    "blend": 5.0
+   }
+  ],
+  "grade": [
+   {
+    "points": [
+     -6.21,
+     -3.05,
+     -14.89,
+     -8.41
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -1.93,
+     -22.3,
+     13.52,
+     -25.68
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -32.54,
+     -27.6,
+     -42.78,
+     -37.14
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -35.47,
+     -30.32,
+     -19.74,
+     -45.73,
+     -0.65,
+     -66.22,
+     16.45,
+     -83.09,
+     21.6,
+     -97.42,
+     29.79,
+     -106.2
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -35.47,
+     -30.32,
+     -41.82,
+     -49.91,
+     -39.69,
+     -69.8,
+     -38.82,
+     -85.39,
+     -31.79,
+     -100.45,
+     -35.48,
+     -103.03,
+     -34.82,
+     -113.56,
+     -49.49,
+     -103.08,
+     -49.4,
+     -112.79,
+     -52.27,
+     -114.79,
+     -57.11,
+     -109.13,
+     -58.83,
+     -110.34
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -28.77,
+     -0.84,
+     -42.46,
+     12.38,
+     -45.42,
+     28.75,
+     -60.52,
+     42.02
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     15.27,
+     14.24,
+     27.83,
+     19.1,
+     41.18,
+     16.51,
+     50.16,
+     30.34,
+     46.46,
+     46.04,
+     52.42,
+     54.32,
+     60.8,
+     51.2
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -0.76,
+     51.24,
+     14.87,
+     33.0,
+     15.64,
+     14.58,
+     35.96,
+     8.91,
+     46.6,
+     -0.31,
+     54.32,
+     -12.26,
+     51.09,
+     -23.46
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     27.83,
+     19.1,
+     9.1,
+     41.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     51.09,
+     -23.46,
+     33.34,
+     -45.48
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   }
+  ],
+  "clear": [
+   [
+    -23.0,
+    -18.7,
+    7.7
+   ],
+   [
+    -23.5,
+    -2.8,
+    9.2
+   ],
+   [
+    -18.8,
+    -7.9,
+    9.2
+   ],
+   [
+    -14.0,
+    -13.0,
+    9.2
+   ],
+   [
+    -38.9,
+    -17.1,
+    9.2
+   ],
+   [
+    -34.1,
+    -22.2,
+    9.2
+   ],
+   [
+    -29.4,
+    -27.4,
+    9.2
+   ],
+   [
+    -15.3,
+    -30.0,
+    11.8
+   ],
+   [
+    -28.4,
+    -11.5,
+    6.7
+   ],
+   [
+    -7.2,
+    -20.4,
+    6.9
+   ],
+   [
+    -54.5,
+    -48.0,
+    18.9
+   ],
+   [
+    -52.2,
+    -22.7,
+    13.9
+   ],
+   [
+    -29.1,
+    -48.9,
+    14.4
+   ],
+   [
+    0.4,
+    -36.5,
+    16.0
+   ],
+   [
+    11.3,
+    -49.7,
+    14.8
+   ],
+   [
+    -19.0,
+    -65.6,
+    13.9
+   ],
+   [
+    -5.5,
+    -83.0,
+    14.8
+   ],
+   [
+    -54.1,
+    -76.4,
+    15.6
+   ],
+   [
+    -2.2,
+    38.9,
+    13.7
+   ],
+   [
+    40.0,
+    -6.5,
+    15.1
+   ],
+   [
+    -29.5,
+    13.5,
+    15.3
+   ],
+   [
+    66.3,
+    7.1,
+    16.2
+   ],
+   [
+    23.6,
+    41.2,
+    16.2
+   ],
+   [
+    87.2,
+    -3.5,
+    16.2
+   ],
+   [
+    71.2,
+    25.4,
+    16.2
+   ],
+   [
+    35.9,
+    66.2,
+    17.0
+   ],
+   [
+    66.8,
+    59.5,
+    17.0
+   ],
+   [
+    -13.2,
+    54.9,
+    16.2
+   ],
+   [
+    -55.7,
+    19.2,
+    16.2
+   ],
+   [
+    -73.0,
+    30.4,
+    17.0
+   ],
+   [
+    41.4,
+    -98.1,
+    18.0
+   ],
+   [
+    23.9,
+    -111.7,
+    12.4
+   ],
+   [
+    35.2,
+    -72.4,
+    10.1
+   ],
+   [
+    19.9,
+    -64.8,
+    17.0
+   ],
+   [
+    -62.4,
+    -112.9,
+    9.9
+   ],
+   [
+    -42.4,
+    -107.9,
+    22.4
+   ],
+   [
+    -2.6,
+    -100.8,
+    10.7
+   ],
+   [
+    -24.7,
+    -85.9,
+    9.6
+   ],
+   [
+    -22.9,
+    -55.5,
+    8.9
+   ],
+   [
+    47.2,
+    5.7,
+    7.6
+   ],
+   [
+    -12.4,
+    -37.5,
+    7.6
+   ],
+   [
+    -30.0,
+    -77.2,
+    9.0
+   ],
+   [
+    4.9,
+    -88.3,
+    7.5
+   ],
+   [
+    -35.5,
+    -30.3,
+    7.0
+   ],
+   [
+    -41.8,
+    -49.9,
+    7.0
+   ],
+   [
+    -39.7,
+    -69.8,
+    7.0
+   ],
+   [
+    -38.8,
+    -85.4,
+    7.0
+   ],
+   [
+    -31.8,
+    -100.5,
+    7.0
+   ],
+   [
+    -35.5,
+    -103.0,
+    7.0
+   ],
+   [
+    -34.8,
+    -113.6,
+    7.0
+   ],
+   [
+    -49.5,
+    -103.1,
+    7.0
+   ],
+   [
+    -49.4,
+    -112.8,
+    7.0
+   ],
+   [
+    -52.3,
+    -114.8,
+    7.0
+   ],
+   [
+    -57.1,
+    -109.1,
+    7.0
+   ],
+   [
+    -58.8,
+    -110.3,
+    7.0
+   ]
+  ]
+ },
+ "trees": [
+  [
+   -66.49,
+   61.85,
+   "Willow"
+  ],
+  [
+   -44.03,
+   78.63,
+   "Willow"
+  ],
+  [
+   -38.52,
+   69.94,
+   "Willow"
+  ],
+  [
+   -50.61,
+   47.91,
+   "Willow"
+  ],
+  [
+   -32.59,
+   62.83,
+   "Willow"
+  ],
+  [
+   -36.45,
+   31.72,
+   "Willow"
+  ],
+  [
+   6.5,
+   21.48,
+   "Willow"
+  ],
+  [
+   21.91,
+   4.77,
+   "Willow"
+  ],
+  [
+   8.07,
+   -16.22,
+   "Willow"
+  ],
+  [
+   18.97,
+   -31.19,
+   "Willow"
+  ],
+  [
+   37.73,
+   -50.75,
+   "Willow"
+  ],
+  [
+   46.68,
+   -57.77,
+   "Willow"
+  ],
+  [
+   62.16,
+   -38.91,
+   "Willow"
+  ],
+  [
+   68.09,
+   -42.01,
+   "Willow"
+  ],
+  [
+   74.76,
+   -48.46,
+   "Willow"
+  ],
+  [
+   80.85,
+   -54.94,
+   "Willow"
+  ],
+  [
+   -57.98,
+   -12.06,
+   "Orchard"
+  ],
+  [
+   -62.71,
+   -20.01,
+   "Orchard"
+  ],
+  [
+   4.36,
+   -61.97,
+   "Orchard"
+  ],
+  [
+   -16.47,
+   -88.67,
+   "Orchard"
+  ],
+  [
+   -10.73,
+   -93.5,
+   "Orchard"
+  ],
+  [
+   -60.94,
+   -63.49,
+   "Orchard"
+  ],
+  [
+   79.14,
+   13.12,
+   "Orchard"
+  ],
+  [
+   29.58,
+   54.02,
+   "Orchard"
+  ],
+  [
+   94.04,
+   -15.63,
+   "Orchard"
+  ],
+  [
+   99.92,
+   -8.9,
+   "Orchard"
+  ],
+  [
+   86.16,
+   23.74,
+   "Orchard"
+  ],
+  [
+   32.55,
+   81.86,
+   "Orchard"
+  ],
+  [
+   25.1,
+   75.37,
+   "Orchard"
+  ],
+  [
+   -17.44,
+   67.76,
+   "Orchard"
+  ],
+  [
+   -24.87,
+   64.46,
+   "Orchard"
+  ],
+  [
+   -80.94,
+   18.46,
+   "Orchard"
+  ],
+  [
+   51.65,
+   -82.4,
+   "Oak"
+  ],
+  [
+   89.54,
+   14.02,
+   "Oak"
+  ],
+  [
+   24.48,
+   -90.77,
+   "Oak"
+  ],
+  [
+   81.22,
+   49.57,
+   "Oak"
+  ],
+  [
+   -8.64,
+   -49.26,
+   "Oak"
+  ],
+  [
+   -55.78,
+   54.53,
+   "Oak"
+  ],
+  [
+   -40.77,
+   3.22,
+   "Oak"
+  ],
+  [
+   69.65,
+   -24.71,
+   "Oak"
+  ],
+  [
+   -48.57,
+   -57.87,
+   "Oak"
+  ],
+  [
+   43.03,
+   -64.5,
+   "Oak"
+  ],
+  [
+   74.15,
+   -14.9,
+   "Oak"
+  ],
+  [
+   -79.87,
+   -1.59,
+   "Oak"
+  ],
+  [
+   95.25,
+   16.78,
+   "Oak"
+  ],
+  [
+   -68.29,
+   -6.9,
+   "Oak"
+  ],
+  [
+   -16.12,
+   -41.46,
+   "Oak"
+  ],
+  [
+   19.75,
+   53.91,
+   "Oak"
+  ],
+  [
+   -70.13,
+   -59.3,
+   "Oak"
+  ],
+  [
+   9.41,
+   86.02,
+   "Oak"
+  ],
+  [
+   34.83,
+   -87.16,
+   "Oak"
+  ],
+  [
+   19.47,
+   95.98,
+   "Oak"
+  ],
+  [
+   -87.29,
+   -3.12,
+   "Oak"
+  ],
+  [
+   -71.2,
+   -23.96,
+   "Oak"
+  ],
+  [
+   26.01,
+   87.31,
+   "Oak"
+  ],
+  [
+   88.78,
+   36.41,
+   "Oak"
+  ],
+  [
+   -77.62,
+   52.3,
+   "Oak"
+  ],
+  [
+   -68.95,
+   -32.22,
+   "Oak"
+  ],
+  [
+   -75.35,
+   62.66,
+   "Oak"
+  ],
+  [
+   52.35,
+   17.18,
+   "Oak"
+  ],
+  [
+   -78.38,
+   -13.3,
+   "Oak"
+  ],
+  [
+   92.73,
+   30.23,
+   "Oak"
+  ],
+  [
+   2.99,
+   75.53,
+   "Oak"
+  ],
+  [
+   79.11,
+   -32.9,
+   "Oak"
+  ],
+  [
+   -95.2,
+   19.19,
+   "Oak"
+  ],
+  [
+   -5.99,
+   78.47,
+   "Oak"
+  ],
+  [
+   -27.28,
+   -126.03,
+   "Shrub"
+  ],
+  [
+   -63.83,
+   -106.28,
+   "Shrub"
+  ]
  ]
 }

@@ -14,7 +14,7 @@ public static partial class LuminarSceneBuilder
 {
     [Serializable] class VillageLayout { public string village; public float[] centre; public VSquare square; public VMarket market; public VBuilding[] buildings; public VLane[] lanes; public VPalisade palisade; public VFolk[] folk; }
     [Serializable] class VSquare { public float x, z, w, d, yaw; }
-    [Serializable] class VBuilding { public string kind, name, resident; public float x, z, yaw, w, d; public int storeys; public bool balcony; public float[] wheel; public string[] lines; public VHome home; public VFolk[] folk; }
+    [Serializable] class VBuilding { public string kind, name, resident; public float x, z, yaw, w, d; public int storeys, sheep; public bool balcony; public float[] wheel; public string[] lines; public VHome home; public VFolk[] folk; }
     [Serializable] class VHome { public string id, trade; public string[] bedrooms; public VHomeFolk[] folk; public VHomeFind find; }
     [Serializable] class VHomeFolk { public string name, look, at; public string[] lines; }
     [Serializable] class VHomeFind { public string kind, who, give, journal, at; public string[] lines; }
@@ -1237,7 +1237,7 @@ public static partial class LuminarSceneBuilder
         door.transform.localPosition = new Vector3(0, 0, tz + tw / 2 + 0.9f);
         var enter = door.AddComponent<LuminarUsePoint>();
         enter.action = LuminarUsePoint.ActionKind.Enter; enter.label = b.name; enter.scene = ""; enter.reach = 2.6f;   // barred: the way in is the catacombs
-        enter.lines = new[] { "The doors are barred from inside, and the bell rope hangs still.", "The way in is down: the mausoleum in the churchyard, beside the chapel, and up through the catacombs." };
+        enter.lines = new[] { "The doors are barred from inside, and the bell rope hangs still. A cold draught breathes out from under them.", "There must be another way in. Somebody in the village will have heard something." };
         enter.afterFlag = "chapel:0";
         enter.insideSpot = "Chapel Nave";
         points.Add(enter);
@@ -1252,31 +1252,15 @@ public static partial class LuminarSceneBuilder
         var place = f.root.gameObject.AddComponent<LuminarPlace>();
         place.placeName = b.name; place.radius = 16f;
 
-        // ---- the churchyard: gravestones, and the mausoleum whose stair goes down into the catacombs ----
+        // ---- the churchyard: gravestones (the way down into the catacombs is the shepherds' tomb, up on the sheep hill) ----
         Material grave = Matte("Look Stone", SunlitStone);
         float[,] stones = { { 8.5f, -8f }, { 10f, -9.5f }, { 12.5f, -8.5f }, { 14f, -10f }, { 9f, 2f }, { 11f, 3.5f }, { 13.5f, 2.5f }, { 15f, 4f }, { 9.5f, 6f }, { 12f, 7f } };
         for (int i = 0; i < stones.GetLength(0); i++)
-            f.Put("Gravestone", new Vector3(stones[i, 0], 0.15f, stones[i, 1]), new Vector3(0.6f, 1.5f, 0.14f), grave, new Vector3(0, (i * 13) % 9 - 4, 0));
-        Vector3 mz = new Vector3(11.5f, 0, -3f);   // the mausoleum, its door toward the square
-        f.Put("Mausoleum Footing", mz + new Vector3(0, -1.2f, 0), new Vector3(4.6f, 2.4f, 5.4f), vDarkStone);
-        f.Put("Mausoleum", mz + new Vector3(0, 1.8f, 0), new Vector3(4.2f, 3.6f, 5f), vDarkStone, default, true, true);
-        f.Put("Mausoleum Roof", mz + new Vector3(0, 3.75f, 0), new Vector3(4.8f, 0.3f, 5.6f), vStone);
-        f.Put("Mausoleum Pediment", mz + new Vector3(0, 4.2f, 2.55f), new Vector3(4.2f, 0.6f, 0.3f), vStone);
-        foreach (int s in new[] { -1, 1 }) f.Put("Mausoleum Column", mz + new Vector3(s * 1.7f, 1.8f, 2.65f), new Vector3(0.4f, 3.6f, 0.4f), vStone);
-        f.Put("Mausoleum Doorway (dark)", mz + new Vector3(0, 1.3f, 2.51f), new Vector3(1.6f, 2.6f, 0.02f), Matte("Cata Pitch Dark", new Color(0.005f, 0.005f, 0.005f)), default, false);
-        f.Put("Mausoleum Cross", mz + new Vector3(0, 3.3f, 2.52f), new Vector3(0.12f, 0.6f, 0.02f), Matte("Look Gold", new Color(0.85f, 0.68f, 0.30f)), default, false);
-        var down = new GameObject("Down to the Catacombs");
-        down.transform.SetParent(f.root, false);
-        down.transform.localPosition = mz + new Vector3(0, 0, 3.0f);
-        var downPoint = down.AddComponent<LuminarUsePoint>();
-        downPoint.action = LuminarUsePoint.ActionKind.Enter; downPoint.label = "the mausoleum (down to the catacombs)"; downPoint.scene = "HearthvaleCatacombs";
-        downPoint.arriveAt = "Catacomb Arrival"; downPoint.reach = 2.4f;
-        points.Add(downPoint);
-        var mArrive = new GameObject("Mausoleum Arrival");   // where you come out, back up from the catacombs
-        mArrive.transform.SetParent(f.root, false);
-        mArrive.transform.localPosition = mz + new Vector3(0, 0.2f, 4.2f);
-        var mPlace = down.AddComponent<LuminarPlace>();
-        mPlace.placeName = "The Mausoleum"; mPlace.radius = 5f;
+        {
+            Vector3 at = new Vector3(stones[i, 0], 0, stones[i, 1]);
+            float g = GroundAt(terrain, f.World(at)) - f.floor;   // the churchyard runs off the chapel's level ground
+            f.Put("Gravestone", at + new Vector3(0, g + 0.55f, 0), new Vector3(0.6f, 1.5f, 0.14f), grave, new Vector3(0, (i * 13) % 9 - 4, 0));
+        }
     }
 
     // A water wheel turning in the river, its axle running into the building
@@ -1888,6 +1872,8 @@ public static partial class LuminarSceneBuilder
                     case "stall": stallFrames.Add(Stall(root, b, c, terrain, stalls++)); break;
                     case "stage": Stage(root, b, c, terrain); break;
                     case "garden": Garden(root, b, c, terrain); break;
+                    case "tomb": ShepherdsTomb(root, b, c, terrain, wallLayer, points); break;
+                    case "pasture": SheepPasture(root, b, c, terrain); break;
                     default: Yard(root, b, c, terrain); break;
                 }
             }

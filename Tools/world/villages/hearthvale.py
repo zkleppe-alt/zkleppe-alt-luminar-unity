@@ -48,10 +48,28 @@ GROW = {"log", "cottage", "chapel", "mill", "sawmill", "barn", "watchtower", "st
 
 def face(x, z, tx, tz): return round(math.degrees(math.atan2(tx - x, tz - z)) % 360, 1)
 
-# The town square: the heart of the village, where the river crossing, the chapel and the gate road meet.
-# Fairs, market day and feast days happen here: stalls round the edge, a stage, the well in the middle.
-SQUARE = dict(x=-17.0 * SPREAD, z=-12.0 * SPREAD, w=34.0, d=27.0, yaw=0.0)
+# --- The plan (Zak, Dec 2026: "can we make the town layout more natural?") ---
+# Hearthvale grows along its river the way a real village does, not in rings round a green:
+#   the quay road comes up the south-west bank from the Ironhold gate (the High Street), to the market square by the bridge;
+#   Chapel Lane climbs from the square to the chapel on its rise; Back Lane runs behind the High Street to the farm;
+#   beyond the chapel the track climbs the sheep hill to the old shepherds' tomb, the way down into the Ossuary;
+#   over the bridge the log houses step up the north-east bank along a winding lane to the lodge at the top.
+# Every house faces its lane. The ground rises from the river on both sides; each building stands on its own level pad.
+# Positions are written R(s, d): s metres along the river (downstream, south-east), d metres out from its middle line
+# (+ north-east bank, - south-west bank).
+def R(s, d): return on_river(s, d)
+UP_YAW = round(math.degrees(math.atan2(N[0], N[1])) % 360, 1)      # facing the river from the south-west bank (and up the north-east bank)
+DOWN_YAW = (UP_YAW + 180) % 360                                      # facing the river from the north-east bank
+ALONG = round(RIVER_YAW % 360, 1)                                    # facing downstream
+BACK = (ALONG + 180) % 360                                           # facing upstream
+
+# The market square, its long sides along the river, by the bridge (the road comes in along the quay between them).
+SQ_C = R(-2, -37)
+SQUARE = dict(x=SQ_C[0], z=SQ_C[1], w=34.0, d=27.0, yaw=UP_YAW)
 GREEN = (SQUARE["x"], SQUARE["z"])
+def SQ(lx, lz):
+    """a point on the square: lx along the river (downstream), lz toward the river"""
+    return round(GREEN[0] + U[0] * lx + N[0] * lz, 2), round(GREEN[1] + U[1] * lx + N[1] * lz, 2)
 B = []   # buildings
 # Homes a size bigger again (Zak, Dec 2026: "the interiors in the small houses are really crowded"): the rooms the
 # browser furnishes need the floor. Cottages and log houses get HOME_GROW on top of FOOT.
@@ -59,29 +77,30 @@ HOME_GROW = 1.3
 def add(kind, name, x, z, yaw, w, d, **kw):
     if kind in GROW: w, d = round(w * FOOT, 2), round(d * FOOT, 2)
     if kind in ("cottage", "log"): w, d = round(w * HOME_GROW, 2), round(d * HOME_GROW, 2)
-    B.append(dict(kind=kind, name=name, x=round(x, 2), z=round(z, 2), yaw=round(yaw, 1), w=w, d=d, **kw))
+    B.append(dict(kind=kind, name=name, x=round(x, 2), z=round(z, 2), yaw=round(yaw % 360, 1), w=w, d=d, **kw))
+def jit(name):   # a few degrees off square, the same every run: nothing in a real village is set out with a rule
+    return ((sum(map(ord, name)) * 37) % 11 - 5) * 0.8
 
-# --- the green, the chapel and the valley cottages (south-west bank) ---
-add("chapel", "Hearthvale Chapel", -59, GREEN[1], face(-59, GREEN[1], *GREEN), 8.0, 14.0)   # its door opens onto the square
-add("well", "The Well", GREEN[0], GREEN[1], 0, 2.4, 2.4)                            # the square's centre
-for i, (sx_, sz_) in enumerate([(-12, 10.5), (-5, 10.5), (2, 10.5), (-12, -10.5), (-5, -10.5), (2, -10.5)]):   # market stalls on the long sides
-    x_, z_ = GREEN[0] + sx_, GREEN[1] + sz_
-    add("stall", f"Market Stall {i + 1}", x_, z_, face(x_, z_, x_, GREEN[1]), 3.4, 2.2)
-add("stage", "The Stage", GREEN[0] + 13.5, GREEN[1] - 2, 270, 6.0, 4.0)               # feast days, preaching, music; faces the square
-add("tree", "The Square Oak", GREEN[0] - 9, GREEN[1] + 1, 0, 1.0, 1.0)
-add("board", "The Notice Board", GREEN[0] + 12, GREEN[1] + 10.5, 225, 1.8, 0.3)
-cottages = [
-    ("Martha's Bakehouse", -1, -30, 7.5, 6.0),
-    ("The Weaver's House", -40, -40, 6.0, 4.6),
-    ("The Carpenter's House", -19, -38, 6.0, 6.0),
-    ("The Farmer's Cottage", -55.7, 3.0, 6.0, 6.0),
-    ("Widow Ruth's Cottage", -44, 12, 6.0, 4.6),
-    ("Amos the Shepherd's Cottage", -53, 34, 6.0, 7.0),
-    ("The Beekeeper's Cottage", -37, 26, 6.0, 5.4),
-]
-for name, x, z, w, d in cottages:
-    x, z = K(x, z)
-    add("cottage", name, x, z, face(x, z, *GREEN), w, d)
+# --- the square: the well in the middle, stalls along the long sides, the stage at the downstream end ---
+add("well", "The Well", GREEN[0], GREEN[1], 0, 2.4, 2.4)
+for i, (sx_, sz_) in enumerate([(-12, 10.5), (-5, 10.5), (2, 10.5), (-12, -10.5), (-5, -10.5), (2, -10.5)]):
+    x_, z_ = SQ(sx_, sz_)
+    add("stall", f"Market Stall {i + 1}", x_, z_, UP_YAW + (180 if sz_ > 0 else 0), 3.4, 2.2)
+add("stage", "The Stage", *SQ(13.5, -2), BACK, 6.0, 4.0)
+add("tree", "The Square Oak", *SQ(-9, 1), 0, 1.0, 1.0)
+add("board", "The Notice Board", *SQ(12, 10.5), UP_YAW + 225, 1.8, 0.3)
+
+# --- the chapel on its rise at the head of Chapel Lane, its door looking down the lane to the square ---
+add("chapel", "Hearthvale Chapel", *R(-2, -80), UP_YAW, 8.0, 14.0)
+
+# --- the cottages: two on Chapel Lane, three on the High Street, two on Back Lane, Amos at the foot of the sheep hill ---
+add("cottage", "Widow Ruth's Cottage", *R(-19, -61), ALONG + jit("ruth"), 6.0, 4.6)
+add("cottage", "The Beekeeper's Cottage", *R(16, -62), BACK + jit("bees"), 6.0, 5.4)
+add("cottage", "Martha's Bakehouse", *R(27, -32), UP_YAW + jit("martha"), 7.5, 6.0)     # on the High Street corner, Jethro's bench on its porch
+add("cottage", "The Carpenter's House", *R(44, -33), UP_YAW + jit("carp"), 6.0, 6.0)
+add("cottage", "The Weaver's House", *R(35, -66), UP_YAW + jit("weave"), 6.0, 4.6)        # on Back Lane
+add("cottage", "The Farmer's Cottage", *R(57, -68), UP_YAW + jit("farm"), 6.0, 6.0)
+add("cottage", "Amos the Shepherd's Cottage", *R(19, -99), ALONG + 6, 6.0, 7.0)         # where the hill track leaves the village
 
 # --- the river: mill, sawmill and two plank bridges ---
 mx, mz = on_river(-30, 17.5); add("mill", "The Mill", mx, mz, (RIVER_YAW + 90) % 360, 7.5, 6.0, wheel=on_river(-30, 9.0))
@@ -109,50 +128,70 @@ add("inn", "Hearth & Home Inn", ix, iz, (RIVER_YAW + 90) % 360, 9.4, 6.9, folk=[
         "A room of my own and a bolted door. Bliss.", "The roads felt safer since a certain knight took to them."]),
 ])
 
-# --- log houses on the north-east bank (porches; the two-storey ones with balconies and a side stair) ---
+# --- log houses: up the north-east bank along Hill Lane and Bank Lane, and two on the south-west bank upstream of the inn ---
+# (porches; the two-storey ones with balconies and a side stair)
+HILL = [R(0, 13.5), R(5, 26), R(16, 34), R(12, 50), R(-2, 58), R(-4, 68), R(4, 72)]   # Hill Lane, from the bridge up to the lodge
 logs = [
-    ("The Sawyer's House", 50, -8, 1, False, "Martha"),
-    ("The Cooper's House", 38, 11, 1, False, "Eli the cooper"),
-    ("Hilltop Lodge", 40, 38, 2, True, "Dinah"),
-    ("The High House", 30, 54, 2, True, "Mother Ashby"),
-    ("The Trapper's House", 52, 24, 1, False, "Leah"),
-    ("Hannah's House", 60, 5, 1, False, "Little Tom"),
-    ("The Miller's House", -9.84, 41.0, 1, False, None),   # beside the mill, clear of Tarn Beck
-    ("The Down House", -60, 19, 1, False, "Phoebe the dairywoman"),    # the dairywoman's (browser down1)
+    # name, where, faces (a point it looks at), storeys, balcony
+    ("The Sawyer's House", R(40, 46), R(40, 22), 1, False),            # behind the sawmill, on Bank Lane
+    ("The Cooper's House", R(-14, 38), R(-14, 22), 1, False),          # on Bank Lane, between the mill and the bridge
+    ("The Trapper's House", R(62, 54), R(40, 52), 1, False),
+    ("Hannah's House", R(30, 62), R(14, 52), 1, False),
+    ("The High House", R(-24, 64), R(-6, 60), 2, True),
+    ("Hilltop Lodge", R(2, 82), R(4, 70), 2, True),                  # at the top, its balcony over the whole vale
+    ("The Miller's House", K(-9.84, 41.0), on_river(0, 13.5), 1, False),   # beside the mill, clear of Tarn Beck
+    ("The Down House", R(-52, -35), R(-52, -22), 1, False),            # the dairywoman's (browser down1), upstream of the inn
+    ("The Lake House", R(-72, -40), R(-72, -24), 2, False),            # the Ferriers' (browser down2)
 ]
-for name, x, z, st, bal, who in logs:
-    x, z = K(x, z)
-    add("log", name, x, z, face(x, z, *on_river(0, 13.5)), 6.6 if st == 1 else 7.2, 7.2 if st == 1 else 7.8, storeys=st, balcony=bal)
-add("barn", "The Barn", *K(-32, -50), face(*K(-32, -50), *K(-20, -40)), 9.0, 12.0)
-add("pen", "The Goat Pen", *K(-16, -52), face(*K(-16, -52), *K(-20, -40)), 10.0, 8.0)
+for name, (x, z), (tx, tz), st, bal in logs:
+    add("log", name, x, z, face(x, z, tx, tz) + (0 if "Miller" in name else jit(name)), 6.6 if st == 1 else 7.2, 7.2 if st == 1 else 7.8, storeys=st, balcony=bal)
 
-# --- the watch: palisade arc on the south-west bank with the gate on the road, the tower and the watchman's house ---
+# --- the farm: barn and goat pen out past the palisade, at the end of Back Lane ---
+add("barn", "The Barn", *R(100, -44), ALONG + 90 + jit("barn"), 9.0, 12.0)
+add("pen", "The Goat Pen", *R(98, -66), UP_YAW + jit("pen"), 10.0, 8.0)
+
+# --- the watch: a short palisade either side of the Ironhold gate, where the High Street leaves the village ---
 GATE_ANGLE = math.degrees(math.atan2(-0.82, 0.58))      # the road out to Ironhold, measured from east
-add("watchtower", "The Watchtower", *K(53 * math.cos(math.radians(-66)), 53 * math.sin(math.radians(-66))), face(0, -58, 0, 0), 3.6, 3.6)
-add("log", "The Watchman's House", *K(4, -50), face(*K(4, -50), *GREEN), 7.2, 7.8, storeys=2, balcony=True)
-add("log", "The Lake House", *K(-55, -26), face(*K(-55, -26), *GREEN), 7.2, 7.8, storeys=2, balcony=False)   # the Ferriers' (browser down2)
-PALISADE = dict(radius=60.0 * SPREAD, from_deg=-110.0, to_deg=-45.0, gate_deg=round(GATE_ANGLE, 1), gate_width=5.0)
+PALISADE = dict(radius=60.0 * SPREAD, from_deg=-78.0, to_deg=-48.5, gate_deg=round(GATE_ANGLE, 1), gate_width=5.0)
+add("watchtower", "The Watchtower", *R(77, -31), UP_YAW, 3.6, 3.6)
+add("log", "The Watchman's House", *R(61, -37), UP_YAW + jit("watch"), 7.2, 7.8, storeys=2, balcony=True)
+
+# --- the sheep hill: the pasture up the hillside beyond the chapel, and the old shepherds' tomb on its shoulder ---
+# (browser V199: "the shepherds were carried up there to be buried"; its stair goes down into the Ossuary)
+TOMB = R(40, -130)
+add("tomb", "The Shepherds' Tomb", *TOMB, UP_YAW + 8, 5.0, 6.0)
+add("pasture", "The Sheep Pasture", *R(50, -112), UP_YAW + 8, 28.0, 17.0, gate=-1, sheep=9)
 
 # --- yards ---
-add("garden", "The Farmer's Garden", *K(-48, -6), 0, 8.0, 5.0)
-add("garden", "Keturah's Peas", *K(-38, -4), 90, 6.0, 4.0)
-add("hives", "The Beehives", *K(-46, 40), 0, 5.0, 3.0)
-add("woodpile", "Woodpile", *K(58, -14), 90, 3.0, 1.2)
-add("woodpile", "Woodpile", *K(-7, -43), 0, 3.0, 1.2)
-add("washing", "Washing Line", *K(-31, -38), 60, 6.0, 0.2)
-add("henhouse", "Hen House", *K(-28, -32), 200, 2.4, 1.8)
+add("garden", "The Farmer's Garden", *R(72, -78), UP_YAW + jit("farm"), 8.0, 5.0)
+add("garden", "Keturah's Peas", *R(46, -84), UP_YAW, 6.0, 4.0)
+add("hives", "The Beehives", *R(25, -62), BACK, 5.0, 3.0)
+add("woodpile", "Woodpile", *R(28, 31), ALONG, 3.0, 1.2)
+add("woodpile", "Woodpile", *R(19, -42), UP_YAW, 3.0, 1.2)
+add("washing", "Washing Line", *R(36, -82), ALONG + 10, 6.0, 0.2)
+add("henhouse", "Hen House", *R(68, -64), UP_YAW + 20, 2.4, 1.8)
 
-# --- lanes (painted as dirt, kept clear of trees) ---
+# --- lanes (painted as dirt, graded, kept clear of trees) ---
+def local(b, lx, lz):
+    """a point in a building's own frame (x to its right, z out of its front)"""
+    a_ = math.radians(b["yaw"]); f_ = (math.sin(a_), math.cos(a_)); r_ = (f_[1], -f_[0])
+    return round(b["x"] + r_[0] * lx + f_[0] * lz, 2), round(b["z"] + r_[1] * lx + f_[1] * lz, 2)
+_PAST = next(b for b in B if b["kind"] == "pasture"); _TOMB = next(b for b in B if b["kind"] == "tomb")
+# the sheep track: off Back Lane, out past Amos's, in at the pasture's bottom gate, zig-zag up through the flock,
+# out at the top gate and along to the tomb's door
+TRACK = [R(-2, -54), R(8, -72), R(24, -84), R(36, -94), local(_PAST, 0, 13), local(_PAST, 0, 8.5), local(_PAST, 9, 3), local(_PAST, -8, -3),
+         local(_PAST, 0, -8.5), local(_PAST, 0, -12), local(_TOMB, 0, 6.5), local(_TOMB, 0, 4.4)]
 LANES = [
-    [(GREEN[0] + 17, GREEN[1] + 5), on_river(0, -14)],                # the square to the village bridge
-    [on_river(0, 14), K(14, 30), (9.1, 41.0)],   # the trail starts here (plan TRAILS)                             # over the river to the Scholar's Way
-    [(GREEN[0] + 8, GREEN[1] - 13.5), K(2, -26), K(14, -44), K(34.8, -49.2), K(52, -74)],   # the square to the gate and the road out
-    [on_river(0, 14), K(30, 4), on_river(44, 14)],                     # along the north-east bank
-    [on_river(44, -14), K(26, -38)],                                   # the sawmill bridge to the gate lane
-    [(GREEN[0] - 17, GREEN[1] + 6), K(-40, 2), K(-56, 14)],             # west lane
-    [(GREEN[0] - 4, GREEN[1] + 13.5), (ix - 0.7 * 9, iz - 0.7 * 9)],     # the square up to the inn's door
-    [(GREEN[0] - 6, GREEN[1] - 13.5), K(-20, -30), K(-30, -42)],           # south lane to the barn
-    [K(14, 30), K(34, 44), K(48, 30)],                                   # up to the lodge and the high house
+    [R(-2, -14), R(-4, -24)],                                         # the bridge onto the square
+    [R(15, -24), R(28, -15)],                                         # the square onto the High Street (the Ironhold road, down the quay to the gate)
+    [R(-2, -50), R(-2, -64)],                                         # Chapel Lane
+    [R(-2, -54), R(20, -53), R(48, -53), R(72, -52), R(86, -58), R(98, -58)],     # Back Lane, behind the High Street to the farm
+    TRACK,                                                            # up the sheep hill to the tomb
+    [R(-19, -29), R(-38, -30), R(-52, -21), R(-72, -23)],             # the upstream path past the inn
+    HILL,                                                             # Hill Lane, up the north-east bank
+    [R(-38, 27), R(-14, 26), R(0, 14), R(18, 25), R(32, 26.5), R(46, 24), R(52, 14)],   # Bank Lane, mill to sawmill bridge
+    [R(5, 26), (9.1, 41.0)],                                          # to the Scholar's Way (the trail starts here, plan TRAILS)
+    [R(52, 14), R(56, -14)],                                          # (the sawmill bridge)
 ]
 
 # --- folk: porch-sitters and workers (browser hearthvale.js), and who answers each door ---
@@ -194,10 +233,10 @@ FOLK = [
         "We open the gate at dawn and keep a lantern lit all night."]),
     # the givers of Hearthvale's three catacomb errands (the browser's side quests): Widow Hannah by her family's graves,
     # Brother Silas at the chapel steps; Martha the baker is Martha of the Sawyer's House (she answers that door)
-    dict(name="Widow Hannah", look="elder", at="Hearthvale Chapel", offset=[-0.5, -14.5], face=5.7, lines=[
+    dict(name="Widow Hannah", look="elder", at="Hearthvale Chapel", local=[14.5, -0.5], face=-84.3, lines=[
         "I come up to the churchyard most days. I can’t go down to him, but I can stand over him.",
         "The lamb’s in good hands now. I sleep easier for it."]),
-    dict(name="Brother Silas", look="brother", at="Hearthvale Chapel", offset=[17.6, -4.4], face=90.0, lines=[
+    dict(name="Brother Silas", look="brother", at="Hearthvale Chapel", local=[4.4, 17.6], face=0.0, lines=[
         "The brothers kept the lamps below for four hundred years. Then the shadow came, and we came up, and the lamps went out.",
         "Brother Hollis says we’ll go back down when the chapel’s clean. I’ll believe it when I hear the bell."], after=[
         "The bell! We take the lamps down tomorrow. Four hundred years, and we nearly let them go out.",
@@ -209,6 +248,31 @@ FOLK = [
         "I grease the gears. Mister Gideon says a squeak is the mill asking for help.",
         "The wheel turns the shaft, the shaft turns the cogs — all from the river! Isn’t it wonderful?"]),
 ]
+# spots by the chapel are written in its own frame (x to its right, z out of its door); turn them into the village's
+_CH = next(b for b in B if b["kind"] == "chapel")
+for f_ in FOLK:
+    if "local" in f_:
+        a_ = math.radians(_CH["yaw"]); lx, lz = f_.pop("local")
+        f_["offset"] = [round(lx * math.cos(a_) + lz * math.sin(a_), 2), round(-lx * math.sin(a_) + lz * math.cos(a_), 2)]
+        f_["face"] = round((f_["face"] + _CH["yaw"]) % 360, 1)
+
+# Amos the shepherd, out at the pasture's bottom gate with his flock (browser V199): the one who has heard the tomb.
+# Chapter 1 sends you to him (Tools/story/export_story.py gives his lines while that step is on).
+_gx, _gz = local(_PAST, 3.4, _PAST["d"] / 2 + 1.8)
+FOLK.append(dict(name="Amos the Shepherd", look="elder", at="The Sheep Pasture", work=True,
+    offset=[round(_gx - _PAST["x"], 2), round(_gz - _PAST["z"], 2)], face=round((_PAST["yaw"] + 200) % 360, 1), lines=[
+        "Up here with the flock since I could walk. Fifty years on this hill.",
+        "The flock won’t graze up by the old tomb after dusk. They stand in a ring facing the stone door and bleat, every one of them.",
+        "“The Lord is my shepherd; I shall not want.” My father carved it on my first crook. It’s on this one too."],
+    after=["The flock grazes up by the tomb again, bold as you like. Whatever was down there, it’s quiet now.",
+           "You went down, didn’t you. God keep you, knight. I heard the bell from up here."]))
+# and the villagers who send you to him, while the chapel is barred (their "after" lines take over once it's free)
+HINTS = {"Grandmother Lois": "Have you heard it? Something under Hearthvale, of a night. Ask Amos the shepherd — he hears more than the rest of us, up on that hill.",
+         "Uncle Barnabas": "The chapel’s been barred from the inside since the new moon. Nobody’s found another way in. Mind you, nobody’s asked Amos.",
+         "Brother Silas": "When a shepherd died, the brothers carried him up the sheep hill to the old tomb, and down. Down to us. Ask Amos where the door is."}
+for f_ in FOLK:
+    if f_["name"] in HINTS: f_["lines"] = [HINTS[f_["name"]]] + f_["lines"]
+
 DOORS = {   # knock at a door: who answers (the browser's interiors, V379)
     "The Sawyer's House": ("Martha", ["Gideon’s at the saw — you’ll hear him before you see him. Sit, sit. There’s bread.",
                                       "He carves a dove for every child born in the vale. There’s one on the shelf he’s not given away yet."]),
@@ -289,9 +353,9 @@ NEW_HOMES = {
             "“Whither thou goest, I will go; and where thou lodgest, I will lodge.” — Ruth 1:16"],
             journal="Widow Ruth of Hearthvale keeps her husband Samuel’s chair by the fire, Ruth 1:16 burned into its back: “Whither thou goest, I will go.”")),
     "Amos the Shepherd's Cottage": dict(id="amos", trade="shepherd", bedrooms=["double", "single"], find="trade",
-        folk=[dict(name="Amos the shepherd", look="peasant", at="hearth", lines=[
-            "The flock’s up on the downs with my boy tonight. I came down for my supper and I’ll go back up for the dark.",
-            "I lost one last spring, in the rocks above the Scholar’s Way. Left the ninety-nine and went looking. Found her, too."])],
+        folk=[dict(name="Ada, Amos's wife", look="peasantF", at="hearth", lines=[
+            "Amos is up the hill with the flock. He comes home later every night, and quieter.",
+            "He lost one last spring, in the rocks above the Scholar’s Way. Left the ninety-nine and went looking. Found her, too."])],
         findx=dict(kind="crook", who="A shepherd’s crook", give="potion", lines=[
             "A crook of polished ash, its hook worn bright, a flask of lamb’s-wool oil hung from it with a tag: “for cuts and bruises, take it.”",
             "Carved down its length: “The Lord is my shepherd; I shall not want.” — Psalm 23:1", "(You take the flask: a healing draught.)"],
@@ -342,11 +406,12 @@ for b in B:
     if b["kind"] in ("bridge", "mill", "sawmill"): continue
     for p in corners(b):
         if abs(river_d(*p)) < HALF + 2.5: problems.append(f"{b['name']} is in the river"); break
-    if max(math.hypot(*p) for p in corners(b)) > 94: problems.append(f"{b['name']} reaches past the plot")
+    if b["kind"] in ("tomb", "pasture"): continue   # out on the sheep hill, on purpose
+    if max(math.hypot(*p) for p in corners(b)) > (124 if b["kind"] in ("barn", "pen", "garden", "henhouse") or "Amos" in b["name"] else 100): problems.append(f"{b['name']} reaches past the plot")
 solid = [b for b in B if b["kind"] not in ("bridge",)]
 def overlap(a, b, gap=1.0):
     """separating-axis test on the two footprints (porches included), with a walking gap between them"""
-    pa, pb = np.array(corners(a, gap / 2)), np.array(corners(b, gap / 2))
+    pa, pb = np.array(corners(a, gap / 2))[[0, 1, 3, 2]], np.array(corners(b, gap / 2))[[0, 1, 3, 2]]   # (corners come as -- -+ +- ++: walk them round)
     for poly in (pa, pb):
         for i in range(4):
             e = poly[(i + 1) % 4] - poly[i]; ax_ = np.array([-e[1], e[0]])
@@ -361,7 +426,8 @@ for b in B:
 for b in B:
     if b["kind"] in ("well", "stall", "stage", "tree", "board", "bridge"): continue   # the village bridge lands on the square
     for p in corners(b):
-        if abs(p[0] - SQUARE["x"]) < SQUARE["w"] / 2 and abs(p[1] - SQUARE["z"]) < SQUARE["d"] / 2:
+        q_ = np.array(p) - GREEN   # in the square's own frame: along the river, and toward it
+        if abs(q_.dot(U)) < SQUARE["w"] / 2 and abs(q_.dot(N)) < SQUARE["d"] / 2:
             problems.append(f"{b['name']} intrudes on the square"); break
 print("problems:", problems or "none")
 
@@ -382,13 +448,87 @@ MARKET = dict(weekday=1, stalls=[
     dict(goods="pedlar", seller=dict(name="Tamsin the pedlar", look="peasantF", lines=[
         "Ribbons, bells, a little brass compass that always points home — or so the man said who sold it me.",
         "I’m only here on market days. Monday Hearthvale, Tuesday Ironhold, and on round the roads. Look for my cart."])),
-], games=[dict(kind="strength", name="the Test of Strength", x=SQUARE["x"] + 9.5, z=SQUARE["z"] - 4.0),
-          dict(kind="rings", name="Ring Toss", x=SQUARE["x"] + 3.5, z=SQUARE["z"] + 4.5)],
-   folk=[dict(name="A villager at the stalls", look="peasant", x=SQUARE["x"] - 6.0, z=SQUARE["z"] + 6.5, lines=["Monday’s the best day of the week. Don’t tell the pastor."]),
-         dict(name="A woman with a basket", look="peasantF", x=SQUARE["x"] + 0.5, z=SQUARE["z"] - 6.5, lines=["Cheese, then cloth, then a honey cake for walking home. That’s the order. Always."])],
+], games=[dict(kind="strength", name="the Test of Strength", x=SQ(9.5, -4.0)[0], z=SQ(9.5, -4.0)[1]),
+          dict(kind="rings", name="Ring Toss", x=SQ(3.5, 4.5)[0], z=SQ(3.5, 4.5)[1])],
+   folk=[dict(name="A villager at the stalls", look="peasant", x=SQ(-6.0, 6.5)[0], z=SQ(-6.0, 6.5)[1], lines=["Monday’s the best day of the week. Don’t tell the pastor."]),
+         dict(name="A woman with a basket", look="peasantF", x=SQ(0.5, -6.5)[0], z=SQ(0.5, -6.5)[1], lines=["Cheese, then cloth, then a honey cake for walking home. That’s the order. Always."])],
    notice=["MARKET DAY — every Monday on the square, morning till evening.", "Honey cakes, cheese, cloth, fish, the season’s vegetables, and the pedlar’s cart.", "Fair games by the stage: the Test of Strength and Ring Toss. No wagers. — The Elders of Hearthvale"])
 
+# --- the land (build_world.py shapes the ground from this) ---
+# relief: the ground rises from the river on both banks, more steeply up the north-east side, and the chapel has its rise;
+# pads: every building and the square stand on their own level ground (a terrace cut into a slope, or a bank built up);
+# grade: every lane is held to a walkable slope; clear: no wild trees grow here.
+NO_PAD = {"bridge", "stall", "well", "tree", "board", "stage", "pasture", "mill", "sawmill"}
+def footprint(b, pad):
+    return [[round(float(v), 2) for v in q] for q in corners(b, pad)]
+_sq = dict(kind="square", x=SQUARE["x"], z=SQUARE["z"], yaw=SQUARE["yaw"], w=SQUARE["w"] + 1, d=SQUARE["d"] + 1)
+TERRAIN = dict(
+    relief=[dict(kind="slope", x=float(O[0]), z=float(O[1]), nx=float(N[0]), nz=float(N[1]), d0=24.0, d1=96.0, rise=7.0),
+            dict(kind="slope", x=float(O[0]), z=float(O[1]), nx=float(-N[0]), nz=float(-N[1]), d0=46.0, d1=100.0, rise=3.0),
+            dict(kind="hill", x=_CH["x"], z=_CH["z"], r=24.0, h=1.4)],
+    pads=[dict(name="The Town Square", corners=footprint(_sq, 0.5), blend=6.0)] +
+         [dict(name=b["name"], corners=footprint(b, 1.0), blend=5.0) for b in B if b["kind"] not in NO_PAD],
+    grade=[dict(points=[round(float(v), 2) for p_ in L for v in p_], inner=2.2, outer=5.5) for L in LANES],
+    clear=[[round(b["x"], 1), round(b["z"], 1), round(math.hypot(b["w"], b["d"]) / 2 + 6, 1)] for b in B if b["kind"] not in ("bridge",)] +
+          [[round(float(v), 1) for v in p_] + [7.0] for p_ in TRACK])
+
+# lanes must go round buildings, not through them (the square, yards and the pasture they cross on purpose)
+def in_core(b, x, z, pad):
+    a_ = math.radians(b["yaw"]); f_ = (math.sin(a_), math.cos(a_)); r_ = (f_[1], -f_[0])
+    dx, dz = x - b["x"], z - b["z"]; lx = dx * r_[0] + dz * r_[1]; lz = dx * f_[0] + dz * f_[1]
+    return abs(lx) < b["w"] / 2 + pad and abs(lz) < b["d"] / 2 + pad
+for li, L in enumerate(LANES):
+    hit = set()
+    for (ax, az), (bx, bz) in zip(L[:-1], L[1:]):
+        for t in np.linspace(0, 1, 30):
+            x, z = ax + (bx - ax) * t, az + (bz - az) * t
+            for b in B:
+                if b["kind"] not in ("bridge", "pasture", "stall", "well", "tree", "board", "stage") and in_core(b, x, z, 0.6): hit.add(b["name"])
+    if hit: problems.append(f"lane {li} runs through {sorted(hit)}")
+print("lane problems:", [p_ for p_ in problems if p_.startswith("lane")] or "none")
+
+# --- trees among the houses: willows down the banks, an oak here and there, fruit trees in the back gardens ---
+import random
+rnd = random.Random(11)
+def inside(b, x, z, pad):
+    a_ = math.radians(b["yaw"]); f_ = (math.sin(a_), math.cos(a_)); r_ = (f_[1], -f_[0])
+    dx, dz = x - b["x"], z - b["z"]; lx = dx * r_[0] + dz * r_[1]; lz = dx * f_[0] + dz * f_[1]
+    front = 3.4 if b["kind"] == "log" else 2.0 if b["kind"] in ("cottage", "tomb") else 4.0 if b["kind"] == "chapel" else 0
+    return abs(lx) < b["w"] / 2 + pad and -b["d"] / 2 - pad < lz < b["d"] / 2 + pad + front
+def seg_d(x, z, a, b):
+    ax, az = a; bx, bz = b; vx, vz = bx - ax, bz - az; t = max(0, min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz or 1)))
+    return math.hypot(x - ax - vx * t, z - az - vz * t)
+def free(x, z, pad=3.2, lane=3.0):
+    if any(inside(b, x, z, pad) for b in B if b["kind"] != "pasture"): return False
+    if any(inside(b, x, z, 1.0) for b in B if b["kind"] == "pasture"): return False
+    if any(seg_d(x, z, a, b) < lane for L in LANES for a, b in zip(L[:-1], L[1:])): return False
+    if inside(_sq, x, z, 3.0): return False
+    if any(math.hypot(x - t[0], z - t[1]) < 6 for t in TREES): return False
+    return True
+TREES = []
+for s_ in range(-96, 100, 7):                      # willows along both banks
+    for side in (-1, 1):
+        d_ = side * rnd.uniform(11.5, 15.5); x, z = on_river(s_ + rnd.uniform(-2.5, 2.5), d_)
+        if math.hypot(x, z) < 98 and abs(s_) > 6 and abs(s_ - 52) > 6 and rnd.random() < 0.55 and free(x, z, 3.5, 2.5): TREES.append([x, z, "Willow"])
+for b in B:                                        # a fruit tree or two in each back garden
+    if b["kind"] in ("cottage", "log"):
+        for lx in (-0.3, 0.3):
+            if rnd.random() < 0.7:
+                x, z = local(b, lx * b["w"] + rnd.uniform(-1.5, 1.5), -b["d"] / 2 - rnd.uniform(4.5, 7.5))
+                if math.hypot(x, z) < 104 and free(x, z, 2.5, 2.5): TREES.append([x, z, "Orchard"])
+n_oak = 0
+while n_oak < 34:                                  # oaks, more of them toward the edges
+    a_, r_ = rnd.uniform(0, 2 * math.pi), 98 * math.sqrt(rnd.uniform(0.15, 1.0))
+    x, z = r_ * math.cos(a_), r_ * math.sin(a_)
+    if abs(river_d(x, z)) > 15 and free(x, z, 4.0, 3.5): TREES.append([round(x, 2), round(z, 2), "Oak"]); n_oak += 1
+    elif rnd.random() < 0.002: break
+for _ in range(10):                                # a few shrubs and thorns on the sheep hill, outside the fence
+    x, z = local(_PAST, rnd.uniform(-26, 26), rnd.uniform(-20, 10))
+    if not inside(_PAST, x, z, 2.0) and free(x, z, 3.0, 2.5): TREES.append([x, z, "Shrub"])
+TREES = [[round(float(t[0]), 2), round(float(t[1]), 2), t[2]] for t in TREES]
+print(len(TREES), "trees:", {k_: sum(1 for t in TREES if t[2] == k_) for k_ in ("Willow", "Orchard", "Oak", "Shrub")})
+
 out = dict(village="Hearthvale", centre=[CX, V["y"], CZ], square=SQUARE, market=MARKET, buildings=B, lanes=[dict(points=[round(float(v), 2) for p in L for v in p]) for L in LANES],
-           palisade=PALISADE, folk=FOLK)
+           palisade=PALISADE, folk=FOLK, terrain=TERRAIN, trees=TREES)
 json.dump(out, open(os.path.join(HERE, "hearthvale.json"), "w"), indent=1, ensure_ascii=False)
 print(len(B), "buildings,", len(LANES), "lanes,", len(FOLK), "folk")
