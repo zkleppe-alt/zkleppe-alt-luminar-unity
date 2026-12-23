@@ -5,7 +5,7 @@ using UnityEngine;
 // latch: once pressed it stays pressed (the gate stays open).
 public sealed class LuminarPressurePlate : MonoBehaviour, ILuminarSwitch
 {
-    public Vector3 size = new Vector3(1.4f, 0.4f, 1.4f);   // the space above the plate that counts
+    public Vector3 size = new Vector3(1.6f, 0.4f, 1.6f);   // the space above the plate that counts
     public bool requireHeavy;                               // only a crate or a stone will do (not the knight)
     public bool latch;
     public GameObject[] hideWhenPressed;                    // a gate's bars

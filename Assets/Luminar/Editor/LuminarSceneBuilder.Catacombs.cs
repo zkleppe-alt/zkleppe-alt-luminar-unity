@@ -374,8 +374,14 @@ public static partial class LuminarSceneBuilder
         MakeCross(cata, new Vector3(-20f, 1.18f, 14.7f), "blue", new Color(0.20f, 0.30f, 0.70f), cPoints);
         CRoom("The Plate Crypt", -40.5f, 4f, -30.5f, 20f, 0f, 4f, gaps: new[] { new Gap('E', 12f, 2.6f, 3.2f), new Gap('N', -35f, 2.4f, 2.6f), new Gap('S', -35f, 1.6f, 2.2f) });
         var plateGo = new GameObject("Pressure Plate"); plateGo.transform.SetParent(cata, false); plateGo.transform.position = new Vector3(-35f, 0, 17f);
-        var plateLook = Solid("Plate Stone", plateGo.transform, new Vector3(-35f, 0.04f, 17f), new Vector3(1.2f, 0.08f, 1.2f), Quaternion.identity, cDark);
+        // a plate you can see: pale stone in a gold rim, a lamp over it
+        var plateLook = Solid("Plate Stone", plateGo.transform, new Vector3(-35f, 0.04f, 17f), new Vector3(1.4f, 0.08f, 1.4f), Quaternion.identity, Matte("Cata Plate", new Color(0.70f, 0.64f, 0.52f)));
         plateLook.isStatic = false; Object.DestroyImmediate(plateLook.GetComponent<Collider>());
+        foreach (var (dx, dz, sx, sz) in new[] { (0f, 0.76f, 1.6f, 0.12f), (0f, -0.76f, 1.6f, 0.12f), (0.76f, 0f, 0.12f, 1.6f), (-0.76f, 0f, 0.12f, 1.6f) })
+        { var rim = Solid("Plate Rim", plateGo.transform, new Vector3(-35f + dx, 0.02f, 17f + dz), new Vector3(sx, 0.04f, sz), Quaternion.identity, cGold); Object.DestroyImmediate(rim.GetComponent<Collider>()); }
+        var plateLamp = new GameObject("Plate Lamp").AddComponent<Light>();
+        plateLamp.transform.SetParent(plateGo.transform, false); plateLamp.transform.position = new Vector3(-35f, 2.6f, 17f);
+        plateLamp.type = LightType.Point; plateLamp.range = 4.5f; plateLamp.intensity = 1.6f; plateLamp.color = new Color(1f, 0.85f, 0.6f); plateLamp.shadows = LightShadows.None;
         var plate = plateGo.AddComponent<LuminarPressurePlate>(); plate.requireHeavy = false; plate.latch = false; plate.plateVisual = plateLook.transform;   // any weight; open only while it stays
         var bars = new GameObject("Cell Bars").transform; bars.SetParent(cata, false);
         for (float bx = -1.05f; bx <= 1.06f; bx += 0.25f) { var bar = Solid("Bar", bars, new Vector3(-35f + bx, 1.3f, 20.25f), new Vector3(0.06f, 2.6f, 0.06f), Quaternion.identity, cIron); bar.isStatic = false; }
