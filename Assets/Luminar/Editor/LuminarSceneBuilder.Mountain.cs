@@ -19,8 +19,10 @@ public static partial class LuminarSceneBuilder
             f.Put("Retaining Wall", new Vector3(0, -1.2f, s * b.d / 2), new Vector3(b.w, 3.0f, 0.8f), tStone);
             f.Put("Coping", new Vector3(s * b.w / 2, 0.35f, 0), new Vector3(1.0f, 0.3f, b.d), tStoneDark, default, false);
         }
-        for (int k = 0; k < 8; k++)   // the steps up from the plaza, out of its front
-            f.Put("Platform Step", new Vector3(0, -0.15f - k * 0.28f, b.d / 2 + 0.4f + k * 0.4f), new Vector3(6f, 0.3f, 0.5f), tStoneDark);
+        float below = top - GroundAt(terrain, t.TransformPoint(new Vector3(0, 0, b.d / 2 + 8f)));   // how far down the steps must go
+        int steps = Mathf.Clamp(Mathf.CeilToInt(below / 0.28f), 3, 40);
+        for (int k = 0; k < steps; k++)   // the steps up from the plaza, out of its front
+            f.Put("Platform Step", new Vector3(0, -0.15f - k * 0.28f - 0.6f, b.d / 2 + 0.4f + k * 0.4f), new Vector3(6f, 1.5f, 0.5f), tStoneDark);
     }
 
     static void Terrace(Transform parent, VBuilding b, Vector3 c, Terrain terrain)

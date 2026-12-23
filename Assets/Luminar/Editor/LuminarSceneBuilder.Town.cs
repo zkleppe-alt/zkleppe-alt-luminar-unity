@@ -442,7 +442,7 @@ public static partial class LuminarSceneBuilder
             case "brazier":
                 f.Put("Brazier Stand", new Vector3(0, 0.6f, 0), new Vector3(0.18f, 1.2f, 0.18f), vIron);
                 f.Put("Brazier Bowl", new Vector3(0, 1.3f, 0), new Vector3(0.8f, 0.3f, 0.8f), vIron, default, false);
-                f.Put("Brazier Fire", new Vector3(0, 1.5f, 0), new Vector3(0.55f, 0.3f, 0.55f), tGlow, default, false);
+                f.Put("Brazier Fire", new Vector3(0, 1.5f, 0), new Vector3(0.55f, 0.3f, 0.55f), b.violet ? Glow("Violet Fire", new Color(0.62f, 0.30f, 1f), 4f) : tGlow, default, false);
                 Lantern(f, new Vector3(0, 1.7f, 0), 8f);
                 break;
             case "rack":

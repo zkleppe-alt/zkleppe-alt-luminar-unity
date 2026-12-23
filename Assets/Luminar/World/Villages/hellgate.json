@@ -1,0 +1,1554 @@
+{
+ "village": "Hellgate",
+ "centre": [
+  1995.0,
+  408.05,
+  2804.4
+ ],
+ "look": "hell",
+ "sea": -388.05,
+ "buildings": [
+  {
+   "kind": "gate",
+   "name": "The Great Gate",
+   "x": -0.0,
+   "z": -36.0,
+   "yaw": 180.0,
+   "w": 8.0,
+   "d": 6.0,
+   "small": false
+  },
+  {
+   "kind": "gate",
+   "name": "The Citadel Gate",
+   "x": -0.0,
+   "z": -10.0,
+   "yaw": 180.0,
+   "w": 5.0,
+   "d": 6.0,
+   "small": true
+  },
+  {
+   "kind": "platform",
+   "name": "The Citadel",
+   "x": 0.0,
+   "z": 18.0,
+   "yaw": 180.0,
+   "w": 30.0,
+   "d": 26.0
+  },
+  {
+   "kind": "keep",
+   "name": "Abaddon's Throne",
+   "x": -8.0,
+   "z": 18.0,
+   "yaw": 180.0,
+   "w": 11.2,
+   "d": 12.8,
+   "storeys": 4,
+   "resident": "A voice behind the door",
+   "lines": [
+    "So. The last knight of Luminar stands at my door.",
+    "Not yet, knight. Free the last chapel first, if you can. (The throne hall comes at the end.)"
+   ]
+  },
+  {
+   "kind": "chapel",
+   "name": "The Desecrated Cathedral",
+   "x": 9.0,
+   "z": 16.0,
+   "yaw": 180.0,
+   "w": 9.6,
+   "d": 14.4,
+   "style": "scorched"
+  },
+  {
+   "kind": "ossuary",
+   "name": "The Pilgrims' Ossuary",
+   "x": 18.0,
+   "z": -20.0,
+   "yaw": 300.0,
+   "w": 6.0,
+   "d": 7.0,
+   "label": "PILGRIMS' OSSUARY",
+   "lines": [
+    "The pilgrims’ ossuary: a stone house of the dead, ten thousand laid inside. Its door is stopped with a great round stone, an iron ring in its face.",
+    "Lay your hand on the stone. It is warm — and it moves, in and out, slow, like something asleep behind it breathing.",
+    "(A shepherd’s crook could catch the ring and drag the stone clear. The way down is built next.)"
+   ]
+  },
+  {
+   "kind": "tent",
+   "name": "Pilgrims' Tent 1",
+   "x": -14.0,
+   "z": -24.0,
+   "yaw": 30.0,
+   "w": 4.0,
+   "d": 3.0,
+   "resident": "A pilgrim",
+   "lines": [
+    "We came to pray at the Great Gate. We stay because the gate will not let us go further, and we will not go back."
+   ]
+  },
+  {
+   "kind": "tent",
+   "name": "Pilgrims' Tent 2",
+   "x": -24.0,
+   "z": -16.0,
+   "yaw": 80.0,
+   "w": 4.0,
+   "d": 3.0,
+   "resident": "A pilgrim",
+   "lines": [
+    "We came to pray at the Great Gate. We stay because the gate will not let us go further, and we will not go back."
+   ]
+  },
+  {
+   "kind": "tent",
+   "name": "Pilgrims' Tent 3",
+   "x": -32.0,
+   "z": -6.0,
+   "yaw": 140.0,
+   "w": 4.0,
+   "d": 3.0,
+   "resident": "A pilgrim",
+   "lines": [
+    "We came to pray at the Great Gate. We stay because the gate will not let us go further, and we will not go back."
+   ]
+  },
+  {
+   "kind": "cottage",
+   "name": "The Last Hostel",
+   "x": -34.0,
+   "z": 10.0,
+   "yaw": 90.0,
+   "w": 12.48,
+   "d": 9.57,
+   "style": "ash",
+   "home": {
+    "id": "hg_home1",
+    "trade": "family",
+    "bedrooms": [
+     "twin",
+     "twin"
+    ],
+    "folk": [
+     {
+      "name": "Hostel-keeper Miriam",
+      "look": "peasantF",
+      "at": "hearth",
+      "lines": [
+       "Pilgrims still come, knight — fewer every year. I give them a bed and a lamp and a prayer, and send them up no further than the second gate."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "The Gatewarden's House",
+   "x": 32.0,
+   "z": 0.0,
+   "yaw": 250.0,
+   "w": 10.4,
+   "d": 9.57,
+   "style": "ash",
+   "home": {
+    "id": "hg_home3",
+    "trade": "watch",
+    "bedrooms": [
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "Old Gatewarden Simeon",
+      "look": "elder",
+      "at": "hearth",
+      "lines": [
+       "My father kept the Great Gate, and his father. I keep the house. There is nothing left to keep the gate against — or everything."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "The Old Armoury",
+   "x": -24.0,
+   "z": 40.0,
+   "yaw": 140.0,
+   "w": 12.48,
+   "d": 9.57,
+   "style": "ash",
+   "resident": "Armourer Uriah",
+   "lines": [
+    "The kingdom’s armour was forged here, in the second circle. The forges are cold. I keep them clean, in case."
+   ]
+  },
+  {
+   "kind": "statue",
+   "name": "Fallen King 1",
+   "x": -2.35,
+   "z": -50.0,
+   "yaw": 90.0,
+   "w": 2.2,
+   "d": 2.2
+  },
+  {
+   "kind": "brazier",
+   "name": "Violet Brazier 1",
+   "x": -0.05,
+   "z": -45.0,
+   "yaw": 0.0,
+   "w": 0.8,
+   "d": 0.8,
+   "violet": true
+  },
+  {
+   "kind": "statue",
+   "name": "Fallen King 2",
+   "x": 15.65,
+   "z": -50.0,
+   "yaw": 270.0,
+   "w": 2.2,
+   "d": 2.2
+  },
+  {
+   "kind": "brazier",
+   "name": "Violet Brazier 2",
+   "x": 11.95,
+   "z": -45.0,
+   "yaw": 0.0,
+   "w": 0.8,
+   "d": 0.8,
+   "violet": true
+  },
+  {
+   "kind": "statue",
+   "name": "Fallen King 3",
+   "x": -0.95,
+   "z": -60.0,
+   "yaw": 90.0,
+   "w": 2.2,
+   "d": 2.2
+  },
+  {
+   "kind": "brazier",
+   "name": "Violet Brazier 3",
+   "x": 1.35,
+   "z": -55.0,
+   "yaw": 0.0,
+   "w": 0.8,
+   "d": 0.8,
+   "violet": true
+  },
+  {
+   "kind": "statue",
+   "name": "Fallen King 4",
+   "x": 17.05,
+   "z": -60.0,
+   "yaw": 270.0,
+   "w": 2.2,
+   "d": 2.2
+  },
+  {
+   "kind": "brazier",
+   "name": "Violet Brazier 4",
+   "x": 13.35,
+   "z": -55.0,
+   "yaw": 0.0,
+   "w": 0.8,
+   "d": 0.8,
+   "violet": true
+  },
+  {
+   "kind": "statue",
+   "name": "Fallen King 5",
+   "x": 0.44,
+   "z": -70.0,
+   "yaw": 90.0,
+   "w": 2.2,
+   "d": 2.2
+  },
+  {
+   "kind": "brazier",
+   "name": "Violet Brazier 5",
+   "x": 2.74,
+   "z": -65.0,
+   "yaw": 0.0,
+   "w": 0.8,
+   "d": 0.8,
+   "violet": true
+  },
+  {
+   "kind": "statue",
+   "name": "Fallen King 6",
+   "x": 18.44,
+   "z": -70.0,
+   "yaw": 270.0,
+   "w": 2.2,
+   "d": 2.2
+  },
+  {
+   "kind": "brazier",
+   "name": "Violet Brazier 6",
+   "x": 14.74,
+   "z": -65.0,
+   "yaw": 0.0,
+   "w": 0.8,
+   "d": 0.8,
+   "violet": true
+  },
+  {
+   "kind": "tent",
+   "name": "An Outcast's Shanty",
+   "x": -16.0,
+   "z": -50.0,
+   "yaw": 70.0,
+   "w": 5.0,
+   "d": 4.0,
+   "resident": "An outcast",
+   "lines": [
+    "Salvage, knight. The old city gives it up a piece at a time. Copper, glass, a king’s spoon."
+   ]
+  },
+  {
+   "kind": "tent",
+   "name": "The Rag-Market",
+   "x": 24.0,
+   "z": -52.0,
+   "yaw": 290.0,
+   "w": 6.0,
+   "d": 4.0,
+   "resident": "A rag-seller",
+   "lines": [
+    "Rags, rope, a lamp that mostly works. Nobody comes this far up to buy. You did."
+   ]
+  }
+ ],
+ "lanes": [
+  {
+   "points": [
+    1.0,
+    -42.0,
+    0.0,
+    -26.0,
+    0.0,
+    -12.0
+   ]
+  },
+  {
+   "points": [
+    0.0,
+    -24.0,
+    14.1,
+    -17.75
+   ]
+  },
+  {
+   "points": [
+    0.0,
+    -20.0,
+    -16.0,
+    -8.0,
+    -28.02,
+    10.0
+   ]
+  },
+  {
+   "points": [
+    2.0,
+    -18.0,
+    20.0,
+    -6.0,
+    26.38,
+    -2.05
+   ]
+  },
+  {
+   "points": [
+    -28.0,
+    18.0,
+    -30.0,
+    28.0,
+    -20.15,
+    35.42
+   ]
+  }
+ ],
+ "rails": [],
+ "walls": [
+  {
+   "points": [
+    48.0,
+    12.0,
+    46.8,
+    22.68,
+    43.25,
+    32.83,
+    37.53,
+    41.93,
+    29.93,
+    49.53,
+    20.83,
+    55.25,
+    10.68,
+    58.8,
+    0.0,
+    60.0,
+    -10.68,
+    58.8,
+    -20.83,
+    55.25,
+    -29.93,
+    49.53,
+    -37.53,
+    41.93,
+    -43.25,
+    32.83,
+    -46.8,
+    22.68,
+    -48.0,
+    12.0,
+    -46.8,
+    1.32,
+    -43.25,
+    -8.83,
+    -37.53,
+    -17.93,
+    -29.93,
+    -25.53,
+    -20.83,
+    -31.25,
+    -10.68,
+    -34.8,
+    -0.0,
+    -36.0,
+    10.68,
+    -34.8,
+    20.83,
+    -31.25,
+    29.93,
+    -25.53,
+    37.53,
+    -17.93,
+    43.25,
+    -8.83,
+    46.8,
+    1.32,
+    48.0,
+    12.0
+   ],
+   "towers": [
+    0,
+    4,
+    8,
+    12,
+    16,
+    20,
+    24
+   ],
+   "height": 8.0,
+   "inner": false
+  },
+  {
+   "points": [
+    22.0,
+    12.0,
+    21.45,
+    16.9,
+    19.82,
+    21.55,
+    17.2,
+    25.72,
+    13.72,
+    29.2,
+    9.55,
+    31.82,
+    4.9,
+    33.45,
+    0.0,
+    34.0,
+    -4.9,
+    33.45,
+    -9.55,
+    31.82,
+    -13.72,
+    29.2,
+    -17.2,
+    25.72,
+    -19.82,
+    21.55,
+    -21.45,
+    16.9,
+    -22.0,
+    12.0,
+    -21.45,
+    7.1,
+    -19.82,
+    2.45,
+    -17.2,
+    -1.72,
+    -13.72,
+    -5.2,
+    -9.55,
+    -7.82,
+    -4.9,
+    -9.45,
+    -0.0,
+    -10.0,
+    4.9,
+    -9.45,
+    9.55,
+    -7.82,
+    13.72,
+    -5.2,
+    17.2,
+    -1.72,
+    19.82,
+    2.45,
+    21.45,
+    7.1,
+    22.0,
+    12.0
+   ],
+   "towers": [
+    0,
+    4,
+    8,
+    12,
+    16,
+    20,
+    24
+   ],
+   "height": 7.0,
+   "inner": true
+  }
+ ],
+ "folk": [
+  {
+   "name": "Pilgrim Ephraim",
+   "look": "elder",
+   "at": "The Pilgrims' Ossuary",
+   "lines": [
+    "The ossuary by the gate sings at night, knight. Not the way the brothers sang — slow, and under the ground, and every one of the voices tired.",
+    "Ten thousand pilgrims are laid in there. I came to pray for them. I did not come to hear them."
+   ],
+   "after": [
+    "The ossuary is quiet now. The good quiet — like a church after the last prayer."
+   ],
+   "offset": [
+    -12.0,
+    -7.0
+   ],
+   "face": 59.7
+  },
+  {
+   "name": "Pilgrim Huldah",
+   "look": "peasantF",
+   "at": "The Pilgrims' Ossuary",
+   "lines": [
+    "The cathedral at the top is barred, and breathing. Ask Pilgrim Ephraim about the ossuary — he hears it sing.",
+    "Put your hand on the ossuary door. Go on. It is warm. And it moves — in, and out, slow, like something asleep behind it breathing."
+   ],
+   "after": [
+    "The ossuary door is cold now, as stone should be. Thank God."
+   ],
+   "offset": [
+    -8.0,
+    6.0
+   ],
+   "face": 126.9
+  },
+  {
+   "name": "Little Micah",
+   "look": "child",
+   "at": "Pilgrims' Tent 3",
+   "lines": [
+    "My father says the round stone on the ossuary door can’t be moved by hand — you’d need a hook, like a shepherd’s. I said why would a shepherd want in there. He didn’t answer."
+   ],
+   "after": [
+    "You dragged the stone! With a SHEPHERD’S crook! Father owes me a copper."
+   ],
+   "offset": [
+    26.0,
+    -12.0
+   ],
+   "face": 94.8
+  }
+ ],
+ "terrain": {
+  "relief": [],
+  "pads": [
+   {
+    "name": "The Great Gate",
+    "corners": [
+     [
+      5.0,
+      -32.0
+     ],
+     [
+      5.0,
+      -40.0
+     ],
+     [
+      -5.0,
+      -32.0
+     ],
+     [
+      -5.0,
+      -40.0
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Citadel Gate",
+    "corners": [
+     [
+      3.5,
+      -6.0
+     ],
+     [
+      3.5,
+      -14.0
+     ],
+     [
+      -3.5,
+      -6.0
+     ],
+     [
+      -3.5,
+      -14.0
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Citadel",
+    "corners": [
+     [
+      16.0,
+      32.0
+     ],
+     [
+      16.0,
+      4.0
+     ],
+     [
+      -16.0,
+      32.0
+     ],
+     [
+      -16.0,
+      4.0
+     ]
+    ],
+    "blend": 5.0,
+    "level": 5.0
+   },
+   {
+    "name": "Abaddon's Throne",
+    "corners": [
+     [
+      -1.4,
+      25.4
+     ],
+     [
+      -1.4,
+      8.1
+     ],
+     [
+      -14.6,
+      25.4
+     ],
+     [
+      -14.6,
+      8.1
+     ]
+    ],
+    "blend": 5.0,
+    "level": 5.0
+   },
+   {
+    "name": "The Desecrated Cathedral",
+    "corners": [
+     [
+      14.8,
+      24.2
+     ],
+     [
+      14.8,
+      3.8
+     ],
+     [
+      3.2,
+      24.2
+     ],
+     [
+      3.2,
+      3.8
+     ]
+    ],
+    "blend": 5.0,
+    "level": 5.0
+   },
+   {
+    "name": "The Pilgrims' Ossuary",
+    "corners": [
+     [
+      19.9,
+      -25.71
+     ],
+     [
+      12.1,
+      -21.21
+     ],
+     [
+      23.9,
+      -18.79
+     ],
+     [
+      16.1,
+      -14.29
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Pilgrims' Tent 1",
+    "corners": [
+     [
+      -17.85,
+      -24.67
+     ],
+     [
+      -15.35,
+      -20.33
+     ],
+     [
+      -12.65,
+      -27.67
+     ],
+     [
+      -10.15,
+      -23.33
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Pilgrims' Tent 2",
+    "corners": [
+     [
+      -26.98,
+      -13.48
+     ],
+     [
+      -22.06,
+      -12.61
+     ],
+     [
+      -25.94,
+      -19.39
+     ],
+     [
+      -21.02,
+      -18.52
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Pilgrims' Tent 3",
+    "corners": [
+     [
+      -31.31,
+      -2.16
+     ],
+     [
+      -28.09,
+      -5.99
+     ],
+     [
+      -35.91,
+      -6.01
+     ],
+     [
+      -32.69,
+      -9.84
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Last Hostel",
+    "corners": [
+     [
+      -39.78,
+      17.24
+     ],
+     [
+      -26.21,
+      17.24
+     ],
+     [
+      -39.78,
+      2.76
+     ],
+     [
+      -26.21,
+      2.76
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Gatewarden's House",
+    "corners": [
+     [
+      39.56,
+      -3.85
+     ],
+     [
+      26.81,
+      -8.49
+     ],
+     [
+      35.32,
+      7.8
+     ],
+     [
+      22.56,
+      3.16
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Old Armoury",
+    "corners": [
+     [
+      -22.17,
+      49.09
+     ],
+     [
+      -13.45,
+      38.69
+     ],
+     [
+      -33.26,
+      39.78
+     ],
+     [
+      -24.54,
+      29.38
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Fallen King 1",
+    "corners": [
+     [
+      -4.45,
+      -47.9
+     ],
+     [
+      -0.25,
+      -47.9
+     ],
+     [
+      -4.45,
+      -52.1
+     ],
+     [
+      -0.25,
+      -52.1
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Fallen King 2",
+    "corners": [
+     [
+      17.75,
+      -52.1
+     ],
+     [
+      13.55,
+      -52.1
+     ],
+     [
+      17.75,
+      -47.9
+     ],
+     [
+      13.55,
+      -47.9
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Fallen King 3",
+    "corners": [
+     [
+      -3.05,
+      -57.9
+     ],
+     [
+      1.15,
+      -57.9
+     ],
+     [
+      -3.05,
+      -62.1
+     ],
+     [
+      1.15,
+      -62.1
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Fallen King 4",
+    "corners": [
+     [
+      19.15,
+      -62.1
+     ],
+     [
+      14.95,
+      -62.1
+     ],
+     [
+      19.15,
+      -57.9
+     ],
+     [
+      14.95,
+      -57.9
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Fallen King 5",
+    "corners": [
+     [
+      -1.66,
+      -67.9
+     ],
+     [
+      2.54,
+      -67.9
+     ],
+     [
+      -1.66,
+      -72.1
+     ],
+     [
+      2.54,
+      -72.1
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Fallen King 6",
+    "corners": [
+     [
+      20.54,
+      -72.1
+     ],
+     [
+      16.34,
+      -72.1
+     ],
+     [
+      20.54,
+      -67.9
+     ],
+     [
+      16.34,
+      -67.9
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "An Outcast's Shanty",
+    "corners": [
+     [
+      -20.02,
+      -47.74
+     ],
+     [
+      -14.38,
+      -45.69
+     ],
+     [
+      -17.62,
+      -54.31
+     ],
+     [
+      -11.98,
+      -52.26
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Rag-Market",
+    "corners": [
+     [
+      25.45,
+      -56.78
+     ],
+     [
+      19.81,
+      -54.73
+     ],
+     [
+      28.19,
+      -49.27
+     ],
+     [
+      22.55,
+      -47.22
+     ]
+    ],
+    "blend": 5.0
+   }
+  ],
+  "grade": [
+   {
+    "points": [
+     1.0,
+     -42.0,
+     0.0,
+     -26.0,
+     0.0,
+     -12.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     0.0,
+     -24.0,
+     14.1,
+     -17.75
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     0.0,
+     -20.0,
+     -16.0,
+     -8.0,
+     -28.02,
+     10.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     2.0,
+     -18.0,
+     20.0,
+     -6.0,
+     26.38,
+     -2.05
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -28.0,
+     18.0,
+     -30.0,
+     28.0,
+     -20.15,
+     35.42
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   }
+  ],
+  "clear": [
+   [
+    -0.0,
+    -36.0,
+    11.0
+   ],
+   [
+    -0.0,
+    -10.0,
+    9.9
+   ],
+   [
+    0.0,
+    18.0,
+    25.8
+   ],
+   [
+    -8.0,
+    18.0,
+    14.5
+   ],
+   [
+    9.0,
+    16.0,
+    14.7
+   ],
+   [
+    18.0,
+    -20.0,
+    10.6
+   ],
+   [
+    -14.0,
+    -24.0,
+    8.5
+   ],
+   [
+    -24.0,
+    -16.0,
+    8.5
+   ],
+   [
+    -32.0,
+    -6.0,
+    8.5
+   ],
+   [
+    -34.0,
+    10.0,
+    13.9
+   ],
+   [
+    32.0,
+    0.0,
+    13.1
+   ],
+   [
+    -24.0,
+    40.0,
+    13.9
+   ],
+   [
+    -2.4,
+    -50.0,
+    7.6
+   ],
+   [
+    -0.1,
+    -45.0,
+    6.6
+   ],
+   [
+    15.7,
+    -50.0,
+    7.6
+   ],
+   [
+    11.9,
+    -45.0,
+    6.6
+   ],
+   [
+    -0.9,
+    -60.0,
+    7.6
+   ],
+   [
+    1.4,
+    -55.0,
+    6.6
+   ],
+   [
+    17.1,
+    -60.0,
+    7.6
+   ],
+   [
+    13.3,
+    -55.0,
+    6.6
+   ],
+   [
+    0.4,
+    -70.0,
+    7.6
+   ],
+   [
+    2.7,
+    -65.0,
+    6.6
+   ],
+   [
+    18.4,
+    -70.0,
+    7.6
+   ],
+   [
+    14.7,
+    -65.0,
+    6.6
+   ],
+   [
+    -16.0,
+    -50.0,
+    9.2
+   ],
+   [
+    24.0,
+    -52.0,
+    9.6
+   ],
+   [
+    48.0,
+    12.0,
+    8.0
+   ],
+   [
+    46.8,
+    22.7,
+    8.0
+   ],
+   [
+    43.2,
+    32.8,
+    8.0
+   ],
+   [
+    37.5,
+    41.9,
+    8.0
+   ],
+   [
+    29.9,
+    49.5,
+    8.0
+   ],
+   [
+    20.8,
+    55.2,
+    8.0
+   ],
+   [
+    10.7,
+    58.8,
+    8.0
+   ],
+   [
+    0.0,
+    60.0,
+    8.0
+   ],
+   [
+    -10.7,
+    58.8,
+    8.0
+   ],
+   [
+    -20.8,
+    55.2,
+    8.0
+   ],
+   [
+    -29.9,
+    49.5,
+    8.0
+   ],
+   [
+    -37.5,
+    41.9,
+    8.0
+   ],
+   [
+    -43.2,
+    32.8,
+    8.0
+   ],
+   [
+    -46.8,
+    22.7,
+    8.0
+   ],
+   [
+    -48.0,
+    12.0,
+    8.0
+   ],
+   [
+    -46.8,
+    1.3,
+    8.0
+   ],
+   [
+    -43.2,
+    -8.8,
+    8.0
+   ],
+   [
+    -37.5,
+    -17.9,
+    8.0
+   ],
+   [
+    -29.9,
+    -25.5,
+    8.0
+   ],
+   [
+    -20.8,
+    -31.2,
+    8.0
+   ],
+   [
+    -10.7,
+    -34.8,
+    8.0
+   ],
+   [
+    -0.0,
+    -36.0,
+    8.0
+   ],
+   [
+    10.7,
+    -34.8,
+    8.0
+   ],
+   [
+    20.8,
+    -31.2,
+    8.0
+   ],
+   [
+    29.9,
+    -25.5,
+    8.0
+   ],
+   [
+    37.5,
+    -17.9,
+    8.0
+   ],
+   [
+    43.2,
+    -8.8,
+    8.0
+   ],
+   [
+    46.8,
+    1.3,
+    8.0
+   ],
+   [
+    48.0,
+    12.0,
+    8.0
+   ],
+   [
+    22.0,
+    12.0,
+    8.0
+   ],
+   [
+    21.4,
+    16.9,
+    8.0
+   ],
+   [
+    19.8,
+    21.6,
+    8.0
+   ],
+   [
+    17.2,
+    25.7,
+    8.0
+   ],
+   [
+    13.7,
+    29.2,
+    8.0
+   ],
+   [
+    9.6,
+    31.8,
+    8.0
+   ],
+   [
+    4.9,
+    33.5,
+    8.0
+   ],
+   [
+    0.0,
+    34.0,
+    8.0
+   ],
+   [
+    -4.9,
+    33.5,
+    8.0
+   ],
+   [
+    -9.6,
+    31.8,
+    8.0
+   ],
+   [
+    -13.7,
+    29.2,
+    8.0
+   ],
+   [
+    -17.2,
+    25.7,
+    8.0
+   ],
+   [
+    -19.8,
+    21.6,
+    8.0
+   ],
+   [
+    -21.4,
+    16.9,
+    8.0
+   ],
+   [
+    -22.0,
+    12.0,
+    8.0
+   ],
+   [
+    -21.4,
+    7.1,
+    8.0
+   ],
+   [
+    -19.8,
+    2.5,
+    8.0
+   ],
+   [
+    -17.2,
+    -1.7,
+    8.0
+   ],
+   [
+    -13.7,
+    -5.2,
+    8.0
+   ],
+   [
+    -9.6,
+    -7.8,
+    8.0
+   ],
+   [
+    -4.9,
+    -9.4,
+    8.0
+   ],
+   [
+    -0.0,
+    -10.0,
+    8.0
+   ],
+   [
+    4.9,
+    -9.4,
+    8.0
+   ],
+   [
+    9.6,
+    -7.8,
+    8.0
+   ],
+   [
+    13.7,
+    -5.2,
+    8.0
+   ],
+   [
+    17.2,
+    -1.7,
+    8.0
+   ],
+   [
+    19.8,
+    2.5,
+    8.0
+   ],
+   [
+    21.4,
+    7.1,
+    8.0
+   ],
+   [
+    22.0,
+    12.0,
+    8.0
+   ]
+  ]
+ },
+ "trees": [
+  [
+   15.33,
+   35.21,
+   "Dead tree"
+  ],
+  [
+   -31.13,
+   -33.11,
+   "Dead tree"
+  ],
+  [
+   26.74,
+   17.95,
+   "Dead tree"
+  ],
+  [
+   38.59,
+   24.72,
+   "Dead tree"
+  ],
+  [
+   -7.69,
+   -20.71,
+   "Dead tree"
+  ],
+  [
+   -22.55,
+   -4.06,
+   "Dead tree"
+  ]
+ ],
+ "chapel": {
+  "index": 9,
+  "general": "General Michael",
+  "door": [
+   "The doors are barred from within. The stone of them is warm, and from behind them comes a sound like a great slow breath.",
+   "The pilgrims camped by the Great Gate may know another way in."
+  ],
+  "lines": [
+   "You came up from under the whole city, knight, through the pilgrims’ dead.",
+   "I feared the last chapter and served the darkness to delay it. You taught me to long for it."
+  ]
+ }
+}
