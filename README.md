@@ -130,7 +130,7 @@ The way into Hearthvale's chapel is down: the mausoleum in the churchyard (besid
 and the catacombs lead up into the nave (the sanctum, menu 3). Build order: menu 3, menu 8, then menu 6.
 
 - **Ground:** the great hall (four demons; clearing them opens the main doorway under the landing), the west wing
-  (crate onto plate: a small key; a passage too dark to enter: the lantern), the east wing (burn the cobweb with a torch;
+  (any weight on the plate lifts the cell bars, only while it stays: stand on it to see, set the crate on it to keep them up; a small key; a passage too dark to enter: the lantern), the east wing (burn the cobweb with a torch;
   dive in the flooded crypt for the map).
 - **Upper (the gallery, up the grand stair):** Shepherds' Rest (skull and crosses in the niches: a small key), the
   Brothers' Lamp (locked: both timed braziers at once: the compass; a cracked wall: the hammer), the Chasm of the Crook

@@ -373,10 +373,10 @@ public static partial class LuminarSceneBuilder
         var blueShelf = CB("Shelf", -20.6f, 1.1f, 14.4f, -19.4f, 1.18f, 15f, cDark);
         MakeCross(cata, new Vector3(-20f, 1.18f, 14.7f), "blue", new Color(0.20f, 0.30f, 0.70f), cPoints);
         CRoom("The Plate Crypt", -40.5f, 4f, -30.5f, 20f, 0f, 4f, gaps: new[] { new Gap('E', 12f, 2.6f, 3.2f), new Gap('N', -35f, 2.4f, 2.6f), new Gap('S', -35f, 1.6f, 2.2f) });
-        var plateGo = new GameObject("Pressure Plate"); plateGo.transform.SetParent(cata, false); plateGo.transform.position = new Vector3(-35.5f, 0, 12f);
-        var plateLook = Solid("Plate Stone", plateGo.transform, new Vector3(-35.5f, 0.04f, 12f), new Vector3(1.2f, 0.08f, 1.2f), Quaternion.identity, cDark);
+        var plateGo = new GameObject("Pressure Plate"); plateGo.transform.SetParent(cata, false); plateGo.transform.position = new Vector3(-35f, 0, 17f);
+        var plateLook = Solid("Plate Stone", plateGo.transform, new Vector3(-35f, 0.04f, 17f), new Vector3(1.2f, 0.08f, 1.2f), Quaternion.identity, cDark);
         plateLook.isStatic = false; Object.DestroyImmediate(plateLook.GetComponent<Collider>());
-        var plate = plateGo.AddComponent<LuminarPressurePlate>(); plate.requireHeavy = true; plate.latch = true; plate.plateVisual = plateLook.transform;
+        var plate = plateGo.AddComponent<LuminarPressurePlate>(); plate.requireHeavy = false; plate.latch = false; plate.plateVisual = plateLook.transform;   // any weight; open only while it stays
         var bars = new GameObject("Cell Bars").transform; bars.SetParent(cata, false);
         for (float bx = -1.05f; bx <= 1.06f; bx += 0.25f) { var bar = Solid("Bar", bars, new Vector3(-35f + bx, 1.3f, 20.25f), new Vector3(0.06f, 2.6f, 0.06f), Quaternion.identity, cIron); bar.isStatic = false; }
         var barBlock = Solid("Bars Blocker", bars, new Vector3(-35f, 1.3f, 20.25f), new Vector3(2.4f, 2.6f, 0.1f), Quaternion.identity, cStone, cWall);

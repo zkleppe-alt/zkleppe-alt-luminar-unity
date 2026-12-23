@@ -174,7 +174,7 @@ public static partial class LuminarSceneBuilder
         sx = 85f;
         Sign(sx, "Carrying and throwing", "E picks up a pot or a crate; E again sets it down. With a pot in your hands, strike (J or click) throws it.",
              "Pots break when they hit something: throw them at the wall. Some have something inside.",
-             "The crate is too heavy to throw, and slows you down. Set it on the plate and the bars lift.");
+             "Stand on the plate and the bars lift, but they drop when you step off. The crate is heavy and won't be thrown: set it on the plate to keep them up.");
         Material clay = Matte("Yard Clay", new Color(0.70f, 0.42f, 0.28f));
         Material wood = Matte("Yard Crate", new Color(0.55f, 0.40f, 0.24f));
         MakeCarryable(yard, new Vector3(sx - 3.5f, 0, 1.5f), "pot", false, clay, signs);
@@ -189,7 +189,7 @@ public static partial class LuminarSceneBuilder
         var plateLook = Solid("Plate Stone", plateGo.transform, new Vector3(sx + 3f, 0.04f, 5.5f), new Vector3(1.2f, 0.08f, 1.2f), Quaternion.identity, dark);
         plateLook.isStatic = false; Object.DestroyImmediate(plateLook.GetComponent<Collider>());
         var plate = plateGo.AddComponent<LuminarPressurePlate>();
-        plate.requireHeavy = true; plate.latch = true; plate.plateVisual = plateLook.transform;
+        plate.requireHeavy = false; plate.latch = false; plate.plateVisual = plateLook.transform;   // any weight; open only while it stays
         foreach (int s in new[] { -1, 1 }) Block("Alcove Wall", sx + 3f + s * 1.35f, 0, 10f, 0.3f, 2.5f, 2.6f, stone);
         Block("Alcove Back", sx + 3f, 0, 11.2f, 3f, 2.5f, 0.3f, stone);
         Block("Alcove Roof", sx + 3f, 2.5f, 10f, 3f, 0.2f, 2.6f, stone);

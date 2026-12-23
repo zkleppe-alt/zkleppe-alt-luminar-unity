@@ -24,17 +24,33 @@ public sealed class LuminarPressurePlate : MonoBehaviour, ILuminarSwitch
     void FixedUpdate()
     {
         if (latch && Pressed) return;
-        bool on = false;
-        // anything resting over the plate: its middle inside the plate's square, its bottom close to the plate
+        bool on = Weighed();
+        if (on != Pressed)
+        {
+            Pressed = on; Apply(on);
+            LuminarJournal.Toast(on ? "Click. Something grinds open." : "The plate rises, and something grinds shut again.");
+            Debug.Log($"[Luminar] {name} {(on ? "pressed" : "released")}.");
+        }
+    }
+
+    // anything resting on the plate: a carried thing set down (by its bounds, and by what the physics finds there),
+    // or the knight standing on it
+    bool Weighed()
+    {
         foreach (var item in LuminarCarryable.All)
         {
             if (item == null || item.Held || item.Socketed || (requireHeavy && !item.heavy)) continue;
             Bounds b = item.WorldBounds;
-            if (b.min.y < transform.position.y + size.y && (Over(b.center) || Covers(b))) { on = true; break; }
+            if (b.min.y < transform.position.y + size.y + 0.3f && (Over(b.center) || Covers(b))) return true;
+        }
+        foreach (Collider c in Physics.OverlapBox(transform.position + Vector3.up * (size.y / 2f + 0.05f), new Vector3(size.x / 2f, size.y / 2f + 0.15f, size.z / 2f), transform.rotation, Physics.AllLayers, QueryTriggerInteraction.Ignore))
+        {
+            var item = c.GetComponentInParent<LuminarCarryable>();
+            if (item != null && !item.Held && !item.Socketed && (!requireHeavy || item.heavy)) return true;
         }
         var k = LuminarKnight.Main;
-        if (!on && !requireHeavy && k != null && Over(k.transform.position) && Mathf.Abs(k.transform.position.y - transform.position.y) < 0.4f) on = true;
-        if (on != Pressed) { Pressed = on; Apply(on); if (on) { LuminarJournal.Toast("Click. Something grinds open."); Debug.Log($"[Luminar] {name} pressed."); } }
+        if (!requireHeavy && k != null && Over(k.transform.position) && Mathf.Abs(k.transform.position.y - transform.position.y) < 0.5f) return true;
+        return false;
     }
 
     // a good part of its footprint on the plate (a crate set down a little off-centre still counts)
