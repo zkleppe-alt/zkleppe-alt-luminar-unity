@@ -5,42 +5,74 @@ using Object = UnityEngine.Object;
 // Horses to ride, and a sit / lie point on every bench, chair, settle, pew and bed the villages built.
 public static partial class LuminarSceneBuilder
 {
-    // A gray-box horse (about 1.6 m at the withers, 2.4 m long) with a saddle and an E point to mount it.
+    // A jointed horse (about 1.6 m at the withers, 2.4 m long) with a saddle and an E point to mount it; LuminarSteedRig
+    // moves its legs (walk, trot, gallop), neck and tail.
     static LuminarSteed MakeSteed(Vector3 at, float yaw, string name, Color coat, List<LuminarUsePoint> points)
     {
         var root = new GameObject(name);
         root.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
         var cc = root.AddComponent<CharacterController>();
         cc.height = 1.7f; cc.radius = 0.55f; cc.center = new Vector3(0, 0.85f, 0); cc.stepOffset = 0.45f;
-        Material hide = Mat("Steed Coat " + name, coat);
-        Material dark = Mat("Steed Mane", new Color(0.16f, 0.11f, 0.08f));
-        Material leather = Mat("Steed Saddle", new Color(0.42f, 0.24f, 0.12f));
+        Material hide = Matte("Steed Coat " + name, coat);
+        Material dark = Matte("Steed Mane", new Color(0.16f, 0.11f, 0.08f));
+        Material leather = Matte("Steed Saddle", new Color(0.42f, 0.24f, 0.12f));
         Material cloth = Mat("Knight Cape", new Color(0.19f, 0.24f, 0.42f));
-        Transform t = root.transform;
-        Trim(t, "Barrel", new Vector3(0, 1.22f, 0), new Vector3(0.62f, 0.7f, 1.75f), hide);
-        Trim(t, "Neck", new Vector3(0, 1.62f, 0.95f), new Vector3(0.34f, 0.75f, 0.42f), hide).transform.localRotation = Quaternion.Euler(-35, 0, 0);
-        Trim(t, "Head", new Vector3(0, 1.92f, 1.35f), new Vector3(0.28f, 0.3f, 0.62f), hide).transform.localRotation = Quaternion.Euler(30, 0, 0);
-        Trim(t, "Mane", new Vector3(0, 1.82f, 0.82f), new Vector3(0.08f, 0.62f, 0.42f), dark).transform.localRotation = Quaternion.Euler(-35, 0, 0);
-        foreach (int s in new[] { -1, 1 }) Trim(t, "Ear", new Vector3(s * 0.09f, 2.12f, 1.18f), new Vector3(0.06f, 0.14f, 0.06f), hide);
-        Trim(t, "Tail", new Vector3(0, 1.15f, -0.98f), new Vector3(0.12f, 0.6f, 0.14f), dark).transform.localRotation = Quaternion.Euler(20, 0, 0);
-        foreach (int sx in new[] { -1, 1 })
-            foreach (int sz in new[] { -1, 1 })
-            {
-                Trim(t, "Leg", new Vector3(sx * 0.2f, 0.45f, sz * 0.68f), new Vector3(0.15f, 0.9f, 0.17f), hide);
-                Trim(t, "Hoof", new Vector3(sx * 0.2f, 0.05f, sz * 0.68f), new Vector3(0.18f, 0.1f, 0.2f), dark);
-            }
-        Trim(t, "Saddle Cloth", new Vector3(0, 1.58f, -0.05f), new Vector3(0.72f, 0.04f, 0.8f), cloth);
-        Trim(t, "Saddle", new Vector3(0, 1.62f, -0.05f), new Vector3(0.46f, 0.1f, 0.6f), leather);
-        Trim(t, "Pommel", new Vector3(0, 1.72f, 0.22f), new Vector3(0.14f, 0.14f, 0.08f), leather);
-        foreach (int s in new[] { -1, 1 }) Trim(t, "Stirrup", new Vector3(s * 0.36f, 1.0f, -0.02f), new Vector3(0.04f, 0.5f, 0.06f), leather);
-        var saddle = new GameObject("Saddle Seat").transform;
-        saddle.SetParent(t, false);
-        saddle.localPosition = new Vector3(0, 1.22f, -0.1f);      // the rider's feet hang to here; his body sits on the saddle
+        Material gold = Mat("Knight Gold", new Color(0.83f, 0.66f, 0.29f));
+        Material eye = Matte("Rig Dark", new Color(0.08f, 0.07f, 0.07f));
+        Material blaze = Matte("Steed Blaze", new Color(0.92f, 0.90f, 0.86f));
+        var rig = root.AddComponent<LuminarSteedRig>();
+
+        Transform body = Bone("Body", root.transform, new Vector3(0, 1.22f, 0));
+        Bit(body, "Barrel", new Vector3(0, 0, 0), new Vector3(0.62f, 0.66f, 1.6f), hide);
+        Bit(body, "Chest", new Vector3(0, 0.02f, 0.72f), new Vector3(0.56f, 0.62f, 0.34f), hide, 0.85f);
+        Bit(body, "Rump", new Vector3(0, 0.04f, -0.72f), new Vector3(0.64f, 0.62f, 0.4f), hide, 0.9f);
+        Bit(body, "Belly", new Vector3(0, -0.3f, 0), new Vector3(0.5f, 0.12f, 1.2f), hide);
+        Transform neck = Bone("Neck", body, new Vector3(0, 0.2f, 0.72f));
+        Bit(neck, "Neck", new Vector3(0, 0.32f, 0), new Vector3(0.3f, 0.7f, 0.42f), hide, 1.3f);
+        Bit(neck, "Mane", new Vector3(0, 0.34f, -0.2f), new Vector3(0.08f, 0.7f, 0.1f), dark);
+        Transform head = Bone("Head", neck, new Vector3(0, 0.64f, 0));
+        Bit(head, "Head", new Vector3(0, 0f, 0.2f), new Vector3(0.24f, 0.26f, 0.56f), hide, 1f, new Vector3(0, 0, 0));
+        Bit(head, "Muzzle", new Vector3(0, -0.02f, 0.47f), new Vector3(0.2f, 0.2f, 0.12f), hide);
+        Bit(head, "Blaze", new Vector3(0, 0.131f, 0.25f), new Vector3(0.06f, 0.01f, 0.4f), blaze);
+        foreach (int s in new[] { -1, 1 })
+        {
+            Bit(head, "Ear", new Vector3(s * 0.08f, 0.17f, -0.03f), new Vector3(0.05f, 0.14f, 0.05f), hide, 0.6f);
+            Bit(head, "Eye", new Vector3(s * 0.122f, 0.05f, 0.1f), new Vector3(0.01f, 0.05f, 0.06f), eye);
+        }
+        Bit(head, "Bridle", new Vector3(0, 0f, 0.36f), new Vector3(0.25f, 0.27f, 0.03f), leather);
+        Transform tail = Bone("Tail", body, new Vector3(0, 0.2f, -0.9f));
+        Bit(tail, "Tail", new Vector3(0, -0.32f, -0.03f), new Vector3(0.13f, 0.66f, 0.14f), dark, 0.6f);
+        // legs: front left, front right, back left, back right
+        Vector3[] hipAt = { new Vector3(-0.19f, -0.12f, 0.64f), new Vector3(0.19f, -0.12f, 0.64f), new Vector3(-0.2f, -0.1f, -0.64f), new Vector3(0.2f, -0.1f, -0.64f) };
+        for (int i = 0; i < 4; i++)
+        {
+            bool back = i >= 2;
+            Transform up = Bone(back ? "Hind Leg" : "Fore Leg", body, hipAt[i]);
+            Bit(up, "Upper Leg", new Vector3(0, -0.25f, 0), back ? new Vector3(0.2f, 0.54f, 0.27f) : new Vector3(0.16f, 0.52f, 0.2f), hide, 0.65f);
+            Transform low = Bone("Lower Leg", up, new Vector3(0, -0.52f, 0));
+            Bit(low, "Cannon", new Vector3(0, -0.22f, 0), new Vector3(0.1f, 0.44f, 0.11f), hide, 0.9f);
+            Bit(low, "Fetlock", new Vector3(0, -0.42f, 0.01f), new Vector3(0.12f, 0.08f, 0.12f), i % 2 == 0 ? blaze : hide);
+            Bit(low, "Hoof", new Vector3(0, -0.5f, 0.02f), new Vector3(0.14f, 0.09f, 0.16f), dark, 1.1f);
+            rig.upper[i] = up; rig.lower[i] = low;
+        }
+        // tack
+        Bit(body, "Saddle Cloth", new Vector3(0, 0.335f, -0.05f), new Vector3(0.7f, 0.04f, 0.78f), cloth);
+        Bit(body, "Saddle Cloth Trim", new Vector3(0, 0.33f, -0.05f), new Vector3(0.74f, 0.03f, 0.82f), gold);
+        Bit(body, "Saddle", new Vector3(0, 0.38f, -0.05f), new Vector3(0.44f, 0.09f, 0.58f), leather);
+        Bit(body, "Pommel", new Vector3(0, 0.46f, 0.2f), new Vector3(0.14f, 0.12f, 0.08f), leather);
+        Bit(body, "Cantle", new Vector3(0, 0.45f, -0.3f), new Vector3(0.3f, 0.1f, 0.06f), leather);
+        foreach (int s in new[] { -1, 1 })
+        {
+            Bit(body, "Stirrup Leather", new Vector3(s * 0.34f, 0.05f, -0.02f), new Vector3(0.03f, 0.6f, 0.05f), leather);
+            Bit(body, "Stirrup", new Vector3(s * 0.36f, -0.26f, -0.02f), new Vector3(0.05f, 0.05f, 0.12f), Mat("Village Iron", new Color(0.30f, 0.30f, 0.32f)));
+        }
+        rig.body = body; rig.neck = neck; rig.head = head; rig.tail = tail;
+
+        var saddle = Bone("Saddle Seat", body, new Vector3(0, 0f, -0.1f));   // the rider's feet hang to here; the rig sits him on the saddle
         var steed = root.AddComponent<LuminarSteed>();
         steed.steedName = name; steed.saddle = saddle;
         var mount = new GameObject("Mount");
-        mount.transform.SetParent(t, false);
-        mount.transform.localPosition = new Vector3(0, 0, 0);
+        mount.transform.SetParent(root.transform, false);
         var p = mount.AddComponent<LuminarUsePoint>();
         p.action = LuminarUsePoint.ActionKind.Mount; p.label = name; p.steed = steed; p.reach = 2.4f;
         points.Add(p);

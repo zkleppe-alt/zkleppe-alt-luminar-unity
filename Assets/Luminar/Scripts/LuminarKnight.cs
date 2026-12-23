@@ -98,7 +98,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
             bool moving = wish.sqrMagnitude > 0.1f * 0.1f;
             dodgeDir = moving ? wish.normalized : -transform.forward;
             if (moving) transform.rotation = Quaternion.LookRotation(dodgeDir);
-            dodgeLeft = DodgeTime; nextDodge = now + DodgeCooldown;
+            dodgeLeft = DodgeTime; nextDodge = now + DodgeCooldown; rollAt = now;
             // Browser uses 26 ticks if the moving roll clip plays; keep Part 1's
             // moving-roll timing even on a capsule. Backstep uses 22 ticks.
             safeUntil = Mathf.Max(safeUntil, now + (moving ? 26f : 22f) / 60f);

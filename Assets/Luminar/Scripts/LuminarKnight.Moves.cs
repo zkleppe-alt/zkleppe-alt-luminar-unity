@@ -25,7 +25,20 @@ public sealed partial class LuminarKnight
     float slideLeft, glideT = -1f;
     Vector3 glideDir;
     Vector3 slideDir;
-    Transform body;         // everything you see of him; squashed when crouching
+    Transform body;         // everything you see of him; squashed when crouching (the stand-in capsule only)
+    LuminarRig rig;         // the jointed body, when he has one: it does the crouching, sitting and lying itself
+    float rollAt = -9f, seatHeight;
+
+    // what the body needs to know to move like him
+    public bool Crouching => crouch;
+    public bool IsSliding => slideLeft > 0f;
+    public bool Sprinting => sprint;
+    public bool Guarding => guarding;
+    public bool Grounded => motor != null && motor.enabled && motor.isGrounded;
+    public float VerticalSpeed => vy;
+    public float SwingT => swingLeft > 0f ? 1f - swingLeft / SwingTime : -1f;
+    public float RollT => Time.time - rollAt < 0.45f ? (Time.time - rollAt) / 0.45f : -1f;
+    public float SeatHeight => seatHeight;
     Vector3 wallN;          // the face he's on looks this way: out, toward him
     float ledgeY;
     Vector3 mFrom, mCtrl, mTo; float mT, mDur;
@@ -57,6 +70,7 @@ public sealed partial class LuminarKnight
         var kids = new System.Collections.Generic.List<Transform>();
         foreach (Transform c in transform) if (c != body) kids.Add(c);
         foreach (Transform c in kids) c.SetParent(body, true);
+        rig = GetComponent<LuminarRig>();
     }
 
     // crouch down, or stand back up (only if there's headroom); true when he ends up as asked
@@ -68,7 +82,7 @@ public sealed partial class LuminarKnight
         crouch = down;
         float h = down ? CrouchHeight : LuminarScale.KnightHeight;
         motor.height = h; motor.center = new Vector3(0, h / 2f, 0);
-        if (body != null) body.localScale = new Vector3(1f, down ? CrouchHeight / LuminarScale.KnightHeight : 1f, 1f);
+        if (body != null && rig == null) body.localScale = new Vector3(1f, down ? CrouchHeight / LuminarScale.KnightHeight : 1f, 1f);
         return true;
     }
 
@@ -102,7 +116,7 @@ public sealed partial class LuminarKnight
         if (!crouch) return;
         crouch = false;
         motor.height = LuminarScale.KnightHeight; motor.center = new Vector3(0, LuminarScale.KnightHeight / 2f, 0);
-        if (body != null) body.localScale = Vector3.one;
+        if (body != null && rig == null) body.localScale = Vector3.one;
     }
 
     // ---------- looking ----------
@@ -522,12 +536,12 @@ public sealed partial class LuminarKnight
         }
     }
 
-    void Seat(Moves mode, Vector3 rootAt, float yaw, float seatHeight)
+    void Seat(Moves mode, Vector3 rootAt, float yaw, float seatHeight_)
     {
-        Move = mode; modeSince = seatedAt = Time.time; vy = 0f; sprint = false;
+        Move = mode; modeSince = seatedAt = Time.time; vy = 0f; sprint = false; seatHeight = seatHeight_;
         motor.enabled = false;
         transform.SetPositionAndRotation(rootAt, Quaternion.Euler(0, yaw, 0));
-        PoseBody(mode, seatHeight);
+        PoseBody(mode, seatHeight_);
         feedback = mode == Moves.Sit ? (seatedOnSomething ? "Sitting. Z, Space or walk to get up" : "Sitting. Z to lie down · Space or walk to get up")
                                      : "Lying down. Z, Space or walk to get up";
     }
@@ -535,7 +549,7 @@ public sealed partial class LuminarKnight
     // the stand-in body: squashed to sit, laid flat to lie, astride to ride
     void PoseBody(Moves mode, float seatHeight)
     {
-        if (body == null) return;
+        if (body == null || rig != null) return;
         body.localRotation = Quaternion.identity; body.localPosition = Vector3.zero; body.localScale = Vector3.one;
         if (mode == Moves.Sit)
         {

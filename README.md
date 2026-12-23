@@ -101,6 +101,20 @@ Menu **7. Build Parkour Yard** makes a test scene with one station per move and 
 
 `Assets/Luminar/Scripts/LuminarMoves.cs` lists the measures, and the catacombs are built to its "build" numbers.
 
+## Bodies and animation
+
+The knight, the villagers and the horse are jointed low-poly bodies built by the scene builders
+(`Editor/LuminarSceneBuilder.Rig.cs`, `.Steed.cs`) and moved in code each frame, with no animation clips:
+
+- `LuminarRig` (people): idle, walk and run, crouch, slide, roll, jump and fall, sword swing and shield guard, hang and
+  shimmy, climb, pull up, swim and dive, sit, lie down, ride. Villagers walk when they move and otherwise hold their
+  `pose` (Stand, Sit, SitGround, Lie, Work).
+- `LuminarSteedRig` (horses): four-beat walk, trot, gallop, legs tucked over a jump, grazing when left standing.
+- Villagers are dressed from their name and look: tunic or dress, hair, beard, headscarf or bun, straw hat; elders stoop
+  and go grey; children are smaller with bigger heads; soldiers wear mail, a kettle helm and carry a spear.
+
+Rebuild a scene (its menu) to get the new bodies.
+
 ## If `git pull` fails or you unzipped files by hand
 
 This puts your copy exactly in step with GitHub. It only touches the project's own files, never your Unity settings, packages or the graphics files you copied in:

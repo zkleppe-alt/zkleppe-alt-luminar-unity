@@ -13,6 +13,9 @@ public sealed class LuminarSteed : MonoBehaviour
     public float jumpHeight = 1.1f;          // clears a fence or a low wall
 
     public LuminarKnight Rider { get; private set; }
+    public float Speed => speed;                       // m/s along its facing
+    public bool Grounded => motor != null && motor.isGrounded;
+    public float Bob { get; private set; }             // how much the back is lifting this moment (the rider rises with it)
     CharacterController motor;
     float speed, vy;
     bool galloping;
@@ -64,6 +67,7 @@ public sealed class LuminarSteed : MonoBehaviour
         move.y = vy * dt;
         vy -= Gravity * dt;
         CollisionFlags hit = motor.Move(move);
+        Bob = Mathf.Abs(Mathf.Sin(Time.time * Mathf.Lerp(4f, 9f, speed / gallop))) * Mathf.Lerp(0f, 0.06f, speed / gallop);
         if ((hit & CollisionFlags.Sides) != 0 && speed > walk) speed = walk;   // ran into something: pulled up short
     }
 }

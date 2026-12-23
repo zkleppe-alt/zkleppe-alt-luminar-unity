@@ -222,18 +222,15 @@ public static partial class LuminarSceneBuilder
         return go.transform;
     }
 
-    // NPC body: capsule with its collider (so the knight bumps into it), on no special layer.
-    static GameObject Npc(string name, Vector3 at, Material m, float scale = 1f)
+    // A villager's body: jointed (LuminarRig), dressed by name and look, with a capsule collider so the knight bumps into them.
+    static GameObject Npc(string name, Vector3 at, Material m, float scale = 1f, string look = null)
     {
         var root = new GameObject(name);
         root.transform.position = at;
-        GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-        body.name = "Visual";
-        body.transform.SetParent(root.transform, false);
+        BuildFolk(root.transform, name, look ?? "peasant", scale, look == null && m != null ? m.color : (Color?)null);
         float h = LuminarScale.KnightHeight * scale, r = LuminarScale.ActorRadius * scale;
-        body.transform.localPosition = new Vector3(0, h / 2f, 0);
-        body.transform.localScale = new Vector3(2f * r, h / 2f, 2f * r);
-        body.GetComponent<Renderer>().sharedMaterial = m;
+        var col = root.AddComponent<CapsuleCollider>();
+        col.height = h; col.radius = r; col.center = new Vector3(0, h / 2f, 0);
         return root;
     }
 

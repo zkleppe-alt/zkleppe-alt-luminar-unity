@@ -1783,31 +1783,14 @@ public static partial class LuminarSceneBuilder
     static LuminarUsePoint Person(Transform parent, VFolk who, Vector3 at, float yaw, bool sitting)
     {
         float scale = who.look == "child" ? 0.72f : who.look == "elder" ? 0.95f : 1f;
-        GameObject actor = Npc(who.name, at, Mat("NPC " + who.look, LookColor(who.look)), scale);
+        GameObject actor = Npc(who.name, at, null, scale, who.look ?? "peasant");
         actor.transform.SetParent(parent, true);
         actor.transform.rotation = Quaternion.Euler(0, yaw, 0);
-        Transform body = actor.transform.Find("Visual");
-        float h = LuminarScale.KnightHeight * scale;
-        if (sitting && body != null)   // sat on the bench: shorter, the seat taking the legs
+        if (sitting)   // sat on the bench: the rig sits them; a shorter collider
         {
-            body.localScale = new Vector3(body.localScale.x, body.localScale.y * 0.62f, body.localScale.z);
-            body.localPosition = new Vector3(0, h * 0.31f, 0);
-            h *= 0.62f;
-        }
-        var head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        head.name = "Head"; head.transform.SetParent(actor.transform, false);
-        head.transform.localPosition = new Vector3(0, h + 0.12f * scale, 0);
-        head.transform.localScale = Vector3.one * 0.3f * scale;
-        head.GetComponent<Renderer>().sharedMaterial = Mat("NPC Skin", new Color(0.88f, 0.70f, 0.56f));
-        Object.DestroyImmediate(head.GetComponent<Collider>());
-        if (who.look == "soldier")
-        {
-            var helm = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            helm.name = "Helm"; helm.transform.SetParent(actor.transform, false);
-            helm.transform.localPosition = new Vector3(0, h + 0.24f, 0);
-            helm.transform.localScale = new Vector3(0.33f, 0.06f, 0.33f);
-            helm.GetComponent<Renderer>().sharedMaterial = vIron;
-            Object.DestroyImmediate(helm.GetComponent<Collider>());
+            actor.GetComponent<LuminarRig>().pose = LuminarRig.Pose.Sit;
+            var col = actor.GetComponent<CapsuleCollider>();
+            col.height *= 0.7f; col.center = new Vector3(0, col.height / 2f, 0);
         }
         var talk = new GameObject("Talk");
         talk.transform.SetParent(actor.transform, false);

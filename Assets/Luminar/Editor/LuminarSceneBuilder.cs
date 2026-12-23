@@ -155,25 +155,12 @@ public static partial class LuminarSceneBuilder
     static LuminarKnight MakeKnight(Vector3 at)
     {
         GameObject go = Actor("Knight", at, Mat("Knight Silver", new Color(0.72f, 0.74f, 0.78f)));
+        // the capsule stand-in goes; a jointed knight takes its place (armour, blue cape, red plume, gold crosses,
+        // sword and shield), moved by LuminarRig
+        Object.DestroyImmediate(go.transform.Find("Facing").gameObject);
+        Object.DestroyImmediate(go.transform.Find("Visual").gameObject);
+        BuildKnight(go.transform);
         var knight = go.AddComponent<LuminarKnight>(); // adds LuminarHealth (100 HP)
-        float r = LuminarScale.ActorRadius;
-
-        // Gray-box identity from the art bible: blue cape, red plume, gold Jerusalem-style cross.
-        Object.DestroyImmediate(go.transform.Find("Facing").gameObject); // the chest cross shows facing now
-        Material cape = Mat("Knight Cape", new Color(0.19f, 0.24f, 0.42f));
-        Material plume = Mat("Knight Plume", new Color(0.75f, 0.15f, 0.13f));
-        Material gold = Mat("Knight Gold", new Color(0.83f, 0.66f, 0.29f));
-        Trim(go.transform, "Cape", new Vector3(0, 0.95f, -(r + 0.03f)), new Vector3(0.75f, 1.25f, 0.05f), cape);
-        Trim(go.transform, "Plume", new Vector3(0, 1.92f, -0.05f), new Vector3(0.1f, 0.32f, 0.45f), plume);
-        Trim(go.transform, "Back Cross V", new Vector3(0, 1.05f, -(r + 0.07f)), new Vector3(0.08f, 0.5f, 0.02f), gold);
-        Trim(go.transform, "Back Cross H", new Vector3(0, 1.15f, -(r + 0.07f)), new Vector3(0.32f, 0.08f, 0.02f), gold);
-        Trim(go.transform, "Chest Cross V", new Vector3(0, 1.2f, r + 0.02f), new Vector3(0.07f, 0.36f, 0.02f), gold);
-        Trim(go.transform, "Chest Cross H", new Vector3(0, 1.28f, r + 0.02f), new Vector3(0.24f, 0.07f, 0.02f), gold);
-
-        // Gray-box shield shape, shown only while guarding.
-        GameObject shield = Trim(go.transform, "Guard Shield", new Vector3(0, 1.0f, r + 0.12f), new Vector3(0.65f, 0.9f, 0.08f), Mat("Shield", new Color(0.85f, 0.70f, 0.30f)));
-        shield.SetActive(false);
-        knight.guardVisual = shield;
         return knight;
     }
 

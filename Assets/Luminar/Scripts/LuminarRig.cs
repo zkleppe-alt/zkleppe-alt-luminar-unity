@@ -1,0 +1,335 @@
+using UnityEngine;
+
+// A jointed body, and the way it moves, worked out in code each frame instead of from animation clips: idle, walk and run,
+// crouch, slide, roll, jump and fall, the sword swing and the shield, hang and shimmy, climb, pull up, swim and dive,
+// sit, lie down and ride. The knight's state drives it; villagers (no LuminarKnight) walk from how fast they move and
+// otherwise hold their Pose. The bones are made by LuminarSceneBuilder.Rig; every bone starts with no rotation, limbs
+// hang straight down from their joint, and the body faces +z.
+//   Bone angles: about x, negative swings a limb forward (and leans the hips forward when positive); about z, positive
+//   swings a limb toward the body's right.
+public sealed class LuminarRig : MonoBehaviour
+{
+    public enum Pose { Stand, Sit, SitGround, Lie, Work }
+    public Pose pose = Pose.Stand;          // villagers: what they do when they're not walking
+    public float seatHeight = 0.45f;
+    public bool elder;                      // a stoop and a shorter step
+    public float stride = 1.6f;             // metres for one full step cycle, walking
+
+    public Transform hips, spine, chest, neck, head, armL, armR, foreL, foreR, handL, handR,
+                     thighL, thighR, shinL, shinR, footL, footR, cape, cape2;
+
+    enum B { Spine, Chest, Neck, Head, ArmL, ArmR, ForeL, ForeR, HandL, HandR, ThighL, ThighR, ShinL, ShinR, FootL, FootR, Cape, Cape2, Count }
+    Transform[] bones;
+    Vector3[] cur, tgt;
+    Vector3 hipsRest, hipsPos, hipsPosTgt;
+    Quaternion hipsRot = Quaternion.identity, hipsRotTgt = Quaternion.identity;
+    LuminarKnight knight;
+    Vector3 lastPos, vel;
+    float phase, climbPhase, swimPhase, t, sway, hipHeight;
+    bool snap;
+
+    void Awake()
+    {
+        knight = GetComponent<LuminarKnight>();
+        bones = new[] { spine, chest, neck, head, armL, armR, foreL, foreR, handL, handR, thighL, thighR, shinL, shinR, footL, footR, cape, cape2 };
+        cur = new Vector3[(int)B.Count]; tgt = new Vector3[(int)B.Count];
+        if (hips != null) { hipsRest = hipsPos = hipsPosTgt = hips.localPosition; hipHeight = hipsRest.y; }
+        lastPos = transform.position;
+        sway = Random.value * 10f;
+    }
+
+    void Set(B b, float x, float y = 0f, float z = 0f) => tgt[(int)b] = new Vector3(x, y, z);
+    void Add(B b, float x, float y = 0f, float z = 0f) => tgt[(int)b] += new Vector3(x, y, z);
+
+    void LateUpdate()
+    {
+        if (hips == null) return;
+        float dt = Mathf.Max(Time.deltaTime, 1e-4f);
+        t += dt;
+        Vector3 p = transform.position;
+        Vector3 v = (p - lastPos) / dt; lastPos = p;
+        if (v.sqrMagnitude > 400f) v = Vector3.zero;                // a teleport, not a run
+        vel = Vector3.Lerp(vel, v, 1f - Mathf.Exp(-12f * dt));
+        Vector3 flat = new Vector3(vel.x, 0, vel.z);
+        float speed = flat.magnitude;
+
+        for (int i = 0; i < tgt.Length; i++) tgt[i] = Vector3.zero;
+        hipsPosTgt = hipsRest; hipsRotTgt = Quaternion.identity;
+        float rate = 14f; snap = false;
+
+        if (knight != null) KnightPose(speed, dt, ref rate);
+        else FolkPose(speed, dt);
+
+        // follow the targets smoothly (the roll and the swing snap, so they stay crisp)
+        float k = snap ? 1f : 1f - Mathf.Exp(-rate * dt);
+        for (int i = 0; i < bones.Length; i++)
+        {
+            if (bones[i] == null) continue;
+            cur[i] = Vector3.Lerp(cur[i], tgt[i], k);
+            bones[i].localRotation = Quaternion.Euler(cur[i]);
+        }
+        hipsPos = Vector3.Lerp(hipsPos, hipsPosTgt, k);
+        hipsRot = snap ? hipsRotTgt : Quaternion.Slerp(hipsRot, hipsRotTgt, k);
+        hips.localPosition = hipsPos;
+        hips.localRotation = hipsRot;
+    }
+
+    // ---------- the knight ----------
+
+    void KnightPose(float speed, float dt, ref float rate)
+    {
+        var mv = knight.Move;
+        if (mv == LuminarKnight.Moves.Lie) { LiePose(); return; }
+        if (mv == LuminarKnight.Moves.Sit) { SitPose(knight.SeatHeight); return; }
+        if (mv == LuminarKnight.Moves.Ride) { RidePose(); return; }
+        if (mv == LuminarKnight.Moves.Hang) { HangPose(speed); return; }
+        if (mv == LuminarKnight.Moves.Climb) { ClimbPose(dt); return; }
+        if (mv == LuminarKnight.Moves.Mantle) { MantlePose(); rate = 20f; return; }
+        if (mv == LuminarKnight.Moves.Swim) { SwimPose(speed, dt, knight.Underwater); return; }
+
+        float roll = knight.RollT;
+        if (roll >= 0f) { RollPose(roll); return; }
+        if (knight.IsSliding) { SlidePose(); rate = 20f; }
+        else if (!knight.Grounded && Mathf.Abs(knight.VerticalSpeed) > 1.2f) AirPose(knight.VerticalSpeed);
+        else if (knight.Crouching) CrouchPose(speed, dt);
+        else Locomotion(speed, dt, knight.Sprinting);
+
+        // the arms over whatever the legs are doing: the sword and the shield
+        Set(B.ForeR, -18f);                                         // the sword held ready
+        float s = knight.SwingT;
+        if (s >= 0f)
+        {
+            float x = s < 0.3f ? Mathf.Lerp(-20f, -165f, s / 0.3f) : s < 0.55f ? Mathf.Lerp(-165f, -35f, (s - 0.3f) / 0.25f) : Mathf.Lerp(-35f, -20f, (s - 0.55f) / 0.45f);
+            Set(B.ArmR, x, 0f, 14f); Set(B.ForeR, -25f);
+            Add(B.Chest, 0f, s < 0.3f ? Mathf.Lerp(0f, 22f, s / 0.3f) : Mathf.Lerp(22f, -24f, Mathf.Clamp01((s - 0.3f) / 0.3f)) * (1f - Mathf.Clamp01((s - 0.6f) / 0.4f)), 0f);
+            snap = true;
+        }
+        if (knight.Guarding) { Set(B.ArmL, -78f, 0f, 30f); Set(B.ForeL, -75f, 0f, 0f); }
+        CapeFollow(speed);
+    }
+
+    // ---------- villagers ----------
+
+    void FolkPose(float speed, float dt)
+    {
+        if (speed > 0.25f) { Locomotion(speed, dt, false); CapeFollow(speed); return; }
+        switch (pose)
+        {
+            case Pose.Sit: SitPose(seatHeight); break;
+            case Pose.SitGround: SitPose(0f); break;
+            case Pose.Lie: LiePose(); break;
+            case Pose.Work:
+            {
+                Idle();
+                float w = Mathf.Sin(t * 3.2f + sway);                   // working at something: the right arm going
+                Set(B.ArmR, -55f + 30f * w, 0f, 8f); Set(B.ForeR, -60f + 20f * w);
+                Set(B.ArmL, -40f, 0f, -6f); Set(B.ForeL, -50f);
+                Add(B.Spine, 14f); Add(B.Head, 12f);
+                break;
+            }
+            default: Idle(); break;
+        }
+    }
+
+    // ---------- the poses ----------
+
+    void Idle()
+    {
+        float b = Mathf.Sin(t * 1.7f + sway);
+        Set(B.Chest, 1.5f * b); Set(B.Spine, elder ? 14f : 0f);
+        Set(B.ArmL, 3f, 0f, -4f - b); Set(B.ArmR, 3f, 0f, 4f + b);
+        Set(B.ForeL, -8f); Set(B.ForeR, -8f);
+        Set(B.Head, elder ? -10f : 0f, 18f * Mathf.Sin(t * 0.37f + sway) * Mathf.Sin(t * 0.13f + sway * 2f), 0f);
+        Set(B.ShinL, 2f); Set(B.ShinR, 2f);
+        hipsPosTgt = hipsRest + new Vector3(0, -0.005f * (1f + b), 0);
+    }
+
+    void Locomotion(float speed, float dt, bool sprinting)
+    {
+        if (speed < 0.15f) { Idle(); return; }
+        float run = Mathf.Clamp01((speed - 3.8f) / 1.6f);           // walking pace up to about 3.6 m/s, running past it
+        float len = Mathf.Lerp(stride * (elder ? 0.8f : 1f), stride * 1.6f, run);
+        phase = (phase + speed * dt / len) % 1f;
+        float a = phase * Mathf.PI * 2f, s = Mathf.Sin(a), c = Mathf.Cos(a);
+        float amp = Mathf.Lerp(Mathf.Lerp(8f, 30f, Mathf.Clamp01(speed / 2.5f)), 46f, run) * (elder ? 0.7f : 1f);
+        float knee = Mathf.Lerp(38f, 85f, run);
+        Set(B.ThighL, -amp * s); Set(B.ThighR, amp * s);
+        Set(B.ShinL, 6f + knee * Mathf.Max(0f, c)); Set(B.ShinR, 6f + knee * Mathf.Max(0f, -c));
+        Set(B.FootL, amp * s * 0.4f - 8f * Mathf.Max(0f, c)); Set(B.FootR, -amp * s * 0.4f - 8f * Mathf.Max(0f, -c));
+        float arm = amp * Mathf.Lerp(0.75f, 1.1f, run);
+        Set(B.ArmL, arm * s, 0f, -5f); Set(B.ArmR, -arm * s, 0f, 5f);
+        Set(B.ForeL, -Mathf.Lerp(15f, 80f, run)); Set(B.ForeR, -Mathf.Lerp(15f, 80f, run));
+        Set(B.Spine, Mathf.Lerp(3f, 12f, run) + (elder ? 14f : 0f), 6f * s * (1f - run), 0f);
+        Set(B.Chest, 0f, -8f * s, 0f);
+        Set(B.Head, elder ? -10f : -Mathf.Lerp(2f, 8f, run));
+        float bob = Mathf.Lerp(0.035f, 0.07f, run);
+        hipsPosTgt = hipsRest + new Vector3(0, -bob * (1f - Mathf.Abs(c)) + bob * 0.5f, 0);
+        hipsRotTgt = Quaternion.Euler(0, 5f * s, 2.5f * c * (1f - run));
+    }
+
+    void CrouchPose(float speed, float dt)
+    {
+        float a = 0f;
+        if (speed > 0.15f) { phase = (phase + speed * dt / 0.9f) % 1f; a = phase * Mathf.PI * 2f; }
+        float s = speed > 0.15f ? Mathf.Sin(a) : 0f, c = speed > 0.15f ? Mathf.Cos(a) : 0f;
+        hipsPosTgt = hipsRest + new Vector3(0, -0.4f, 0);
+        Set(B.Spine, 22f); Set(B.Head, -18f);
+        Set(B.ThighL, -62f - 18f * s); Set(B.ThighR, -62f + 18f * s);
+        Set(B.ShinL, 100f + 15f * Mathf.Max(0f, c)); Set(B.ShinR, 100f + 15f * Mathf.Max(0f, -c));
+        Set(B.FootL, -35f); Set(B.FootR, -35f);
+        Set(B.ArmL, -25f + 12f * s, 0f, -8f); Set(B.ArmR, -25f - 12f * s, 0f, 8f);
+        Set(B.ForeL, -40f); Set(B.ForeR, -40f);
+    }
+
+    void SlidePose()
+    {
+        hipsPosTgt = hipsRest + new Vector3(0, -0.58f, 0);
+        hipsRotTgt = Quaternion.Euler(-28f, 0, 0);
+        Set(B.ThighL, -78f); Set(B.ShinL, 4f); Set(B.FootL, 10f);
+        Set(B.ThighR, -10f, 0f, 10f); Set(B.ShinR, 120f);
+        Set(B.ArmL, 25f, 0f, -45f); Set(B.ArmR, 25f, 0f, 45f);
+        Set(B.Spine, 6f); Set(B.Head, 18f);
+    }
+
+    void RollPose(float u)
+    {
+        float e = u * u * (3f - 2f * u);
+        hipsPosTgt = hipsRest + new Vector3(0, -0.45f, 0);
+        hipsRotTgt = Quaternion.Euler(360f * e, 0, 0);
+        float tuck = Mathf.Sin(Mathf.PI * u);
+        Set(B.ThighL, -110f * tuck); Set(B.ThighR, -110f * tuck);
+        Set(B.ShinL, 125f * tuck); Set(B.ShinR, 125f * tuck);
+        Set(B.Spine, 35f * tuck); Set(B.Head, 30f * tuck);
+        Set(B.ArmL, -80f * tuck); Set(B.ArmR, -80f * tuck);
+        Set(B.ForeL, -90f * tuck); Set(B.ForeR, -90f * tuck);
+        snap = true;
+    }
+
+    void AirPose(float vy)
+    {
+        float up = Mathf.Clamp01(vy / 6f), down = Mathf.Clamp01(-vy / 8f);
+        Set(B.ThighL, Mathf.Lerp(-25f, -45f, up)); Set(B.ShinL, Mathf.Lerp(30f, 70f, up));
+        Set(B.ThighR, Mathf.Lerp(5f, 12f, up)); Set(B.ShinR, Mathf.Lerp(25f, 55f, up));
+        Set(B.ArmL, -20f - 40f * down, 0f, -25f - 35f * down); Set(B.ArmR, -20f - 40f * down, 0f, 25f + 35f * down);
+        Set(B.ForeL, -25f); Set(B.ForeR, -25f);
+        Set(B.Spine, 6f * up - 4f * down);
+    }
+
+    void HangPose(float speed)
+    {
+        float s = Mathf.Sin(t * 9f) * Mathf.Clamp01(speed / 1.2f);   // hand over hand along the ledge
+        Set(B.ArmL, -176f, 0f, 8f + 10f * s); Set(B.ArmR, -176f, 0f, -8f + 10f * s);
+        Set(B.ForeL, -6f); Set(B.ForeR, -6f);
+        Set(B.HandL, -10f); Set(B.HandR, -10f);
+        float dangle = Mathf.Sin(t * 1.9f + sway) * 4f;
+        Set(B.ThighL, -6f + dangle, 0f, -4f * s); Set(B.ThighR, -2f - dangle, 0f, -4f * s);
+        Set(B.ShinL, 16f); Set(B.ShinR, 10f);
+        Set(B.FootL, 20f); Set(B.FootR, 20f);
+        Set(B.Head, 20f);
+        CapeFollow(0f);
+    }
+
+    void ClimbPose(float dt)
+    {
+        climbPhase += vel.magnitude * dt / 0.9f;
+        float s = Mathf.Sin(climbPhase * Mathf.PI * 2f);
+        Set(B.ArmL, -150f + 28f * s, 0f, 10f); Set(B.ArmR, -150f - 28f * s, 0f, -10f);
+        Set(B.ForeL, -40f - 20f * Mathf.Max(0f, s)); Set(B.ForeR, -40f - 20f * Mathf.Max(0f, -s));
+        Set(B.ThighL, -45f - 28f * s); Set(B.ThighR, -45f + 28f * s);
+        Set(B.ShinL, 75f + 20f * s); Set(B.ShinR, 75f - 20f * s);
+        Set(B.FootL, -25f); Set(B.FootR, -25f);
+        Set(B.Head, 14f);
+        hipsPosTgt = hipsRest + new Vector3(0, 0, 0.05f);
+        CapeFollow(0f);
+    }
+
+    void MantlePose()
+    {
+        hipsPosTgt = hipsRest + new Vector3(0, -0.2f, 0);
+        hipsRotTgt = Quaternion.Euler(28f, 0, 0);
+        Set(B.ArmL, -60f, 0f, -10f); Set(B.ArmR, -60f, 0f, 10f);
+        Set(B.ForeL, -35f); Set(B.ForeR, -35f);
+        Set(B.ThighL, -85f); Set(B.ShinL, 110f);
+        Set(B.ThighR, -30f); Set(B.ShinR, 70f);
+    }
+
+    void SwimPose(float speed, float dt, bool under)
+    {
+        swimPhase += dt * (0.55f + speed * 0.35f);
+        float a = swimPhase * Mathf.PI * 2f, s = Mathf.Sin(a), c = Mathf.Cos(a);
+        hipsRotTgt = Quaternion.Euler(under ? 84f : 72f, 0, 0);
+        hipsPosTgt = hipsRest + new Vector3(0, under ? 0.1f : 0.28f, 0);
+        // breaststroke: reach forward, sweep out and back, then the frog kick
+        Set(B.ArmL, -160f + 45f * Mathf.Max(0f, s), 0f, -15f - 55f * Mathf.Max(0f, s));
+        Set(B.ArmR, -160f + 45f * Mathf.Max(0f, s), 0f, 15f + 55f * Mathf.Max(0f, s));
+        Set(B.ForeL, -20f - 60f * Mathf.Max(0f, c)); Set(B.ForeR, -20f - 60f * Mathf.Max(0f, c));
+        Set(B.ThighL, -25f * Mathf.Max(0f, -s), 0f, -18f * Mathf.Max(0f, -c)); Set(B.ThighR, -25f * Mathf.Max(0f, -s), 0f, 18f * Mathf.Max(0f, -c));
+        Set(B.ShinL, 80f * Mathf.Max(0f, -s)); Set(B.ShinR, 80f * Mathf.Max(0f, -s));
+        Set(B.FootL, 40f); Set(B.FootR, 40f);
+        Set(B.Head, under ? -10f : -55f);                           // at the surface, head up out of the water
+        Set(B.Cape, 70f); Set(B.Cape2, 10f);
+    }
+
+    void SitPose(float seat)
+    {
+        bool ground = seat < 0.1f;
+        if (ground)
+        {
+            hipsPosTgt = new Vector3(hipsRest.x, 0.16f, hipsRest.z - 0.05f);
+            Set(B.ThighL, -70f, 0f, -22f); Set(B.ThighR, -70f, 0f, 22f);
+            Set(B.ShinL, 115f, 0f, 0f); Set(B.ShinR, 115f, 0f, 0f);
+            Set(B.ArmL, -30f, 0f, -12f); Set(B.ArmR, -30f, 0f, 12f);
+            Set(B.ForeL, -50f); Set(B.ForeR, -50f);
+            Set(B.Spine, 8f);
+        }
+        else
+        {
+            hipsPosTgt = new Vector3(hipsRest.x, seat + 0.06f, hipsRest.z - 0.06f);
+            Set(B.ThighL, -86f, 0f, -4f); Set(B.ThighR, -86f, 0f, 4f);
+            Set(B.ShinL, 84f); Set(B.ShinR, 84f);
+            Set(B.ArmL, -38f, 0f, -6f); Set(B.ArmR, -38f, 0f, 6f);
+            Set(B.ForeL, -45f); Set(B.ForeR, -45f);
+            Set(B.Spine, elder ? 12f : 2f);
+        }
+        float b = Mathf.Sin(t * 1.5f + sway);
+        Add(B.Chest, 1.2f * b);
+        Set(B.Head, 4f, 15f * Mathf.Sin(t * 0.3f + sway), 0f);
+        Set(B.Cape, -6f);
+    }
+
+    void LiePose()
+    {
+        // on his back, along +z from the feet: the hips laid flat, face to the sky
+        hipsRotTgt = Quaternion.Euler(0, 180f, 0) * Quaternion.Euler(-90f, 0, 0);
+        hipsPosTgt = new Vector3(0, 0.14f, hipsRest.y);
+        Set(B.ArmL, 4f, 0f, -10f); Set(B.ArmR, 4f, 0f, 10f);
+        Set(B.ForeL, -20f); Set(B.ForeR, -20f);
+        Set(B.ShinL, 4f); Set(B.ShinR, 4f);
+        Set(B.FootL, -30f); Set(B.FootR, -30f);
+        Set(B.Chest, 1.5f * Mathf.Sin(t * 1.1f));
+        Set(B.Head, 8f);
+        Set(B.Cape, 0f);
+    }
+
+    void RidePose()
+    {
+        float bob = 0f;
+        var steed = knight.Steed;
+        if (steed != null) bob = steed.Bob;
+        hipsPosTgt = new Vector3(hipsRest.x, 0.46f + bob * 0.5f, hipsRest.z);
+        Set(B.ThighL, -58f, 0f, -28f); Set(B.ThighR, -58f, 0f, 28f);
+        Set(B.ShinL, 62f, 0f, 6f); Set(B.ShinR, 62f, 0f, -6f);
+        Set(B.FootL, -10f); Set(B.FootR, -10f);
+        Set(B.ArmL, -42f, 0f, -4f); Set(B.ArmR, -42f, 0f, 4f);        // reins in both hands
+        Set(B.ForeL, -48f, 0f, 14f); Set(B.ForeR, -48f, 0f, -14f);
+        Set(B.Spine, 6f + bob * 40f);
+        CapeFollow(steed != null ? steed.Speed : 0f);
+    }
+
+    void CapeFollow(float speed)
+    {
+        float fall = knight != null && !knight.Grounded ? Mathf.Clamp(-knight.VerticalSpeed * 4f, 0f, 40f) : 0f;
+        float lift = Mathf.Clamp(6f + speed * 7f + fall, 0f, 75f) + 2f * Mathf.Sin(t * 2.3f + sway);
+        Set(B.Cape, lift); Set(B.Cape2, lift * 0.35f);
+    }
+}
