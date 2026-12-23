@@ -14,7 +14,7 @@ public static partial class LuminarSceneBuilder
 {
     [Serializable] class VillageLayout { public string village, look; public float[] centre; public VSquare square; public VMarket market; public VBuilding[] buildings; public VLane[] lanes, rails; public VWall[] walls; public VPalisade palisade; public VFolk[] folk; public VChapel chapel; public float sea; }
     [Serializable] class VSquare { public float x, z, w, d, yaw; }
-    [Serializable] class VBuilding { public string kind, name, resident; public float x, z, yaw, w, d; public int storeys, sheep, row; public bool balcony, @sealed, water, small, yours, head, smoke, dry, hot; public float side, deck, deckH, deckR, h0, h1; public string town, style, label, rig; public float[] wheel; public string[] lines, signs; public VHome home; public VFolk[] folk; }
+    [Serializable] class VBuilding { public string kind, name, resident; public float x, z, yaw, w, d; public int storeys, sheep, row; public bool balcony, @sealed, water, small, yours, head, smoke, dry, hot, stilt, punt; public float side, deck, deckH, deckR, h0, h1; public string town, style, label, rig; public float[] wheel; public string[] lines, signs; public VHome home; public VFolk[] folk; }
     [Serializable] class VHome { public string id, trade; public string[] bedrooms; public VHomeFolk[] folk; public VHomeFind find; }
     [Serializable] class VHomeFolk { public string name, look, at; public string[] lines; }
     [Serializable] class VHomeFind { public string kind, who, give, journal, at; public string[] lines; }
@@ -102,9 +102,18 @@ public static partial class LuminarSceneBuilder
                 top = Mathf.Max(top, g); low = Mathf.Min(low, g);
             }
         if (deckLift > 0f) { top += deckLift; low = top; }   // up on a tree's deck (Thornwood): the deck is its ground
+        bool onStilts = !float.IsNaN(stiltFloor);
+        if (onStilts) { top = stiltFloor; }                   // out over the water on stilts (Shadowmere)
         t.position = new Vector3(centre.x, top + raise, centre.z);
         var f = new Frame { root = t, floor = top + raise, wallLayer = wallLayer };
-        if (top - low > 0.05f || raise > 0.2f)   // a footing down to the lowest ground
+        if (onStilts)
+        {
+            for (float sx = -w / 2; sx <= w / 2 + 0.01f; sx += w / 3)
+                for (float sz = -d / 2; sz <= d / 2 + 0.01f; sz += d / 2)
+                    f.Put("Stilt", new Vector3(sx, -(top + raise - low) / 2 - 0.5f, sz), new Vector3(0.3f, top + raise - low + 1.0f, 0.3f), vLogDark, default, false);
+            f.Put("Stilt Deck", new Vector3(0, -0.1f, d / 2 + 1.2f), new Vector3(w * 0.6f, 0.15f, 2.6f), vPlank);
+        }
+        else if (top - low > 0.05f || raise > 0.2f)   // a footing down to the lowest ground
             f.Put("Footing", new Vector3(0, -(top + raise - low) * 0.5f - 0.3f, 0), new Vector3(w + 0.2f, top + raise - low + 0.6f, d + 0.2f), vDarkStone);
         return f;
     }
@@ -1091,8 +1100,8 @@ public static partial class LuminarSceneBuilder
         bool flat = b.style == "adobe";   // Dusthaven: mud plaster, a flat roof you could walk, a parapet, turquoise doors
         // the look by the town (style): stone (Ironhold's miners' houses: grey stone, slate), harbour (whitewash and tile),
         // beach (the Strand: pale blue planks, shingles), tar (net lofts and the smokehouse: tarred boards, slate)
-        Material wallM = b.style switch { "stone" => tStone, "granite" => tStoneDark, "beach" => hBeach, "tar" => hTar, "tree" => vLog, "adobe" => dAdobe, "timber" => aFresh, "ash" => aSoot, _ => vPlaster };
-        Material roofM = b.style switch { "stone" => tSlate, "granite" => tSlate, "beach" => vShingle, "tar" => tSlate, "tree" => vShingle, "timber" => vShingle, "ash" => aCharred, _ => vTerracotta };
+        Material wallM = b.style switch { "stone" => tStone, "granite" => tStoneDark, "beach" => hBeach, "tar" => hTar, "tree" => vLog, "adobe" => dAdobe, "timber" => aFresh, "ash" => aSoot, "marsh" => vLogDark, _ => vPlaster };
+        Material roofM = b.style switch { "stone" => tSlate, "granite" => tSlate, "beach" => vShingle, "tar" => tSlate, "tree" => vShingle, "timber" => vShingle, "ash" => aCharred, "marsh" => vStraw, _ => vTerracotta };
         bool inside = b.home != null && b.home.bedrooms != null && b.home.bedrooms.Length > 0;
         if (!inside && b.storeys > 1) H += (b.storeys - 1) * 3.4f;   // the tall net lofts
         float doorX = W * 0.12f;
@@ -1938,6 +1947,7 @@ public static partial class LuminarSceneBuilder
                 c.y = GroundAt(terrain, c);
                 places[b.name] = c;
                 deckLift = b.deck;
+                stiltFloor = b.stilt && b.kind != "boardwalk" ? SeaY + 1.8f : float.NaN;
                 switch (b.kind)
                 {
                     case "log": { LogHouse(root, b, c, terrain, wallLayer, points, out Vector3 seat, out Vector3 door); seats[b.name] = seat; doors[b.name] = door; break; }
@@ -1998,6 +2008,7 @@ public static partial class LuminarSceneBuilder
                     case "belltower": BellTower(root, b, c, terrain, wallLayer); break;
                     case "cellar": CellarDoor(root, b, c, terrain, points); break;
                     case "frame": HouseFrame(root, b, c, terrain); break;
+                    case "barrow": Barrow(root, b, c, terrain, points); break;
                     default: Yard(root, b, c, terrain); break;
                 }
             }
@@ -2011,7 +2022,7 @@ public static partial class LuminarSceneBuilder
                 Gatehouse(root, g, gc, terrain, wallH);
             }
             if (lay.rails != null) foreach (VLane r in lay.rails) Rails(root, r, terrain);
-            deckLift = 0f;
+            deckLift = 0f; stiltFloor = float.NaN;
             if (lay.palisade != null && lay.palisade.radius > 0) Palisade(root, lay.palisade, terrain, out gateInside);
             if (lay.market != null && lay.market.stalls != null)
                 MarketDay(root, lay, stallFrames, places, terrain, points);

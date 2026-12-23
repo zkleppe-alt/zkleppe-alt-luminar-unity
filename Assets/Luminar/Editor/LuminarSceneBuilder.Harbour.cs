@@ -89,6 +89,14 @@ public static partial class LuminarSceneBuilder
             f.Put("Bow", new Vector3(s * W * 0.2f, Hh / 2 - draft, L * 0.34f), new Vector3(W * 0.62f, Hh, L * 0.3f), hHull, new Vector3(0, -s * 22, 0));
         f.Put("Deck", new Vector3(0, Hh - draft + 0.02f, -L * 0.08f), new Vector3(W - 0.3f, 0.06f, L * 0.7f), vPlank, default, false);
         f.Put("Waterline", new Vector3(0, 0.04f, -L * 0.08f), new Vector3(W + 0.05f, 0.12f, L * 0.72f), hTar, default, false);
+        if (b.punt)
+        {
+            f.Put("Punt", new Vector3(0, 0.15f, 0), new Vector3(W, 0.5f, L), hTar);
+            f.Put("Punt Floor", new Vector3(0, 0.41f, 0), new Vector3(W - 0.2f, 0.04f, L - 0.3f), vPlank, default, false);
+            f.Put("Pole", new Vector3(W / 2 - 0.2f, 1.2f, L * 0.3f), new Vector3(0.07f, 4.6f, 0.07f), vTimber, new Vector3(-20, 0, 0), false);
+            Lantern(f, new Vector3(0, 1.1f, L / 2 - 0.4f), 6f);
+            return;
+        }
         if (b.kind == "boat")
         {
             for (int k = -1; k <= 1; k++) f.Put("Thwart", new Vector3(0, Hh - draft - 0.1f, k * L * 0.2f), new Vector3(W - 0.2f, 0.08f, 0.3f), vPlank, default, false);
@@ -214,12 +222,18 @@ public static partial class LuminarSceneBuilder
     static void Boardwalk(Transform parent, VBuilding b, Vector3 c, Terrain terrain)
     {
         float g = Mathf.Max(GroundAt(terrain, c), GroundAt(terrain, c + Quaternion.Euler(0, b.yaw, 0) * new Vector3(0, 0, b.d / 2)), GroundAt(terrain, c - Quaternion.Euler(0, b.yaw, 0) * new Vector3(0, 0, b.d / 2)));
+        if (b.stilt) g = Mathf.Max(g, SeaY + 1.35f);   // over the water (Shadowmere's Lamp Walk): above the mere, lamps along it
         var t = new GameObject(b.name).transform; t.SetParent(parent, false);
         t.SetPositionAndRotation(new Vector3(c.x, g + 0.45f, c.z), Quaternion.Euler(0, b.yaw, 0));
         var f = new Frame { root = t, floor = g + 0.45f };
         f.Put("Boardwalk", Vector3.zero, new Vector3(b.w, 0.14f, b.d), vPlank);
         for (float z = -b.d / 2 + 0.5f; z < b.d / 2; z += 2.4f)
-            foreach (int s in new[] { -1, 1 }) f.Put("Stilt", new Vector3(s * (b.w / 2 - 0.15f), -1.0f, z), new Vector3(0.18f, 2.0f, 0.18f), vLogDark, default, false);
+            foreach (int s in new[] { -1, 1 }) f.Put("Stilt", new Vector3(s * (b.w / 2 - 0.15f), -2.5f, z), new Vector3(0.18f, 5.0f, 0.18f), vLogDark, default, false);
+        if (b.stilt)
+        {
+            f.Put("Lamp Post", new Vector3(b.w / 2 - 0.1f, 1.2f, 0), new Vector3(0.1f, 2.4f, 0.1f), vLogDark, default, false);
+            Lantern(f, new Vector3(b.w / 2 - 0.1f, 2.4f, 0), 8f);
+        }
     }
 
     // The Gull Head: a fist of black rock out in the sea, white with birds, the arch into the grotto under it

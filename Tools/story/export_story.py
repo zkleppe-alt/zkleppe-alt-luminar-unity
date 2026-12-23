@@ -174,7 +174,21 @@ QUESTS = [
              dict(kind="chapel", chapel=6, text="Clear the ash, go down through the cellars, and free General Gideon. (The cellars are built next.)"),
          ],
          journal="Ashfield’s chapel is barred. The cellars under the town — where Ashfield buries its dead — were reached from the old cooper’s cellar in the burnt quarter, its door now half-sunk in the ash. Since the dark came, a horn sounds under the ash at night, and the snow will not lie there.",
-         xp=130, gold=55, next=""),
+         xp=130, gold=55, next="c8"),
+    dict(id="c9", chapter=9, title="The Watch-Bell on the Isle",
+         start="Black water seeps from under Shadowmere’s chapel door, though the chapel stands on the dry rise.",
+         steps=[
+             dict(kind="go", who="Shadowmere", skipIf="chapel:8", text="Take the road to Shadowmere, the marsh town on the black mere."),
+             dict(kind="go", who="Shadowmere Chapel", skipIf="chapel:8", text="Find the chapel on the dry rise above the town."),
+             dict(kind="talk", who="Watchman Gideon", skipIf="chapel:8", text="The chapel is barred and black water seeps from under its door. Ask Watchman Gideon at the watch tower.", lines=[
+                 "On still nights there’s a bell out on the knights’ isle. One stroke, then nothing, then one stroke.",
+                 "The old knights were poled out to their tomb on the isle, and their barrow goes down under the mere to the chapel.",
+                 "Old Asa the ferryman keeps his punt at the jetty. Nobody’s asked him in fifteen years. Ask him."]),
+             dict(kind="talk", who="Old Asa the Ferryman", skipIf="chapel:8", text="Go down the Lamp Walk to the jetty and ask old Asa to pole you across."),
+             dict(kind="chapel", chapel=8, text="Cross to the knights’ isle, open the tomb to the bell, and free General Samuel. (The crossing and the barrow are built next.)"),
+         ],
+         journal="Shadowmere’s chapel is barred. The old knights were rowed out to their tomb on the islet past the jetty, and their barrow goes down under the mere to the chapel. Since the dark came, a bell rings out there in the mist, and a light walks on the islet.",
+         xp=150, gold=65, next=""),
 ]
 
 out = dict(source="3dlumi src/data/built/head.js", stages=dialogue.get("stages", []), chapels=chapels, sideQuests=side, quests=QUESTS)

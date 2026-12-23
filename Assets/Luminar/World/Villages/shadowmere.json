@@ -1,0 +1,1205 @@
+{
+ "village": "Shadowmere",
+ "centre": [
+  1919.8,
+  31.68,
+  1454.6
+ ],
+ "look": "marsh",
+ "sea": -10.48,
+ "square": {
+  "x": -4.0,
+  "z": 58.0,
+  "w": 24.0,
+  "d": 16.0,
+  "yaw": 0.0
+ },
+ "buildings": [
+  {
+   "kind": "chapel",
+   "name": "Shadowmere Chapel",
+   "x": -26.0,
+   "z": 8.0,
+   "yaw": 20.0,
+   "w": 12.8,
+   "d": 20.8
+  },
+  {
+   "kind": "keep",
+   "name": "The Knights' Hall",
+   "x": 30.0,
+   "z": 2.0,
+   "yaw": 340.0,
+   "w": 12.8,
+   "d": 9.6,
+   "storeys": 2,
+   "resident": "Old Sir Bevan",
+   "lines": [
+    "I carried the banner of the knights of Shadowmere for forty years. Now I carry the key to an empty hall.",
+    "Sit, knight. Tell me how the world goes."
+   ]
+  },
+  {
+   "kind": "keep",
+   "name": "The Watch Tower",
+   "x": 48.0,
+   "z": 16.0,
+   "yaw": 340.0,
+   "w": 4.8,
+   "d": 4.8,
+   "storeys": 4
+  },
+  {
+   "kind": "well",
+   "name": "The Landing Lamp-Well",
+   "x": -4.0,
+   "z": 58.0,
+   "yaw": 0.0,
+   "w": 2.4,
+   "d": 2.4
+  },
+  {
+   "kind": "banner",
+   "name": "Landing Banner 1",
+   "x": -15.5,
+   "z": 66.5,
+   "yaw": 0.0,
+   "w": 0.4,
+   "d": 0.4
+  },
+  {
+   "kind": "banner",
+   "name": "Landing Banner 2",
+   "x": 7.5,
+   "z": 66.5,
+   "yaw": 0.0,
+   "w": 0.4,
+   "d": 0.4
+  },
+  {
+   "kind": "market",
+   "name": "The Mistmarket",
+   "x": -4.0,
+   "z": 76.0,
+   "yaw": 180.0,
+   "w": 10.0,
+   "d": 6.0,
+   "resident": "A hooded trader",
+   "lines": [
+    "Wares for those who walk in shadow.",
+    "Lantern oil, eel-skin boots, a charm against the mist that doesn’t work. I sell it anyway. Honesty costs extra."
+   ]
+  },
+  {
+   "kind": "inn",
+   "name": "The Lantern Rest",
+   "x": -36.0,
+   "z": 56.0,
+   "yaw": 90.0,
+   "w": 12.8,
+   "d": 9.6,
+   "folk": [
+    {
+     "name": "The innkeeper",
+     "look": "peasant",
+     "at": "bar",
+     "lines": [
+      "Lantern stays lit all night here. Rest easy."
+     ]
+    },
+    {
+     "name": "A patron",
+     "look": "peasant",
+     "at": "table",
+     "lines": [
+      "The lantern never goes out here. Old promise."
+     ]
+    },
+    {
+     "name": "A guest",
+     "look": "peasant",
+     "at": "guest",
+     "lines": [
+      "The mists took my road. This light gave it back."
+     ]
+    },
+    {
+     "name": "A hooded stranger",
+     "look": "elder",
+     "at": "corner",
+     "lines": [
+      "…",
+      "Work for a blade like yours, if you have the stomach. Not tonight."
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "cottage",
+   "name": "The Lamplighter's House",
+   "x": 12.0,
+   "z": 84.0,
+   "yaw": 200.0,
+   "w": 10.4,
+   "d": 9.57,
+   "style": "marsh",
+   "home": {
+    "id": "sh_home5",
+    "trade": "watch",
+    "bedrooms": [
+     "double",
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "Lamplighter Hosea",
+      "look": "peasant",
+      "at": "hearth",
+      "lines": [
+       "I light the boardwalk lamps at dusk and put them out at dawn. In fifteen years I have not missed a night."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "lamp",
+     "who": "The lamplighter’s taper",
+     "lines": [
+      "A long brass taper-pole on its pegs, the wick end black from fifteen years of nights.",
+      "On the pole: “Thy word is a lamp unto my feet.” — Psalm 119:105. Below, scratched smaller: “5,479 nights.”"
+     ],
+     "journal": "Lamplighter Hosea of Shadowmere has lit the boardwalk lamps for fifteen years without missing a night. His taper-pole bears Psalm 119:105.",
+     "give": "",
+     "at": "shelf"
+    }
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "The Shrouded Hut",
+   "x": -56.97,
+   "z": 140.94,
+   "yaw": 158.0,
+   "w": 10.4,
+   "d": 8.32,
+   "style": "marsh",
+   "stilt": true,
+   "home": {
+    "id": "sh_home1",
+    "trade": "widow",
+    "bedrooms": [
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "The hermit",
+      "look": "elder",
+      "at": "hearth",
+      "lines": [
+       "Alone, but never truly alone here."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "The Watcher's Cabin",
+   "x": -30.28,
+   "z": 121.33,
+   "yaw": 166.0,
+   "w": 10.4,
+   "d": 8.32,
+   "style": "marsh",
+   "stilt": true,
+   "home": {
+    "id": "sh_home2",
+    "trade": "watch",
+    "bedrooms": [
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "The old watcher",
+      "look": "elder",
+      "at": "hearth",
+      "lines": [
+       "I keep the night-watch. The dark keeps its distance."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "lamp",
+     "who": "A watch-lamp",
+     "lines": [
+      "A shuttered lamp on a hook by the window, trimmed and full, ready for the night-watch.",
+      "On its shutter: “Watchman, what of the night? The morning cometh.” — Isaiah 21:11–12"
+     ],
+     "journal": "The old watcher of Shadowmere keeps his watch-lamp ready, Isaiah 21 on its shutter: “Watchman, what of the night? The morning cometh.”",
+     "give": "",
+     "at": "trade"
+    }
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "The Eel-Fisher's House",
+   "x": -11.94,
+   "z": 113.35,
+   "yaw": 174.0,
+   "w": 10.4,
+   "d": 8.32,
+   "style": "marsh",
+   "stilt": true,
+   "home": {
+    "id": "sh_home3",
+    "trade": "sailor",
+    "bedrooms": [
+     "double",
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "Eel-fisher Tobit",
+      "look": "peasant",
+      "at": "trade",
+      "lines": [
+       "Eels in the traps, eels in the pot, eels in my dreams. You get used to it."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "The Reed-Cutter's House",
+   "x": 3.81,
+   "z": 109.39,
+   "yaw": 182.0,
+   "w": 10.4,
+   "d": 8.32,
+   "style": "marsh",
+   "stilt": true,
+   "home": {
+    "id": "sh_home4",
+    "trade": "weaver",
+    "bedrooms": [
+     "double"
+    ],
+    "folk": [
+     {
+      "name": "Reed-cutter Dinah",
+      "look": "peasantF",
+      "at": "trade",
+      "lines": [
+       "Every roof in Shadowmere is my reeds. Twelve years they last — longer than the fear does, lately."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "wheat",
+     "who": "A bundle of reeds",
+     "lines": [
+      "A bundle of cut reeds tied with willow, the best of the year, set aside.",
+      "A slip of bark in the tie: “A bruised reed shall he not break.” — Isaiah 42:3"
+     ],
+     "journal": "Reed-cutter Dinah of Shadowmere ties her best bundle with a slip of bark: “A bruised reed shall he not break.” (Isaiah 42:3)",
+     "give": "",
+     "at": "trade"
+    }
+   }
+  },
+  {
+   "kind": "boardwalk",
+   "name": "The Boardwalk 1",
+   "x": 11.54,
+   "z": 101.28,
+   "yaw": 276.7,
+   "w": 3.0,
+   "d": 5.665453446760308,
+   "stilt": true,
+   "label": ""
+  },
+  {
+   "kind": "boardwalk",
+   "name": "The Boardwalk 2",
+   "x": 6.25,
+   "z": 102.25,
+   "yaw": 283.8,
+   "w": 3.0,
+   "d": 5.888624600025039,
+   "stilt": true,
+   "label": ""
+  },
+  {
+   "kind": "boardwalk",
+   "name": "The Boardwalk 3",
+   "x": 0.87,
+   "z": 103.45,
+   "yaw": 281.5,
+   "w": 3.0,
+   "d": 5.9402978259295764,
+   "stilt": true,
+   "label": ""
+  },
+  {
+   "kind": "boardwalk",
+   "name": "The Boardwalk 4",
+   "x": -4.61,
+   "z": 104.84,
+   "yaw": 287.0,
+   "w": 3.0,
+   "d": 6.1824735191784495,
+   "stilt": true,
+   "label": ""
+  },
+  {
+   "kind": "boardwalk",
+   "name": "The Boardwalk 5",
+   "x": -10.29,
+   "z": 106.69,
+   "yaw": 288.8,
+   "w": 3.0,
+   "d": 6.560275967844301,
+   "stilt": true,
+   "label": ""
+  },
+  {
+   "kind": "boardwalk",
+   "name": "The Boardwalk 6",
+   "x": -16.31,
+   "z": 108.97,
+   "yaw": 292.5,
+   "w": 3.0,
+   "d": 7.143092762227137,
+   "stilt": true,
+   "label": "The Lamp Walk"
+  },
+  {
+   "kind": "boardwalk",
+   "name": "The Boardwalk 7",
+   "x": -22.8,
+   "z": 111.9,
+   "yaw": 296.0,
+   "w": 3.0,
+   "d": 7.886741614347327,
+   "stilt": true,
+   "label": ""
+  },
+  {
+   "kind": "boardwalk",
+   "name": "The Boardwalk 8",
+   "x": -29.83,
+   "z": 115.17,
+   "yaw": 294.0,
+   "w": 3.0,
+   "d": 8.422250307737846,
+   "stilt": true,
+   "label": ""
+  },
+  {
+   "kind": "boardwalk",
+   "name": "The Boardwalk 9",
+   "x": -37.9,
+   "z": 119.88,
+   "yaw": 304.9,
+   "w": 3.0,
+   "d": 11.158159693925349,
+   "stilt": true,
+   "label": ""
+  },
+  {
+   "kind": "boardwalk",
+   "name": "The Boardwalk 10",
+   "x": -48.42,
+   "z": 128.94,
+   "yaw": 314.4,
+   "w": 3.0,
+   "d": 17.505978487067022,
+   "stilt": true,
+   "label": ""
+  },
+  {
+   "kind": "boardwalk",
+   "name": "The Boardwalk 11",
+   "x": -63.7,
+   "z": 145.64,
+   "yaw": 319.5,
+   "w": 3.0,
+   "d": 28.6085962075393,
+   "stilt": true,
+   "label": ""
+  },
+  {
+   "kind": "pier",
+   "name": "The Jetty",
+   "x": 15.71,
+   "z": 117.53,
+   "yaw": 10.9,
+   "w": 2.6,
+   "d": 38.14834609074386
+  },
+  {
+   "kind": "boat",
+   "name": "Asa's Punt",
+   "x": 22.0,
+   "z": 137.73,
+   "yaw": 10.9,
+   "w": 1.8,
+   "d": 5.5,
+   "punt": true
+  },
+  {
+   "kind": "yard",
+   "name": "The Knights' Isle",
+   "x": 22.0,
+   "z": 150.0,
+   "yaw": 0.0,
+   "w": 22.0,
+   "d": 18.0
+  },
+  {
+   "kind": "barrow",
+   "name": "The Knights' Tomb",
+   "x": 22.0,
+   "z": 152.0,
+   "yaw": 190.9,
+   "w": 8.0,
+   "d": 7.0,
+   "label": "THE KNIGHTS' TOMB",
+   "lines": [
+    "The tomb of the old knights of Shadowmere: a long barrow of turf over stone, its door a single slab with a sword cut in it. A little bronze bell hangs on a frame beside it.",
+    "Round and round the barrow the grass is trodden flat, as if someone keeps watch here every night."
+   ]
+  }
+ ],
+ "lanes": [
+  {
+   "points": [
+    -4.0,
+    50.0,
+    -12.0,
+    30.0,
+    -22.1,
+    18.71
+   ]
+  },
+  {
+   "points": [
+    8.0,
+    50.0,
+    22.0,
+    28.0,
+    27.95,
+    7.64
+   ]
+  },
+  {
+   "points": [
+    -16.0,
+    58.0,
+    -30.2,
+    56.0
+   ]
+  },
+  {
+   "points": [
+    8.0,
+    62.0,
+    12.0,
+    70.0,
+    9.95,
+    78.38
+   ]
+  },
+  {
+   "points": [
+    -4.0,
+    66.0,
+    -4.0,
+    70.0
+   ]
+  },
+  {
+   "points": [
+    4.0,
+    66.0,
+    2.0,
+    84.0,
+    0.0,
+    102.5
+   ]
+  },
+  {
+   "points": [
+    -16.0,
+    66.0,
+    -24.0,
+    86.0,
+    -28.34,
+    113.57
+   ]
+  }
+ ],
+ "rails": [],
+ "walls": [],
+ "folk": [
+  {
+   "name": "Watchman Gideon",
+   "look": "soldier",
+   "at": "The Watch Tower",
+   "lines": [
+    "On still nights there’s a bell out on the knights’ isle. One stroke, then nothing, then one stroke. The old knights rang it to call each other to the watch.",
+    "There’s nobody out there to ring it, knight. Not for fifteen years."
+   ],
+   "after": [
+    "The bell on the isle rang at dawn — three strokes, clear and glad. The brothers say it was the old knights’ watch-bell, rung for the last time."
+   ],
+   "offset": [
+    -4.0,
+    8.0
+   ],
+   "face": 350.1
+  },
+  {
+   "name": "Widow Esther",
+   "look": "elder",
+   "at": "The Mistmarket",
+   "lines": [
+    "My grandfather was a knight of Shadowmere. When he died, Asa’s father poled him out to the isle, and the brothers took him down into the tomb.",
+    "Lately there’s a light walking on the isle at night. Round and round the tomb, like someone keeping watch."
+   ],
+   "after": [
+    "The light on the isle is gone. The brothers put a lamp in the tomb door, and it burns steady now."
+   ],
+   "offset": [
+    -8.0,
+    -6.0
+   ],
+   "face": 23.0
+  },
+  {
+   "name": "Little Joel",
+   "look": "child",
+   "at": "The Jetty",
+   "lines": [
+    "Asa says nobody’s asked him to take them to the knights’ isle in fifteen years. I asked! He said no. He said ask me when you’re a knight."
+   ],
+   "after": [
+    "Asa took ME across to the isle! With the brothers! I touched the knights’ door!"
+   ],
+   "offset": [
+    -0.58,
+    -22.19
+   ],
+   "face": 7.2
+  },
+  {
+   "name": "Old Asa the Ferryman",
+   "look": "elder",
+   "at": "The Jetty",
+   "lines": [
+    "The isle? Nobody’s asked in fifteen years. My father poled the old knights out there, every one of them, and I poled the last.",
+    "(Asa’s punt is built; the crossing comes with the knights’ tomb, next.)"
+   ],
+   "work": true,
+   "offset": [
+    3.09,
+    19.4
+   ],
+   "face": 13.8
+  },
+  {
+   "name": "Brother Mordecai",
+   "look": "brother",
+   "at": "Shadowmere Chapel",
+   "lines": [
+    "The chapel’s barred and black water comes under the door. Ask Watchman Gideon at the tower what he hears on the isle.",
+    "I keep the chapel steps, though the doors are barred. The mist comes up under them every evening, black as ink."
+   ],
+   "offset": [
+    10.0,
+    16.0
+   ],
+   "face": 212.0
+  },
+  {
+   "name": "A watcher",
+   "look": "peasant",
+   "at": "The Landing Lamp-Well",
+   "lines": [
+    "The mist hides much… keep your lantern lit.",
+    "Spirits walk here. Faith keeps them at bay."
+   ],
+   "offset": [
+    6.0,
+    -4.0
+   ],
+   "face": 303.7
+  },
+  {
+   "name": "A watcher's wife",
+   "look": "peasantF",
+   "at": "The Landing Lamp-Well",
+   "lines": [
+    "We do not fear the dark. We watch it."
+   ],
+   "offset": [
+    -6.0,
+    -6.0
+   ],
+   "face": 45.0
+  }
+ ],
+ "terrain": {
+  "relief": [],
+  "pads": [
+   {
+    "name": "The Town Square",
+    "corners": [
+     [
+      -17.0,
+      49.0
+     ],
+     [
+      -17.0,
+      67.0
+     ],
+     [
+      9.0,
+      49.0
+     ],
+     [
+      9.0,
+      67.0
+     ]
+    ],
+    "blend": 6.0
+   },
+   {
+    "name": "Shadowmere Chapel",
+    "corners": [
+     [
+      -36.85,
+      -0.18
+     ],
+     [
+      -27.69,
+      25.0
+     ],
+     [
+      -22.95,
+      -5.24
+     ],
+     [
+      -13.78,
+      19.94
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Knights' Hall",
+    "corners": [
+     [
+      25.03,
+      -5.98
+     ],
+     [
+      20.21,
+      7.27
+     ],
+     [
+      38.94,
+      -0.92
+     ],
+     [
+      34.11,
+      12.33
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Watch Tower",
+    "corners": [
+     [
+      45.97,
+      11.64
+     ],
+     [
+      42.79,
+      20.38
+     ],
+     [
+      52.36,
+      13.97
+     ],
+     [
+      49.18,
+      22.71
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Mistmarket",
+    "corners": [
+     [
+      2.0,
+      80.0
+     ],
+     [
+      2.0,
+      72.0
+     ],
+     [
+      -10.0,
+      80.0
+     ],
+     [
+      -10.0,
+      72.0
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Lantern Rest",
+    "corners": [
+     [
+      -46.0,
+      63.4
+     ],
+     [
+      -28.6,
+      63.4
+     ],
+     [
+      -46.0,
+      48.6
+     ],
+     [
+      -28.6,
+      48.6
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Lamplighter's House",
+    "corners": [
+     [
+      19.8,
+      87.32
+     ],
+     [
+      15.16,
+      74.56
+     ],
+     [
+      8.15,
+      91.56
+     ],
+     [
+      3.51,
+      78.81
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Knights' Isle",
+    "corners": [
+     [
+      10.0,
+      140.0
+     ],
+     [
+      10.0,
+      160.0
+     ],
+     [
+      34.0,
+      140.0
+     ],
+     [
+      34.0,
+      160.0
+     ]
+    ],
+    "blend": 5.0,
+    "level": -9.08
+   },
+   {
+    "name": "The Knights' Tomb",
+    "corners": [
+     [
+      27.76,
+      155.47
+     ],
+     [
+      26.06,
+      146.64
+     ],
+     [
+      17.94,
+      157.36
+     ],
+     [
+      16.24,
+      148.53
+     ]
+    ],
+    "blend": 5.0
+   }
+  ],
+  "grade": [
+   {
+    "points": [
+     -4.0,
+     50.0,
+     -12.0,
+     30.0,
+     -22.1,
+     18.71
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     8.0,
+     50.0,
+     22.0,
+     28.0,
+     27.95,
+     7.64
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -16.0,
+     58.0,
+     -30.2,
+     56.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     8.0,
+     62.0,
+     12.0,
+     70.0,
+     9.95,
+     78.38
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -4.0,
+     66.0,
+     -4.0,
+     70.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     4.0,
+     66.0,
+     2.0,
+     84.0,
+     0.0,
+     102.5
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -16.0,
+     66.0,
+     -24.0,
+     86.0,
+     -28.34,
+     113.57
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   }
+  ],
+  "clear": [
+   [
+    -26.0,
+    8.0,
+    18.2
+   ],
+   [
+    30.0,
+    2.0,
+    14.0
+   ],
+   [
+    48.0,
+    16.0,
+    9.4
+   ],
+   [
+    -4.0,
+    58.0,
+    7.7
+   ],
+   [
+    -15.5,
+    66.5,
+    6.3
+   ],
+   [
+    7.5,
+    66.5,
+    6.3
+   ],
+   [
+    -4.0,
+    76.0,
+    11.8
+   ],
+   [
+    -36.0,
+    56.0,
+    14.0
+   ],
+   [
+    12.0,
+    84.0,
+    13.1
+   ],
+   [
+    -57.0,
+    140.9,
+    12.7
+   ],
+   [
+    -30.3,
+    121.3,
+    12.7
+   ],
+   [
+    -11.9,
+    113.3,
+    12.7
+   ],
+   [
+    3.8,
+    109.4,
+    12.7
+   ],
+   [
+    11.5,
+    101.3,
+    9.2
+   ],
+   [
+    6.2,
+    102.2,
+    9.3
+   ],
+   [
+    0.9,
+    103.5,
+    9.3
+   ],
+   [
+    -4.6,
+    104.8,
+    9.4
+   ],
+   [
+    -10.3,
+    106.7,
+    9.6
+   ],
+   [
+    -16.3,
+    109.0,
+    9.9
+   ],
+   [
+    -22.8,
+    111.9,
+    10.2
+   ],
+   [
+    -29.8,
+    115.2,
+    10.5
+   ],
+   [
+    -37.9,
+    119.9,
+    11.8
+   ],
+   [
+    -48.4,
+    128.9,
+    14.9
+   ],
+   [
+    -63.7,
+    145.6,
+    20.4
+   ],
+   [
+    15.7,
+    117.5,
+    25.1
+   ],
+   [
+    22.0,
+    137.7,
+    8.9
+   ],
+   [
+    22.0,
+    150.0,
+    20.2
+   ],
+   [
+    22.0,
+    152.0,
+    11.3
+   ]
+  ]
+ },
+ "trees": [
+  [
+   -89.46,
+   27.6,
+   "Willow"
+  ],
+  [
+   77.28,
+   -39.86,
+   "Willow"
+  ],
+  [
+   -95.38,
+   -4.7,
+   "Willow"
+  ],
+  [
+   -74.26,
+   -78.96,
+   "Willow"
+  ],
+  [
+   61.47,
+   41.28,
+   "Willow"
+  ],
+  [
+   92.1,
+   59.0,
+   "Willow"
+  ],
+  [
+   -16.08,
+   -43.33,
+   "Willow"
+  ],
+  [
+   117.37,
+   -13.19,
+   "Willow"
+  ],
+  [
+   -55.27,
+   -80.15,
+   "Willow"
+  ],
+  [
+   23.24,
+   35.38,
+   "Willow"
+  ],
+  [
+   -47.83,
+   -8.62,
+   "Willow"
+  ],
+  [
+   85.28,
+   16.31,
+   "Willow"
+  ],
+  [
+   -103.6,
+   40.62,
+   "Willow"
+  ],
+  [
+   -98.26,
+   -11.86,
+   "Willow"
+  ],
+  [
+   -83.05,
+   81.03,
+   "Dead tree"
+  ],
+  [
+   36.49,
+   -54.84,
+   "Dead tree"
+  ],
+  [
+   68.35,
+   -71.24,
+   "Dead tree"
+  ],
+  [
+   113.32,
+   30.92,
+   "Dead tree"
+  ],
+  [
+   -84.9,
+   43.88,
+   "Dead tree"
+  ],
+  [
+   72.35,
+   71.8,
+   "Dead tree"
+  ],
+  [
+   44.62,
+   -78.53,
+   "Dead tree"
+  ],
+  [
+   27.02,
+   -94.18,
+   "Dead tree"
+  ]
+ ],
+ "chapel": {
+  "index": 8,
+  "general": "General Samuel",
+  "door": [
+   "The doors are barred from within. Black water seeps out from under them, though the chapel stands on the dry rise.",
+   "Someone in the town may know another way in."
+  ],
+  "lines": [
+   "You came under the mere from the knights’ tomb. I heard the bell, knight. I rang it for fifteen years and called it watching.",
+   "I bowed to a bright messenger and forgot the Lord. Never again, knight. Never again."
+  ]
+ }
+}

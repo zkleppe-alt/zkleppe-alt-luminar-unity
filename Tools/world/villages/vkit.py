@@ -166,14 +166,14 @@ class Village:
         dx, dz = x - s["x"], z - s["z"]
         return abs(dx * r_[0] + dz * r_[1]) < s["w"] / 2 + pad and abs(dx * f_[0] + dz * f_[1]) < s["d"] / 2 + pad
 
-    def check(self, plot, far=(), wet_ok=("bridge", "mill", "sawmill", "smelter", "quay", "boat", "gate", "pier", "ship", "lighthouse", "breakwater", "slip", "grotto", "boardwalk", "crane", "barrels", "racks"), road_ok=SMALL | {"bridge", "gate"}):
+    def check(self, plot, far=(), wet_ok=("bridge", "mill", "sawmill", "smelter", "quay", "boat", "gate", "pier", "ship", "lighthouse", "breakwater", "slip", "grotto", "boardwalk", "crane", "barrels", "racks", "barrow"), road_ok=SMALL | {"bridge", "gate"}):
         P = self.problems
         for b in self.B:
             cs = self.corners(b)
             if b["kind"] not in wet_ok and min(self.river_d(*p) for p in cs + [np.array([b["x"], b["z"]])]) < 2.5: P.append(f"{b['name']} is in the river")
             if b["kind"] not in wet_ok and self.sea_check:
                 low = min(self.ground(*p) for p in cs)
-                if low < self.sea + 0.8 and b.get("level", -99) < self.sea + 0.8: P.append(f"{b['name']} is in the sea ({low - self.sea:.1f} m above it)")
+                if low < self.sea + 0.8 and b.get("level", -99) < self.sea + 0.8 and not b.get("stilt"): P.append(f"{b['name']} is in the sea ({low - self.sea:.1f} m above it)")
             if b["kind"] not in road_ok and self.roads and not b.get("deck"):
                 pts = cs + [np.array([b["x"], b["z"]])] + [(cs[i] + cs[j]) / 2 for i, j in ((0, 1), (2, 3), (0, 2), (1, 3))]
                 rd = min(poly_d(*p, R) for p in pts for R in self.roads)
@@ -212,7 +212,7 @@ class Village:
         if self.square:
             s = self.square; sq = [dict(name="The Town Square", corners=self.fp(dict(kind="square", x=s["x"], z=s["z"], yaw=s["yaw"], w=s["w"] + 1, d=s["d"] + 1), 0.5), blend=6.0)]
         pads = sq + [dict(name=b["name"], corners=self.fp(b, 1.0), blend=5.0, **({"level": b.pop("level")} if "level" in b else {}))
-                     for b in self.B if b["kind"] not in NO_PAD and not b.get("no_pad") and not b.get("deck")]
+                     for b in self.B if b["kind"] not in NO_PAD and not b.get("no_pad") and not b.get("deck") and not b.get("stilt")]
         grade = [dict(points=[round(float(v), 2) for p_ in L for v in p_], inner=2.2, outer=5.5) for L in self.LANES + self.RAILS]
         clear = [[round(b["x"], 1), round(b["z"], 1), round(math.hypot(b["w"], b["d"]) / 2 + 6, 1)] for b in self.B if b["kind"] not in ("bridge",)] + self.clear
         for w in self.WALLS:

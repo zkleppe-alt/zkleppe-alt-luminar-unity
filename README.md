@@ -266,6 +266,12 @@ Menu 6 builds them all. The art is simple on purpose: every piece is the right s
   - The new quarter rises in fresh oak (style `timber`) round a new square: the Cinder Rest, the Emberforge, a house going up in its scaffolding, the crane and the saw-pit.
   - South of the road, the ash fields are being sown.
   - Chapter 7 runs: go to Ashfield, find the chapel, ask Widow Hagar, then reach the cellar door. The cellars come next.
+- **Shadowmere (chapter 9):** the marsh town on the south shore of the black mere.
+  - On the dry rise stand the chapel, the old Knights' Hall and its watch tower. The landing below them has the Mistmarket and the Lantern Rest.
+  - Houses stand on stilts out over the water (layout `stilt`), joined by the Lamp Walk boardwalk with a lamp on every length.
+  - The jetty has old Asa's punt. Out on the knights' isle (raised ground in the mere), the barrow has its watch-bell.
+  - The mere's surface is this village's `sea` level.
+  - Chapter 9 runs: go to Shadowmere, find the chapel, ask Watchman Gideon, then ask Asa at the jetty. The crossing and the barrow come next.
 
 ### The flag of Luminar
 - Zak's shield patch as the browser game flies it (ARMS, V215): the crown and its cross over the cart-wheel, the wreath of thorns, the three drops, ΧΡΙCΤΟC ΒΑCΙΛΕΥC arched over all, in each town's own colours. `Tools/art/capture/capture_arms.py` takes every town's flag from the browser game into `Art/Arms/`.
