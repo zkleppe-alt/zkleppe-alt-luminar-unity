@@ -26,6 +26,7 @@ public sealed class LuminarCarryable : MonoBehaviour
     public bool Socketed { get; private set; }
     public static readonly System.Collections.Generic.List<LuminarCarryable> All = new System.Collections.Generic.List<LuminarCarryable>();
     void OnEnable() => All.Add(this);
+    public Bounds WorldBounds { get { var r = GetComponentInChildren<Renderer>(); return r != null ? r.bounds : new Bounds(transform.position, Vector3.one * 0.4f); } }
     void OnDisable() => All.Remove(this);
     public bool Moving => !Held && rb != null && !rb.isKinematic && rb.linearVelocity.sqrMagnitude > 0.25f;
     public float HalfHeight { get; private set; } = 0.25f;
@@ -74,6 +75,7 @@ public sealed class LuminarCarryable : MonoBehaviour
         Socketed = false; Held = false;
         transform.SetParent(homeParent, true);
         transform.SetPositionAndRotation(homePos, homeRot);
+        rb.position = homePos; rb.rotation = homeRot; Physics.SyncTransforms();
         Loose(); rb.detectCollisions = true; rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero;
         releasedAt = Time.time;
     }
@@ -91,6 +93,7 @@ public sealed class LuminarCarryable : MonoBehaviour
         Held = false;
         transform.SetParent(null, true);
         transform.SetPositionAndRotation(at, facing);
+        rb.position = at; rb.rotation = facing; Physics.SyncTransforms();   // the body too, not just the look
         Loose(); rb.detectCollisions = true;
         rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero;
         releasedAt = Time.time;

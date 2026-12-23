@@ -25,13 +25,22 @@ public sealed class LuminarPressurePlate : MonoBehaviour, ILuminarSwitch
     {
         if (latch && Pressed) return;
         bool on = false;
-        foreach (Collider c in Physics.OverlapBox(transform.position + Vector3.up * size.y / 2f, size / 2f, transform.rotation, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        // anything resting over the plate: its middle inside the plate's square, its bottom close to the plate
+        foreach (var item in LuminarCarryable.All)
         {
-            var item = c.GetComponentInParent<LuminarCarryable>();
-            if (item != null && !item.Held && !item.Socketed && (!requireHeavy || item.heavy)) { on = true; break; }
-            if (!requireHeavy && c is CharacterController && c.GetComponent<LuminarKnight>() != null) { on = true; break; }
+            if (item == null || item.Held || item.Socketed || (requireHeavy && !item.heavy)) continue;
+            Bounds b = item.WorldBounds;
+            if (Over(b.center) && b.min.y < transform.position.y + size.y) { on = true; break; }
         }
+        var k = LuminarKnight.Main;
+        if (!on && !requireHeavy && k != null && Over(k.transform.position) && Mathf.Abs(k.transform.position.y - transform.position.y) < 0.4f) on = true;
         if (on != Pressed) { Pressed = on; Apply(on); if (on) LuminarJournal.Toast("Click. Something grinds open."); }
+    }
+
+    bool Over(Vector3 p)
+    {
+        Vector3 l = transform.InverseTransformPoint(p);
+        return Mathf.Abs(l.x) < size.x / 2f + 0.15f && Mathf.Abs(l.z) < size.z / 2f + 0.15f;
     }
 
     void Apply(bool on)
