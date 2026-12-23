@@ -25,7 +25,7 @@ public static partial class LuminarSceneBuilder
     [Serializable] class VMarketGame { public string kind, name; public float x, z; }
     [Serializable] class VMarketFolk { public string name, look; public float x, z; public string[] lines; }
     [Serializable] class VPalisade { public float radius, from_deg, to_deg, gate_deg, gate_width; }
-    [Serializable] class VFolk { public string name, look, at; public bool sit, work, top, night; public string[] lines, after; public float[] offset; public float face = -1f; public float deck; }
+    [Serializable] class VFolk { public string name, look, at; public bool sit, work, top, night; public string[] lines, after; public float[] offset; public float face = -1f; public float deck; public string flag; }
 
     // the look of Hearthvale: warm timber, terracotta and plaster in the valley, dark logs and shingles on the hill
     static Material vLog, vLogDark, vShingle, vPlaster, vTimber, vTerracotta, vStone, vDarkStone, vShutter, vFlowers, vGlass, vDoor,
@@ -2047,6 +2047,13 @@ public static partial class LuminarSceneBuilder
                     else continue;
                     LuminarUsePoint talk = Person(root, who, at, yaw, who.sit);
                     points.Add(talk);
+                    if (!string.IsNullOrEmpty(who.flag))   // only there once the story says so (Brother Tubal, out of his cage)
+                    {
+                        var holder = new GameObject(who.name + " (once " + who.flag + ")").transform;
+                        holder.SetParent(root, false);
+                        talk.transform.parent.SetParent(holder, true);
+                        holder.gameObject.AddComponent<LuminarFlagShow>().flag = who.flag;
+                    }
                     if (who.sit && doors.TryGetValue(who.at, out Vector3 door) && clock != null)
                     {
                         Transform post = Marker($"Post {who.name}", at);

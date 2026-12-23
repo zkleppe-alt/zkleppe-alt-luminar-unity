@@ -26,6 +26,8 @@ Menus 3 and 4 need TextMeshPro's essential resources. If Unity says they're miss
 
 - **Luminar → 5. Build Hearthvale Look Test (art bible scale)** — the "one scene before we set the rules" from *The look of Hearthvale*: two two-storey houses you can walk into (6 m ridge, 60 cm eaves, 1.25 × 2.4 m doors), a 4 m lane, boulders, trees, a river bend with a 2 m footbridge, the hilltop castle, windmill and waterfall as silhouettes, warm afternoon light and fog. Behind-the-shoulder camera and the mockup's HUD layout (quest top left, crest and health bottom left, controller hints bottom right). A villager by the west house door to talk to.
 
+- **Luminar → 10. Build the Deepcut** — Ironhold's old mine and the smiths' catacombs under the chapel (chapter 2). See *The Deepcut* below.
+
 - **Luminar → 6. Build World Terrain (2x plan)** — the whole realm from the world plan: real mountains (Crystal Massif to about 450 m), the walled Dust Basin, the Hellgate volcano, rivers that run downhill in their own valleys, lakes, the sea, painted biomes and a levelled plot with a banner for each of the eleven villages. About 2.3 × 2.5 km. The knight starts at Hearthvale; press **T** to jump to the next village plot (Shift+T goes back). Press **F** to fly: WASD and mouse to steer, Space/Ctrl up and down, hold Shift for 5× speed, mouse wheel to change speed; **F** again lands the knight on the ground under you. On a controller, View toggles flying, sticks steer, RT/LT go up and down. About 23,500 low-poly trees grow where the land suits them: dense Thornwood with a few 16 m giants (room for treehouses), pines on the mountain slopes up to the tree line, willows along every river and round the Dusthaven oasis, orchard rows by Hearthvale and Homestead, copses in open country, shrubs on the dry hills, dead trees on the ash plain and in the marsh. Also in the world: the **Northern Reach** through the Scholar's Way arch north of Hearthvale (a switchback trail up Scholar's Mount to Mario's Tower School, Highmeadow, the Tarn, the waterfall glade, the ruined chapel, the hermit's cell), the **Forest of Disillusionment** in the west with the Homestead in a hidden meadow (two forest arches, Mario's hut, Sir Aldric's waterfall cave), and the **three southern isles** (Mistral, Mount Tabor, Sunfall Atoll). T visits every village and landmark in turn. Building it takes a little while.
 
 Scenes save to `Assets/Luminar/Scenes/` and are added to Build Settings, so **File → Build Profiles → Windows → Build** makes a test copy (guide day 7).
@@ -148,6 +150,35 @@ nave (the sanctum, menu 3). Build order: menu 3, menu 8, then menu 6.
   find it, go back. Active errands show on the map (Tab).
 - The pieces: `LuminarChest`, `LuminarKeyDoor`, `LuminarRoomClear`, `LuminarArena`, `LuminarToolGate`, `LuminarTomb`,
   `LuminarDungeonMap` (and the puzzle pieces above). The yard's last station hands out the tools for testing.
+
+## The Deepcut (Ironhold's mine and the smiths' catacombs, menu 10)
+
+Chapter 2. Ironhold's chapel is barred; Old Dov the collier sends you to the Deepcut, the first seam the town ever
+worked, grated and blessed and avoided. Squeeze past the bent grate (E) and you're in. A long mineshaft runs down from
+the grate and branches, some headings deeper than others, and the Long Drift, chasing a bright vein, broke clean through
+into the smiths' catacombs under the chapel. The mine is rough rock, timber sets and rails. The catacombs are Ironhold's
+own: plain squared ironstone, square pillars with iron straps, flat lintels, graves cut flat in the floor, nothing
+ornamental. Build order: menu 10, then menu 6 (the world adds the scene to the build so the grate can open it).
+
+- **The mine (0 to −16 m):** the Adit Mouth, the Deepcut Drift down to the Lamp Station (the shift-master's tally; the
+  map). West: the Stope (a ladder up the scaffold; a crook vault to the high deck). East: the Ore Chute (carry the crate
+  of ore onto the tipple plate: the tool store's bars lift, a small key; a corner too dark to enter: the lantern, later).
+  Down to the Pump Station. West again: the Sump (dive for the compass). North, deepest: the Deep Drift to the Bottom
+  Heading (a collapse, three demons, a small key). East, locked: the Long Drift to the Breakthrough.
+- **The smiths' catacombs (−10 m):** the First Gallery (burial slots, the miners' rails running in, Tubalcain's grave
+  beside them), the Hall of the Smiths (two colonnades, four demons: clearing them opens the Smelting Gallery), the
+  Forge Hall (cold furnaces, two winches fourteen metres apart, the portcullis over the key vault), the Cart Siding
+  (Enoch), the Smelting Gallery and the cracked wall at its end (the hammer), the cage room (Brother Tubal).
+- **Deep (−14 m), locked:** the Iron Stair down to the Warden's Deep (the Iron Warden shuts you in), and General Miriam's
+  tomb: kneel, her vision, her question (God's aseity), the Smith's Hammer.
+- **Then:** break the cracked wall, free Brother Tubal (he goes to the far winch), turn the winches together, take the
+  great key from the vault, open the great door and climb the Brothers' Stair to their rest room and the stair to the
+  nave. The nave (the Iron Wraith, Miriam in chains) is the next piece; until it's built the stair says so.
+- **Errands:** Old Jabal at the Great Forge (Tubalcain's grave by the rails, the little anvil), Zillah the ore-wife by
+  her door (Enoch, stuck with the carts in the Cart Siding), and Brother Tubal, who stands by the chapel once he's free
+  (the wick-cutter behind the loose stone in his cage room). New: `LuminarWinch` (two winches, one gate, a helper),
+  `LuminarFlagShow.invert`, and the village folk's `flag` (someone who's only there once the story says so).
+- Kept in the save under `cata1:*`. The Smith's Hammer also opens the cracked wall in Hearthvale's Ossuary.
 
 ## Chores: a knight serves
 

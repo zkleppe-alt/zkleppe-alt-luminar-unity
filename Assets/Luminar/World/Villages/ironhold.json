@@ -1176,6 +1176,52 @@
     -16.0
    ],
    "face": 330.5
+  },
+  {
+   "name": "Old Jabal",
+   "look": "elder",
+   "at": "The Great Forge",
+   "lines": [
+    "My father was the best smith in Ironhold. I was the second best, and I'm not anymore. Too old."
+   ],
+   "work": true,
+   "offset": [
+    -6.5,
+    -3.5
+   ],
+   "face": 61.7
+  },
+  {
+   "name": "Zillah the ore-wife",
+   "look": "peasantF",
+   "at": "Zillah and Enoch's House",
+   "lines": [
+    "Enoch'll be home by dark. He always is."
+   ],
+   "offset": [
+    4.5,
+    -5.5
+   ],
+   "face": 320.7
+  },
+  {
+   "name": "Brother Tubal",
+   "look": "elder",
+   "at": "Ironhold Chapel",
+   "lines": [
+    "Fifteen years in that cage, knight. I knocked three times every morning so I'd not lose count of the days.",
+    "And every morning I said the same verse, so I'd not lose count of Him."
+   ],
+   "flag": "cata1:helper",
+   "after": [
+    "We lit the forge-lamps again the day the chapel was cleansed. Fifteen years cold. I had forgotten the sound of a bellows.",
+    "She comes down sometimes, the General, and works the bellows for us. She asks for help with the heavy pieces now. You would not believe what that costs her, or how glad she is to pay it."
+   ],
+   "offset": [
+    10.5,
+    -6.5
+   ],
+   "face": 307.9
   }
  ],
  "terrain": {

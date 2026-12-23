@@ -443,6 +443,15 @@ public static partial class LuminarSceneBuilder
             u.action = LuminarUsePoint.ActionKind.Talk; u.label = b.name; u.verb = "Look at"; u.speaker = b.name; u.reach = 2.6f;
             u.lines = b.lines;
             points.Add(u);
+            if (b.name == "The Deepcut")   // bent out of its frame at one side: room to squeeze through, and the way down
+            {
+                var down = new GameObject("Into the Deepcut").AddComponent<LuminarUsePoint>();
+                down.transform.SetParent(t, false); down.transform.localPosition = new Vector3(G / 2 - 0.6f, 0, 0.9f);
+                down.action = LuminarUsePoint.ActionKind.Enter; down.label = "the Deepcut (squeeze past the bent grate)"; down.scene = "IronholdDeepcut"; down.reach = 1.8f;
+                points.Add(down);
+                var back = new GameObject("Deepcut Arrival"); back.transform.SetParent(t, false);   // where you come back up
+                back.transform.localPosition = new Vector3(0.8f, 0.1f, 3.2f); back.transform.localRotation = Quaternion.identity;
+            }
         }
         else
         {

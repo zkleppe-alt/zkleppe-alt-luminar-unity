@@ -2,7 +2,7 @@ using UnityEngine;
 
 public sealed class LuminarUsePoint : MonoBehaviour
 {
-    public enum ActionKind { Talk, Door, GuardianDoor, General, Ride, Find, Rest, Buy, Game, Enter, Sit, Lie, Mount, PickUp, Place, Take, Light, Open, Unlock, Kneel, Gate, Errand, Chore }
+    public enum ActionKind { Talk, Door, GuardianDoor, General, Ride, Find, Rest, Buy, Game, Enter, Sit, Lie, Mount, PickUp, Place, Take, Light, Open, Unlock, Kneel, Gate, Errand, Chore, Winch }
     public ActionKind action;
     public string label = "Villager";
     [Min(0.1f)] public float reach = 1.7f * LuminarScale.Tile; // core.js: default nearest check (tiles), in metres
@@ -31,6 +31,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
     public LuminarKeyDoor keyDoor;         // Unlock
     public LuminarTomb tomb;               // Kneel
     public LuminarToolGate gate;           // Gate: a cracked wall, a dark passage, a ring out of reach
+    public LuminarWinch winch;             // Winch: one of a pair (the Deepcut's portcullis)
     public LuminarBrazier brazier;         // Light: a brazier (light it from a lit torch, or light the torch from it)
     public string errand;                  // Talk: this person gives an errand (a side quest id); Errand: what this spot is for
     public LuminarChore chore; public int part;   // Chore: which chore, which part of it
@@ -50,6 +51,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
         && (action != ActionKind.Open || (chest != null && !chest.Opened))
         && (action != ActionKind.Unlock || (keyDoor != null && !keyDoor.Open))
         && (action != ActionKind.Gate || (gate != null && !gate.Opened))
+        && (action != ActionKind.Winch || (winch != null && !winch.On))
         && (action != ActionKind.Errand || !LuminarErrands.Found(errand))
         && (action != ActionKind.Chore || (chore != null && chore.PartOpen(part)))
         && (action != ActionKind.Light || (brazier != null && Held != null && Held.kind == "torch" && Held.lit != brazier.lit));
@@ -68,6 +70,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
         : action == ActionKind.Unlock ? (keyDoor != null && keyDoor.boss ? "Unlock the great door" : "Unlock " + label)
         : action == ActionKind.Kneel ? "Kneel at " + label
         : action == ActionKind.Gate ? "Look at " + label
+        : action == ActionKind.Winch ? "Turn " + label
         : action == ActionKind.Chore ? (chore.kind == LuminarChore.Kind.Sweep ? "Sweep " : chore.kind == LuminarChore.Kind.Chop ? "Split "
             : chore.kind == LuminarChore.Kind.Weed ? "Pull " : chore.kind == LuminarChore.Kind.Hang ? "Hang " : "Gather ") + label + $" ({chore.owner})"
         : action == ActionKind.Errand ? (string.IsNullOrEmpty(verb) ? "Look at " : verb + " ") + label
@@ -123,6 +126,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
         if (action == ActionKind.Unlock) { keyDoor.TryUnlock(actor); return; }
         if (action == ActionKind.Kneel) { tomb.Kneel(actor); return; }
         if (action == ActionKind.Gate) { gate.Use(actor); return; }
+        if (action == ActionKind.Winch) { winch.Turn(actor); return; }
         if (action == ActionKind.Place) { var k = actor.GetComponent<LuminarKnight>(); if (k != null) socket.Put(k); return; }
         if (action == ActionKind.Take) { var k = actor.GetComponent<LuminarKnight>(); if (k != null) socket.Take(k); return; }
         if (action == ActionKind.Light)

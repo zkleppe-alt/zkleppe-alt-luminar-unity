@@ -23,7 +23,7 @@ using Object = UnityEngine.Object;
 // Sizes follow LuminarMoves (gaps, climbs, vaults). Everything the player changes is kept in the save (cata0:* flags).
 public static partial class LuminarSceneBuilder
 {
-    const string Cata = "cata0";
+    static string Cata = "cata0";   // the dungeon being built: cata0 the Ossuary, cata1 the Deepcut (its doors, chests and gates keep their state under it)
     static Transform cata;
     static int cWall;
     static Material cStone, cFloor, cDark, cBone, cMoss, cWood, cIron, cGold;
@@ -262,6 +262,7 @@ public static partial class LuminarSceneBuilder
     {
         if (!TmpReady()) return;
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        Cata = "cata0";
         cWall = EnsureLayer(WallLayerName);
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
         // underground: no sun, a little cold ambient, dark fog; the fires do the lighting

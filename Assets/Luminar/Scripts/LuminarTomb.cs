@@ -1,12 +1,14 @@
 using System.Collections;
 using UnityEngine;
 
-// The general's tomb: kneel, and his ghost appears, tells what happened, asks his question, and gives his relic.
+// The general's tomb (Aiden's under Hearthvale, Miriam's in the Deepcut): kneel, and the general appears, tells what happened, asks his question, and gives his relic.
 public sealed class LuminarTomb : MonoBehaviour
 {
     public string dungeon = "cata0";
     public string general = "General Aiden";
     public string tool = "staff";
+    public string place = "Hearthvale's catacombs";   // for the journal
+    public string cleanFlag = "chapel:0";           // once this chapel is free, the tomb is only a tomb
     public GameObject ghost;
     public GameObject relicInDust;            // the crook lying where he was laid (gone once taken)
     [TextArea] public string[] open, vision, again, clean, wrong, give;
@@ -22,7 +24,7 @@ public sealed class LuminarTomb : MonoBehaviour
 
     public void Kneel(LuminarInteractor actor)
     {
-        if (LuminarStory.Flags.Contains("chapel:0")) { actor.Say("The tomb", clean); return; }
+        if (LuminarStory.Flags.Contains(cleanFlag)) { actor.Say("The tomb", clean); return; }
         if (LuminarDungeon.HasTool(tool)) { actor.Say(general, again); return; }
         actor.Say("The tomb", open, () =>
         {
@@ -43,7 +45,7 @@ public sealed class LuminarTomb : MonoBehaviour
     void Grant()
     {
         LuminarStory.SetFlag("tool:" + tool);
-        LuminarJournal.Write(dungeon + ":" + tool, "Hearthvale's catacombs", journal);
+        LuminarJournal.Write(dungeon + ":" + tool, place, journal);
         LuminarJournal.Toast(toast);
         if (relicInDust != null) relicInDust.SetActive(false);
         StartCoroutine(Fade());

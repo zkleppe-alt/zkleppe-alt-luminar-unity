@@ -145,6 +145,17 @@ v.folk("A smith at the anvil", "peasant", "The Great Anvil", near=(-3.0, 12.0), 
 v.folk("A guard of the keep", "soldier", "The Bailey Gate", near=(-2.5, 53.5), face_to=(-6, 40), lines=["We hold the heart of the realm here.", "The Warden sees no one before the bell. After the bell — still no one, mostly."], work=True)
 v.folk("Sparks the smith's girl", "peasantF", "The Great Forge", near=(44.0, 3.5), face_to=(52, -3), lines=["Mind the sparks, traveller!", "I pump the bellows when Joab’s arms give out. Which is never. So I mostly sweep."], work=True)
 v.folk("Sir Alden", "soldier", "Ironhold Keep", near=(2.5, 64.0), face_to=(-6, 79), lines=["Ironhold steel never sleeps. We just lie down while holding it."], work=True)
+# the errand-givers (the browser's side quests for Ironhold): Old Jabal at the forge, Zillah by her door; and Brother
+# Tubal, out by the chapel once you've broken him out of the cage in the Deepcut (shown only after: flag cata1:helper)
+v.folk("Old Jabal", "elder", "The Great Forge", near=(45.5, -7.5), face_to=(52, -4), lines=[
+    "My father was the best smith in Ironhold. I was the second best, and I'm not anymore. Too old."], work=True)
+v.folk("Zillah the ore-wife", "peasantF", "Zillah and Enoch's House", near=(12.5, 38.5), face_to=(8, 44), lines=[
+    "Enoch'll be home by dark. He always is."])
+v.folk("Brother Tubal", "elder", "Ironhold Chapel", near=(-45.5, 23.5), face_to=(-50, 27), flag="cata1:helper", lines=[
+    "Fifteen years in that cage, knight. I knocked three times every morning so I'd not lose count of the days.",
+    "And every morning I said the same verse, so I'd not lose count of Him."],
+    after=["We lit the forge-lamps again the day the chapel was cleansed. Fifteen years cold. I had forgotten the sound of a bellows.",
+           "She comes down sometimes, the General, and works the bellows for us. She asks for help with the heavy pieces now. You would not believe what that costs her, or how glad she is to pay it."])
 
 # --- inside the homes: who's at home (the browser's interiors), and one thing worth a look ---
 def home(name, id_, trade, bedrooms, folk, find_at, kind, who, lines, journal, give=""):

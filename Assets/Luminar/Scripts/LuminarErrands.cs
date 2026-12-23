@@ -44,7 +44,7 @@ public static class LuminarErrands
         actor.Say(Title(q), say, () =>
         {
             LuminarStory.SetFlag(F(id, "found"));
-            LuminarJournal.Toast(Asked(id) ? $"Take word back to {q.giver}." : "Someone in Hearthvale might want to know about this.");
+            LuminarJournal.Toast(Asked(id) ? $"Take word back to {q.giver}." : $"Someone in {q.town} might want to know about this.");
         });
     }
 
@@ -57,7 +57,17 @@ public static class LuminarErrands
         LuminarJournal.Toast($"Errand done: {Short(q)}  +40 XP  +15 gold{(q.kind == "lost" ? "  +1 loaf (a healing draught)" : "")}");
     }
 
-    static string Title(LuminarStory.SideQuest q) => q.kind == "tomb" ? "A shepherd's tomb" : q.kind == "lost" ? "Someone hiding" : "Behind a loose stone";
-    public static string Short(LuminarStory.SideQuest q) => q.kind == "tomb" ? "find Old Ezra's tomb in the catacombs"
-        : q.kind == "lost" ? "find Martha's boy Asa in the catacombs" : q.kind == "relic" ? "bring home the old psalter from across the chasm" : q.id;
+    static string Title(LuminarStory.SideQuest q) => q.id == "q0a" ? "A shepherd's tomb" : q.kind == "tomb" ? "A grave"
+        : q.kind == "lost" ? (q.id == "q0b" ? "Someone hiding" : "Someone in the dark") : "Behind a loose stone";
+    public static string Short(LuminarStory.SideQuest q) => q.id switch
+    {
+        "q0a" => "find Old Ezra's tomb in the catacombs",
+        "q0b" => "find Martha's boy Asa in the catacombs",
+        "q0c" => "bring home the old psalter from across the chasm",
+        "q1a" => "visit Tubalcain's grave by the old rails in the Deepcut",
+        "q1b" => "find Zillah's husband Enoch in the Deepcut",
+        "q1c" => "bring up the forge-lamp's wick-cutter from Tubal's cage",
+        _ => q.id,
+    };
+
 }
