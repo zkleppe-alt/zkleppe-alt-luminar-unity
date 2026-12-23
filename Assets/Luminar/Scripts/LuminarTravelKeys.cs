@@ -16,6 +16,8 @@ public sealed class LuminarTravelKeys : MonoBehaviour
         Keyboard k = Keyboard.current;
         if (k == null || stops == null || stops.Length == 0 || !k.tKey.wasPressedThisFrame) return;
         index = (index + (k.shiftKey.isPressed ? stops.Length - 1 : 1)) % stops.Length;
+        var knight = GetComponent<LuminarKnight>();
+        if (knight != null && knight.Traversing) return;        // get down off the horse, out of the water, off the bench first
         var motor = GetComponent<CharacterController>();
         if (motor != null) motor.enabled = false;              // a CharacterController ignores teleports while enabled
         transform.position = stops[index].position + Vector3.up * 0.3f;

@@ -95,6 +95,8 @@ Menu **7. Build Parkour Yard** makes a test scene with one station per move and 
 - Ivy and ladders (`LuminarClimbable`): walk into them to climb; over the top by yourself; Space jumps off.
 - Crouch (Ctrl) makes you 1.15 m tall for crawl spaces; you only stand where there's room. Ctrl while sprinting: slide.
 - Water over 1.25 m deep: you swim (sea, lakes, the middle of rivers). Space or Ctrl dives under: Space up, Ctrl down, about 20 s of breath, E picks things up off the bottom (a Find point with `underwater` ticked only shows while diving). Sprint into deep water for a head-first glide. Swim into a bank to climb out.
+- Z sits down anywhere (Z again lies down); E on a bench, chair, pew or bed sits or lies on it. Z, Space or walking gets up.
+- E by a horse mounts it (Bramble waits near the Hearthvale start). W A S D, V gallop, Space jumps a fence; Z or Ctrl gets down. Horses stop at deep water.
 - Jumps forgive a little: just after running off an edge, or pressed just before landing.
 
 `Assets/Luminar/Scripts/LuminarMoves.cs` lists the measures, and the catacombs are built to its "build" numbers.

@@ -2,7 +2,7 @@ using UnityEngine;
 
 public sealed class LuminarUsePoint : MonoBehaviour
 {
-    public enum ActionKind { Talk, Door, GuardianDoor, General, Ride, Find, Rest, Buy, Game, Enter }
+    public enum ActionKind { Talk, Door, GuardianDoor, General, Ride, Find, Rest, Buy, Game, Enter, Sit, Lie, Mount }
     public ActionKind action;
     public string label = "Villager";
     [Min(0.1f)] public float reach = 1.7f * LuminarScale.Tile; // core.js: default nearest check (tiles), in metres
@@ -22,6 +22,9 @@ public sealed class LuminarUsePoint : MonoBehaviour
     public string afterFlag;               // Talk: once this story flag is set (e.g. chapel:0) ...
     public string insideSpot;              // Enter: once afterFlag is set, step in to this object (the cleansed chapel's nave)
     [TextArea] public string[] linesAfter; // ... they say these instead
+    public Transform seat;                 // Sit / Lie: where (this object if empty); Lie: lengthwise along its longer side
+    public float seatYaw = float.NaN;      // Lie: which way the bed runs (degrees); NaN: sit facing back the way he came
+    public LuminarSteed steed;             // Mount: the horse
     public bool underwater;                // Find: only reachable by diving down to it (the bottom of a pond, a river, a lake)
     public bool blessingRequired;          // Use on a separate exit / next-chapter door.
     bool opened;
@@ -29,12 +32,16 @@ public sealed class LuminarUsePoint : MonoBehaviour
     public bool Visible => isActiveAndEnabled && !opened
         && (action != ActionKind.General || (chapel != null && chapel.GeneralAvailable))
         && (action != ActionKind.Ride || (lift != null && !lift.Moving))
-        && (!underwater || LuminarKnight.Diving);
+        && (!underwater || LuminarKnight.Diving)
+        && (action != ActionKind.Mount || (steed != null && steed.Rider == null));
     public string Prompt => action == ActionKind.Ride ? "Ride the lift " + (liftTop ? "down" : "up")
         : action == ActionKind.Find ? "Look at " + label
         : action == ActionKind.Rest ? "Rest at " + label
         : action == ActionKind.Buy ? $"Buy {label} ({price} gold)"
         : action == ActionKind.Game ? "Play " + label
+        : action == ActionKind.Sit ? "Sit on " + label
+        : action == ActionKind.Lie ? "Lie on " + label
+        : action == ActionKind.Mount ? "Mount " + label
         : action == ActionKind.Enter ? (blessingRequired ? "Return to " : "Enter ") + label
         : !string.IsNullOrEmpty(verb) ? verb + " " + label
         : (action == ActionKind.Talk || action == ActionKind.General ? "Talk to " : "Open ") + label;
@@ -66,6 +73,14 @@ public sealed class LuminarUsePoint : MonoBehaviour
             return;
         }
         if (action == ActionKind.Ride) { lift.Ride(actor, liftTop); return; }
+        if (action == ActionKind.Sit || action == ActionKind.Lie)
+        {
+            var sitter = actor.GetComponent<LuminarKnight>();
+            Transform at = seat != null ? seat : transform;
+            if (sitter != null) sitter.SitOn(at.position, seatYaw, action == ActionKind.Lie);
+            return;
+        }
+        if (action == ActionKind.Mount) { var rider = actor.GetComponent<LuminarKnight>(); if (rider != null && steed != null) rider.MountSteed(steed); return; }
         if (action == ActionKind.Find) { if (find != null) find.Look(actor); return; }
         if (action == ActionKind.Game) { if (game != null) game.Play(actor); return; }
         if (action == ActionKind.Buy)

@@ -104,6 +104,13 @@ public static partial class LuminarSceneBuilder
             var usePoints = new System.Collections.Generic.List<LuminarUsePoint>(liftStops);
             EditorUtility.DisplayProgressBar("Luminar world", "Villages", 0.95f);
             BuildVillages(terrain, wallLayer, clock, usePoints);
+            foreach (GameObject v in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects())
+                if (v.name.EndsWith("(village)")) AddSeats(v.transform, usePoints);
+            {   // a horse to ride, a little way from where the knight starts
+                Vector3 h = plots[0].position + new Vector3(4.5f, 0, 3f);
+                h.y = terrain.SampleHeight(h) + terrain.GetPosition().y + 0.05f;
+                MakeSteed(h, 200f, "Bramble", new Color(0.45f, 0.30f, 0.18f), usePoints);
+            }
             // the save and the story (LuminarGame carries the knight to the chapel and back)
             new GameObject("Luminar Game (save)").AddComponent<LuminarGame>();
             if (System.IO.File.Exists($"{Root}/Scenes/HearthvaleSanctum.unity"))

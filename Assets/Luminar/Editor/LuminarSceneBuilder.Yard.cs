@@ -154,6 +154,21 @@ public static partial class LuminarSceneBuilder
         findPoint.action = LuminarUsePoint.ActionKind.Find; findPoint.label = "An old silver coin"; findPoint.find = find; findPoint.reach = 1.6f; findPoint.underwater = true;
         signs.Add(findPoint);
 
+        // 9. Sitting, lying down and riding: a bench, a bed and a horse, with a fence to jump on horseback
+        sx = 71f;
+        Sign(sx, "Sitting, lying down and riding", "Z sits you down anywhere; Z again lies you down. Z, Space or walking gets you up.",
+             "E on the bench to sit on it, or on the bed to lie on it.",
+             "E by the horse to mount. Riding: W A S D, V to gallop, Space to jump the fence. Z or Ctrl to get down.");
+        Block("Bench Seat", sx - 3.5f, 0.42f, 1.5f, 1.8f, 0.08f, 0.45f, timber);
+        foreach (int s in new[] { -1, 1 }) Block("Bench Leg", sx - 3.5f + s * 0.75f, 0, 1.5f, 0.1f, 0.42f, 0.4f, timber);
+        Block("Bed", sx - 3.5f, 0, 5f, 1.1f, 0.5f, 2.1f, timber);
+        Block("Bed Blanket", sx - 3.5f, 0.5f, 4.8f, 1.05f, 0.06f, 1.5f, Matte("Yard Blanket", new Color(0.55f, 0.20f, 0.18f))).GetComponent<Collider>().enabled = false;
+        Block("Bed Pillow", sx - 3.5f, 0.5f, 5.85f, 0.7f, 0.1f, 0.35f, Matte("Interior Pillow", new Color(0.95f, 0.93f, 0.86f))).GetComponent<Collider>().enabled = false;
+        foreach (int s in new[] { -1, 1 }) Block("Fence Post", sx + 3f + s * 2.2f, 0, 10f, 0.15f, 1.0f, 0.15f, timber);
+        Block("Fence Rail", sx + 3f, 0.8f, 10f, 4.6f, 0.12f, 0.1f, timber);
+        AddSeats(yard, signs);
+        MakeSteed(new Vector3(sx + 3f, 0, 3f), 0f, "Bramble", new Color(0.45f, 0.30f, 0.18f), signs);
+
         LuminarKnight knight = MakeKnight(new Vector3(0, 0, -8));
         Wire(knight, new LuminarClaw[0], wallLayer);
         knight.enemy = null;
@@ -165,7 +180,7 @@ public static partial class LuminarSceneBuilder
         knight.gameObject.AddComponent<LuminarFallGuard>();
         knight.orbit.distance = 5.2f;
         BuildHud(knight, interactor, null, mockupLayout: true, questTitle: "The parkour yard",
-                 questStep: "Eight stations, left to right. Read each sign (E). V sprint, Ctrl crouch, Space jump.");
+                 questStep: "Nine stations, left to right. Read each sign (E). V sprint, Ctrl crouch, Space jump.");
         Save(scene, "ParkourYard");
     }
 }

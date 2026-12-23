@@ -83,6 +83,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
         bool jumpPressed = (k != null && k.spaceKey.wasPressedThisFrame) || (g != null && g.buttonSouth.wasPressedThisFrame);
         if (Traversing) { guarding = false; swingLeft = dodgeLeft = bufferUntil = 0f; hitPending = false; TraverseUpdate(wish, axes, jumpPressed, wantsCrouch, wantsSprint, dt); return; }
 
+        if (TrySitOnGround()) return;
         if (wantsSprint) { sprint = !sprint; if (sprint && crouch && !SetCrouch(false)) sprint = false; }
         if (wantsCrouch) ToggleCrouch(wish);
 

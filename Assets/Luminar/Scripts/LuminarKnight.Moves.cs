@@ -8,13 +8,15 @@ using UnityEngine;
 //   Crouch (Ctrl) and walk to an edge: he stops at it; keep walking and he lowers himself to hang.
 //   Walk into ivy or a ladder: climb. W / S up and down, A / D sideways (ivy), Space jump off, Ctrl let go; over the top by himself.
 //   Ctrl: crouch low (1.15 m) to get under things; he stands back up only where there's room. Ctrl while sprinting: slide.
+//   Z: sit down where he stands; Z again: lie down; Z, Space or walking: up again. E on a bench, chair or bed: sit or lie on it.
+//   E by a horse: mount. Riding: W A S D, V to gallop, Space to jump; Z or Ctrl to get down.
 //   Deep water (chest high): he swims. Swim into a bank or a low wall to climb out.
 //   Diving: swimming, Space or Ctrl takes him under. Under the water: Space up, Ctrl down, W A S D along; he stays at his depth,
 //   can pick things up off the bottom (E), and has about 20 s of breath (then he's pushed up, and it hurts). Running into
 //   deep water at a sprint, he goes in head first with a fast shallow glide.
 public sealed partial class LuminarKnight
 {
-    public enum Moves { Free, Hang, Climb, Mantle, Swim }
+    public enum Moves { Free, Hang, Climb, Mantle, Swim, Sit, Lie, Ride }
     public Moves Move { get; private set; }
     public bool Traversing => Move != Moves.Free;
 
@@ -300,6 +302,8 @@ public sealed partial class LuminarKnight
 
     void TraverseUpdate(Vector3 wish, Vector2 axes, bool jumpPressed, bool crouchPressed, bool sprintPressed, float dt)
     {
+        if (Move == Moves.Sit || Move == Moves.Lie) { SeatedUpdate(wish, jumpPressed, crouchPressed); return; }
+        if (Move == Moves.Ride) { if (SitKey() || crouchPressed) Dismount(); return; }
         if (Move == Moves.Swim) { SwimUpdate(wish, jumpPressed, crouchPressed, sprintPressed, dt); return; }
         if (Move == Moves.Mantle)
         {
@@ -476,4 +480,124 @@ public sealed partial class LuminarKnight
     }
 
     void OnDisable() { Diving = false; UnderwaterLook(false); }
+
+    // ---------- sitting, lying down, riding ----------
+
+    Vector3 standSpot; bool seatedOnSomething; float seatedAt;
+    public LuminarSteed Steed { get; private set; }
+
+    static bool SitKey()
+    {
+        var kb = UnityEngine.InputSystem.Keyboard.current; var pad = UnityEngine.InputSystem.Gamepad.current;
+        return (kb != null && kb.zKey.wasPressedThisFrame) || (pad != null && pad.dpad.down.wasPressedThisFrame);
+    }
+
+    // Z on the ground: sit where he stands
+    bool TrySitOnGround()
+    {
+        if (!SitKey() || !motor.isGrounded || swingLeft > 0f || dodgeLeft > 0f) return false;
+        ForceStand();
+        standSpot = transform.position; seatedOnSomething = false;
+        Seat(Moves.Sit, transform.position, transform.eulerAngles.y, 0f);
+        return true;
+    }
+
+    // sit on a bench or chair, or lie on a bed (from a use point); seatTop is the top of the seat or the bed
+    public void SitOn(Vector3 seatTop, float bedYaw, bool lie)
+    {
+        if (Move != Moves.Free) return;
+        ForceStand();
+        standSpot = transform.position; seatedOnSomething = true;
+        if (lie)
+        {
+            float yaw = float.IsNaN(bedYaw) ? transform.eulerAngles.y : bedYaw;
+            Vector3 along = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
+            Seat(Moves.Lie, seatTop - along * 0.9f, yaw, 0f);     // feet at the foot, head on the pillow
+        }
+        else
+        {
+            Vector3 away = transform.position - seatTop; away.y = 0f;   // turn round and sit, facing back the way he came
+            float yaw = away.sqrMagnitude > 0.01f ? Quaternion.LookRotation(away).eulerAngles.y : transform.eulerAngles.y + 180f;
+            Seat(Moves.Sit, new Vector3(seatTop.x, seatTop.y - 0.45f, seatTop.z), yaw, 0.45f);
+        }
+    }
+
+    void Seat(Moves mode, Vector3 rootAt, float yaw, float seatHeight)
+    {
+        Move = mode; modeSince = seatedAt = Time.time; vy = 0f; sprint = false;
+        motor.enabled = false;
+        transform.SetPositionAndRotation(rootAt, Quaternion.Euler(0, yaw, 0));
+        PoseBody(mode, seatHeight);
+        feedback = mode == Moves.Sit ? (seatedOnSomething ? "Sitting. Z, Space or walk to get up" : "Sitting. Z to lie down · Space or walk to get up")
+                                     : "Lying down. Z, Space or walk to get up";
+    }
+
+    // the stand-in body: squashed to sit, laid flat to lie, astride to ride
+    void PoseBody(Moves mode, float seatHeight)
+    {
+        if (body == null) return;
+        body.localRotation = Quaternion.identity; body.localPosition = Vector3.zero; body.localScale = Vector3.one;
+        if (mode == Moves.Sit)
+        {
+            float h = seatHeight > 0f ? (seatHeight + 0.9f) / LuminarScale.KnightHeight : 0.55f;   // on a seat, or cross-legged on the ground
+            body.localScale = new Vector3(1f, h, 1f);
+        }
+        else if (mode == Moves.Lie) { body.localRotation = Quaternion.Euler(90f, 0f, 0f); body.localPosition = new Vector3(0, R, 0); }
+        else if (mode == Moves.Ride) body.localScale = new Vector3(1f, 0.78f, 1f);
+    }
+
+    void SeatedUpdate(Vector3 wish, bool jumpPressed, bool crouchPressed)
+    {
+        if (SitKey())
+        {
+            if (Move == Moves.Sit && !seatedOnSomething)   // on the ground: lie back
+            { Seat(Moves.Lie, transform.position - transform.forward * 0.2f, transform.eulerAngles.y + 180f, 0f); return; }
+            StandUp(); return;
+        }
+        if (jumpPressed || crouchPressed || (wish.sqrMagnitude > 0.25f && Time.time - seatedAt > 0.4f)) StandUp();
+    }
+
+    void StandUp()
+    {
+        PoseBody(Moves.Free, 0f);
+        Vector3 at = seatedOnSomething ? standSpot : transform.position;
+        if (Move == Moves.Lie && !seatedOnSomething) at = transform.position + transform.forward * 0.9f;   // up where his middle was
+        if (!RoomToStand(at)) at = standSpot;
+        transform.position = at;
+        motor.enabled = true;
+        Move = Moves.Free; vy = -2f; feedback = "";
+    }
+
+    public void MountSteed(LuminarSteed steed)
+    {
+        if (Move != Moves.Free || steed == null || steed.Rider != null) return;
+        ForceStand();
+        Steed = steed;
+        Move = Moves.Ride; modeSince = Time.time; vy = 0f; sprint = false;
+        motor.enabled = false;
+        transform.SetParent(steed.saddle, false);
+        transform.localPosition = Vector3.zero; transform.localRotation = Quaternion.identity;
+        PoseBody(Moves.Ride, 0f);
+        steed.Carry(this);
+        feedback = $"Riding {steed.steedName}. W A S D · V gallop · Space jump · Z or Ctrl to get down";
+    }
+
+    public void Dismount()
+    {
+        if (Move != Moves.Ride || Steed == null) return;
+        LuminarSteed s = Steed;
+        transform.SetParent(null, true);
+        Transform h = s.transform;
+        // down on the left if there's room, else the right, else behind
+        Vector3 ground = h.position;
+        Vector3[] tries = { ground - h.right * 1.3f, ground + h.right * 1.3f, ground - h.forward * 2.2f, ground + h.forward * 2.2f };
+        Vector3 at = tries[0];
+        foreach (Vector3 t in tries) if (RoomToStand(t + Vector3.up * 0.05f)) { at = t; break; }
+        transform.SetPositionAndRotation(at + Vector3.up * 0.05f, Quaternion.Euler(0, h.eulerAngles.y, 0));
+        PoseBody(Moves.Free, 0f);
+        s.Carry(null);
+        Steed = null;
+        motor.enabled = true;
+        Move = Moves.Free; vy = -2f; noGrabUntil = Time.time + 0.3f; feedback = "";
+    }
 }
