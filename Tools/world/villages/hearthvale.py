@@ -231,6 +231,79 @@ ROOMS = {
     "The Down House":       dict(id="down1",  trade="dairy",   bedrooms=["double", "twin"],   find="table",  folk={"Phoebe the dairywoman": "trade"}),
     "The Lake House":       dict(id="down2",  trade="sailor",  bedrooms=["double", "single"], find="right",  folk={"Master Ferrier": "hearth"}),
 }
+# The rest of the village's homes (new for Unity, in the browser's manner: who's at home, and one find each)
+NEW_HOMES = {
+    "Martha's Bakehouse": dict(id="bake", trade="baker", bedrooms=["single", "single"], find="trade",
+        folk=[dict(name="Pip the baker's boy", look="child", at="trade", lines=[
+            "Mistress Martha bakes at dawn and goes home up the hill by noon. I mind the oven after. Don’t touch — it bites.",
+            "She says the first loaf of every batch goes to whoever needs it most. Some days that’s the miller. Some days it’s me."])],
+        findx=dict(kind="loaf", who="A loaf with a cross cut in it", give="potion", lines=[
+            "A round loaf still warm, a cross cut in its crust, wrapped in a cloth with a note: “The first loaf. For the knight. — M.”",
+            "“I am the bread of life: he that cometh to me shall never hunger.” — John 6:35", "(You take the loaf: it heals like a draught.)"],
+            journal="Martha’s Bakehouse in Hearthvale: the first loaf of every batch goes to whoever needs it most, a cross cut in its crust. “I am the bread of life.” (John 6:35)")),
+    "The Weaver's House": dict(id="weave", trade="weaver", bedrooms=["double"], find="trade",
+        folk=[dict(name="Naomi the weaver", look="peasantF", at="trade", lines=[
+            "Warp first, then weft, over and under, a thousand times a day. My mother wove like this, and hers.",
+            "Ruth down the lane spins my wool. We were both widowed the same winter. We keep each other going."])],
+        findx=dict(kind="cloth", who="The cloth on the loom", lines=[
+            "A length of blue cloth half-woven on the loom, the shuttle resting in it, a pattern of little doves along its edge.",
+            "Cut into the loom’s beam: “My days are swifter than a weaver’s shuttle.” — Job 7:6"],
+            journal="Naomi the weaver of Hearthvale has Job 7:6 cut into her loom: “My days are swifter than a weaver’s shuttle.” She weaves doves along the edge of every cloth.")),
+    "The Carpenter's House": dict(id="carp", trade="carpenter", bedrooms=["double", "single"], find="trade",
+        folk=[dict(name="Joel the carpenter", look="peasant", at="trade", lines=[
+            "Gideon saws the planks, I make them into something. A door, a table, a cradle. Mostly cradles, this year.",
+            "Uncle Barnabas on the porch says he taught me everything. He taught me to whistle. The rest I learned."])],
+        findx=dict(kind="cradle", who="A half-made cradle", lines=[
+            "A cradle of pale oak, the rockers shaped but not yet fixed. A word carved inside the headboard where only a baby would see it:",
+            "“Is not this the carpenter’s son?” — Matthew 13:55"],
+            journal="Joel the carpenter of Hearthvale carves the same words inside every cradle he makes: “Is not this the carpenter’s son?” (Matthew 13:55)")),
+    "The Farmer's Cottage": dict(id="farm", trade="farmer", bedrooms=["double", "twin"], find="table",
+        folk=[dict(name="Farmer Eli", look="peasant", at="table", lines=[
+            "Keturah’s on the porch with the peas, so I’m in here with the pie. Don’t tell her I started without her.",
+            "Rain at the right time, sun at the right time. I plant and water, but the growing isn’t mine to do."])],
+        findx=dict(kind="seed", who="A seed bag on the table", lines=[
+            "A linen bag of seed corn, tied with string, ready for the spring. Stitched on it in Keturah’s hand:",
+            "“But other fell into good ground, and brought forth fruit, some an hundredfold.” — Matthew 13:8"],
+            journal="Farmer Eli keeps his seed corn in a bag Keturah stitched with the parable of the sower: “other fell into good ground.” (Matthew 13:8)")),
+    "Widow Ruth's Cottage": dict(id="ruth", trade="widow", bedrooms=["single"], find="hearth",
+        folk=[dict(name="Widow Ruth", look="elder", at="trade", lines=[
+            "Come in, come in. I don’t get many knights. I don’t get many anyone, but Naomi comes for the yarn.",
+            "That chair by the fire was my Samuel’s. I still set his cup out some mornings. Then I laugh at myself and drink it."])],
+        findx=dict(kind="chair", who="Samuel’s chair", lines=[
+            "An old armchair worn smooth on the arms, a carved cup on the hearth beside it. Burned into the back of the chair:",
+            "“Whither thou goest, I will go; and where thou lodgest, I will lodge.” — Ruth 1:16"],
+            journal="Widow Ruth of Hearthvale keeps her husband Samuel’s chair by the fire, Ruth 1:16 burned into its back: “Whither thou goest, I will go.”")),
+    "Amos the Shepherd's Cottage": dict(id="amos", trade="shepherd", bedrooms=["double", "single"], find="trade",
+        folk=[dict(name="Amos the shepherd", look="peasant", at="hearth", lines=[
+            "The flock’s up on the downs with my boy tonight. I came down for my supper and I’ll go back up for the dark.",
+            "I lost one last spring, in the rocks above the Scholar’s Way. Left the ninety-nine and went looking. Found her, too."])],
+        findx=dict(kind="crook", who="A shepherd’s crook", give="potion", lines=[
+            "A crook of polished ash, its hook worn bright, a flask of lamb’s-wool oil hung from it with a tag: “for cuts and bruises, take it.”",
+            "Carved down its length: “The Lord is my shepherd; I shall not want.” — Psalm 23:1", "(You take the flask: a healing draught.)"],
+            journal="Amos the shepherd of Hearthvale has Psalm 23 carved down his crook: “The Lord is my shepherd; I shall not want.” He left the ninety-nine for the one.")),
+    "The Beekeeper's Cottage": dict(id="bees", trade="beekeeper", bedrooms=["single"], find="shelf",
+        folk=[dict(name="Hester the beekeeper", look="peasantF", at="trade", lines=[
+            "Mind the smoker, it’s still warm. The bees don’t mind it; they think the meadow’s on fire and fill up on honey.",
+            "Honey never spoils, did you know? They found a jar in an old king’s tomb, still sweet. Like a good word."])],
+        findx=dict(kind="honey", who="A jar of honey", give="potion", lines=[
+            "A jar of dark heather honey, the comb still in it, a label in neat letters:",
+            "“Pleasant words are as an honeycomb, sweet to the soul, and health to the bones.” — Proverbs 16:24", "(You take the jar: it heals like a draught.)"],
+            journal="Hester the beekeeper of Hearthvale labels her honey with Proverbs 16:24: “Pleasant words are as an honeycomb, sweet to the soul.”")),
+    "The Miller's House": dict(id="mill", trade="miller", bedrooms=["double", "single"], find="trade",
+        folk=[dict(name="Tobias the miller", look="peasant", at="trade", lines=[
+            "Asher’s at the mill greasing the gears, I hope. If you hear squeaking, he isn’t.",
+            "The wheel never stops while there’s water. I like that. The stone turns whether I’m watching or not."])],
+        findx=dict(kind="wheat", who="A sheaf of wheat", lines=[
+            "A small sheaf of wheat tied with red thread, hung over the miller’s bench, the first cut of the harvest. On the thread’s tag:",
+            "“Except a corn of wheat fall into the ground and die, it abideth alone: but if it die, it bringeth forth much fruit.” — John 12:24"],
+            journal="Tobias the miller of Hearthvale hangs the first sheaf of the harvest over his bench with John 12:24: “Except a corn of wheat fall into the ground and die…”")),
+}
+
+for b in B:
+    if b["name"] in NEW_HOMES:
+        R = NEW_HOMES[b["name"]]; fx = dict(R["findx"]); fx.setdefault("give", "")
+        b["home"] = dict(id=R["id"], trade=R["trade"], bedrooms=R["bedrooms"], folk=R["folk"],
+                         find=dict(kind=fx["kind"], who=fx["who"], lines=fx["lines"], journal=fx["journal"], give=fx["give"], at=R["find"]))
 for b in B:
     if b["name"] in ROOMS:
         R = ROOMS[b["name"]]; h = HOMES[R["id"]]

@@ -124,7 +124,38 @@
    "z": -42.88,
    "yaw": 327.0,
    "w": 12.0,
-   "d": 9.6
+   "d": 9.6,
+   "home": {
+    "id": "bake",
+    "trade": "baker",
+    "bedrooms": [
+     "single",
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "Pip the baker's boy",
+      "look": "child",
+      "at": "trade",
+      "lines": [
+       "Mistress Martha bakes at dawn and goes home up the hill by noon. I mind the oven after. Don’t touch — it bites.",
+       "She says the first loaf of every batch goes to whoever needs it most. Some days that’s the miller. Some days it’s me."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "loaf",
+     "who": "A loaf with a cross cut in it",
+     "lines": [
+      "A round loaf still warm, a cross cut in its crust, wrapped in a cloth with a note: “The first loaf. For the knight. — M.”",
+      "“I am the bread of life: he that cometh to me shall never hunger.” — John 6:35",
+      "(You take the loaf: it heals like a draught.)"
+     ],
+     "journal": "Martha’s Bakehouse in Hearthvale: the first loaf of every batch goes to whoever needs it most, a cross cut in its crust. “I am the bread of life.” (John 6:35)",
+     "give": "potion",
+     "at": "trade"
+    }
+   }
   },
   {
    "kind": "cottage",
@@ -133,7 +164,36 @@
    "z": -48.24,
    "yaw": 46.2,
    "w": 9.6,
-   "d": 7.36
+   "d": 7.36,
+   "home": {
+    "id": "weave",
+    "trade": "weaver",
+    "bedrooms": [
+     "double"
+    ],
+    "folk": [
+     {
+      "name": "Naomi the weaver",
+      "look": "peasantF",
+      "at": "trade",
+      "lines": [
+       "Warp first, then weft, over and under, a thousand times a day. My mother wove like this, and hers.",
+       "Ruth down the lane spins my wool. We were both widowed the same winter. We keep each other going."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "cloth",
+     "who": "The cloth on the loom",
+     "lines": [
+      "A length of blue cloth half-woven on the loom, the shuttle resting in it, a pattern of little doves along its edge.",
+      "Cut into the loom’s beam: “My days are swifter than a weaver’s shuttle.” — Job 7:6"
+     ],
+     "journal": "Naomi the weaver of Hearthvale has Job 7:6 cut into her loom: “My days are swifter than a weaver’s shuttle.” She weaves doves along the edge of every cloth.",
+     "give": "",
+     "at": "trade"
+    }
+   }
   },
   {
    "kind": "cottage",
@@ -142,7 +202,37 @@
    "z": -50.92,
    "yaw": 357.8,
    "w": 9.6,
-   "d": 9.6
+   "d": 9.6,
+   "home": {
+    "id": "carp",
+    "trade": "carpenter",
+    "bedrooms": [
+     "double",
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "Joel the carpenter",
+      "look": "peasant",
+      "at": "trade",
+      "lines": [
+       "Gideon saws the planks, I make them into something. A door, a table, a cradle. Mostly cradles, this year.",
+       "Uncle Barnabas on the porch says he taught me everything. He taught me to whistle. The rest I learned."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "cradle",
+     "who": "A half-made cradle",
+     "lines": [
+      "A cradle of pale oak, the rockers shaped but not yet fixed. A word carved inside the headboard where only a baby would see it:",
+      "“Is not this the carpenter’s son?” — Matthew 13:55"
+     ],
+     "journal": "Joel the carpenter of Hearthvale carves the same words inside every cradle he makes: “Is not this the carpenter’s son?” (Matthew 13:55)",
+     "give": "",
+     "at": "trade"
+    }
+   }
   },
   {
    "kind": "cottage",
@@ -151,7 +241,37 @@
    "z": -2.14,
    "yaw": 105.0,
    "w": 9.6,
-   "d": 9.6
+   "d": 9.6,
+   "home": {
+    "id": "farm",
+    "trade": "farmer",
+    "bedrooms": [
+     "double",
+     "twin"
+    ],
+    "folk": [
+     {
+      "name": "Farmer Eli",
+      "look": "peasant",
+      "at": "table",
+      "lines": [
+       "Keturah’s on the porch with the peas, so I’m in here with the pie. Don’t tell her I started without her.",
+       "Rain at the right time, sun at the right time. I plant and water, but the growing isn’t mine to do."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "seed",
+     "who": "A seed bag on the table",
+     "lines": [
+      "A linen bag of seed corn, tied with string, ready for the spring. Stitched on it in Keturah’s hand:",
+      "“But other fell into good ground, and brought forth fruit, some an hundredfold.” — Matthew 13:8"
+     ],
+     "journal": "Farmer Eli keeps his seed corn in a bag Keturah stitched with the parable of the sower: “other fell into good ground.” (Matthew 13:8)",
+     "give": "",
+     "at": "table"
+    }
+   }
   },
   {
    "kind": "cottage",
@@ -160,7 +280,36 @@
    "z": 16.08,
    "yaw": 131.6,
    "w": 9.6,
-   "d": 7.36
+   "d": 7.36,
+   "home": {
+    "id": "ruth",
+    "trade": "widow",
+    "bedrooms": [
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "Widow Ruth",
+      "look": "elder",
+      "at": "trade",
+      "lines": [
+       "Come in, come in. I don’t get many knights. I don’t get many anyone, but Naomi comes for the yarn.",
+       "That chair by the fire was my Samuel’s. I still set his cup out some mornings. Then I laugh at myself and drink it."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "chair",
+     "who": "Samuel’s chair",
+     "lines": [
+      "An old armchair worn smooth on the arms, a carved cup on the hearth beside it. Burned into the back of the chair:",
+      "“Whither thou goest, I will go; and where thou lodgest, I will lodge.” — Ruth 1:16"
+     ],
+     "journal": "Widow Ruth of Hearthvale keeps her husband Samuel’s chair by the fire, Ruth 1:16 burned into its back: “Whither thou goest, I will go.”",
+     "give": "",
+     "at": "hearth"
+    }
+   }
   },
   {
    "kind": "cottage",
@@ -169,7 +318,38 @@
    "z": 44.22,
    "yaw": 142.1,
    "w": 9.6,
-   "d": 11.2
+   "d": 11.2,
+   "home": {
+    "id": "amos",
+    "trade": "shepherd",
+    "bedrooms": [
+     "double",
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "Amos the shepherd",
+      "look": "peasant",
+      "at": "hearth",
+      "lines": [
+       "The flock’s up on the downs with my boy tonight. I came down for my supper and I’ll go back up for the dark.",
+       "I lost one last spring, in the rocks above the Scholar’s Way. Left the ninety-nine and went looking. Found her, too."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "crook",
+     "who": "A shepherd’s crook",
+     "lines": [
+      "A crook of polished ash, its hook worn bright, a flask of lamb’s-wool oil hung from it with a tag: “for cuts and bruises, take it.”",
+      "Carved down its length: “The Lord is my shepherd; I shall not want.” — Psalm 23:1",
+      "(You take the flask: a healing draught.)"
+     ],
+     "journal": "Amos the shepherd of Hearthvale has Psalm 23 carved down his crook: “The Lord is my shepherd; I shall not want.” He left the ninety-nine for the one.",
+     "give": "potion",
+     "at": "trade"
+    }
+   }
   },
   {
    "kind": "cottage",
@@ -178,7 +358,37 @@
    "z": 40.2,
    "yaw": 151.3,
    "w": 9.6,
-   "d": 8.64
+   "d": 8.64,
+   "home": {
+    "id": "bees",
+    "trade": "beekeeper",
+    "bedrooms": [
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "Hester the beekeeper",
+      "look": "peasantF",
+      "at": "trade",
+      "lines": [
+       "Mind the smoker, it’s still warm. The bees don’t mind it; they think the meadow’s on fire and fill up on honey.",
+       "Honey never spoils, did you know? They found a jar in an old king’s tomb, still sweet. Like a good word."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "honey",
+     "who": "A jar of honey",
+     "lines": [
+      "A jar of dark heather honey, the comb still in it, a label in neat letters:",
+      "“Pleasant words are as an honeycomb, sweet to the soul, and health to the bones.” — Proverbs 16:24",
+      "(You take the jar: it heals like a draught.)"
+     ],
+     "journal": "Hester the beekeeper of Hearthvale labels her honey with Proverbs 16:24: “Pleasant words are as an honeycomb, sweet to the soul.”",
+     "give": "potion",
+     "at": "shelf"
+    }
+   }
   },
   {
    "kind": "mill",
@@ -545,7 +755,37 @@
    "w": 10.56,
    "d": 11.52,
    "storeys": 1,
-   "balcony": false
+   "balcony": false,
+   "home": {
+    "id": "mill",
+    "trade": "miller",
+    "bedrooms": [
+     "double",
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "Tobias the miller",
+      "look": "peasant",
+      "at": "trade",
+      "lines": [
+       "Asher’s at the mill greasing the gears, I hope. If you hear squeaking, he isn’t.",
+       "The wheel never stops while there’s water. I like that. The stone turns whether I’m watching or not."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "wheat",
+     "who": "A sheaf of wheat",
+     "lines": [
+      "A small sheaf of wheat tied with red thread, hung over the miller’s bench, the first cut of the harvest. On the thread’s tag:",
+      "“Except a corn of wheat fall into the ground and die, it abideth alone: but if it die, it bringeth forth much fruit.” — John 12:24"
+     ],
+     "journal": "Tobias the miller of Hearthvale hangs the first sheaf of the harvest over his bench with John 12:24: “Except a corn of wheat fall into the ground and die…”",
+     "give": "",
+     "at": "trade"
+    }
+   }
   },
   {
    "kind": "log",

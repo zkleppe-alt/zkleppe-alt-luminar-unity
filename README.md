@@ -117,7 +117,7 @@ python3 Tools/export_chapels.py /path/to/your/3dlumi/checkout
 - N jumps to dusk or dawn: lanterns light at night.
 
 ### Inside the Hearthvale homes
-- Nine homes open (the Sawyer's, Cooper's, Hilltop Lodge, Hannah's, the High House, the Trapper's, the Watchman's, the Down House and the Lake House), laid out as real houses with bedrooms (`Tools/world/villages/hearthvale.py`, ROOMS; plans in `hearthvale-homes-plans.png`).
+- Every home in the village opens now (17): the seven valley cottages and the Miller's House joined the first nine (the Sawyer's, Cooper's, Hilltop Lodge, Hannah's, the High House, the Trapper's, the Watchman's, the Down House and the Lake House), laid out as real houses with bedrooms (`Tools/world/villages/hearthvale.py`, ROOMS; plans in `hearthvale-homes-plans.png`).
 - One storey: a hall at the front (table and chairs, the family's trade in a corner, shelf, cupboard, chest) with the hearth on the middle wall, its chimney up through the ridge; two bedrooms behind, through doorways.
 - Two storeys: the hall and a stair up the right-hand wall below; a sitting room (onto the balcony) and two bedrooms above.
 - Bedrooms: a double bed, a single, two small beds for children, or a study with a desk (the watchman's logbook). Bedside candles, chests, rugs, cloaks on peg rails.
@@ -128,3 +128,6 @@ python3 Tools/export_chapels.py /path/to/your/3dlumi/checkout
 - Half-timbered over a fieldstone ground floor, the upper storey jettied, dormers, the inglenook's chimney up the left gable, the hanging sign, benches and lanterns out front.
 - The common room: inglenook with cauldron and pewter, settles, trestle tables, the bar with its casks, herbs from the beams. Bess the innkeeper, a patron, Ellie with the ale, a hooded stranger in the corner.
 - Upstairs (the stair along the front wall): a passage and three guest rooms over the river. "Rest at the inn" by the middle room's bed restores your health, and at night sleeps you to morning.
+
+- The cottages: a deep one gets the hall and two bedrooms behind; a shallow one (the Weaver's, Widow Ruth's, the Beekeeper's) one bedroom beside the hall, the hearth on the back wall. Beds in small rooms lie along the room so the doorway stays clear.
+- New folk and finds: Pip at Martha's Bakehouse (the first loaf), Naomi the weaver, Joel the carpenter, Farmer Eli, Widow Ruth (Samuel's chair), Amos the shepherd (his crook), Hester the beekeeper (honey), Tobias the miller.
