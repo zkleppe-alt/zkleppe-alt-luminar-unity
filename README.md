@@ -159,7 +159,7 @@ them. E at each part and the knight works at it (a broom, an axe, down on one kn
 
 Done, the owner thanks you (a little gold, some XP, a line in the journal); each new day they want doing again.
 
-## The menu (Esc / Start)
+## The menu (I / Start)
 
 The browser game's ☰ menu, in Unity (`LuminarMenu`): the game waits while it's open. Tabs with 1–7, ← →, LB / RB, or a click.
 

@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // The knight's menu (the browser's ☰ menu, engine/menu.js): Character · Gear · Items · Skills · Quests · Map · System.
-// Esc (gamepad: Start) opens and closes it; the game waits while it's open. Tabs: click, 1–7, the arrow keys, or LB / RB
+// I (gamepad: Start) opens and closes it (Esc closes it too: in the Unity editor Esc also lets go of the Game view); the game waits while it's open. Tabs: click, 1–7, the arrow keys, or LB / RB
 // on a gamepad (B closes). Drawn with Unity's immediate GUI at a 1920 x 1080 reference size.
 public sealed class LuminarMenu : MonoBehaviour
 {
@@ -30,7 +30,7 @@ public sealed class LuminarMenu : MonoBehaviour
     void Update()
     {
         var kb = Keyboard.current; var pad = Gamepad.current;
-        bool toggle = (kb != null && kb.escapeKey.wasPressedThisFrame) || (pad != null && pad.startButton.wasPressedThisFrame);
+        bool toggle = (kb != null && kb.iKey.wasPressedThisFrame) || (pad != null && pad.startButton.wasPressedThisFrame) || (IsOpen && kb != null && kb.escapeKey.wasPressedThisFrame);
         if (toggle) { if (IsOpen) Close(); else Open(); }
         if (!IsOpen) return;
         int step = 0;
@@ -107,7 +107,7 @@ public sealed class LuminarMenu : MonoBehaviour
             default: SystemPage(body); break;
         }
         if (!string.IsNullOrEmpty(note)) GUI.Label(new Rect(p.x + 30, p.yMax - 66, p.width - 360, 40), note, label);
-        GUI.Label(new Rect(p.x + 30, p.yMax - 34, p.width - 60, 30), "Esc / Start to close  ·  1–7, ← →, LB / RB for the tabs", small);
+        GUI.Label(new Rect(p.x + 30, p.yMax - 34, p.width - 60, 30), "I / Start to close  ·  1–7, ← →, LB / RB for the tabs", small);
         if (GUI.Button(new Rect(p.xMax - 220, p.yMax - 70, 190, 46), "Resume", button)) Close();
         GUI.matrix = keep;
     }
@@ -350,7 +350,7 @@ public sealed class LuminarMenu : MonoBehaviour
             "W A S D move  ·  mouse look  ·  V sprint  ·  Space jump  ·  Ctrl crouch (sprinting: slide)  ·  C / Alt roll",
             "J or click strike  ·  K or right-click guard (just as a blow lands: parry)  ·  R or middle mouse: focus on a foe",
             "E use, talk, pick up, set down  ·  holding something: strike throws it  ·  Q drink a draught",
-            "Z sit (again: lie down)  ·  Tab the dungeon map  ·  F5 save, F9 load  ·  Esc this menu",
+            "Z sit (again: lie down)  ·  Tab the dungeon map  ·  F5 save, F9 load  ·  I this menu",
             "Climb by walking into a ledge  ·  jump at a high one to hang (W pull up, A / D along, S let go)",
             "With the Shepherd's Staff: sprint and jump to vault  ·  in deep water: Space / Ctrl to dive and rise" };
         foreach (var k in keys) { GUI.Label(new Rect(b.x, y, b.width, 34), k, label); y += 38; }

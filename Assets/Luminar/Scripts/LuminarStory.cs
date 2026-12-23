@@ -130,7 +130,7 @@ public static class LuminarProgress
         k.xp += amount;
         bool up = false;
         while (k.xp >= XpNext(k.level)) { k.xp -= XpNext(k.level); SetLevel(k, k.level + 1); up = true; }
-        if (up) LuminarJournal.Toast($"Level {k.level}!  A skill point to spend (Esc, then Skills).  Attack {k.attack}, defence {k.defense}, health {k.Health.maxHP}.");
+        if (up) LuminarJournal.Toast($"Level {k.level}!  A skill point to spend (I, then Skills).  Attack {k.attack}, defence {k.defense}, health {k.Health.maxHP}.");
     }
 
     // gold, with the Psalmist's Provision

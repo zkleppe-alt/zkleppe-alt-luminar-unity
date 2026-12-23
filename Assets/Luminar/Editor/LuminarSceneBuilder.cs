@@ -161,7 +161,7 @@ public static partial class LuminarSceneBuilder
         Object.DestroyImmediate(go.transform.Find("Visual").gameObject);
         BuildKnight(go.transform);
         var knight = go.AddComponent<LuminarKnight>(); // adds LuminarHealth (100 HP)
-        go.AddComponent<LuminarMenu>();                // Esc: character, gear, items, skills, quests, map, system
+        go.AddComponent<LuminarMenu>();                // I: character, gear, items, skills, quests, map, system
         return knight;
     }
 
