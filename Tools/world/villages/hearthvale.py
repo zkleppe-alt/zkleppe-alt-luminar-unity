@@ -41,10 +41,10 @@ RIVER_YAW = math.degrees(math.atan2(U[0], U[1]))   # facing downstream
 # Scale (Zak, Dec 2026: "the houses seem really small"): the browser footprints in tiles x 1.5 m read small
 # beside a 1.8 m knight. Fable-style, buildings are drawn bigger than life: footprints x FOOT, and the whole
 # village spread out by SPREAD so the lanes between them stay generous. The kit's storeys are 3.6 m and doors 2.7 m.
-FOOT = 1.35
-SPREAD = 1.22
+FOOT = 1.6
+SPREAD = 1.34
 def K(x, z): return (x * SPREAD, z * SPREAD)
-GROW = {"log", "cottage", "chapel", "mill", "sawmill", "barn", "watchtower", "stall", "stage", "pen", "garden"}
+GROW = {"log", "cottage", "chapel", "mill", "sawmill", "barn", "watchtower", "stall", "stage"}   # yards stay their size
 
 def face(x, z, tx, tz): return round(math.degrees(math.atan2(tx - x, tz - z)) % 360, 1)
 
@@ -58,7 +58,7 @@ def add(kind, name, x, z, yaw, w, d, **kw):
     B.append(dict(kind=kind, name=name, x=round(x, 2), z=round(z, 2), yaw=round(yaw, 1), w=w, d=d, **kw))
 
 # --- the green, the chapel and the valley cottages (south-west bank) ---
-add("chapel", "Hearthvale Chapel", -52, -14.6, face(-52, -14.6, *GREEN), 8.0, 14.0)   # its door opens onto the square
+add("chapel", "Hearthvale Chapel", -59, GREEN[1], face(-59, GREEN[1], *GREEN), 8.0, 14.0)   # its door opens onto the square
 add("well", "The Well", GREEN[0], GREEN[1], 0, 2.4, 2.4)                            # the square's centre
 for i, (sx_, sz_) in enumerate([(-12, 10.5), (-5, 10.5), (2, 10.5), (-12, -10.5), (-5, -10.5), (2, -10.5)]):   # market stalls on the long sides
     x_, z_ = GREEN[0] + sx_, GREEN[1] + sz_
@@ -112,7 +112,7 @@ PALISADE = dict(radius=60.0 * SPREAD, from_deg=-110.0, to_deg=-45.0, gate_deg=ro
 
 # --- yards ---
 add("garden", "The Farmer's Garden", *K(-55.7, 7.4), 0, 8.0, 5.0)
-add("garden", "Keturah's Peas", *K(-36, -2), 90, 6.0, 4.0)
+add("garden", "Keturah's Peas", *K(-31, 5), 90, 6.0, 4.0)
 add("hives", "The Beehives", *K(-30, 23), 0, 5.0, 3.0)
 add("woodpile", "Woodpile", *K(58, -14), 90, 3.0, 1.2)
 add("woodpile", "Woodpile", *K(-10, -40), 0, 3.0, 1.2)
@@ -210,7 +210,7 @@ for b in B:
     if b["kind"] in ("bridge", "mill", "sawmill"): continue
     for p in corners(b):
         if abs(river_d(*p)) < HALF + 2.5: problems.append(f"{b['name']} is in the river"); break
-    if max(math.hypot(*p) for p in corners(b)) > 84: problems.append(f"{b['name']} reaches past the plot")
+    if max(math.hypot(*p) for p in corners(b)) > 94: problems.append(f"{b['name']} reaches past the plot")
 solid = [b for b in B if b["kind"] not in ("bridge",)]
 def overlap(a, b, gap=1.0):
     """separating-axis test on the two footprints (porches included), with a walking gap between them"""

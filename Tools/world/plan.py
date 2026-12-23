@@ -71,7 +71,7 @@ DRY_WASHES = [[(360,282),(392,352),(414,404)], [(522,332),(462,400),(444,414)]]
 
 # Villages in chapter order (0 = not a chapter). Plot radius in metres.
 VILLAGES = [
-    ("Hearthvale",195,230,1,88),("Ironhold",160,430,2,60),("Homestead",150,690,0,85),("Saltmere",150,925,3,65),
+    ("Hearthvale",195,230,1,98),("Ironhold",160,430,2,60),("Homestead",150,690,0,85),("Saltmere",150,925,3,65),
     ("Thornwood",440,790,4,65),("Dusthaven",470,470,5,60),("Crystalpeak",594,236,6,55),("Ashfield",760,470,7,65),
     ("Stormgate",650,955,8,95),("Shadowmere",842,762,9,60),("Hellgate",875,170,10,50),
     ("Highmeadow",164,135,0,45),     # the Reach's hamlet: shepherds, beekeeper, the school's farm
