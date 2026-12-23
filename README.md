@@ -199,6 +199,11 @@ python3 Tools/export_chapels.py /path/to/your/3dlumi/checkout
 - The basket lift rides 52 m up the cliff from the town's north edge to the first ledge. Walk into the basket and press E (gamepad Y) to ride up or down; it fetches itself if it's waiting at the other end.
 - Tunnels open the terrain with Terrain Holes. If the mouths look closed, check that "Terrain Holes" is ticked on the URP asset (Project Settings > Graphics > the URP asset > Rendering).
 
+### The knight (Zak's concept sheet)
+- He is the browser game's hero knight, sculpted in Blender from the concept sheet (models/hero_knight.js there), brought over piece for piece by `Tools/art/knight.py` → `Art/Knight/knight.bytes`: the great helm with the gold-framed T visor and the crimson plume, layered gold-edged pauldrons, plate over dark mail, the navy surcoat with the gold Jerusalem cross and its dagged gold-edged front and back, belts and pouches, the navy cowl, the full navy cape edged in gold, and the kite shield.
+- Each piece rides its joint of the rig, as in the browser, so every move works as before. His frame is the hero's, scaled to 1.8 m at the top of the helm. The surcoat's skirts swing with his stride (`LuminarSurcoat`); the cape keeps its two hinged lengths.
+- The shadows sculpted into the pieces are baked into their vertex colours; `Shaders/LuminarBakedLit.shader` (Luminar/Baked Lit) lights them, with a sheen on the steel and gold. If the knight shows pink, that shader didn't compile: tell me the Console error.
+
 ### People (menu 9: the look test)
 - The new villagers are the browser game's newest bodies (BODY3): Quaternius's Universal Base Characters (CC0), a real 65-bone skeleton with faces, dressed in Quaternius's peasant and ranger outfits (the men) or in clothes made from the body itself (the women: a top, a skirt that follows both legs, stockings and boots), with six hair styles and beards.
 - They move with Quaternius's Universal Animation Library (CC0), baked onto these bones by the browser: idle, walk, jog, sprint, sneak, sword idle and four blows, guard, hits, roll, jump, fall, land, death, talk, nod, head shake, sowing.

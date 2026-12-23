@@ -159,7 +159,8 @@ public static partial class LuminarSceneBuilder
         // sword and shield), moved by LuminarRig
         Object.DestroyImmediate(go.transform.Find("Facing").gameObject);
         Object.DestroyImmediate(go.transform.Find("Visual").gameObject);
-        BuildKnight(go.transform);
+        LuminarRig rig = BuildKnight(go.transform);
+        DressHero(go.transform, rig);                  // the concept knight (Art/Knight), over the rig; boxes without it
         var knight = go.AddComponent<LuminarKnight>(); // adds LuminarHealth (100 HP)
         go.AddComponent<LuminarMenu>();                // I: character, gear, items, skills, quests, map, system
         return knight;
