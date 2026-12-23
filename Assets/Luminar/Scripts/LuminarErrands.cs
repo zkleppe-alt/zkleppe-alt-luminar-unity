@@ -1,0 +1,63 @@
+using System;
+using UnityEngine;
+
+// Side quests (the browser's SIDEQUEST_DATA, in story.json): a villager asks an errand, you do it (often down in the
+// catacombs), and you come back to them. Kept in the story's flags: sq:<id>:asked, :found, :done.
+public static class LuminarErrands
+{
+    public static LuminarStory.SideQuest Get(string id) => Array.Find(LuminarStory.Story.sideQuests ?? new LuminarStory.SideQuest[0], q => q.id == id);
+    static string F(string id, string step) => "sq:" + id + ":" + step;
+    public static bool Asked(string id) => LuminarStory.Flags.Contains(F(id, "asked"));
+    public static bool Found(string id) => LuminarStory.Flags.Contains(F(id, "found"));
+    public static bool Done(string id) => LuminarStory.Flags.Contains(F(id, "done"));
+    public static bool Active(string id) => Asked(id) && !Done(id);
+
+    // the giver: ask, then wait, then thank (true if they had something errand-ish to say)
+    public static bool TryTalk(string id, LuminarInteractor actor)
+    {
+        var q = Get(id);
+        if (q == null || Done(id)) return false;
+        if (!Asked(id))
+        {
+            if (Found(id))   // done before they ever asked: tell them straight away
+            {
+                var all = new System.Collections.Generic.List<string>(q.ask) { "(You tell them what you found down there.)" };
+                all.AddRange(q.done);
+                LuminarStory.SetFlag(F(id, "asked"));
+                actor.Say(q.giver, all.ToArray(), () => Complete(q, actor));
+                return true;
+            }
+            actor.Say(q.giver, q.ask, () => { LuminarStory.SetFlag(F(id, "asked")); LuminarJournal.Toast($"Errand for {q.giver}: {Short(q)}"); });
+            return true;
+        }
+        if (!Found(id)) { actor.Say(q.giver, q.wait); return true; }
+        actor.Say(q.giver, q.done, () => Complete(q, actor));
+        return true;
+    }
+
+    // the thing itself, found where the errand said (lines: what you see; empty: the quest's own "found" words)
+    public static void Find(string id, LuminarInteractor actor, string[] lines)
+    {
+        var q = Get(id);
+        if (q == null || Found(id)) return;
+        string[] say = lines != null && lines.Length > 0 ? lines : q.found;
+        actor.Say(Title(q), say, () =>
+        {
+            LuminarStory.SetFlag(F(id, "found"));
+            LuminarJournal.Toast(Asked(id) ? $"Take word back to {q.giver}." : "Someone in Hearthvale might want to know about this.");
+        });
+    }
+
+    static void Complete(LuminarStory.SideQuest q, LuminarInteractor actor)
+    {
+        LuminarStory.SetFlag(F(q.id, "done"));
+        var knight = actor.GetComponent<LuminarKnight>();
+        if (knight != null) { LuminarProgress.GainXp(knight, 40); knight.gold += 15; if (q.kind == "lost") knight.potions++; }
+        LuminarJournal.Write("sq:" + q.id, q.town, q.journal + " " + q.verse);
+        LuminarJournal.Toast($"Errand done: {Short(q)}  +40 XP  +15 gold{(q.kind == "lost" ? "  +1 loaf (a healing draught)" : "")}");
+    }
+
+    static string Title(LuminarStory.SideQuest q) => q.kind == "tomb" ? "A shepherd's tomb" : q.kind == "lost" ? "Someone hiding" : "Behind a loose stone";
+    public static string Short(LuminarStory.SideQuest q) => q.kind == "tomb" ? "find Old Ezra's tomb in the catacombs"
+        : q.kind == "lost" ? "find Martha's boy Asa in the catacombs" : q.kind == "relic" ? "bring home the old psalter from across the chasm" : q.id;
+}

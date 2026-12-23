@@ -1807,6 +1807,23 @@ public static partial class LuminarSceneBuilder
     };
 
     // A villager: a coloured body and a head, standing (or sitting) where they belong, with something to say
+    // the side quest this villager gives, if any: the giver's own name in the browser data (Widow Hannah, Martha the baker,
+    // Brother Silas) against the villager's (Hannah the goatherd, Martha, Old Silas), in the village being built
+    static string villageNow;
+    static string ErrandFor(string folkName)
+    {
+        if (string.IsNullOrEmpty(folkName) || LuminarStory.Story.sideQuests == null) return null;
+        string[] titles = { "Widow", "Brother", "Sister", "Old", "Mother", "Father", "Master", "Little", "Aunt", "Uncle" };
+        foreach (var q in LuminarStory.Story.sideQuests)
+        {
+            if (q.town != villageNow || string.IsNullOrEmpty(q.giver)) continue;
+            string key = System.Array.Find(q.giver.Split(' '), w => w.Length > 1 && char.IsUpper(w[0]) && System.Array.IndexOf(titles, w) < 0);
+            if (key == null) continue;
+            if (System.Array.IndexOf(folkName.Split(' ', ','), key) >= 0) return q.id;
+        }
+        return null;
+    }
+
     static LuminarUsePoint Person(Transform parent, VFolk who, Vector3 at, float yaw, bool sitting)
     {
         float scale = who.look == "child" ? 0.72f : who.look == "elder" ? 0.95f : 1f;
@@ -1827,6 +1844,7 @@ public static partial class LuminarSceneBuilder
         point.lines = who.lines;
         point.reach = 2.4f;
         if (who.after != null && who.after.Length > 0) { point.afterFlag = "chapel:0"; point.linesAfter = who.after; }   // once Hearthvale's chapel is free
+        point.errand = ErrandFor(who.name);
         return point;
     }
 
@@ -1842,6 +1860,7 @@ public static partial class LuminarSceneBuilder
             var lay = JsonUtility.FromJson<VillageLayout>(File.ReadAllText(file));
             if (lay == null || lay.buildings == null || lay.centre == null) continue;
             villageCentre = new Vector3(lay.centre[0], lay.centre[1], lay.centre[2]);
+            villageNow = lay.village;
             Transform root = new GameObject(lay.village + " (village)").transform;
             var seats = new Dictionary<string, Vector3>();
             var doors = new Dictionary<string, Vector3>();

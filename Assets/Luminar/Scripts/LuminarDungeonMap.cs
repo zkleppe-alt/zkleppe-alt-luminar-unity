@@ -78,6 +78,13 @@ public sealed class LuminarDungeonMap : MonoBehaviour
         GUI.Label(new Rect(panel.x + 16, panel.y + 12, pw - 32, 24), title + (hasMap ? "" : "   (rooms appear as you find them)"));
         string keys = $"Small keys: {LuminarDungeon.SmallKeys(dungeon)}    Great key: {(LuminarDungeon.Has(dungeon, "bosskey") ? "yes" : "no")}    Map: {(hasMap ? "yes" : "no")}    Compass: {(hasCompass ? "yes" : "no")}";
         GUI.Label(new Rect(panel.x + 16, panel.y + 32, pw - 32, 24), keys);
+        float ey = panel.yMax - 52f;
+        foreach (var q in LuminarStory.Story.sideQuests ?? new LuminarStory.SideQuest[0])
+            if (LuminarErrands.Active(q.id))
+            {
+                GUI.Label(new Rect(panel.x + 16, ey, pw - 32, 24), $"Errand for {q.giver}: {LuminarErrands.Short(q)}{(LuminarErrands.Found(q.id) ? " (found: go back to them)" : "")}");
+                ey -= 20f;
+            }
         GUI.Label(new Rect(panel.x + 16, panel.yMax - 28, pw - 32, 24), "Blue: you.  Gold: chests (compass).  Red: the great doors.  Tab to close.");
     }
 

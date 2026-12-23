@@ -385,7 +385,7 @@ public static partial class LuminarSceneBuilder
         CRoom("The Cell", -37f, 20.5f, -33f, 23.5f, 0f, 3f, skip: "S");
         MakeChest("west-key", LuminarChest.Contents.SmallKey, new Vector3(-35f, 0f, 22.6f), 180f);
         Sarcophagus(new Vector3(-38.5f, 0f, 8f), 0f); Sarcophagus(new Vector3(-38.5f, 0f, 16f), 0f);
-        Sconce(new Vector3(-40.2f, 2.4f, 12f), 90f);
+        Sconce(new Vector3(-30.8f, 2.4f, 6f), -90f);   // the far corner stays dark: Asa is hiding there
         // the passage too dark to enter (the lantern), and what's past it
         var dark = CB("Darkness", -35.8f, 0f, 3.5f, -34.2f, 2.2f, 4f, Matte("Cata Pitch Dark", new Color(0.005f, 0.005f, 0.005f)));
         dark.isStatic = false;
@@ -606,6 +606,60 @@ public static partial class LuminarSceneBuilder
         kneel.action = LuminarUsePoint.ActionKind.Kneel; kneel.label = "the General's tomb"; kneel.tomb = tomb; kneel.reach = 2.2f;
         cPoints.Add(kneel);
         Tablet(new Vector3(-13f, -6f, 61.5f), 90f, "a name cut over the door", "AIDEN, GENERAL OF HEARTHVALE. HE KEPT THE WALL.", "“Thy word is a lamp unto my feet, and a light unto my path.” (Psalm 119:105)");
+
+        // ===== Hearthvale's errands, down here =====
+        // Hannah's (q0a): Old Ezra's tomb in the great hall, a lamb carved at its head like all the shepherds', and on the
+        // lid the little olive-wood lamb he carved. Two other shepherds' tombs beside it, to read.
+        var shepherds = new[] { (-11f, 7f, "Ezra", "EZRA, KEEPER OF THE NINETY AND NINE."), (-11f, 14.6f, "Abiel", "ABIEL, WHO WENT AFTER THE LOST EWE IN THE SNOW."),
+                                (11f, 7f, "Jonah", "JONAH, WHO KEPT THE LAMBING-FOLD FORTY YEARS.") };
+        foreach (var (x, z, who, words) in shepherds)
+        {
+            Sarcophagus(new Vector3(x, 0f, z), 0f);
+            var lambCarving = Solid("Carved Lamb", cata, new Vector3(x, 1.05f, z - 0.85f), new Vector3(0.34f, 0.22f, 0.4f), Quaternion.identity, cBone);
+            Object.DestroyImmediate(lambCarving.GetComponent<Collider>());
+            var nameGo = new GameObject("Shepherd's Name: " + who); nameGo.transform.SetParent(cata, false);
+            nameGo.transform.position = new Vector3(x + (x < 0 ? 1.2f : -1.2f), 0f, z + 0.6f);
+            var np = nameGo.AddComponent<LuminarUsePoint>();
+            np.action = LuminarUsePoint.ActionKind.Talk; np.verb = "Read"; np.label = "the name on the tomb"; np.lines = new[] { words, "A lamb is carved at the head, like all the shepherds'." }; np.reach = 1.6f;
+            cPoints.Add(np);
+        }
+        var oliveLamb = Solid("Olive-wood Lamb", cata, new Vector3(-11f, 0.98f, 7.4f), new Vector3(0.12f, 0.1f, 0.16f), Quaternion.Euler(0, 20, 0), Matte("Olive Wood", new Color(0.62f, 0.50f, 0.30f)));
+        Object.DestroyImmediate(oliveLamb.GetComponent<Collider>());
+        var ezra = new GameObject("Errand: Old Ezra's tomb"); ezra.transform.SetParent(cata, false); ezra.transform.position = new Vector3(-9.9f, 0f, 6.2f);
+        var ep = ezra.AddComponent<LuminarUsePoint>();
+        ep.action = LuminarUsePoint.ActionKind.Errand; ep.errand = "q0a"; ep.verb = "Say the name at"; ep.label = "Old Ezra's tomb"; ep.reach = 1.8f;
+        cPoints.Add(ep);
+        ezra.AddComponent<LuminarErrandSpot>().errand = "q0a";
+        ezra.GetComponent<LuminarErrandSpot>().hideWhenFound = new[] { oliveLamb };
+
+        // Martha's (q0b): her boy Asa, hiding in the dark corner of the plate crypt, behind the sarcophagus
+        GameObject asa = Npc("Asa", new Vector3(-39.8f, 0f, 18.9f), null, 0.72f, "child");
+        asa.transform.SetParent(cata, true);
+        asa.transform.rotation = Quaternion.Euler(0, 135f, 0);
+        asa.GetComponent<LuminarRig>().pose = LuminarRig.Pose.SitGround;
+        var asaPoint = new GameObject("Errand: Asa"); asaPoint.transform.SetParent(asa.transform, false);
+        var ap = asaPoint.AddComponent<LuminarUsePoint>();
+        ap.action = LuminarUsePoint.ActionKind.Errand; ap.errand = "q0b"; ap.verb = "Talk to"; ap.label = "a boy hiding in the dark"; ap.reach = 2.2f;
+        ap.lines = new[] {
+            "A boy is curled up behind the sarcophagus, knees to his chin, eyes very wide in the dark.",
+            "“Are you a real knight? …Did my mum send you? I'm not crying. It's dusty.”",
+            "“I only came down for a dare. Then the claw things came, and I couldn't get back past them.”",
+            "You walk him back as far as the great hall and watch him run for the stair, and up into the daylight. He doesn't look back once." };
+        cPoints.Add(ap);
+        var asaSpot = new GameObject("Asa (errand)").AddComponent<LuminarErrandSpot>();
+        asaSpot.transform.SetParent(cata, false); asaSpot.errand = "q0b"; asaSpot.hideWhenFound = new[] { asa };
+
+        // Old Silas's (q0c): the old psalter, behind a loose stone at the foot of the wall on the dais across the chasm
+        // (only the staff's vault reaches it)
+        Solid("Loose Stone", cata, new Vector3(25.5f, 7.2f, 23.18f), new Vector3(0.55f, 0.4f, 0.32f), Quaternion.identity, Matte("Cata Loose Stone", new Color(0.55f, 0.50f, 0.44f)));
+        var bundle = Solid("Psalter in Oilcloth", cata, new Vector3(25.5f, 7.08f, 23.45f), new Vector3(0.3f, 0.12f, 0.24f), Quaternion.Euler(0, 10, 0), Matte("Oilcloth", new Color(0.30f, 0.28f, 0.20f)));
+        Object.DestroyImmediate(bundle.GetComponent<Collider>());
+        var psalter = new GameObject("Errand: the old psalter"); psalter.transform.SetParent(cata, false); psalter.transform.position = new Vector3(25.5f, 7f, 24.2f);
+        var pp = psalter.AddComponent<LuminarUsePoint>();
+        pp.action = LuminarUsePoint.ActionKind.Errand; pp.errand = "q0c"; pp.verb = "Look behind"; pp.label = "a loose stone"; pp.reach = 1.6f;
+        cPoints.Add(pp);
+        psalter.AddComponent<LuminarErrandSpot>().errand = "q0c";
+        psalter.GetComponent<LuminarErrandSpot>().hideWhenFound = new[] { bundle };
 
         // ===== the knight, the save, the map =====
         LuminarKnight knight = MakeKnight(new Vector3(0, 0.05f, -1f));

@@ -2,7 +2,7 @@ using UnityEngine;
 
 public sealed class LuminarUsePoint : MonoBehaviour
 {
-    public enum ActionKind { Talk, Door, GuardianDoor, General, Ride, Find, Rest, Buy, Game, Enter, Sit, Lie, Mount, PickUp, Place, Take, Light, Open, Unlock, Kneel, Gate }
+    public enum ActionKind { Talk, Door, GuardianDoor, General, Ride, Find, Rest, Buy, Game, Enter, Sit, Lie, Mount, PickUp, Place, Take, Light, Open, Unlock, Kneel, Gate, Errand }
     public ActionKind action;
     public string label = "Villager";
     [Min(0.1f)] public float reach = 1.7f * LuminarScale.Tile; // core.js: default nearest check (tiles), in metres
@@ -32,6 +32,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
     public LuminarTomb tomb;               // Kneel
     public LuminarToolGate gate;           // Gate: a cracked wall, a dark passage, a ring out of reach
     public LuminarBrazier brazier;         // Light: a brazier (light it from a lit torch, or light the torch from it)
+    public string errand;                  // Talk: this person gives an errand (a side quest id); Errand: what this spot is for
     public string setFlag;                 // Talk: once said, set this story flag (a test rack hands out tools this way)
     public bool underwater;                // Find: only reachable by diving down to it (the bottom of a pond, a river, a lake)
     public bool blessingRequired;          // Use on a separate exit / next-chapter door.
@@ -48,6 +49,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
         && (action != ActionKind.Open || (chest != null && !chest.Opened))
         && (action != ActionKind.Unlock || (keyDoor != null && !keyDoor.Open))
         && (action != ActionKind.Gate || (gate != null && !gate.Opened))
+        && (action != ActionKind.Errand || !LuminarErrands.Found(errand))
         && (action != ActionKind.Light || (brazier != null && Held != null && Held.kind == "torch" && Held.lit != brazier.lit));
     static LuminarCarryable Held => LuminarKnight.Main != null ? LuminarKnight.Main.Carried : null;
     public bool HandsFull => action == ActionKind.Place || action == ActionKind.Light;   // what E does with something in his hands
@@ -64,6 +66,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
         : action == ActionKind.Unlock ? (keyDoor != null && keyDoor.boss ? "Unlock the great door" : "Unlock " + label)
         : action == ActionKind.Kneel ? "Kneel at " + label
         : action == ActionKind.Gate ? "Look at " + label
+        : action == ActionKind.Errand ? (string.IsNullOrEmpty(verb) ? "Look at " : verb + " ") + label
         : action == ActionKind.Place ? $"Put the {(Held != null ? Held.itemName : "it")} {label}"
         : action == ActionKind.Take ? $"Take the {(socket != null && socket.Item != null ? socket.Item.itemName : "it")}"
         : action == ActionKind.Light ? (Held != null && Held.lit ? "Light " + label : "Light the torch at " + label)
@@ -78,6 +81,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
         {
             string who = string.IsNullOrEmpty(speaker) ? label : speaker;
             if (LuminarStory.TryTalk(who, actor)) return;   // the quest has something for them to say
+            if (!string.IsNullOrEmpty(errand) && LuminarErrands.TryTalk(errand, actor)) return;   // their errand
             bool after = !string.IsNullOrEmpty(afterFlag) && LuminarStory.Flags.Contains(afterFlag) && linesAfter != null && linesAfter.Length > 0;
             actor.Say(who, after ? linesAfter : lines);
             if (!string.IsNullOrEmpty(setFlag)) LuminarStory.SetFlag(setFlag);
@@ -107,6 +111,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
             if (sitter != null) sitter.SitOn(at.position, seatYaw, action == ActionKind.Lie);
             return;
         }
+        if (action == ActionKind.Errand) { LuminarErrands.Find(errand, actor, lines); return; }
         if (action == ActionKind.Open) { chest.Open(actor); return; }
         if (action == ActionKind.Unlock) { keyDoor.TryUnlock(actor); return; }
         if (action == ActionKind.Kneel) { tomb.Kneel(actor); return; }
