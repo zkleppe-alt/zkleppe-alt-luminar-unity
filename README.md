@@ -199,6 +199,12 @@ python3 Tools/export_chapels.py /path/to/your/3dlumi/checkout
 - The basket lift rides 52 m up the cliff from the town's north edge to the first ledge. Walk into the basket and press E (gamepad Y) to ride up or down; it fetches itself if it's waiting at the other end.
 - Tunnels open the terrain with Terrain Holes. If the mouths look closed, check that "Terrain Holes" is ticked on the URP asset (Project Settings > Graphics > the URP asset > Rendering).
 
+### People (menu 9: the look test)
+- The new villagers are the browser game's newest bodies (BODY3): Quaternius's Universal Base Characters (CC0), a real 65-bone skeleton with faces, dressed in Quaternius's peasant and ranger outfits (the men) or in clothes made from the body itself (the women: a top, a skirt that follows both legs, stockings and boots), with six hair styles and beards.
+- They move with Quaternius's Universal Animation Library (CC0), baked onto these bones by the browser: idle, walk, jog, sprint, sneak, sword idle and four blows, guard, hits, roll, jump, fall, land, death, talk, nod, head shake, sowing.
+- `Tools/art/people.py` reads them from the browser repo (beside this one) and writes `Art/People/people.bytes`; the menu builders make the meshes and clips from it (`Art/People/Generated`, rebuilt whenever people.bytes changes). No packages needed.
+- Kinds: villager (man, woman), elder, child, soldier (the watch), brother (a habit), each varied in skin, hair and the dye of their clothes. A `LuminarFolk` on each plays idle, walk, run and talk by how they move, and nods or shakes its head now and then.
+
 ### Hearthvale (the first village)
 - Laid out in `Tools/world/villages/hearthvale.py` (run it, then `build_world.py`); menu 6 builds it from `World/Villages/hearthvale.json`. A map of it is in `Tools/world/villages/hearthvale-layout.png`.
 - Laid out the way a real village grows, along its river (Dec 2026): the Ironhold road comes up the south-west bank as the High Street (the bakehouse on the corner, the carpenter's, the watchman's), to the market square by the bridge; Chapel Lane climbs to the chapel on its rise; Back Lane runs behind the High Street to the farm out past the palisade; over the bridge the log houses step up the north-east bank along a winding lane to Hilltop Lodge. Every house faces its lane, a few degrees off true, with fruit trees in the back gardens, willows on the banks and oaks between.
