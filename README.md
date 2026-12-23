@@ -163,8 +163,12 @@ ornamental. Build order: menu 10, then menu 6 (the world adds the scene to the b
 - **The mine (0 to −16 m):** the Adit Mouth, the Deepcut Drift down to the Lamp Station (the shift-master's tally; the
   map). West: the Stope (a ladder up the scaffold; a crook vault to the high deck). East: the Ore Chute (carry the crate
   of ore onto the tipple plate: the tool store's bars lift, a small key; a corner too dark to enter: the lantern, later).
-  Down to the Pump Station. West again: the Sump (dive for the compass). North, deepest: the Deep Drift to the Bottom
-  Heading (a collapse, three demons, a small key). East, locked: the Long Drift to the Cart Shed and the Great Workings.
+  Down to the Pump Station. West again: the Sump (dive for the compass). North, deepest: the Deep Drift, across the
+  Old Shaft on a rotten plank bridge, to the Bottom Heading (a collapse, three demons, a small key).
+- **The Old Shaft (the crumbling bridge):** each plank holds half a second after you step on it, shakes, and drops into
+  the dark; the middle 6 m is already gone. Keep running and vault the gap with the staff. Fall in and you lose 15 HP
+  (never the last one) and you're back on the ledge you jumped from; the planks grow back after a few seconds, and never
+  under your feet. `LuminarCrumbleBridge`. East, locked: the Long Drift to the Cart Shed and the Great Workings.
 - **The Great Workings (the cart ride):** a cavern 40 m across and 18 deep, with tracks on timber trestles. Four ore carts
   wait on the loading platform, each painted with a miner's mark, and each is set to its own line through three sets of
   points. The PICK line drops to the spoil pit and tips you on the heap (a ladder back up). The BELL line is the

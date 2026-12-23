@@ -20,7 +20,8 @@ using Object = UnityEngine.Object;
 //             a corner too dark to enter: the lantern, later)
 //     -> the second drift down to the Pump Station (y -10)
 //       west: down to the Sump (flooded: the compass on the bottom)
-//       north: the Deep Drift, deepest of all, to the Bottom Heading (y -16: a collapse, demons, a small key)
+//       north: the Deep Drift, deepest of all, across the Old Shaft on a crumbling bridge (keep running, vault the
+//             gap; fall and you're back on the ledge, hurt), to the Bottom Heading (y -16: a collapse, demons, a small key)
 //       east (locked): the Long Drift to the Cart Shed and the Great Workings: four marked carts, four lines (the
 //             cart ride: pick the right cart from the hints), and the lamp line to the far landing and the Breakthrough,
 //             where the miners broke through a dressed wall.
@@ -411,22 +412,76 @@ public static partial class LuminarSceneBuilder
         glint.type = LightType.Point; glint.range = 3f; glint.intensity = 1.5f; glint.color = new Color(1f, 0.85f, 0.45f);
         MineLamp(new Vector3(-20.6f, -9.4f, 92f));
 
-        // ----- north, deepest: the Deep Drift to the Bottom Heading (a collapse; a small key) -----
-        Drift("The Deep Drift", new Vector3(0, -10f, 100f), new Vector3(0, -16f, 130f), 3.6f, 3.6f);
-        CRoom("The Bottom Heading", -5f, 130f, 5f, 140f, -16f, 4f, gaps: new[] { new Gap('S', 0f, 3.6f, 3.6f) });
-        Rubble(new Vector3(0, -16f, 138.4f), 2.2f, 12, 11);
-        CB("Fallen Roof", -5f, -16f, 138.5f, 5f, -13.8f, 140f, cStone);
-        OreCart(new Vector3(-3f, -16f, 133f), 0f, full: true);
-        MakeChest("bottom-key", LuminarChest.Contents.SmallKey, new Vector3(3.6f, -16f, 134.5f), -90f);
-        Tablet(new Vector3(-4.4f, -16f, 135.2f), 90f, "scratched into a pit-prop",
+        // ----- north, deepest: the Deep Drift, over the Old Shaft on a rotten bridge, to the Bottom Heading -----
+        Drift("The Deep Drift", new Vector3(0, -10f, 100f), new Vector3(0, -12f, 108f), 3.6f, 3.6f);
+
+        // the Old Shaft: an older, abandoned shaft the drift was driven straight across. A plank bridge, rotten through,
+        // that drops away a moment after you step on each plank, and a 6 m hole in the middle where it's already gone:
+        // keep running and vault it with the staff (8.5 m at the same height). Fall in and you're back on the ledge you
+        // left from, hurt (15), and the planks grow back.
+        CRoom("The Old Shaft", -6f, 108f, 6f, 128f, -12f, 7f, floor: false, gaps: new[] { new Gap('S', 0f, 3.6f, 3.6f), new Gap('N', 0f, 3.6f, 3.6f) });
+        const float shaftFloor = -26f;
+        CB("Near Ledge", -6f, shaftFloor, 108f, 6f, -12f, 112f, cStone);
+        CB("Far Ledge", -6f, shaftFloor, 124f, 6f, -12f, 128f, cStone);
+        CB("Shaft Wall W", -6.5f, shaftFloor, 112f, -6f, -12f, 124f, cStone);
+        CB("Shaft Wall E", 6f, shaftFloor, 112f, 6.5f, -12f, 124f, cStone);
+        CB("Shaft Bottom", -6f, shaftFloor - 0.4f, 112f, 6f, shaftFloor, 124f, cDark);
+        Rubble(new Vector3(0, shaftFloor, 118f), 3.5f, 14, 29);
+        Bones(new Vector3(-2.5f, shaftFloor, 115f));
+        var planks = new List<Transform>();
+        void Plank(float z)
+        {
+            var pl = Solid("Rotten Plank", cata, new Vector3(0, -12.06f, z), new Vector3(1.7f, 0.12f, 0.36f), Quaternion.identity, cWood, cWall);
+            pl.isStatic = false; planks.Add(pl.transform);
+        }
+        for (float z = 112.25f; z < 115.6f; z += 0.45f) Plank(z);      // the near half
+        for (float z = 121.85f; z < 124f; z += 0.45f) Plank(z);       // the far half
+        foreach (float z in new[] { 111.4f, 124.6f })                  // bridge posts at each end, ropes between
+            foreach (int sd in new[] { -1, 1 }) Solid("Bridge Post", cata, new Vector3(sd * 1.0f, -11.3f, z), new Vector3(0.18f, 1.4f, 0.18f), Quaternion.identity, cWood);
+        foreach (int sd in new[] { -1, 1 })
+        {
+            foreach (var (z0, z1) in new[] { (111.4f, 115.6f), (121.8f, 124.6f) })
+            {
+                var rope = Solid("Rope", cata, new Vector3(sd * 1.0f, -11.0f, (z0 + z1) / 2), new Vector3(0.04f, 0.04f, z1 - z0), Quaternion.identity, Matte("Deepcut Rope", new Color(0.55f, 0.45f, 0.30f)));
+                Object.DestroyImmediate(rope.GetComponent<Collider>());
+            }
+            var dangle = Solid("Dangling Rope", cata, new Vector3(sd * 1.0f, -12.6f, 115.9f), new Vector3(0.04f, 3.2f, 0.04f), Quaternion.identity, Matte("Deepcut Rope", new Color(0.55f, 0.45f, 0.30f)));
+            Object.DestroyImmediate(dangle.GetComponent<Collider>());
+            var hanging = Solid("Hanging Plank", cata, new Vector3(sd * 0.55f, -13.9f, 116f), new Vector3(0.9f, 0.36f, 0.1f), Quaternion.Euler(0, 0, sd * 12f), cWood);
+            Object.DestroyImmediate(hanging.GetComponent<Collider>());
+        }
+        var bridgeGo = new GameObject("The Rotten Bridge"); bridgeGo.transform.SetParent(cata, false);
+        var bridge = bridgeGo.AddComponent<LuminarCrumbleBridge>();
+        bridge.planks = planks.ToArray();
+        bridge.chasm = new Bounds(new Vector3(0, -19f, 118f), new Vector3(12f, 14f, 12f));
+        bridge.fallY = -15f;
+        bridge.ledges = new[] { new Bounds(new Vector3(0, -11.5f, 110f), new Vector3(12f, 2f, 4f)), new Bounds(new Vector3(0, -11.5f, 126f), new Vector3(12f, 2f, 4f)) };
+        bridge.ledgeSpots = new[] { new Vector3(0, -11.95f, 110.2f), new Vector3(0, -11.95f, 125.8f) };
+        bridge.ledgeYaw = new[] { 0f, 180f };
+        Tablet(new Vector3(-4.6f, -12f, 111.2f), 90f, "carved on the bridge-head post, the cuts gone soft with age",
+            "THE OLD SHAFT. BRIDGE CONDEMNED.",
+            "And under it, cut by a younger hand: “Don't stop on it. Don't look down. Where it's gone in the middle, a man with a long pole and a running start might clear it.”");
+        CrookMark(new Vector3(0, -12f, 111.6f), 0f);
+        MineLamp(new Vector3(-5.4f, -8.6f, 109f)); MineLamp(new Vector3(5.4f, -8.6f, 127f));
+        var shaftGlow = new GameObject("Shaft Glow").AddComponent<Light>();
+        shaftGlow.transform.SetParent(cata, false); shaftGlow.transform.position = new Vector3(0, -22f, 118f);
+        shaftGlow.type = LightType.Point; shaftGlow.range = 9f; shaftGlow.intensity = 0.6f; shaftGlow.color = new Color(0.6f, 0.35f, 0.2f);
+
+        Drift("The Deep Drift (beyond the shaft)", new Vector3(0, -12f, 128f), new Vector3(0, -16f, 136f), 3.6f, 3.6f);
+        CRoom("The Bottom Heading", -5f, 136f, 5f, 146f, -16f, 4f, gaps: new[] { new Gap('S', 0f, 3.6f, 3.6f) });
+        Rubble(new Vector3(0, -16f, 144.4f), 2.2f, 12, 11);
+        CB("Fallen Roof", -5f, -16f, 144.5f, 5f, -13.8f, 146f, cStone);
+        OreCart(new Vector3(-3f, -16f, 139f), 0f, full: true);
+        MakeChest("bottom-key", LuminarChest.Contents.SmallKey, new Vector3(3.6f, -16f, 140.5f), -90f);
+        Tablet(new Vector3(-4.4f, -16f, 141.2f), 90f, "scratched into a pit-prop",
             "Deeper than any heading in Ironhold. The old men said the iron got better the further down you went.",
             "Then the roof came in. “The heart of the sons of men is full of evil… while they live, and after that they go to the dead.” (Ecclesiastes 9:3)",
             "We dug the bodies out. We did not dig any further.");
-        Bones(new Vector3(-2f, -16f, 138f));
-        MineLamp(new Vector3(4.4f, -12.6f, 131f));
-        Fiend(new Vector3(-2f, -16f, 134f), 48, 5, "Claw (bottom heading)", other);
-        Fiend(new Vector3(2f, -16f, 133f), 48, 5, "Claw (bottom heading)", other);
-        Fiend(new Vector3(0f, -16f, 137f), 48, 5, "Claw (bottom heading)", other);
+        Bones(new Vector3(-2f, -16f, 144f));
+        MineLamp(new Vector3(4.4f, -12.6f, 137f));
+        Fiend(new Vector3(-2f, -16f, 140f), 48, 5, "Claw (bottom heading)", other);
+        Fiend(new Vector3(2f, -16f, 139f), 48, 5, "Claw (bottom heading)", other);
+        Fiend(new Vector3(0f, -16f, 143f), 48, 5, "Claw (bottom heading)", other);
 
         // ----- east (locked): the Long Drift, after the bright vein, to the Cart Shed and the Great Workings -----
         MakeKeyDoor("long-drift", false, new Vector3(6.25f, -10f, 95f), false, 3.6f, 3.6f, new Vector3(-1.3f, 0, 0));
