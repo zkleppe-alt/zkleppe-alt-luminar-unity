@@ -20,7 +20,8 @@ public static partial class LuminarSceneBuilder
 
         GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
         ground.name = "Ground";
-        ground.transform.localScale = new Vector3(12, 1, 8);
+        ground.transform.position = new Vector3(55f, 0, 5f);
+        ground.transform.localScale = new Vector3(24, 1, 7);   // 240 x 70 m: every station, left (-35) to right (150)
         ground.GetComponent<Renderer>().sharedMaterial = Matte("Look Grass", Grass);
 
         Transform yard = new GameObject("Parkour Yard").transform;
