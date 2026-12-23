@@ -182,7 +182,7 @@ class Village:
             if max(math.hypot(*p) for p in cs) > lim: P.append(f"{b['name']} reaches past the plot")
             if self.square and b["kind"] not in SMALL | {"yard", "apron"}:
                 if any(self.in_square(*p) for p in cs): P.append(f"{b['name']} intrudes on the square")
-        solid = [b for b in self.B if b["kind"] not in ("bridge", "banner", "yard", "apron")]
+        solid = [b for b in self.B if b["kind"] not in ("bridge", "banner", "yard", "apron", "camel", "palm")]
         WATER = {"quay", "breakwater", "lighthouse", "boat", "ship", "pier", "boardwalk", "slip", "crane", "barrels", "racks"}
         for i, a in enumerate(solid):
             for b in solid[i + 1:]:
@@ -197,7 +197,7 @@ class Village:
                     x, z = ax + (bx - ax) * t, az + (bz - az) * t
                     for b in self.B:
                         if b.get("deck", 0) > 0: continue
-                        if b["kind"] not in SMALL | {"pasture", "garden", "yard", "shed", "mine", "headframe", "gate", "yard", "apron", "quay", "boardwalk", "breakwater", "pier", "market"} and self.in_core(b, x, z, 0.6): hit.add(b["name"])
+                        if b["kind"] not in SMALL | {"pasture", "garden", "yard", "shed", "mine", "headframe", "gate", "yard", "apron", "quay", "boardwalk", "breakwater", "pier", "market", "souk", "palm", "camel"} and self.in_core(b, x, z, 0.6): hit.add(b["name"])
             if hit: P.append(f"lane {li} runs through {sorted(hit)}")
         for w in self.WALLS:
             pts = [tuple(p) for p in np.array(w["points"]).reshape(-1, 2)]

@@ -66,7 +66,7 @@ for f_ in lay.get("folk", []):
         bx, bz = places[f_["at"]]; cv2.circle(img, P(bx + f_["offset"][0], bz + f_["offset"][1]), 5, (0, 0, 255), -1)
 for k in range(-int(HALFW) // 50 * 50, int(HALFW), 50):
     cv2.putText(img, str(k), P(k, -HALFW + 6), 0, 0.6, (255, 255, 255), 1); cv2.putText(img, str(k), P(-HALFW + 2, k), 0, 0.6, (255, 255, 255), 1)
-SKIP = {"stall", "well", "tree", "board", "stage", "woodpile", "washing", "henhouse", "hives", "bridge", "banner", "brazier", "cart", "rack", "barrels", "anvil", "slag"}
+SKIP = {"stall", "well", "tree", "board", "stage", "woodpile", "washing", "henhouse", "hives", "bridge", "banner", "brazier", "cart", "rack", "barrels", "anvil", "slag", "palm", "camel", "boat", "ropebridge", "boardwalk"}
 for b in lay["buildings"]:
     if b["kind"] in SKIP: continue
     n = b.get("label") or b["name"].replace("The ", "").replace("'s House", "").replace("'s Cottage", "").replace(" House", "")

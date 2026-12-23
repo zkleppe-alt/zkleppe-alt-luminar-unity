@@ -1,0 +1,1975 @@
+{
+ "village": "Dusthaven",
+ "centre": [
+  1071.6,
+  39.41,
+  2120.4
+ ],
+ "look": "desert",
+ "sea": -19.41,
+ "square": {
+  "x": 6.0,
+  "z": -2.0,
+  "w": 30.0,
+  "d": 26.0,
+  "yaw": 90.0
+ },
+ "buildings": [
+  {
+   "kind": "well",
+   "name": "The Old Town Well",
+   "x": 6.0,
+   "z": -2.0,
+   "yaw": 0.0,
+   "w": 2.6,
+   "d": 2.6,
+   "dry": true,
+   "lines": [
+    "The old town well, dry since the night the chapel was barred. A rope ladder is pegged to its lip and hangs down into the dark.",
+    "Cool air breathes up out of it, and the smell of deep stone. Far down, something glints."
+   ]
+  },
+  {
+   "kind": "stall",
+   "name": "Market Stall 1",
+   "x": -8.0,
+   "z": 9.0,
+   "yaw": 180.0,
+   "w": 5.44,
+   "d": 3.52
+  },
+  {
+   "kind": "stall",
+   "name": "Market Stall 2",
+   "x": 0.0,
+   "z": 9.0,
+   "yaw": 180.0,
+   "w": 5.44,
+   "d": 3.52
+  },
+  {
+   "kind": "stall",
+   "name": "Market Stall 3",
+   "x": 14.0,
+   "z": 9.0,
+   "yaw": 180.0,
+   "w": 5.44,
+   "d": 3.52
+  },
+  {
+   "kind": "stall",
+   "name": "Market Stall 4",
+   "x": -8.0,
+   "z": -13.0,
+   "yaw": 0.0,
+   "w": 5.44,
+   "d": 3.52
+  },
+  {
+   "kind": "stall",
+   "name": "Market Stall 5",
+   "x": 0.0,
+   "z": -13.0,
+   "yaw": 0.0,
+   "w": 5.44,
+   "d": 3.52
+  },
+  {
+   "kind": "stall",
+   "name": "Market Stall 6",
+   "x": 14.0,
+   "z": -13.0,
+   "yaw": 0.0,
+   "w": 5.44,
+   "d": 3.52
+  },
+  {
+   "kind": "board",
+   "name": "The Notice Board",
+   "x": -6.0,
+   "z": 3.0,
+   "yaw": 90.0,
+   "w": 1.8,
+   "d": 0.3
+  },
+  {
+   "kind": "banner",
+   "name": "Square Banner 1",
+   "x": 21.0,
+   "z": -13.5,
+   "yaw": 270.0,
+   "w": 0.4,
+   "d": 0.4
+  },
+  {
+   "kind": "banner",
+   "name": "Square Banner 2",
+   "x": 21.0,
+   "z": 9.5,
+   "yaw": 270.0,
+   "w": 0.4,
+   "d": 0.4
+  },
+  {
+   "kind": "bazaar",
+   "name": "The Caravan Bazaar",
+   "x": 34.0,
+   "z": 10.0,
+   "yaw": 270.0,
+   "w": 9.0,
+   "d": 7.0,
+   "resident": "The caravan master",
+   "lines": [
+    "Goods from across the dunes!",
+    "Silks, spices, secrets — the bazaar has all. The secrets cost extra."
+   ]
+  },
+  {
+   "kind": "souk",
+   "name": "The Souk",
+   "x": 40.0,
+   "z": -12.0,
+   "yaw": 90.0,
+   "w": 5.0,
+   "d": 28.0
+  },
+  {
+   "kind": "chapel",
+   "name": "Dusthaven Chapel",
+   "x": 104.0,
+   "z": -6.0,
+   "yaw": 270.0,
+   "w": 11.2,
+   "d": 17.6,
+   "style": "adobe"
+  },
+  {
+   "kind": "cottage",
+   "name": "The Spice-Merchant's House",
+   "x": 64.0,
+   "z": 6.0,
+   "yaw": 200.0,
+   "w": 12.48,
+   "d": 9.57,
+   "style": "adobe",
+   "storeys": 2,
+   "home": {
+    "id": "dh_home6",
+    "trade": "beekeeper",
+    "bedrooms": [
+     "double",
+     "twin"
+    ],
+    "folk": [
+     {
+      "name": "Spice-merchant Asa",
+      "look": "peasant",
+      "at": "trade",
+      "lines": [
+       "Cumin, coriander, saffron from over the dunes. Sniff that — no, not too close."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "honey",
+     "who": "A box of frankincense",
+     "lines": [
+      "A cedar box of frankincense tears, golden and sticky, the smell of it filling the room.",
+      "On the lid: “They presented unto him gifts; gold, and frankincense, and myrrh.” — Matthew 2:11"
+     ],
+     "journal": "Spice-merchant Asa of Dusthaven keeps his frankincense in a cedar box marked with Matthew 2:11.",
+     "give": "",
+     "at": "trade"
+    }
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "The Potter's House",
+   "x": 66.0,
+   "z": -32.0,
+   "yaw": 0.0,
+   "w": 12.48,
+   "d": 10.4,
+   "style": "adobe",
+   "storeys": 1,
+   "home": {
+    "id": "dh_home4",
+    "trade": "carver",
+    "bedrooms": [
+     "double"
+    ],
+    "folk": [
+     {
+      "name": "Potter Ezer",
+      "look": "peasant",
+      "at": "trade",
+      "lines": [
+       "Every jar in the bazaar came off my wheel. The cracked ones I keep. They hold flowers well enough."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "crock",
+     "who": "A cracked jar of flowers",
+     "lines": [
+      "A cracked clay jar on the shelf, desert flowers in it, the crack mended with a thread of gold.",
+      "Scratched in the clay: “We have this treasure in earthen vessels.” — 2 Corinthians 4:7"
+     ],
+     "journal": "Potter Ezer of Dusthaven keeps his cracked jars for flowers, one marked with 2 Corinthians 4:7: “this treasure in earthen vessels.”",
+     "give": "",
+     "at": "shelf"
+    }
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "The Weaver's House",
+   "x": 84.0,
+   "z": 18.0,
+   "yaw": 230.0,
+   "w": 12.48,
+   "d": 9.57,
+   "style": "adobe",
+   "storeys": 2,
+   "home": {
+    "id": "dh_home5",
+    "trade": "weaver",
+    "bedrooms": [
+     "double",
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "Weaver Tamar",
+      "look": "peasantF",
+      "at": "trade",
+      "lines": [
+       "Camel-hair for the tent-cloth, goat-hair for the ropes. Feel how the weave keeps the sand out."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "The Water-Seller's House",
+   "x": 88.0,
+   "z": -34.0,
+   "yaw": 300.0,
+   "w": 10.4,
+   "d": 9.57,
+   "style": "adobe",
+   "storeys": 1,
+   "home": {
+    "id": "dh_home3",
+    "trade": "dairy",
+    "bedrooms": [
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "Old Zillah",
+      "look": "elder",
+      "at": "trade",
+      "lines": [
+       "Water was a copper a jar when I was a girl. Now it comes free from the spring — praise God — and I sell the jars."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "crock",
+     "who": "A water jar",
+     "lines": [
+      "A tall clay water jar, sweating cool, a dipper hung on its lip.",
+      "Painted round its shoulder: “Whosoever drinketh of the water that I shall give him shall never thirst.” — John 4:14"
+     ],
+     "journal": "Old Zillah of Dusthaven paints John 4:14 round her water jars: “Whosoever drinketh of the water that I shall give him shall never thirst.”",
+     "give": "",
+     "at": "trade"
+    }
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "The Adobe Dwelling",
+   "x": -14.0,
+   "z": 26.0,
+   "yaw": 160.0,
+   "w": 10.4,
+   "d": 9.57,
+   "style": "adobe",
+   "storeys": 2,
+   "home": {
+    "id": "dh_home1",
+    "trade": "family",
+    "bedrooms": [
+     "double",
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "An elder",
+      "look": "elder",
+      "at": "hearth",
+      "lines": [
+       "These walls keep out the noon heat."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "The Date-Grower's House",
+   "x": -52.0,
+   "z": -14.0,
+   "yaw": 70.0,
+   "w": 11.44,
+   "d": 9.57,
+   "style": "adobe",
+   "storeys": 1,
+   "home": {
+    "id": "dh_home8",
+    "trade": "farmer",
+    "bedrooms": [
+     "double"
+    ],
+    "folk": [
+     {
+      "name": "Date-grower Uzzi",
+      "look": "elder",
+      "at": "table",
+      "lines": [
+       "Twelve palms by the pool, and every one older than me. The sweetest dates in the realm. Have one."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "seed",
+     "who": "A basket of dates",
+     "lines": [
+      "A basket of dates, glossy and dark, a palm frond over them against the flies.",
+      "Burned into the basket’s rim: “The righteous shall flourish like the palm tree.” — Psalm 92:12"
+     ],
+     "journal": "Date-grower Uzzi of Dusthaven burns Psalm 92:12 into his baskets: “The righteous shall flourish like the palm tree.”",
+     "give": "potion",
+     "at": "table"
+    }
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "The Camel-Driver's House",
+   "x": 0.0,
+   "z": -46.0,
+   "yaw": 20.0,
+   "w": 12.48,
+   "d": 9.57,
+   "style": "adobe",
+   "storeys": 1,
+   "home": {
+    "id": "dh_home7",
+    "trade": "family",
+    "bedrooms": [
+     "double",
+     "twin"
+    ],
+    "folk": [
+     {
+      "name": "Driver Joab's wife",
+      "look": "peasantF",
+      "at": "hearth",
+      "lines": [
+       "He’s out in the yard with the beasts. He talks to that grey camel more than to me."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "The Elders' House",
+   "x": 48.0,
+   "z": 32.0,
+   "yaw": 200.0,
+   "w": 12.48,
+   "d": 9.57,
+   "style": "adobe",
+   "storeys": 2
+  },
+  {
+   "kind": "tent",
+   "name": "Nomad's Tent-Home",
+   "x": -12.0,
+   "z": -60.0,
+   "yaw": 60.0,
+   "w": 6.0,
+   "d": 4.0,
+   "resident": "A nomad",
+   "lines": [
+    "Home is wherever the tent stands.",
+    "We stay till the caravan goes, then we go with it. The tent folds in an hour."
+   ]
+  },
+  {
+   "kind": "pool",
+   "name": "The Spring Pool",
+   "x": -52.0,
+   "z": 20.0,
+   "yaw": 0.0,
+   "w": 22.0,
+   "d": 16.0
+  },
+  {
+   "kind": "palm",
+   "name": "Date Palm 1",
+   "x": -34.35,
+   "z": 21.83,
+   "yaw": 0.0,
+   "w": 0.8,
+   "d": 0.8
+  },
+  {
+   "kind": "palm",
+   "name": "Date Palm 2",
+   "x": -36.5,
+   "z": 28.95,
+   "yaw": 37.0,
+   "w": 0.8,
+   "d": 0.8
+  },
+  {
+   "kind": "palm",
+   "name": "Date Palm 3",
+   "x": -43.94,
+   "z": 34.74,
+   "yaw": 74.0,
+   "w": 0.8,
+   "d": 0.8
+  },
+  {
+   "kind": "palm",
+   "name": "Date Palm 4",
+   "x": -54.48,
+   "z": 33.05,
+   "yaw": 111.0,
+   "w": 0.8,
+   "d": 0.8
+  },
+  {
+   "kind": "palm",
+   "name": "Date Palm 5",
+   "x": -64.11,
+   "z": 31.45,
+   "yaw": 148.0,
+   "w": 0.8,
+   "d": 0.8
+  },
+  {
+   "kind": "palm",
+   "name": "Date Palm 6",
+   "x": -71.94,
+   "z": 25.95,
+   "yaw": 185.0,
+   "w": 0.8,
+   "d": 0.8
+  },
+  {
+   "kind": "palm",
+   "name": "Date Palm 7",
+   "x": -69.65,
+   "z": 18.17,
+   "yaw": 222.0,
+   "w": 0.8,
+   "d": 0.8
+  },
+  {
+   "kind": "palm",
+   "name": "Date Palm 8",
+   "x": -67.5,
+   "z": 11.05,
+   "yaw": 259.0,
+   "w": 0.8,
+   "d": 0.8
+  },
+  {
+   "kind": "palm",
+   "name": "Date Palm 9",
+   "x": -60.06,
+   "z": 5.26,
+   "yaw": 296.0,
+   "w": 0.8,
+   "d": 0.8
+  },
+  {
+   "kind": "palm",
+   "name": "Date Palm 10",
+   "x": -49.52,
+   "z": 6.95,
+   "yaw": 333.0,
+   "w": 0.8,
+   "d": 0.8
+  },
+  {
+   "kind": "palm",
+   "name": "Date Palm 11",
+   "x": -39.89,
+   "z": 8.55,
+   "yaw": 10.0,
+   "w": 0.8,
+   "d": 0.8
+  },
+  {
+   "kind": "palm",
+   "name": "Date Palm 12",
+   "x": -32.06,
+   "z": 14.05,
+   "yaw": 47.0,
+   "w": 0.8,
+   "d": 0.8
+  },
+  {
+   "kind": "inn",
+   "name": "The Oasis Rest",
+   "x": -24.0,
+   "z": 50.0,
+   "yaw": 200.0,
+   "w": 12.8,
+   "d": 10.24,
+   "style": "adobe",
+   "folk": [
+    {
+     "name": "The innkeeper",
+     "look": "peasant",
+     "at": "bar",
+     "lines": [
+      "Cool shade and cooler water. Rest, traveller."
+     ]
+    },
+    {
+     "name": "A patron",
+     "look": "peasant",
+     "at": "table",
+     "lines": [
+      "Shade, water, and a good story — the desert's three treasures."
+     ]
+    },
+    {
+     "name": "A guest off the caravan",
+     "look": "peasant",
+     "at": "guest",
+     "lines": [
+      "Crossed the dunes with the caravan. Never again. …Until next season."
+     ]
+    },
+    {
+     "name": "A hooded stranger",
+     "look": "elder",
+     "at": "corner",
+     "lines": [
+      "…",
+      "Work for a blade like yours, if you have the stomach. Not tonight."
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "serai",
+   "name": "The Caravanserai",
+   "x": -54.0,
+   "z": -70.0,
+   "yaw": 20.0,
+   "w": 26.0,
+   "d": 20.0
+  },
+  {
+   "kind": "camel",
+   "name": "Camel 1",
+   "x": -60.0,
+   "z": -66.0,
+   "yaw": 20.0,
+   "w": 1.0,
+   "d": 2.6
+  },
+  {
+   "kind": "camel",
+   "name": "Camel 2",
+   "x": -52.0,
+   "z": -74.0,
+   "yaw": 200.0,
+   "w": 1.0,
+   "d": 2.6
+  },
+  {
+   "kind": "camel",
+   "name": "Camel 3",
+   "x": -46.0,
+   "z": -64.0,
+   "yaw": 110.0,
+   "w": 1.0,
+   "d": 2.6
+  }
+ ],
+ "lanes": [
+  {
+   "points": [
+    54.0,
+    -12.0,
+    61.95,
+    0.38
+   ]
+  },
+  {
+   "points": [
+    54.0,
+    -12.0,
+    66.0,
+    -25.6
+   ]
+  },
+  {
+   "points": [
+    70.0,
+    -8.0,
+    79.42,
+    14.15
+   ]
+  },
+  {
+   "points": [
+    70.0,
+    -8.0,
+    82.82,
+    -31.01
+   ]
+  },
+  {
+   "points": [
+    -10.0,
+    12.0,
+    -11.95,
+    20.38
+   ]
+  },
+  {
+   "points": [
+    -10.0,
+    4.0,
+    -30.0,
+    8.0,
+    -40.0,
+    12.0
+   ]
+  },
+  {
+   "points": [
+    -30.0,
+    8.0,
+    -28.0,
+    30.0,
+    -26.09,
+    44.25
+   ]
+  },
+  {
+   "points": [
+    -30.0,
+    8.0,
+    -46.38,
+    -11.95
+   ]
+  },
+  {
+   "points": [
+    -4.0,
+    -16.0,
+    2.05,
+    -40.38
+   ]
+  },
+  {
+   "points": [
+    -16.0,
+    -24.0,
+    -34.0,
+    -46.0,
+    -46.0,
+    -56.0
+   ]
+  },
+  {
+   "points": [
+    22.0,
+    10.0,
+    36.0,
+    24.0,
+    45.95,
+    26.38
+   ]
+  },
+  {
+   "points": [
+    22.0,
+    -12.0,
+    40.0,
+    -12.0,
+    54.0,
+    -12.0,
+    70.0,
+    -8.0,
+    86.0,
+    -6.0,
+    94.2,
+    -6.0
+   ]
+  }
+ ],
+ "rails": [],
+ "walls": [],
+ "folk": [
+  {
+   "name": "Miriam the Water-Carrier",
+   "look": "peasantF",
+   "at": "The Old Town Well",
+   "lines": [
+    "Drop a pebble down the old well and you don’t hear it land, knight. You hear it come back up — rolled, all the way, up the stones, and out at your feet.",
+    "I’ve done it three times. I won’t do it a fourth."
+   ],
+   "after": [
+    "The well’s sweet again! I let my jar down this morning and it came up full and cold."
+   ],
+   "offset": [
+    3.0,
+    3.5
+   ],
+   "face": 220.6
+  },
+  {
+   "name": "Hosea the Caravan-Master",
+   "look": "elder",
+   "at": "The Caravanserai",
+   "lines": [
+    "Thirty years I’ve brought caravans in to Dusthaven. The well went dry the night the chapel was barred — the very night.",
+    "Now at noon, with the sun straight down the shaft, there’s a glint at the bottom, like a mirror turning. And under it, singing. Hymns, knight — but the words are wrong."
+   ],
+   "after": [
+    "Noon in the market, and the glint’s still down the well — but the singing’s right again. The words are the old words."
+   ],
+   "offset": [
+    14.0,
+    16.0
+   ],
+   "face": 221.2
+  },
+  {
+   "name": "Little Nadab",
+   "look": "child",
+   "at": "The Old Town Well",
+   "lines": [
+    "I let our bucket down the old well on Papa’s longest rope. Something at the bottom tugged it — twice! — and let go.",
+    "Papa says it was the rope catching. Ropes don’t tug."
+   ],
+   "after": [
+    "Papa let me drop the bucket down the well and it came up with WATER. Did you do that?"
+   ],
+   "offset": [
+    -3.0,
+    -3.5
+   ],
+   "face": 40.6
+  },
+  {
+   "name": "Driver Joab",
+   "look": "peasant",
+   "at": "The Caravanserai",
+   "lines": [
+    "Kneel, Sheba. Kneel. — There. She kneels for nobody but me and the Lord’s own sunset."
+   ],
+   "work": true,
+   "offset": [
+    -4.0,
+    8.0
+   ],
+   "face": 206.6
+  },
+  {
+   "name": "Abigail at the Pool",
+   "look": "peasantF",
+   "at": "The Spring Pool",
+   "lines": [
+    "The spring has never failed, not in the worst summer. My grandmother said God set it here for the caravans, the way He set the rock for Moses."
+   ],
+   "offset": [
+    14.0,
+    -6.0
+   ],
+   "face": 293.2
+  },
+  {
+   "name": "Brother Shem",
+   "look": "brother",
+   "at": "Dusthaven Chapel",
+   "lines": [
+    "The chapel’s barred and the sand comes from under the door. Ask Miriam the water-carrier about the old well in the square.",
+    "I sweep the chapel steps each morning. The sand comes back each night — from under the door."
+   ],
+   "offset": [
+    -14.0,
+    4.0
+   ],
+   "face": 105.9
+  },
+  {
+   "name": "A silk-seller",
+   "look": "peasant",
+   "at": "The Souk",
+   "lines": [
+    "Silks, spices, secrets — the bazaar has all.",
+    "Demons fear the deep desert. So should you."
+   ],
+   "work": true,
+   "offset": [
+    4.0,
+    4.5
+   ],
+   "face": 221.6
+  },
+  {
+   "name": "A nomad woman",
+   "look": "peasantF",
+   "at": "The Spring Pool",
+   "lines": [
+    "The sun is cruel, but the oasis is kind."
+   ],
+   "offset": [
+    -10.0,
+    -14.0
+   ],
+   "face": 35.5
+  }
+ ],
+ "terrain": {
+  "relief": [
+   {
+    "kind": "slope",
+    "x": 0.0,
+    "z": 0.0,
+    "nx": 1.0,
+    "nz": 0.0,
+    "d0": 50.0,
+    "d1": 110.0,
+    "rise": 6.0
+   }
+  ],
+  "pads": [
+   {
+    "name": "The Town Square",
+    "corners": [
+     [
+      -8.0,
+      14.0
+     ],
+     [
+      20.0,
+      14.0
+     ],
+     [
+      -8.0,
+      -18.0
+     ],
+     [
+      20.0,
+      -18.0
+     ]
+    ],
+    "blend": 6.0
+   },
+   {
+    "name": "The Caravan Bazaar",
+    "corners": [
+     [
+      38.5,
+      4.5
+     ],
+     [
+      29.5,
+      4.5
+     ],
+     [
+      38.5,
+      15.5
+     ],
+     [
+      29.5,
+      15.5
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Souk",
+    "corners": [
+     [
+      25.0,
+      -8.5
+     ],
+     [
+      55.0,
+      -8.5
+     ],
+     [
+      25.0,
+      -15.5
+     ],
+     [
+      55.0,
+      -15.5
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Dusthaven Chapel",
+    "corners": [
+     [
+      113.8,
+      -12.6
+     ],
+     [
+      90.2,
+      -12.6
+     ],
+     [
+      113.8,
+      0.6
+     ],
+     [
+      90.2,
+      0.6
+     ]
+    ],
+    "blend": 5.0,
+    "level": 9.0
+   },
+   {
+    "name": "The Spice-Merchant's House",
+    "corners": [
+     [
+      72.78,
+      8.96
+     ],
+     [
+      68.14,
+      -3.79
+     ],
+     [
+      59.18,
+      13.91
+     ],
+     [
+      54.53,
+      1.16
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Potter's House",
+    "corners": [
+     [
+      58.76,
+      -38.2
+     ],
+     [
+      58.76,
+      -23.8
+     ],
+     [
+      73.24,
+      -38.2
+     ],
+     [
+      73.24,
+      -23.8
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Weaver's House",
+    "corners": [
+     [
+      93.09,
+      16.17
+     ],
+     [
+      82.69,
+      7.45
+     ],
+     [
+      83.78,
+      27.26
+     ],
+     [
+      73.38,
+      18.54
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Water-Seller's House",
+    "corners": [
+     [
+      89.91,
+      -42.26
+     ],
+     [
+      78.16,
+      -35.48
+     ],
+     [
+      96.11,
+      -31.52
+     ],
+     [
+      84.36,
+      -24.74
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Adobe Dwelling",
+    "corners": [
+     [
+      -10.15,
+      33.56
+     ],
+     [
+      -5.51,
+      20.81
+     ],
+     [
+      -21.8,
+      29.32
+     ],
+     [
+      -17.16,
+      16.56
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Date-Grower's House",
+    "corners": [
+     [
+      -59.73,
+      -9.66
+     ],
+     [
+      -46.98,
+      -5.02
+     ],
+     [
+      -55.14,
+      -22.29
+     ],
+     [
+      -42.39,
+      -17.65
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Camel-Driver's House",
+    "corners": [
+     [
+      -8.78,
+      -48.96
+     ],
+     [
+      -4.14,
+      -36.21
+     ],
+     [
+      4.82,
+      -53.91
+     ],
+     [
+      9.47,
+      -41.16
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Elders' House",
+    "corners": [
+     [
+      56.78,
+      34.96
+     ],
+     [
+      52.14,
+      22.21
+     ],
+     [
+      43.18,
+      39.91
+     ],
+     [
+      38.53,
+      27.16
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Nomad's Tent-Home",
+    "corners": [
+     [
+      -16.6,
+      -58.04
+     ],
+     [
+      -11.4,
+      -55.04
+     ],
+     [
+      -12.6,
+      -64.96
+     ],
+     [
+      -7.4,
+      -61.96
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Spring Pool",
+    "corners": [
+     [
+      -64.0,
+      11.0
+     ],
+     [
+      -64.0,
+      29.0
+     ],
+     [
+      -40.0,
+      11.0
+     ],
+     [
+      -40.0,
+      29.0
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Date Palm 1",
+    "corners": [
+     [
+      -35.75,
+      20.43
+     ],
+     [
+      -35.75,
+      23.23
+     ],
+     [
+      -32.95,
+      20.43
+     ],
+     [
+      -32.95,
+      23.23
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Date Palm 2",
+    "corners": [
+     [
+      -38.46,
+      28.67
+     ],
+     [
+      -36.78,
+      30.91
+     ],
+     [
+      -36.22,
+      26.99
+     ],
+     [
+      -34.54,
+      29.23
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Date Palm 3",
+    "corners": [
+     [
+      -45.67,
+      35.7
+     ],
+     [
+      -42.98,
+      36.47
+     ],
+     [
+      -44.9,
+      33.01
+     ],
+     [
+      -42.21,
+      33.78
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Date Palm 4",
+    "corners": [
+     [
+      -55.29,
+      34.86
+     ],
+     [
+      -52.67,
+      33.86
+     ],
+     [
+      -56.29,
+      32.24
+     ],
+     [
+      -53.67,
+      31.24
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Date Palm 5",
+    "corners": [
+     [
+      -63.66,
+      33.38
+     ],
+     [
+      -62.18,
+      31.0
+     ],
+     [
+      -66.04,
+      31.9
+     ],
+     [
+      -64.56,
+      29.52
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Date Palm 6",
+    "corners": [
+     [
+      -70.42,
+      27.22
+     ],
+     [
+      -70.67,
+      24.43
+     ],
+     [
+      -73.21,
+      27.47
+     ],
+     [
+      -73.46,
+      24.68
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Date Palm 7",
+    "corners": [
+     [
+      -67.67,
+      18.27
+     ],
+     [
+      -69.55,
+      16.19
+     ],
+     [
+      -69.75,
+      20.15
+     ],
+     [
+      -71.63,
+      18.07
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Date Palm 8",
+    "corners": [
+     [
+      -65.86,
+      9.94
+     ],
+     [
+      -68.61,
+      9.41
+     ],
+     [
+      -66.39,
+      12.69
+     ],
+     [
+      -69.14,
+      12.16
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Date Palm 9",
+    "corners": [
+     [
+      -59.42,
+      3.39
+     ],
+     [
+      -61.93,
+      4.62
+     ],
+     [
+      -58.19,
+      5.9
+     ],
+     [
+      -60.7,
+      7.13
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Date Palm 10",
+    "corners": [
+     [
+      -50.13,
+      5.07
+     ],
+     [
+      -51.4,
+      7.56
+     ],
+     [
+      -47.64,
+      6.34
+     ],
+     [
+      -48.91,
+      8.83
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Date Palm 11",
+    "corners": [
+     [
+      -41.51,
+      7.41
+     ],
+     [
+      -41.03,
+      10.17
+     ],
+     [
+      -38.75,
+      6.93
+     ],
+     [
+      -38.27,
+      9.69
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Date Palm 12",
+    "corners": [
+     [
+      -34.04,
+      14.12
+     ],
+     [
+      -31.99,
+      16.03
+     ],
+     [
+      -32.13,
+      12.07
+     ],
+     [
+      -30.08,
+      13.98
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Oasis Rest",
+    "corners": [
+     [
+      -13.52,
+      57.17
+     ],
+     [
+      -19.69,
+      40.21
+     ],
+     [
+      -27.42,
+      62.23
+     ],
+     [
+      -33.59,
+      45.28
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Caravanserai",
+    "corners": [
+     [
+      -70.92,
+      -75.55
+     ],
+     [
+      -63.39,
+      -54.88
+     ],
+     [
+      -44.61,
+      -85.12
+     ],
+     [
+      -37.08,
+      -64.45
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Camel 1",
+    "corners": [
+     [
+      -62.2,
+      -67.65
+     ],
+     [
+      -60.62,
+      -63.33
+     ],
+     [
+      -59.38,
+      -68.67
+     ],
+     [
+      -57.8,
+      -64.35
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Camel 2",
+    "corners": [
+     [
+      -49.8,
+      -72.35
+     ],
+     [
+      -51.38,
+      -76.67
+     ],
+     [
+      -52.62,
+      -71.33
+     ],
+     [
+      -54.2,
+      -75.65
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Camel 3",
+    "corners": [
+     [
+      -47.65,
+      -61.8
+     ],
+     [
+      -43.33,
+      -63.38
+     ],
+     [
+      -48.67,
+      -64.62
+     ],
+     [
+      -44.35,
+      -66.2
+     ]
+    ],
+    "blend": 5.0
+   }
+  ],
+  "grade": [
+   {
+    "points": [
+     54.0,
+     -12.0,
+     61.95,
+     0.38
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     54.0,
+     -12.0,
+     66.0,
+     -25.6
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     70.0,
+     -8.0,
+     79.42,
+     14.15
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     70.0,
+     -8.0,
+     82.82,
+     -31.01
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -10.0,
+     12.0,
+     -11.95,
+     20.38
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -10.0,
+     4.0,
+     -30.0,
+     8.0,
+     -40.0,
+     12.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -30.0,
+     8.0,
+     -28.0,
+     30.0,
+     -26.09,
+     44.25
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -30.0,
+     8.0,
+     -46.38,
+     -11.95
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -4.0,
+     -16.0,
+     2.05,
+     -40.38
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -16.0,
+     -24.0,
+     -34.0,
+     -46.0,
+     -46.0,
+     -56.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     22.0,
+     10.0,
+     36.0,
+     24.0,
+     45.95,
+     26.38
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     22.0,
+     -12.0,
+     40.0,
+     -12.0,
+     54.0,
+     -12.0,
+     70.0,
+     -8.0,
+     86.0,
+     -6.0,
+     94.2,
+     -6.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   }
+  ],
+  "clear": [
+   [
+    6.0,
+    -2.0,
+    7.8
+   ],
+   [
+    -8.0,
+    9.0,
+    9.2
+   ],
+   [
+    0.0,
+    9.0,
+    9.2
+   ],
+   [
+    14.0,
+    9.0,
+    9.2
+   ],
+   [
+    -8.0,
+    -13.0,
+    9.2
+   ],
+   [
+    0.0,
+    -13.0,
+    9.2
+   ],
+   [
+    14.0,
+    -13.0,
+    9.2
+   ],
+   [
+    -6.0,
+    3.0,
+    6.9
+   ],
+   [
+    21.0,
+    -13.5,
+    6.3
+   ],
+   [
+    21.0,
+    9.5,
+    6.3
+   ],
+   [
+    34.0,
+    10.0,
+    11.7
+   ],
+   [
+    40.0,
+    -12.0,
+    20.2
+   ],
+   [
+    104.0,
+    -6.0,
+    16.4
+   ],
+   [
+    64.0,
+    6.0,
+    13.9
+   ],
+   [
+    66.0,
+    -32.0,
+    14.1
+   ],
+   [
+    84.0,
+    18.0,
+    13.9
+   ],
+   [
+    88.0,
+    -34.0,
+    13.1
+   ],
+   [
+    -14.0,
+    26.0,
+    13.1
+   ],
+   [
+    -52.0,
+    -14.0,
+    13.5
+   ],
+   [
+    0.0,
+    -46.0,
+    13.9
+   ],
+   [
+    48.0,
+    32.0,
+    13.9
+   ],
+   [
+    -12.0,
+    -60.0,
+    9.6
+   ],
+   [
+    -52.0,
+    20.0,
+    19.6
+   ],
+   [
+    -34.4,
+    21.8,
+    6.6
+   ],
+   [
+    -36.5,
+    28.9,
+    6.6
+   ],
+   [
+    -43.9,
+    34.7,
+    6.6
+   ],
+   [
+    -54.5,
+    33.0,
+    6.6
+   ],
+   [
+    -64.1,
+    31.4,
+    6.6
+   ],
+   [
+    -71.9,
+    25.9,
+    6.6
+   ],
+   [
+    -69.7,
+    18.2,
+    6.6
+   ],
+   [
+    -67.5,
+    11.1,
+    6.6
+   ],
+   [
+    -60.1,
+    5.3,
+    6.6
+   ],
+   [
+    -49.5,
+    7.0,
+    6.6
+   ],
+   [
+    -39.9,
+    8.6,
+    6.6
+   ],
+   [
+    -32.1,
+    14.1,
+    6.6
+   ],
+   [
+    -24.0,
+    50.0,
+    14.2
+   ],
+   [
+    -54.0,
+    -70.0,
+    22.4
+   ],
+   [
+    -60.0,
+    -66.0,
+    7.4
+   ],
+   [
+    -52.0,
+    -74.0,
+    7.4
+   ],
+   [
+    -46.0,
+    -64.0,
+    7.4
+   ]
+  ]
+ },
+ "trees": [
+  [
+   -80.91,
+   24.96,
+   "Shrub"
+  ],
+  [
+   -86.37,
+   -4.26,
+   "Shrub"
+  ],
+  [
+   32.51,
+   74.68,
+   "Shrub"
+  ],
+  [
+   84.07,
+   53.85,
+   "Shrub"
+  ],
+  [
+   22.04,
+   55.89,
+   "Shrub"
+  ],
+  [
+   -94.65,
+   37.11,
+   "Shrub"
+  ],
+  [
+   -89.19,
+   -10.77,
+   "Shrub"
+  ],
+  [
+   -91.21,
+   0.13,
+   "Shrub"
+  ],
+  [
+   50.45,
+   -79.26,
+   "Shrub"
+  ],
+  [
+   -9.97,
+   39.84,
+   "Shrub"
+  ],
+  [
+   7.5,
+   -73.0,
+   "Shrub"
+  ],
+  [
+   41.24,
+   -59.4,
+   "Shrub"
+  ],
+  [
+   98.41,
+   -26.56,
+   "Shrub"
+  ],
+  [
+   79.94,
+   39.5,
+   "Shrub"
+  ]
+ ],
+ "chapel": {
+  "index": 4,
+  "general": "General Josiah",
+  "door": [
+   "The doors are barred from within. Sand has drifted against them from the inside — fine and pale, the sand from deep down.",
+   "Someone in the market may know another way in."
+  ],
+  "lines": [
+   "You came up through the cisterns. I heard you on the stair, knight, and I sang louder, and the words were wrong.",
+   "I denied the Word made flesh until you cut the lie away. Now I cannot hear enough of Him."
+  ]
+ }
+}

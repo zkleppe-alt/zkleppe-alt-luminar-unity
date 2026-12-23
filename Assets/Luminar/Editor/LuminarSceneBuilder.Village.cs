@@ -14,7 +14,7 @@ public static partial class LuminarSceneBuilder
 {
     [Serializable] class VillageLayout { public string village, look; public float[] centre; public VSquare square; public VMarket market; public VBuilding[] buildings; public VLane[] lanes, rails; public VWall[] walls; public VPalisade palisade; public VFolk[] folk; public VChapel chapel; public float sea; }
     [Serializable] class VSquare { public float x, z, w, d, yaw; }
-    [Serializable] class VBuilding { public string kind, name, resident; public float x, z, yaw, w, d; public int storeys, sheep, row; public bool balcony, @sealed, water, small, yours, head, smoke; public float side, deck, deckH, deckR, h0, h1; public string town, style, label, rig; public float[] wheel; public string[] lines, signs; public VHome home; public VFolk[] folk; }
+    [Serializable] class VBuilding { public string kind, name, resident; public float x, z, yaw, w, d; public int storeys, sheep, row; public bool balcony, @sealed, water, small, yours, head, smoke, dry; public float side, deck, deckH, deckR, h0, h1; public string town, style, label, rig; public float[] wheel; public string[] lines, signs; public VHome home; public VFolk[] folk; }
     [Serializable] class VHome { public string id, trade; public string[] bedrooms; public VHomeFolk[] folk; public VHomeFind find; }
     [Serializable] class VHomeFolk { public string name, look, at; public string[] lines; }
     [Serializable] class VHomeFind { public string kind, who, give, journal, at; public string[] lines; }
@@ -1086,9 +1086,11 @@ public static partial class LuminarSceneBuilder
         float W = b.w, D = b.d, H = 4.4f, t = 0.4f;
         if (tStone == null) TownMaterials();
         if (hTar == null) HarbourMaterials();
+        if (dAdobe == null) DesertMaterials();
+        bool flat = b.style == "adobe";   // Dusthaven: mud plaster, a flat roof you could walk, a parapet, turquoise doors
         // the look by the town (style): stone (Ironhold's miners' houses: grey stone, slate), harbour (whitewash and tile),
         // beach (the Strand: pale blue planks, shingles), tar (net lofts and the smokehouse: tarred boards, slate)
-        Material wallM = b.style switch { "stone" => tStone, "beach" => hBeach, "tar" => hTar, "tree" => vLog, _ => vPlaster };
+        Material wallM = b.style switch { "stone" => tStone, "beach" => hBeach, "tar" => hTar, "tree" => vLog, "adobe" => dAdobe, _ => vPlaster };
         Material roofM = b.style switch { "stone" => tSlate, "beach" => vShingle, "tar" => tSlate, "tree" => vShingle, _ => vTerracotta };
         bool inside = b.home != null && b.home.bedrooms != null && b.home.bedrooms.Length > 0;
         if (!inside && b.storeys > 1) H += (b.storeys - 1) * 3.4f;   // the tall net lofts
@@ -1112,10 +1114,23 @@ public static partial class LuminarSceneBuilder
                 f.Put("Corner Post", new Vector3(sx * W / 2, H / 2, sz * D / 2), new Vector3(0.3f, H, 0.3f), vTimber, default, false);
         f.Put("Beam Front", new Vector3(0, 3.4f, D / 2 + 0.02f), new Vector3(W, 0.24f, 0.12f), vTimber, default, false);
         f.Put("Beam Back", new Vector3(0, 3.4f, -D / 2 - 0.02f), new Vector3(W, 0.24f, 0.12f), vTimber, default, false);
-        // side-gabled: the ridge runs along the front
-        float rise = D * 0.45f;
-        Gable(f, "Gables", H, W, rise, D, wallM, false);
-        Roof(f, H, rise, W, D, 0.55f, roofM, false);
+        // side-gabled: the ridge runs along the front (adobe: a flat roof and a parapet instead)
+        float rise = flat ? 0.6f : D * 0.45f;
+        if (flat)
+        {
+            f.Put("Flat Roof", new Vector3(0, H + 0.1f, 0), new Vector3(W, 0.2f, D), dAdobeDark, default, true, true);
+            foreach (int s in new[] { -1, 1 })
+            {
+                f.Put("Parapet", new Vector3(0, H + 0.5f, s * (D / 2 - 0.15f)), new Vector3(W, 0.7f, 0.3f), wallM, default, false);
+                f.Put("Parapet", new Vector3(s * (W / 2 - 0.15f), H + 0.5f, 0), new Vector3(0.3f, 0.7f, D), wallM, default, false);
+            }
+            for (int k = 0; k < 4; k++) f.Put("Viga", new Vector3(-W / 2 + W * (k + 0.5f) / 4, H - 0.3f, D / 2 + 0.25f), new Vector3(0.22f, 0.22f, 0.5f), vLogDark, default, false);
+        }
+        else
+        {
+            Gable(f, "Gables", H, W, rise, D, wallM, false);
+            Roof(f, H, rise, W, D, 0.55f, roofM, false);
+        }
         if (!inside)
             f.Put("Chimney", new Vector3(-W / 2 + 0.8f, (H + rise + 1.0f) / 2, -0.2f), new Vector3(0.7f, H + rise + 1.0f, 0.7f), vStone);
         else if (SideBedroom(D, t))
@@ -1571,6 +1586,7 @@ public static partial class LuminarSceneBuilder
             }
     }
 
+    static readonly List<LuminarUsePoint> wellPoints = new List<LuminarUsePoint>();
     static void Well(Transform parent, VBuilding b, Vector3 c, Terrain terrain)
     {
         Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w, b.d, terrain, -1, 0.04f);
@@ -1579,7 +1595,18 @@ public static partial class LuminarSceneBuilder
             Quaternion q = Quaternion.Euler(0, k * 45, 0);
             f.Put("Well Stone", q * new Vector3(0, 0.45f, 1.0f), new Vector3(0.9f, 0.9f, 0.3f), vStone, new Vector3(0, k * 45, 0));
         }
-        f.Put("Well Water", new Vector3(0, 0.2f, 0), new Vector3(1.7f, 0.05f, 1.7f), vWater, default, false);
+        if (b.dry)   // Dusthaven's old town well: no water, dark down the shaft, a rope ladder pegged to its lip
+        {
+            f.Put("Well Dark", new Vector3(0, 0.2f, 0), new Vector3(1.7f, 0.05f, 1.7f), tDark != null ? tDark : vGlass, default, false);
+            f.Put("Rope Ladder", new Vector3(0, 0.2f, 0.75f), new Vector3(0.5f, 1.6f, 0.04f), vStraw, new Vector3(-15, 0, 0), false);
+            var u = new GameObject("The Well").AddComponent<LuminarUsePoint>();
+            u.transform.SetParent(f.root, false); u.transform.localPosition = new Vector3(0, 0, 1.8f);
+            u.action = LuminarUsePoint.ActionKind.Talk; u.label = b.name; u.verb = "Look down"; u.speaker = b.name; u.reach = 2.4f;
+            u.lines = b.lines != null && b.lines.Length > 0 ? b.lines : new[] { "The well is dry." };
+            wellPoints.Add(u);
+            var place = f.root.gameObject.AddComponent<LuminarPlace>(); place.placeName = b.name; place.radius = 6f;
+        }
+        else f.Put("Well Water", new Vector3(0, 0.2f, 0), new Vector3(1.7f, 0.05f, 1.7f), vWater, default, false);
         foreach (int s in new[] { -1, 1 })
             f.Put("Well Post", new Vector3(s * 1.05f, 1.3f, 0), new Vector3(0.16f, 2.6f, 0.16f), vTimber);
         f.Put("Well Roof", new Vector3(0, 2.75f, 0), new Vector3(2.8f, 0.14f, 2.4f), vTerracotta, new Vector3(0, 0, 0), false);
@@ -1894,7 +1921,7 @@ public static partial class LuminarSceneBuilder
             if (lay == null || lay.buildings == null || lay.centre == null) continue;
             villageCentre = new Vector3(lay.centre[0], lay.centre[1], lay.centre[2]);
             villageNow = lay.village; layNow = lay;
-            TownMaterials(); HarbourMaterials();
+            TownMaterials(); HarbourMaterials(); DesertMaterials();
             Transform root = new GameObject(lay.village + " (village)").transform;
             var seats = new Dictionary<string, Vector3>();
             var doors = new Dictionary<string, Vector3>();
@@ -1922,7 +1949,7 @@ public static partial class LuminarSceneBuilder
                     case "barn": Barn(root, b, c, terrain, wallLayer); break;
                     case "pen": Pen(root, b, c, terrain); break;
                     case "watchtower": Watchtower(root, b, c, terrain, out towerTop); break;
-                    case "well": Well(root, b, c, terrain); break;
+                    case "well": Well(root, b, c, terrain); points.AddRange(wellPoints); wellPoints.Clear(); break;
                     case "stall": stallFrames.Add(Stall(root, b, c, terrain, stalls++)); break;
                     case "stage": Stage(root, b, c, terrain); break;
                     case "garden": Garden(root, b, c, terrain); break;
@@ -1955,6 +1982,13 @@ public static partial class LuminarSceneBuilder
                     case "stones": OldStones(root, b, c, terrain, points); break;
                     case "firering": FireRing(root, b, c, terrain); break;
                     case "sawpit": SawPit(root, b, c, terrain); break;
+                    case "bazaar": Bazaar(root, b, c, terrain, wallLayer, points); break;
+                    case "souk": Souk(root, b, c, terrain); break;
+                    case "tent": Tent(root, b, c, terrain, points); break;
+                    case "pool": Pool(root, b, c, terrain); break;
+                    case "palm": Palm(root, b, c, terrain); break;
+                    case "serai": Caravanserai(root, b, c, terrain, wallLayer); break;
+                    case "camel": Camel(root, b, c, terrain); break;
                     default: Yard(root, b, c, terrain); break;
                 }
             }

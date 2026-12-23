@@ -249,6 +249,11 @@ Menu 6 builds them all. The art is simple on purpose: every piece is the right s
   - On the ground are the fire-ring, the Hollow Log Inn, the Woodcutter's Trade, the Hunter's Lodge, the Forester's Hut and the saw-pit.
   - Over the brook bridge and west into the deep wood stand the Old Stones, a ring round a sunken well with a stair going down.
   - Chapter 4 runs: go to Thornwood, climb to the Chapel Oak, ask Hunter Esau, then reach the Old Stones. The root-crypts come next.
+- **Dusthaven (chapter 5):** the caravan town at the edge of the sand.
+  - The market square has the old town well in the middle, dry since the night the chapel was barred, with a rope ladder down it. Beside it stands the Caravan Bazaar, a domed hall.
+  - The souk runs under its awnings up the ridge to the chapel at the top. The flat-roofed adobe houses (style `adobe`) step up the slope.
+  - On the west, the spring pool sits in its ring of date palms, with the Oasis Rest beside it. By the south road, the camels kneel in the caravanserai.
+  - Chapter 5 runs: go to Dusthaven, climb to the chapel, ask Miriam the water-carrier, then reach the dry well. The cisterns come next.
 
 ### The flag of Luminar
 - Zak's shield patch as the browser game flies it (ARMS, V215): the crown and its cross over the cart-wheel, the wreath of thorns, the three drops, ΧΡΙCΤΟC ΒΑCΙΛΕΥC arched over all, in each town's own colours. `Tools/art/capture/capture_arms.py` takes every town's flag from the browser game into `Art/Arms/`.

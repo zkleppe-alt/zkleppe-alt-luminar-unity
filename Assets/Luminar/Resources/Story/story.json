@@ -1633,6 +1633,52 @@
    "journal": "Thornwood’s chapel, up in the Chapel Oak, is barred. The woodsmen used to carry their dead out to the Old Stones — a ring in the deep wood, older than the village — and down the stair in the stone well at its middle, into the crypts under the village.",
    "xp": 100,
    "gold": 40,
+   "next": "c5"
+  },
+  {
+   "id": "c5",
+   "chapter": 5,
+   "title": "The Words Are Wrong",
+   "start": "Dusthaven’s well went dry the night its chapel was barred.",
+   "steps": [
+    {
+     "kind": "go",
+     "who": "Dusthaven",
+     "skipIf": "chapel:4",
+     "text": "Take the road over the scrub to Dusthaven, the caravan town at the edge of the sand."
+    },
+    {
+     "kind": "go",
+     "who": "Dusthaven Chapel",
+     "skipIf": "chapel:4",
+     "text": "Climb the souk to the chapel at the top of the ridge."
+    },
+    {
+     "kind": "talk",
+     "who": "Miriam the Water-Carrier",
+     "skipIf": "chapel:4",
+     "text": "Sand drifts out from under the chapel door. Ask in the market — Miriam the water-carrier knows the old well.",
+     "lines": [
+      "The well went dry the night the chapel was barred. Drop a pebble down it and it comes back up — rolled, all the way, out at your feet.",
+      "The town’s fathers cut cisterns under Dusthaven, and the caravan-folk bury their dead in them. The well goes down into them. So does whatever’s singing.",
+      "There’s a rope ladder pegged to the lip. I wouldn’t. But you’re a knight."
+     ]
+    },
+    {
+     "kind": "go",
+     "who": "The Old Town Well",
+     "skipIf": "chapel:4",
+     "text": "Go to the dry well in the middle of the market square."
+    },
+    {
+     "kind": "chapel",
+     "chapel": 4,
+     "text": "Climb down the well into the cisterns and free General Josiah. (The cisterns are built next.)"
+    }
+   ],
+   "journal": "Dusthaven’s chapel is barred. The town well in the market square ran dry the night it was barred, and the cisterns the town’s fathers cut — where the caravan-folk bury their dead — are under it. Since then, things answer from the bottom of the well.",
+   "xp": 110,
+   "gold": 45,
    "next": ""
   }
  ]
