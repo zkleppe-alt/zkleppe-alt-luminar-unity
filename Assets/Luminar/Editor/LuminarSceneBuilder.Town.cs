@@ -18,7 +18,7 @@ using Object = UnityEngine.Object;
 //   rails     (layout "rails") sleepers and two iron rails following the ground
 public static partial class LuminarSceneBuilder
 {
-    [Serializable] class VWall { public float[] points; public int[] towers; public float height; public bool inner; }
+    [Serializable] class VWall { public float[] points; public int[] towers; public float height; public bool inner; public float[] tops; }
     [Serializable] class VChapel { public int index; public string general; public string[] door, lines; }
 
     static VillageLayout layNow;
@@ -161,6 +161,12 @@ public static partial class LuminarSceneBuilder
             }
             return false;
         }
+        // the wall's top: from the layout's tops (heights above the village at each corner, so it runs level instead of
+        // dropping into every hollow), else the ground plus the height
+        bool hasTops = w.tops != null && w.tops.Length == pts.Count;
+        float TopAt(int seg, float u, float ground) => hasTops
+            ? Mathf.Max(villageCentre.y + Mathf.Lerp(w.tops[seg], w.tops[Mathf.Min(seg + 1, pts.Count - 1)], u), ground + H * 0.6f)
+            : ground + H;
         const float piece = 2.0f;
         for (int i = 0; i + 1 < pts.Count; i++)
         {
@@ -176,7 +182,7 @@ public static partial class LuminarSceneBuilder
                 // the river runs under the wall at the water gate: no wall in the water
                 if (g < villageCentre.y - 2.2f && InGate(p + dir * 4f)) continue;
                 float lo = Mathf.Min(g, GroundAt(terrain, p - dir * len / n / 2), GroundAt(terrain, p + dir * len / n / 2));
-                float top = g + H, h = top - lo + 1.0f;
+                float top = TopAt(i, (k + 0.5f) / n, g), h = top - lo + 1.0f;
                 Solid("Wall", root, new Vector3(p.x, lo - 1.0f + h / 2, p.z), new Vector3(T, h, len / n + 0.05f), q, tStone);
                 GameObject walk = Solid("Wall-walk", root, new Vector3(p.x, top + 0.05f, p.z), new Vector3(T + 0.2f, 0.12f, len / n + 0.05f), q, tStoneDark);
                 Object.DestroyImmediate(walk.GetComponent<Collider>());
@@ -193,10 +199,11 @@ public static partial class LuminarSceneBuilder
                 if (ti < 0 || ti >= pts.Count || InGate(pts[ti])) continue;
                 Vector3 p = pts[ti]; float g = GroundAt(terrain, p);
                 bool corner = ti == 0 || ti == pts.Count - 1 || ti % 3 == 0;
-                RoundTower(root, "Wall Tower", new Vector3(p.x, g - 1.0f, p.z), w.inner ? 4.2f : 5.6f, H + 3.0f, corner);
+                float tTop = TopAt(Mathf.Min(ti, pts.Count - 2), ti == pts.Count - 1 ? 1f : 0f, g) + 3.0f;   // three metres over the wall-walk
+                RoundTower(root, "Wall Tower", new Vector3(p.x, g - 1.0f, p.z), w.inner ? 4.2f : 5.6f, tTop - g + 1.0f, corner);
                 if (!corner)
                 {
-                    Vector3 top = new Vector3(p.x, g + H + 2.1f, p.z);
+                    Vector3 top = new Vector3(p.x, tTop + 0.1f, p.z);
                     Solid("Brazier", root, top, new Vector3(0.8f, 0.5f, 0.8f), Quaternion.identity, vIron);
                     var fire = Solid("Brazier Fire", root, top + Vector3.up * 0.35f, new Vector3(0.55f, 0.3f, 0.55f), Quaternion.identity, tGlow);
                     Object.DestroyImmediate(fire.GetComponent<Collider>());

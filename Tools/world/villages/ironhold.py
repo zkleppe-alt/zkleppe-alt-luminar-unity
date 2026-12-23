@@ -6,7 +6,7 @@ The plan (chapter 2):
   up the Keep Road; the chapel and the smiths' graves on the west; the Great Forge between the two roads;
   the smelter over the beck, its wheel driving the bellows; rails from the forge yard up to the mine under the cliff,
   the headframe over the shaft and the sorting shed; the old line runs on to the Deepcut, grated and blessed and avoided;
-  a curtain wall round it all with round towers, the East Gate (the Hearthvale road) and the Beck Gate (the Saltmere road),
+  a curtain wall round it all with round towers, the East Gate (the one road in; the Saltmere road leaves it outside),
   and a postern on the west; the cliff closes the circuit on the north-east.
 Run it, then build_world.py, then draw_plan.py ironhold.
 """
@@ -89,12 +89,13 @@ add("garden", "Shua's Garden", -58.0, -6.0, 40, 6.0, 4.0)
 add("woodpile", "Woodpile", -48.0, 10.0, 90, 3.0, 1.2)
 
 # --- the curtain wall: round towers at the corners, the gates on the roads; the cliff closes it on the north-east ---
-WALL = [(98, 28), (96, 18), (94, 4), (89, -22), (86, -52), (46, -62), (2, -56), (-38, -46), (-66, -18), (-78, 14), (-74, 50), (-50, 76), (-30, 98)]
-v.WALLS.append(dict(points=[c for p in WALL for c in p], towers=[0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11], height=7.0))
-v.WALLS.append(dict(points=[c for p in [(22, 98), (40, 96), (58, 88)] for c in p], towers=[1, 2], height=7.0))
-v.WALLS.append(dict(points=[c for p in BAILEY[1:] + [BAILEY[0]] for c in p], towers=[0, 1, 3], height=6.0, inner=True))
+# the circuit runs from the bailey's north-east corner round the mine and the Deepcut, down the east side through the
+# East Gate (the one road in: the Saltmere road leaves it outside the gate), along the beck and round to the bailey again
+WALL = [(22, 98), (44, 97), (66, 90), (88, 74), (108, 54), (110, 30), (96, 18), (94, 4), (89, -22), (86, -52), (46, -62), (2, -56), (-38, -46),
+        (-66, -18), (-78, 14), (-74, 50), (-50, 76), (-30, 98)]
+v.WALLS.append(dict(points=[c for p in WALL for c in p], towers=[1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 15, 16], height=7.0))
+v.WALLS.append(dict(points=[c for p in BAILEY[1:] + [BAILEY[0], BAILEY[1]] for c in p], towers=[0, 1, 2, 3], height=6.0, inner=True))
 add("gate", "The East Gate", 95.0, 12.0, 85, 6.0, 5.0)
-add("gate", "The Beck Gate", 88.0, -31.0, 103, 6.0, 5.0)
 add("gate", "The Water Gate", 87.0, -43.0, 103, 6.0, 4.0, water=True)
 add("gate", "The Postern", -72.0, -2.0, 250, 2.4, 3.0, small=True)
 for i, (x_, z_) in enumerate([(91.0, 5.5), (91.5, 18.5)]):
@@ -217,6 +218,30 @@ v.extra["chapel"] = dict(index=G["index"], general=G["general"], door=[
 for f_ in v.FOLK:
     h_ = v.extra["chapel"]["hints"].get(f_["name"])
     if h_: f_["lines"] = [h_] + f_["lines"]
+
+# --- the walls' tops: the bailey's level all round, high over its terrace; the town wall never dips into a hollow ---
+import numpy as np
+def tops(pts, H, level=False):
+    P = [(pts[i], pts[i + 1]) for i in range(0, len(pts), 2)]
+    if level:
+        g = max(v.ground(x + (x2 - x) * t, z + (z2 - z) * t) for (x, z), (x2, z2) in zip(P[:-1], P[1:]) for t in np.linspace(0, 1, 12))
+        return [round(g + H, 2)] * len(P)
+    S = []   # the ground every 2 m along the wall, with how far along it is
+    run = 0.0; vd = [0.0]
+    for (x, z), (x2, z2) in zip(P[:-1], P[1:]):
+        L_ = math.hypot(x2 - x, z2 - z)
+        for t in np.arange(0, L_, 2.0): S.append((run + t, v.ground(x + (x2 - x) * t / L_, z + (z2 - z) * t / L_)))
+        run += L_; vd.append(run)
+    S.append((run, v.ground(*P[-1])))
+    # each corner: the highest ground along the wall within 15 m of it, and over the whole of the stretches either side
+    return [round(max(g for d, g in S if (vd[max(0, i - 1)] - 1) <= d <= (vd[min(len(P) - 1, i + 1)] + 1) and abs(d - vd[i]) <= max(15, 0)) + H, 2)
+            for i in range(len(P))]
+v.WALLS[0]["tops"] = tops(v.WALLS[0]["points"], 7.0)
+# the bailey: its back wall is the mountain's — a great level wall from the hill-crest's height, the same as the town wall
+# it meets there, stepping down along its sides to the gate front at the bailey's own height
+crest = max(v.WALLS[0]["tops"][0], v.WALLS[0]["tops"][-1])
+front = 6.5 + 6.0
+v.WALLS[1]["tops"] = [crest, crest, front, front, crest]
 
 # --- the land: the rise to the keep and the cliff over the mine; every building on its own level ground ---
 v.relief = [dict(kind="slope", x=0.0, z=0.0, nx=0.0, nz=1.0, d0=30.0, d1=70.0, rise=6.0),

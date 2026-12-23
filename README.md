@@ -232,7 +232,8 @@ Menu 6 builds them all. The art is simple on purpose: every piece is the right s
   - The cobbled square has the Great Anvil in the middle. The keep stands three storeys high in its walled bailey on the rise, up the Keep Road.
   - The chapel and the smiths' graves are on the west. The Great Forge stands between the roads, and the smelter's wheel turns in the beck.
   - Rails run from the forge yard up to the North Adit, past the headframe and the sorting shed. The old line runs on to **the Deepcut**: grated, the grate bent outward, a light far inside.
-  - A curtain wall with round towers circles the town. It has the East Gate (the Hearthvale road), the Beck Gate (the Saltmere road), the water gate and a postern, and the cliff closes it on the north-east.
+  - A curtain wall with round towers circles the whole town, the mine and the Deepcut included. It has one gate on the road, the East Gate (the Saltmere road now leaves the Hearthvale road outside it), plus the water gate where the beck runs out and a postern.
+  - The keep's bailey backs onto the hill. Its back wall is a great level wall at the crest's height, and the town wall runs along the crest. Walls take their tops from the layout (`tops`, metres above the village at each corner), so they run level instead of dropping into hollows.
   - The stone homes have their folk and one find each, from the browser's interiors.
   - Chapter 2 runs: go to Ironhold, find the chapel barred, ask Old Dov the collier, then reach the Deepcut. Its galleries come next.
 - **Saltmere (chapter 3):** the harbour town on its headland between the sea and the lagoon.
