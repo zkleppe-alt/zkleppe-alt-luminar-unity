@@ -480,7 +480,7 @@ def grade_lane(pts_m, inner, outer, vname):
     after = np.array([h[int(np.clip(px(p)[1], 0, GH - 1)), int(np.clip(px(p)[0], 0, GW - 1))] for p in curve])
     st = max(1, int(round(4 / seglen)))
     return float(np.degrees(np.arctan(np.abs(after[st:] - after[:-st]) / (seglen * st))).max()) if len(after) > st else 0.0
-def level_pad(corners_m, blend, vname):
+def level_pad(corners_m, blend, vname, level=None):
     v_ = next(p_ for p_ in P.VILLAGES if p_[0] == vname)
     poly = np.array([px(((v_[1] * MPU + x_) / MPU, P.MAP_H - ((P.MAP_H - v_[2]) * MPU + z_) / MPU)) for x_, z_ in corners_m])
     m_ = int(blend / CELL) + 3
@@ -489,6 +489,7 @@ def level_pad(corners_m, blend, vname):
     cv2.fillPoly(mask, [np.round(poly - [x0, y0]).astype(np.int32)[[0, 1, 3, 2]]], 1)   # corners come as (-,-), (-,+), (+,-), (+,+)
     if not mask.any(): return 0.0
     sub = h[y0:y1, x0:x1]; target = float(np.median(sub[mask > 0]))
+    if level is not None: target = next(v["y"] for v in village_info if v["name"] == vname) + level   # a set height above the village
     dist = cv2.distanceTransform((1 - mask).astype(np.uint8), cv2.DIST_L2, cv2.DIST_MASK_PRECISE) * CELL
     w_ = smooth(blend, 0, dist) * smooth(2, 8, river_edge[y0:y1, x0:x1])
     rise = float(np.abs(sub[mask > 0] - target).max())
@@ -497,7 +498,7 @@ def level_pad(corners_m, blend, vname):
 for vname, lay_ in LAYOUTS.items():
     T_ = lay_.get("terrain")
     if not T_: continue
-    cut = [(p_["name"], level_pad(p_["corners"], p_["blend"], vname)) for p_ in T_.get("pads", [])]
+    cut = [(p_["name"], level_pad(p_["corners"], p_["blend"], vname, p_.get("level"))) for p_ in T_.get("pads", [])]
     steep = [grade_lane(np.array(g_["points"]).reshape(-1, 2).tolist(), g_["inner"], g_["outer"], vname) for g_ in T_.get("grade", [])]   # lanes last: they ramp into the pads
     print(f"{vname}: lanes graded (steepest {max(steep):.0f} deg), {len(cut)} pads levelled (most cut or filled: "
           + ", ".join(f"{n_} {r_:.1f} m" for n_, r_ in sorted(cut, key=lambda c: -c[1])[:3]) + ")")

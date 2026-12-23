@@ -91,8 +91,19 @@ QUESTS = [
          xp=60, gold=25, next="c2"),
     dict(id="c2", chapter=2, title="The Silence on the Road",
          start="Old Jethro hears the same silence from Ironhold.",
-         steps=[dict(kind="go", who="Ironhold", text="Take the road south-east to Ironhold. (Ironhold is built next.)")],
-         journal="", xp=0, gold=0, next=""),
+         steps=[
+             dict(kind="go", who="Ironhold", skipIf="chapel:1", text="Take the road south to Ironhold, the forge-town under the Iron Hills."),
+             dict(kind="go", who="Ironhold Chapel", skipIf="chapel:1", text="Find Ironhold’s chapel, on the west side of the town past the square."),
+             dict(kind="talk", who="Old Dov the Collier", skipIf="chapel:1", text="The chapel is barred from within, and hot to the touch. Ask about the town — Old Dov the collier, by the old mine under the cliff, knows more than he says.", lines=[
+                 "The chapel? Barred, and warm as a banked forge. I know. I’ve stood at those doors.",
+                 "The Deepcut was the first seam Ironhold ever worked. My grandfather’s crew broke through into the old smiths’ galleries — the dead, shelf on shelf, running in under the chapel.",
+                 "Since the dark came there’s been knocking down there of a night. Three knocks, then quiet. Like somebody keeping count.",
+                 "The grate’s bent outward. If there’s a way into that chapel, knight, it’s down the Deepcut. Follow the old line from the rails — and God go with you."]),
+             dict(kind="go", who="The Deepcut", skipIf="chapel:1", text="Follow the old rail line to the Deepcut, the sealed mine at the foot of the cliff."),
+             dict(kind="chapel", chapel=1, text="Go down through the Deepcut and its galleries into the chapel, and free General Miriam. (The Deepcut’s galleries are built next.)"),
+         ],
+         journal="Ironhold’s chapel is barred. Long ago the town’s colliers, digging the Deepcut, broke through into the galleries where the smiths are buried, and the Elders sealed the mine. Since the dark came there has been knocking in it at night — three knocks, then quiet.",
+         xp=80, gold=30, next=""),
 ]
 
 out = dict(source="3dlumi src/data/built/head.js", stages=dialogue.get("stages", []), chapels=chapels, sideQuests=side, quests=QUESTS)

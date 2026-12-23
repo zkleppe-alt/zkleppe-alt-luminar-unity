@@ -735,6 +735,8 @@ public static partial class LuminarSceneBuilder
             var place = plot.gameObject.AddComponent<LuminarPlace>();
             place.placeName = v.name; place.radius = v.radius;
 
+            // a village that has been laid out (Tools/world/villages) has its own walls, gates and banners: no stakes or plot flag
+            if (System.IO.File.Exists($"{WorldDir}/Villages/{v.name.ToLowerInvariant()}.json")) continue;
             // Short stakes mark the edge of the levelled plot; each sits on the real ground
             var centre = new Vector3(v.x, v.y, v.z);
             for (int s = 0; s < 20; s++)

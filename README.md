@@ -222,6 +222,20 @@ python3 Tools/export_chapels.py /path/to/your/3dlumi/checkout
 - Villagers from the browser game with their own lines. Porch-sitters walk home at dusk and come out at dawn. Knock at doors (E) to meet who lives there.
 - N jumps to dusk or dawn: lanterns light at night.
 
+### The other villages (mock-ups, simple art)
+Each village after Hearthvale has its own generator in `Tools/world/villages/<name>.py`, built on the shared kit `vkit.py`.
+The kit checks for buildings in the river, on the road, past the plot, overlapping, or on the town wall, and for lanes through buildings.
+To change one: edit its .py, then run `python3 <name>.py`, `python3 ../build_world.py`, and `python3 draw_plan.py <name>` to get the plan image `<name>-layout.png`.
+`heights.py <name>` lists each building's ground height and the steepest stretch of every lane.
+Menu 6 builds them all. The art is simple on purpose: every piece is the right size, in the right place, and walkable, and the detail comes later.
+- **Ironhold (chapter 2):** the forge-town where the two east roads meet under the Iron Hills and Iron Beck rises from its spring.
+  - The cobbled square has the Great Anvil in the middle. The keep stands three storeys high in its walled bailey on the rise, up the Keep Road.
+  - The chapel and the smiths' graves are on the west. The Great Forge stands between the roads, and the smelter's wheel turns in the beck.
+  - Rails run from the forge yard up to the North Adit, past the headframe and the sorting shed. The old line runs on to **the Deepcut**: grated, the grate bent outward, a light far inside.
+  - A curtain wall with round towers circles the town. It has the East Gate (the Hearthvale road), the Beck Gate (the Saltmere road), the water gate and a postern, and the cliff closes it on the north-east.
+  - The stone homes have their folk and one find each, from the browser's interiors.
+  - Chapter 2 runs: go to Ironhold, find the chapel barred, ask Old Dov the collier, then reach the Deepcut. Its galleries come next.
+
 ### The flag of Luminar
 - Zak's shield patch as the browser game flies it (ARMS, V215): the crown and its cross over the cart-wheel, the wreath of thorns, the three drops, ΧΡΙCΤΟC ΒΑCΙΛΕΥC arched over all, in each town's own colours. `Tools/art/capture/capture_arms.py` takes every town's flag from the browser game into `Art/Arms/`.
 - Hearthvale flies it from the watchtower, on banner poles either side of the stage on the square, and either side of the Ironhold gate (layout kind `banner`). The knight's shield carries the crest itself.

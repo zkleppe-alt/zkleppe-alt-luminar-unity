@@ -1,0 +1,2654 @@
+{
+ "village": "Ironhold",
+ "centre": [
+  364.8,
+  49.55,
+  2211.6
+ ],
+ "look": "stone",
+ "square": {
+  "x": -6.0,
+  "z": 14.0,
+  "w": 32.0,
+  "d": 24.0,
+  "yaw": 180.0
+ },
+ "buildings": [
+  {
+   "kind": "anvil",
+   "name": "The Great Anvil",
+   "x": -6.0,
+   "z": 14.0,
+   "yaw": 180.0,
+   "w": 3.0,
+   "d": 2.0
+  },
+  {
+   "kind": "brazier",
+   "name": "Brazier 1",
+   "x": -19.0,
+   "z": 3.0,
+   "yaw": 0.0,
+   "w": 0.8,
+   "d": 0.8
+  },
+  {
+   "kind": "brazier",
+   "name": "Brazier 2",
+   "x": 7.0,
+   "z": 3.0,
+   "yaw": 0.0,
+   "w": 0.8,
+   "d": 0.8
+  },
+  {
+   "kind": "brazier",
+   "name": "Brazier 3",
+   "x": -19.0,
+   "z": 25.0,
+   "yaw": 0.0,
+   "w": 0.8,
+   "d": 0.8
+  },
+  {
+   "kind": "brazier",
+   "name": "Brazier 4",
+   "x": 7.0,
+   "z": 25.0,
+   "yaw": 0.0,
+   "w": 0.8,
+   "d": 0.8
+  },
+  {
+   "kind": "rack",
+   "name": "The Weapon Rack",
+   "x": 3.5,
+   "z": 23.5,
+   "yaw": 180.0,
+   "w": 2.4,
+   "d": 0.6
+  },
+  {
+   "kind": "barrels",
+   "name": "Barrels",
+   "x": -18.0,
+   "z": 22.0,
+   "yaw": 30.0,
+   "w": 1.6,
+   "d": 1.6
+  },
+  {
+   "kind": "well",
+   "name": "The Square Well",
+   "x": -14.0,
+   "z": 8.0,
+   "yaw": 0.0,
+   "w": 2.4,
+   "d": 2.4
+  },
+  {
+   "kind": "board",
+   "name": "The Notice Board",
+   "x": -2.0,
+   "z": 1.5,
+   "yaw": 200.0,
+   "w": 1.8,
+   "d": 0.3
+  },
+  {
+   "kind": "keep",
+   "name": "Ironhold Keep",
+   "x": -6.0,
+   "z": 80.0,
+   "yaw": 180.0,
+   "w": 17.6,
+   "d": 12.8,
+   "storeys": 3,
+   "resident": "The Warden of Ironhold",
+   "lines": [
+    "This keep has never fallen.",
+    "Prove your steel, knight."
+   ]
+  },
+  {
+   "kind": "yard",
+   "name": "The Bailey",
+   "x": -4.0,
+   "z": 76.0,
+   "yaw": 180.0,
+   "w": 50.0,
+   "d": 42.0
+  },
+  {
+   "kind": "gate",
+   "name": "The Bailey Gate",
+   "x": -6.0,
+   "z": 54.0,
+   "yaw": 180.0,
+   "w": 5.0,
+   "d": 4.0,
+   "small": true
+  },
+  {
+   "kind": "cottage",
+   "name": "The Soldiers' Quarters",
+   "x": 10.0,
+   "z": 64.0,
+   "yaw": 270.0,
+   "w": 10.4,
+   "d": 8.32,
+   "style": "stone",
+   "home": {
+    "id": "ih_home2",
+    "trade": "watch",
+    "bedrooms": [
+     "twin",
+     "twin"
+    ],
+    "folk": [
+     {
+      "name": "Sir Brannoc",
+      "look": "soldier",
+      "at": "hearth",
+      "lines": [
+       "Third bunk’s mine. The lumpy one. Builds character.",
+       "A knight’s work is never done, eh?"
+      ]
+     }
+    ],
+    "find": {
+     "kind": "book",
+     "who": "A soldier’s psalter",
+     "lines": [
+      "A small psalter, its cover worn through at the corners, a ribbon in it.",
+      "Marked: “Blessed be the LORD my strength, which teacheth my hands to war, and my fingers to fight.” — Psalm 144:1"
+     ],
+     "journal": "The soldiers of Ironhold keep a worn psalter in their quarters, marked at Psalm 144: “which teacheth my hands to war.”",
+     "give": "",
+     "at": "right"
+    }
+   }
+  },
+  {
+   "kind": "banner",
+   "name": "Keep Banner 1",
+   "x": -10.0,
+   "z": 68.0,
+   "yaw": 180.0,
+   "w": 0.4,
+   "d": 0.4
+  },
+  {
+   "kind": "banner",
+   "name": "Keep Banner 2",
+   "x": -2.0,
+   "z": 68.0,
+   "yaw": 180.0,
+   "w": 0.4,
+   "d": 0.4
+  },
+  {
+   "kind": "chapel",
+   "name": "Ironhold Chapel",
+   "x": -56.0,
+   "z": 30.0,
+   "yaw": 115.0,
+   "w": 12.8,
+   "d": 20.8
+  },
+  {
+   "kind": "forge",
+   "name": "The Great Forge",
+   "x": 52.0,
+   "z": -4.0,
+   "yaw": 270.0,
+   "w": 11.2,
+   "d": 9.6,
+   "resident": "The Master Smith",
+   "lines": [
+    "I can forge anything but courage.",
+    "Every blade in Ironhold has been through this fire. Most of the horseshoes too."
+   ]
+  },
+  {
+   "kind": "cottage",
+   "name": "The Smith's Home",
+   "x": 74.0,
+   "z": -6.0,
+   "yaw": 285.0,
+   "w": 12.48,
+   "d": 9.57,
+   "style": "stone",
+   "home": {
+    "id": "ih_home1",
+    "trade": "smith",
+    "bedrooms": [
+     "double",
+     "twin"
+    ],
+    "folk": [
+     {
+      "name": "The smith's wife",
+      "look": "peasantF",
+      "at": "hearth",
+      "lines": [
+       "He’s always at the forge. Always.",
+       "I married a smith. I knew what I was getting: a man who comes home black to the elbows and whistling."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "hammer",
+     "who": "A small hammer on the mantel",
+     "lines": [
+      "A light hammer, its handle worn pale, hung on two nails over the hearth. A child’s first hammer — every smith in Ironhold keeps his.",
+      "Cut into the head: “Is not my word like as a fire? saith the LORD; and like a hammer that breaketh the rock in pieces?” — Jeremiah 23:29"
+     ],
+     "journal": "Every smith in Ironhold keeps his first hammer. The one over the Smith’s hearth bears Jeremiah 23:29: “Is not my word like as a fire… and like a hammer that breaketh the rock in pieces?”",
+     "give": "",
+     "at": "shelf"
+    }
+   }
+  },
+  {
+   "kind": "smelter",
+   "name": "The Smelter",
+   "x": 31.0,
+   "z": -38.0,
+   "yaw": 0.0,
+   "w": 9.6,
+   "d": 9.6,
+   "wheel": [
+    31.0,
+    -27.0
+   ]
+  },
+  {
+   "kind": "slag",
+   "name": "Slag Heap",
+   "x": 47.0,
+   "z": -42.0,
+   "yaw": 20.0,
+   "w": 7.0,
+   "d": 6.0
+  },
+  {
+   "kind": "slag",
+   "name": "Slag Heap",
+   "x": 55.0,
+   "z": -50.0,
+   "yaw": 70.0,
+   "w": 6.0,
+   "d": 5.0
+  },
+  {
+   "kind": "bridge",
+   "name": "The Smelter Bridge",
+   "x": 13.0,
+   "z": -18.5,
+   "yaw": 175.0,
+   "w": 2.6,
+   "d": 14.0
+  },
+  {
+   "kind": "mine",
+   "name": "The North Adit",
+   "x": 64.0,
+   "z": 60.0,
+   "yaw": 196.0,
+   "w": 5.0,
+   "d": 4.0,
+   "label": "North Adit"
+  },
+  {
+   "kind": "mine",
+   "name": "The Deepcut",
+   "x": 92.0,
+   "z": 42.0,
+   "yaw": 252.0,
+   "w": 5.0,
+   "d": 4.0,
+   "sealed": true,
+   "label": "THE DEEPCUT",
+   "lines": [
+    "The Deepcut. A grate of black iron across the mouth, bent outward — from the inside. Heat comes off it, like a forge banked for the night.",
+    "A board nailed to the timbers: “Sealed by order of the Elders. God rest them that lie within.”",
+    "Somewhere far in, a light. Nobody lights it. Nobody goes in."
+   ],
+   "signs": [
+    "THE DEEPCUT",
+    "Sealed by order of the Elders.",
+    "God rest them that lie within."
+   ]
+  },
+  {
+   "kind": "headframe",
+   "name": "The Headframe",
+   "x": 40.0,
+   "z": 46.0,
+   "yaw": 200.0,
+   "w": 6.0,
+   "d": 6.0
+  },
+  {
+   "kind": "shed",
+   "name": "The Sorting Shed",
+   "x": 26.0,
+   "z": 38.0,
+   "yaw": 180.0,
+   "w": 11.2,
+   "d": 6.4
+  },
+  {
+   "kind": "slag",
+   "name": "Spoil Heap",
+   "x": 80.0,
+   "z": 26.0,
+   "yaw": 30.0,
+   "w": 7.0,
+   "d": 6.0
+  },
+  {
+   "kind": "cart",
+   "name": "Ore Cart 1",
+   "x": 62.0,
+   "z": 46.0,
+   "yaw": 0.0,
+   "w": 1.2,
+   "d": 1.8
+  },
+  {
+   "kind": "cart",
+   "name": "Ore Cart 2",
+   "x": 84.0,
+   "z": 38.0,
+   "yaw": 0.0,
+   "w": 1.2,
+   "d": 1.8
+  },
+  {
+   "kind": "inn",
+   "name": "The Anvil Rest Inn",
+   "x": 26.0,
+   "z": 22.0,
+   "yaw": 188.0,
+   "w": 14.4,
+   "d": 10.56,
+   "folk": [
+    {
+     "name": "The innkeeper",
+     "look": "peasant",
+     "at": "bar",
+     "lines": [
+      "Hard beds, harder ale. Rest well.",
+      "The forge never cools, so neither does my kitchen. Stew’s on."
+     ]
+    },
+    {
+     "name": "A patron",
+     "look": "peasant",
+     "at": "table",
+     "lines": [
+      "To the forge-fires, and the men who mind them!"
+     ]
+    },
+    {
+     "name": "A travelling smith",
+     "look": "peasant",
+     "at": "guest",
+     "lines": [
+      "The Great Forge is worth every mountain mile. I came for a week. That was a year ago."
+     ]
+    },
+    {
+     "name": "A hooded stranger",
+     "look": "elder",
+     "at": "corner",
+     "lines": [
+      "…",
+      "Work for a blade like yours, if you have the stomach. Not tonight."
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "cottage",
+   "name": "The Bellows-man's House",
+   "x": -38.0,
+   "z": 6.0,
+   "yaw": 93.2,
+   "w": 12.48,
+   "d": 9.57,
+   "style": "stone",
+   "home": {
+    "id": "ih_home5",
+    "trade": "smith",
+    "bedrooms": [
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "Bellows-man Joab",
+      "look": "peasant",
+      "at": "hearth",
+      "lines": [
+       "Pump, pump, pump. Forty years. My arms are the strongest thing in Ironhold, and the dullest.",
+       "Day off. I’m sitting. Don’t ask me to lift anything."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "bellows",
+     "who": "A little hand-bellows",
+     "lines": [
+      "A small leather hand-bellows for the hearth, the leather patched a dozen times, the nozzle bright from use.",
+      "Burned into the board: “The Spirit of God hath made me, and the breath of the Almighty hath given me life.” — Job 33:4"
+     ],
+     "journal": "Joab the bellows-man of Ironhold blows his own fire with a little hand-bellows marked with Job 33:4: “the breath of the Almighty hath given me life.”",
+     "give": "",
+     "at": "trade"
+    }
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "The Armourer's House",
+   "x": -24.0,
+   "z": 43.0,
+   "yaw": 90.0,
+   "w": 14.56,
+   "d": 9.57,
+   "style": "stone",
+   "home": {
+    "id": "ih_home6",
+    "trade": "armourer",
+    "bedrooms": [
+     "double",
+     "study"
+    ],
+    "folk": [
+     {
+      "name": "Armourer Ira",
+      "look": "peasant",
+      "at": "trade",
+      "lines": [
+       "Every rivet by hand. A machine would be quicker. A machine would not love it.",
+       "Mail for the keep, plate for the Warden, and a helmet for every boy in Ironhold who asks. They all ask."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "helm",
+     "who": "A half-finished breastplate",
+     "lines": [
+      "A breastplate on the bench, the rivets in, the straps not yet on, the steel polished till it shows your face.",
+      "Stamped inside, over the heart: “Put on the whole armour of God.” — Ephesians 6:11"
+     ],
+     "journal": "Armourer Ira of Ironhold stamps Ephesians 6:11 inside every breastplate, over the heart: “Put on the whole armour of God.”",
+     "give": "",
+     "at": "trade"
+    }
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "Widow Shua's House",
+   "x": -46.0,
+   "z": -16.0,
+   "yaw": 40.0,
+   "w": 12.48,
+   "d": 9.57,
+   "style": "stone",
+   "home": {
+    "id": "ih_home8",
+    "trade": "widow",
+    "bedrooms": [
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "Widow Shua",
+      "look": "elder",
+      "at": "trade",
+      "lines": [
+       "My husband was a collier. He went down the Deepcut the day they broke through, and came up white as flour. He never went down a mine again.",
+       "He said there was a cage down there. Empty, then. I’ve thought about that cage every night since the knocking started."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "chair",
+     "who": "Her husband’s chair",
+     "lines": [
+      "An old chair by the fire, a collier’s cap still hung on its post.",
+      "Carved on the back: “Yea, though I walk through the valley of the shadow of death, I will fear no evil.” — Psalm 23:4"
+     ],
+     "journal": "Widow Shua of Ironhold keeps her husband’s chair by the fire, Psalm 23:4 carved on its back — he came up from the Deepcut and never went down again.",
+     "give": "",
+     "at": "hearth"
+    }
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "The Miners' Row",
+   "x": 48.0,
+   "z": 24.0,
+   "yaw": 180.0,
+   "w": 22.88,
+   "d": 9.57,
+   "style": "stone",
+   "row": 3,
+   "home": {
+    "id": "ih_home7",
+    "trade": "miner",
+    "bedrooms": [
+     "twin",
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "Miner Hosah",
+      "look": "peasant",
+      "at": "table",
+      "lines": [
+       "We work the new seams north of town now. Good iron. Nobody misses the Deepcut.",
+       "Three families in the Row and one kettle between us. You learn to share or you learn to drink cold tea."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "pick",
+     "who": "A pick by the door",
+     "lines": [
+      "A miner’s pick, the haft new, the head old — passed down, and re-hafted every time a son takes it up.",
+      "Cut along the haft: “Surely there is a vein for the silver… iron is taken out of the earth.” — Job 28:1–2"
+     ],
+     "journal": "The Miners’ Row in Ironhold: an old pick re-hafted for every son who takes it up, with Job 28 cut along the haft — “Surely there is a vein for the silver.”",
+     "give": "",
+     "at": "table"
+    }
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "Collier Dov's Cottage",
+   "x": 74.0,
+   "z": 46.0,
+   "yaw": 228.0,
+   "w": 11.44,
+   "d": 9.57,
+   "style": "stone",
+   "home": {
+    "id": "ih_home3",
+    "trade": "miner",
+    "bedrooms": [
+     "double",
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "Dov's daughter",
+      "look": "peasantF",
+      "at": "hearth",
+      "lines": [
+       "Father won’t say the name of that mine indoors. Not even to curse it.",
+       "He still keeps his lamp trimmed. He says a collier who lets his lamp go out has given up on getting home."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "lamp",
+     "who": "A collier’s lamp",
+     "lines": [
+      "A brass lamp with a hook for a hat-brim, the wick trimmed, oil in it — kept ready, though Dov hasn’t been down a mine in years.",
+      "Scratched round the brass: “Thy word is a lamp unto my feet, and a light unto my path.” — Psalm 119:105"
+     ],
+     "journal": "Collier Dov keeps his old mining lamp trimmed and filled, Psalm 119:105 scratched round its brass: “Thy word is a lamp unto my feet.”",
+     "give": "",
+     "at": "table"
+    }
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "Zillah and Enoch's House",
+   "x": 8.0,
+   "z": 44.0,
+   "yaw": 177.6,
+   "w": 12.48,
+   "d": 9.57,
+   "style": "stone",
+   "home": {
+    "id": "ih_home4",
+    "trade": "miner",
+    "bedrooms": [
+     "double",
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "Their lodger",
+      "look": "peasant",
+      "at": "table",
+      "lines": [
+       "Enoch goes down after the old ore carts when Zillah isn’t looking. Stubborn as pig-iron.",
+       "Zillah’s at the market. Enoch’s… not at the Deepcut. Definitely not."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "ingot",
+     "who": "A bar of iron in the chest",
+     "lines": [
+      "A bar of good bright iron wrapped in oiled cloth — Zillah’s dowry, saved a bar a year, for the day they buy their own forge.",
+      "A note in the fold: “Iron sharpeneth iron; so a man sharpeneth the countenance of his friend.” — Proverbs 27:17"
+     ],
+     "journal": "Zillah and Enoch of Ironhold are saving a bar of iron a year for a forge of their own. Wrapped with it: Proverbs 27:17, “Iron sharpeneth iron.”",
+     "give": "",
+     "at": "chest"
+    }
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "The Charcoal-Burner's House",
+   "x": -20.0,
+   "z": -30.0,
+   "yaw": 20.0,
+   "w": 12.48,
+   "d": 9.57,
+   "style": "stone",
+   "resident": "Tamar the charcoal-burner",
+   "lines": [
+    "Charcoal’s burning in the stack by the beck. Three days and three nights, and you never let it flare. Patience is a fire you can’t see."
+   ]
+  },
+  {
+   "kind": "cottage",
+   "name": "The Ore-Carter's House",
+   "x": -38.0,
+   "z": -32.0,
+   "yaw": 30.0,
+   "w": 11.44,
+   "d": 9.57,
+   "style": "stone",
+   "resident": "Asa's mother",
+   "lines": [
+    "Asa’s out with the carts. If he went near that grate again I’ll have him on the end of a rope like the ore buckets."
+   ]
+  },
+  {
+   "kind": "woodpile",
+   "name": "Charcoal Stack",
+   "x": -6.0,
+   "z": -40.0,
+   "yaw": 20.0,
+   "w": 3.0,
+   "d": 1.2
+  },
+  {
+   "kind": "washing",
+   "name": "Washing Line",
+   "x": 48.0,
+   "z": 34.0,
+   "yaw": 90.0,
+   "w": 6.0,
+   "d": 0.2
+  },
+  {
+   "kind": "garden",
+   "name": "Shua's Garden",
+   "x": -58.0,
+   "z": -6.0,
+   "yaw": 40.0,
+   "w": 6.0,
+   "d": 4.0
+  },
+  {
+   "kind": "woodpile",
+   "name": "Woodpile",
+   "x": -48.0,
+   "z": 10.0,
+   "yaw": 90.0,
+   "w": 3.0,
+   "d": 1.2
+  },
+  {
+   "kind": "gate",
+   "name": "The East Gate",
+   "x": 95.0,
+   "z": 12.0,
+   "yaw": 85.0,
+   "w": 6.0,
+   "d": 5.0
+  },
+  {
+   "kind": "gate",
+   "name": "The Beck Gate",
+   "x": 88.0,
+   "z": -31.0,
+   "yaw": 103.0,
+   "w": 6.0,
+   "d": 5.0
+  },
+  {
+   "kind": "gate",
+   "name": "The Water Gate",
+   "x": 87.0,
+   "z": -43.0,
+   "yaw": 103.0,
+   "w": 6.0,
+   "d": 4.0,
+   "water": true
+  },
+  {
+   "kind": "gate",
+   "name": "The Postern",
+   "x": -72.0,
+   "z": -2.0,
+   "yaw": 250.0,
+   "w": 2.4,
+   "d": 3.0,
+   "small": true
+  },
+  {
+   "kind": "banner",
+   "name": "Gate Banner 1",
+   "x": 91.0,
+   "z": 5.5,
+   "yaw": 265.0,
+   "w": 0.4,
+   "d": 0.4
+  },
+  {
+   "kind": "banner",
+   "name": "Gate Banner 2",
+   "x": 91.5,
+   "z": 18.5,
+   "yaw": 265.0,
+   "w": 0.4,
+   "d": 0.4
+  },
+  {
+   "kind": "apron",
+   "name": "The North Adit Yard",
+   "x": 62.07,
+   "z": 53.27,
+   "yaw": 196.0,
+   "w": 9.0,
+   "d": 8.0
+  },
+  {
+   "kind": "apron",
+   "name": "The Deepcut Yard",
+   "x": 85.34,
+   "z": 39.84,
+   "yaw": 252.0,
+   "w": 9.0,
+   "d": 8.0
+  }
+ ],
+ "lanes": [
+  {
+   "points": [
+    -21.0,
+    18.0,
+    -34.0,
+    20.0,
+    -45.67,
+    25.18
+   ]
+  },
+  {
+   "points": [
+    -22.0,
+    6.0,
+    -30.0,
+    4.0
+   ]
+  },
+  {
+   "points": [
+    -22.0,
+    4.0,
+    -34.0,
+    -4.0,
+    -50.0,
+    -4.0,
+    -62.0,
+    -8.0,
+    -70.0,
+    -4.0
+   ]
+  },
+  {
+   "points": [
+    -44.0,
+    -6.0,
+    -42.15,
+    -11.42
+   ]
+  },
+  {
+   "points": [
+    -34.0,
+    -4.0,
+    -30.0,
+    -14.0,
+    -17.95,
+    -24.38
+   ]
+  },
+  {
+   "points": [
+    -34.0,
+    -4.0,
+    -35.01,
+    -26.82
+   ]
+  },
+  {
+   "points": [
+    5.0,
+    -7.0,
+    13.0,
+    -10.0,
+    13.0,
+    -26.0,
+    20.0,
+    -33.0
+   ]
+  },
+  {
+   "points": [
+    -12.0,
+    42.0,
+    -16.0,
+    43.0
+   ]
+  },
+  {
+   "points": [
+    -10.0,
+    39.0,
+    2.0,
+    36.0,
+    8.25,
+    38.02
+   ]
+  },
+  {
+   "points": [
+    36.0,
+    9.0,
+    34.0,
+    20.0,
+    36.0,
+    30.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "points": [
+    42.0,
+    9.0,
+    46.0,
+    18.0
+   ]
+  },
+  {
+   "points": [
+    -6.0,
+    26.5,
+    -14.0,
+    34.0,
+    -12.0,
+    42.0,
+    -2.0,
+    47.0,
+    -6.0,
+    53.0,
+    -6.0,
+    62.0
+   ]
+  }
+ ],
+ "rails": [
+  {
+   "points": [
+    64.0,
+    20.0,
+    64.0,
+    27.0,
+    70.0,
+    32.0,
+    82.0,
+    36.0,
+    89.0,
+    40.0
+   ]
+  },
+  {
+   "points": [
+    58.0,
+    -2.0,
+    62.0,
+    6.0,
+    64.0,
+    22.0,
+    63.0,
+    36.0,
+    62.0,
+    52.0,
+    64.0,
+    56.0
+   ]
+  }
+ ],
+ "walls": [
+  {
+   "points": [
+    98,
+    28,
+    96,
+    18,
+    94,
+    4,
+    89,
+    -22,
+    86,
+    -52,
+    46,
+    -62,
+    2,
+    -56,
+    -38,
+    -46,
+    -66,
+    -18,
+    -78,
+    14,
+    -74,
+    50,
+    -50,
+    76,
+    -30,
+    98
+   ],
+   "towers": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    9,
+    10,
+    11
+   ],
+   "height": 7.0
+  },
+  {
+   "points": [
+    22,
+    98,
+    40,
+    96,
+    58,
+    88
+   ],
+   "towers": [
+    1,
+    2
+   ],
+   "height": 7.0
+  },
+  {
+   "points": [
+    -30,
+    98,
+    22,
+    98,
+    22,
+    54,
+    -30,
+    54
+   ],
+   "towers": [
+    0,
+    1,
+    3
+   ],
+   "height": 6.0,
+   "inner": true
+  }
+ ],
+ "folk": [
+  {
+   "name": "Old Dov the Collier",
+   "look": "elder",
+   "at": "The Deepcut",
+   "lines": [
+    "The Deepcut was the first seam Ironhold ever worked. My grandfather’s crew drove a gallery east after a good vein — and broke clean through into a hall full of the dead.",
+    "The old smiths’ galleries, shelf on shelf of them, running in under the chapel. The Elders had the Deepcut grated and blessed, and no collier has set foot in it since.",
+    "Since the dark came there’s been knocking in it, of a night. Three knocks, then quiet. Three knocks, then quiet. Like somebody keeping count.",
+    "If you mean to go in, knight, the grate’s bent. Something has been pushing on it — from the inside."
+   ],
+   "after": [
+    "The knocking’s stopped. It was Brother Tubal all along — fifteen years in a cage, knocking so he’d not lose count of the days.",
+    "God forgive us. We thought he was a ghost, and we let him knock."
+   ],
+   "offset": [
+    -8.0,
+    -8.5
+   ],
+   "face": 43.3
+  },
+  {
+   "name": "Keziah",
+   "look": "peasantF",
+   "at": "The Great Anvil",
+   "lines": [
+    "The chapel’s been barred since the dark came. Old Dov the collier knows more than he says — ask him about the Deepcut.",
+    "Don’t you go near the Deepcut. The grate’s bent — outward, mind. From the inside.",
+    "My husband says it’s the old smiths at their anvils down there. I say the dead don’t keep time."
+   ],
+   "after": [
+    "We had Brother Tubal to supper. He still taps three times on the table before he eats. Nobody minds."
+   ],
+   "offset": [
+    -6.0,
+    6.0
+   ],
+   "face": 135.0
+  },
+  {
+   "name": "Micah",
+   "look": "child",
+   "at": "The Deepcut",
+   "lines": [
+    "I dared Asa to touch the grate on the Deepcut. He said it was warm!",
+    "And there’s a light in there, way back. Nobody lights it. Nobody goes in."
+   ],
+   "after": [
+    "Brother Tubal showed me how he counted in the cage. Three knocks for a morning. I can do it too."
+   ],
+   "offset": [
+    -18.0,
+    -11.0
+   ],
+   "face": 55.0
+  },
+  {
+   "name": "Gate-warden Ezer",
+   "look": "soldier",
+   "at": "The East Gate",
+   "lines": [
+    "Ironhold. Mind the carts, and keep out of the Deepcut.",
+    "Halt — ah, just you, knight. The roads grow thick with demons of late."
+   ],
+   "work": true,
+   "offset": [
+    -6.5,
+    -3.0
+   ],
+   "face": 81.0
+  },
+  {
+   "name": "A smith at the anvil",
+   "look": "peasant",
+   "at": "The Great Anvil",
+   "lines": [
+    "The forge never cools in Ironhold.",
+    "Need your blade reforged? See the Master Smith at the Great Forge."
+   ],
+   "work": true,
+   "offset": [
+    3.0,
+    -2.0
+   ],
+   "face": 303.7
+  },
+  {
+   "name": "A guard of the keep",
+   "look": "soldier",
+   "at": "The Bailey Gate",
+   "lines": [
+    "We hold the heart of the realm here.",
+    "The Warden sees no one before the bell. After the bell — still no one, mostly."
+   ],
+   "work": true,
+   "offset": [
+    3.5,
+    -0.5
+   ],
+   "face": 194.5
+  },
+  {
+   "name": "Sparks the smith's girl",
+   "look": "peasantF",
+   "at": "The Great Forge",
+   "lines": [
+    "Mind the sparks, traveller!",
+    "I pump the bellows when Joab’s arms give out. Which is never. So I mostly sweep."
+   ],
+   "work": true,
+   "offset": [
+    -8.0,
+    7.5
+   ],
+   "face": 129.1
+  },
+  {
+   "name": "Sir Alden",
+   "look": "soldier",
+   "at": "Ironhold Keep",
+   "lines": [
+    "Ironhold steel never sleeps. We just lie down while holding it."
+   ],
+   "work": true,
+   "offset": [
+    8.5,
+    -16.0
+   ],
+   "face": 330.5
+  }
+ ],
+ "terrain": {
+  "relief": [
+   {
+    "kind": "slope",
+    "x": 0.0,
+    "z": 0.0,
+    "nx": 0.0,
+    "nz": 1.0,
+    "d0": 30.0,
+    "d1": 70.0,
+    "rise": 6.0
+   },
+   {
+    "kind": "slope",
+    "x": 0.0,
+    "z": 0.0,
+    "nx": 0.62,
+    "nz": 0.78,
+    "d0": 74.0,
+    "d1": 96.0,
+    "rise": 10.0
+   },
+   {
+    "kind": "hill",
+    "x": -56.0,
+    "z": 30.0,
+    "r": 22.0,
+    "h": 1.2
+   }
+  ],
+  "pads": [
+   {
+    "name": "The Town Square",
+    "corners": [
+     [
+      11.0,
+      27.0
+     ],
+     [
+      11.0,
+      1.0
+     ],
+     [
+      -23.0,
+      27.0
+     ],
+     [
+      -23.0,
+      1.0
+     ]
+    ],
+    "blend": 6.0
+   },
+   {
+    "name": "Ironhold Keep",
+    "corners": [
+     [
+      3.8,
+      87.4
+     ],
+     [
+      3.8,
+      70.1
+     ],
+     [
+      -15.8,
+      87.4
+     ],
+     [
+      -15.8,
+      70.1
+     ]
+    ],
+    "blend": 5.0,
+    "level": 6.5
+   },
+   {
+    "name": "The Bailey",
+    "corners": [
+     [
+      22.0,
+      98.0
+     ],
+     [
+      22.0,
+      54.0
+     ],
+     [
+      -30.0,
+      98.0
+     ],
+     [
+      -30.0,
+      54.0
+     ]
+    ],
+    "blend": 5.0,
+    "level": 6.5
+   },
+   {
+    "name": "The Bailey Gate",
+    "corners": [
+     [
+      -2.5,
+      57.0
+     ],
+     [
+      -2.5,
+      51.0
+     ],
+     [
+      -9.5,
+      57.0
+     ],
+     [
+      -9.5,
+      51.0
+     ]
+    ],
+    "blend": 5.0,
+    "level": 6.5
+   },
+   {
+    "name": "The Soldiers' Quarters",
+    "corners": [
+     [
+      15.16,
+      57.8
+     ],
+     [
+      2.84,
+      57.8
+     ],
+     [
+      15.16,
+      70.2
+     ],
+     [
+      2.84,
+      70.2
+     ]
+    ],
+    "blend": 5.0,
+    "level": 6.5
+   },
+   {
+    "name": "Ironhold Chapel",
+    "corners": [
+     [
+      -63.2,
+      41.52
+     ],
+     [
+      -38.92,
+      30.2
+     ],
+     [
+      -69.46,
+      28.11
+     ],
+     [
+      -45.17,
+      16.79
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Great Forge",
+    "corners": [
+     [
+      57.8,
+      -10.6
+     ],
+     [
+      43.2,
+      -10.6
+     ],
+     [
+      57.8,
+      2.6
+     ],
+     [
+      43.2,
+      2.6
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Smith's Home",
+    "corners": [
+     [
+      77.71,
+      -14.49
+     ],
+     [
+      64.61,
+      -10.98
+     ],
+     [
+      81.46,
+      -0.5
+     ],
+     [
+      68.35,
+      3.01
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Sorting Shed",
+    "corners": [
+     [
+      32.6,
+      42.2
+     ],
+     [
+      32.6,
+      33.8
+     ],
+     [
+      19.4,
+      42.2
+     ],
+     [
+      19.4,
+      33.8
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Anvil Rest Inn",
+    "corners": [
+     [
+      35.58,
+      31.24
+     ],
+     [
+      33.02,
+      13.06
+     ],
+     [
+      19.34,
+      33.52
+     ],
+     [
+      16.78,
+      15.34
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Bellows-man's House",
+    "corners": [
+     [
+      -43.37,
+      13.55
+     ],
+     [
+      -29.82,
+      12.79
+     ],
+     [
+      -44.18,
+      -0.91
+     ],
+     [
+      -30.63,
+      -1.66
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Armourer's House",
+    "corners": [
+     [
+      -29.79,
+      51.28
+     ],
+     [
+      -16.21,
+      51.28
+     ],
+     [
+      -29.79,
+      34.72
+     ],
+     [
+      -16.21,
+      34.72
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Widow Shua's House",
+    "corners": [
+     [
+      -55.26,
+      -15.78
+     ],
+     [
+      -46.54,
+      -5.38
+     ],
+     [
+      -44.17,
+      -25.09
+     ],
+     [
+      -35.45,
+      -14.69
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Miners' Row",
+    "corners": [
+     [
+      60.44,
+      29.79
+     ],
+     [
+      60.44,
+      16.21
+     ],
+     [
+      35.56,
+      29.79
+     ],
+     [
+      35.56,
+      16.21
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Collier Dov's Cottage",
+    "corners": [
+     [
+      82.8,
+      44.88
+     ],
+     [
+      72.71,
+      35.8
+     ],
+     [
+      73.8,
+      54.86
+     ],
+     [
+      63.72,
+      45.78
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Zillah and Enoch's House",
+    "corners": [
+     [
+      14.99,
+      50.08
+     ],
+     [
+      15.56,
+      36.53
+     ],
+     [
+      0.52,
+      49.48
+     ],
+     [
+      1.09,
+      35.92
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Charcoal-Burner's House",
+    "corners": [
+     [
+      -28.78,
+      -32.96
+     ],
+     [
+      -24.14,
+      -20.21
+     ],
+     [
+      -15.18,
+      -37.91
+     ],
+     [
+      -10.53,
+      -25.16
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Ore-Carter's House",
+    "corners": [
+     [
+      -46.71,
+      -33.65
+     ],
+     [
+      -39.93,
+      -21.9
+     ],
+     [
+      -35.07,
+      -40.37
+     ],
+     [
+      -28.29,
+      -28.62
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Charcoal Stack",
+    "corners": [
+     [
+      -8.9,
+      -40.65
+     ],
+     [
+      -7.8,
+      -37.64
+     ],
+     [
+      -4.2,
+      -42.36
+     ],
+     [
+      -3.1,
+      -39.35
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Washing Line",
+    "corners": [
+     [
+      46.9,
+      38.0
+     ],
+     [
+      49.1,
+      38.0
+     ],
+     [
+      46.9,
+      30.0
+     ],
+     [
+      49.1,
+      30.0
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Shua's Garden",
+    "corners": [
+     [
+      -62.99,
+      -5.73
+     ],
+     [
+      -59.14,
+      -1.13
+     ],
+     [
+      -56.86,
+      -10.87
+     ],
+     [
+      -53.01,
+      -6.27
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Woodpile",
+    "corners": [
+     [
+      -49.6,
+      12.5
+     ],
+     [
+      -46.4,
+      12.5
+     ],
+     [
+      -49.6,
+      7.5
+     ],
+     [
+      -46.4,
+      7.5
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The East Gate",
+    "corners": [
+     [
+      91.16,
+      15.68
+     ],
+     [
+      98.14,
+      16.29
+     ],
+     [
+      91.86,
+      7.71
+     ],
+     [
+      98.84,
+      8.32
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Beck Gate",
+    "corners": [
+     [
+      85.49,
+      -26.32
+     ],
+     [
+      92.31,
+      -27.89
+     ],
+     [
+      83.69,
+      -34.11
+     ],
+     [
+      90.51,
+      -35.68
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Water Gate",
+    "corners": [
+     [
+      84.98,
+      -38.43
+     ],
+     [
+      90.82,
+      -39.78
+     ],
+     [
+      83.18,
+      -46.22
+     ],
+     [
+      89.02,
+      -47.57
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Postern",
+    "corners": [
+     [
+      -68.9,
+      -3.21
+     ],
+     [
+      -73.6,
+      -4.92
+     ],
+     [
+      -70.4,
+      0.92
+     ],
+     [
+      -75.1,
+      -0.79
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The North Adit Yard",
+    "corners": [
+     [
+      68.74,
+      56.56
+     ],
+     [
+      65.98,
+      46.95
+     ],
+     [
+      58.16,
+      59.59
+     ],
+     [
+      55.4,
+      49.98
+     ]
+    ],
+    "blend": 5.0,
+    "level": 6.0
+   },
+   {
+    "name": "The Deepcut Yard",
+    "corners": [
+     [
+      91.79,
+      36.15
+     ],
+     [
+      82.28,
+      33.06
+     ],
+     [
+      88.4,
+      46.62
+     ],
+     [
+      78.89,
+      43.53
+     ]
+    ],
+    "blend": 5.0,
+    "level": 7.0
+   }
+  ],
+  "grade": [
+   {
+    "points": [
+     -21.0,
+     18.0,
+     -34.0,
+     20.0,
+     -45.67,
+     25.18
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -22.0,
+     6.0,
+     -30.0,
+     4.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -22.0,
+     4.0,
+     -34.0,
+     -4.0,
+     -50.0,
+     -4.0,
+     -62.0,
+     -8.0,
+     -70.0,
+     -4.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -44.0,
+     -6.0,
+     -42.15,
+     -11.42
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -34.0,
+     -4.0,
+     -30.0,
+     -14.0,
+     -17.95,
+     -24.38
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -34.0,
+     -4.0,
+     -35.01,
+     -26.82
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     5.0,
+     -7.0,
+     13.0,
+     -10.0,
+     13.0,
+     -26.0,
+     20.0,
+     -33.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -12.0,
+     42.0,
+     -16.0,
+     43.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -10.0,
+     39.0,
+     2.0,
+     36.0,
+     8.25,
+     38.02
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     36.0,
+     9.0,
+     34.0,
+     20.0,
+     36.0,
+     30.0,
+     40.0,
+     40.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     42.0,
+     9.0,
+     46.0,
+     18.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -6.0,
+     26.5,
+     -14.0,
+     34.0,
+     -12.0,
+     42.0,
+     -2.0,
+     47.0,
+     -6.0,
+     53.0,
+     -6.0,
+     62.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     64.0,
+     20.0,
+     64.0,
+     27.0,
+     70.0,
+     32.0,
+     82.0,
+     36.0,
+     89.0,
+     40.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     58.0,
+     -2.0,
+     62.0,
+     6.0,
+     64.0,
+     22.0,
+     63.0,
+     36.0,
+     62.0,
+     52.0,
+     64.0,
+     56.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   }
+  ],
+  "clear": [
+   [
+    -6.0,
+    14.0,
+    7.8
+   ],
+   [
+    -19.0,
+    3.0,
+    6.6
+   ],
+   [
+    7.0,
+    3.0,
+    6.6
+   ],
+   [
+    -19.0,
+    25.0,
+    6.6
+   ],
+   [
+    7.0,
+    25.0,
+    6.6
+   ],
+   [
+    3.5,
+    23.5,
+    7.2
+   ],
+   [
+    -18.0,
+    22.0,
+    7.1
+   ],
+   [
+    -14.0,
+    8.0,
+    7.7
+   ],
+   [
+    -2.0,
+    1.5,
+    6.9
+   ],
+   [
+    -6.0,
+    80.0,
+    16.9
+   ],
+   [
+    -4.0,
+    76.0,
+    38.6
+   ],
+   [
+    -6.0,
+    54.0,
+    9.2
+   ],
+   [
+    10.0,
+    64.0,
+    12.7
+   ],
+   [
+    -10.0,
+    68.0,
+    6.3
+   ],
+   [
+    -2.0,
+    68.0,
+    6.3
+   ],
+   [
+    -56.0,
+    30.0,
+    18.2
+   ],
+   [
+    52.0,
+    -4.0,
+    13.4
+   ],
+   [
+    74.0,
+    -6.0,
+    13.9
+   ],
+   [
+    31.0,
+    -38.0,
+    12.8
+   ],
+   [
+    47.0,
+    -42.0,
+    10.6
+   ],
+   [
+    55.0,
+    -50.0,
+    9.9
+   ],
+   [
+    64.0,
+    60.0,
+    9.2
+   ],
+   [
+    92.0,
+    42.0,
+    9.2
+   ],
+   [
+    40.0,
+    46.0,
+    10.2
+   ],
+   [
+    26.0,
+    38.0,
+    12.4
+   ],
+   [
+    80.0,
+    26.0,
+    10.6
+   ],
+   [
+    62.0,
+    46.0,
+    7.1
+   ],
+   [
+    84.0,
+    38.0,
+    7.1
+   ],
+   [
+    26.0,
+    22.0,
+    14.9
+   ],
+   [
+    -38.0,
+    6.0,
+    13.9
+   ],
+   [
+    -24.0,
+    43.0,
+    14.7
+   ],
+   [
+    -46.0,
+    -16.0,
+    13.9
+   ],
+   [
+    48.0,
+    24.0,
+    18.4
+   ],
+   [
+    74.0,
+    46.0,
+    13.5
+   ],
+   [
+    8.0,
+    44.0,
+    13.9
+   ],
+   [
+    -20.0,
+    -30.0,
+    13.9
+   ],
+   [
+    -38.0,
+    -32.0,
+    13.5
+   ],
+   [
+    -6.0,
+    -40.0,
+    7.6
+   ],
+   [
+    48.0,
+    34.0,
+    9.0
+   ],
+   [
+    -58.0,
+    -6.0,
+    9.6
+   ],
+   [
+    -48.0,
+    10.0,
+    7.6
+   ],
+   [
+    95.0,
+    12.0,
+    9.9
+   ],
+   [
+    88.0,
+    -31.0,
+    9.9
+   ],
+   [
+    87.0,
+    -43.0,
+    9.6
+   ],
+   [
+    -72.0,
+    -2.0,
+    7.9
+   ],
+   [
+    91.0,
+    5.5,
+    6.3
+   ],
+   [
+    91.5,
+    18.5,
+    6.3
+   ],
+   [
+    62.1,
+    53.3,
+    12.0
+   ],
+   [
+    85.3,
+    39.8,
+    12.0
+   ],
+   [
+    64.0,
+    20.0,
+    7.0
+   ],
+   [
+    64.0,
+    27.0,
+    7.0
+   ],
+   [
+    70.0,
+    32.0,
+    7.0
+   ],
+   [
+    82.0,
+    36.0,
+    7.0
+   ],
+   [
+    89.0,
+    40.0,
+    7.0
+   ],
+   [
+    58.0,
+    -2.0,
+    7.0
+   ],
+   [
+    62.0,
+    6.0,
+    7.0
+   ],
+   [
+    64.0,
+    22.0,
+    7.0
+   ],
+   [
+    63.0,
+    36.0,
+    7.0
+   ],
+   [
+    62.0,
+    52.0,
+    7.0
+   ],
+   [
+    64.0,
+    56.0,
+    7.0
+   ],
+   [
+    98.0,
+    28.0,
+    8.0
+   ],
+   [
+    96.0,
+    18.0,
+    8.0
+   ],
+   [
+    94.0,
+    4.0,
+    8.0
+   ],
+   [
+    89.0,
+    -22.0,
+    8.0
+   ],
+   [
+    86.0,
+    -52.0,
+    8.0
+   ],
+   [
+    46.0,
+    -62.0,
+    8.0
+   ],
+   [
+    2.0,
+    -56.0,
+    8.0
+   ],
+   [
+    -38.0,
+    -46.0,
+    8.0
+   ],
+   [
+    -66.0,
+    -18.0,
+    8.0
+   ],
+   [
+    -78.0,
+    14.0,
+    8.0
+   ],
+   [
+    -74.0,
+    50.0,
+    8.0
+   ],
+   [
+    -50.0,
+    76.0,
+    8.0
+   ],
+   [
+    -30.0,
+    98.0,
+    8.0
+   ],
+   [
+    22.0,
+    98.0,
+    8.0
+   ],
+   [
+    40.0,
+    96.0,
+    8.0
+   ],
+   [
+    58.0,
+    88.0,
+    8.0
+   ],
+   [
+    -30.0,
+    98.0,
+    8.0
+   ],
+   [
+    22.0,
+    98.0,
+    8.0
+   ],
+   [
+    22.0,
+    54.0,
+    8.0
+   ],
+   [
+    -30.0,
+    54.0,
+    8.0
+   ]
+  ]
+ },
+ "trees": [
+  [
+   -46.18,
+   -49.1,
+   "Oak"
+  ],
+  [
+   57.3,
+   36.7,
+   "Oak"
+  ],
+  [
+   -8.66,
+   -23.32,
+   "Oak"
+  ],
+  [
+   -62.14,
+   0.09,
+   "Oak"
+  ],
+  [
+   34.38,
+   -54.01,
+   "Oak"
+  ],
+  [
+   5.1,
+   -49.66,
+   "Oak"
+  ],
+  [
+   7.58,
+   -41.86,
+   "Oak"
+  ],
+  [
+   10.61,
+   -34.87,
+   "Oak"
+  ],
+  [
+   37.36,
+   -48.56,
+   "Oak"
+  ],
+  [
+   -36.42,
+   37.96,
+   "Oak"
+  ],
+  [
+   -62.63,
+   -31.7,
+   "Oak"
+  ],
+  [
+   14.22,
+   31.67,
+   "Oak"
+  ],
+  [
+   -4.84,
+   -72.73,
+   "Oak"
+  ],
+  [
+   -27.04,
+   14.54,
+   "Oak"
+  ],
+  [
+   -76.68,
+   74.82,
+   "Shrub"
+  ],
+  [
+   -82.4,
+   42.58,
+   "Shrub"
+  ],
+  [
+   68.95,
+   68.43,
+   "Shrub"
+  ],
+  [
+   86.52,
+   66.23,
+   "Shrub"
+  ],
+  [
+   73.32,
+   75.26,
+   "Shrub"
+  ],
+  [
+   -12.97,
+   61.95,
+   "Shrub"
+  ],
+  [
+   -86.01,
+   55.9,
+   "Shrub"
+  ],
+  [
+   81.07,
+   53.34,
+   "Shrub"
+  ],
+  [
+   45.71,
+   79.8,
+   "Shrub"
+  ],
+  [
+   -67.05,
+   86.53,
+   "Shrub"
+  ],
+  [
+   -124.72,
+   -39.4,
+   "Pine"
+  ],
+  [
+   -31.04,
+   135.25,
+   "Pine"
+  ],
+  [
+   -119.35,
+   -53.2,
+   "Pine"
+  ],
+  [
+   -17.38,
+   113.87,
+   "Pine"
+  ],
+  [
+   103.62,
+   34.81,
+   "Pine"
+  ],
+  [
+   -47.98,
+   94.19,
+   "Pine"
+  ],
+  [
+   -116.36,
+   3.47,
+   "Pine"
+  ],
+  [
+   -84.8,
+   71.12,
+   "Pine"
+  ],
+  [
+   -114.91,
+   -77.84,
+   "Pine"
+  ],
+  [
+   -130.99,
+   -2.79,
+   "Pine"
+  ],
+  [
+   94.47,
+   66.72,
+   "Pine"
+  ],
+  [
+   -94.15,
+   -54.15,
+   "Pine"
+  ],
+  [
+   114.5,
+   77.34,
+   "Pine"
+  ],
+  [
+   -108.79,
+   41.52,
+   "Pine"
+  ],
+  [
+   109.66,
+   38.41,
+   "Pine"
+  ],
+  [
+   -124.43,
+   -17.52,
+   "Pine"
+  ],
+  [
+   -103.0,
+   -26.29,
+   "Pine"
+  ],
+  [
+   -88.08,
+   -68.88,
+   "Pine"
+  ],
+  [
+   -47.89,
+   1.6,
+   "Orchard"
+  ],
+  [
+   -34.92,
+   48.13,
+   "Orchard"
+  ],
+  [
+   -48.68,
+   -26.41,
+   "Orchard"
+  ],
+  [
+   -26.3,
+   -40.44,
+   "Orchard"
+  ],
+  [
+   -20.22,
+   -40.33,
+   "Orchard"
+  ]
+ ],
+ "chapel": {
+  "index": 1,
+  "general": "General Miriam",
+  "door": [
+   "The doors are barred from within. Heat comes off the iron of them, like a forge banked for the night.",
+   "Someone in Ironhold may know another way down."
+  ],
+  "lines": [
+   "You came down through the Deepcut. Through the cage, past Brother Tubal’s count. I heard every knock, knight, and I did nothing.",
+   "I trusted iron more than the Smith who made it. Now I sit, and listen, and am mended."
+  ],
+  "hints": {
+   "Keziah": "The chapel’s been barred since the dark came. Old Dov the collier knows more than he says — ask him about the Deepcut."
+  }
+ }
+}
