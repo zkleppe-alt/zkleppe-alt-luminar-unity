@@ -2015,6 +2015,7 @@ public static partial class LuminarSceneBuilder
             }
             // the town walls (the gates stand in them), and the rails
             float wallH = 7f;
+            walkTops.Clear();
             if (lay.walls != null)
                 foreach (VWall w in lay.walls) { TownWall(root, w, gates, terrain); if (!w.inner && w.height > 0) wallH = w.height; }
             foreach (VBuilding g in gates)

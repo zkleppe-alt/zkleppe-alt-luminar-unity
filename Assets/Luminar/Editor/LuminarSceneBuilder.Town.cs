@@ -108,22 +108,86 @@ public static partial class LuminarSceneBuilder
         var place = f.root.gameObject.AddComponent<LuminarPlace>(); place.placeName = b.name; place.radius = 18f;
     }
 
-    // ---------- the gatehouse ----------
+    // ---------- the walls you can walk (Zak, Dec 2026: "like real keep walls... so soldiers can defend from the walls") ----------
+    // Every town wall is a wall-walk: a stone deck along its top, wide enough for two soldiers to pass, a parapet on the
+    // outer side with merlons and the gaps between them (crenels) for the archers, stone stairs up the inner face from the
+    // streets, and towers whose tops are platforms the walk runs across. Gatehouses are flat-topped at the walk's height,
+    // so the walk carries on over every gate. Nothing on the walk is higher than a step (0.3 m), and its slopes are ramps.
+    const float WalkT = 3.4f, BaileyT = 2.8f, ParapetH = 1.1f, MerlonH = 0.9f;
+    static readonly List<Vector4> walkTops = new List<Vector4>();   // (x, z, top, 0) along every wall: what height the walk is at, where
+
+    static float WalkTopNear(Vector3 p, float fallback)
+    {
+        float best = 1e9f, top = fallback;
+        foreach (Vector4 s in walkTops) { float d = (s.x - p.x) * (s.x - p.x) + (s.y - p.z) * (s.y - p.z); if (d < best) { best = d; top = s.z; } }
+        return best < 40f * 40f ? top : fallback;
+    }
+
+    // A wall tower: a drum of stone up to the wall-walk, its top a platform the walk crosses, crenellated round its rim
+    // except where the walls come in; corner towers have a conical roof on posts over the platform, the others a brazier
+    static void WallTower(Transform parent, Vector3 baseAt, float top, float d, bool roof, List<float> wallYaws)
+    {
+        float h = top - baseAt.y;
+        Column(parent, "Wall Tower", baseAt, d, h, tStone);
+        var body = Solid("Wall Tower Body", parent, new Vector3(baseAt.x, baseAt.y + h / 2 - 0.1f, baseAt.z), new Vector3(d * 0.86f, h - 0.2f, d * 0.86f), Quaternion.identity, tStone);
+        Object.DestroyImmediate(body.GetComponent<Renderer>()); Object.DestroyImmediate(body.GetComponent<MeshFilter>());
+        Column(parent, "Batter", baseAt + Vector3.down * 0.5f, d * 1.15f, 2.0f, tStoneDark);
+        // the platform: a flat round deck at the walk's height (its own collider, flush with the walk)
+        var deck = Solid("Tower Platform", parent, new Vector3(baseAt.x, top - 0.15f, baseAt.z), new Vector3(d * 0.86f, 0.3f, d * 0.86f), Quaternion.identity, tStoneDark);
+        Column(parent, "Platform Rim", new Vector3(baseAt.x, top - 0.02f, baseAt.z), d * 0.98f, 0.04f, tStoneDark);
+        for (int k = 0; k < 14; k++)
+        {
+            float a = k * 360f / 14f;
+            bool doorway = false;
+            foreach (float wy in wallYaws) if (Mathf.Abs(Mathf.DeltaAngle(a, wy)) < 32f) doorway = true;
+            if (doorway) continue;
+            Quaternion q = Quaternion.Euler(0, a, 0);
+            Solid("Tower Parapet", parent, new Vector3(baseAt.x, top + ParapetH / 2, baseAt.z) + q * new Vector3(0, 0, d / 2 - 0.25f), new Vector3(d * 0.24f, ParapetH, 0.5f), q, tStone);
+            if (k % 2 == 0) Solid("Merlon", parent, new Vector3(baseAt.x, top + ParapetH + MerlonH / 2, baseAt.z) + q * new Vector3(0, 0, d / 2 - 0.25f), new Vector3(d * 0.22f, MerlonH, 0.5f), q, tStone);
+        }
+        if (roof)
+        {
+            for (int k = 0; k < 4; k++)
+            {
+                Quaternion q = Quaternion.Euler(0, 45 + k * 90, 0);
+                Solid("Roof Post", parent, new Vector3(baseAt.x, top + 1.6f, baseAt.z) + q * new Vector3(0, 0, d / 2 - 0.55f), new Vector3(0.3f, 3.2f, 0.3f), q, vLogDark);
+            }
+            Cone(parent, "Tower Roof", new Vector3(baseAt.x, top + 3.2f, baseAt.z), d * 1.15f, d * 1.0f, tSlate, 10);
+        }
+        else
+        {
+            Vector3 b = new Vector3(baseAt.x, top + 0.25f, baseAt.z);
+            Solid("Brazier", parent, b, new Vector3(0.7f, 0.5f, 0.7f), Quaternion.identity, vIron);
+            var fire = Solid("Brazier Fire", parent, b + Vector3.up * 0.35f, new Vector3(0.5f, 0.3f, 0.5f), Quaternion.identity, tGlow);
+            Object.DestroyImmediate(fire.GetComponent<Collider>());
+        }
+    }
+
+    // ---------- the gatehouse: flat-topped at the wall-walk, so the walk carries on over the gate ----------
     static void Gatehouse(Transform parent, VBuilding b, Vector3 c, Terrain terrain, float wallH)
     {
         Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w + 6f, b.d, terrain, -1, 0.0f);
-        float G = b.w, D = b.d, H = b.small ? wallH : wallH + 2.5f, T = b.small ? 1.6f : 3.4f;
-        if (b.water) H = wallH;
-        foreach (int s in new[] { -1, 1 })
-        {
-            f.Put("Gate Tower", new Vector3(s * (G / 2 + T / 2), H / 2 - 0.5f, 0), new Vector3(T, H + 1f, D + (b.small ? 0 : 1.2f)), tStone, default, true, true);
-            if (!b.small)
-                for (int k = 0; k < 3; k++)
-                    f.Put("Merlon", new Vector3(s * (G / 2 + T / 2) + (k - 1) * 1.1f, H + 0.45f, D / 2 + 0.3f), new Vector3(0.7f, 0.9f, 0.5f), tStone, default, false);
-        }
+        float G = b.w, D = b.d, T = b.small ? 1.6f : 3.4f;
+        float top = WalkTopNear(f.root.position, f.floor + wallH) - f.floor;   // the walk's height here, from the floor
         float archY = b.water ? 2.2f : (b.small ? 3.0f : 4.6f);
-        f.Put("Over the Arch", new Vector3(0, (archY + H) / 2, 0), new Vector3(G + 0.2f, H - archY, D), tStone, default, true, true);
+        archY = Mathf.Min(archY, top - 1.2f);
+        float WW = G + 2 * T;
+        foreach (int s in new[] { -1, 1 })
+            f.Put("Gate Tower", new Vector3(s * (G / 2 + T / 2), top / 2 - 0.5f, 0), new Vector3(T, top + 1f - 0.3f, D + (b.small ? 0 : 1.2f)), tStone, default, true, true);
+        f.Put("Over the Arch", new Vector3(0, (archY + top - 0.3f) / 2, 0), new Vector3(G + 0.2f, top - 0.3f - archY, D), tStone, default, true, true);
+        f.Put("Gate Walk", new Vector3(0, top - 0.15f, 0), new Vector3(WW, 0.3f, D + (b.small ? 0 : 1.2f)), tStoneDark, default, true, true);
         f.Put("Arch Ring", new Vector3(0, archY - 0.15f, D / 2 + 0.05f), new Vector3(G + 0.4f, 0.4f, 0.2f), tStoneDark, default, false);
+        // the parapets: along the outer face (+z, out of the town) with merlons; a low one on the inner face
+        float od = D / 2 + (b.small ? 0 : 0.6f);
+        f.Put("Gate Parapet", new Vector3(0, top + ParapetH / 2, od - 0.25f), new Vector3(WW, ParapetH, 0.5f), tStone, default, true, true);
+        for (float x = -WW / 2 + 0.5f; x < WW / 2 - 0.3f; x += 2.0f)
+            f.Put("Merlon", new Vector3(x, top + ParapetH + MerlonH / 2, od - 0.25f), new Vector3(1.0f, MerlonH, 0.5f), tStone, default, true);
+        if (!b.small)
+        {
+            f.Put("Gate Parapet (inner)", new Vector3(0, top + 0.5f, -od + 0.2f), new Vector3(G, 1.0f, 0.4f), tStone, default, true);
+            foreach (int s in new[] { -1, 1 })   // turrets on the outer corners, clear of the walk
+                RoundTower(f.root, "Gate Turret", f.World(new Vector3(s * (WW / 2 + 0.4f), top - 1.5f, od + 0.4f)), 2.4f, 3.6f, true);
+        }
         if (b.water)
         {
             for (float x = -G / 2 + 0.3f; x < G / 2; x += 0.45f)   // a grille down into the water
@@ -136,60 +200,83 @@ public static partial class LuminarSceneBuilder
                 f.Put("Portcullis", new Vector3(x, archY + 0.2f, 0), new Vector3(0.1f, 0.6f, 0.1f), vIron, default, false);
             foreach (int s in new[] { -1, 1 })   // the gates, swung open against the passage walls
                 f.Put("Gate Leaf", new Vector3(s * (G / 2 - 0.1f), archY / 2 - 0.2f, -D / 2 + G / 4 + 0.2f), new Vector3(0.18f, archY - 0.4f, G / 2), vDoor, default, true);
-            ArmsCloth(f.root, new Vector3(0, H - 0.6f, D / 2 + 0.1f), Quaternion.identity, 1.4f, 1.9f, villageNow, 4f);
+            ArmsCloth(f.root, new Vector3(0, top - 0.6f, D / 2 + 0.7f), Quaternion.identity, 1.4f, 1.9f, villageNow, 4f);
             Lantern(f, new Vector3(-G / 2 - 0.4f, archY - 0.6f, D / 2 + 0.4f)); Lantern(f, new Vector3(G / 2 + 0.4f, archY - 0.6f, D / 2 + 0.4f));
         }
         f.Put("Gate Floor", new Vector3(0, -0.05f, 0), new Vector3(G, 0.12f, D), vPaving, default, false);
     }
 
-    // ---------- the curtain wall: pieces that step with the ground, crenellated, towers at the corners ----------
+    // ---------- the curtain wall: its body steps with the ground; its walk, parapet and merlons run smooth along the top ----------
     static void TownWall(Transform parent, VWall w, List<VBuilding> gates, Terrain terrain)
     {
         var root = new GameObject(w.inner ? "Bailey Wall" : "Town Wall").transform;
         root.SetParent(parent, false);
-        float H = w.height > 0 ? w.height : 7f, T = 2.2f;
+        float H = w.height > 0 ? w.height : 7f, T = w.inner ? BaileyT : WalkT;
         var pts = new List<Vector3>();
         for (int i = 0; i + 1 < w.points.Length; i += 2) pts.Add(Centre(w.points[i], w.points[i + 1]));
+        Vector3 mid = Vector3.zero; foreach (Vector3 p in pts) mid += p; mid /= pts.Count;   // the side away from here is "out"
         bool InGate(Vector3 p)
         {
             foreach (VBuilding g in gates)
             {
                 Vector3 gc = Centre(g.x, g.z), d = p - gc; d.y = 0;
-                Quaternion q = Quaternion.Euler(0, g.yaw, 0);
-                Vector3 l = Quaternion.Inverse(q) * d;
-                if (Mathf.Abs(l.x) < g.w / 2 + (g.small ? 1.6f : 3.4f) + 0.4f && Mathf.Abs(l.z) < g.d / 2 + 2.0f) return true;
+                Vector3 l = Quaternion.Inverse(Quaternion.Euler(0, g.yaw, 0)) * d;
+                if (Mathf.Abs(l.x) < g.w / 2 + (g.small ? 1.6f : 3.4f) - 0.2f && Mathf.Abs(l.z) < g.d / 2 + 2.0f) return true;
             }
             return false;
         }
-        // the wall's top: from the layout's tops (heights above the village at each corner, so it runs level instead of
-        // dropping into every hollow), else the ground plus the height
+        // the wall's top: from the layout's tops (heights above the village at each corner), else the ground plus the height
         bool hasTops = w.tops != null && w.tops.Length == pts.Count;
         float TopAt(int seg, float u, float ground) => hasTops
             ? Mathf.Max(villageCentre.y + Mathf.Lerp(w.tops[seg], w.tops[Mathf.Min(seg + 1, pts.Count - 1)], u), ground + H * 0.6f)
             : ground + H;
-        const float piece = 2.0f;
+        var towerYaws = new Dictionary<int, List<float>>();
+        void YawAt(int i, float yaw) { if (!towerYaws.ContainsKey(i)) towerYaws[i] = new List<float>(); towerYaws[i].Add(yaw); }
+        float sinceStair = 30f;
         for (int i = 0; i + 1 < pts.Count; i++)
         {
             Vector3 a = pts[i], bb = pts[i + 1], dir = bb - a; dir.y = 0;
             float len = dir.magnitude; dir /= len;
             Quaternion q = Quaternion.LookRotation(dir, Vector3.up);
-            int n = Mathf.Max(1, Mathf.RoundToInt(len / piece));
+            YawAt(i, q.eulerAngles.y); YawAt(i + 1, q.eulerAngles.y + 180f);
+            Vector3 side = q * Vector3.right;
+            float outSign = Vector3.Dot(side, ((a + bb) / 2 - mid).normalized) > 0 ? 1f : -1f;   // +1: the wall's right is outside
+            int n = Mathf.Max(1, Mathf.RoundToInt(len / 2.0f));
+            float pl = len / n;
             for (int k = 0; k < n; k++)
             {
-                Vector3 p = a + dir * ((k + 0.5f) * len / n);
+                Vector3 p = a + dir * ((k + 0.5f) * pl), p0 = a + dir * (k * pl), p1 = a + dir * ((k + 1) * pl);
                 if (InGate(p)) continue;
                 float g = GroundAt(terrain, p);
-                // the river runs under the wall at the water gate: no wall in the water
-                if (g < villageCentre.y - 2.2f && InGate(p + dir * 4f)) continue;
-                float lo = Mathf.Min(g, GroundAt(terrain, p - dir * len / n / 2), GroundAt(terrain, p + dir * len / n / 2));
-                float top = TopAt(i, (k + 0.5f) / n, g), h = top - lo + 1.0f;
-                Solid("Wall", root, new Vector3(p.x, lo - 1.0f + h / 2, p.z), new Vector3(T, h, len / n + 0.05f), q, tStone);
-                GameObject walk = Solid("Wall-walk", root, new Vector3(p.x, top + 0.05f, p.z), new Vector3(T + 0.2f, 0.12f, len / n + 0.05f), q, tStoneDark);
-                Object.DestroyImmediate(walk.GetComponent<Collider>());
-                if (k % 2 == 0)
+                if (g < villageCentre.y - 2.2f && InGate(p + dir * 4f)) continue;   // the river runs under the water gate
+                float t0 = TopAt(i, (float)k / n, GroundAt(terrain, p0)), t1 = TopAt(i, (k + 1f) / n, GroundAt(terrain, p1)), top = (t0 + t1) / 2;
+                walkTops.Add(new Vector4(p.x, p.z, top, 0));
+                float lo = Mathf.Min(g, GroundAt(terrain, p0), GroundAt(terrain, p1)), bodyTop = Mathf.Min(t0, t1) - 0.3f, h = bodyTop - lo + 1.0f;
+                Solid("Wall", root, new Vector3(p.x, lo - 1.0f + h / 2, p.z), new Vector3(T, h, pl + 0.05f), q, tStone);
+                // the walk: a ramp from one end of the piece to the other, its top surface at the wall's top
+                Vector3 w0 = new Vector3(p0.x, t0, p0.z), w1 = new Vector3(p1.x, t1, p1.z);
+                Quaternion rq = Quaternion.LookRotation(w1 - w0, Vector3.up);
+                Solid("Wall-walk", root, (w0 + w1) / 2 + Vector3.down * 0.15f, new Vector3(T + 0.1f, 0.3f, (w1 - w0).magnitude + 0.06f), rq, tStoneDark);
+                // the parapet on the outer edge, merlons on it with crenels between for the archers
+                Vector3 po = side * outSign * (T / 2 - 0.25f);
+                Solid("Parapet", root, (w0 + w1) / 2 + po + Vector3.up * ParapetH / 2, new Vector3(0.5f, ParapetH, (w1 - w0).magnitude + 0.06f), rq, tStone);
+                Solid("Merlon", root, (w0 + w1) / 2 + po + Vector3.up * (ParapetH + MerlonH / 2), new Vector3(0.5f, MerlonH, pl * 0.5f), rq, tStone);
+                // stone stairs up the inner face, now and then (never by a gate): you climb along the wall to the walk
+                sinceStair += pl;
+                float rise = top - g;
+                int steps = Mathf.CeilToInt(rise / 0.28f);
+                float run = steps * 0.34f;
+                if (!w.inner && sinceStair > 70f && rise > 1.5f && (len - (k + 1) * pl) > run + 2f && !InGate(p + dir * (run + 4f)))
                 {
-                    GameObject m = Solid("Merlon", root, new Vector3(p.x, top + 0.55f, p.z) + q * new Vector3(T / 2 - 0.25f, 0, 0) * (w.inner ? -1 : 1), new Vector3(0.45f, 1.0f, 0.9f), q, tStone);
-                    Object.DestroyImmediate(m.GetComponent<Collider>());
+                    sinceStair = 0f;
+                    Vector3 inward = -side * outSign * (T / 2 + 0.8f);
+                    for (int st = 0; st < steps; st++)   // climbing toward the far end of this stretch, the top step at the walk
+                    {
+                        Vector3 sp = p0 + dir * (pl + run - (st + 0.5f) * 0.34f) + inward;
+                        float sy = top - st * 0.28f, sg = GroundAt(terrain, sp), sh = sy - sg + 0.6f;
+                        Solid("Wall Stair", root, new Vector3(sp.x, sg - 0.6f + sh / 2, sp.z), new Vector3(1.6f, sh, 0.36f), q, tStoneDark);
+                    }
+                    var post = new GameObject("Stair to the Wall"); post.transform.SetParent(root, false); post.transform.position = p0 + inward;
                 }
             }
         }
@@ -199,15 +286,8 @@ public static partial class LuminarSceneBuilder
                 if (ti < 0 || ti >= pts.Count || InGate(pts[ti])) continue;
                 Vector3 p = pts[ti]; float g = GroundAt(terrain, p);
                 bool corner = ti == 0 || ti == pts.Count - 1 || ti % 3 == 0;
-                float tTop = TopAt(Mathf.Min(ti, pts.Count - 2), ti == pts.Count - 1 ? 1f : 0f, g) + 3.0f;   // three metres over the wall-walk
-                RoundTower(root, "Wall Tower", new Vector3(p.x, g - 1.0f, p.z), w.inner ? 4.2f : 5.6f, tTop - g + 1.0f, corner);
-                if (!corner)
-                {
-                    Vector3 top = new Vector3(p.x, tTop + 0.1f, p.z);
-                    Solid("Brazier", root, top, new Vector3(0.8f, 0.5f, 0.8f), Quaternion.identity, vIron);
-                    var fire = Solid("Brazier Fire", root, top + Vector3.up * 0.35f, new Vector3(0.55f, 0.3f, 0.55f), Quaternion.identity, tGlow);
-                    Object.DestroyImmediate(fire.GetComponent<Collider>());
-                }
+                float top = TopAt(Mathf.Min(ti, pts.Count - 2), ti == pts.Count - 1 ? 1f : 0f, g);
+                WallTower(root, new Vector3(p.x, g - 1.0f, p.z), top, w.inner ? 5.0f : 6.4f, corner, towerYaws.ContainsKey(ti) ? towerYaws[ti] : new List<float>());
             }
     }
 

@@ -313,3 +313,11 @@ Menu 6 builds them all. The art is simple on purpose: every piece is the right s
 - **Saving:** one file per slot in Unity's persistent data folder (`luminar-slot1.json`). It saves on its own (the story moving on, a find, a rest, a purchase, every minute, going through a door, quitting). F5 saves now, F9 loads the last save. Everything is kept: level, XP, gold, potions, health, where you stood, the day and hour, chapels, flags, quests and the journal.
 - **Luminar > Saves:** New game (delete slot 1), Show the save folder, and Import a browser save: copy the export code from the browser game (☰ → System → Saves → Export) and run it; level, XP, gold, potions, chapels and the journal come across. The browser game is untouched.
 - Run **menu 3 once** (so the sanctum scene exists and is in the build list), then menu 6.
+
+**Walkable walls.** Every town wall in a village is now a wall-walk:
+- A 3.4 m stone walk along the top (2.8 m on the bailey), wide enough for two soldiers to pass. Slopes become ramps, so nothing is higher than a 0.3 m step.
+- A parapet on the outer edge with merlons and crenels for archers, all with colliders.
+- Stone stairs up the inner face from the streets, about every 70 m, never beside a gate (0.28 m rise, 0.34 m run).
+- Towers are open platforms at the walk's height that the walk runs across. Corner towers have a conical roof on posts, and the others have a brazier.
+- Gatehouses have flat tops at the walk's height with a crenellated outer parapet, so the walk carries on over every gate.
+
