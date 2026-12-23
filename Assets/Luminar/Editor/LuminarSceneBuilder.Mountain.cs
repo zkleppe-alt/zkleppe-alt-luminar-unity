@@ -59,3 +59,25 @@ public static partial class LuminarSceneBuilder
         var place = t.gameObject.AddComponent<LuminarPlace>(); place.placeName = b.name; place.radius = 10f;
     }
 }
+
+public static partial class LuminarSceneBuilder
+{
+    // A flight of stone steps from h0 at its back to h1 at its front (heights above the village), down a cliff or a bank
+    static void Stairs(Transform parent, VBuilding b, Vector3 c)
+    {
+        var t = new GameObject(b.name).transform; t.SetParent(parent, false);
+        t.SetPositionAndRotation(new Vector3(c.x, villageCentre.y, c.z), Quaternion.Euler(0, b.yaw, 0));
+        var f = new Frame { root = t, floor = villageCentre.y };
+        float drop = b.h0 - b.h1;
+        int n = Mathf.Max(2, Mathf.CeilToInt(Mathf.Abs(drop) / 0.3f));
+        float run = b.d / n;
+        for (int k = 0; k < n; k++)
+        {
+            float y = b.h0 - (k + 1) * drop / n, z = -b.d / 2 + (k + 0.5f) * run;
+            f.Put("Step", new Vector3(0, y - 0.15f - 0.6f, z), new Vector3(b.w, 0.3f + 1.2f, run + 0.02f), tStoneDark);
+            if (k % 4 == 0)
+                foreach (int s in new[] { -1, 1 })
+                    f.Put("Stair Wall", new Vector3(s * (b.w / 2 + 0.25f), y + 0.3f, z), new Vector3(0.5f, 1.6f, run * 4f), tStone, default, true);
+        }
+    }
+}

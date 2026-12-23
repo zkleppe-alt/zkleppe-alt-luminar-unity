@@ -1100,8 +1100,8 @@ public static partial class LuminarSceneBuilder
         bool flat = b.style == "adobe";   // Dusthaven: mud plaster, a flat roof you could walk, a parapet, turquoise doors
         // the look by the town (style): stone (Ironhold's miners' houses: grey stone, slate), harbour (whitewash and tile),
         // beach (the Strand: pale blue planks, shingles), tar (net lofts and the smokehouse: tarred boards, slate)
-        Material wallM = b.style switch { "stone" => tStone, "granite" => tStoneDark, "beach" => hBeach, "tar" => hTar, "tree" => vLog, "adobe" => dAdobe, "timber" => aFresh, "ash" => aSoot, "marsh" => vLogDark, _ => vPlaster };
-        Material roofM = b.style switch { "stone" => tSlate, "granite" => tSlate, "beach" => vShingle, "tar" => tSlate, "tree" => vShingle, "timber" => vShingle, "ash" => aCharred, "marsh" => vStraw, _ => vTerracotta };
+        Material wallM = b.style switch { "stone" => tStone, "granite" => tStoneDark, "beach" => hBeach, "tar" => hTar, "tree" => vLog, "adobe" => dAdobe, "timber" => aFresh, "ash" => aSoot, "marsh" => vLogDark, "town" => vPlaster, _ => vPlaster };
+        Material roofM = b.style switch { "stone" => tSlate, "granite" => tSlate, "beach" => vShingle, "tar" => tSlate, "tree" => vShingle, "timber" => vShingle, "ash" => aCharred, "marsh" => vStraw, "town" => Matte("Capital Roof Blue", new Color(0.20f, 0.30f, 0.56f)), _ => vTerracotta };
         bool inside = b.home != null && b.home.bedrooms != null && b.home.bedrooms.Length > 0;
         if (!inside && b.storeys > 1) H += (b.storeys - 1) * 3.4f;   // the tall net lofts
         float doorX = W * 0.12f;
@@ -2009,6 +2009,7 @@ public static partial class LuminarSceneBuilder
                     case "cellar": CellarDoor(root, b, c, terrain, points); break;
                     case "frame": HouseFrame(root, b, c, terrain); break;
                     case "barrow": Barrow(root, b, c, terrain, points); break;
+                    case "stairs": Stairs(root, b, c); break;
                     default: Yard(root, b, c, terrain); break;
                 }
             }

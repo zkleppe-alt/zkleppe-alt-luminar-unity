@@ -23,7 +23,7 @@ HOMES = {"log", "cottage"}
 FRONT = {"log": 3.4, "cottage": 2.0, "chapel": 4.0, "inn": 1.6, "keep": 2.5, "forge": 3.0, "hall": 2.0, "mine": 4.0, "tomb": 2.0}
 # what may stand on the square, cross a lane, or go without a level pad of its own
 SMALL = {"well", "stall", "stage", "tree", "board", "bridge", "banner", "anvil", "brazier", "cart", "rack", "barrels"}
-NO_PAD = SMALL | {"pasture", "mill", "sawmill", "slag", "mine", "headframe", "smelter", "ship", "boat", "pier", "slip", "grotto", "boardwalk", "racks", "crane", "ropebridge", "stones", "firering"}
+NO_PAD = SMALL | {"pasture", "mill", "sawmill", "slag", "mine", "headframe", "smelter", "ship", "boat", "pier", "slip", "grotto", "boardwalk", "racks", "crane", "ropebridge", "stones", "firering", "stairs"}
 
 
 def face(x, z, tx, tz): return round(math.degrees(math.atan2(tx - x, tz - z)) % 360, 1)
@@ -59,6 +59,7 @@ class Village:
         self.CX, self.CZ = self.V["x"], self.V["z"]
         self.look = look
         self.B, self.LANES, self.RAILS, self.WALLS, self.FOLK, self.TREES = [], [], [], [], [], []
+        self.RAMPS = []   # lanes graded as one steady climb, end to end (after all the others)
         self.problems = []
         self.rivers = []   # (name, local points, half width)
         for r in META["rivers"]:
@@ -183,26 +184,26 @@ class Village:
             if self.square and b["kind"] not in SMALL | {"yard", "apron", "platform"}:
                 if any(self.in_square(*p) for p in cs): P.append(f"{b['name']} intrudes on the square")
         solid = [b for b in self.B if b["kind"] not in ("bridge", "banner", "yard", "apron", "camel", "palm", "platform")]
-        WATER = {"quay", "breakwater", "lighthouse", "boat", "ship", "pier", "boardwalk", "slip", "crane", "barrels", "racks"}
+        WATER = {"quay", "breakwater", "lighthouse", "boat", "ship", "pier", "boardwalk", "slip", "crane", "barrels", "racks", "stairs", "gate"}
         for i, a in enumerate(solid):
             for b in solid[i + 1:]:
                 if a["kind"] in WATER and b["kind"] in WATER: continue   # moored alongside, built onto each other
                 if a.get("deck", 0) != b.get("deck", 0) or "ropebridge" in (a["kind"], b["kind"]): continue   # up in the trees, over the ground
                 if (a["kind"] == "boardwalk") != (b["kind"] == "boardwalk") and {a["kind"], b["kind"]} & HOMES: continue   # the Strand runs past their porches
                 if self.overlap(a, b): P.append(f"{a['name']} overlaps {b['name']}")
-        for li, L in enumerate(self.LANES + self.RAILS):
+        for li, L in enumerate(self.LANES + self.RAILS + self.RAMPS):
             hit = set()
             for (ax, az), (bx, bz) in zip(L[:-1], L[1:]):
                 for t in np.linspace(0, 1, 30):
                     x, z = ax + (bx - ax) * t, az + (bz - az) * t
                     for b in self.B:
                         if b.get("deck", 0) > 0: continue
-                        if b["kind"] not in SMALL | {"pasture", "garden", "yard", "shed", "mine", "headframe", "gate", "yard", "apron", "platform", "quay", "boardwalk", "breakwater", "pier", "market", "souk", "palm", "camel", "terrace"} and self.in_core(b, x, z, 0.6): hit.add(b["name"])
+                        if b["kind"] not in SMALL | {"pasture", "garden", "yard", "shed", "mine", "headframe", "gate", "yard", "apron", "platform", "quay", "boardwalk", "breakwater", "pier", "market", "souk", "palm", "camel", "terrace", "stairs"} and self.in_core(b, x, z, 0.6): hit.add(b["name"])
             if hit: P.append(f"lane {li} runs through {sorted(hit)}")
         for w in self.WALLS:
             pts = [tuple(p) for p in np.array(w["points"]).reshape(-1, 2)]
             for b in self.B:
-                if b["kind"] in ("bridge", "gate", "banner", "yard", "apron", "platform") or b.get("wall_ok"): continue
+                if b["kind"] in ("bridge", "gate", "banner", "yard", "apron", "platform", "stairs") or b.get("wall_ok"): continue
                 if min(poly_d(*p, pts) for p in self.corners(b) + [np.array([b["x"], b["z"]])]) < 3.2: P.append(f"{b['name']} is on the town wall")
         print(f"{self.name} problems:", P or "none")
 
@@ -214,6 +215,7 @@ class Village:
         pads = sq + [dict(name=b["name"], corners=self.fp(b, 1.0), blend=5.0, **({"level": b.pop("level")} if "level" in b else {}))
                      for b in self.B if b["kind"] not in NO_PAD and not b.get("no_pad") and not b.get("deck") and not b.get("stilt")]
         grade = [dict(points=[round(float(v), 2) for p_ in L for v in p_], inner=2.2, outer=5.5) for L in self.LANES + self.RAILS]
+        grade += [dict(points=[round(float(v), 2) for p_ in L for v in p_], inner=2.4, outer=6.0, linear=True) for L in self.RAMPS]   # last: steady climbs
         clear = [[round(b["x"], 1), round(b["z"], 1), round(math.hypot(b["w"], b["d"]) / 2 + 6, 1)] for b in self.B if b["kind"] not in ("bridge",)] + self.clear
         for w in self.WALLS:
             for p in np.array(w["points"]).reshape(-1, 2): clear.append([round(float(p[0]), 1), round(float(p[1]), 1), 8.0])
@@ -226,7 +228,7 @@ class Village:
         for b in self.B:
             if b["kind"] in ("bridge", "banner", "yard", "apron", "ropebridge", "platform") or b.get("deck", 0) > 0: continue
             if self.in_core(b, x, z, pad + (FRONT.get(b["kind"], 0) / 2)): return False
-        if any(seg_d(x, z, a, b) < lane for L in self.LANES + self.RAILS for a, b in zip(L[:-1], L[1:])): return False
+        if any(seg_d(x, z, a, b) < lane for L in self.LANES + self.RAILS + self.RAMPS for a, b in zip(L[:-1], L[1:])): return False
         if any(poly_d(x, z, R) < 6 for R in self.roads): return False
         for w in self.WALLS:
             if poly_d(x, z, [tuple(p) for p in np.array(w["points"]).reshape(-1, 2)]) < 5: return False
@@ -257,7 +259,7 @@ class Village:
     # ---- out ----
     def write(self):
         out = dict(village=self.name, centre=[self.CX, self.V["y"], self.CZ], look=self.look, sea=round(float(self.sea), 2), square=self.square, market=self.market,
-                   buildings=self.B, lanes=[dict(points=[round(float(v), 2) for p in L for v in p]) for L in self.LANES],
+                   buildings=self.B, lanes=[dict(points=[round(float(v), 2) for p in L for v in p]) for L in self.LANES + self.RAMPS],
                    rails=[dict(points=[round(float(v), 2) for p in L for v in p]) for L in self.RAILS],
                    walls=self.WALLS, palisade=self.palisade, folk=self.FOLK, terrain=self.terrain(),
                    trees=[[round(float(t[0]), 2), round(float(t[1]), 2), t[2]] for t in self.TREES], **self.extra)

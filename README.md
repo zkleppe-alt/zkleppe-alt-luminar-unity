@@ -266,6 +266,12 @@ Menu 6 builds them all. The art is simple on purpose: every piece is the right s
   - The new quarter rises in fresh oak (style `timber`) round a new square: the Cinder Rest, the Emberforge, a house going up in its scaffolding, the crane and the saw-pit.
   - South of the road, the ash fields are being sown.
   - Chapter 7 runs: go to Ashfield, find the chapel, ask Widow Hagar, then reach the cellar door. The cellars come next.
+- **Stormgate (chapter 8):** the capital, where the Great River runs down through the city to the sea.
+  - A curtain wall with round towers circles the city. It has the North Gate, the East Gate, a river gate and a sea gate where the river passes, and the Harbour Stair, with stone steps down the cliff to the quay and the Royal Galley.
+  - The great square has the Capital Market Hall. The cathedral (taller tower) faces it from the south-east.
+  - The keep stands four storeys high on the castle hill in its own bailey. The Royal Way climbs to it in switchbacks (layout `RAMPS`: graded as one steady climb).
+  - The Gilded Gate Inn and the Guard Barracks are here, with townhouses (style `town`, blue roofs) on Guild Row, Harbour Street and Weavers' Lane over the river, reached by two bridges. Each townhouse has its citizen at home.
+  - Chapter 8 runs: go to Stormgate, then reach the cathedral. The way in comes next.
 - **Shadowmere (chapter 9):** the marsh town on the south shore of the black mere.
   - On the dry rise stand the chapel, the old Knights' Hall and its watch tower. The landing below them has the Mistmarket and the Lantern Rest.
   - Houses stand on stilts out over the water (layout `stilt`), joined by the Lamp Walk boardwalk with a lamp on every length.

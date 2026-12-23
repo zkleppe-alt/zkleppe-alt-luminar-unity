@@ -175,6 +175,15 @@ QUESTS = [
          ],
          journal="Ashfield’s chapel is barred. The cellars under the town — where Ashfield buries its dead — were reached from the old cooper’s cellar in the burnt quarter, its door now half-sunk in the ash. Since the dark came, a horn sounds under the ash at night, and the snow will not lie there.",
          xp=130, gold=55, next="c8"),
+    dict(id="c8", chapter=8, title="The Assembly Behind the Doors",
+         start="The cathedral of Stormgate is barred, and its seven bells are silent.",
+         steps=[
+             dict(kind="go", who="Stormgate", skipIf="chapel:7", text="Take the road to Stormgate, the capital, where the Great River meets the sea."),
+             dict(kind="go", who="Stormgate Cathedral", skipIf="chapel:7", text="Cross the great square to the cathedral."),
+             dict(kind="chapel", chapel=7, text="Find the way into the cathedral and free General Ruth. (The capital’s way in is built next.)"),
+         ],
+         journal="Stormgate’s cathedral is barred, and its seven bells have been silent since the dark came. The whole capital prays outside its doors.",
+         xp=140, gold=60, next="c9"),
     dict(id="c9", chapter=9, title="The Watch-Bell on the Isle",
          start="Black water seeps from under Shadowmere’s chapel door, though the chapel stands on the dry rise.",
          steps=[

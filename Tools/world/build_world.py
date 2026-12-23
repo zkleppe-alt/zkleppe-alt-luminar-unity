@@ -451,7 +451,7 @@ cover = [h_at(q) - prof[j] for j, q in enumerate(curve) if tun[j]]
 print(f"   rock over the tunnels: least {min(cover):.0f} m")
 
 # ---------- a level pad under every building, then the village lanes held to a walkable slope ----------
-def grade_lane(pts_m, inner, outer, vname):
+def grade_lane(pts_m, inner, outer, vname, linear=False):
     v_ = next(p_ for p_ in P.VILLAGES if p_[0] == vname)
     pts_ = [((v_[1] * MPU + x_) / MPU, ((P.MAP_H - v_[2]) * MPU + z_) / MPU) for x_, z_ in pts_m]   # plan units, y south
     pts_ = [(a_, P.MAP_H - b_) for a_, b_ in pts_]
@@ -459,6 +459,8 @@ def grade_lane(pts_m, inner, outer, vname):
     samp = np.array([h[int(np.clip(px(p)[1], 0, GH - 1)), int(np.clip(px(p)[0], 0, GW - 1))] for p in curve])
     seglen = max(np.linalg.norm(np.diff(curve, axis=0), axis=1).mean() * MPU, 0.2)
     prof = cv2.GaussianBlur(samp.reshape(1, -1).astype(np.float32), (0, 0), max(1.0, 6 / seglen)).ravel().astype(np.float64)
+    if linear:   # a ramp: a steady climb from the ground at its foot to the ground at its head (the castle gate, say)
+        prof = np.linspace(samp[0], samp[-1], len(samp))
     dmax = math.tan(math.radians(P.TRAIL_MAX_GRADE)) * seglen
     for _ in range(20000):
         dd = np.diff(prof); ex = np.sign(dd) * np.clip(np.abs(dd) - dmax, 0, None)
@@ -499,7 +501,7 @@ for vname, lay_ in LAYOUTS.items():
     T_ = lay_.get("terrain")
     if not T_: continue
     cut = [(p_["name"], level_pad(p_["corners"], p_["blend"], vname, p_.get("level"))) for p_ in T_.get("pads", [])]
-    steep = [grade_lane(np.array(g_["points"]).reshape(-1, 2).tolist(), g_["inner"], g_["outer"], vname) for g_ in T_.get("grade", [])]   # lanes last: they ramp into the pads
+    steep = [grade_lane(np.array(g_["points"]).reshape(-1, 2).tolist(), g_["inner"], g_["outer"], vname, g_.get("linear", False)) for g_ in T_.get("grade", [])]   # lanes last: they ramp into the pads
     print(f"{vname}: lanes graded (steepest {max(steep):.0f} deg), {len(cut)} pads levelled (most cut or filled: "
           + ", ".join(f"{n_} {r_:.1f} m" for n_, r_ in sorted(cut, key=lambda c: -c[1])[:3]) + ")")
 
