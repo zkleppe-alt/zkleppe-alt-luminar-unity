@@ -160,9 +160,13 @@ public static partial class LuminarSceneBuilder
         Object.DestroyImmediate(go.transform.Find("Facing").gameObject);
         Object.DestroyImmediate(go.transform.Find("Visual").gameObject);
         LuminarRig rig = BuildKnight(go.transform);
-        bool body = People() != null;                  // his own body (Art/People), fitted to his frame, then the armour over it
-        if (DressHero(go.transform, rig, body) && body)  // the concept knight (Art/Knight) over the rig; boxes without it
-            WearBody(go, rig, "knight", "Knight", 1f, fitToRig: true);
+        // the knight as the browser game makes him (Art/Knight/hero.bytes: his body and the fitted Templar set); failing that,
+        // the sculpt over the Superhero body; failing that, the boxes
+        if (!DressBrowserHero(go.transform, rig))
+        {
+            bool body = People() != null;
+            if (DressHero(go.transform, rig, body) && body) WearBody(go, rig, "knight", "Knight", 1f, fitToRig: true);
+        }
         var knight = go.AddComponent<LuminarKnight>(); // adds LuminarHealth (100 HP)
         go.AddComponent<LuminarMenu>();                // I: character, gear, items, skills, quests, map, system
         return knight;
