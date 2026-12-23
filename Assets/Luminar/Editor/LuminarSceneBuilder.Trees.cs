@@ -113,7 +113,13 @@ public static partial class LuminarSceneBuilder
 
         var go = new GameObject(name);
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
-        go.AddComponent<MeshRenderer>().sharedMaterials = mats.ToArray();
+        var renderer = go.AddComponent<MeshRenderer>();
+        renderer.sharedMaterials = mats.ToArray();
+        // a one-level LOD group: the terrain then treats it as a mesh tree (no billboard, no Soft Occlusion shader
+        // wanted, no warning), drawn until it's a speck on the screen
+        var lods = go.AddComponent<LODGroup>();
+        lods.SetLODs(new[] { new LOD(0.004f, new Renderer[] { renderer }) });
+        lods.RecalculateBounds();
         if (colliderR > 0)
         {
             var cap = go.AddComponent<CapsuleCollider>();
