@@ -235,6 +235,14 @@ Menu 6 builds them all. The art is simple on purpose: every piece is the right s
   - A curtain wall with round towers circles the town. It has the East Gate (the Hearthvale road), the Beck Gate (the Saltmere road), the water gate and a postern, and the cliff closes it on the north-east.
   - The stone homes have their folk and one find each, from the browser's interiors.
   - Chapter 2 runs: go to Ironhold, find the chapel barred, ask Old Dov the collier, then reach the Deepcut. Its galleries come next.
+- **Saltmere (chapter 3):** the harbour town on its headland between the sea and the lagoon.
+  - The square is on the height where the roads meet, and Harbour Street runs down to the quay.
+  - The harbour has its basin, two stone breakwaters (the generator raises their ground, so you can walk them), the lighthouse, the fish market, the chandlery, and the treadwheel crane on the traders' quay.
+  - Two ships are in from other lands: the Carrack of Tarshish and the Dhow of Sheba, their merchants on the breakwater. The fishing fleet and your boat (the blue thwart) lie by the water steps.
+  - South-east along the shore are the smokehouse and racks, the net lofts and the boatyard slip, then the beach, the long pier and the Strand of beach houses.
+  - The chapel stands on its bluff over the lagoon. Out west, the Gull Head and its grotto can only be reached by boat.
+  - `shores.json` keeps the sea's edge as the land lay before the harbour was built, so the layout doesn't drift when the quays change the shore.
+  - Chapter 3 runs: go to Saltmere, find the chapel, ask Fisherman Abner, then ask Bart for your boat. The grotto and the sea-stair come next.
 
 ### The flag of Luminar
 - Zak's shield patch as the browser game flies it (ARMS, V215): the crown and its cross over the cart-wheel, the wreath of thorns, the three drops, ΧΡΙCΤΟC ΒΑCΙΛΕΥC arched over all, in each town's own colours. `Tools/art/capture/capture_arms.py` takes every town's flag from the browser game into `Art/Arms/`.

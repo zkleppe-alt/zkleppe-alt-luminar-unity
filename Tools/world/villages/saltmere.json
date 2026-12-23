@@ -1,0 +1,2322 @@
+{
+ "village": "Saltmere",
+ "centre": [
+  342.0,
+  32.04,
+  1083.0
+ ],
+ "look": "harbour",
+ "sea": -12.04,
+ "square": {
+  "x": -16.0,
+  "z": -8.0,
+  "w": 30.0,
+  "d": 24.0,
+  "yaw": 225.0
+ },
+ "buildings": [
+  {
+   "kind": "well",
+   "name": "The Square Well",
+   "x": -11.76,
+   "z": -12.24,
+   "yaw": 0.0,
+   "w": 2.4,
+   "d": 2.4
+  },
+  {
+   "kind": "stall",
+   "name": "Market Stall 1",
+   "x": -13.53,
+   "z": -21.08,
+   "yaw": 45.0,
+   "w": 5.44,
+   "d": 3.52
+  },
+  {
+   "kind": "stall",
+   "name": "Market Stall 2",
+   "x": -18.47,
+   "z": -16.13,
+   "yaw": 45.0,
+   "w": 5.44,
+   "d": 3.52
+  },
+  {
+   "kind": "stall",
+   "name": "Market Stall 3",
+   "x": -23.42,
+   "z": -11.18,
+   "yaw": 45.0,
+   "w": 5.44,
+   "d": 3.52
+  },
+  {
+   "kind": "stall",
+   "name": "Market Stall 4",
+   "x": -2.92,
+   "z": -10.47,
+   "yaw": 225.0,
+   "w": 5.44,
+   "d": 3.52
+  },
+  {
+   "kind": "stall",
+   "name": "Market Stall 5",
+   "x": -7.87,
+   "z": -5.53,
+   "yaw": 225.0,
+   "w": 5.44,
+   "d": 3.52
+  },
+  {
+   "kind": "stall",
+   "name": "Market Stall 6",
+   "x": -12.82,
+   "z": -0.58,
+   "yaw": 225.0,
+   "w": 5.44,
+   "d": 3.52
+  },
+  {
+   "kind": "board",
+   "name": "The Notice Board",
+   "x": -30.14,
+   "z": -6.59,
+   "yaw": 45.0,
+   "w": 1.8,
+   "d": 0.3
+  },
+  {
+   "kind": "banner",
+   "name": "Square Banner 1",
+   "x": -13.88,
+   "z": -24.97,
+   "yaw": 225.0,
+   "w": 0.4,
+   "d": 0.4
+  },
+  {
+   "kind": "banner",
+   "name": "Square Banner 2",
+   "x": -32.97,
+   "z": -5.88,
+   "yaw": 225.0,
+   "w": 0.4,
+   "d": 0.4
+  },
+  {
+   "kind": "chapel",
+   "name": "Saltmere Chapel",
+   "x": 50.0,
+   "z": 22.0,
+   "yaw": 245.0,
+   "w": 12.8,
+   "d": 20.8
+  },
+  {
+   "kind": "quay",
+   "name": "The Quay",
+   "x": -90.53,
+   "z": -64.9,
+   "yaw": 140.6,
+   "w": 7.0,
+   "d": 64.0,
+   "side": 1.0
+  },
+  {
+   "kind": "breakwater",
+   "name": "The West Breakwater",
+   "x": -134.35,
+   "z": -51.7,
+   "yaw": 235.5,
+   "w": 6.0,
+   "d": 47.16558597112941
+  },
+  {
+   "kind": "breakwater",
+   "name": "The West Breakwater Head",
+   "x": -147.12,
+   "z": -80.3,
+   "yaw": 165.7,
+   "w": 6.0,
+   "d": 35.34015563067033
+  },
+  {
+   "kind": "lighthouse",
+   "name": "The Lighthouse",
+   "x": -142.4,
+   "z": -101.0,
+   "yaw": 0.0,
+   "w": 6.0,
+   "d": 6.0
+  },
+  {
+   "kind": "breakwater",
+   "name": "The East Breakwater",
+   "x": -85.58,
+   "z": -104.81,
+   "yaw": 236.5,
+   "w": 6.0,
+   "d": 39.20082779738204
+  },
+  {
+   "kind": "ship",
+   "name": "The Carrack of Tarshish",
+   "x": -129.8,
+   "z": -59.61,
+   "yaw": 230.6,
+   "w": 8.0,
+   "d": 26.0,
+   "rig": "carrack"
+  },
+  {
+   "kind": "ship",
+   "name": "The Dhow of Sheba",
+   "x": -139.05,
+   "z": -81.44,
+   "yaw": 156.6,
+   "w": 6.0,
+   "d": 18.0,
+   "rig": "dhow"
+  },
+  {
+   "kind": "boat",
+   "name": "Fishing Boat 1",
+   "x": -101.13,
+   "z": -78.77,
+   "yaw": 260.6,
+   "w": 2.4,
+   "d": 6.5
+  },
+  {
+   "kind": "boat",
+   "name": "Fishing Boat 2",
+   "x": -102.52,
+   "z": -92.85,
+   "yaw": 310.6,
+   "w": 2.4,
+   "d": 6.5
+  },
+  {
+   "kind": "boat",
+   "name": "Fishing Boat 3",
+   "x": -116.4,
+   "z": -82.25,
+   "yaw": 10.6,
+   "w": 2.4,
+   "d": 6.5
+  },
+  {
+   "kind": "boat",
+   "name": "Fishing Boat 4",
+   "x": -86.62,
+   "z": -90.15,
+   "yaw": 70.6,
+   "w": 2.4,
+   "d": 6.5
+  },
+  {
+   "kind": "boat",
+   "name": "Your Boat",
+   "x": -89.98,
+   "z": -77.38,
+   "yaw": 140.6,
+   "w": 2.2,
+   "d": 5.5,
+   "yours": true
+  },
+  {
+   "kind": "crane",
+   "name": "The Treadwheel Crane",
+   "x": -105.87,
+   "z": -43.85,
+   "yaw": 230.6,
+   "w": 4.0,
+   "d": 4.0
+  },
+  {
+   "kind": "barrels",
+   "name": "Cargo",
+   "x": -101.43,
+   "z": -49.26,
+   "yaw": 30.0,
+   "w": 1.6,
+   "d": 1.6
+  },
+  {
+   "kind": "barrels",
+   "name": "Cargo",
+   "x": -108.65,
+   "z": -39.67,
+   "yaw": 70.0,
+   "w": 1.6,
+   "d": 1.6
+  },
+  {
+   "kind": "market",
+   "name": "The Fish Market",
+   "x": -83.79,
+   "z": -54.19,
+   "yaw": 230.6,
+   "w": 13.0,
+   "d": 7.0,
+   "resident": "The fishmonger",
+   "lines": [
+    "Caught fresh this morning!",
+    "Herring, mackerel, a crab the size of your shield. The sea gives, knight."
+   ]
+  },
+  {
+   "kind": "cottage",
+   "name": "The Chandlery",
+   "x": -69.56,
+   "z": -68.38,
+   "yaw": 230.6,
+   "w": 12.48,
+   "d": 9.57,
+   "style": "harbour",
+   "resident": "Chandler Silas",
+   "lines": [
+    "Rope, pitch, hooks and lamp-oil. Everything a boat needs but courage.",
+    "Your boat’s the little one with the blue thwart, moored by the steps. Harbourmaster Bart had her brought round."
+   ]
+  },
+  {
+   "kind": "cottage",
+   "name": "The Harbourmaster's House",
+   "x": -58.63,
+   "z": -80.11,
+   "yaw": 230.6,
+   "w": 12.48,
+   "d": 9.57,
+   "style": "harbour",
+   "home": {
+    "id": "sm_harbour",
+    "trade": "watch",
+    "bedrooms": [
+     "double",
+     "study"
+    ],
+    "folk": [
+     {
+      "name": "The harbourmaster's wife",
+      "look": "peasantF",
+      "at": "hearth",
+      "lines": [
+       "He keeps the tide-book on the kitchen table. I keep the kettle on it."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "book",
+     "who": "The tide-book",
+     "lines": [
+      "A thick book of tides in Bart’s square hand, slack water marked for every day of the year. On the first page:",
+      "“He gathereth the waters of the sea together as an heap.” — Psalm 33:7"
+     ],
+     "journal": "Harbourmaster Bart of Saltmere keeps the tide-book, Psalm 33:7 on its first page: “He gathereth the waters of the sea together.”",
+     "give": "",
+     "at": "table"
+    }
+   }
+  },
+  {
+   "kind": "inn",
+   "name": "The Salty Anchor",
+   "x": -86.16,
+   "z": -27.67,
+   "yaw": 230.6,
+   "w": 14.4,
+   "d": 10.56,
+   "folk": [
+    {
+     "name": "The innkeeper",
+     "look": "peasant",
+     "at": "bar",
+     "lines": [
+      "Best chowder on the coast. Rest easy.",
+      "Ships’ crews off the Tarshish boat in the corner. Don’t play dice with them."
+     ]
+    },
+    {
+     "name": "A patron",
+     "look": "peasant",
+     "at": "table",
+     "lines": [
+      "Chowder first. Questions later."
+     ]
+    },
+    {
+     "name": "A guest off the ships",
+     "look": "peasant",
+     "at": "guest",
+     "lines": [
+      "Sailed in at dawn. This coast sings, doesn't it?"
+     ]
+    },
+    {
+     "name": "A hooded stranger",
+     "look": "elder",
+     "at": "corner",
+     "lines": [
+      "…",
+      "Work for a blade like yours, if you have the stomach. Not tonight."
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "cottage",
+   "name": "The Smokehouse",
+   "x": -46.72,
+   "z": -96.21,
+   "yaw": 230.6,
+   "w": 10.4,
+   "d": 9.57,
+   "style": "tar",
+   "smoke": true,
+   "resident": "The smoker",
+   "lines": [
+    "Oak chips and patience. Three days, and a herring becomes a kipper. Don’t ask me how. Don’t open the door."
+   ]
+  },
+  {
+   "kind": "racks",
+   "name": "Drying Racks",
+   "x": -52.46,
+   "z": -111.27,
+   "yaw": 230.6,
+   "w": 8.0,
+   "d": 2.0
+  },
+  {
+   "kind": "cottage",
+   "name": "Net Loft 1",
+   "x": -37.83,
+   "z": -107.03,
+   "yaw": 230.6,
+   "w": 8.32,
+   "d": 9.57,
+   "style": "tar",
+   "storeys": 3,
+   "label": "Net Loft",
+   "resident": "A net-hand",
+   "lines": [
+    "Nets up here to dry, out of the rats’ reach. Mind the hatch."
+   ]
+  },
+  {
+   "kind": "cottage",
+   "name": "Net Loft 2",
+   "x": -30.86,
+   "z": -115.53,
+   "yaw": 230.6,
+   "w": 8.32,
+   "d": 9.57,
+   "style": "tar",
+   "storeys": 3,
+   "label": "Net Loft",
+   "resident": "A net-hand",
+   "lines": [
+    "Nets up here to dry, out of the rats’ reach. Mind the hatch."
+   ]
+  },
+  {
+   "kind": "cottage",
+   "name": "Net Loft 3",
+   "x": -23.88,
+   "z": -124.03,
+   "yaw": 230.6,
+   "w": 8.32,
+   "d": 9.57,
+   "style": "tar",
+   "storeys": 3,
+   "label": "Net Loft",
+   "resident": "A net-hand",
+   "lines": [
+    "Nets up here to dry, out of the rats’ reach. Mind the hatch."
+   ]
+  },
+  {
+   "kind": "slip",
+   "name": "The Boatyard Slip",
+   "x": -31.86,
+   "z": -147.4,
+   "yaw": 230.6,
+   "w": 5.0,
+   "d": 16.0
+  },
+  {
+   "kind": "cottage",
+   "name": "The Boatwright's House",
+   "x": -19.66,
+   "z": -92.46,
+   "yaw": 192.0,
+   "w": 11.44,
+   "d": 9.57,
+   "style": "harbour",
+   "home": {
+    "id": "sm_home8",
+    "trade": "carpenter",
+    "bedrooms": [
+     "double",
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "Boatwright Ebed",
+      "look": "peasant",
+      "at": "trade",
+      "lines": [
+       "Oak for the keel, larch for the planks, and patience for the rest."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "boat",
+     "who": "A model of a boat",
+     "lines": [
+      "A model boat on the bench, every rib in place, the planking half on so you can see inside her.",
+      "Painted along her keel: “Make thee an ark of gopher wood.” — Genesis 6:14"
+     ],
+     "journal": "Boatwright Ebed of Saltmere models every boat before he builds it, and paints Genesis 6:14 along the model’s keel: “Make thee an ark.”",
+     "give": "",
+     "at": "trade"
+    }
+   }
+  },
+  {
+   "kind": "pier",
+   "name": "The Long Pier",
+   "x": -0.0,
+   "z": -174.5,
+   "yaw": 180.0,
+   "w": 3.4,
+   "d": 80.0,
+   "head": true
+  },
+  {
+   "kind": "watchtower",
+   "name": "The Lifeguard's Tower",
+   "x": 14.38,
+   "z": -136.73,
+   "yaw": 174.0,
+   "w": 3.84,
+   "d": 3.84
+  },
+  {
+   "kind": "cottage",
+   "name": "The Surf Shack",
+   "x": 5.93,
+   "z": -112.84,
+   "yaw": 177.0,
+   "w": 11.44,
+   "d": 9.57,
+   "style": "beach",
+   "home": {
+    "id": "sm_home3",
+    "trade": "sailor",
+    "bedrooms": [
+     "twin"
+    ],
+    "folk": [
+     {
+      "name": "Surfer Asa",
+      "look": "peasant",
+      "at": "hearth",
+      "lines": [
+       "The swell comes in off the deep water and stands up on the bar by the pier. Best wave in the realm. Ask anyone."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "The Lifeguard's House",
+   "x": 21.59,
+   "z": -122.59,
+   "yaw": 170.0,
+   "w": 11.44,
+   "d": 9.57,
+   "style": "beach",
+   "home": {
+    "id": "sm_home4",
+    "trade": "watch",
+    "bedrooms": [
+     "single",
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "Lifeguard Mara",
+      "look": "peasantF",
+      "at": "table",
+      "lines": [
+       "I watch the water from the tower all day. Kids, crabbers, fools on boards. I have not lost one yet."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "rope",
+     "who": "A coiled rescue line",
+     "lines": [
+      "A rescue line coiled on its peg, a cork ring on the end, ready.",
+      "On the ring: “He drew me out of many waters.” — Psalm 18:16"
+     ],
+     "journal": "Lifeguard Mara keeps a rescue line ready with Psalm 18:16 on its ring: “He drew me out of many waters.”",
+     "give": "",
+     "at": "right"
+    }
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "Old Peter's Cottage",
+   "x": 40.8,
+   "z": -133.44,
+   "yaw": 163.0,
+   "w": 11.44,
+   "d": 9.57,
+   "style": "beach",
+   "home": {
+    "id": "sm_home5",
+    "trade": "sailor",
+    "bedrooms": [
+     "double"
+    ],
+    "folk": [
+     {
+      "name": "Old Peter's grandson",
+      "look": "child",
+      "at": "hearth",
+      "lines": [
+       "Grandpa talks to Grandma Dorcas every night. She’s been gone fifteen years."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "book",
+     "who": "Old Peter’s sword, and a letter",
+     "lines": [
+      "An old soldier’s sword wrapped in sailcloth in the chest, and on it a letter in a woman’s hand, read soft.",
+      "“Lord, if it be thou, bid me come unto thee on the water.” — Matthew 14:28. Underneath: “You always did jump in first. — D.”"
+     ],
+     "journal": "Old Peter of Saltmere keeps his sword in the chest with his wife Dorcas’s letter: Matthew 14:28, “bid me come unto thee on the water.”",
+     "give": "",
+     "at": "chest"
+    }
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "The Shell-seller's House",
+   "x": 66.32,
+   "z": -148.95,
+   "yaw": 156.0,
+   "w": 11.44,
+   "d": 9.57,
+   "style": "beach",
+   "home": {
+    "id": "sm_home6",
+    "trade": "family",
+    "bedrooms": [
+     "double",
+     "twin"
+    ],
+    "folk": [
+     {
+      "name": "Shell-seller Joanna",
+      "look": "peasantF",
+      "at": "table",
+      "lines": [
+       "Every shell on this beach was a house once. Something lived in it. I think about that."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "Rhoda and Jonah's House",
+   "x": 104.51,
+   "z": -174.01,
+   "yaw": 149.0,
+   "w": 11.44,
+   "d": 9.57,
+   "style": "beach",
+   "home": {
+    "id": "sm_home7",
+    "trade": "family",
+    "bedrooms": [
+     "double",
+     "twin"
+    ],
+    "folk": [
+     {
+      "name": "Their aunt",
+      "look": "peasantF",
+      "at": "hearth",
+      "lines": [
+       "Jonah will climb anything. Rhoda worries enough for both of them."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kind": "boardwalk",
+   "name": "The Strand 1",
+   "x": -0.98,
+   "z": -119.2,
+   "yaw": 112.6,
+   "w": 3.0,
+   "d": 7.1284619342016065,
+   "label": ""
+  },
+  {
+   "kind": "boardwalk",
+   "name": "The Strand 2",
+   "x": 5.44,
+   "z": -122.87,
+   "yaw": 125.6,
+   "w": 3.0,
+   "d": 8.5419899287582,
+   "label": ""
+  },
+  {
+   "kind": "boardwalk",
+   "name": "The Strand 3",
+   "x": 12.21,
+   "z": -126.62,
+   "yaw": 111.8,
+   "w": 3.0,
+   "d": 7.863095872357529,
+   "label": ""
+  },
+  {
+   "kind": "boardwalk",
+   "name": "The Strand 4",
+   "x": 19.59,
+   "z": -130.72,
+   "yaw": 124.7,
+   "w": 3.0,
+   "d": 9.914662369206813,
+   "label": ""
+  },
+  {
+   "kind": "boardwalk",
+   "name": "The Strand 5",
+   "x": 27.62,
+   "z": -135.41,
+   "yaw": 115.6,
+   "w": 3.0,
+   "d": 9.528822487046176,
+   "label": ""
+  },
+  {
+   "kind": "boardwalk",
+   "name": "The Strand 6",
+   "x": 36.34,
+   "z": -140.08,
+   "yaw": 120.3,
+   "w": 3.0,
+   "d": 11.093591538861023,
+   "label": "The Strand"
+  },
+  {
+   "kind": "boardwalk",
+   "name": "The Strand 7",
+   "x": 45.89,
+   "z": -145.15,
+   "yaw": 115.7,
+   "w": 3.0,
+   "d": 11.331152729698736,
+   "label": ""
+  },
+  {
+   "kind": "boardwalk",
+   "name": "The Strand 8",
+   "x": 56.39,
+   "z": -150.5,
+   "yaw": 118.1,
+   "w": 3.0,
+   "d": 13.065299048976296,
+   "label": ""
+  },
+  {
+   "kind": "boardwalk",
+   "name": "The Strand 9",
+   "x": 68.72,
+   "z": -157.65,
+   "yaw": 121.7,
+   "w": 3.0,
+   "d": 16.240858562590596,
+   "label": ""
+  },
+  {
+   "kind": "boardwalk",
+   "name": "The Strand 10",
+   "x": 83.41,
+   "z": -166.78,
+   "yaw": 122.0,
+   "w": 3.0,
+   "d": 19.156665481902692,
+   "label": ""
+  },
+  {
+   "kind": "boardwalk",
+   "name": "The Strand 11",
+   "x": 100.77,
+   "z": -177.6,
+   "yaw": 121.8,
+   "w": 3.0,
+   "d": 22.549826184419604,
+   "label": ""
+  },
+  {
+   "kind": "boardwalk",
+   "name": "The Strand 12",
+   "x": 122.05,
+   "z": -191.0,
+   "yaw": 122.5,
+   "w": 3.0,
+   "d": 28.537649155535355,
+   "label": ""
+  },
+  {
+   "kind": "cottage",
+   "name": "Fisher's Cottage",
+   "x": -45.33,
+   "z": -17.11,
+   "yaw": 151.4,
+   "w": 11.44,
+   "d": 9.57,
+   "style": "harbour",
+   "home": {
+    "id": "sm_home1",
+    "trade": "sailor",
+    "bedrooms": [
+     "double",
+     "twin"
+    ],
+    "folk": [
+     {
+      "name": "Old Fisher",
+      "look": "elder",
+      "at": "hearth",
+      "lines": [
+       "The sea gives, the sea takes.",
+       "My boys are out on the boats. I mend the pots and watch the weather."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "net",
+     "who": "A folded net with a float tied to it",
+     "lines": [
+      "A fishing net, folded neat, one cork float tied off on its own with red thread.",
+      "Burned into the float: “Cast the net on the right side of the ship, and ye shall find.” — John 21:6"
+     ],
+     "journal": "The Old Fisher of Saltmere keeps a float tied off on his net with John 21:6: “Cast the net on the right side of the ship, and ye shall find.”",
+     "give": "",
+     "at": "table"
+    }
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "Netmender's Hut",
+   "x": -35.67,
+   "z": -38.04,
+   "yaw": 331.4,
+   "w": 11.44,
+   "d": 9.57,
+   "style": "harbour",
+   "home": {
+    "id": "sm_home2",
+    "trade": "weaver",
+    "bedrooms": [
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "The netmender",
+      "look": "peasantF",
+      "at": "trade",
+      "lines": [
+       "A torn net catches nothing. Patience.",
+       "Every knot I tie, I say a name. The whole harbour’s in these nets."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "net",
+     "who": "A net needle and twine",
+     "lines": [
+      "A wooden netting needle wound with tarred twine, and a half-mended net across the frame.",
+      "Cut on the needle: “Follow me, and I will make you fishers of men.” — Matthew 4:19"
+     ],
+     "journal": "Saltmere’s netmender cuts Matthew 4:19 on her netting needle: “Follow me, and I will make you fishers of men.”",
+     "give": "",
+     "at": "trade"
+    }
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "The Sailmaker's Cottage",
+   "x": -63.09,
+   "z": -26.8,
+   "yaw": 151.4,
+   "w": 11.44,
+   "d": 9.57,
+   "style": "harbour",
+   "home": {
+    "id": "sm_home9",
+    "trade": "weaver",
+    "bedrooms": [
+     "double"
+    ],
+    "folk": [
+     {
+      "name": "Sailmaker Tabitha",
+      "look": "peasantF",
+      "at": "trade",
+      "lines": [
+       "A good sail is a prayer you can see. Well. That’s what my mother said."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "cloth",
+     "who": "A sail on the floor",
+     "lines": [
+      "A new sail spread across the floor, half its seams sewn, a palm-thimble left on it.",
+      "Stitched into the corner patch: “The wind bloweth where it listeth.” — John 3:8"
+     ],
+     "journal": "Sailmaker Tabitha of Saltmere stitches John 3:8 into every sail’s corner patch: “The wind bloweth where it listeth.”",
+     "give": "",
+     "at": "trade"
+    }
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "The Cooper's House",
+   "x": -56.17,
+   "z": -49.23,
+   "yaw": 331.4,
+   "w": 11.44,
+   "d": 9.57,
+   "style": "harbour",
+   "home": {
+    "id": "sm_home10",
+    "trade": "cooper",
+    "bedrooms": [
+     "double",
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "Cooper Hiram",
+      "look": "peasant",
+      "at": "trade",
+      "lines": [
+       "Herring barrels. Ten thousand of them, give or take. I stopped counting. The General never did."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "The Widow's House",
+   "x": -52.0,
+   "z": 8.0,
+   "yaw": 120.0,
+   "w": 11.44,
+   "d": 9.57,
+   "style": "harbour",
+   "resident": "Widow Naamah",
+   "lines": [
+    "My man went out under the Gull Head with old Mattan’s father, forty years since, and came home. That’s the right way round."
+   ]
+  },
+  {
+   "kind": "grotto",
+   "name": "The Gull Head",
+   "x": -163.35,
+   "z": 22.91,
+   "yaw": 118.0,
+   "w": 26.0,
+   "d": 30.0,
+   "label": "THE GULL HEAD",
+   "lines": [
+    "The Gull Head: a fist of black rock in the sea, white with birds. Under it an arch goes in, and the swell runs in after it.",
+    "There is no path round the Head. You go by boat, or you don’t go."
+   ]
+  }
+ ],
+ "lanes": [
+  {
+   "points": [
+    -25.9,
+    1.9,
+    20.0,
+    8.0,
+    39.67,
+    17.18
+   ]
+  },
+  {
+   "points": [
+    -101.89,
+    -43.17,
+    -92.62,
+    -53.68,
+    -73.59,
+    -76.87,
+    -57.34,
+    -95.87,
+    -41.87,
+    -115.51,
+    -25.62,
+    -134.52,
+    -19.13,
+    -140.84,
+    -4.12,
+    -118.91
+   ]
+  },
+  {
+   "points": [
+    -20.9,
+    -98.31,
+    -23.4,
+    -110.06
+   ]
+  },
+  {
+   "points": [
+    -6.1,
+    -17.9,
+    -40.0,
+    6.0,
+    -46.82,
+    5.01
+   ]
+  },
+  {
+   "points": [
+    -23.42,
+    -18.25,
+    -91.74,
+    -55.54
+   ]
+  }
+ ],
+ "rails": [],
+ "walls": [],
+ "folk": [
+  {
+   "name": "Fishwife Leah",
+   "look": "peasantF",
+   "at": "The Fish Market",
+   "lines": [
+    "The chapel’s barred and it weeps salt water. Ask Fisherman Abner on the quay about the Gull Head — he rowed the dead in, in his day.",
+    "At the turn of the tide there’s a bell from under the Gull Head. Small, like a ship’s bell. Clear as you like across the harbour.",
+    "There is no bell in there, knight. There never was."
+   ],
+   "after": [
+    "The bell under the Gull Head still rings at the turn of the tide. But it’s the brothers ringing it now, and it sounds glad."
+   ],
+   "offset": [
+    -5.41,
+    -4.44
+   ],
+   "face": 230.6
+  },
+  {
+   "name": "Fisherman Abner",
+   "look": "peasant",
+   "at": "The Quay",
+   "lines": [
+    "When a Saltmere man died, we rowed him out to the Gull Head at slack water and in under the arch to the landing. The brothers met us there and carried him down the sea-stair.",
+    "There’s no path round the Head. Never was. You go by boat, or you don’t go.",
+    "Nobody has rowed in since the dark came. Nobody will."
+   ],
+   "after": [
+    "They rowed old Mattan in under the Gull Head last week, the way it was done. The brothers met us on the landing. First time since the dark."
+   ],
+   "offset": [
+    -5.96,
+    8.05
+   ],
+   "face": 320.0
+  },
+  {
+   "name": "Tobit",
+   "look": "child",
+   "at": "The Quay",
+   "lines": [
+    "Jonah rowed his uncle’s skiff in under the Gull Head after crabs! He says there’s a landing in there with steps going down into the rock.",
+    "Rhoda boxed his ears. I’d have gone with him."
+   ],
+   "after": [
+    "Jonah says you came down the steps with a lamp and brought him home. Is it true you rang the tide out?"
+   ],
+   "offset": [
+    3.42,
+    -4.95
+   ],
+   "face": 230.6
+  },
+  {
+   "name": "Harbourmaster Bart",
+   "look": "soldier",
+   "at": "The Quay",
+   "lines": [
+    "Your boat, knight? The little one with the blue thwart, by the steps. If you’ve left her somewhere you can’t walk to, say the word and the harbour lads will row her round.",
+    "Tide-book says slack water at noon. That’s when you’d row for the Gull Head — if you were fool enough."
+   ],
+   "work": true,
+   "offset": [
+    8.0,
+    -8.95
+   ],
+   "face": 244.6
+  },
+  {
+   "name": "Surfer Zeb",
+   "look": "peasant",
+   "at": "The Long Pier",
+   "lines": [
+    "Paddle out past the shallows by the pier and wait for the set. The third wave’s always the best."
+   ],
+   "offset": [
+    4.59,
+    43.6
+   ],
+   "face": 178.0
+  },
+  {
+   "name": "Old Peter",
+   "look": "elder",
+   "at": "Old Peter's Cottage",
+   "lines": [
+    "The Lord walked on water, son. I just try to stand on it a little longer each day.",
+    "Forty years I wore the armour. Now the tide does my sparring.",
+    "Every wave ends on the shore, lad. Ride it anyway — that is faith."
+   ],
+   "offset": [
+    -4.92,
+    -10.66
+   ],
+   "face": 166.0
+  },
+  {
+   "name": "An old sailor",
+   "look": "elder",
+   "at": "The Salty Anchor",
+   "lines": [
+    "Sailed these waters thirty years, I have.",
+    "Lighthouse keeper lights her at dusk. Forty steps up and round. My knees did it once."
+   ],
+   "offset": [
+    1.43,
+    -14.35
+   ],
+   "face": 230.6
+  },
+  {
+   "name": "A boy with a board",
+   "look": "child",
+   "at": "The Surf Shack",
+   "lines": [
+    "One day I’ll surf the big swells out there!"
+   ],
+   "offset": [
+    3.31,
+    -19.38
+   ],
+   "face": 176.0
+  },
+  {
+   "name": "The lighthouse keeper",
+   "look": "peasant",
+   "at": "The Lighthouse",
+   "lines": [
+    "Forty-one steps to the lamp. I count them every night.",
+    "“Let your light so shine before men.” My father carved it on the lamp-house door. It's the only sermon a lighthouse knows."
+   ],
+   "work": true,
+   "offset": [
+    0.56,
+    5.63
+   ],
+   "face": 221.2
+  },
+  {
+   "name": "Merchant Elishah of Tarshish",
+   "look": "peasant",
+   "at": "The West Breakwater",
+   "lines": [
+    "Silver, iron, tin and lead — Tarshish trades in all of it. And we carry back your herring, God help us.",
+    "Your Jonah tried to sail with us once, the old stories say. We had a bad crossing."
+   ],
+   "work": true,
+   "offset": [
+    0.7,
+    -0.07
+   ],
+   "face": 153.8
+  },
+  {
+   "name": "Merchant Sabtah of Sheba",
+   "look": "elder",
+   "at": "The West Breakwater Head",
+   "lines": [
+    "Frankincense, gold, and spices you have no names for. Smell that.",
+    "A queen of ours came north once to test a wise king with hard questions. She went home amazed."
+   ],
+   "work": true,
+   "offset": [
+    2.16,
+    -3.4
+   ],
+   "face": 69.1
+  }
+ ],
+ "terrain": {
+  "relief": [
+   {
+    "kind": "hill",
+    "x": 50.0,
+    "z": 22.0,
+    "r": 20.0,
+    "h": 1.5
+   }
+  ],
+  "pads": [
+   {
+    "name": "The Town Square",
+    "corners": [
+     [
+      4.51,
+      -10.12
+     ],
+     [
+      -13.88,
+      -28.51
+     ],
+     [
+      -18.12,
+      12.51
+     ],
+     [
+      -36.51,
+      -5.88
+     ]
+    ],
+    "blend": 6.0
+   },
+   {
+    "name": "Saltmere Chapel",
+    "corners": [
+     [
+      63.46,
+      20.11
+     ],
+     [
+      39.17,
+      8.79
+     ],
+     [
+      57.2,
+      33.52
+     ],
+     [
+      32.92,
+      22.2
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Quay",
+    "corners": [
+     [
+      -108.0,
+      -36.54
+     ],
+     [
+      -66.11,
+      -87.54
+     ],
+     [
+      -114.95,
+      -42.26
+     ],
+     [
+      -73.06,
+      -93.26
+     ]
+    ],
+    "blend": 5.0,
+    "level": -10.239999999999998
+   },
+   {
+    "name": "The West Breakwater",
+    "corners": [
+     [
+      -111.83,
+      -41.07
+     ],
+     [
+      -152.34,
+      -68.92
+     ],
+     [
+      -116.36,
+      -34.48
+     ],
+     [
+      -156.87,
+      -62.33
+     ]
+    ],
+    "blend": 5.0,
+    "level": -10.239999999999998
+   },
+   {
+    "name": "The West Breakwater Head",
+    "corners": [
+     [
+      -147.86,
+      -61.22
+     ],
+     [
+      -138.63,
+      -97.4
+     ],
+     [
+      -155.61,
+      -63.2
+     ],
+     [
+      -146.38,
+      -99.38
+     ]
+    ],
+    "blend": 5.0,
+    "level": -10.239999999999998
+   },
+   {
+    "name": "The Lighthouse",
+    "corners": [
+     [
+      -146.4,
+      -105.0
+     ],
+     [
+      -146.4,
+      -97.0
+     ],
+     [
+      -138.4,
+      -105.0
+     ],
+     [
+      -138.4,
+      -97.0
+     ]
+    ],
+    "blend": 5.0,
+    "level": -10.239999999999998
+   },
+   {
+    "name": "The East Breakwater",
+    "corners": [
+     [
+      -66.19,
+      -96.78
+     ],
+     [
+      -100.55,
+      -119.52
+     ],
+     [
+      -70.61,
+      -90.1
+     ],
+     [
+      -104.97,
+      -112.84
+     ]
+    ],
+    "blend": 5.0,
+    "level": -10.239999999999998
+   },
+   {
+    "name": "The Fish Market",
+    "corners": [
+     [
+      -75.55,
+      -57.13
+     ],
+     [
+      -82.51,
+      -62.84
+     ],
+     [
+      -85.07,
+      -45.54
+     ],
+     [
+      -92.03,
+      -51.25
+     ]
+    ],
+    "blend": 5.0,
+    "level": -10.239999999999998
+   },
+   {
+    "name": "The Chandlery",
+    "corners": [
+     [
+      -60.49,
+      -70.3
+     ],
+     [
+      -70.98,
+      -78.92
+     ],
+     [
+      -69.69,
+      -59.11
+     ],
+     [
+      -80.17,
+      -67.73
+     ]
+    ],
+    "blend": 5.0,
+    "level": -9.639999999999999
+   },
+   {
+    "name": "The Harbourmaster's House",
+    "corners": [
+     [
+      -49.56,
+      -82.03
+     ],
+     [
+      -60.05,
+      -90.65
+     ],
+     [
+      -58.76,
+      -70.84
+     ],
+     [
+      -69.24,
+      -79.46
+     ]
+    ],
+    "blend": 5.0,
+    "level": -9.439999999999998
+   },
+   {
+    "name": "The Salty Anchor",
+    "corners": [
+     [
+      -72.86,
+      -27.35
+     ],
+     [
+      -87.04,
+      -39.01
+     ],
+     [
+      -83.27,
+      -14.68
+     ],
+     [
+      -97.45,
+      -26.34
+     ]
+    ],
+    "blend": 5.0,
+    "level": -7.739999999999998
+   },
+   {
+    "name": "The Smokehouse",
+    "corners": [
+     [
+      -38.31,
+      -97.33
+     ],
+     [
+      -48.8,
+      -105.94
+     ],
+     [
+      -46.19,
+      -87.75
+     ],
+     [
+      -56.67,
+      -96.36
+     ]
+    ],
+    "blend": 5.0,
+    "level": -9.439999999999998
+   },
+   {
+    "name": "Net Loft 1",
+    "corners": [
+     [
+      -30.08,
+      -107.35
+     ],
+     [
+      -40.57,
+      -115.96
+     ],
+     [
+      -36.63,
+      -99.37
+     ],
+     [
+      -47.12,
+      -107.98
+     ]
+    ],
+    "blend": 5.0,
+    "level": -9.239999999999998
+   },
+   {
+    "name": "Net Loft 2",
+    "corners": [
+     [
+      -23.11,
+      -115.85
+     ],
+     [
+      -33.6,
+      -124.46
+     ],
+     [
+      -29.66,
+      -107.87
+     ],
+     [
+      -40.15,
+      -116.48
+     ]
+    ],
+    "blend": 5.0,
+    "level": -9.239999999999998
+   },
+   {
+    "name": "Net Loft 3",
+    "corners": [
+     [
+      -16.13,
+      -124.35
+     ],
+     [
+      -26.62,
+      -132.96
+     ],
+     [
+      -22.68,
+      -116.37
+     ],
+     [
+      -33.17,
+      -124.98
+     ]
+    ],
+    "blend": 5.0,
+    "level": -9.239999999999998
+   },
+   {
+    "name": "The Boatwright's House",
+    "corners": [
+     [
+      -11.88,
+      -88.2
+     ],
+     [
+      -14.71,
+      -101.47
+     ],
+     [
+      -25.03,
+      -85.4
+     ],
+     [
+      -27.85,
+      -98.68
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Lifeguard's Tower",
+    "corners": [
+     [
+      16.98,
+      -133.52
+     ],
+     [
+      17.59,
+      -139.33
+     ],
+     [
+      11.17,
+      -134.13
+     ],
+     [
+      11.78,
+      -139.94
+     ]
+    ],
+    "blend": 5.0,
+    "level": -9.839999999999998
+   },
+   {
+    "name": "The Surf Shack",
+    "corners": [
+     [
+      12.34,
+      -106.71
+     ],
+     [
+      13.05,
+      -120.26
+     ],
+     [
+      -1.08,
+      -107.41
+     ],
+     [
+      -0.37,
+      -120.97
+     ]
+    ],
+    "blend": 5.0,
+    "level": -8.639999999999999
+   },
+   {
+    "name": "The Lifeguard's House",
+    "corners": [
+     [
+      27.2,
+      -115.73
+     ],
+     [
+      29.56,
+      -129.09
+     ],
+     [
+      13.97,
+      -118.06
+     ],
+     [
+      16.32,
+      -131.42
+     ]
+    ],
+    "blend": 5.0,
+    "level": -8.639999999999999
+   },
+   {
+    "name": "Old Peter's Cottage",
+    "corners": [
+     [
+      45.53,
+      -125.94
+     ],
+     [
+      49.5,
+      -138.92
+     ],
+     [
+      32.68,
+      -129.87
+     ],
+     [
+      36.65,
+      -142.85
+     ]
+    ],
+    "blend": 5.0,
+    "level": -8.639999999999999
+   },
+   {
+    "name": "The Shell-seller's House",
+    "corners": [
+     [
+      70.11,
+      -140.93
+     ],
+     [
+      75.63,
+      -153.33
+     ],
+     [
+      57.83,
+      -146.4
+     ],
+     [
+      63.35,
+      -158.8
+     ]
+    ],
+    "blend": 5.0,
+    "level": -8.639999999999999
+   },
+   {
+    "name": "Rhoda and Jonah's House",
+    "corners": [
+     [
+      107.29,
+      -165.59
+     ],
+     [
+      114.28,
+      -177.22
+     ],
+     [
+      95.77,
+      -172.51
+     ],
+     [
+      102.76,
+      -184.14
+     ]
+    ],
+    "blend": 5.0,
+    "level": -8.639999999999999
+   },
+   {
+    "name": "Fisher's Cottage",
+    "corners": [
+     [
+      -42.2,
+      -8.81
+     ],
+     [
+      -35.7,
+      -20.73
+     ],
+     [
+      -54.0,
+      -15.25
+     ],
+     [
+      -47.5,
+      -27.16
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Netmender's Hut",
+    "corners": [
+     [
+      -38.8,
+      -46.34
+     ],
+     [
+      -45.3,
+      -34.42
+     ],
+     [
+      -27.0,
+      -39.9
+     ],
+     [
+      -33.5,
+      -27.99
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Sailmaker's Cottage",
+    "corners": [
+     [
+      -59.96,
+      -18.5
+     ],
+     [
+      -53.46,
+      -30.42
+     ],
+     [
+      -71.76,
+      -24.94
+     ],
+     [
+      -65.26,
+      -36.85
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Cooper's House",
+    "corners": [
+     [
+      -59.3,
+      -57.53
+     ],
+     [
+      -65.8,
+      -45.61
+     ],
+     [
+      -47.5,
+      -51.09
+     ],
+     [
+      -54.0,
+      -39.18
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Widow's House",
+    "corners": [
+     [
+      -53.65,
+      16.71
+     ],
+     [
+      -41.9,
+      9.93
+     ],
+     [
+      -60.37,
+      5.07
+     ],
+     [
+      -48.62,
+      -1.71
+     ]
+    ],
+    "blend": 5.0
+   }
+  ],
+  "grade": [
+   {
+    "points": [
+     -25.9,
+     1.9,
+     20.0,
+     8.0,
+     39.67,
+     17.18
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -101.89,
+     -43.17,
+     -92.62,
+     -53.68,
+     -73.59,
+     -76.87,
+     -57.34,
+     -95.87,
+     -41.87,
+     -115.51,
+     -25.62,
+     -134.52,
+     -19.13,
+     -140.84,
+     -4.12,
+     -118.91
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -20.9,
+     -98.31,
+     -23.4,
+     -110.06
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -6.1,
+     -17.9,
+     -40.0,
+     6.0,
+     -46.82,
+     5.01
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -23.42,
+     -18.25,
+     -91.74,
+     -55.54
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   }
+  ],
+  "clear": [
+   [
+    -11.8,
+    -12.2,
+    7.7
+   ],
+   [
+    -13.5,
+    -21.1,
+    9.2
+   ],
+   [
+    -18.5,
+    -16.1,
+    9.2
+   ],
+   [
+    -23.4,
+    -11.2,
+    9.2
+   ],
+   [
+    -2.9,
+    -10.5,
+    9.2
+   ],
+   [
+    -7.9,
+    -5.5,
+    9.2
+   ],
+   [
+    -12.8,
+    -0.6,
+    9.2
+   ],
+   [
+    -30.1,
+    -6.6,
+    6.9
+   ],
+   [
+    -13.9,
+    -25.0,
+    6.3
+   ],
+   [
+    -33.0,
+    -5.9,
+    6.3
+   ],
+   [
+    50.0,
+    22.0,
+    18.2
+   ],
+   [
+    -90.5,
+    -64.9,
+    38.2
+   ],
+   [
+    -134.3,
+    -51.7,
+    29.8
+   ],
+   [
+    -147.1,
+    -80.3,
+    23.9
+   ],
+   [
+    -142.4,
+    -101.0,
+    10.2
+   ],
+   [
+    -85.6,
+    -104.8,
+    25.8
+   ],
+   [
+    -129.8,
+    -59.6,
+    19.6
+   ],
+   [
+    -139.1,
+    -81.4,
+    15.5
+   ],
+   [
+    -101.1,
+    -78.8,
+    9.5
+   ],
+   [
+    -102.5,
+    -92.8,
+    9.5
+   ],
+   [
+    -116.4,
+    -82.2,
+    9.5
+   ],
+   [
+    -86.6,
+    -90.2,
+    9.5
+   ],
+   [
+    -90.0,
+    -77.4,
+    9.0
+   ],
+   [
+    -105.9,
+    -43.9,
+    8.8
+   ],
+   [
+    -101.4,
+    -49.3,
+    7.1
+   ],
+   [
+    -108.7,
+    -39.7,
+    7.1
+   ],
+   [
+    -83.8,
+    -54.2,
+    13.4
+   ],
+   [
+    -69.6,
+    -68.4,
+    13.9
+   ],
+   [
+    -58.6,
+    -80.1,
+    13.9
+   ],
+   [
+    -86.2,
+    -27.7,
+    14.9
+   ],
+   [
+    -46.7,
+    -96.2,
+    13.1
+   ],
+   [
+    -52.5,
+    -111.3,
+    10.1
+   ],
+   [
+    -37.8,
+    -107.0,
+    12.3
+   ],
+   [
+    -30.9,
+    -115.5,
+    12.3
+   ],
+   [
+    -23.9,
+    -124.0,
+    12.3
+   ],
+   [
+    -31.9,
+    -147.4,
+    14.4
+   ],
+   [
+    -19.7,
+    -92.5,
+    13.5
+   ],
+   [
+    -0.0,
+    -174.5,
+    46.0
+   ],
+   [
+    14.4,
+    -136.7,
+    8.7
+   ],
+   [
+    5.9,
+    -112.8,
+    13.5
+   ],
+   [
+    21.6,
+    -122.6,
+    13.5
+   ],
+   [
+    40.8,
+    -133.4,
+    13.5
+   ],
+   [
+    66.3,
+    -148.9,
+    13.5
+   ],
+   [
+    104.5,
+    -174.0,
+    13.5
+   ],
+   [
+    -1.0,
+    -119.2,
+    9.9
+   ],
+   [
+    5.4,
+    -122.9,
+    10.5
+   ],
+   [
+    12.2,
+    -126.6,
+    10.2
+   ],
+   [
+    19.6,
+    -130.7,
+    11.2
+   ],
+   [
+    27.6,
+    -135.4,
+    11.0
+   ],
+   [
+    36.3,
+    -140.1,
+    11.7
+   ],
+   [
+    45.9,
+    -145.2,
+    11.9
+   ],
+   [
+    56.4,
+    -150.5,
+    12.7
+   ],
+   [
+    68.7,
+    -157.7,
+    14.3
+   ],
+   [
+    83.4,
+    -166.8,
+    15.7
+   ],
+   [
+    100.8,
+    -177.6,
+    17.4
+   ],
+   [
+    122.0,
+    -191.0,
+    20.3
+   ],
+   [
+    -45.3,
+    -17.1,
+    13.5
+   ],
+   [
+    -35.7,
+    -38.0,
+    13.5
+   ],
+   [
+    -63.1,
+    -26.8,
+    13.5
+   ],
+   [
+    -56.2,
+    -49.2,
+    13.5
+   ],
+   [
+    -52.0,
+    8.0,
+    13.5
+   ],
+   [
+    -163.3,
+    22.9,
+    25.8
+   ]
+  ]
+ },
+ "trees": [
+  [
+   -75.86,
+   23.4,
+   "Pine"
+  ],
+  [
+   -86.72,
+   34.0,
+   "Pine"
+  ],
+  [
+   -60.5,
+   16.62,
+   "Pine"
+  ],
+  [
+   -50.91,
+   53.06,
+   "Pine"
+  ],
+  [
+   -43.79,
+   23.55,
+   "Pine"
+  ],
+  [
+   -43.27,
+   15.36,
+   "Pine"
+  ],
+  [
+   -61.74,
+   72.61,
+   "Pine"
+  ],
+  [
+   -41.94,
+   90.75,
+   "Pine"
+  ],
+  [
+   -51.21,
+   68.8,
+   "Pine"
+  ],
+  [
+   -78.75,
+   45.15,
+   "Pine"
+  ],
+  [
+   43.15,
+   72.91,
+   "Shrub"
+  ],
+  [
+   19.09,
+   88.03,
+   "Shrub"
+  ],
+  [
+   26.52,
+   -69.71,
+   "Shrub"
+  ],
+  [
+   65.38,
+   1.31,
+   "Shrub"
+  ],
+  [
+   14.9,
+   -52.83,
+   "Shrub"
+  ],
+  [
+   3.89,
+   35.64,
+   "Shrub"
+  ],
+  [
+   87.29,
+   -1.34,
+   "Shrub"
+  ],
+  [
+   57.04,
+   -57.01,
+   "Shrub"
+  ],
+  [
+   60.97,
+   13.26,
+   "Shrub"
+  ],
+  [
+   -44.2,
+   0.68,
+   "Shrub"
+  ],
+  [
+   62.27,
+   -19.39,
+   "Shrub"
+  ],
+  [
+   51.42,
+   75.47,
+   "Shrub"
+  ]
+ ],
+ "chapel": {
+  "index": 2,
+  "general": "General Caleb",
+  "door": [
+   "The doors are barred from within. Salt water seeps out from under them, though the chapel stands high and dry.",
+   "Someone on the quay may know another way down."
+  ],
+  "lines": [
+   "You came in under the Gull Head and up the sea-stair. I heard the bell — it was mine, knight. I rang it every tide and called it duty.",
+   "The tide took my faith out and your blade brought it home. I owe you my mornings."
+  ]
+ }
+}

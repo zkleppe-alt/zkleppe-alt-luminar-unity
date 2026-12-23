@@ -1540,6 +1540,53 @@
    "journal": "Ironhold’s chapel is barred. Long ago the town’s colliers, digging the Deepcut, broke through into the galleries where the smiths are buried, and the Elders sealed the mine. Since the dark came there has been knocking in it at night — three knocks, then quiet.",
    "xp": 80,
    "gold": 30,
+   "next": "c3"
+  },
+  {
+   "id": "c3",
+   "chapter": 3,
+   "title": "The Bell Under the Gull Head",
+   "start": "Saltmere’s chapel weeps salt water, and a bell rings where no bell is.",
+   "steps": [
+    {
+     "kind": "go",
+     "who": "Saltmere",
+     "skipIf": "chapel:2",
+     "text": "Take the coast road to Saltmere, the harbour town between the sea and the lagoon."
+    },
+    {
+     "kind": "go",
+     "who": "Saltmere Chapel",
+     "skipIf": "chapel:2",
+     "text": "Find Saltmere’s chapel, on its bluff over the lagoon."
+    },
+    {
+     "kind": "talk",
+     "who": "Fisherman Abner",
+     "skipIf": "chapel:2",
+     "text": "The chapel is barred and weeps salt water. Ask on the quay — Fisherman Abner rowed the dead in, in his day.",
+     "lines": [
+      "Barred, and weeping brine. Aye, I’ve seen it.",
+      "When a Saltmere man died we rowed him out to the Gull Head at slack water, in under the arch to the landing, and the brothers carried him down the sea-stair. Under the town. Under the chapel.",
+      "There’s a bell in there now, at the turn of the tide. There is no bell in there, knight.",
+      "There’s no path round the Head. Ask Bart the harbourmaster for your boat — slack water’s at noon."
+     ]
+    },
+    {
+     "kind": "talk",
+     "who": "Harbourmaster Bart",
+     "skipIf": "chapel:2",
+     "text": "Ask Harbourmaster Bart on the quay for your boat."
+    },
+    {
+     "kind": "chapel",
+     "chapel": 2,
+     "text": "Row in under the Gull Head, climb the sea-stair, and free General Caleb. (The grotto and the sea-stair are built next.)"
+    }
+   ],
+   "journal": "Saltmere’s chapel is barred. The fisherfolk used to row their dead in under the Gull Head, the headland west of the harbour, to a landing where the brothers carried them down the sea-stair into the caves under the town. Since the dark came a small bell rings in there at the turn of the tide.",
+   "xp": 90,
+   "gold": 35,
    "next": ""
   }
  ]

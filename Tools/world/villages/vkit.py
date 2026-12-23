@@ -23,7 +23,7 @@ HOMES = {"log", "cottage"}
 FRONT = {"log": 3.4, "cottage": 2.0, "chapel": 4.0, "inn": 1.6, "keep": 2.5, "forge": 3.0, "hall": 2.0, "mine": 4.0, "tomb": 2.0}
 # what may stand on the square, cross a lane, or go without a level pad of its own
 SMALL = {"well", "stall", "stage", "tree", "board", "bridge", "banner", "anvil", "brazier", "cart", "rack", "barrels"}
-NO_PAD = SMALL | {"pasture", "mill", "sawmill", "slag", "mine", "headframe", "smelter"}
+NO_PAD = SMALL | {"pasture", "mill", "sawmill", "slag", "mine", "headframe", "smelter", "ship", "boat", "pier", "slip", "grotto", "boardwalk", "racks", "crane"}
 
 
 def face(x, z, tx, tz): return round(math.degrees(math.atan2(tx - x, tz - z)) % 360, 1)
@@ -33,6 +33,23 @@ def seg_d(x, z, a, b):
     t = max(0, min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz or 1)))
     return math.hypot(x - ax - vx * t, z - az - vz * t)
 def poly_d(x, z, pts): return min(seg_d(x, z, a, b) for a, b in zip(pts[:-1], pts[1:]))
+
+
+import gzip
+_HGT = {}
+def ground_field(path=None):
+    """the built ground (heights.r16.gz) as metres, and a sampler: run build_world.py first"""
+    path = path or os.path.join(ROOT, "Assets", "Luminar", "World", "heights.r16.gz")
+    if path not in _HGT:
+        import cv2
+        S = META["size"]; res = META["heightRes"]
+        h = np.frombuffer(gzip.open(path).read(), "<u2").reshape(res, res).astype(np.float32) / 65535 * S[1]
+        def H(x, z):
+            gx, gz = x / S[0] * (res - 1), z / S[2] * (res - 1)
+            return float(cv2.remap(h, np.float32([[gx]]), np.float32([[gz]]), cv2.INTER_LINEAR)[0, 0])
+        _HGT[path] = H
+    return _HGT[path]
+SHORES = os.path.join(HERE, "shores.json")   # the sea's edge as the land lay before any village was built on it (fixed once)
 
 
 class Village:
@@ -55,12 +72,14 @@ class Village:
             if np.hypot(*q.T).min() < 300: self.roads.append([tuple(map(float, p)) for p in q])
         cs = [c for c in STORY["chapels"] if c["town"] == name]
         self.chapel = cs[0] if cs else None
+        self.sea = META["seaLevel"] - self.V["y"]   # the sea's surface, in metres below the village
         self.square = None
         self.palisade = None
         self.relief = []
         self.clear = []
         self.market = None
         self.extra = {}
+        self.sea_check = False
 
     # ---- water ----
     def river_d(self, x, z, name=None):
@@ -76,6 +95,24 @@ class Village:
         k = int(np.argmin([np.linalg.norm((a + b) / 2) for a, b in zip(q[:-1], q[1:])]))
         A, B = q[k], q[k + 1]; U = (B - A) / np.linalg.norm(B - A); N = np.array([-U[1], U[0]])
         return A + U * np.dot(-A, U), U, N
+
+    def ground(self, x, z):
+        """the ground's height above the village's level, as last built (the sea and lakes keep their natural ground)"""
+        return ground_field()(self.CX + x, self.CZ + z) - self.V["y"]
+    def shore(self, angle, r0=0, r1=400):
+        """walking out from the centre at angle (degrees from east), the first point at the sea's edge, on the land as it lay
+        before the village was built (the quays and breakwaters move the real edge): kept in shores.json"""
+        cache = json.load(open(SHORES)) if os.path.exists(SHORES) else {}
+        key = f"{angle:g}"
+        if key in cache.get(self.name, {}): return tuple(cache[self.name][key])
+        nat = ground_field(os.environ.get("NATURAL_HEIGHTS"))
+        a = math.radians(angle); got = None
+        for r in np.arange(r0, r1, 0.5):
+            x, z = r * math.cos(a), r * math.sin(a)
+            if nat(self.CX + x, self.CZ + z) - self.V["y"] < self.sea: got = (round(x, 1), round(z, 1)); break
+        cache.setdefault(self.name, {})[key] = got
+        json.dump(cache, open(SHORES, "w"), indent=0)
+        return got
 
     # ---- building ----
     def add(self, kind, name, x, z, yaw, w, d, **kw):
@@ -129,11 +166,14 @@ class Village:
         dx, dz = x - s["x"], z - s["z"]
         return abs(dx * r_[0] + dz * r_[1]) < s["w"] / 2 + pad and abs(dx * f_[0] + dz * f_[1]) < s["d"] / 2 + pad
 
-    def check(self, plot, far=(), wet_ok=("bridge", "mill", "sawmill", "smelter", "quay", "boat", "gate"), road_ok=SMALL | {"bridge", "gate"}):
+    def check(self, plot, far=(), wet_ok=("bridge", "mill", "sawmill", "smelter", "quay", "boat", "gate", "pier", "ship", "lighthouse", "breakwater", "slip", "grotto", "boardwalk", "crane", "barrels", "racks"), road_ok=SMALL | {"bridge", "gate"}):
         P = self.problems
         for b in self.B:
             cs = self.corners(b)
             if b["kind"] not in wet_ok and min(self.river_d(*p) for p in cs + [np.array([b["x"], b["z"]])]) < 2.5: P.append(f"{b['name']} is in the river")
+            if b["kind"] not in wet_ok and self.sea_check:
+                low = min(self.ground(*p) for p in cs)
+                if low < self.sea + 0.8 and b.get("level", -99) < self.sea + 0.8: P.append(f"{b['name']} is in the sea ({low - self.sea:.1f} m above it)")
             if b["kind"] not in road_ok and self.roads:
                 pts = cs + [np.array([b["x"], b["z"]])] + [(cs[i] + cs[j]) / 2 for i, j in ((0, 1), (2, 3), (0, 2), (1, 3))]
                 rd = min(poly_d(*p, R) for p in pts for R in self.roads)
@@ -143,8 +183,11 @@ class Village:
             if self.square and b["kind"] not in SMALL | {"yard", "apron"}:
                 if any(self.in_square(*p) for p in cs): P.append(f"{b['name']} intrudes on the square")
         solid = [b for b in self.B if b["kind"] not in ("bridge", "banner", "yard", "apron")]
+        WATER = {"quay", "breakwater", "lighthouse", "boat", "ship", "pier", "boardwalk", "slip", "crane", "barrels", "racks"}
         for i, a in enumerate(solid):
             for b in solid[i + 1:]:
+                if a["kind"] in WATER and b["kind"] in WATER: continue   # moored alongside, built onto each other
+                if (a["kind"] == "boardwalk") != (b["kind"] == "boardwalk") and {a["kind"], b["kind"]} & HOMES: continue   # the Strand runs past their porches
                 if self.overlap(a, b): P.append(f"{a['name']} overlaps {b['name']}")
         for li, L in enumerate(self.LANES + self.RAILS):
             hit = set()
@@ -152,7 +195,7 @@ class Village:
                 for t in np.linspace(0, 1, 30):
                     x, z = ax + (bx - ax) * t, az + (bz - az) * t
                     for b in self.B:
-                        if b["kind"] not in SMALL | {"pasture", "garden", "yard", "shed", "mine", "headframe", "gate", "yard", "apron"} and self.in_core(b, x, z, 0.6): hit.add(b["name"])
+                        if b["kind"] not in SMALL | {"pasture", "garden", "yard", "shed", "mine", "headframe", "gate", "yard", "apron", "quay", "boardwalk", "breakwater", "pier", "market"} and self.in_core(b, x, z, 0.6): hit.add(b["name"])
             if hit: P.append(f"lane {li} runs through {sorted(hit)}")
         for w in self.WALLS:
             pts = [tuple(p) for p in np.array(w["points"]).reshape(-1, 2)]
@@ -211,7 +254,7 @@ class Village:
 
     # ---- out ----
     def write(self):
-        out = dict(village=self.name, centre=[self.CX, self.V["y"], self.CZ], look=self.look, square=self.square, market=self.market,
+        out = dict(village=self.name, centre=[self.CX, self.V["y"], self.CZ], look=self.look, sea=round(float(self.sea), 2), square=self.square, market=self.market,
                    buildings=self.B, lanes=[dict(points=[round(float(v), 2) for p in L for v in p]) for L in self.LANES],
                    rails=[dict(points=[round(float(v), 2) for p in L for v in p]) for L in self.RAILS],
                    walls=self.WALLS, palisade=self.palisade, folk=self.FOLK, terrain=self.terrain(),

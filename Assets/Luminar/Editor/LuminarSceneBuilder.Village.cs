@@ -12,9 +12,9 @@ using Object = UnityEngine.Object;
 // 2.8 m doors and 1.45 m windows; footprints from the layout are already x1.6 the browser's.
 public static partial class LuminarSceneBuilder
 {
-    [Serializable] class VillageLayout { public string village, look; public float[] centre; public VSquare square; public VMarket market; public VBuilding[] buildings; public VLane[] lanes, rails; public VWall[] walls; public VPalisade palisade; public VFolk[] folk; public VChapel chapel; }
+    [Serializable] class VillageLayout { public string village, look; public float[] centre; public VSquare square; public VMarket market; public VBuilding[] buildings; public VLane[] lanes, rails; public VWall[] walls; public VPalisade palisade; public VFolk[] folk; public VChapel chapel; public float sea; }
     [Serializable] class VSquare { public float x, z, w, d, yaw; }
-    [Serializable] class VBuilding { public string kind, name, resident; public float x, z, yaw, w, d; public int storeys, sheep, row; public bool balcony, @sealed, water, small; public string town, style, label; public float[] wheel; public string[] lines, signs; public VHome home; public VFolk[] folk; }
+    [Serializable] class VBuilding { public string kind, name, resident; public float x, z, yaw, w, d; public int storeys, sheep, row; public bool balcony, @sealed, water, small, yours, head, smoke; public float side; public string town, style, label, rig; public float[] wheel; public string[] lines, signs; public VHome home; public VFolk[] folk; }
     [Serializable] class VHome { public string id, trade; public string[] bedrooms; public VHomeFolk[] folk; public VHomeFind find; }
     [Serializable] class VHomeFolk { public string name, look, at; public string[] lines; }
     [Serializable] class VHomeFind { public string kind, who, give, journal, at; public string[] lines; }
@@ -203,7 +203,7 @@ public static partial class LuminarSceneBuilder
         Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w, b.d + 5.4f, terrain, wallLayer);
         f.root.position += f.root.rotation * Vector3.back * 0f;
         float W = b.w, D = b.d, H = b.storeys >= 2 ? 8.2f : 4.4f, t = 0.45f;
-        bool inside = b.home != null && b.home.bedrooms != null;
+        bool inside = b.home != null && b.home.bedrooms != null && b.home.bedrooms.Length > 0;
         const float doorW = 1.5f, doorH = 2.8f, balconyY = 4.1f, upperY = balconyY + 0.07f;
         bool upperDoor = inside && b.balcony && b.storeys >= 2;
         f.innerPane = inside ? t + 0.02f : 0f;
@@ -844,6 +844,8 @@ public static partial class LuminarSceneBuilder
             case "bellows": f.Put("Hand Bellows", top + Vector3.up * 0.06f, new Vector3(0.26f, 0.1f, 0.5f), vDoor, default, false); break;
             case "helm": f.Put("Breastplate", top + Vector3.up * 0.14f, new Vector3(0.44f, 0.28f, 0.2f), vIron, default, false); break;
             case "pick": f.Put("Pick", top + Vector3.up * 0.04f, new Vector3(0.06f, 0.06f, 0.8f), vTimber, default, false); f.Put("Pick Head", top + new Vector3(0, 0.05f, 0.4f), new Vector3(0.5f, 0.07f, 0.07f), vIron, default, false); break;
+            case "net": f.Put("Folded Net", top + Vector3.up * 0.07f, new Vector3(0.5f, 0.14f, 0.4f), vStraw, default, false); f.Put("Float", top + new Vector3(0.2f, 0.17f, 0), new Vector3(0.12f, 0.12f, 0.12f), vAwningA, default, false); break;
+            case "rope": f.Put("Rope Coil", top + Vector3.up * 0.08f, new Vector3(0.44f, 0.16f, 0.44f), vStraw, default, false); f.Put("Cork Ring", top + new Vector3(0, 0.2f, 0), new Vector3(0.3f, 0.06f, 0.3f), vAwningA, default, false); break;
             case "wheat": f.Put("Wheat Sheaf", top + Vector3.up * 0.2f, new Vector3(0.14f, 0.4f, 0.14f), vStraw, default, false); break;
             default: f.Put("Keepsake", top + Vector3.up * 0.06f, new Vector3(0.2f, 0.12f, 0.2f), vTimber, default, false); break;
         }
@@ -1081,10 +1083,14 @@ public static partial class LuminarSceneBuilder
     {
         Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w, b.d + 3f, terrain, wallLayer);
         float W = b.w, D = b.d, H = 4.4f, t = 0.4f;
-        bool stone = b.style == "stone";   // the miners' houses (Ironhold V371): grey stone, slate, no shutters' red
-        if (stone && tStone == null) TownMaterials();
-        Material wallM = stone ? tStone : vPlaster, roofM = stone ? tSlate : vTerracotta;
-        bool inside = b.home != null && b.home.bedrooms != null;
+        if (tStone == null) TownMaterials();
+        if (hTar == null) HarbourMaterials();
+        // the look by the town (style): stone (Ironhold's miners' houses: grey stone, slate), harbour (whitewash and tile),
+        // beach (the Strand: pale blue planks, shingles), tar (net lofts and the smokehouse: tarred boards, slate)
+        Material wallM = b.style switch { "stone" => tStone, "beach" => hBeach, "tar" => hTar, _ => vPlaster };
+        Material roofM = b.style switch { "stone" => tSlate, "beach" => vShingle, "tar" => tSlate, _ => vTerracotta };
+        bool inside = b.home != null && b.home.bedrooms != null && b.home.bedrooms.Length > 0;
+        if (!inside && b.storeys > 1) H += (b.storeys - 1) * 3.4f;   // the tall net lofts
         float doorX = W * 0.12f;
         const float doorW = 1.5f, doorH = 2.8f;
         f.innerPane = inside ? t + 0.02f : 0f;
@@ -1887,7 +1893,7 @@ public static partial class LuminarSceneBuilder
             if (lay == null || lay.buildings == null || lay.centre == null) continue;
             villageCentre = new Vector3(lay.centre[0], lay.centre[1], lay.centre[2]);
             villageNow = lay.village; layNow = lay;
-            TownMaterials();
+            TownMaterials(); HarbourMaterials();
             Transform root = new GameObject(lay.village + " (village)").transform;
             var seats = new Dictionary<string, Vector3>();
             var doors = new Dictionary<string, Vector3>();
@@ -1931,6 +1937,17 @@ public static partial class LuminarSceneBuilder
                     case "slag": SlagHeap(root, b, c, terrain); break;
                     case "anvil": case "brazier": case "rack": case "barrels": case "cart": TownSmall(root, b, c, terrain); break;
                     case "yard": case "apron": break;   // level ground only (the terrain generator's)
+                    case "quay": Quay(root, b, c, terrain); break;
+                    case "breakwater": Breakwater(root, b, c, terrain); break;
+                    case "lighthouse": Lighthouse(root, b, c, terrain); break;
+                    case "ship": case "boat": Ship(root, b, c); break;
+                    case "crane": Crane(root, b, c, terrain); break;
+                    case "market": FishMarket(root, b, c, terrain, points); break;
+                    case "racks": Racks(root, b, c, terrain); break;
+                    case "slip": Slip(root, b, c, terrain); break;
+                    case "pier": Pier(root, b, c); break;
+                    case "boardwalk": Boardwalk(root, b, c, terrain); break;
+                    case "grotto": Headland(root, b, c, points); break;
                     default: Yard(root, b, c, terrain); break;
                 }
             }
