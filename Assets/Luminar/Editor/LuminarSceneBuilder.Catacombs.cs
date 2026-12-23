@@ -363,7 +363,7 @@ public static partial class LuminarSceneBuilder
         hallLight.type = LightType.Point; hallLight.range = 26f; hallLight.intensity = 0.9f; hallLight.color = new Color(0.75f, 0.78f, 0.95f);
 
         // ===== the west wing (ground): burial shelves, the crate and the plate, the dark passage =====
-        CRoom("The West Shelves", -30f, 9f, -12.5f, 15f, 0f, 4f, skip: "E", gaps: new[] { new Gap('W', 12f, 2.6f, 3.2f) });
+        CRoom("The West Shelves", -30f, 9f, -12.5f, 15f, 0f, 4f, skip: "EW");
         Loculi("Loculus", new Vector3(-29.5f, 0, 9.02f), Vector3.right, Vector3.forward, 10, 0f);
         Loculi("Loculus", new Vector3(-29.5f, 0, 14.98f), Vector3.right, Vector3.back, 10, 0f);
         Fiend(new Vector3(-20f, 0f, 12f), 40, 3, "Claw (west)", other);
@@ -372,7 +372,7 @@ public static partial class LuminarSceneBuilder
         Sconce(new Vector3(-16f, 2.4f, 9.3f), 0f); Sconce(new Vector3(-24f, 2.4f, 14.7f), 180f);
         var blueShelf = CB("Shelf", -20.6f, 1.1f, 14.4f, -19.4f, 1.18f, 15f, cDark);
         MakeCross(cata, new Vector3(-20f, 1.18f, 14.7f), "blue", new Color(0.20f, 0.30f, 0.70f), cPoints);
-        CRoom("The Plate Crypt", -40.5f, 4f, -30.5f, 20f, 0f, 4f, skip: "E", gaps: new[] { new Gap('N', -35f, 2.4f, 2.6f), new Gap('S', -35f, 1.6f, 2.2f) });
+        CRoom("The Plate Crypt", -40.5f, 4f, -30.5f, 20f, 0f, 4f, gaps: new[] { new Gap('E', 12f, 2.6f, 3.2f), new Gap('N', -35f, 2.4f, 2.6f), new Gap('S', -35f, 1.6f, 2.2f) });
         var plateGo = new GameObject("Pressure Plate"); plateGo.transform.SetParent(cata, false); plateGo.transform.position = new Vector3(-35.5f, 0, 12f);
         var plateLook = Solid("Plate Stone", plateGo.transform, new Vector3(-35.5f, 0.04f, 12f), new Vector3(1.2f, 0.08f, 1.2f), Quaternion.identity, cDark);
         plateLook.isStatic = false; Object.DestroyImmediate(plateLook.GetComponent<Collider>());
@@ -481,6 +481,7 @@ public static partial class LuminarSceneBuilder
         MakeKeyDoor("chasm", false, new Vector3(12.25f, 5f, 20f), false, 2f, 3f, new Vector3(-1.3f, 0, 0));
         CRoom("The Chasm of the Crook", 12.5f, 14f, 28f, 30f, 5f, 6f, skip: "W", floor: false);
         CB("Chasm Landing", 12.5f, 2f, 14f, 17f, 5f, 30f, cFloor);
+        CB("Chasm Wall W (past the hall)", 12f, 2f, 24.5f, 12.5f, 11.4f, 30.5f, cStone);
         CB("Chasm Pit Floor", 17f, 1.6f, 14f, 23f, 2f, 30f, cFloor);
         CB("Chasm East Floor", 23f, 2f, 14f, 28f, 5f, 22f, cFloor);
         CB("The Dais", 23f, 2f, 23f, 28f, 7f, 30f, cFloor);

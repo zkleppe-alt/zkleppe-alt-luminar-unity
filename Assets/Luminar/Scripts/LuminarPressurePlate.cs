@@ -30,11 +30,20 @@ public sealed class LuminarPressurePlate : MonoBehaviour, ILuminarSwitch
         {
             if (item == null || item.Held || item.Socketed || (requireHeavy && !item.heavy)) continue;
             Bounds b = item.WorldBounds;
-            if (Over(b.center) && b.min.y < transform.position.y + size.y) { on = true; break; }
+            if (b.min.y < transform.position.y + size.y && (Over(b.center) || Covers(b))) { on = true; break; }
         }
         var k = LuminarKnight.Main;
         if (!on && !requireHeavy && k != null && Over(k.transform.position) && Mathf.Abs(k.transform.position.y - transform.position.y) < 0.4f) on = true;
-        if (on != Pressed) { Pressed = on; Apply(on); if (on) LuminarJournal.Toast("Click. Something grinds open."); }
+        if (on != Pressed) { Pressed = on; Apply(on); if (on) { LuminarJournal.Toast("Click. Something grinds open."); Debug.Log($"[Luminar] {name} pressed."); } }
+    }
+
+    // a good part of its footprint on the plate (a crate set down a little off-centre still counts)
+    bool Covers(Bounds b)
+    {
+        Vector3 c = transform.position;
+        float ox = Mathf.Min(b.max.x, c.x + size.x / 2f) - Mathf.Max(b.min.x, c.x - size.x / 2f);
+        float oz = Mathf.Min(b.max.z, c.z + size.z / 2f) - Mathf.Max(b.min.z, c.z - size.z / 2f);
+        return ox > 0.25f && oz > 0.25f;
     }
 
     bool Over(Vector3 p)
