@@ -8,8 +8,8 @@ public sealed class LuminarPressurePlate : MonoBehaviour, ILuminarSwitch
     public Vector3 size = new Vector3(1.6f, 0.4f, 1.6f);   // the space above the plate that counts
     public bool requireHeavy;                               // only a crate or a stone will do (not the knight)
     public bool latch;
-    public GameObject[] hideWhenPressed;                    // a gate's bars
-    public GameObject[] showWhenPressed;
+    public GameObject[] hideWhenPressed = new GameObject[0];   // a gate's bars
+    public GameObject[] showWhenPressed = new GameObject[0];
     public Transform plateVisual;
     public bool Pressed { get; private set; }
     public bool On => Pressed;
@@ -70,8 +70,8 @@ public sealed class LuminarPressurePlate : MonoBehaviour, ILuminarSwitch
 
     void Apply(bool on)
     {
-        foreach (var g in hideWhenPressed) if (g != null) g.SetActive(!on);
-        foreach (var g in showWhenPressed) if (g != null) g.SetActive(on);
+        if (hideWhenPressed != null) foreach (var g in hideWhenPressed) if (g != null) g.SetActive(!on);
+        if (showWhenPressed != null) foreach (var g in showWhenPressed) if (g != null) g.SetActive(on);
         if (plateVisual != null) plateVisual.localPosition = visualRest + Vector3.down * (on ? 0.05f : 0f);
     }
 }
