@@ -4,7 +4,7 @@ using UnityEngine;
 // A chest: E opens it (once; the save remembers). Inside: a small key, the great key, the map, the compass, gold or a draught.
 public sealed class LuminarChest : MonoBehaviour
 {
-    public enum Contents { SmallKey, BossKey, Map, Compass, Gold, Potion, AidenBlade }
+    public enum Contents { SmallKey, BossKey, Map, Compass, Gold, Potion, AidenBlade, MiriamArmour }
     public string dungeon = "cata0";
     public string id;
     public Contents contents;
@@ -52,6 +52,12 @@ public sealed class LuminarChest : MonoBehaviour
                 if (knight != null) { LuminarProgress.Recalc(knight); gold = LuminarProgress.AddGold(knight, gold); }
                 title = "General Aiden's blade";
                 say = new[] { "His own sword, laid in the chest at the foot of the altar, the edge kept bright all these years.", $"“Take it, knight. I have the Word now; I need the blade less than you.” (+6 attack, +{gold} gold)" };
+                break;
+            case Contents.MiriamArmour:
+                LuminarStory.SetFlag("gear:miriam-armour");
+                if (knight != null) { LuminarProgress.Recalc(knight); gold = LuminarProgress.AddGold(knight, gold); }
+                title = "Miriam's Breastplate";
+                say = new[] { "Her own breastplate, the one she forged, laid at the altar's foot. There are dents in it from every blow she ever took alone.", $"“Wear it, knight, as a gift. Let someone help you buckle it.” (+8 defence, +8 health, +{gold} gold)" };
                 break;
             case Contents.Potion:
                 if (knight != null) knight.potions++;

@@ -221,7 +221,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
         {
             int applied = chapel.ReceiveSword(damage);
             if (applied > 0) LuminarFx.Pop(chapel.Guardian.gameObject, applied.ToString(), LuminarFx.Damage, true);
-            else LuminarFx.Pop(chapel.Guardian.gameObject, "braced", LuminarFx.Muted, false);
+            else LuminarFx.Pop(chapel.Guardian.gameObject, chapel.MissWord, LuminarFx.Muted, false);
             feedback = applied > 0 ? $"Sword hit: {applied}" : "Guardian braced.";
             return;
         }

@@ -330,7 +330,7 @@ public static partial class LuminarSceneBuilder
         CRoom("The Lamp Station", -6f, 40f, 6f, 50f, -4f, 4.5f, gaps: new[] {
             new Gap('S', 0f, 3.6f, 3.6f), new Gap('N', 0f, 3.6f, 3.6f), new Gap('W', 45f, 3f, 3.4f), new Gap('E', 45f, 3f, 3.4f) });
         CB("Shift-master's Desk", -5.6f, -4f, 47.4f, -3.4f, -3.1f, 49.6f, cWood);
-        MakeChest("station-map", LuminarChest.Contents.Map, new Vector3(-4.5f, -4f, 46.7f), 180f);
+        MakeChest("station-map", LuminarChest.Contents.Map, new Vector3(-4.5f, -4f, 46.7f), 180f).lines = new[] { "The shift-master's plan of the workings, inked on oilcloth, every drift and heading, and the old galleries beyond the Long Drift marked in a frightened hand.", "Every room is on it now. Tab to look." };
         Tablet(new Vector3(-2.5f, -4f, 49.4f), 180f, "the shift-master's tally board",
             "Chalk marks in two columns, MEN DOWN and MEN UP, for every shift. The columns always match.",
             "The last shift has a mark under MEN DOWN, and nothing under MEN UP.",
@@ -425,7 +425,7 @@ public static partial class LuminarSceneBuilder
         water.GetComponent<Renderer>().sharedMaterial = WaterMat("Deepcut Water", new Color(0.12f, 0.16f, 0.15f));
         var pool = water.AddComponent<LuminarWaterBody>(); pool.kind = LuminarWaterBody.Kind.Box; pool.level = -12.4f; pool.size = new Vector3(9f, 0f, 12f);
         OreCart(new Vector3(-28f, -15f, 92f), 30f, tipped: true);
-        MakeChest("sump-compass", LuminarChest.Contents.Compass, new Vector3(-30f, -15f, 98.5f), 90f, underwater: true);
+        MakeChest("sump-compass", LuminarChest.Contents.Compass, new Vector3(-30f, -15f, 98.5f), 90f, underwater: true).lines = new[] { "A surveyor's compass in a brass case, dry inside against all reason. Its needle shivers toward things hidden.", "On the map (Tab) it marks every chest not yet opened, and the great door." };
         var glint = new GameObject("Glint").AddComponent<Light>();
         glint.transform.SetParent(cata, false); glint.transform.position = new Vector3(-29.4f, -13.8f, 98.5f);
         glint.type = LightType.Point; glint.range = 3f; glint.intensity = 1.5f; glint.color = new Color(1f, 0.85f, 0.45f);
@@ -735,7 +735,7 @@ public static partial class LuminarSceneBuilder
         portLock.transform.SetParent(cata, false);
         portLock.slide = port; portLock.slideBy = new Vector3(0, 3.7f, 0); portLock.slideSeconds = 2.4f; portLock.switches = new MonoBehaviour[] { winch }; portLock.message = "";
         CRoom("The Key Vault", 92.5f, 124f, 97.5f, 128.5f, -10f, 3.6f, skip: "S");
-        MakeChest("vault-greatkey", LuminarChest.Contents.BossKey, new Vector3(95f, -10f, 127.4f), 180f);
+        MakeChest("vault-greatkey", LuminarChest.Contents.BossKey, new Vector3(95f, -10f, 127.4f), 180f).lines = new[] { "Heavy, black iron, with an anvil cut into its bow.", "It opens the great door at the head of the Hall of the Smiths." };
         Tablet(new Vector3(93.5f, -10f, 125f), 90f, "in the vault behind the portcullis",
             "The General kept the great key here, behind a gate she could never raise alone. The brothers think she meant it as a sermon.");
         Tablet(new Vector3(91.2f, -10f, 122.6f), 180f, "cut between the two winches",
@@ -889,13 +889,14 @@ public static partial class LuminarSceneBuilder
             "Do not be afraid. I am not a ghost, knight. I am dead, and my body is not here.",
             "I fell fifteen years ago, when the shadow took Ironhold. Within the month it dragged me out of this tomb and up into the nave, and hung me there in chains: the woman who never needed anyone, hung up for the town to see. But the dead are not lost to God. He lets you see me now, as He sees me.",
             "I forged my own armour. I would take no gift I had not earned. I prayed the way a soldier reports: my position, my strength, nothing asked. And when the Wraith came it did not break my guard. It only waited for the end of a strength that had never come from anywhere but me.",
-            "My strength was never the question. The question is where strength comes from. So before you go up, I will ask you what I could not answer." };
-        tomb.question = "The attribute of God's aseity (His self-existence) means:";
-        tomb.answers = new[] { "God is all-powerful and can do anything He wills", "God exists completely from Himself, needing nothing outside Himself", "God is present everywhere at all times", "God has always existed and had no beginning" };
-        tomb.right = 1;
-        tomb.wrong = new[] { "That is true of Him. But it is not the thing I missed. Think again, knight: what does He need?" };
+            "My strength was never the question. The question is where strength comes from. Before you go up, answer the lie I believed." };
+        tomb.question = "The lie the shadow told me was: “God has need of us. Withhold your service and you diminish Him.” Which word answers it?";
+        tomb.answers = new[] { "“Neither is worshipped with men's hands, as though he needed any thing.” (Acts 17:25)", "“Seek ye first the kingdom of God, and his righteousness.” (Matthew 6:33)",
+                               "“Trust in the LORD with all thine heart; and lean not unto thine own understanding.” (Proverbs 3:5)", "“I can do all things through Christ which strengtheneth me.” (Philippians 4:13)" };
+        tomb.right = 0;
+        tomb.wrong = new[] { "That is a true word, and a good one. But it does not answer the lie. Think again, knight: does He need anything from us?" };
         tomb.give = new[] {
-            "Yes. He needs nothing: not my strength, not my service, not my armour. I AM THAT I AM. Everything I had, I had from Him.",
+            "Yes. He is not served by our hands as though He needed anything; He gives to all life, and breath, and all things. Everything I had, I had from Him.",
             "Then take my hammer, as a gift this time, not a wage. I forged it, and thought I had made myself strong. Let it break what you cannot move, and do not mistake it for the strength.",
             "At the far end of the smelting gallery the shadow walled a man in, behind cracked stone. He came down to keep the forge-lamp lit and never went home. Break the wall. Free him.",
             "The portcullis in the forge hall has two winches, too far apart for one pair of hands. You will need him. “Bear ye one another's burdens.” (Galatians 6:2)" };
@@ -904,7 +905,7 @@ public static partial class LuminarSceneBuilder
             "You cannot raise that gate alone. Neither could I. That was the whole of my trouble." };
         tomb.clean = new[] { "Still empty, and now it always will be. The smiths have laid a new-forged nail in it, the way they mark a grave they are glad of.",
             "“He is not here: for he is risen.” (Matthew 28:6) The General keeps the gate of Ironhold again, and lets others help her hold it." };
-        tomb.journal = "Deep in the Deepcut under Ironhold I found General Miriam's tomb empty: the shadow has her body chained in the nave. The Lord gave me a vision of her, and she asked me what God's aseity means: He exists from Himself, needing nothing outside Himself (Exodus 3:14). She gave me her hammer, the Smith's Hammer, and told me I would not raise the gate alone.";
+        tomb.journal = "Deep in the Deepcut under Ironhold I found General Miriam's tomb empty: the shadow has her body chained in the nave. The Lord gave me a vision of her. The lie that undid her was that God has need of us; the answer is Acts 17:25: He is not served by men's hands as though He needed anything. She gave me her hammer, the Smith's Hammer, and told me I would not raise the gate alone.";
         tomb.toast = "The Smith's Hammer is yours. Cracked stone gives way to it.";
         var kneel = tombGo.AddComponent<LuminarUsePoint>();
         kneel.action = LuminarUsePoint.ActionKind.Kneel; kneel.label = "the General's tomb"; kneel.tomb = tomb; kneel.reach = 2.2f;
@@ -939,8 +940,9 @@ public static partial class LuminarSceneBuilder
         var nave = new GameObject("Up to the Nave"); nave.transform.SetParent(cata, false); nave.transform.position = new Vector3(82f, -6f, 123.4f);
         var navePoint = nave.AddComponent<LuminarUsePoint>();
         navePoint.action = LuminarUsePoint.ActionKind.Enter; navePoint.label = "the stair to the nave"; navePoint.reach = 2f;
-        if (System.IO.File.Exists($"{Root}/Scenes/IronholdSanctum.unity")) navePoint.scene = "IronholdSanctum";
-        else navePoint.lines = new[] { "The stair to the nave. Up there the Iron Wraith keeps the chapel, and General Miriam hangs in its chains.", "(The nave isn't built yet: it's the next piece.)" };
+        navePoint.scene = "IronholdSanctum";   // menu 11 builds it
+        var naveFoot = new GameObject("Nave Stair Foot"); naveFoot.transform.SetParent(cata, false);   // where you come back down to
+        naveFoot.transform.position = new Vector3(82f, -5.95f, 121.6f); naveFoot.transform.rotation = Quaternion.Euler(0, 180f, 0);
         cPoints.Add(navePoint);
         CB("Nave Stair (going up)", 81f, -6f, 124f, 83f, -4.5f, 124.5f, cFloor, false);
 

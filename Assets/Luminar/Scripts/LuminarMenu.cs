@@ -148,7 +148,8 @@ public sealed class LuminarMenu : MonoBehaviour
         var rows = new List<(string, string, string)> {
             ("Sword", blade ? "General Aiden's blade" : "Rusty old sword", blade ? "+6 attack. His own sword, kept bright all those years." : "It has seen better days."),
             ("Shield", "The knight's shield", "Blue, with the gold cross. Guard (K / LB); a guard just as a blow lands is a parry."),
-            ("Armour", "Knight's plate over mail", "The cape, the plume, the crosses front and back."),
+            LuminarStory.Flags.Contains("gear:miriam-armour") ? ("Armour", "Miriam's Breastplate", "+8 defence, +8 health. Forged by the General of Ironhold; given, not earned.")
+                : ("Armour", "Knight's plate over mail", "The cape, the plume, the crosses front and back."),
         };
         string[,] tools = { { "staff", "The Shepherd's Staff", "General Aiden's crook. Sprint and jump to vault the chasms." },
                             { "hammer", "The Smith's Hammer", "Breaks a cracked wall. (Ironhold's.)" },

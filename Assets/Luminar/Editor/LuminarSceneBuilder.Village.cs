@@ -1317,7 +1317,7 @@ public static partial class LuminarSceneBuilder
         nave.transform.SetParent(f.root, false);
         nave.transform.localPosition = new Vector3(0, 0.2f, di / 2 - 1.4f);
         nave.transform.localRotation = Quaternion.Euler(0, 180, 0);
-        var arrive = new GameObject("Chapel Arrival");   // where you come out, back from the sanctum
+        var arrive = new GameObject(ch != null && ch.index > 0 ? $"Chapel Arrival {ch.index}" : "Chapel Arrival");   // where you come out, back from the sanctum (one per chapel)
         arrive.transform.SetParent(f.root, false);
         arrive.transform.localPosition = new Vector3(0, 0.2f, tz + tw / 2 + 2.6f);
         arrive.transform.localRotation = Quaternion.identity;

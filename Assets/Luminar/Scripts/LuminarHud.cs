@@ -25,7 +25,7 @@ public sealed class LuminarHud : MonoBehaviour
         SetVisible(bossGroup, showBoss);
         if (showBoss)
         {
-            Write(bossText, $"{LuminarChapelEncounter.BossName} | Phase {chapel.Phase}");
+            Write(bossText, $"{chapel.BossName} | Phase {chapel.Phase}");
             Fill(bossFill, chapel.guardianHealth);
         }
 

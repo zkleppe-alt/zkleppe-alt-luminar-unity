@@ -27,6 +27,7 @@ Menus 3 and 4 need TextMeshPro's essential resources. If Unity says they're miss
 - **Luminar → 5. Build Hearthvale Look Test (art bible scale)** — the "one scene before we set the rules" from *The look of Hearthvale*: two two-storey houses you can walk into (6 m ridge, 60 cm eaves, 1.25 × 2.4 m doors), a 4 m lane, boulders, trees, a river bend with a 2 m footbridge, the hilltop castle, windmill and waterfall as silhouettes, warm afternoon light and fog. Behind-the-shoulder camera and the mockup's HUD layout (quest top left, crest and health bottom left, controller hints bottom right). A villager by the west house door to talk to.
 
 - **Luminar → 10. Build the Deepcut** — Ironhold's old mine and the smiths' catacombs under the chapel (chapter 2). See *The Deepcut* below.
+- **Luminar → 11. Build Ironhold Sanctum** — the nave at the top of the Deepcut: the Iron Wraith, General Miriam in its chains, her trial and blessing.
 
 - **Luminar → 6. Build World Terrain (2x plan)** — the whole realm from the world plan: real mountains (Crystal Massif to about 450 m), the walled Dust Basin, the Hellgate volcano, rivers that run downhill in their own valleys, lakes, the sea, painted biomes and a levelled plot with a banner for each of the eleven villages. About 2.3 × 2.5 km. The knight starts at Hearthvale; press **T** to jump to the next village plot (Shift+T goes back). Press **F** to fly: WASD and mouse to steer, Space/Ctrl up and down, hold Shift for 5× speed, mouse wheel to change speed; **F** again lands the knight on the ground under you. On a controller, View toggles flying, sticks steer, RT/LT go up and down. About 23,500 low-poly trees grow where the land suits them: dense Thornwood with a few 16 m giants (room for treehouses), pines on the mountain slopes up to the tree line, willows along every river and round the Dusthaven oasis, orchard rows by Hearthvale and Homestead, copses in open country, shrubs on the dry hills, dead trees on the ash plain and in the marsh. Also in the world: the **Northern Reach** through the Scholar's Way arch north of Hearthvale (a switchback trail up Scholar's Mount to Mario's Tower School, Highmeadow, the Tarn, the waterfall glade, the ruined chapel, the hermit's cell), the **Forest of Disillusionment** in the west with the Homestead in a hidden meadow (two forest arches, Mario's hut, Sir Aldric's waterfall cave), and the **three southern isles** (Mistral, Mount Tabor, Sunfall Atoll). T visits every village and landmark in turn. Building it takes a little while.
 
@@ -158,7 +159,7 @@ worked, grated and blessed and avoided. Squeeze past the bent grate (E) and you'
 the grate and branches, some headings deeper than others, and the Long Drift, chasing a bright vein, broke clean through
 into the smiths' catacombs under the chapel. The mine is rough rock, timber sets and rails. The catacombs are Ironhold's
 own: plain squared ironstone, square pillars with iron straps, flat lintels, graves cut flat in the floor, nothing
-ornamental. Build order: menu 10, then menu 6 (the world adds the scene to the build so the grate can open it).
+ornamental. Build order: menus 10 and 11 (either order), then menu 6 (the world adds both scenes to the build).
 
 - **The mine (0 to −16 m):** the Adit Mouth, the Deepcut Drift down to the Lamp Station (the shift-master's tally; the
   map). West: the Stope (a ladder up the scaffold; a crook vault to the high deck). East: the Ore Chute (carry the crate
@@ -191,6 +192,27 @@ ornamental. Build order: menu 10, then menu 6 (the world adds the scene to the b
   (the wick-cutter behind the loose stone in his cage room). New: `LuminarWinch` (two winches, one gate, a helper),
   `LuminarFlagShow.invert`, and the village folk's `flag` (someone who's only there once the story says so).
 - Kept in the save under `cata1:*`. The Smith's Hammer also opens the cracked wall in Hearthvale's Ossuary.
+
+## Ironhold's nave (menu 11)
+
+Up the stair from the brothers' rest in the Deepcut, through the gate, into the nave: the browser's chapel-1 sanctum
+(four pairs of square pillars, the altar at the head) in its iron theme: dark granite, cold blue torches, chains hung
+from the vault, Ironhold's blue banners, anvils, spear racks, chain piles and a cold forge along the walls.
+
+- **The Iron Wraith** (398 HP, level 8): a hooded thing in an iron crown, wound in chains, green fire for a face. It's
+  only solid while it acts: drifting, your blade passes through it ("passes through"). Strike while it swings, while it
+  hangs on the end of a move, or when you parry it. Its moves (bossfight.js chapel 1, and the brothers' notes):
+  flail arcs ending in an iron slam you can't block; the chain lash, a long straight line (a red line shows it: step
+  out); the charge, committed and straight (break sideways; it sticks at the end, or in the wall); from phase 2 the slam
+  that throws a green ring outward (get clear or jump it) and the phase-step, out of the dark behind you. Phase 3 is
+  quicker. Red flash on every wind-up.
+- **General Miriam** hangs in its chains above the altar. When it falls the chains break and she stands at the altar:
+  her trial (God's aseity), her blessing (chapter 2's chapel step, `chapel:1`), and her breastplate at the altar's foot
+  (+8 defence, +8 health). Then the west door out to Ironhold's churchyard (`Chapel Arrival 1`).
+- Coming back later, the chapel stays free: no gate, no Wraith, Miriam at the altar.
+- `LuminarChapelEncounter` now takes its chapel, names, trial and style from the scene (Hearthvale's are the defaults,
+  so menu 3 is unchanged); style 1 is the Iron Wraith. General Miriam's tomb in the Deepcut now asks the verse that
+  answers the shadow's lie (Acts 17:25), so the trial in the nave is the only aseity question.
 
 ## Chores: a knight serves
 

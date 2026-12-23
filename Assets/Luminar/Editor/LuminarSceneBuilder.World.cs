@@ -134,6 +134,13 @@ public static partial class LuminarSceneBuilder
                 EditorBuildSettings.scenes = list.ToArray();
             }
             else Debug.LogWarning("Luminar: run menu 10 (the Deepcut) once, so Ironhold's old mine has a scene to go down into.");
+            if (System.IO.File.Exists($"{Root}/Scenes/IronholdSanctum.unity"))
+            {
+                var list = new System.Collections.Generic.List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+                if (!list.Exists(s => s.path == $"{Root}/Scenes/IronholdSanctum.unity")) list.Add(new EditorBuildSettingsScene($"{Root}/Scenes/IronholdSanctum.unity", true));
+                EditorBuildSettings.scenes = list.ToArray();
+            }
+            else Debug.LogWarning("Luminar: run menu 11 (Ironhold's sanctum) once, so the Deepcut's stair has a nave to climb into.");
             interactor.points = usePoints.ToArray();
             knight.gameObject.AddComponent<LuminarFallGuard>();   // if you ever drop out of the world, back to solid ground
             var travel = knight.gameObject.AddComponent<LuminarTravelKeys>();
