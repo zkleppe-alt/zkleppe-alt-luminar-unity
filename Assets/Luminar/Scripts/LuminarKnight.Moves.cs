@@ -17,7 +17,7 @@ using UnityEngine;
 //   deep water at a sprint, he goes in head first with a fast shallow glide.
 public sealed partial class LuminarKnight
 {
-    public enum Moves { Free, Hang, Climb, Mantle, Swim, Sit, Lie, Ride }
+    public enum Moves { Free, Hang, Climb, Mantle, Swim, Sit, Lie, Ride, Work }
     public Moves Move { get; private set; }
     public bool Traversing => Move != Moves.Free;
 
@@ -324,6 +324,7 @@ public sealed partial class LuminarKnight
     void TraverseUpdate(Vector3 wish, Vector2 axes, bool jumpPressed, bool crouchPressed, bool sprintPressed, float dt)
     {
         if (Move == Moves.Sit || Move == Moves.Lie) { SeatedUpdate(wish, jumpPressed, crouchPressed); return; }
+        if (Move == Moves.Work) { WorkUpdate(jumpPressed || crouchPressed, dt); return; }
         if (Move == Moves.Ride) { if (SitKey() || crouchPressed) Dismount(); return; }
         if (Move == Moves.Swim) { SwimUpdate(wish, jumpPressed, crouchPressed, sprintPressed, dt); return; }
         if (Move == Moves.Mantle)
@@ -703,5 +704,31 @@ public sealed partial class LuminarKnight
         if (Move != Moves.Free || (motor.isGrounded && Time.time - vaultAt > 0.2f)) { Vaulting = false; return wish * 0f; }
         Vector3 side = wish - vaultDir * Vector3.Dot(wish, vaultDir);
         return (vaultDir * LuminarMoves.VaultSpeed + side * 1.2f) * dt;
+    }
+
+    // ---------- chores: a moment's work (sweeping, chopping, kneeling at weeds or eggs, reaching up to the line) ----------
+
+    public enum Chores { None, Sweep, Chop, Kneel, Reach }
+    public Chores Working { get; private set; }
+    float workLeft; System.Action workDone;
+
+    public bool Work(Chores how, float seconds, Vector3 faceAt, System.Action done)
+    {
+        if (Move != Moves.Free || Carried != null) return false;
+        ForceStand();
+        Move = Moves.Work; Working = how; workLeft = seconds; workDone = done; vy = 0f;
+        Vector3 d = faceAt - transform.position; d.y = 0f;
+        if (d.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(d);
+        feedback = how == Chores.Sweep ? "Sweeping…" : how == Chores.Chop ? "Splitting…" : how == Chores.Reach ? "Hanging it out…" : "Kneeling to it…";
+        return true;
+    }
+
+    void WorkUpdate(bool stop, float dt)
+    {
+        workLeft -= dt;
+        if (stop) { Move = Moves.Free; Working = Chores.None; workDone = null; feedback = ""; return; }
+        if (workLeft > 0f) return;
+        Move = Moves.Free; Working = Chores.None; feedback = "";
+        var d = workDone; workDone = null; d?.Invoke();
     }
 }

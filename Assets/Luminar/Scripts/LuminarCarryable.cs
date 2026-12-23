@@ -31,6 +31,7 @@ public sealed class LuminarCarryable : MonoBehaviour
     public float HalfHeight { get; private set; } = 0.25f;
 
     Rigidbody rb;
+    Vector3 homePos; Quaternion homeRot; Transform homeParent;
     Collider[] cols;
     LuminarKnight thrower;
     float releasedAt = -9f;
@@ -38,6 +39,7 @@ public sealed class LuminarCarryable : MonoBehaviour
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
+        homePos = transform.position; homeRot = transform.rotation; homeParent = transform.parent;
         cols = GetComponentsInChildren<Collider>();
         var r = GetComponentInChildren<Renderer>();
         if (r != null) HalfHeight = r.bounds.extents.y;
@@ -57,6 +59,16 @@ public sealed class LuminarCarryable : MonoBehaviour
     }
 
     public void Unsocket() { Socketed = false; }
+
+    // back where it started (a chore's bucket, each new day)
+    public void ReturnHome()
+    {
+        Socketed = false; Held = false;
+        transform.SetParent(homeParent, true);
+        transform.SetPositionAndRotation(homePos, homeRot);
+        rb.isKinematic = false; rb.detectCollisions = true; rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero;
+        releasedAt = Time.time;
+    }
 
     public void Hold(Transform at, LuminarKnight by)
     {

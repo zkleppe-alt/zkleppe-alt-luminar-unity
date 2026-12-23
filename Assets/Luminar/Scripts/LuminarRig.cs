@@ -15,7 +15,8 @@ public sealed class LuminarRig : MonoBehaviour
     public bool elder;                      // a stoop and a shorter step
     public float stride = 1.6f;             // metres for one full step cycle, walking
 
-    public GameObject staff;                // the Shepherd's Staff on his back, shown once he has it
+    public GameObject staff;
+    public GameObject broom, axe;           // the knight's chore tools, in his hands only while he's at it                // the Shepherd's Staff on his back, shown once he has it
     public Transform hips, spine, chest, neck, head, armL, armR, foreL, foreR, handL, handR,
                      thighL, thighR, shinL, shinR, footL, footR, cape, cape2;
 
@@ -80,6 +81,10 @@ public sealed class LuminarRig : MonoBehaviour
     void KnightPose(float speed, float dt, ref float rate)
     {
         var mv = knight.Move;
+        bool sweeping = mv == LuminarKnight.Moves.Work && knight.Working == LuminarKnight.Chores.Sweep, chopping = mv == LuminarKnight.Moves.Work && knight.Working == LuminarKnight.Chores.Chop;
+        if (broom != null && broom.activeSelf != sweeping) broom.SetActive(sweeping);
+        if (axe != null && axe.activeSelf != chopping) axe.SetActive(chopping);
+        if (mv == LuminarKnight.Moves.Work) { WorkPose(knight.Working); rate = 18f; return; }
         if (mv == LuminarKnight.Moves.Lie) { LiePose(); return; }
         if (mv == LuminarKnight.Moves.Sit) { SitPose(knight.SeatHeight); return; }
         if (mv == LuminarKnight.Moves.Ride) { RidePose(); return; }
@@ -342,5 +347,41 @@ public sealed class LuminarRig : MonoBehaviour
         float fall = knight != null && !knight.Grounded ? Mathf.Clamp(-knight.VerticalSpeed * 4f, 0f, 40f) : 0f;
         float lift = Mathf.Clamp(6f + speed * 7f + fall, 0f, 75f) + 2f * Mathf.Sin(t * 2.3f + sway);
         Set(B.Cape, lift); Set(B.Cape2, lift * 0.35f);
+    }
+
+    void WorkPose(LuminarKnight.Chores how)
+    {
+        float s = Mathf.Sin(t * 5f);
+        switch (how)
+        {
+            case LuminarKnight.Chores.Sweep:   // broom low, swept side to side
+                Set(B.Spine, 16f); Add(B.Chest, 0f, 22f * s, 0f);
+                Set(B.ArmL, -40f, 0f, 22f + 8f * s); Set(B.ForeL, -45f);
+                Set(B.ArmR, -25f, 0f, -6f + 8f * s); Set(B.ForeR, -40f);
+                Set(B.ThighL, -8f); Set(B.ThighR, 6f); Set(B.ShinL, 10f); Set(B.ShinR, 8f);
+                Set(B.Head, 14f);
+                break;
+            case LuminarKnight.Chores.Chop:   // the axe up over the shoulder, and down
+            {
+                float u = (t / 0.7f) % 1f;
+                float x = u < 0.5f ? Mathf.Lerp(-30f, -170f, u / 0.5f) : Mathf.Lerp(-170f, -35f, Mathf.Clamp01((u - 0.5f) / 0.15f));
+                Set(B.ArmL, x, 0f, 14f); Set(B.ArmR, x, 0f, -14f); Set(B.ForeL, -20f); Set(B.ForeR, -20f);
+                Set(B.Spine, u < 0.5f ? -6f : 22f);
+                Set(B.ThighL, -18f); Set(B.ThighR, 10f); Set(B.ShinL, 22f); Set(B.ShinR, 12f);
+                snap = true;
+                break;
+            }
+            case LuminarKnight.Chores.Reach:   // up to the line, one hand then the other
+                Set(B.ArmL, -150f + 12f * s, 0f, 12f); Set(B.ArmR, -150f - 12f * s, 0f, -12f);
+                Set(B.ForeL, -20f); Set(B.ForeR, -20f); Set(B.Head, -18f);
+                break;
+            default:   // down on one knee, reaching to the ground
+                hipsPosTgt = hipsRest + new Vector3(0, -0.45f, 0);
+                Set(B.ThighL, -85f); Set(B.ShinL, 95f); Set(B.ThighR, -15f); Set(B.ShinR, 105f); Set(B.FootR, 45f);
+                Set(B.Spine, 32f); Set(B.Head, 18f);
+                Set(B.ArmR, -55f + 14f * s, 0f, -6f); Set(B.ForeR, -25f);
+                Set(B.ArmL, -20f, 0f, 10f); Set(B.ForeL, -40f);
+                break;
+        }
     }
 }

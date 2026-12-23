@@ -1929,6 +1929,7 @@ public static partial class LuminarSceneBuilder
                     }
                     n++;
                 }
+            if (lay.village == "Hearthvale") AddChores(root, points);
             Debug.Log($"Luminar: built {lay.village} — {lay.buildings.Length} buildings and yards, {n} villagers.");
         }
     }

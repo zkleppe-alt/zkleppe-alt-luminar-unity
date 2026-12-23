@@ -2,7 +2,7 @@ using UnityEngine;
 
 public sealed class LuminarUsePoint : MonoBehaviour
 {
-    public enum ActionKind { Talk, Door, GuardianDoor, General, Ride, Find, Rest, Buy, Game, Enter, Sit, Lie, Mount, PickUp, Place, Take, Light, Open, Unlock, Kneel, Gate, Errand }
+    public enum ActionKind { Talk, Door, GuardianDoor, General, Ride, Find, Rest, Buy, Game, Enter, Sit, Lie, Mount, PickUp, Place, Take, Light, Open, Unlock, Kneel, Gate, Errand, Chore }
     public ActionKind action;
     public string label = "Villager";
     [Min(0.1f)] public float reach = 1.7f * LuminarScale.Tile; // core.js: default nearest check (tiles), in metres
@@ -33,6 +33,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
     public LuminarToolGate gate;           // Gate: a cracked wall, a dark passage, a ring out of reach
     public LuminarBrazier brazier;         // Light: a brazier (light it from a lit torch, or light the torch from it)
     public string errand;                  // Talk: this person gives an errand (a side quest id); Errand: what this spot is for
+    public LuminarChore chore; public int part;   // Chore: which chore, which part of it
     public string setFlag;                 // Talk: once said, set this story flag (a test rack hands out tools this way)
     public bool underwater;                // Find: only reachable by diving down to it (the bottom of a pond, a river, a lake)
     public bool blessingRequired;          // Use on a separate exit / next-chapter door.
@@ -50,6 +51,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
         && (action != ActionKind.Unlock || (keyDoor != null && !keyDoor.Open))
         && (action != ActionKind.Gate || (gate != null && !gate.Opened))
         && (action != ActionKind.Errand || !LuminarErrands.Found(errand))
+        && (action != ActionKind.Chore || (chore != null && chore.PartOpen(part)))
         && (action != ActionKind.Light || (brazier != null && Held != null && Held.kind == "torch" && Held.lit != brazier.lit));
     static LuminarCarryable Held => LuminarKnight.Main != null ? LuminarKnight.Main.Carried : null;
     public bool HandsFull => action == ActionKind.Place || action == ActionKind.Light;   // what E does with something in his hands
@@ -66,6 +68,8 @@ public sealed class LuminarUsePoint : MonoBehaviour
         : action == ActionKind.Unlock ? (keyDoor != null && keyDoor.boss ? "Unlock the great door" : "Unlock " + label)
         : action == ActionKind.Kneel ? "Kneel at " + label
         : action == ActionKind.Gate ? "Look at " + label
+        : action == ActionKind.Chore ? (chore.kind == LuminarChore.Kind.Sweep ? "Sweep " : chore.kind == LuminarChore.Kind.Chop ? "Split "
+            : chore.kind == LuminarChore.Kind.Weed ? "Pull " : chore.kind == LuminarChore.Kind.Hang ? "Hang " : "Gather ") + label + $" ({chore.owner})"
         : action == ActionKind.Errand ? (string.IsNullOrEmpty(verb) ? "Look at " : verb + " ") + label
         : action == ActionKind.Place ? $"Put the {(Held != null ? Held.itemName : "it")} {label}"
         : action == ActionKind.Take ? $"Take the {(socket != null && socket.Item != null ? socket.Item.itemName : "it")}"
@@ -111,6 +115,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
             if (sitter != null) sitter.SitOn(at.position, seatYaw, action == ActionKind.Lie);
             return;
         }
+        if (action == ActionKind.Chore) { chore.DoPart(part, actor); return; }
         if (action == ActionKind.Errand) { LuminarErrands.Find(errand, actor, lines); return; }
         if (action == ActionKind.Open) { chest.Open(actor); return; }
         if (action == ActionKind.Unlock) { keyDoor.TryUnlock(actor); return; }

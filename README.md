@@ -146,6 +146,17 @@ and the catacombs lead up into the nave (the sanctum, menu 3). Build order: menu
 - The pieces: `LuminarChest`, `LuminarKeyDoor`, `LuminarRoomClear`, `LuminarArena`, `LuminarToolGate`, `LuminarTomb`,
   `LuminarDungeonMap` (and the puzzle pieces above). The yard's last station hands out the tools for testing.
 
+## Chores: a knight serves
+
+Hearthvale has daily chores (`LuminarChore`), done for the people who live there; the notice board on the square lists
+them. E at each part and the knight works at it (a broom, an axe, down on one knee, reaching up to the line):
+
+- Bess: sweep the inn's floor (5 patches). Martha: split four logs by the bakehouse for her ovens.
+- Keturah: pull the weeds in her peas. Grandmother Lois: hang out the washing.
+- Farmer Eli: gather the eggs round the hen house. Hannah the goatherd: carry a bucket from the well to the goats' trough.
+
+Done, the owner thanks you (a little gold, some XP, a line in the journal); each new day they want doing again.
+
 ## If `git pull` fails or you unzipped files by hand
 
 This puts your copy exactly in step with GitHub. It only touches the project's own files, never your Unity settings, packages or the graphics files you copied in:

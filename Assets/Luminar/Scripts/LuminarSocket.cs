@@ -39,6 +39,15 @@ public sealed class LuminarSocket : MonoBehaviour, ILuminarSwitch
         }
     }
 
+    // empty it (a chore starting over): the thing comes loose where it is; its chore puts it back home
+    public void Release()
+    {
+        if (Item == null) return;
+        LuminarCarryable it = Item; Item = null;
+        it.Unsocket(); it.transform.SetParent(null, true);
+        paid = false; Apply();
+    }
+
     public void Take(LuminarKnight knight)
     {
         if (!CanGiveBack || knight.Carried != null) return;

@@ -189,6 +189,17 @@ public static partial class LuminarSceneBuilder
         Bit(staff, "Crook Bend", new Vector3(0.07f, 0.98f, 0), new Vector3(0.16f, 0.04f, 0.04f), wood);
         Bit(staff, "Crook Hook", new Vector3(0.14f, 0.9f, 0), new Vector3(0.04f, 0.16f, 0.04f), wood);
         rig.staff = staff.gameObject;
+        // chore tools in the right hand, shown only while he works: a broom, a woodsman's axe
+        Transform broom = Bone("Broom", rig.handR, new Vector3(0, -0.05f, 0.02f));
+        broom.localRotation = Quaternion.Euler(150f, 0, 0);
+        Bit(broom, "Broom Handle", new Vector3(0, 0.35f, 0), new Vector3(0.035f, 1.3f, 0.035f), wood);
+        Bit(broom, "Broom Head", new Vector3(0, 1.05f, 0), new Vector3(0.28f, 0.28f, 0.1f), Matte("Folk Straw", new Color(0.82f, 0.70f, 0.42f)), 1.4f);
+        Transform axe = Bone("Axe", rig.handR, new Vector3(0, -0.05f, 0.02f));
+        axe.localRotation = Quaternion.Euler(90f, 0, 0);
+        Bit(axe, "Axe Handle", new Vector3(0, 0.3f, 0), new Vector3(0.04f, 0.8f, 0.04f), wood);
+        Bit(axe, "Axe Head", new Vector3(0, 0.62f, 0.08f), new Vector3(0.03f, 0.16f, 0.2f), silver);
+        broom.gameObject.SetActive(false); axe.gameObject.SetActive(false);
+        rig.broom = broom.gameObject; rig.axe = axe.gameObject;
         // the sword in the right hand, held point forward and down
         Transform sword = Bone("Sword", rig.handR, new Vector3(0, -0.06f, 0.02f));
         sword.localRotation = Quaternion.Euler(60f, 0, 0);
