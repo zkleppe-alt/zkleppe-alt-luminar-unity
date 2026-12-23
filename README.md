@@ -93,6 +93,8 @@ Menu **7. Build Parkour Yard** makes a test scene with one station per move and 
 - Jump at a ledge up to 2.9 m (or across a gap at one): catch it and hang. Hanging: W / Space pull up, A / D shimmy, S / Ctrl let go.
 - Crouch (Ctrl) at an edge: you stop there; keep walking and you lower yourself to hang.
 - Ivy and ladders (`LuminarClimbable`): walk into them to climb; over the top by yourself; Space jumps off.
+- Crouch (Ctrl) makes you 1.15 m tall for crawl spaces; you only stand where there's room. Ctrl while sprinting: slide.
+- Water over 1.25 m deep: you swim (sea, lakes, the middle of rivers). Space dives; swim into a bank to climb out.
 - Jumps forgive a little: just after running off an edge, or pressed just before landing.
 
 `Assets/Luminar/Scripts/LuminarMoves.cs` lists the measures, and the catacombs are built to its "build" numbers.

@@ -45,6 +45,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
     {
         motor = GetComponent<CharacterController>();
         Health = GetComponent<LuminarHealth>();
+        InitMoves();
     }
 
     void Update()
@@ -78,12 +79,12 @@ public sealed partial class LuminarKnight : MonoBehaviour
 
         bool wantsSprint = (k != null && k.vKey.wasPressedThisFrame) || (g != null && g.leftStickButton.wasPressedThisFrame);
         bool wantsCrouch = (k != null && k.leftCtrlKey.wasPressedThisFrame) || (g != null && g.rightStickButton.wasPressedThisFrame);
-        if (wantsSprint) { sprint = !sprint; if (sprint) crouch = false; }
-        if (wantsCrouch) { crouch = !crouch; if (crouch) sprint = false; }
-
-        // hanging, climbing or pulling himself up: the moves have the knight this frame (no sword, no guard)
+        // hanging, climbing, swimming or pulling himself up: the moves have the knight this frame (no sword, no guard)
         bool jumpPressed = (k != null && k.spaceKey.wasPressedThisFrame) || (g != null && g.buttonSouth.wasPressedThisFrame);
-        if (Traversing) { guarding = false; swingLeft = dodgeLeft = bufferUntil = 0f; hitPending = false; TraverseUpdate(wish, axes, jumpPressed, wantsCrouch, dt); return; }
+        if (Traversing) { guarding = false; swingLeft = dodgeLeft = bufferUntil = 0f; hitPending = false; TraverseUpdate(wish, axes, jumpPressed, wantsCrouch, wantsSprint, dt); return; }
+
+        if (wantsSprint) { sprint = !sprint; if (sprint && crouch && !SetCrouch(false)) sprint = false; }
+        if (wantsCrouch) ToggleCrouch(wish);
 
         bool guardInput = (m != null && m.rightButton.isPressed) || (k != null && k.kKey.isPressed) || (g != null && g.leftShoulder.isPressed);
         if (guardInput && !guarding) guardSince = now;
@@ -116,6 +117,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
         // core.js walking uses the chapel speed and actor scale; combat.js slows guard and a swing.
         float mul = swingLeft > 0f ? (swingLeft > SwingTime * 0.35f ? 0.25f : 0.6f) : guarding ? 0.6f : 1f;
         Vector3 move = wish * (baseSpeed * actorPace * (crouch ? 0.45f : sprint ? 1f : 0.66f) * mul * dt);
+        if (Sliding(ref move, dt)) jumpPressed = false;   // a slide carries him; no jumping out of it
 
         bool rolledThisFrame = IsDodging;
         if (rolledThisFrame)

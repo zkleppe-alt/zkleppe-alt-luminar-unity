@@ -240,6 +240,7 @@ public static partial class LuminarSceneBuilder
         s.transform.localScale = new Vector3(900, 1, 900);  // 9 km
         Object.DestroyImmediate(s.GetComponent<MeshCollider>());
         s.GetComponent<Renderer>().sharedMaterial = sea;
+        var seaWater = s.AddComponent<LuminarWaterBody>(); seaWater.kind = LuminarWaterBody.Kind.Sea; seaWater.level = meta.seaLevel;
 
         foreach (WorldLake lake in meta.lakes)
         {
@@ -251,6 +252,7 @@ public static partial class LuminarSceneBuilder
             l.transform.localScale = new Vector3(lake.rx * 2.1f, 0.02f, lake.rz * 2.1f);
             Object.DestroyImmediate(l.GetComponent<CapsuleCollider>());
             l.GetComponent<Renderer>().sharedMaterial = fresh;
+            var lw = l.AddComponent<LuminarWaterBody>(); lw.kind = LuminarWaterBody.Kind.Lake; lw.level = lake.level; lw.rx = lake.rx; lw.rz = lake.rz;
         }
 
         foreach (WorldRiver river in meta.rivers)
@@ -259,6 +261,7 @@ public static partial class LuminarSceneBuilder
             go.transform.SetParent(root, false);
             go.AddComponent<MeshFilter>().sharedMesh = RiverMesh(river);
             go.AddComponent<MeshRenderer>().sharedMaterial = fresh;
+            var rw = go.AddComponent<LuminarWaterBody>(); rw.kind = LuminarWaterBody.Kind.River; rw.ribbon = river.points;
         }
     }
 

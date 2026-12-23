@@ -7,13 +7,19 @@ using UnityEngine;
 //   Hanging: W or Space pull up · A / D along the ledge · S or Ctrl let go.
 //   Crouch (Ctrl) and walk to an edge: he stops at it; keep walking and he lowers himself to hang.
 //   Walk into ivy or a ladder: climb. W / S up and down, A / D sideways (ivy), Space jump off, Ctrl let go; over the top by himself.
+//   Ctrl: crouch low (1.15 m) to get under things; he stands back up only where there's room. Ctrl while sprinting: slide.
+//   Deep water (chest high): he swims. Space dives under for a moment; swim into a bank or a low wall to climb out.
 public sealed partial class LuminarKnight
 {
-    public enum Moves { Free, Hang, Climb, Mantle }
+    public enum Moves { Free, Hang, Climb, Mantle, Swim }
     public Moves Move { get; private set; }
     public bool Traversing => Move != Moves.Free;
 
     float groundedAt = -9f, jumpPressedAt = -9f, pushAt = -1f, dropAt = -1f, noGrabUntil, modeSince;
+    bool hangReleased;      // forward let go of since he caught the ledge (so holding W from the jump doesn't pull him straight up)
+    float slideLeft, diveT = -1f, diveReadyAt;
+    Vector3 slideDir;
+    Transform body;         // everything you see of him; squashed when crouching
     Vector3 wallN;          // the face he's on looks this way: out, toward him
     float ledgeY;
     Vector3 mFrom, mCtrl, mTo; float mT, mDur;
@@ -22,6 +28,76 @@ public sealed partial class LuminarKnight
     const QueryTriggerInteraction NoTriggers = QueryTriggerInteraction.Ignore;
     static int Mask => Physics.DefaultRaycastLayers;
     static bool Solidish(Collider c) => c != null && !c.isTrigger && !(c is CharacterController);
+
+    // overlap tests that ignore the knight himself (and the other folk: their capsules move)
+    static bool Blocked(Vector3 a, Vector3 b, float r)
+    {
+        foreach (Collider c in Physics.OverlapCapsule(a, b, r, Mask, NoTriggers)) if (Solidish(c)) return true;
+        return false;
+    }
+    static bool BlockedSphere(Vector3 p, float r)
+    {
+        foreach (Collider c in Physics.OverlapSphere(p, r, Mask, NoTriggers)) if (Solidish(c)) return true;
+        return false;
+    }
+
+    const float CrouchHeight = 1.15f;
+
+    void InitMoves()
+    {
+        // gather what you see of him under one "Body" so a crouch can squash it without squashing the capsule
+        body = new GameObject("Body").transform;
+        body.SetParent(transform, false);
+        var kids = new System.Collections.Generic.List<Transform>();
+        foreach (Transform c in transform) if (c != body) kids.Add(c);
+        foreach (Transform c in kids) c.SetParent(body, true);
+    }
+
+    // crouch down, or stand back up (only if there's headroom); true when he ends up as asked
+    bool SetCrouch(bool down)
+    {
+        if (down == crouch) return true;
+        if (!down && Blocked(transform.position + Vector3.up * (CrouchHeight - 0.1f), transform.position + Vector3.up * (LuminarScale.KnightHeight - R), R * 0.95f))
+        { feedback = "No room to stand up here."; return false; }
+        crouch = down;
+        float h = down ? CrouchHeight : LuminarScale.KnightHeight;
+        motor.height = h; motor.center = new Vector3(0, h / 2f, 0);
+        if (body != null) body.localScale = new Vector3(1f, down ? CrouchHeight / LuminarScale.KnightHeight : 1f, 1f);
+        return true;
+    }
+
+    void ToggleCrouch(Vector3 wish)
+    {
+        if (crouch) { SetCrouch(false); return; }
+        if (sprint && motor.isGrounded && wish.sqrMagnitude > 0.25f)
+        {
+            slideLeft = LuminarMoves.SlideTime; slideDir = wish.normalized;
+            transform.rotation = Quaternion.LookRotation(slideDir);
+            feedback = "Slide";
+        }
+        else sprint = false;
+        SetCrouch(true);
+    }
+
+    bool Sliding(ref Vector3 move, float dt)
+    {
+        if (slideLeft <= 0f) return false;
+        slideLeft -= dt;
+        float u = Mathf.Clamp01(slideLeft / LuminarMoves.SlideTime);
+        move = slideDir * (baseSpeed * actorPace * Mathf.Lerp(0.5f, 1.35f, u) * dt);
+        if (slideLeft <= 0f && sprint && !SetCrouch(false)) sprint = false;   // up and running again, if there's room
+        return true;
+    }
+
+    // stand straight for a move that needs the whole body (hanging, climbing, swimming)
+    void ForceStand()
+    {
+        slideLeft = 0f;
+        if (!crouch) return;
+        crouch = false;
+        motor.height = LuminarScale.KnightHeight; motor.center = new Vector3(0, LuminarScale.KnightHeight / 2f, 0);
+        if (body != null) body.localScale = Vector3.one;
+    }
 
     // ---------- looking ----------
 
@@ -35,7 +111,7 @@ public sealed partial class LuminarKnight
         n = w.normal; if (Mathf.Abs(n.y) > 0.45f) return false;
         n.y = 0f; n.Normalize();
         if (Vector3.Dot(n, dir) > -0.5f) return false;   // only a wall he's facing
-        Vector3 inside = w.point - n * 0.3f;
+        Vector3 inside = w.point - n * 0.12f;   // just past the face: a thin rail has a top too
         float startY = feet.y + maxUp + 0.5f;
         if (!Physics.Raycast(new Vector3(inside.x, startY, inside.z), Vector3.down, out RaycastHit t, maxUp + 0.8f - minUp, Mask, NoTriggers)
             || !Solidish(t.collider) || t.normal.y < 0.7f) return false;
@@ -44,14 +120,14 @@ public sealed partial class LuminarKnight
         face = new Vector3(w.point.x, top, w.point.z);
         if (stand) return RoomToStand(face - n * (R + 0.15f));
         // to hang from it there need only be a lip to hold: clear just above the edge
-        return !Physics.CheckSphere(face - n * 0.2f + Vector3.up * 0.3f, 0.15f, Mask, NoTriggers);
+        return !BlockedSphere(face - n * 0.1f + Vector3.up * 0.3f, 0.15f);
     }
 
     static bool RoomToStand(Vector3 feet) =>
-        !Physics.CheckCapsule(feet + Vector3.up * (R + 0.08f), feet + Vector3.up * (LuminarScale.KnightHeight - R), R * 0.95f, Mask, NoTriggers);
+        !Blocked(feet + Vector3.up * (R + 0.08f), feet + Vector3.up * (LuminarScale.KnightHeight - R), R * 0.95f);
 
     static bool RoomToHang(Vector3 feet) =>
-        !Physics.CheckCapsule(feet + Vector3.up * (R + 0.05f), feet + Vector3.up * (LuminarScale.KnightHeight - R), R * 0.85f, Mask, NoTriggers);
+        !Blocked(feet + Vector3.up * (R + 0.05f), feet + Vector3.up * (LuminarScale.KnightHeight - R), R * 0.85f);
 
     bool FindClimbable(Vector3 feet, Vector3 dir, float height, out Vector3 n, out float distance)
     {
@@ -80,6 +156,8 @@ public sealed partial class LuminarKnight
 
     bool TryTraverse(Vector3 wish)
     {
+        if (LuminarWaterBody.SurfaceAt(transform.position, out float surface) && surface - transform.position.y > LuminarMoves.SwimDepth)
+        { StartSwim(); return true; }
         if (Time.time < noGrabUntil) return false;
         bool pushing = wish.sqrMagnitude > 0.25f;
         if (!pushing) { pushAt = -1f; return false; }
@@ -115,7 +193,7 @@ public sealed partial class LuminarKnight
     // crouched at an edge: stop there; keep going and he lowers himself over it to hang
     Vector3 EdgeGuard(Vector3 move, Vector3 wish)
     {
-        if (!crouch || !motor.isGrounded || wish.sqrMagnitude < 0.05f) { dropAt = -1f; return move; }
+        if (!crouch || slideLeft > 0f || !motor.isGrounded || wish.sqrMagnitude < 0.05f) { dropAt = -1f; return move; }
         Vector3 dir = wish.normalized, feet = transform.position;
         if (Physics.Raycast(feet + dir * (R + 0.2f) + Vector3.up * 0.3f, Vector3.down, 1.1f, Mask, NoTriggers)) { dropAt = -1f; return move; }
         feedback = "At the edge. Keep going to lower yourself over.";
@@ -141,7 +219,8 @@ public sealed partial class LuminarKnight
             return false;
         }
         if (!RoomToHang(feet)) return false;
-        Move = Moves.Hang; modeSince = Time.time; wallN = n; ledgeY = top; vy = 0f; sprint = false; crouch = false;
+        ForceStand();
+        Move = Moves.Hang; modeSince = Time.time; wallN = n; ledgeY = top; vy = 0f; sprint = false; hangReleased = false;
         Pose(feet, -n);
         feedback = "Hanging. W / Space pull up · A / D along · S / Ctrl let go";
         return true;
@@ -149,7 +228,8 @@ public sealed partial class LuminarKnight
 
     void StartMantle(Vector3 face, Vector3 n, float top, float seconds)
     {
-        Move = Moves.Mantle; modeSince = Time.time; vy = 0f; crouch = false;
+        ForceStand();
+        Move = Moves.Mantle; modeSince = Time.time; vy = 0f;
         mFrom = transform.position;
         mTo = face - n * (R + 0.15f); mTo.y = top + 0.02f;
         mCtrl = new Vector3(mFrom.x, top + 0.35f, mFrom.z);
@@ -177,10 +257,18 @@ public sealed partial class LuminarKnight
 
     void StartClimb(Vector3 n)
     {
-        Move = Moves.Climb; modeSince = Time.time; wallN = n; vy = 0f; sprint = false; crouch = false;
+        ForceStand();
+        Move = Moves.Climb; modeSince = Time.time; wallN = n; vy = 0f; sprint = false;
         transform.rotation = Quaternion.LookRotation(-n);
         feedback = Ladder(transform.position, -n) ? "Ladder. W / S up and down · Space jump off · Ctrl let go"
                                                   : "Climbing. W / S / A / D · Space jump off · Ctrl let go";
+    }
+
+    void StartSwim()
+    {
+        ForceStand();
+        Move = Moves.Swim; modeSince = Time.time; vy = 0f; sprint = false; diveT = -1f;
+        feedback = "Swimming. Space dives under · swim into a bank to climb out";
     }
 
     void Pose(Vector3 feet, Vector3 facing)
@@ -198,8 +286,9 @@ public sealed partial class LuminarKnight
 
     // ---------- while hanging, climbing or pulling up ----------
 
-    void TraverseUpdate(Vector3 wish, Vector2 axes, bool jumpPressed, bool crouchPressed, float dt)
+    void TraverseUpdate(Vector3 wish, Vector2 axes, bool jumpPressed, bool crouchPressed, bool sprintPressed, float dt)
     {
+        if (Move == Moves.Swim) { SwimUpdate(wish, jumpPressed || crouchPressed, sprintPressed, dt); return; }
         if (Move == Moves.Mantle)
         {
             mT += dt / mDur;
@@ -215,8 +304,9 @@ public sealed partial class LuminarKnight
         {
             Vector3 along = Vector3.Cross(Vector3.up, wallN);      // sideways along the wall
             float side = Vector3.Dot(wish, along), into = Vector3.Dot(wish, -wallN);
-            if (crouchPressed || into < -0.6f) { crouch = false; LetGo(0.12f); feedback = "Let go"; return; }
-            if (jumpPressed || (into > 0.6f && Time.time - modeSince > 0.3f))
+            if (crouchPressed || into < -0.6f) { LetGo(0.12f); feedback = "Let go"; return; }
+            if (into < 0.3f) hangReleased = true;
+            if (jumpPressed || (hangReleased && into > 0.6f))
             {
                 Vector3 face = feet - wallN * (R + 0.04f); face.y = ledgeY;
                 if (RoomToStand(face - wallN * (R + 0.15f))) { StartMantle(face, wallN, ledgeY, 0.5f); return; }
@@ -236,7 +326,7 @@ public sealed partial class LuminarKnight
 
         // climbing ivy or a ladder
         bool ladder = Ladder(feet, -wallN);
-        if (crouchPressed) { crouch = false; LetGo(0.15f); feedback = "Let go"; return; }
+        if (crouchPressed) { LetGo(0.15f); feedback = "Let go"; return; }
         if (jumpPressed)
         {
             Move = Moves.Free; noGrabUntil = Time.time + 0.45f;
@@ -264,5 +354,34 @@ public sealed partial class LuminarKnight
             if (FindLedge(feet, -wallN, 0.3f, 2.4f, R + 0.6f, out Vector3 face, out Vector3 n3, out float top)) { StartMantle(face, n3, top, 0.45f); return; }
         }
         else if (upIn < -0.1f && Physics.Raycast(feet + Vector3.up * 0.1f, Vector3.down, 0.35f, Mask, NoTriggers)) { Move = Moves.Free; feedback = ""; }
+    }
+
+    void SwimUpdate(Vector3 wish, bool divePressed, bool sprintPressed, float dt)
+    {
+        Vector3 feet = transform.position;
+        if (sprintPressed) sprint = !sprint;
+        if (!LuminarWaterBody.SurfaceAt(feet, out float surface)) { Move = Moves.Free; return; }
+        // shallow enough to stand (the bottom right under him): wade out
+        if (Physics.Raycast(feet + Vector3.up * 0.6f, Vector3.down, out RaycastHit bed, 0.9f, Mask, NoTriggers) && Solidish(bed.collider)
+            && surface - bed.point.y < LuminarMoves.SwimDepth - 0.1f)
+        { Move = Moves.Free; vy = 0f; feedback = ""; return; }
+        // climb out onto a bank or a low wall
+        if (wish.sqrMagnitude > 0.25f && FindLedge(feet, wish, 0.6f, 2.1f, R + 0.45f, out Vector3 face, out Vector3 n, out float top))
+        { StartMantle(face, n, top, 0.45f); return; }
+        // a short dive under, then back up
+        if (divePressed && diveT < 0f && Time.time >= diveReadyAt) { diveT = 0f; feedback = "Dive"; }
+        float under = 0f;
+        if (diveT >= 0f)
+        {
+            diveT += dt;
+            under = LuminarMoves.DiveDepth * Mathf.Sin(Mathf.PI * Mathf.Clamp01(diveT / LuminarMoves.DiveTime));
+            if (diveT >= LuminarMoves.DiveTime) { diveT = -1f; diveReadyAt = Time.time + 0.5f; }
+        }
+        float targetY = surface - LuminarMoves.SwimFloat - under;
+        float speed = baseSpeed * actorPace * (sprint ? 0.62f : 0.42f);
+        Vector3 move = wish * (speed * dt);
+        move.y = (targetY - feet.y) * Mathf.Min(1f, 5f * dt);
+        if (wish.sqrMagnitude > 0f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(wish), 540f * dt);
+        motor.Move(move);
     }
 }

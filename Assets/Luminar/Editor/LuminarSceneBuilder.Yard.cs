@@ -111,6 +111,33 @@ public static partial class LuminarSceneBuilder
         for (float y = 0.3f; y < 4f; y += 0.35f)
             Solid("Ladder Rung", yard, new Vector3(sx + 2.5f, y, 1.36f), new Vector3(0.62f, 0.05f, 0.05f), Quaternion.identity, timber).GetComponent<Collider>().enabled = false;
 
+        // 7. Crouch and slide: a crawl space 1.3 m high, and a low bar to slide under
+        sx = 43f;
+        Sign(sx, "Crouching and sliding", "Ctrl crouches (1.15 m tall): crawl through the low passage. You stand back up only where there's room.",
+             "Sprint (V) and press Ctrl to slide: under the low bar on the right without stopping.");
+        foreach (int s in new[] { -1, 1 }) Block("Crawl Wall", sx - 2.5f + s * 1.0f, 0, 4f, 0.4f, 2.2f, 6f, stone);
+        Block("Crawl Roof", sx - 2.5f, 1.3f, 4f, 2.4f, 0.9f, 6f, dark);
+        foreach (int s in new[] { -1, 1 }) Block("Slide Post", sx + 2.5f + s * 1.4f, 0, 4f, 0.3f, 2.2f, 0.3f, timber);
+        Block("Slide Bar", sx + 2.5f, 1.3f, 4f, 3.1f, 0.9f, 0.4f, timber);
+
+        // 8. Swimming: a raised pool, 2 m deep
+        sx = 57f;
+        Sign(sx, "Swimming", "Climb the steps and jump in: in water over 1.25 m deep you swim.",
+             "Space dives under for a moment. Swim into the side and you climb out.");
+        const float poolW = 8f, poolD = 8f, rim = 2.2f, water = 2.0f, t = 0.5f;
+        Block("Pool Wall Front", sx, 0, 1f, poolW + 2 * t, rim, t, stone);
+        Block("Pool Wall Back", sx, 0, 1f + poolD + t, poolW + 2 * t, rim, t, stone);
+        foreach (int s in new[] { -1, 1 }) Block("Pool Wall Side", sx + s * (poolW / 2 + t / 2), 0, 1f + (poolD + t) / 2, t, rim, poolD, stone);
+        Block("Pool Step 1", sx - 2f, 0, -0.05f, 2f, 0.6f, 1.6f, stone);
+        Block("Pool Step 2", sx + 0.4f, 0, -0.05f, 2f, 1.2f, 1.6f, stone);
+        var pool = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        pool.name = "Pool Water"; pool.transform.SetParent(yard, false);
+        pool.transform.position = new Vector3(sx, water - 0.02f, 1f + (poolD + t) / 2);
+        pool.transform.localScale = new Vector3(poolW, 0.04f, poolD);
+        Object.DestroyImmediate(pool.GetComponent<BoxCollider>());
+        pool.GetComponent<Renderer>().sharedMaterial = WaterMat("Look Fresh Water", new Color(0.25f, 0.56f, 0.71f));
+        var pw = pool.AddComponent<LuminarWaterBody>(); pw.kind = LuminarWaterBody.Kind.Box; pw.level = water; pw.size = new Vector3(poolW, 0, poolD);
+
         LuminarKnight knight = MakeKnight(new Vector3(0, 0, -8));
         Wire(knight, new LuminarClaw[0], wallLayer);
         knight.enemy = null;
@@ -122,7 +149,7 @@ public static partial class LuminarSceneBuilder
         knight.gameObject.AddComponent<LuminarFallGuard>();
         knight.orbit.distance = 5.2f;
         BuildHud(knight, interactor, null, mockupLayout: true, questTitle: "The parkour yard",
-                 questStep: "Six stations, left to right. Read each sign (E). V sprint, Ctrl crouch, Space jump.");
+                 questStep: "Eight stations, left to right. Read each sign (E). V sprint, Ctrl crouch, Space jump.");
         Save(scene, "ParkourYard");
     }
 }

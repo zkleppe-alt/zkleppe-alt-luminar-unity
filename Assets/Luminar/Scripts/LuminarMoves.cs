@@ -9,6 +9,9 @@
 //   sprinting jump gap       3.1 m    build ≤ 2.8 (or a far ledge to catch, up to 3.4)
 //   drop and hang            crouch and keep walking off an edge
 //   ivy and ladders          any height; at the top he climbs over by himself
+//   crouch                   1.15 m tall: build crawl spaces 1.3 m high
+//   slide (Ctrl while sprinting)  about 3 m, under anything 1.3 m high
+//   swimming                 water deeper than 1.25 m; climb out onto a bank or wall up to about 1.4 m above the water
 //   a fall you walk away from  up to about 6 m (no fall damage yet)
 public static class LuminarMoves
 {
@@ -22,4 +25,8 @@ public static class LuminarMoves
     public const float Coyote = 0.12f, Buffer = 0.12f;  // seconds of forgiveness on a jump
     public const float PushToClimb = 0.12f;     // seconds of walking into a wall before he climbs it (no accidents)
     public const float PushToDrop = 0.35f;      // seconds of crouch-walking at an edge before he lowers himself over
+    public const float SlideTime = 0.7f;
+    public const float SwimDepth = 1.25f;       // water this deep over his feet and he swims
+    public const float SwimFloat = 1.3f;        // swimming, his feet hang this far under the surface (chest-deep, as in the browser)
+    public const float DiveDepth = 1.4f, DiveTime = 1.5f;
 }
