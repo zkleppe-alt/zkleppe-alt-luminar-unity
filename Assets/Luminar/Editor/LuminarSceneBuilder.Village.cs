@@ -14,7 +14,7 @@ public static partial class LuminarSceneBuilder
 {
     [Serializable] class VillageLayout { public string village; public float[] centre; public VSquare square; public VMarket market; public VBuilding[] buildings; public VLane[] lanes; public VPalisade palisade; public VFolk[] folk; }
     [Serializable] class VSquare { public float x, z, w, d, yaw; }
-    [Serializable] class VBuilding { public string kind, name, resident; public float x, z, yaw, w, d; public int storeys, sheep; public bool balcony; public float[] wheel; public string[] lines; public VHome home; public VFolk[] folk; }
+    [Serializable] class VBuilding { public string kind, name, resident; public float x, z, yaw, w, d; public int storeys, sheep; public bool balcony; public string town; public float[] wheel; public string[] lines; public VHome home; public VFolk[] folk; }
     [Serializable] class VHome { public string id, trade; public string[] bedrooms; public VHomeFolk[] folk; public VHomeFind find; }
     [Serializable] class VHomeFolk { public string name, look, at; public string[] lines; }
     [Serializable] class VHomeFind { public string kind, who, give, journal, at; public string[] lines; }
@@ -1456,6 +1456,10 @@ public static partial class LuminarSceneBuilder
         f.Put("Ladder Rail R", new Vector3(0.35f, H / 2, W / 2 + 0.25f), new Vector3(0.08f, H, 0.08f), vTimber, new Vector3(-6, 0, 0), false);
         for (float y = 0.3f; y < H; y += 0.35f)
             f.Put("Rung", new Vector3(0, y, W / 2 + 0.25f + (H / 2 - y) * 0.1f), new Vector3(0.7f, 0.05f, 0.05f), vTimber, default, false);
+        // the flag of Luminar in the village's colours, from a staff on the roof
+        f.Put("Flag Staff", new Vector3(-W / 2, H + 4.6f, -W / 2), new Vector3(0.08f, 2.6f, 0.08f), vTimber);
+        f.Put("Flag Arm", new Vector3(-W / 2 + 0.55f, H + 5.82f, -W / 2), new Vector3(1.15f, 0.06f, 0.06f), vTimber, default, false);
+        ArmsCloth(f.root, new Vector3(-W / 2 + 0.55f, H + 5.8f, -W / 2), Quaternion.Euler(0, 90f, 0), 1.0f, 1.25f, villageNow, 12f);
         top = f.World(new Vector3(0.4f, H + 0.1f, 0.3f));
     }
 
@@ -1874,6 +1878,7 @@ public static partial class LuminarSceneBuilder
                     case "garden": Garden(root, b, c, terrain); break;
                     case "tomb": ShepherdsTomb(root, b, c, terrain, wallLayer, points); break;
                     case "pasture": SheepPasture(root, b, c, terrain); break;
+                    case "banner": BannerPole(root, b, c, terrain, string.IsNullOrEmpty(b.town) ? lay.village : b.town); break;
                     default: Yard(root, b, c, terrain); break;
                 }
             }

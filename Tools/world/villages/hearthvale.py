@@ -171,6 +171,13 @@ add("woodpile", "Woodpile", *R(19, -42), UP_YAW, 3.0, 1.2)
 add("washing", "Washing Line", *R(36, -82), ALONG + 10, 6.0, 0.2)
 add("henhouse", "Hen House", *R(68, -64), UP_YAW + 20, 2.4, 1.8)
 
+# --- the flag of Luminar in Hearthvale's colours (the browser's ARMS): either side of the stage, and either side of the gate ---
+for i, lz in enumerate((8.5, -12.0)):
+    add("banner", f"Square Banner {i + 1}", *SQ(16.2, lz), BACK, 0.4, 0.4)
+for i, da in enumerate((-4.6, 4.6)):
+    a_ = math.radians(PALISADE["gate_deg"] + da); r_ = PALISADE["radius"] - 2.2
+    add("banner", f"Gate Banner {i + 1}", r_ * math.cos(a_), r_ * math.sin(a_), (PALISADE["gate_deg"] * -1 + 90 + 180) % 360, 0.4, 0.4)
+
 # --- lanes (painted as dirt, graded, kept clear of trees) ---
 def local(b, lx, lz):
     """a point in a building's own frame (x to its right, z out of its front)"""
@@ -424,7 +431,7 @@ for b in B:
     if b["kind"] in ("mill", "sawmill"):
         d0 = river_d(b["x"], b["z"]); print(f"{b['name']}: {d0:.1f} m from the river's middle (bank at {HALF:.1f})")
 for b in B:
-    if b["kind"] in ("well", "stall", "stage", "tree", "board", "bridge"): continue   # the village bridge lands on the square
+    if b["kind"] in ("well", "stall", "stage", "tree", "board", "bridge", "banner"): continue   # the village bridge lands on the square
     for p in corners(b):
         q_ = np.array(p) - GREEN   # in the square's own frame: along the river, and toward it
         if abs(q_.dot(U)) < SQUARE["w"] / 2 and abs(q_.dot(N)) < SQUARE["d"] / 2:
@@ -458,7 +465,7 @@ MARKET = dict(weekday=1, stalls=[
 # relief: the ground rises from the river on both banks, more steeply up the north-east side, and the chapel has its rise;
 # pads: every building and the square stand on their own level ground (a terrace cut into a slope, or a bank built up);
 # grade: every lane is held to a walkable slope; clear: no wild trees grow here.
-NO_PAD = {"bridge", "stall", "well", "tree", "board", "stage", "pasture", "mill", "sawmill"}
+NO_PAD = {"bridge", "stall", "well", "tree", "board", "stage", "pasture", "mill", "sawmill", "banner"}
 def footprint(b, pad):
     return [[round(float(v), 2) for v in q] for q in corners(b, pad)]
 _sq = dict(kind="square", x=SQUARE["x"], z=SQUARE["z"], yaw=SQUARE["yaw"], w=SQUARE["w"] + 1, d=SQUARE["d"] + 1)

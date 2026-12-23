@@ -1,0 +1,57 @@
+{
+ "stormgate": [
+  "#1c2a52",
+  "#d8b24a",
+  "#f2ead2"
+ ],
+ "hearthvale": [
+  "#efe6d2",
+  "#1a1a1a",
+  "#1a1a1a"
+ ],
+ "ironhold": [
+  "#7d8188",
+  "#16181c",
+  "#16181c"
+ ],
+ "saltmere": [
+  "#1f6f7c",
+  "#efe6d2",
+  "#f2ead2"
+ ],
+ "thornwood": [
+  "#4d5a34",
+  "#15170f",
+  "#15170f"
+ ],
+ "dusthaven": [
+  "#b88a4e",
+  "#5a3c1e",
+  "#2a1c10"
+ ],
+ "crystalpeak": [
+  "#cfe6f2",
+  "#27406e",
+  "#1c2a52"
+ ],
+ "ashfield": [
+  "#2a2624",
+  "#d8642a",
+  "#f0d8b8"
+ ],
+ "shadowmere": [
+  "#3a2e5a",
+  "#c8c2dc",
+  "#e6e0f4"
+ ],
+ "hellgate": [
+  "#151214",
+  "#8a1a1a",
+  "#d8c8a8"
+ ],
+ "homestead": [
+  "#efe6d2",
+  "#6a4a2a",
+  "#2a1c10"
+ ]
+}

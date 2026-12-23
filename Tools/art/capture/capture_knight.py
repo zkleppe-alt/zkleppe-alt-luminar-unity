@@ -20,7 +20,7 @@ CHROME = next((p for p in ("/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/
 s = open(os.path.join(SRC, "index.html"), encoding="utf-8").read()
 i = s.find("const ARMOR="); end = s.find("</script>", i); k = s.rfind("})();", 0, end)
 page = os.path.join(SRC, "_capture_knight.html")
-open(page, "w", encoding="utf-8").write(s[:k] + "\nwindow.__KLK={buildKnight:typeof buildKnight!=='undefined'?buildKnight:null,BODY3,ARMOR,ENGINE,GAME,BODY,PAINT};\n" + s[k:])
+open(page, "w", encoding="utf-8").write(s[:k] + "\nwindow.__KLK={buildKnight:typeof buildKnight!=='undefined'?buildKnight:null,BODY3,ARMOR,ENGINE,GAME,BODY,PAINT,ARMS:typeof ARMS!=='undefined'?ARMS:null};\n" + s[k:])
 sock = socket.socket(); sock.bind(("127.0.0.1", 0)); port = sock.getsockname()[1]; sock.close()
 srv = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1"], cwd=SRC, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 JS = open(os.path.join(HERE, "knight_export.js")).read()

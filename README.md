@@ -222,6 +222,10 @@ python3 Tools/export_chapels.py /path/to/your/3dlumi/checkout
 - Villagers from the browser game with their own lines. Porch-sitters walk home at dusk and come out at dawn. Knock at doors (E) to meet who lives there.
 - N jumps to dusk or dawn: lanterns light at night.
 
+### The flag of Luminar
+- Zak's shield patch as the browser game flies it (ARMS, V215): the crown and its cross over the cart-wheel, the wreath of thorns, the three drops, ΧΡΙCΤΟC ΒΑCΙΛΕΥC arched over all, in each town's own colours. `Tools/art/capture/capture_arms.py` takes every town's flag from the browser game into `Art/Arms/`.
+- Hearthvale flies it from the watchtower, on banner poles either side of the stage on the square, and either side of the Ironhold gate (layout kind `banner`). The knight's shield carries the crest itself.
+
 ### Inside the Hearthvale homes
 - Every home in the village opens now (17): the seven valley cottages and the Miller's House joined the first nine (the Sawyer's, Cooper's, Hilltop Lodge, Hannah's, the High House, the Trapper's, the Watchman's, the Down House and the Lake House), laid out as real houses with bedrooms (`Tools/world/villages/hearthvale.py`, ROOMS; plans in `hearthvale-homes-plans.png`).
 - One storey: a hall at the front (table and chairs, the family's trade in a corner, shelf, cupboard, chest) with the hearth on the middle wall, its chimney up through the ridge; two bedrooms behind, through doorways.
