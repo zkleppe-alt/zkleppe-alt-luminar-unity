@@ -1,0 +1,1728 @@
+{
+ "village": "Ashfield",
+ "centre": [
+  1732.8,
+  58.5,
+  2120.4
+ ],
+ "look": "ash",
+ "sea": -38.5,
+ "square": {
+  "x": 34.0,
+  "z": -6.0,
+  "w": 26.0,
+  "d": 22.0,
+  "yaw": 180.0
+ },
+ "buildings": [
+  {
+   "kind": "well",
+   "name": "The New Well",
+   "x": 34.0,
+   "z": -6.0,
+   "yaw": 0.0,
+   "w": 2.4,
+   "d": 2.4
+  },
+  {
+   "kind": "stall",
+   "name": "Market Stall 1",
+   "x": 26.0,
+   "z": -14.0,
+   "yaw": 0.0,
+   "w": 5.44,
+   "d": 3.52
+  },
+  {
+   "kind": "stall",
+   "name": "Market Stall 2",
+   "x": 34.0,
+   "z": -14.0,
+   "yaw": 0.0,
+   "w": 5.44,
+   "d": 3.52
+  },
+  {
+   "kind": "stall",
+   "name": "Market Stall 3",
+   "x": 42.0,
+   "z": -14.0,
+   "yaw": 0.0,
+   "w": 5.44,
+   "d": 3.52
+  },
+  {
+   "kind": "board",
+   "name": "The Notice Board",
+   "x": 24.0,
+   "z": 2.0,
+   "yaw": 135.0,
+   "w": 1.8,
+   "d": 0.3
+  },
+  {
+   "kind": "banner",
+   "name": "Square Banner 1",
+   "x": 22.5,
+   "z": 4.5,
+   "yaw": 180.0,
+   "w": 0.4,
+   "d": 0.4
+  },
+  {
+   "kind": "banner",
+   "name": "Square Banner 2",
+   "x": 45.5,
+   "z": 4.5,
+   "yaw": 180.0,
+   "w": 0.4,
+   "d": 0.4
+  },
+  {
+   "kind": "inn",
+   "name": "The Cinder Rest",
+   "x": 34.0,
+   "z": 24.0,
+   "yaw": 180.0,
+   "w": 12.8,
+   "d": 9.6,
+   "folk": [
+    {
+     "name": "The innkeeper",
+     "look": "peasant",
+     "at": "bar",
+     "lines": [
+      "Warm enough here, with the mountain so close. Rest."
+     ]
+    },
+    {
+     "name": "A patron",
+     "look": "peasant",
+     "at": "table",
+     "lines": [
+      "Ash outside, warm bread inside. We endure."
+     ]
+    },
+    {
+     "name": "A guest",
+     "look": "peasant",
+     "at": "guest",
+     "lines": [
+      "They say green is returning to Ashfield. I came to see it myself."
+     ]
+    },
+    {
+     "name": "A hooded stranger",
+     "look": "elder",
+     "at": "corner",
+     "lines": [
+      "…",
+      "Work for a blade like yours, if you have the stomach. Not tonight."
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "forge",
+   "name": "The Emberforge",
+   "x": 64.0,
+   "z": -4.0,
+   "yaw": 270.0,
+   "w": 11.2,
+   "d": 9.6,
+   "resident": "The Emberforge master",
+   "lines": [
+    "Fire-forged steel, hot from the mountain.",
+    "The fire took the town and left us the trade. Odd mercy. I’ll take it."
+   ]
+  },
+  {
+   "kind": "cottage",
+   "name": "The Glazier's House",
+   "x": 58.0,
+   "z": -36.0,
+   "yaw": 316.8,
+   "w": 12.48,
+   "d": 9.57,
+   "style": "timber",
+   "home": {
+    "id": "af_home5",
+    "trade": "builder",
+    "bedrooms": [
+     "double",
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "Glazier Seth",
+      "look": "peasant",
+      "at": "trade",
+      "lines": [
+       "Glass from the ash, if you can believe it. The fire left us that much — sand fused to glass in the cellars. I melt it again."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "cloth",
+     "who": "A pane of green glass",
+     "lines": [
+      "A small pane of green glass, bubbled and uneven, the light coming through it like spring.",
+      "Etched in the corner: “Beauty for ashes.” — Isaiah 61:3"
+     ],
+     "journal": "Glazier Seth of Ashfield makes glass from the ash the fire left. His first pane is etched “Beauty for ashes” (Isaiah 61:3).",
+     "give": "",
+     "at": "shelf"
+    }
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "The Carpenter's House",
+   "x": 30.0,
+   "z": -40.0,
+   "yaw": 4.0,
+   "w": 12.48,
+   "d": 9.57,
+   "style": "timber",
+   "home": {
+    "id": "af_home3",
+    "trade": "carpenter",
+    "bedrooms": [
+     "double",
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "Carpenter Ira",
+      "look": "peasant",
+      "at": "trade",
+      "lines": [
+       "Every beam in the new street came off my bench. Smell that — green oak. Nothing in Ashfield has smelled like that in fifteen years."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "cradle",
+     "who": "A new beam, marked",
+     "lines": [
+      "A fresh oak beam on the bench, squared and pegged, ready for the house going up. A line cut along it:",
+      "“Except the LORD build the house, they labour in vain that build it.” — Psalm 127:1"
+     ],
+     "journal": "Carpenter Ira cuts Psalm 127:1 into the first beam of every house in new Ashfield: “Except the LORD build the house…”",
+     "give": "",
+     "at": "trade"
+    }
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "The Bellfounder's House",
+   "x": 4.0,
+   "z": -16.0,
+   "yaw": 93.2,
+   "w": 12.48,
+   "d": 9.57,
+   "style": "timber",
+   "home": {
+    "id": "af_home4",
+    "trade": "smith",
+    "bedrooms": [
+     "double"
+    ],
+    "folk": [
+     {
+      "name": "Bellfounder Tirzah",
+      "look": "peasantF",
+      "at": "trade",
+      "lines": [
+       "We will cast a new bell when the chapel opens. I have the mould ready. I have had it ready for fifteen years."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "helm",
+     "who": "The bell mould",
+     "lines": [
+      "A bell mould of baked clay, its lip lettered in reverse so the bronze will read true.",
+      "Reading it backwards: “Blow ye the trumpet in Zion.” — Joel 2:1"
+     ],
+     "journal": "Bellfounder Tirzah of Ashfield has had the mould for the new bell ready fifteen years, lettered with Joel 2:1: “Blow ye the trumpet in Zion.”",
+     "give": "",
+     "at": "trade"
+    }
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "The Survivor's Shelter",
+   "x": 66.0,
+   "z": 24.0,
+   "yaw": 227.4,
+   "w": 12.48,
+   "d": 9.57,
+   "style": "timber",
+   "home": {
+    "id": "af_home1",
+    "trade": "family",
+    "bedrooms": [
+     "double",
+     "twin"
+    ],
+    "folk": [
+     {
+      "name": "A survivor",
+      "look": "peasant",
+      "at": "hearth",
+      "lines": [
+       "We lost much to the fire. Not our hope."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "name": "The House Going Up",
+   "x": 88.0,
+   "z": -26.0,
+   "yaw": 300.0,
+   "w": 6.0,
+   "d": 4.6
+  },
+  {
+   "kind": "crane",
+   "name": "The Builders' Crane",
+   "x": 92.0,
+   "z": -8.0,
+   "yaw": 250.0,
+   "w": 4.0,
+   "d": 4.0
+  },
+  {
+   "kind": "woodpile",
+   "name": "Timber Stack",
+   "x": 80.0,
+   "z": -44.0,
+   "yaw": 30.0,
+   "w": 3.0,
+   "d": 1.2
+  },
+  {
+   "kind": "woodpile",
+   "name": "Timber Stack",
+   "x": 98.0,
+   "z": -40.0,
+   "yaw": 120.0,
+   "w": 3.0,
+   "d": 1.2
+  },
+  {
+   "kind": "sawpit",
+   "name": "The Saw-Pit",
+   "x": 104.0,
+   "z": -22.0,
+   "yaw": 20.0,
+   "w": 6.0,
+   "d": 3.0
+  },
+  {
+   "kind": "chapel",
+   "name": "Ashfield Chapel",
+   "x": -8.0,
+   "z": 54.0,
+   "yaw": 205.0,
+   "w": 12.8,
+   "d": 20.8,
+   "style": "scorched"
+  },
+  {
+   "kind": "belltower",
+   "name": "The Old Bell Tower",
+   "x": 24.0,
+   "z": 80.0,
+   "yaw": 200.0,
+   "w": 6.0,
+   "d": 6.0,
+   "label": "Old Bell Tower"
+  },
+  {
+   "kind": "ruin",
+   "name": "Burnt House 1",
+   "x": -58.0,
+   "z": 16.0,
+   "yaw": 60.0,
+   "w": 11.200000000000001,
+   "d": 9.600000000000001
+  },
+  {
+   "kind": "ruin",
+   "name": "Burnt House 2",
+   "x": -82.0,
+   "z": 62.0,
+   "yaw": 120.0,
+   "w": 12.8,
+   "d": 9.600000000000001
+  },
+  {
+   "kind": "ruin",
+   "name": "Burnt House 3",
+   "x": -34.0,
+   "z": 92.0,
+   "yaw": 170.0,
+   "w": 11.200000000000001,
+   "d": 8.0
+  },
+  {
+   "kind": "ruin",
+   "name": "Burnt House 4",
+   "x": 36.0,
+   "z": 56.0,
+   "yaw": 210.0,
+   "w": 9.600000000000001,
+   "d": 8.0
+  },
+  {
+   "kind": "ruin",
+   "name": "Burnt House 5",
+   "x": -12.0,
+   "z": 106.0,
+   "yaw": 190.0,
+   "w": 9.600000000000001,
+   "d": 8.0
+  },
+  {
+   "kind": "ruin",
+   "name": "The Old Cooper's Ruin",
+   "x": -74.0,
+   "z": 40.0,
+   "yaw": 80.0,
+   "w": 9.0,
+   "d": 8.0,
+   "label": "Cooper's Ruin"
+  },
+  {
+   "kind": "cellar",
+   "name": "The Cellar Door",
+   "x": -66.0,
+   "z": 30.0,
+   "yaw": 110.0,
+   "w": 2.2,
+   "d": 3.0,
+   "label": "CELLAR DOOR",
+   "lines": [
+    "A cellar door half-sunk in the ash by the old cooper’s ruin, its iron ring warm to the touch. The ash round it is still smoking, faintly.",
+    "Snow never lies here. Clear the ash, and the stair goes down."
+   ]
+  },
+  {
+   "kind": "chimney",
+   "name": "Lone Chimney 1",
+   "x": -44.0,
+   "z": 64.0,
+   "yaw": 0.0,
+   "w": 1.6,
+   "d": 1.6
+  },
+  {
+   "kind": "chimney",
+   "name": "Lone Chimney 2",
+   "x": 6.0,
+   "z": 92.0,
+   "yaw": 40.0,
+   "w": 1.6,
+   "d": 1.6
+  },
+  {
+   "kind": "chimney",
+   "name": "Lone Chimney 3",
+   "x": -80.0,
+   "z": 4.0,
+   "yaw": 80.0,
+   "w": 1.6,
+   "d": 1.6
+  },
+  {
+   "kind": "cottage",
+   "name": "The Ashen Dwelling",
+   "x": 16.0,
+   "z": 34.0,
+   "yaw": 225.0,
+   "w": 11.44,
+   "d": 9.57,
+   "style": "ash",
+   "home": {
+    "id": "af_home2",
+    "trade": "widow",
+    "bedrooms": [
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "An elder",
+      "look": "elder",
+      "at": "hearth",
+      "lines": [
+       "Sweep the ash, light the lamp, carry on."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "chair",
+     "who": "A lamp on the sill",
+     "lines": [
+      "A clay lamp on the sill, lit though it is day, the window looking out on the burnt quarter.",
+      "Scratched on its base: “The people that walked in darkness have seen a great light.” — Isaiah 9:2"
+     ],
+     "journal": "The elder of the Ashen Dwelling keeps a lamp lit toward the burnt quarter, Isaiah 9:2 on its base: “The people that walked in darkness have seen a great light.”",
+     "give": "",
+     "at": "hearth"
+    }
+   }
+  },
+  {
+   "kind": "garden",
+   "name": "The Ash Field",
+   "x": 10.0,
+   "z": -78.0,
+   "yaw": 315.0,
+   "w": 40.0,
+   "d": 22.0
+  },
+  {
+   "kind": "garden",
+   "name": "The Barley Field",
+   "x": 52.0,
+   "z": -80.0,
+   "yaw": 315.0,
+   "w": 30.0,
+   "d": 20.0
+  }
+ ],
+ "lanes": [
+  {
+   "points": [
+    34.0,
+    6.0,
+    34.0,
+    18.2
+   ]
+  },
+  {
+   "points": [
+    48.0,
+    -4.0,
+    58.2,
+    -4.0
+   ]
+  },
+  {
+   "points": [
+    46.0,
+    -18.0,
+    53.9,
+    -31.64
+   ]
+  },
+  {
+   "points": [
+    32.0,
+    -18.0,
+    30.42,
+    -34.03
+   ]
+  },
+  {
+   "points": [
+    20.0,
+    -10.0,
+    9.98,
+    -16.33
+   ]
+  },
+  {
+   "points": [
+    48.0,
+    6.0,
+    61.59,
+    19.95
+   ]
+  },
+  {
+   "points": [
+    48.0,
+    -12.0,
+    70.0,
+    -16.0,
+    80.0,
+    -18.0,
+    100.0,
+    -14.0
+   ]
+  },
+  {
+   "points": [
+    20.0,
+    4.0,
+    11.77,
+    29.77
+   ]
+  },
+  {
+   "points": [
+    18.0,
+    4.0,
+    4.0,
+    20.0,
+    -4.0,
+    30.0,
+    -12.82,
+    43.67
+   ]
+  },
+  {
+   "points": [
+    4.0,
+    20.0,
+    2.0,
+    46.0,
+    14.0,
+    66.0
+   ]
+  },
+  {
+   "points": [
+    -4.0,
+    30.0,
+    -30.0,
+    34.0,
+    -58.0,
+    30.0
+   ]
+  },
+  {
+   "points": [
+    -8.0,
+    -30.0,
+    0.0,
+    -56.0,
+    10.0,
+    -64.0
+   ]
+  }
+ ],
+ "rails": [],
+ "walls": [],
+ "folk": [
+  {
+   "name": "Widow Hagar",
+   "look": "elder",
+   "at": "Ashfield Chapel",
+   "lines": [
+    "At night a horn sounds under the ash in the old quarter. Long and low, three times — like the trumpets before Jericho.",
+    "The old quarter’s cellars ran under half the town. My husband’s father is buried down there."
+   ],
+   "after": [
+    "The horn under the old quarter has stopped. Last night I slept with the window open, first time since the fire."
+   ],
+   "offset": [
+    6.0,
+    -24.0
+   ],
+   "face": 346.0
+  },
+  {
+   "name": "Builder Jabez",
+   "look": "peasant",
+   "at": "The House Going Up",
+   "lines": [
+    "Snow never lies by the old cooper’s ruin. Falls on the ash and melts the moment it lands.",
+    "Something down there is still burning, knight. After fifteen years."
+   ],
+   "work": true,
+   "after": [
+    "Snow lies on the old quarter now, same as anywhere. We’ll start clearing it come spring and build there too."
+   ],
+   "offset": [
+    -8.0,
+    12.0
+   ],
+   "face": 146.3
+  },
+  {
+   "name": "Little Abijah",
+   "look": "child",
+   "at": "The Old Cooper's Ruin",
+   "lines": [
+    "I found a door in the ash by the cooper’s ruin! The handle was WARM!",
+    "Mama says leave it alone. I left it alone. Mostly."
+   ],
+   "after": [
+    "The cooper’s door was open and the brothers went down with lamps! Can I go down? Mama says no."
+   ],
+   "offset": [
+    18.0,
+    -14.0
+   ],
+   "face": 291.8
+  },
+  {
+   "name": "Ploughman Eber",
+   "look": "peasant",
+   "at": "The Ash Field",
+   "lines": [
+    "Ash makes good soil, they say. Give it fifteen years. Well — it’s been fifteen years. Look at the barley come up."
+   ],
+   "work": true,
+   "offset": [
+    -16.0,
+    16.0
+   ],
+   "face": 135.0
+  },
+  {
+   "name": "Brother Ard",
+   "look": "brother",
+   "at": "Ashfield Chapel",
+   "lines": [
+    "The chapel’s barred and the doors are hot. Ask Widow Hagar — she’s heard the horn under the old quarter.",
+    "I sweep the ash off the chapel steps each morning. It blows back. I sweep it again. That is what faith looks like in Ashfield."
+   ],
+   "offset": [
+    -2.0,
+    -20.0
+   ],
+   "face": 5.7
+  },
+  {
+   "name": "A survivor",
+   "look": "peasant",
+   "at": "The New Well",
+   "lines": [
+    "The mountain burns, but we endure.",
+    "Faith is what the fire could not take."
+   ],
+   "offset": [
+    -4.0,
+    4.0
+   ],
+   "face": 135.0
+  },
+  {
+   "name": "A rebuilder",
+   "look": "peasantF",
+   "at": "The New Well",
+   "lines": [
+    "We rebuild, stone by blackened stone."
+   ],
+   "offset": [
+    6.0,
+    6.0
+   ],
+   "face": 225.0
+  }
+ ],
+ "terrain": {
+  "relief": [],
+  "pads": [
+   {
+    "name": "The Town Square",
+    "corners": [
+     [
+      48.0,
+      6.0
+     ],
+     [
+      48.0,
+      -18.0
+     ],
+     [
+      20.0,
+      6.0
+     ],
+     [
+      20.0,
+      -18.0
+     ]
+    ],
+    "blend": 6.0
+   },
+   {
+    "name": "The Cinder Rest",
+    "corners": [
+     [
+      41.4,
+      34.0
+     ],
+     [
+      41.4,
+      16.6
+     ],
+     [
+      26.6,
+      34.0
+     ],
+     [
+      26.6,
+      16.6
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Emberforge",
+    "corners": [
+     [
+      69.8,
+      -10.6
+     ],
+     [
+      55.2,
+      -10.6
+     ],
+     [
+      69.8,
+      2.6
+     ],
+     [
+      55.2,
+      2.6
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Glazier's House",
+    "corners": [
+     [
+      56.68,
+      -45.17
+     ],
+     [
+      47.39,
+      -35.28
+     ],
+     [
+      67.24,
+      -35.26
+     ],
+     [
+      57.95,
+      -25.37
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Carpenter's House",
+    "corners": [
+     [
+      22.37,
+      -45.27
+     ],
+     [
+      23.32,
+      -31.73
+     ],
+     [
+      36.82,
+      -46.28
+     ],
+     [
+      37.77,
+      -32.74
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Bellfounder's House",
+    "corners": [
+     [
+      -1.37,
+      -8.45
+     ],
+     [
+      12.18,
+      -9.21
+     ],
+     [
+      -2.18,
+      -22.91
+     ],
+     [
+      11.37,
+      -23.66
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Survivor's Shelter",
+    "corners": [
+     [
+      75.16,
+      22.59
+     ],
+     [
+      65.17,
+      13.4
+     ],
+     [
+      65.36,
+      33.25
+     ],
+     [
+      55.37,
+      24.06
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The House Going Up",
+    "corners": [
+     [
+      88.86,
+      -31.11
+     ],
+     [
+      83.14,
+      -27.81
+     ],
+     [
+      92.86,
+      -24.19
+     ],
+     [
+      87.14,
+      -20.89
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Timber Stack",
+    "corners": [
+     [
+      77.03,
+      -44.14
+     ],
+     [
+      78.63,
+      -41.36
+     ],
+     [
+      81.37,
+      -46.64
+     ],
+     [
+      82.97,
+      -43.86
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Timber Stack",
+    "corners": [
+     [
+      97.86,
+      -37.03
+     ],
+     [
+      100.64,
+      -38.63
+     ],
+     [
+      95.36,
+      -41.37
+     ],
+     [
+      98.14,
+      -42.97
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Saw-Pit",
+    "corners": [
+     [
+      99.39,
+      -22.98
+     ],
+     [
+      101.1,
+      -18.28
+     ],
+     [
+      106.9,
+      -25.72
+     ],
+     [
+      108.61,
+      -21.02
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Ashfield Chapel",
+    "corners": [
+     [
+      3.52,
+      61.2
+     ],
+     [
+      -7.8,
+      36.92
+     ],
+     [
+      -9.89,
+      67.46
+     ],
+     [
+      -21.21,
+      43.17
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Old Bell Tower",
+    "corners": [
+     [
+      29.13,
+      82.39
+     ],
+     [
+      26.39,
+      74.87
+     ],
+     [
+      21.61,
+      85.13
+     ],
+     [
+      18.87,
+      77.61
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Burnt House 1",
+    "corners": [
+     [
+      -66.32,
+      18.82
+     ],
+     [
+      -56.28,
+      24.62
+     ],
+     [
+      -59.72,
+      7.38
+     ],
+     [
+      -49.68,
+      13.18
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Burnt House 2",
+    "corners": [
+     [
+      -83.32,
+      71.31
+     ],
+     [
+      -73.28,
+      65.51
+     ],
+     [
+      -90.72,
+      58.49
+     ],
+     [
+      -80.68,
+      52.69
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Burnt House 3",
+    "corners": [
+     [
+      -28.37,
+      98.07
+     ],
+     [
+      -26.63,
+      88.22
+     ],
+     [
+      -41.37,
+      95.78
+     ],
+     [
+      -39.63,
+      85.93
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Burnt House 4",
+    "corners": [
+     [
+      43.52,
+      57.43
+     ],
+     [
+      38.52,
+      48.77
+     ],
+     [
+      33.48,
+      63.23
+     ],
+     [
+      28.48,
+      54.57
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Burnt House 5",
+    "corners": [
+     [
+      -5.42,
+      109.92
+     ],
+     [
+      -7.16,
+      100.07
+     ],
+     [
+      -16.84,
+      111.93
+     ],
+     [
+      -18.58,
+      102.08
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Old Cooper's Ruin",
+    "corners": [
+     [
+      -79.88,
+      44.55
+     ],
+     [
+      -70.03,
+      46.28
+     ],
+     [
+      -77.97,
+      33.72
+     ],
+     [
+      -68.12,
+      35.45
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Cellar Door",
+    "corners": [
+     [
+      -67.63,
+      32.83
+     ],
+     [
+      -62.93,
+      31.12
+     ],
+     [
+      -69.07,
+      28.88
+     ],
+     [
+      -64.37,
+      27.17
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Lone Chimney 1",
+    "corners": [
+     [
+      -45.8,
+      62.2
+     ],
+     [
+      -45.8,
+      65.8
+     ],
+     [
+      -42.2,
+      62.2
+     ],
+     [
+      -42.2,
+      65.8
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Lone Chimney 2",
+    "corners": [
+     [
+      3.46,
+      91.78
+     ],
+     [
+      5.78,
+      94.54
+     ],
+     [
+      6.22,
+      89.46
+     ],
+     [
+      8.54,
+      92.22
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Lone Chimney 3",
+    "corners": [
+     [
+      -82.09,
+      5.46
+     ],
+     [
+      -78.54,
+      6.09
+     ],
+     [
+      -81.46,
+      1.91
+     ],
+     [
+      -77.91,
+      2.54
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Ashen Dwelling",
+    "corners": [
+     [
+      24.84,
+      33.34
+     ],
+     [
+      15.25,
+      23.74
+     ],
+     [
+      15.34,
+      42.84
+     ],
+     [
+      5.74,
+      33.25
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Ash Field",
+    "corners": [
+     [
+      3.64,
+      -101.33
+     ],
+     [
+      -13.33,
+      -84.36
+     ],
+     [
+      33.33,
+      -71.64
+     ],
+     [
+      16.36,
+      -54.67
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Barley Field",
+    "corners": [
+     [
+      48.46,
+      -99.09
+     ],
+     [
+      32.91,
+      -83.54
+     ],
+     [
+      71.09,
+      -76.46
+     ],
+     [
+      55.54,
+      -60.91
+     ]
+    ],
+    "blend": 5.0
+   }
+  ],
+  "grade": [
+   {
+    "points": [
+     34.0,
+     6.0,
+     34.0,
+     18.2
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     48.0,
+     -4.0,
+     58.2,
+     -4.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     46.0,
+     -18.0,
+     53.9,
+     -31.64
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     32.0,
+     -18.0,
+     30.42,
+     -34.03
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     20.0,
+     -10.0,
+     9.98,
+     -16.33
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     48.0,
+     6.0,
+     61.59,
+     19.95
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     48.0,
+     -12.0,
+     70.0,
+     -16.0,
+     80.0,
+     -18.0,
+     100.0,
+     -14.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     20.0,
+     4.0,
+     11.77,
+     29.77
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     18.0,
+     4.0,
+     4.0,
+     20.0,
+     -4.0,
+     30.0,
+     -12.82,
+     43.67
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     4.0,
+     20.0,
+     2.0,
+     46.0,
+     14.0,
+     66.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -4.0,
+     30.0,
+     -30.0,
+     34.0,
+     -58.0,
+     30.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -8.0,
+     -30.0,
+     0.0,
+     -56.0,
+     10.0,
+     -64.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   }
+  ],
+  "clear": [
+   [
+    34.0,
+    -6.0,
+    7.7
+   ],
+   [
+    26.0,
+    -14.0,
+    9.2
+   ],
+   [
+    34.0,
+    -14.0,
+    9.2
+   ],
+   [
+    42.0,
+    -14.0,
+    9.2
+   ],
+   [
+    24.0,
+    2.0,
+    6.9
+   ],
+   [
+    22.5,
+    4.5,
+    6.3
+   ],
+   [
+    45.5,
+    4.5,
+    6.3
+   ],
+   [
+    34.0,
+    24.0,
+    14.0
+   ],
+   [
+    64.0,
+    -4.0,
+    13.4
+   ],
+   [
+    58.0,
+    -36.0,
+    13.9
+   ],
+   [
+    30.0,
+    -40.0,
+    13.9
+   ],
+   [
+    4.0,
+    -16.0,
+    13.9
+   ],
+   [
+    66.0,
+    24.0,
+    13.9
+   ],
+   [
+    88.0,
+    -26.0,
+    9.8
+   ],
+   [
+    92.0,
+    -8.0,
+    8.8
+   ],
+   [
+    80.0,
+    -44.0,
+    7.6
+   ],
+   [
+    98.0,
+    -40.0,
+    7.6
+   ],
+   [
+    104.0,
+    -22.0,
+    9.4
+   ],
+   [
+    -8.0,
+    54.0,
+    18.2
+   ],
+   [
+    24.0,
+    80.0,
+    10.2
+   ],
+   [
+    -58.0,
+    16.0,
+    13.4
+   ],
+   [
+    -82.0,
+    62.0,
+    14.0
+   ],
+   [
+    -34.0,
+    92.0,
+    12.9
+   ],
+   [
+    36.0,
+    56.0,
+    12.2
+   ],
+   [
+    -12.0,
+    106.0,
+    12.2
+   ],
+   [
+    -74.0,
+    40.0,
+    12.0
+   ],
+   [
+    -66.0,
+    30.0,
+    7.9
+   ],
+   [
+    -44.0,
+    64.0,
+    7.1
+   ],
+   [
+    6.0,
+    92.0,
+    7.1
+   ],
+   [
+    -80.0,
+    4.0,
+    7.1
+   ],
+   [
+    16.0,
+    34.0,
+    13.5
+   ],
+   [
+    10.0,
+    -78.0,
+    28.8
+   ],
+   [
+    52.0,
+    -80.0,
+    24.0
+   ]
+  ]
+ },
+ "trees": [
+  [
+   -80.91,
+   24.96,
+   "Dead tree"
+  ],
+  [
+   -94.65,
+   37.11,
+   "Dead tree"
+  ],
+  [
+   -23.5,
+   54.04,
+   "Dead tree"
+  ],
+  [
+   14.48,
+   60.93,
+   "Dead tree"
+  ],
+  [
+   17.82,
+   70.7,
+   "Dead tree"
+  ],
+  [
+   3.83,
+   87.29,
+   "Dead tree"
+  ],
+  [
+   -40.0,
+   21.52,
+   "Dead tree"
+  ],
+  [
+   -37.42,
+   13.29,
+   "Dead tree"
+  ],
+  [
+   -94.7,
+   10.61,
+   "Dead tree"
+  ],
+  [
+   -46.14,
+   99.82,
+   "Dead tree"
+  ],
+  [
+   -85.68,
+   49.12,
+   "Dead tree"
+  ],
+  [
+   -1.17,
+   32.02,
+   "Dead tree"
+  ],
+  [
+   15.53,
+   50.58,
+   "Dead tree"
+  ],
+  [
+   -42.51,
+   80.94,
+   "Dead tree"
+  ],
+  [
+   -60.97,
+   59.61,
+   "Dead tree"
+  ],
+  [
+   -50.2,
+   84.88,
+   "Dead tree"
+  ],
+  [
+   22.21,
+   -51.45,
+   "Oak"
+  ],
+  [
+   81.81,
+   -37.73,
+   "Oak"
+  ],
+  [
+   48.89,
+   -45.9,
+   "Oak"
+  ],
+  [
+   38.02,
+   -51.26,
+   "Oak"
+  ],
+  [
+   35.45,
+   -63.37,
+   "Oak"
+  ],
+  [
+   82.58,
+   -53.56,
+   "Oak"
+  ]
+ ],
+ "chapel": {
+  "index": 6,
+  "general": "General Gideon",
+  "door": [
+   "The doors are barred from within. They are hot to the touch, and the ash at the threshold is still smoking.",
+   "Someone in the town may know another way in."
+  ],
+  "lines": [
+   "You came up through the cellars and the horn stopped. It was mine, knight. I blew it every night to keep the fire company.",
+   "I quenched the Spirit and called it discipline. He rekindles even generals."
+  ]
+ }
+}

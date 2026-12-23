@@ -14,7 +14,7 @@ for b in lay["buildings"]:
     print(f"{b['name']:34s} {H(b['x'], b['z']):6.1f} m")
 for kind in ("lanes", "rails"):
     for i, L in enumerate(lay.get(kind, [])):
-        p = np.array(L["points"]).reshape(-1, 2); worst = 0
+        p = np.array(L["points"]).reshape(-1, 2); worst = 0; where = p[0]
         for a, b in zip(p[:-1], p[1:]):
             n = max(2, int(np.linalg.norm(b - a) / 2))
             for t in range(n):

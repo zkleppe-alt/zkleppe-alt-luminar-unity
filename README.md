@@ -260,6 +260,12 @@ Menu 6 builds them all. The art is simple on purpose: every piece is the right s
   - At the western end the falls come off the cliff, with a cave behind the falling water.
   - Up the lift, on the ledge under the summit, are the hot spring and its arcade, and the Warm Hearth inn.
   - Chapter 6 runs: go to Crystalpeak, climb to the cathedral, ask Pilgrim Silas, then go behind the falls. The crypts come next.
+- **Ashfield (chapter 7):** the town that burned, now rebuilding.
+  - The burnt quarter lies to the north-west: ruins on drifted ash, chimneys standing alone, charred trees, and the old bell tower with its stone stair round the outside to the broken top.
+  - The scorched chapel stands at the edge of the burnt quarter. Over the road by the cooper's ruin, a cellar door lies half-sunk in the ash.
+  - The new quarter rises in fresh oak (style `timber`) round a new square: the Cinder Rest, the Emberforge, a house going up in its scaffolding, the crane and the saw-pit.
+  - South of the road, the ash fields are being sown.
+  - Chapter 7 runs: go to Ashfield, find the chapel, ask Widow Hagar, then reach the cellar door. The cellars come next.
 
 ### The flag of Luminar
 - Zak's shield patch as the browser game flies it (ARMS, V215): the crown and its cross over the cart-wheel, the wreath of thorns, the three drops, ΧΡΙCΤΟC ΒΑCΙΛΕΥC arched over all, in each town's own colours. `Tools/art/capture/capture_arms.py` takes every town's flag from the browser game into `Art/Arms/`.

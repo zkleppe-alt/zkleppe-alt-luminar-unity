@@ -1725,6 +1725,52 @@
    "journal": "Crystalpeak’s cathedral is barred. The pilgrims and brothers who died on the mountain were carried in behind the waterfall at the west end of the town, where a cave goes down into the crypts under the cathedral. Since the dark came there has been singing behind the water, and a cold blue light.",
    "xp": 120,
    "gold": 50,
+   "next": "c7"
+  },
+  {
+   "id": "c7",
+   "chapter": 7,
+   "title": "A Horn Under the Ash",
+   "start": "Ashfield’s chapel doors are hot to the touch, and the ash at the threshold is still smoking.",
+   "steps": [
+    {
+     "kind": "go",
+     "who": "Ashfield",
+     "skipIf": "chapel:6",
+     "text": "Take the road east to Ashfield, the town that burned and is rebuilding."
+    },
+    {
+     "kind": "go",
+     "who": "Ashfield Chapel",
+     "skipIf": "chapel:6",
+     "text": "Go up into the burnt quarter to the chapel, scorched at its edge."
+    },
+    {
+     "kind": "talk",
+     "who": "Widow Hagar",
+     "skipIf": "chapel:6",
+     "text": "The chapel’s doors are hot and barred. Ask Widow Hagar by the chapel what she has heard.",
+     "lines": [
+      "At night a horn sounds under the ash in the old quarter. Long and low, three times.",
+      "The cellars ran under half the town, and that’s where Ashfield buries its dead. The way down was the old cooper’s cellar, over the road.",
+      "Its door’s half-sunk in the ash now. Snow won’t lie on it. Go and look, knight — and mind the heat."
+     ]
+    },
+    {
+     "kind": "go",
+     "who": "The Cellar Door",
+     "skipIf": "chapel:6",
+     "text": "Cross the road to the old cooper’s ruin and find the cellar door in the ash."
+    },
+    {
+     "kind": "chapel",
+     "chapel": 6,
+     "text": "Clear the ash, go down through the cellars, and free General Gideon. (The cellars are built next.)"
+    }
+   ],
+   "journal": "Ashfield’s chapel is barred. The cellars under the town — where Ashfield buries its dead — were reached from the old cooper’s cellar in the burnt quarter, its door now half-sunk in the ash. Since the dark came, a horn sounds under the ash at night, and the snow will not lie there.",
+   "xp": 130,
+   "gold": 55,
    "next": ""
   }
  ]

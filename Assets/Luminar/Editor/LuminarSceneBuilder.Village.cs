@@ -1087,11 +1087,12 @@ public static partial class LuminarSceneBuilder
         if (tStone == null) TownMaterials();
         if (hTar == null) HarbourMaterials();
         if (dAdobe == null) DesertMaterials();
+        if (aFresh == null) AshMaterials();
         bool flat = b.style == "adobe";   // Dusthaven: mud plaster, a flat roof you could walk, a parapet, turquoise doors
         // the look by the town (style): stone (Ironhold's miners' houses: grey stone, slate), harbour (whitewash and tile),
         // beach (the Strand: pale blue planks, shingles), tar (net lofts and the smokehouse: tarred boards, slate)
-        Material wallM = b.style switch { "stone" => tStone, "granite" => tStoneDark, "beach" => hBeach, "tar" => hTar, "tree" => vLog, "adobe" => dAdobe, _ => vPlaster };
-        Material roofM = b.style switch { "stone" => tSlate, "granite" => tSlate, "beach" => vShingle, "tar" => tSlate, "tree" => vShingle, _ => vTerracotta };
+        Material wallM = b.style switch { "stone" => tStone, "granite" => tStoneDark, "beach" => hBeach, "tar" => hTar, "tree" => vLog, "adobe" => dAdobe, "timber" => aFresh, "ash" => aSoot, _ => vPlaster };
+        Material roofM = b.style switch { "stone" => tSlate, "granite" => tSlate, "beach" => vShingle, "tar" => tSlate, "tree" => vShingle, "timber" => vShingle, "ash" => aCharred, _ => vTerracotta };
         bool inside = b.home != null && b.home.bedrooms != null && b.home.bedrooms.Length > 0;
         if (!inside && b.storeys > 1) H += (b.storeys - 1) * 3.4f;   // the tall net lofts
         float doorX = W * 0.12f;
@@ -1190,7 +1191,7 @@ public static partial class LuminarSceneBuilder
         Material stained = Glow("Chapel Stained Glass", new Color(0.55f, 0.65f, 0.95f), 0.9f);
         foreach (int s in new[] { -1, 1 })
         {
-            f.Put("Wall Side", new Vector3(s * (W / 2 - t / 2), H / 2, 0), new Vector3(t, H, D), vStone, default, true, true);
+            f.Put("Wall Side", new Vector3(s * (W / 2 - t / 2), H / 2, 0), new Vector3(t, H, D), b.style == "scorched" ? (aSoot ?? vStone) : vStone, default, true, true);
             for (int i = -2; i <= 2; i++)
             {
                 f.Put("Lancet", new Vector3(s * (W / 2 - 0.02f), 3.6f, i * 3.2f), new Vector3(0.06f, 2.8f, 1.0f), vGlass, default, false);
@@ -1921,7 +1922,7 @@ public static partial class LuminarSceneBuilder
             if (lay == null || lay.buildings == null || lay.centre == null) continue;
             villageCentre = new Vector3(lay.centre[0], lay.centre[1], lay.centre[2]);
             villageNow = lay.village; layNow = lay;
-            TownMaterials(); HarbourMaterials(); DesertMaterials();
+            TownMaterials(); HarbourMaterials(); DesertMaterials(); AshMaterials();
             Transform root = new GameObject(lay.village + " (village)").transform;
             var seats = new Dictionary<string, Vector3>();
             var doors = new Dictionary<string, Vector3>();
@@ -1992,6 +1993,11 @@ public static partial class LuminarSceneBuilder
                     case "platform": Platform(root, b, c, terrain); break;
                     case "terrace": Terrace(root, b, c, terrain); break;
                     case "falls": Falls(root, b, c, terrain, points); break;
+                    case "ruin": Ruin(root, b, c, terrain, wallLayer); break;
+                    case "chimney": LoneChimney(root, b, c, terrain); break;
+                    case "belltower": BellTower(root, b, c, terrain, wallLayer); break;
+                    case "cellar": CellarDoor(root, b, c, terrain, points); break;
+                    case "frame": HouseFrame(root, b, c, terrain); break;
                     default: Yard(root, b, c, terrain); break;
                 }
             }
