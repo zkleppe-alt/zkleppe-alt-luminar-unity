@@ -195,7 +195,7 @@ public static partial class LuminarSceneBuilder
         string n = (name ?? "").ToLowerInvariant();
         bool woman = look == "peasantF" || n.Contains("grandmother") || n.Contains("widow") || n.Contains("wife") || WomanName(name);
         string[] P(params string[][] sets) { var l = new List<string>(FaceParts); foreach (var s in sets) l.AddRange(s); return l.ToArray(); }
-        string[] menHair = { "Hair_SimpleParted", "Hair_Buzzed", "Hair_SimpleParted" }, womenHair = { "Hair_Long", "Hair_Buns", "Hair_BuzzedFemale" };
+        string[] menHair = { "Hair_SimpleParted", "Hair_Buzzed", "Hair_SimpleParted" }, womenHair = { "Hair_Long", "Hair_Buns" };   // (the short buzz reads as bald from any distance: not for the village women)
         switch (look)
         {
             case "child":
