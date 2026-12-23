@@ -242,6 +242,84 @@ for body in BODY:
     MESHES.append(shell(base, f"{body}/Shell_Boots", "boot", ["foot_l", "foot_r", "ball_l", "ball_r"], 0.014))
     MESHES.append(skirt(base, f"{body}/Skirt", "bottom"))
 
+# ---------- the knight's plate on his own body (the browser's BODY3.hero) ----------
+# Steel shells over the thighs, the shins, the upper arms, the forearms and the feet, each edged in two rings of gold; and
+# the knee and elbow cops (a steel dome with a gold rim) riding the shin and forearm bones. The sculpted helm, pauldrons,
+# gauntlets, breastplate, surcoat, cowl, belt, cape and shield go on over them (Art/Knight).
+def rings(m, width=0.016, lift=0.004):
+    """the gold trim: a thin band laid along each open edge of a plate, a little proud of it"""
+    from collections import Counter
+    _, weld = np.unique(np.round(m["verts"] / 1e-4).astype(np.int64), axis=0, return_inverse=True)
+    weld = weld.ravel(); e = Counter(); third = {}
+    for a, b, c in m["tris"]:
+        for x, y, z in ((a, b, c), (b, c, a), (c, a, b)):
+            k = (min(weld[x], weld[y]), max(weld[x], weld[y])); e[k] += 1; third[k] = (x, y, z)
+    V, N, J, W, T = [], [], [], [], []
+    for k, cnt in e.items():
+        if cnt != 1: continue
+        x, y, z = third[k]
+        mid = (m["verts"][x] + m["verts"][y]) / 2; inward = m["verts"][z] - mid
+        nrm = (m["normals"][x] + m["normals"][y]) / 2; nrm /= max(np.linalg.norm(nrm), 1e-9)
+        inward -= nrm * (inward @ nrm); L = np.linalg.norm(inward)
+        if L < 1e-6: continue
+        inward /= L
+        o = len(V)
+        for src in (x, y):
+            for w_ in (0.0, width):
+                V.append(m["verts"][src] + inward * w_ + m["normals"][src] * lift); N.append(m["normals"][src])
+                J.append(m["joints"][src]); W.append(m["weights"][src])
+        # the quad faces the way the plate's own triangle (x, y, z) does
+        T += [[o, o + 2, o + 1], [o + 1, o + 2, o + 3]]
+    return dict(m, verts=np.array(V), normals=np.array(N), uvs=np.zeros((len(V), 2)), joints=np.array(J), weights=np.array(W),
+                tris=np.array(T), twoSided=True)
+base = SKIN_WHOLE["male"]
+for nm, bones, push, smooth in (("Thigh", ["thigh_l", "thigh_r"], 0.026, 10), ("Shin", ["calf_l", "calf_r"], 0.024, 10),
+                                ("UpperArm", ["upperarm_l", "upperarm_r"], 0.022, 10), ("Forearm", ["lowerarm_l", "lowerarm_r"], 0.024, 10),
+                                ("Foot", ["foot_l", "foot_r", "ball_l", "ball_r"], 0.018, 4)):
+    plate = shell(base, f"male/Plate_{nm}", "plate", bones, push, smooth)
+    MESHES.append(plate)
+    trim = rings(plate); trim.update(name=f"male/Trim_{nm}", mat="plate_gold"); MESHES.append(trim)
+
+def dome(r, fwd, up_, bone, name):
+    """a cop: a squashed steel dome on the joint, a gold ring round it (rigid, on the bone below the joint)"""
+    G = BODY["male"]; J = G.world(G.byname[bone])[:3, 3]
+    out = []
+    for part, mat in (("dome", "plate"), ("ring", "plate_gold")):
+        V, N, T = [], [], []
+        if part == "dome":
+            for i in range(9):
+                th = math.pi / 2 * i / 8
+                for k in range(17):
+                    ph = 2 * math.pi * k / 16; d = np.array([math.cos(th) * math.cos(ph), math.cos(th) * math.sin(ph), math.sin(th)])
+                    V.append(d * [r, r * 1.1, r * 0.75]); N.append(d / [1, 1.1, 0.75])
+            for i in range(8):
+                for k in range(16):
+                    a = i * 17 + k; T += [[a, a + 17, a + 1], [a + 1, a + 17, a + 18]]
+        else:
+            R, rr = r * 1.02, r * 0.13
+            for i in range(21):
+                ph = 2 * math.pi * i / 20
+                for k in range(7):
+                    th = 2 * math.pi * k / 6; d = np.array([math.cos(ph), math.sin(ph), 0.0]); c = d * R
+                    nrm = d * math.cos(th) + np.array([0, 0, math.sin(th)])
+                    V.append(c + nrm * rr); N.append(nrm)
+            for i in range(20):
+                for k in range(6):
+                    a = i * 7 + k; T += [[a, a + 7, a + 1], [a + 1, a + 7, a + 8]]
+        V = np.array(V); N = np.array(N); N /= np.linalg.norm(N, axis=1, keepdims=True)
+        sgn = 1 if fwd > 0 else -1                       # the dome bulges out along +z (front, the knee) or -z (back, the elbow)
+        V[:, 2] *= sgn; N[:, 2] *= sgn
+        V = V + J + [0, up_, fwd]                         # in the bind pose (glTF space), then into the bone's own frame
+        Hb = np.linalg.inv(G.world(G.byname[bone]))
+        V = (Hb[:3, :3] @ V.T).T + Hb[:3, 3]; N = (Hb[:3, :3] @ N.T).T
+        T = np.array(T) if sgn > 0 else np.array(T)[:, [0, 2, 1]]
+        out.append(dict(name=f"male/{name}_{part}", body="male", kind="rigid", mat=mat, verts=V, normals=N, uvs=np.zeros((len(V), 2)),
+                        joints=None, weights=None, bindposes=None, tris=T, attach=bone))
+    return out
+for sd in ("l", "r"):
+    MESHES.extend(dome(0.05, 0.062, 0.012, f"calf_{sd}", f"Poleyn_{sd}"))
+    MESHES.extend(dome(0.04, -0.05, 0.008, f"lowerarm_{sd}", f"Couter_{sd}"))
+
 # ---------- the clips: baked onto these bones by the browser (anim_ual.js) ----------
 js = open(os.path.join(SRC, "models", "anim_ual.js")).read()
 UAL = json.loads(js[js.index("{"):js.rindex("}") + 1])

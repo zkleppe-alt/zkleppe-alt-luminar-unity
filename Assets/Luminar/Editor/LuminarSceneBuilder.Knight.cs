@@ -114,7 +114,9 @@ public static partial class LuminarSceneBuilder
     }
 
     // Dresses the box knight BuildKnight made as the concept knight. False (and nothing changed) without knight.bytes.
-    static bool DressHero(Transform root, LuminarRig rig)
+    // withBody: his own body goes on under the armour (WearBody, after this), with its own limb plate, so the sculpt's
+    // rigid limb plate (cuisses, greaves, vambraces, the arm plate under the pauldrons) stays off, as in the browser's BODY3.
+    static bool DressHero(Transform root, LuminarRig rig, bool withBody)
     {
         List<KPart> parts = KnightParts();
         if (parts == null || rig == null) return false;
@@ -154,6 +156,7 @@ public static partial class LuminarSceneBuilder
 
         foreach (KPart p in parts)
         {
+            if (withBody && (p.seg == "hip" || p.seg == "knee" || p.seg == "el" || (p.seg == "sh" && p.mat == "steel"))) continue;
             Transform par; Vector3 at = Vector3.zero;
             bool left = p.side == "L";
             switch (p.seg)

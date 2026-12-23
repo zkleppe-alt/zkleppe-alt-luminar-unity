@@ -160,7 +160,9 @@ public static partial class LuminarSceneBuilder
         Object.DestroyImmediate(go.transform.Find("Facing").gameObject);
         Object.DestroyImmediate(go.transform.Find("Visual").gameObject);
         LuminarRig rig = BuildKnight(go.transform);
-        DressHero(go.transform, rig);                  // the concept knight (Art/Knight), over the rig; boxes without it
+        bool body = People() != null;                  // his own body (Art/People), fitted to his frame, then the armour over it
+        if (DressHero(go.transform, rig, body) && body)  // the concept knight (Art/Knight) over the rig; boxes without it
+            WearBody(go, rig, "knight", "Knight", 1f, fitToRig: true);
         var knight = go.AddComponent<LuminarKnight>(); // adds LuminarHealth (100 HP)
         go.AddComponent<LuminarMenu>();                // I: character, gear, items, skills, quests, map, system
         return knight;

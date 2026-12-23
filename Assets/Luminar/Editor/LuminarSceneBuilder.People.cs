@@ -206,6 +206,11 @@ public static partial class LuminarSceneBuilder
                              : new FolkLook { body = "male", parts = P(Peasant, new[] { "Hair_Buzzed", "Hair_Beard" }), hairShade = "grey", clothes = "elder" };
             case "soldier": return new FolkLook { body = "male", parts = P(Ranger, new[] { "Hair_Buzzed" }), clothes = "soldier" };
             case "brother": case "monk": return new FolkLook { body = "male", parts = P(Gown, new[] { "Hair_Buzzed" }), clothes = "habit" };
+            case "knight":   // the browser's BODY3.hero: his own body in mail where the plates part, steel plate edged in gold on the
+                             // limbs and feet, the knee and elbow cops (head, hands, chest and belly are the helm's, gauntlets' and breastplate's)
+                return new FolkLook { body = "male", clothes = "mail", parts = new[] { "Skin_Hips", "Skin_UpperArms", "Skin_Forearms", "Skin_Thighs", "Skin_Calves",
+                    "Plate_Thigh", "Trim_Thigh", "Plate_Shin", "Trim_Shin", "Plate_UpperArm", "Trim_UpperArm", "Plate_Forearm", "Trim_Forearm", "Plate_Foot", "Trim_Foot",
+                    "Poleyn_l_dome", "Poleyn_l_ring", "Poleyn_r_dome", "Poleyn_r_ring", "Couter_l_dome", "Couter_l_ring", "Couter_r_dome", "Couter_r_ring" } };
         }
         if (woman) return new FolkLook { body = "female", parts = P(Gown, new[] { womenHair[rnd.Next(womenHair.Length)] }) };
         var men = new List<string>(P(Peasant, new[] { menHair[rnd.Next(menHair.Length)] }));
@@ -231,6 +236,15 @@ public static partial class LuminarSceneBuilder
         string key = $"Folk {slot} {ColorUtility.ToHtmlStringRGB(c)}{(twoSided ? " 2s" : "")}";
         Material m = Matte(key, c);
         if (twoSided && m.HasProperty("_Cull")) { m.SetFloat("_Cull", 0f); m.doubleSidedGI = true; EditorUtility.SetDirty(m); }
+        return m;
+    }
+
+    static Material FolkMetal(string name, Color c, float metallic, float smooth)
+    {
+        Material m = Mat($"Folk {name}", c);
+        if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", metallic);
+        if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smooth);
+        EditorUtility.SetDirty(m);
         return m;
     }
 
@@ -286,7 +300,9 @@ public static partial class LuminarSceneBuilder
         {
             switch (m.mat)
             {
-                case "skin": return FolkMat("Skin", skin);
+                case "skin": return L.clothes == "mail" ? FolkMetal("Mail", new Color(0.30f, 0.33f, 0.37f), 0.5f, 0.35f) : FolkMat("Skin", skin);
+                case "plate": return FolkMetal("Plate Steel", new Color(0.64f, 0.67f, 0.71f), 0.75f, 0.58f);
+                case "plate_gold": return FolkMetal("Plate Gold", new Color(0.82f, 0.62f, 0.22f), 0.85f, 0.6f);
                 case "eyes": return FolkTextured("Eyes", "T_Eye_Brown.png", Color.white);
                 case "brow": case "hair": case "beard": return FolkMat("Hair", hair);
                 case "outfit_peasant": return FolkTextured("Peasant", "T_Peasant_BaseColor.jpg", tint);
@@ -335,13 +351,15 @@ public static partial class LuminarSceneBuilder
     // Puts the new body on an actor that has a LuminarRig: hides the rig's boxes, hangs the body's arms and legs straight
     // as the rig's rest has them, moves the rig's joints onto the body's joints (so whatever the rig holds sits in the
     // body's hands), and records how each joint turns its bone. False (and nothing changed) without people.bytes.
-    static bool WearBody(GameObject actor, LuminarRig rig, string look, string name, float scale)
+    // fitToRig: the body's joints go to the rig's instead (the knight: his frame is the hero's, and the armour is made for it;
+    // his limbs stretch or shorten to fit, as the browser's BODY3 fits its skeleton to the rig).
+    static bool WearBody(GameObject actor, LuminarRig rig, string look, string name, float scale, bool fitToRig = false)
     {
         if (rig == null || People() == null) return false;
         var boxes = actor.GetComponentsInChildren<Renderer>(true);
         GameObject body = MakeFolk(look, name, actor.transform);
         if (body == null) return false;
-        foreach (Renderer r in boxes) r.enabled = false;
+        if (!fitToRig) foreach (Renderer r in boxes) r.enabled = false;   // (the knight's own dressing decides what of his shows)
         body.name = "Body";
         body.transform.localPosition = Vector3.zero; body.transform.localRotation = Quaternion.identity;
         body.transform.localScale = Vector3.one * scale * (look == "child" ? 0.88f : 1f);
@@ -372,7 +390,8 @@ public static partial class LuminarSceneBuilder
         {
             Transform b = Bn(bone);
             if (pivot == null || b == null) continue;
-            pivot.position = b.position;   // (parents come first, so each joint lands where its bone is)
+            if (fitToRig) b.position = pivot.position;   // the bone goes to the joint (parents first: each lands in turn)
+            else pivot.position = b.position;           // the joint goes to the bone (parents come first, so each lands where its bone is)
         }
         foreach (var (pivot, bone) in pairs)
         {
@@ -382,6 +401,11 @@ public static partial class LuminarSceneBuilder
         }
         var wear = actor.AddComponent<LuminarBody>();
         wear.rig = rig; wear.folk = body.GetComponent<LuminarFolk>();
+        if (fitToRig)   // the knight: his rig moves him in everything he does, never the townsfolk's clips
+        {
+            Object.DestroyImmediate(wear.folk); wear.folk = null;
+            Object.DestroyImmediate(body.GetComponent<Animation>());
+        }
         wear.pivots = piv.ToArray(); wear.bones = bon.ToArray(); wear.offsets = off.ToArray();
         wear.pelvis = Bn("pelvis"); wear.pelvisInHips = rig.hips.InverseTransformPoint(wear.pelvis.position);
         return true;
