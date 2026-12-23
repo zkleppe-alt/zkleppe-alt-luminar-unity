@@ -40,6 +40,7 @@ public sealed class LuminarGame : MonoBehaviour
     string toast;
     float toastUntil;
 
+    public static event Action Applied;   // a save was just applied (things that show the story's flags refresh)
     public static string PathFor(int slot) => Path.Combine(Application.persistentDataPath, $"luminar-slot{slot}.json");
     public bool HasSave => File.Exists(PathFor(slot));
 
@@ -80,7 +81,14 @@ public sealed class LuminarGame : MonoBehaviour
         if (!string.IsNullOrEmpty(arriveAt) && arriveScene == scene.name && knight != null)
         {
             var spot = GameObject.Find(arriveAt);
-            if (spot != null) Place(knight, spot.transform.position, spot.transform.eulerAngles.y);
+            if (spot != null)
+            {
+                // stand on whatever ground is there (the spot may sit a little above or below it)
+                Vector3 at = spot.transform.position;
+                if (Physics.Raycast(at + Vector3.up * 3f, Vector3.down, out RaycastHit ground, 8f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                    && !(ground.collider is CharacterController)) at = ground.point + Vector3.up * 0.05f;
+                Place(knight, at, spot.transform.eulerAngles.y);
+            }
             arriveAt = null;
         }
         // the sanctum is fought at the strength of a knight who cleared its maze (the maze isn't built yet)
@@ -188,6 +196,7 @@ public sealed class LuminarGame : MonoBehaviour
         LuminarStory.Quests.AddRange(d.quests);
         if (LuminarStory.Quests.Count == 0) LuminarStory.Begin(firstQuest);
         LuminarStory.Refresh();   // a save from before the steps learned to skip: catch up
+        Applied?.Invoke();        // dungeon doors, chests and cleared rooms catch up with the save
         LuminarJournal.Restore(d.journal);
         var clock = LuminarVillageClock.Main;
         if (clock != null) { clock.day = d.day; clock.dayFraction = d.dayFraction; }

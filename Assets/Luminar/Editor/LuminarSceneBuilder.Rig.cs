@@ -181,6 +181,14 @@ public static partial class LuminarSceneBuilder
         Bit(c1, "Back Cross V", new Vector3(0, -0.3f, -0.03f), new Vector3(0.07f, 0.3f, 0.012f), gold);
         Bit(c1, "Back Cross H", new Vector3(0, -0.25f, -0.03f), new Vector3(0.22f, 0.07f, 0.012f), gold);
         rig.cape = c1; rig.cape2 = c2;
+        // the Shepherd's Staff across his back (shown once he has it)
+        Transform staff = Bone("Staff", rig.chest, new Vector3(0.02f, 0.12f, -0.2f));
+        staff.localRotation = Quaternion.Euler(0, 0, 28f);
+        Material wood = Matte("Staff Wood", new Color(0.45f, 0.32f, 0.19f));
+        Bit(staff, "Staff Pole", new Vector3(0, 0.1f, 0), new Vector3(0.04f, 1.7f, 0.04f), wood);
+        Bit(staff, "Crook Bend", new Vector3(0.07f, 0.98f, 0), new Vector3(0.16f, 0.04f, 0.04f), wood);
+        Bit(staff, "Crook Hook", new Vector3(0.14f, 0.9f, 0), new Vector3(0.04f, 0.16f, 0.04f), wood);
+        rig.staff = staff.gameObject;
         // the sword in the right hand, held point forward and down
         Transform sword = Bone("Sword", rig.handR, new Vector3(0, -0.06f, 0.02f));
         sword.localRotation = Quaternion.Euler(60f, 0, 0);

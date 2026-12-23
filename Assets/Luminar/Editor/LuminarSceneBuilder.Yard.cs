@@ -283,6 +283,28 @@ public static partial class LuminarSceneBuilder
         MakeCross(yard, new Vector3(sx + 1.2f, 0, 1.4f), "blue", marks[2], signs);
         MakeCross(yard, new Vector3(sx + 3f, 0, 0.8f), "gold", new Color(0.85f, 0.68f, 0.30f), signs);
 
+        // 14. The tools (for testing): the staff's vault, and the hammer, lantern and rope for the catacombs' secrets
+        sx = 142f;
+        Sign(sx, "The tools (for testing)", "In the game you earn these. Here, take them from the rack to test (E on each).",
+             "The Shepherd's Staff: sprint (V) and jump at the crook mark to vault onto the high platform, 6 m off and 2 m up.",
+             "The hammer, lantern and rope open the catacombs' secret ways (a cracked wall, a dark passage, a ring high up).");
+        Block("Tool Rack", sx - 3.5f, 0, 1.5f, 3.2f, 1.2f, 0.5f, timber);
+        string[] tools = { "staff", "hammer", "lantern", "rope" };
+        string[] toolNames = { "the Shepherd's Staff", "the Smith's Hammer", "Deborah's Lantern", "Lydia's Rope" };
+        for (int i = 0; i < 4; i++)
+        {
+            var go = new GameObject("Test Tool: " + tools[i]);
+            go.transform.SetParent(yard, false); go.transform.position = new Vector3(sx - 4.7f + i * 0.8f, 0, 0.8f);
+            var p = go.AddComponent<LuminarUsePoint>();
+            p.action = LuminarUsePoint.ActionKind.Talk; p.verb = "Take"; p.label = toolNames[i] + " (test)"; p.reach = 1.0f;
+            p.lines = new[] { $"You take {toolNames[i]}. (For testing; in the game it's earned.)" };
+            p.setFlag = "tool:" + tools[i];
+            signs.Add(p);
+            Block("Rack Peg", sx - 4.7f + i * 0.8f, 1.2f, 1.5f, 0.1f, 0.5f, 0.1f, Matte("Staff Wood", new Color(0.45f, 0.32f, 0.19f))).GetComponent<Collider>().enabled = false;
+        }
+        Block("Vault Mark", sx + 1f, 0, 3f, 0.1f, 0.02f, 0.9f, Mat("Knight Gold", new Color(0.83f, 0.66f, 0.29f))).GetComponent<Collider>().enabled = false;
+        Block("Vault Platform (2 m up, 6 m off)", sx + 1f, 0, 9.5f + 3f, 4f, 2f, 6f, stone);
+
         LuminarKnight knight = MakeKnight(new Vector3(0, 0, -8));
         Wire(knight, new LuminarClaw[0], wallLayer);
         knight.enemy = null;
@@ -294,7 +316,7 @@ public static partial class LuminarSceneBuilder
         knight.gameObject.AddComponent<LuminarFallGuard>();
         knight.orbit.distance = 5.2f;
         BuildHud(knight, interactor, null, mockupLayout: true, questTitle: "The parkour yard",
-                 questStep: "Thirteen stations, left to right. Read each sign (E). V sprint, Ctrl crouch, Space jump.");
+                 questStep: "Fourteen stations, left to right. Read each sign (E). V sprint, Ctrl crouch, Space jump.");
         Save(scene, "ParkourYard");
     }
 }

@@ -122,6 +122,25 @@ The knight, the villagers and the horse are jointed low-poly bodies built by the
 
 Rebuild a scene (its menu) to get the new bodies.
 
+## The Ossuary of the Shepherds (Hearthvale's catacombs, menu 8)
+
+The way into Hearthvale's chapel is down: the mausoleum in the churchyard (beside the chapel) leads into the catacombs,
+and the catacombs lead up into the nave (the sanctum, menu 3). Build order: menu 3, menu 8, then menu 6.
+
+- **Ground:** the great hall (four demons; clearing them opens the main doorway under the landing), the west wing
+  (crate onto plate: a small key; a passage too dark to enter: the lantern), the east wing (burn the cobweb with a torch;
+  dive in the flooded crypt for the map).
+- **Upper (the gallery, up the grand stair):** Shepherds' Rest (skull and crosses in the niches: a small key), the
+  Brothers' Lamp (locked: both timed braziers at once: the compass; a cracked wall: the hammer), the Chasm of the Crook
+  (locked: stepping stones to gold; the great key on a dais only the staff's vault reaches), the balcony over the
+  entrance (a vault from the gallery; a ring for the rope), and the great doors: the brothers' rest, then the nave.
+- **Deep:** the winding way (a crawl, a gap), the Warden's chamber (it shuts you in), General Aiden's tomb (kneel: his
+  ghost, his question, the Shepherd's Staff).
+- Tab shows the map: rooms you've been in, or all of them with the brothers' map; the compass marks unopened chests and
+  the great doors. Keys, chests, doors, cleared rooms and secrets are all kept in the save (`cata0:*` flags).
+- The pieces: `LuminarChest`, `LuminarKeyDoor`, `LuminarRoomClear`, `LuminarArena`, `LuminarToolGate`, `LuminarTomb`,
+  `LuminarDungeonMap` (and the puzzle pieces above). The yard's last station hands out the tools for testing.
+
 ## If `git pull` fails or you unzipped files by hand
 
 This puts your copy exactly in step with GitHub. It only touches the project's own files, never your Unity settings, packages or the graphics files you copied in:

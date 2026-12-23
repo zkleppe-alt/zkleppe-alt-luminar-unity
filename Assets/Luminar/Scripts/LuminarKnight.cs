@@ -122,6 +122,8 @@ public sealed partial class LuminarKnight : MonoBehaviour
         if (Carried != null && Carried.heavy) { sprint = false; mul *= 0.6f; jumpPressed = false; }   // a heavy load: slow, and no jumping
         Vector3 move = wish * (baseSpeed * actorPace * (crouch ? 0.45f : sprint ? 1f : 0.66f) * mul * dt);
         if (Sliding(ref move, dt)) jumpPressed = false;   // a slide carries him; no jumping out of it
+        if (TryStartVault(jumpPressed, wish)) jumpPressed = false;
+        if (Vaulting) move = VaultMove(wish, dt);
 
         bool rolledThisFrame = IsDodging;
         if (rolledThisFrame)

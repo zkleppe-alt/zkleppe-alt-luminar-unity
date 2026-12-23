@@ -1,0 +1,65 @@
+using System.Collections;
+using UnityEngine;
+
+// A chest: E opens it (once; the save remembers). Inside: a small key, the great key, the map, the compass, gold or a draught.
+public sealed class LuminarChest : MonoBehaviour
+{
+    public enum Contents { SmallKey, BossKey, Map, Compass, Gold, Potion }
+    public string dungeon = "cata0";
+    public string id;
+    public Contents contents;
+    public int gold = 20;
+    public Transform lid;
+    [TextArea] public string[] lines;        // said on opening (a default for each kind if empty)
+    public bool Opened => LuminarDungeon.Has(dungeon, "chest:" + id);
+    float u;
+
+    void OnEnable() { LuminarGame.Applied += Snap; Snap(); }
+    void OnDisable() => LuminarGame.Applied -= Snap;
+    void Snap() { u = Opened ? 1f : 0f; Pose(); }
+    void Update() { float target = Opened ? 1f : 0f; if (u != target) { u = Mathf.MoveTowards(u, target, Time.deltaTime * 1.6f); Pose(); } }
+    void Pose() { if (lid != null) lid.localRotation = Quaternion.Euler(-105f * (u * u * (3f - 2f * u)), 0, 0); }
+
+    public void Open(LuminarInteractor actor)
+    {
+        if (Opened) return;
+        var knight = actor.GetComponent<LuminarKnight>();
+        string title; string[] say;
+        switch (contents)
+        {
+            case Contents.SmallKey:
+                LuminarDungeon.Set(dungeon, "key:" + id);
+                title = "A small key";
+                say = new[] { "A small iron key, worn smooth by the brothers' hands.", $"It opens one locked door down here. (Small keys: {LuminarDungeon.SmallKeys(dungeon)})" };
+                break;
+            case Contents.BossKey:
+                LuminarDungeon.Set(dungeon, "bosskey");
+                title = "The great key";
+                say = new[] { "Heavy, gold, and warm to the touch. A crook and a cross are cut into its bow.", "It opens the great doors at the head of the grand stair." };
+                break;
+            case Contents.Map:
+                LuminarDungeon.Set(dungeon, "map");
+                title = "The brothers' map";
+                say = new[] { "A map of the catacombs, drawn on calfskin in a careful hand.", "Every hall and crypt is on it now. Tab to look." };
+                break;
+            case Contents.Compass:
+                LuminarDungeon.Set(dungeon, "compass");
+                title = "The compass";
+                say = new[] { "An old brass compass. Its needle shivers toward things hidden.", "On the map (Tab) it marks every chest not yet opened, and the great doors." };
+                break;
+            case Contents.Potion:
+                if (knight != null) knight.potions++;
+                title = "A healing draught";
+                say = new[] { "A stoppered flask, still good. (+1 healing draught)" };
+                break;
+            default:
+                if (knight != null) knight.gold += gold;
+                title = $"{gold} gold";
+                say = new[] { $"Coins, old ones, with the shepherds' crook stamped on them. (+{gold} gold)" };
+                break;
+        }
+        LuminarDungeon.Set(dungeon, "chest:" + id);
+        if (knight != null) LuminarFx.Pop(knight.gameObject, title, LuminarFx.Gold, false);
+        actor.Say(title, lines != null && lines.Length > 0 ? lines : say);
+    }
+}

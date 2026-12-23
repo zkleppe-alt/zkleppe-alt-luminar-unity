@@ -14,6 +14,7 @@
 //   diving                   Space or Ctrl while swimming; about 20 s of breath. Hide things on the bottom of anything over 1.25 m deep
 //   running dive             sprint into deep water: about 4 m of head-first glide
 //   swimming                 water deeper than 1.25 m; climb out onto a bank or wall up to about 1.4 m above the water
+//   staff vault (sprint+jump)  build gaps 5 – 6 m, the far side no more than 2 m up; mark the take-off with a crook
 //   carrying                 E picks up a pot or crate, E sets it down, J / click throws (pots break; crates are too heavy to throw)
 //   a fall you walk away from  up to about 6 m (no fall damage yet)
 public static class LuminarMoves
@@ -29,6 +30,7 @@ public static class LuminarMoves
     public const float PushToClimb = 0.12f;     // seconds of walking into a wall before he climbs it (no accidents)
     public const float PushToDrop = 0.35f;      // seconds of crouch-walking at an edge before he lowers himself over
     public const float SlideTime = 0.7f;
+    public const float VaultUp = 12f, VaultSpeed = 9f;   // the staff: 2.8 m apex; 6.5 m onto a ledge 2 m up, 8.5 m to the same height
     public const float ThrowSpeed = 8f, ThrowLift = 3.2f;   // a pot thrown lands about 6 m off and breaks
     public const float SwimDepth = 1.25f;       // water this deep over his feet and he swims
     public const float SwimFloat = 1.3f;        // swimming, his feet hang this far under the surface (chest-deep, as in the browser)

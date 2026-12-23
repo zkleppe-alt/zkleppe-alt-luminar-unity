@@ -70,9 +70,11 @@ QUESTS = [
                  "You’ve noticed the bell. Everyone has. It’s not rung since the new moon.",
                  "General Aiden kept the chapel — kept it nine years. Then something came up out of the floor and he went quiet, and the doors barred themselves from inside.",
                  "Folk who put their ear to the door say there’s a voice under the floor, asking one thing over and over: “Yea, hath God said?”",
-                 "You’re a knight. Will you go and see? The chapel’s on the square — you can’t miss the tower."]),
+                 "You’re a knight. Will you go and see? The chapel’s on the square — you can’t miss the tower.",
+                 "If the doors won’t give, the old brothers always said the first way in was down: the mausoleum in the churchyard, and up through the catacombs."]),
              dict(kind="go", who="Hearthvale Chapel", skipIf="chapel:0", text="Go to the chapel on the town square."),
-             dict(kind="chapel", chapel=0, text="Go into the chapel and free General Aiden from the Shadow Imp."),
+             dict(kind="go", who="The Mausoleum", skipIf="chapel:0", text="The chapel doors are barred. Go down through the mausoleum in the churchyard."),
+             dict(kind="chapel", chapel=0, text="Find the way up through the catacombs into the nave, and free General Aiden from the Shadow Imp."),
              dict(kind="talk", who="Old Jethro", text="Tell Old Jethro the chapel is free.", lines=[
                  "I heard it! The bell, this morning — the whole vale stopped in the street to listen.",
                  "The General’s himself again? Thank God. Thank God, and thank you.",

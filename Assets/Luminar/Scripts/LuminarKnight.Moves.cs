@@ -10,6 +10,7 @@ using UnityEngine;
 //   Ctrl: crouch low (1.15 m) to get under things; he stands back up only where there's room. Ctrl while sprinting: slide.
 //   Z: sit down where he stands; Z again: lie down; Z, Space or walking: up again. E on a bench, chair or bed: sit or lie on it.
 //   E by a horse: mount. Riding: W A S D, V to gallop, Space to jump; Z or Ctrl to get down.
+//   With the Shepherd's Staff: sprint and jump to vault, about 7 m across and up to 2.4 m up (or catch a ledge further).
 //   Deep water (chest high): he swims. Swim into a bank or a low wall to climb out.
 //   Diving: swimming, Space or Ctrl takes him under. Under the water: Space up, Ctrl down, W A S D along; he stays at his depth,
 //   can pick things up off the bottom (E), and has about 20 s of breath (then he's pushed up, and it hurts). Running into
@@ -245,7 +246,7 @@ public sealed partial class LuminarKnight
             return false;
         }
         if (!RoomToHang(feet)) return false;
-        ForceStand();
+        ForceStand(); Vaulting = false;
         Move = Moves.Hang; modeSince = Time.time; wallN = n; ledgeY = top; vy = 0f; sprint = false; hangReleased = false;
         Pose(feet, -n);
         feedback = "Hanging. W / Space pull up · A / D along · S / Ctrl let go";
@@ -292,7 +293,7 @@ public sealed partial class LuminarKnight
 
     void StartSwim(Vector3 runningDir)
     {
-        ForceStand();
+        ForceStand(); Vaulting = false;
         Move = Moves.Swim; modeSince = Time.time; vy = 0f; sprint = false; glideT = -1f; underwater = false;
         feedback = "Swimming. Space dives under · swim into a bank to climb out";
         if (runningDir != Vector3.zero) StartGlide(runningDir);   // in at a run: a shallow dive
@@ -677,5 +678,30 @@ public sealed partial class LuminarKnight
         if (Carried == null) return;
         LuminarCarryable item = Carried; Carried = null;
         item.Release(velocity, this);
+    }
+
+    // ---------- the Shepherd's Staff: a vault ----------
+
+    public bool HasStaff => LuminarStory.Flags.Contains("tool:staff");
+    public bool Vaulting { get; private set; }
+    Vector3 vaultDir; float vaultAt;
+
+    bool TryStartVault(bool jumpPressed, Vector3 wish)
+    {
+        if (!jumpPressed || !sprint || !HasStaff || Carried != null || crouch || !motor.isGrounded || wish.sqrMagnitude < 0.25f) return false;
+        Vaulting = true; vaultAt = Time.time;
+        vaultDir = wish.normalized;
+        transform.rotation = Quaternion.LookRotation(vaultDir);
+        vy = LuminarMoves.VaultUp; groundedAt = -9f;
+        feedback = "Vault!";
+        return true;
+    }
+
+    // in the air on the staff: carried forward at the vault's speed, steering a little
+    Vector3 VaultMove(Vector3 wish, float dt)
+    {
+        if (Move != Moves.Free || (motor.isGrounded && Time.time - vaultAt > 0.2f)) { Vaulting = false; return wish * 0f; }
+        Vector3 side = wish - vaultDir * Vector3.Dot(wish, vaultDir);
+        return (vaultDir * LuminarMoves.VaultSpeed + side * 1.2f) * dt;
     }
 }

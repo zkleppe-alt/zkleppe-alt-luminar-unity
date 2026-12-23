@@ -15,6 +15,7 @@ public sealed class LuminarRig : MonoBehaviour
     public bool elder;                      // a stoop and a shorter step
     public float stride = 1.6f;             // metres for one full step cycle, walking
 
+    public GameObject staff;                // the Shepherd's Staff on his back, shown once he has it
     public Transform hips, spine, chest, neck, head, armL, armR, foreL, foreR, handL, handR,
                      thighL, thighR, shinL, shinR, footL, footR, cape, cape2;
 
@@ -87,6 +88,14 @@ public sealed class LuminarRig : MonoBehaviour
         if (mv == LuminarKnight.Moves.Mantle) { MantlePose(); rate = 20f; return; }
         if (mv == LuminarKnight.Moves.Swim) { SwimPose(speed, dt, knight.Underwater); return; }
 
+        if (staff != null && staff.activeSelf != knight.HasStaff) staff.SetActive(knight.HasStaff);
+        if (knight.Vaulting)   // up on the pole: arms high, legs swung through
+        {
+            hipsRotTgt = Quaternion.Euler(-15f, 0, 0);
+            Set(B.ArmL, -165f, 0f, 10f); Set(B.ArmR, -165f, 0f, -10f); Set(B.ForeL, -10f); Set(B.ForeR, -10f);
+            Set(B.ThighL, -70f); Set(B.ThighR, -55f); Set(B.ShinL, 60f); Set(B.ShinR, 75f);
+            CapeFollow(9f); rate = 18f; return;
+        }
         float roll = knight.RollT;
         if (roll >= 0f) { RollPose(roll); return; }
         if (knight.IsSliding) { SlidePose(); rate = 20f; }
