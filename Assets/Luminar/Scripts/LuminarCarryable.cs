@@ -29,9 +29,16 @@ public sealed class LuminarCarryable : MonoBehaviour
     void OnDisable() => All.Remove(this);
     public bool Moving => !Held && rb != null && !rb.isKinematic && rb.linearVelocity.sqrMagnitude > 0.25f;
     public float HalfHeight { get; private set; } = 0.25f;
+    public float HalfDepth { get; private set; } = 0.25f;   // how far it sticks out in front of whoever holds it
 
     Rigidbody rb;
     Vector3 homePos; Quaternion homeRot; Transform homeParent;
+    RigidbodyInterpolation smoothing;
+
+    // held or fitted somewhere: it moves with its new parent, so physics smoothing must be off (smoothing keeps putting it
+    // back where physics last had it, and it's left behind); loose again: smoothing back on
+    void Pin() { rb.interpolation = RigidbodyInterpolation.None; rb.isKinematic = true; }
+    void Loose() { rb.isKinematic = false; rb.interpolation = smoothing; }
     Collider[] cols;
     LuminarKnight thrower;
     float releasedAt = -9f;
@@ -40,9 +47,10 @@ public sealed class LuminarCarryable : MonoBehaviour
     {
         rb = GetComponent<Rigidbody>();
         homePos = transform.position; homeRot = transform.rotation; homeParent = transform.parent;
+        smoothing = rb.interpolation;
         cols = GetComponentsInChildren<Collider>();
         var r = GetComponentInChildren<Renderer>();
-        if (r != null) HalfHeight = r.bounds.extents.y;
+        if (r != null) { HalfHeight = r.bounds.extents.y; HalfDepth = Mathf.Max(r.bounds.extents.x, r.bounds.extents.z); }
         if (reveal != null) reveal.SetActive(false);
         if (flame != null) flame.SetActive(lit);
     }
@@ -53,7 +61,7 @@ public sealed class LuminarCarryable : MonoBehaviour
     public void SocketInto(Transform at)
     {
         Held = false; Socketed = true;
-        rb.isKinematic = true; rb.detectCollisions = true;
+        Pin(); rb.detectCollisions = true;
         transform.SetParent(at, false);
         transform.localPosition = Vector3.zero; transform.localRotation = Quaternion.identity;
     }
@@ -66,14 +74,14 @@ public sealed class LuminarCarryable : MonoBehaviour
         Socketed = false; Held = false;
         transform.SetParent(homeParent, true);
         transform.SetPositionAndRotation(homePos, homeRot);
-        rb.isKinematic = false; rb.detectCollisions = true; rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero;
+        Loose(); rb.detectCollisions = true; rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero;
         releasedAt = Time.time;
     }
 
     public void Hold(Transform at, LuminarKnight by)
     {
         Held = true; Socketed = false; thrower = by;
-        rb.isKinematic = true; rb.detectCollisions = false;
+        Pin(); rb.detectCollisions = false;
         transform.SetParent(at, false);
         transform.localPosition = Vector3.zero; transform.localRotation = Quaternion.identity;
     }
@@ -83,7 +91,7 @@ public sealed class LuminarCarryable : MonoBehaviour
         Held = false;
         transform.SetParent(null, true);
         transform.SetPositionAndRotation(at, facing);
-        rb.isKinematic = false; rb.detectCollisions = true;
+        Loose(); rb.detectCollisions = true;
         rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero;
         releasedAt = Time.time;
     }
@@ -92,7 +100,7 @@ public sealed class LuminarCarryable : MonoBehaviour
     {
         Held = false; thrower = by;
         transform.SetParent(null, true);
-        rb.isKinematic = false; rb.detectCollisions = true;
+        Loose(); rb.detectCollisions = true;
         rb.linearVelocity = velocity;
         rb.angularVelocity = Random.insideUnitSphere * 4f;
         releasedAt = Time.time;

@@ -636,6 +636,7 @@ public sealed partial class LuminarKnight
         if (item == null || Carried != null || Move != Moves.Free || item.Held || item.Broken) return false;
         ForceStand();
         Carried = item;
+        carryPoint.localPosition = new Vector3(0, item.heavy ? 1.0f : 1.15f, R + 0.12f + item.HalfDepth);   // out in front, clear of his chest
         item.Hold(carryPoint, this);
         feedback = item.heavy ? $"Carrying the {item.itemName}. E set it down" : $"Carrying the {item.itemName}. E set it down · J / click throw";
         return true;

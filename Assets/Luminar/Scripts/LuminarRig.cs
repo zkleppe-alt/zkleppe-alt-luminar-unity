@@ -16,7 +16,8 @@ public sealed class LuminarRig : MonoBehaviour
     public float stride = 1.6f;             // metres for one full step cycle, walking
 
     public GameObject staff;
-    public GameObject broom, axe;           // the knight's chore tools, in his hands only while he's at it                // the Shepherd's Staff on his back, shown once he has it
+    public GameObject broom, axe;
+    public GameObject sword;                // put away while his hands are full or he's working           // the knight's chore tools, in his hands only while he's at it                // the Shepherd's Staff on his back, shown once he has it
     public Transform hips, spine, chest, neck, head, armL, armR, foreL, foreR, handL, handR,
                      thighL, thighR, shinL, shinR, footL, footR, cape, cape2;
 
@@ -82,6 +83,8 @@ public sealed class LuminarRig : MonoBehaviour
     {
         var mv = knight.Move;
         bool sweeping = mv == LuminarKnight.Moves.Work && knight.Working == LuminarKnight.Chores.Sweep, chopping = mv == LuminarKnight.Moves.Work && knight.Working == LuminarKnight.Chores.Chop;
+        bool swordOut = !knight.Carrying && mv != LuminarKnight.Moves.Work;
+        if (sword != null && sword.activeSelf != swordOut) sword.SetActive(swordOut);
         if (broom != null && broom.activeSelf != sweeping) broom.SetActive(sweeping);
         if (axe != null && axe.activeSelf != chopping) axe.SetActive(chopping);
         if (mv == LuminarKnight.Moves.Work) { WorkPose(knight.Working); rate = 18f; return; }
