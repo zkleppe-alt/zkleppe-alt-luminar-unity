@@ -115,3 +115,9 @@ python3 Tools/export_chapels.py /path/to/your/3dlumi/checkout
 - The browser village's buildings: hill log houses with porches (balconies and side stairs on the two-storey ones), valley cottages, the chapel with its bell tower, the mill and the sawmill with turning water wheels, two plank bridges, the barn and goat pen, the watchtower, and the palisade with its gate on the road.
 - Villagers from the browser game with their own lines. Porch-sitters walk home at dusk and come out at dawn. Knock at doors (E) to meet who lives there.
 - N jumps to dusk or dawn: lanterns light at night.
+
+### Inside the Hearthvale homes
+- Nine homes open, from the browser's V379 interiors (`Tools/world/villages/hearthvale_homes_browser.json`): the Sawyer's, Cooper's, Hilltop Lodge, Hannah's, the High House, the Trapper's, the Watchman's, the Down House and the Lake House.
+- The doors swing open as you walk up. Inside: floorboards, beams, a lit hearth (the chimney outside lines up with it), beds, tables and chairs, shelves, chests, rugs; the folk at home to talk to.
+- Two-storey homes have a stair up the right-hand wall to the upper floor; the balcony homes' upstairs opens onto the balcony.
+- One find in each ("Look at", E): the first look writes a journal entry and gives 25 XP (Hannah's and the Down House a healing draught, the Trapper's 20 gold). Gold and XP show on the HUD. The journal lasts for the session until saving arrives.

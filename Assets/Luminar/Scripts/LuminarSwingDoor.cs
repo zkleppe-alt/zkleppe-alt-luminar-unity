@@ -1,0 +1,27 @@
+using UnityEngine;
+
+// A house door that swings open as the knight comes up to it, and closes behind once he's gone (browser: "Go in").
+public sealed class LuminarSwingDoor : MonoBehaviour
+{
+    public Transform hinge;          // the leaf hangs from this; it turns about y
+    public float openAngle = 100f;   // swings inward (the leaf hangs from the left jamb, seen from outside)
+    public float reach = 2.6f;       // metres from the doorway, either side
+    public float speed = 240f;       // degrees a second
+    Transform knight;
+    float angle;
+
+    void Start()
+    {
+        var k = FindFirstObjectByType<LuminarKnight>();
+        if (k != null) knight = k.transform;
+    }
+
+    void Update()
+    {
+        if (hinge == null || knight == null) return;
+        Vector3 d = knight.position - transform.position; d.y = 0;
+        bool near = d.magnitude < reach && Mathf.Abs(knight.position.y - transform.position.y) < 2f;
+        angle = Mathf.MoveTowards(angle, near ? openAngle : 0f, speed * Time.deltaTime);
+        hinge.localRotation = Quaternion.Euler(0, angle, 0);
+    }
+}

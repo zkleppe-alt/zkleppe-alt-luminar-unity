@@ -23,6 +23,8 @@ public sealed class LuminarKnight : MonoBehaviour
     public int level = 1;                  // Display only here; stats are set directly above.
     public int potions = 0;                // systems.json POTIONS.potion
     public int potionHeal = 40;            // systems.json: Healing Potion +40 HP
+    public int gold = 0;                   // state.js gold (finds and rewards; saving comes with the story data)
+    public int xp = 0;                     // state.js xp (finds give 25)
     public GameObject guardVisual;         // Optional shield shape shown while guarding.
 
     public LuminarHealth Health { get; private set; }

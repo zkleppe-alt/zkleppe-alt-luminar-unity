@@ -74,8 +74,6 @@ cottages = [
     ("Widow Ruth's Cottage", -44, 12, 6.0, 4.6),
     ("Amos the Shepherd's Cottage", -42, 30, 6.0, 7.0),
     ("The Beekeeper's Cottage", -24, 14, 6.0, 5.4),
-    ("The Down House", -60, 18, 6.6, 7.2),
-    ("The Lake House", -56, -31, 6.9, 7.5),
 ]
 for name, x, z, w, d in cottages:
     x, z = K(x, z)
@@ -97,6 +95,7 @@ logs = [
     ("The Trapper's House", 52, 24, 1, False, "Leah"),
     ("Hannah's House", 62, -1, 1, False, "Little Tom"),
     ("The Miller's House", -9.84, 41.0, 1, False, None),   # beside the mill, clear of Tarn Beck
+    ("The Down House", -60, 18, 1, False, "Phoebe the dairywoman"),    # the dairywoman's (browser down1)
 ]
 for name, x, z, st, bal, who in logs:
     x, z = K(x, z)
@@ -108,6 +107,7 @@ add("pen", "The Goat Pen", *K(-16, -52), face(*K(-16, -52), *K(-20, -40)), 10.0,
 GATE_ANGLE = math.degrees(math.atan2(-0.82, 0.58))      # the road out to Ironhold, measured from east
 add("watchtower", "The Watchtower", *K(53 * math.cos(math.radians(-66)), 53 * math.sin(math.radians(-66))), face(0, -58, 0, 0), 3.6, 3.6)
 add("log", "The Watchman's House", *K(4, -50), face(*K(4, -50), *GREEN), 7.2, 7.8, storeys=2, balcony=True)
+add("log", "The Lake House", *K(-56, -31), face(*K(-56, -31), *GREEN), 7.2, 7.8, storeys=2, balcony=False)   # the Ferriers' (browser down2)
 PALISADE = dict(radius=60.0 * SPREAD, from_deg=-110.0, to_deg=-45.0, gate_deg=round(GATE_ANGLE, 1), gate_width=5.0)
 
 # --- yards ---
@@ -194,8 +194,22 @@ DOORS = {   # knock at a door: who answers (the browser's interiors, V379)
     "Hearthvale Chapel": ("The chapel", ["The door is barred from inside. Something stirs beneath the floor.",
                                          "(The trial of General Aiden is built in its own scene for now: Luminar menu 3.)"]),
 }
+# Inside: the browser's V379 interiors (hearthvale_homes_browser.json, copied from hearthvale.js PLANS):
+# a grid per floor (W wall . floor r rug T table c chair B bed D dresser S shelf F hearth K bench C cabinet
+# R barrel P plant X chest x crate w window U/d stairs o door), the folk at home, and one find each.
+HOMES = json.load(open(os.path.join(HERE, "hearthvale_homes_browser.json"), encoding="utf-8"))
+HOME_OF = {"The Sawyer's House": "saw", "The Cooper's House": "cooper", "Hilltop Lodge": "lodge", "Hannah's House": "goat",
+           "The High House": "high", "The Trapper's House": "trap", "The Watchman's House": "watch",
+           "The Down House": "down1", "The Lake House": "down2"}
 for b in B:
-    if b["name"] in DOORS:
+    if b["name"] in HOME_OF:
+        h = HOMES[HOME_OF[b["name"]]]
+        floors = h["floors"][:b.get("storeys", 1)]
+        find = dict(h["find"]); find.setdefault("give", ""); find["f"] = min(find["f"], len(floors) - 1)
+        b["home"] = dict(id=HOME_OF[b["name"]], floors=[dict(rows=r) for r in floors],
+                         folk=[dict(name=n["name"], look=n["look"], floor=min(n["floor"], len(floors) - 1), x=n["x"], y=n["y"], lines=n["lines"]) for n in h["npcs"]],
+                         find=find)
+    elif b["name"] in DOORS:
         who, lines = DOORS[b["name"]]; b["resident"] = who; b["lines"] = lines
 
 # --- checks: everything stays out of the river and inside the plot, nothing overlaps ---

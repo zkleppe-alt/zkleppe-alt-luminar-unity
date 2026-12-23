@@ -181,32 +181,6 @@
    "d": 8.64
   },
   {
-   "kind": "cottage",
-   "name": "The Down House",
-   "x": -80.4,
-   "z": 24.12,
-   "yaw": 124.9,
-   "w": 10.56,
-   "d": 11.52,
-   "resident": "Phoebe the dairywoman",
-   "lines": [
-    "Churning since dawn. Butter won’t come if you hurry it — like most good things."
-   ]
-  },
-  {
-   "kind": "cottage",
-   "name": "The Lake House",
-   "x": -75.04,
-   "z": -41.54,
-   "yaw": 64.0,
-   "w": 11.04,
-   "d": 12.0,
-   "resident": "Master Ferrier",
-   "lines": [
-    "Our eldest went to sea, off past Saltmere. His letters come twice a year. My wife reads them till the ink wears off."
-   ]
-  },
-  {
    "kind": "mill",
    "name": "The Mill",
    "x": -2.25,
@@ -260,11 +234,49 @@
    "d": 11.52,
    "storeys": 1,
    "balcony": false,
-   "resident": "Martha",
-   "lines": [
-    "Gideon’s at the saw — you’ll hear him before you see him. Sit, sit. There’s bread.",
-    "He carves a dove for every child born in the vale. There’s one on the shelf he’s not given away yet."
-   ]
+   "home": {
+    "id": "saw",
+    "floors": [
+     {
+      "rows": [
+       "WWwWFWwWWWW",
+       "WBD....SKKW",
+       "Wb.......KW",
+       "W..rcTcr..W",
+       "WX.r....R.W",
+       "WR......PxW",
+       "WWWWWoWWWWW"
+      ]
+     }
+    ],
+    "folk": [
+     {
+      "name": "Martha",
+      "look": "peasantF",
+      "floor": 0,
+      "x": 6,
+      "y": 2,
+      "lines": [
+       "Gideon’s at the saw — you’ll hear him before you see him. Sit, sit. There’s bread.",
+       "He carves a dove for every child born in the vale. There’s one on the shelf he’s not given away yet.",
+       "Mind the sawdust. It gets everywhere. In the bread, some days!"
+      ]
+     }
+    ],
+    "find": {
+     "f": 0,
+     "x": 7,
+     "y": 1,
+     "kind": "dove",
+     "who": "A whittled dove",
+     "lines": [
+      "A little dove, whittled out of pale birch, every feather cut. A tag on its foot: “for the next one born.”",
+      "“And Jesus… saw the Spirit of God descending like a dove.” — Matthew 3:16"
+     ],
+     "journal": "In the Sawyer’s House in Hearthvale, a whittled dove on the shelf: Gideon carves one for every child born in the vale. “The Spirit of God descending like a dove.” (Matthew 3:16)",
+     "give": ""
+    }
+   }
   },
   {
    "kind": "log",
@@ -276,11 +288,47 @@
    "d": 11.52,
    "storeys": 1,
    "balcony": false,
-   "resident": "Eli the cooper",
-   "lines": [
-    "Staves, hoops and patience — that’s a barrel. Rush any one of the three and it leaks.",
-    "Every hoop I set, I say a word for the one who’ll fill it. Wine for a wedding, salt pork for the winter, rainwater for a widow."
-   ]
+   "home": {
+    "id": "cooper",
+    "floors": [
+     {
+      "rows": [
+       "WWwWFWwWWWW",
+       "WBD...SRRRW",
+       "Wb.......RW",
+       "W...cTc...W",
+       "WR.......KW",
+       "WRR..P.xxKW",
+       "WWWWWoWWWWW"
+      ]
+     }
+    ],
+    "folk": [
+     {
+      "name": "Eli the cooper",
+      "look": "peasant",
+      "floor": 0,
+      "x": 7,
+      "y": 4,
+      "lines": [
+       "Staves, hoops and patience — that’s a barrel. Rush any one of the three and it leaks.",
+       "Every hoop I set, I say a word for the one who’ll fill it. Wine for a wedding, salt pork for the winter, rainwater for a widow."
+      ]
+     }
+    ],
+    "find": {
+     "f": 0,
+     "x": 8,
+     "y": 3,
+     "kind": "stave",
+     "who": "A stave on the bench",
+     "lines": [
+      "A barrel-stave with words burned into it, ready for a wedding cask: “A threefold cord is not quickly broken.” — Ecclesiastes 4:12"
+     ],
+     "journal": "Eli the cooper of Hearthvale burns a verse into the casks he makes for weddings: “A threefold cord is not quickly broken.” (Ecclesiastes 4:12) — a man, a woman, and the Lord.",
+     "give": ""
+    }
+   }
   },
   {
    "kind": "log",
@@ -292,11 +340,58 @@
    "d": 12.48,
    "storeys": 2,
    "balcony": true,
-   "resident": "Dinah",
-   "lines": [
-    "Father Silas built every wall of this lodge himself. He’ll tell you so, more than once.",
-    "Go on up if you like — the view from the balcony is the best in the vale."
-   ]
+   "home": {
+    "id": "lodge",
+    "floors": [
+     {
+      "rows": [
+       "WWwWFWwWWWW",
+       "WS.......UW",
+       "W.........W",
+       "WC.cTc.rr.W",
+       "W.....rr..W",
+       "WRP.....P.W",
+       "WWWWWoWWWWW"
+      ]
+     },
+     {
+      "rows": [
+       "WWwWWwWWW",
+       "WBD....dW",
+       "Wb..rr..W",
+       "W...rr.SW",
+       "WX.....PW",
+       "WWWWWoWWW"
+      ]
+     }
+    ],
+    "folk": [
+     {
+      "name": "Dinah",
+      "look": "peasantF",
+      "floor": 0,
+      "x": 6,
+      "y": 2,
+      "lines": [
+       "Father Silas built every wall of this lodge himself. He’ll tell you so, more than once.",
+       "Go on up if you like — the view from the balcony is the best in the vale."
+      ]
+     }
+    ],
+    "find": {
+     "f": 1,
+     "x": 6,
+     "y": 3,
+     "kind": "book",
+     "who": "Old Silas’s Bible",
+     "lines": [
+      "A Bible worn soft as cloth, open on the bed-shelf. A pressed harebell marks Psalm 90:",
+      "“Let the beauty of the Lord our God be upon us: and establish thou the work of our hands upon us.”"
+     ],
+     "journal": "In Hilltop Lodge, Old Silas’s Bible, a harebell pressed at Psalm 90:17: “establish thou the work of our hands.” He built the lodge log by log and prayed over every one.",
+     "give": ""
+    }
+   }
   },
   {
    "kind": "log",
@@ -308,11 +403,69 @@
    "d": 12.48,
    "storeys": 2,
    "balcony": true,
-   "resident": "Mother Ashby",
-   "lines": [
-    "Six of us under this roof and the hens besides. It’s never quiet and I wouldn’t have it any other way.",
-    "The twins are upstairs, supposed to be napping. They are not napping."
-   ]
+   "home": {
+    "id": "high",
+    "floors": [
+     {
+      "rows": [
+       "WWwWFWwWWWW",
+       "WSS......UW",
+       "W.........W",
+       "W.cTTc....W",
+       "W..cc...rrW",
+       "WRP....C..W",
+       "WWWWWoWWWWW"
+      ]
+     },
+     {
+      "rows": [
+       "WWwWWwWWW",
+       "WBDBD..dW",
+       "Wb.b....W",
+       "W...rr..W",
+       "WXX..P.SW",
+       "WWWWWoWWW"
+      ]
+     }
+    ],
+    "folk": [
+     {
+      "name": "Mother Ashby",
+      "look": "peasantF",
+      "floor": 0,
+      "x": 7,
+      "y": 2,
+      "lines": [
+       "Six of us under this roof and the hens besides. It’s never quiet and I wouldn’t have it any other way.",
+       "The twins are upstairs, supposed to be napping. They are not napping."
+      ]
+     },
+     {
+      "name": "The Ashby twins",
+      "look": "child",
+      "floor": 1,
+      "x": 5,
+      "y": 2,
+      "lines": [
+       "We drew you! On the slate! Don’t look yet. All right, look.",
+       "Mama says Jesus let the children come to Him and didn’t send them off. So you can’t send us off either."
+      ]
+     }
+    ],
+    "find": {
+     "f": 1,
+     "x": 6,
+     "y": 4,
+     "kind": "slate",
+     "who": "The twins’ slate",
+     "lines": [
+      "A slate covered in chalk: a knight on a very tall horse, a sun with a face, and underneath, in careful letters:",
+      "“Suffer the little children to come unto me, and forbid them not.” — Mark 10:14"
+     ],
+     "journal": "The Ashby twins at the High House in Hearthvale drew me on their slate, under the words “Suffer the little children to come unto me.” (Mark 10:14) The horse was very tall.",
+     "give": ""
+    }
+   }
   },
   {
    "kind": "log",
@@ -324,10 +477,48 @@
    "d": 11.52,
    "storeys": 1,
    "balcony": false,
-   "resident": "Leah",
-   "lines": [
-    "Jonas sets his lines in the high wood and walks them every dawn. I mend what he wears out — which is everything."
-   ]
+   "home": {
+    "id": "trap",
+    "floors": [
+     {
+      "rows": [
+       "WWwWFWwWWWW",
+       "WBD..rr.S.W",
+       "Wb...rr...W",
+       "W..cTc..R.W",
+       "WX......xxW",
+       "WR.P....x.W",
+       "WWWWWoWWWWW"
+      ]
+     }
+    ],
+    "folk": [
+     {
+      "name": "Leah",
+      "look": "peasantF",
+      "floor": 0,
+      "x": 7,
+      "y": 2,
+      "lines": [
+       "Jonas sets his lines in the high wood and walks them every dawn. I mend what he wears out — which is everything.",
+       "He left something on the chest for you. He said you’d know what to do with it."
+      ]
+     }
+    ],
+    "find": {
+     "f": 0,
+     "x": 2,
+     "y": 4,
+     "kind": "pouch",
+     "who": "A pouch on the chest",
+     "give": "gold",
+     "lines": [
+      "A leather pouch, a note tied to it in Jonas’s big hand: “Bounty for the wolf that took the Ashbys’ lambs. I don’t want money for keeping the hill safe. Give it to someone who needs it more — or use it on the road.”",
+      "(You take the pouch: 20 gold.)"
+     ],
+     "journal": "Jonas the trapper of Hearthvale wouldn’t keep the bounty for the wolf he killed — he left it for me to give to someone who needs it more."
+    }
+   }
   },
   {
    "kind": "log",
@@ -339,11 +530,48 @@
    "d": 11.52,
    "storeys": 1,
    "balcony": false,
-   "resident": "Little Tom",
-   "lines": [
-    "Hannah says I’m not to let the kid goats in the house. That one’s not a kid goat, it’s a visitor.",
-    "There’s cheese in the basket for you! Hannah said if a knight came by."
-   ]
+   "home": {
+    "id": "goat",
+    "floors": [
+     {
+      "rows": [
+       "WWwWFWwWWWW",
+       "WBDBD...SPW",
+       "Wb.b......W",
+       "W..cTc..R.W",
+       "WX.......xW",
+       "WR..P...RRW",
+       "WWWWWoWWWWW"
+      ]
+     }
+    ],
+    "folk": [
+     {
+      "name": "Little Tom",
+      "look": "child",
+      "floor": 0,
+      "x": 6,
+      "y": 4,
+      "lines": [
+       "Hannah says I’m not to let the kid goats in the house. That one’s not a kid goat, it’s a visitor.",
+       "There’s cheese in the basket for you! Hannah said if a knight came by."
+      ]
+     }
+    ],
+    "find": {
+     "f": 0,
+     "x": 2,
+     "y": 3,
+     "kind": "basket",
+     "who": "A basket by the hearth",
+     "give": "potion",
+     "lines": [
+      "A basket with a cloth over it and a note: “For the knight, if he comes by — goat’s-milk cheese and a flask of honey-milk. God keep you. — Hannah.”",
+      "(You take the flask: a healing draught.)"
+     ],
+     "journal": "Hannah the goatherd left a basket out for me in her house up the hill at Hearthvale: cheese and a flask of honey-milk. “Given to hospitality.” (Romans 12:13)"
+    }
+   }
   },
   {
    "kind": "log",
@@ -355,6 +583,59 @@
    "d": 11.52,
    "storeys": 1,
    "balcony": false
+  },
+  {
+   "kind": "log",
+   "name": "The Down House",
+   "x": -80.4,
+   "z": 24.12,
+   "yaw": 95.9,
+   "w": 10.56,
+   "d": 11.52,
+   "storeys": 1,
+   "balcony": false,
+   "home": {
+    "id": "down1",
+    "floors": [
+     {
+      "rows": [
+       "WWwWFWwWWWW",
+       "WBD....KKKW",
+       "Wb........W",
+       "W..cTc..R.W",
+       "WRR.......W",
+       "WRP..X..RRW",
+       "WWWWWoWWWWW"
+      ]
+     }
+    ],
+    "folk": [
+     {
+      "name": "Phoebe the dairywoman",
+      "look": "peasantF",
+      "floor": 0,
+      "x": 7,
+      "y": 2,
+      "lines": [
+       "Churning since dawn. Butter won’t come if you hurry it — like most good things.",
+       "Take a crock with you — there, by the door. I always make too much."
+      ]
+     }
+    ],
+    "find": {
+     "f": 0,
+     "x": 5,
+     "y": 4,
+     "kind": "crock",
+     "who": "A butter crock",
+     "give": "potion",
+     "lines": [
+      "A crock of new butter wrapped in a cloth, and beside it a stoppered flask: “For whoever’s on the road. — P.”",
+      "(You take the flask: a healing draught.)"
+     ],
+     "journal": "Phoebe the dairywoman on the Hearthvale downs always makes too much butter, so there’s always some for whoever’s on the road."
+    }
+   }
   },
   {
    "kind": "barn",
@@ -393,11 +674,121 @@
    "d": 12.48,
    "storeys": 2,
    "balcony": true,
-   "resident": "Judith",
-   "lines": [
-    "My Caleb keeps the tower, and I keep Caleb fed. Somebody has to watch the watchman.",
-    "His logbook’s upstairs on the desk. He writes in it every night, even when nothing happens."
-   ]
+   "home": {
+    "id": "watch",
+    "floors": [
+     {
+      "rows": [
+       "WWwWFWwWWWW",
+       "WS.......UW",
+       "W..rrr....W",
+       "W.cTc..C..W",
+       "W.........W",
+       "WRP....X.PW",
+       "WWWWWoWWWWW"
+      ]
+     },
+     {
+      "rows": [
+       "WWwWWwWWW",
+       "WBD....dW",
+       "Wb......W",
+       "WS.cT...W",
+       "WX...P..W",
+       "WWWWWoWWW"
+      ]
+     }
+    ],
+    "folk": [
+     {
+      "name": "Judith",
+      "look": "elder",
+      "floor": 0,
+      "x": 6,
+      "y": 4,
+      "lines": [
+       "My Caleb keeps the tower, and I keep Caleb fed. Somebody has to watch the watchman.",
+       "His logbook’s upstairs on the desk. He writes in it every night, even when nothing happens."
+      ]
+     }
+    ],
+    "find": {
+     "f": 1,
+     "x": 5,
+     "y": 3,
+     "kind": "log",
+     "who": "Caleb’s watch-book",
+     "lines": [
+      "A logbook, every night entered in a careful hand: “Clear. Wind from the west. Nothing on the road.” Night after night. On the first page:",
+      "“Watchman, what of the night? The watchman said, The morning cometh.” — Isaiah 21:11-12"
+     ],
+     "journal": "Caleb the watchman of Hearthvale keeps a log of every night from his tower: “Watchman, what of the night? … The morning cometh.” (Isaiah 21:11-12)",
+     "give": ""
+    }
+   }
+  },
+  {
+   "kind": "log",
+   "name": "The Lake House",
+   "x": -75.04,
+   "z": -41.54,
+   "yaw": 64.0,
+   "w": 11.52,
+   "d": 12.48,
+   "storeys": 2,
+   "balcony": false,
+   "home": {
+    "id": "down2",
+    "floors": [
+     {
+      "rows": [
+       "WWwWFWwWWWW",
+       "WSS......UW",
+       "W.........W",
+       "W..cTTc...W",
+       "W.rr...C..W",
+       "WP.....RX.W",
+       "WWWWWoWWWWW"
+      ]
+     },
+     {
+      "rows": [
+       "WWwWWwWWW",
+       "WBD.BD.dW",
+       "Wb..b...W",
+       "W..rr...W",
+       "WX...PS.W",
+       "WWWWWoWWW"
+      ]
+     }
+    ],
+    "folk": [
+     {
+      "name": "Master Ferrier",
+      "look": "peasant",
+      "floor": 0,
+      "x": 5,
+      "y": 2,
+      "lines": [
+       "We keep the lake ferry-rope and the boats. The water’s been kind to us, mostly.",
+       "Our eldest went to sea, off past Saltmere. His letters come twice a year. My wife reads them till the ink wears off."
+      ]
+     }
+    ],
+    "find": {
+     "f": 1,
+     "x": 3,
+     "y": 4,
+     "kind": "boat",
+     "who": "A model boat and a letter",
+     "lines": [
+      "A little carved boat on the chest, and a letter folded under it, from the Ferriers’ son at sea:",
+      "“They that go down to the sea in ships… they cry unto the Lord in their trouble, and he bringeth them out of their distresses. He maketh the storm a calm.” — Psalm 107"
+     ],
+     "journal": "The Ferriers’ son writes home from the sea to the Lake House at Hearthvale. He copied out Psalm 107 for them: “He maketh the storm a calm.”",
+     "give": ""
+    }
+   }
   },
   {
    "kind": "garden",

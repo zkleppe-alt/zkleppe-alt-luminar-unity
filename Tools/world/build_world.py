@@ -473,7 +473,9 @@ paths = np.minimum(paths, peak_open_d)
 # village lanes, from each village's layout (Tools/world/villages/*.json, written by its .py)
 import glob as _glob
 for vf in sorted(_glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "villages", "*.json"))):
-    lay = json.load(open(vf)); vc = next(v for v in village_info if v["name"] == lay["village"])
+    lay = json.load(open(vf))
+    if "village" not in lay: continue   # source data (e.g. the browser's interiors), not a layout
+    vc = next(v for v in village_info if v["name"] == lay["village"])
     for L in lay["lanes"]:
         q = np.array(L["points"]).reshape(-1, 2)
         pts_ = [((vc["x"] + x) / MPU, P.MAP_H - (vc["z"] + z) / MPU) for x, z in q]
@@ -566,7 +568,7 @@ json.dump(meta, open(os.path.join(OUT, "world.json"), "w"), indent=1)
 import shutil as _shutil
 os.makedirs(os.path.join(OUT, "Villages"), exist_ok=True)
 for vf in sorted(_glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "villages", "*.json"))):
-    _shutil.copy(vf, os.path.join(OUT, "Villages", os.path.basename(vf)))
+    if "village" in json.load(open(vf)): _shutil.copy(vf, os.path.join(OUT, "Villages", os.path.basename(vf)))
 
 # ---------- preview: painted map with hill shading ----------
 cols = np.array([c for _, c in P.LAYERS], np.float32)

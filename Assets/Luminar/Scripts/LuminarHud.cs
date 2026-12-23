@@ -15,7 +15,7 @@ public sealed class LuminarHud : MonoBehaviour
     {
         if (player == null || player.Health == null) return;
         LuminarHealth hp = player.Health;
-        Write(playerText, $"Knight Lv {player.level}: {hp.HP} / {hp.maxHP}   Potions {player.potions} (Q / RB)");
+        Write(playerText, $"Knight Lv {player.level}: {hp.HP} / {hp.maxHP}   Potions {player.potions} (Q / RB)   Gold {player.gold}   XP {player.xp}");
         Fill(playerFill, hp);
 
         bool showBoss = chapel != null && chapel.CanTarget;
@@ -32,6 +32,7 @@ public sealed class LuminarHud : MonoBehaviour
         Write(panelText, panel);
         string status = !hp.Alive ? "Knight down. Stop and restart Play Mode."
                       : !string.IsNullOrEmpty(panel) ? ""
+                      : Time.time < LuminarJournal.ToastUntil ? LuminarJournal.ToastText
                       : chapel == null ? player.Feedback : chapel.Status;
         Write(statusText, status);
     }
