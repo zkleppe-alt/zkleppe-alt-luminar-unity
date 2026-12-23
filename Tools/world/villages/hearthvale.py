@@ -44,7 +44,7 @@ RIVER_YAW = math.degrees(math.atan2(U[0], U[1]))   # facing downstream
 FOOT = 1.6
 SPREAD = 1.34
 def K(x, z): return (x * SPREAD, z * SPREAD)
-GROW = {"log", "cottage", "chapel", "mill", "sawmill", "barn", "watchtower", "stall", "stage"}   # yards stay their size
+GROW = {"log", "cottage", "chapel", "mill", "sawmill", "barn", "watchtower", "stall", "stage", "inn"}   # yards stay their size
 
 def face(x, z, tx, tz): return round(math.degrees(math.atan2(tx - x, tz - z)) % 360, 1)
 
@@ -72,8 +72,8 @@ cottages = [
     ("The Carpenter's House", -16, -38, 6.0, 6.0),
     ("The Farmer's Cottage", -55.7, -1.6, 6.0, 6.0),
     ("Widow Ruth's Cottage", -44, 12, 6.0, 4.6),
-    ("Amos the Shepherd's Cottage", -42, 30, 6.0, 7.0),
-    ("The Beekeeper's Cottage", -24, 14, 6.0, 5.4),
+    ("Amos the Shepherd's Cottage", -52, 33, 6.0, 7.0),
+    ("The Beekeeper's Cottage", -40, 30, 6.0, 5.4),
 ]
 for name, x, z, w, d in cottages:
     x, z = K(x, z)
@@ -85,6 +85,24 @@ sx, sz = on_river(32, 17.5); add("sawmill", "The Sawmill", sx, sz, (RIVER_YAW + 
 for s_, nm in ((0, "The Village Bridge"), (52, "The Sawmill Bridge")):
     a = on_river(s_, -13.5); b = on_river(s_, 13.5)
     add("bridge", nm, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, face(*a, *b), 3.0, 27.0)
+
+# --- the Hearth & Home Inn (browser V293): on the south-west bank, off the square's north side, its back terrace over the river.
+# Front door toward the square; w runs along the river. (x FOOT: about 15 x 11 m, two storeys, the upper one jettied.)
+ix, iz = on_river(-30, -19.8)   # the terrace reaches the top of the bank
+add("inn", "Hearth & Home Inn", ix, iz, (RIVER_YAW + 90) % 360, 9.4, 6.9, folk=[
+    dict(name="Bess the innkeeper", look="peasantF", at="bar", lines=[
+        "Rest a while, traveller. There’s a room made up upstairs — the middle one, with the river under the window.",
+        "Stew’s on the fire and the bread’s from Martha’s. Sit anywhere the cat isn’t.",
+        "“I was a stranger, and ye took me in.” My mother hung that over the door, and I keep to it."]),
+    dict(name="A patron", look="peasant", at="table", lines=[
+        "Warmest hearth in Hearthvale, this.", "The innkeeper's stew could raise the dead. Almost."]),
+    dict(name="Ellie", look="child", at="floor", lines=[
+        "Mind your elbows! Ale coming through!", "Mother says if I don’t spill a drop all week I can have the ribbon from the pedlar on market day."]),
+    dict(name="A hooded stranger", look="elder", at="corner", lines=[
+        "…", "Not tonight, knight. When you are ready to listen, you will find me here."]),
+    dict(name="A guest", look="peasant", at="guest", lines=[
+        "A room of my own and a bolted door. Bliss.", "The roads felt safer since a certain knight took to them."]),
+])
 
 # --- log houses on the north-east bank (porches; the two-storey ones with balconies and a side stair) ---
 logs = [
@@ -112,8 +130,8 @@ PALISADE = dict(radius=60.0 * SPREAD, from_deg=-110.0, to_deg=-45.0, gate_deg=ro
 
 # --- yards ---
 add("garden", "The Farmer's Garden", *K(-55.7, 7.4), 0, 8.0, 5.0)
-add("garden", "Keturah's Peas", *K(-31, 5), 90, 6.0, 4.0)
-add("hives", "The Beehives", *K(-30, 23), 0, 5.0, 3.0)
+add("garden", "Keturah's Peas", *K(-38, -4), 90, 6.0, 4.0)
+add("hives", "The Beehives", *K(-46, 40), 0, 5.0, 3.0)
 add("woodpile", "Woodpile", *K(58, -14), 90, 3.0, 1.2)
 add("woodpile", "Woodpile", *K(-10, -40), 0, 3.0, 1.2)
 add("washing", "Washing Line", *K(-31, -38), 60, 6.0, 0.2)
@@ -127,6 +145,7 @@ LANES = [
     [on_river(0, 14), K(30, 4), on_river(44, 14)],                     # along the north-east bank
     [on_river(44, -14), K(26, -38)],                                   # the sawmill bridge to the gate lane
     [(GREEN[0] - 17, GREEN[1] + 6), K(-40, 2), K(-56, 14)],             # west lane
+    [(GREEN[0] - 4, GREEN[1] + 13.5), (ix - 0.7 * 9, iz - 0.7 * 9)],     # the square up to the inn's door
     [(GREEN[0] - 6, GREEN[1] - 13.5), K(-20, -30), K(-30, -42)],           # south lane to the barn
     [K(14, 30), K(34, 44), K(48, 30)],                                   # up to the lodge and the high house
 ]
@@ -226,10 +245,11 @@ for b in B:
 problems = []
 def corners(b, pad=0.0):
     yaw = math.radians(b["yaw"]); f = np.array([math.sin(yaw), math.cos(yaw)]); r = np.array([f[1], -f[0]])
-    extra_front = 3.4 if b["kind"] == "log" else 2.0 if b["kind"] == "cottage" else 4.0 if b["kind"] == "chapel" else 0
+    extra_front = 3.4 if b["kind"] == "log" else 2.0 if b["kind"] == "cottage" else 4.0 if b["kind"] == "chapel" else 1.6 if b["kind"] == "inn" else 0
+    extra_back = 4.2 if b["kind"] == "inn" else 0   # the inn's river terrace
     hw, hd = b["w"] / 2 + pad, b["d"] / 2 + pad
     c = np.array([b["x"], b["z"]])
-    return [c + r * sx * hw + f * (sz * hd + (extra_front if sz > 0 else 0)) for sx in (-1, 1) for sz in (-1, 1)]
+    return [c + r * sx * hw + f * (sz * hd + (extra_front if sz > 0 else -extra_back)) for sx in (-1, 1) for sz in (-1, 1)]
 for b in B:
     if b["kind"] in ("bridge", "mill", "sawmill"): continue
     for p in corners(b):

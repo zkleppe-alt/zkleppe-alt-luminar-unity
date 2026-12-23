@@ -165,18 +165,18 @@
   {
    "kind": "cottage",
    "name": "Amos the Shepherd's Cottage",
-   "x": -56.28,
-   "z": 40.2,
-   "yaw": 149.2,
+   "x": -69.68,
+   "z": 44.22,
+   "yaw": 142.1,
    "w": 9.6,
    "d": 11.2
   },
   {
    "kind": "cottage",
    "name": "The Beekeeper's Cottage",
-   "x": -32.16,
-   "z": 18.76,
-   "yaw": 164.9,
+   "x": -53.6,
+   "z": 40.2,
+   "yaw": 151.3,
    "w": 9.6,
    "d": 8.64
   },
@@ -223,6 +223,63 @@
    "yaw": 47.0,
    "w": 3.0,
    "d": 27.0
+  },
+  {
+   "kind": "inn",
+   "name": "Hearth & Home Inn",
+   "x": -29.54,
+   "z": 13.48,
+   "yaw": 227.0,
+   "w": 15.04,
+   "d": 11.04,
+   "folk": [
+    {
+     "name": "Bess the innkeeper",
+     "look": "peasantF",
+     "at": "bar",
+     "lines": [
+      "Rest a while, traveller. There’s a room made up upstairs — the middle one, with the river under the window.",
+      "Stew’s on the fire and the bread’s from Martha’s. Sit anywhere the cat isn’t.",
+      "“I was a stranger, and ye took me in.” My mother hung that over the door, and I keep to it."
+     ]
+    },
+    {
+     "name": "A patron",
+     "look": "peasant",
+     "at": "table",
+     "lines": [
+      "Warmest hearth in Hearthvale, this.",
+      "The innkeeper's stew could raise the dead. Almost."
+     ]
+    },
+    {
+     "name": "Ellie",
+     "look": "child",
+     "at": "floor",
+     "lines": [
+      "Mind your elbows! Ale coming through!",
+      "Mother says if I don’t spill a drop all week I can have the ribbon from the pedlar on market day."
+     ]
+    },
+    {
+     "name": "A hooded stranger",
+     "look": "elder",
+     "at": "corner",
+     "lines": [
+      "…",
+      "Not tonight, knight. When you are ready to listen, you will find me here."
+     ]
+    },
+    {
+     "name": "A guest",
+     "look": "peasant",
+     "at": "guest",
+     "lines": [
+      "A room of my own and a bolted door. Bliss.",
+      "The roads felt safer since a certain knight took to them."
+     ]
+    }
+   ]
   },
   {
    "kind": "log",
@@ -652,8 +709,8 @@
   {
    "kind": "garden",
    "name": "Keturah's Peas",
-   "x": -41.54,
-   "z": 6.7,
+   "x": -50.92,
+   "z": -5.36,
    "yaw": 90,
    "w": 6.0,
    "d": 4.0
@@ -661,8 +718,8 @@
   {
    "kind": "hives",
    "name": "The Beehives",
-   "x": -40.2,
-   "z": 30.82,
+   "x": -61.64,
+   "z": 53.6,
    "yaw": 0,
    "w": 5.0,
    "d": 3.0
@@ -763,6 +820,14 @@
     2.68,
     -75.04,
     18.76
+   ]
+  },
+  {
+   "points": [
+    -26.78,
+    -2.58,
+    -35.84,
+    7.18
    ]
   },
   {

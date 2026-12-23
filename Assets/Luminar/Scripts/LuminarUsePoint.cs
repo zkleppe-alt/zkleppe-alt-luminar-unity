@@ -2,7 +2,7 @@ using UnityEngine;
 
 public sealed class LuminarUsePoint : MonoBehaviour
 {
-    public enum ActionKind { Talk, Door, GuardianDoor, General, Ride, Find }
+    public enum ActionKind { Talk, Door, GuardianDoor, General, Ride, Find, Rest }
     public ActionKind action;
     public string label = "Villager";
     [Min(0.1f)] public float reach = 1.7f * LuminarScale.Tile; // core.js: default nearest check (tiles), in metres
@@ -22,6 +22,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
         && (action != ActionKind.Ride || (lift != null && !lift.Moving));
     public string Prompt => action == ActionKind.Ride ? "Ride the lift " + (liftTop ? "down" : "up")
         : action == ActionKind.Find ? "Look at " + label
+        : action == ActionKind.Rest ? "Rest at " + label
         : !string.IsNullOrEmpty(verb) ? verb + " " + label
         : (action == ActionKind.Talk || action == ActionKind.General ? "Talk to " : "Open ") + label;
 
@@ -31,6 +32,18 @@ public sealed class LuminarUsePoint : MonoBehaviour
         if (action == ActionKind.Talk) { actor.Say(string.IsNullOrEmpty(speaker) ? label : speaker, lines); return; }
         if (action == ActionKind.Ride) { lift.Ride(actor, liftTop); return; }
         if (action == ActionKind.Find) { if (find != null) find.Look(actor); return; }
+        if (action == ActionKind.Rest)
+        {
+            // a night's sleep: health restored, and if it's dark, the morning
+            var knight = actor.GetComponent<LuminarKnight>();
+            if (knight != null && knight.Health != null) knight.Health.RestoreFull();
+            var clock = LuminarVillageClock.Main;
+            bool night = clock != null && clock.Night;
+            if (night) clock.dayFraction = 0.30f;
+            actor.Say(label, lines != null && lines.Length > 0 ? lines : new[] { night ? "You sleep through the night and wake to the river and the bread from Martha's." : "You rest a while by the window over the river." });
+            LuminarJournal.Toast("Rested: health restored.");
+            return;
+        }
         if (action == ActionKind.General) { chapel.OpenTrial(actor); return; }
         if (blessingRequired && (chapel == null || !chapel.Cleansed))
         {

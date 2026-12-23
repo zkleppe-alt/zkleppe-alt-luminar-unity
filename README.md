@@ -122,3 +122,9 @@ python3 Tools/export_chapels.py /path/to/your/3dlumi/checkout
 - Two storeys: the hall and a stair up the right-hand wall below; a sitting room (onto the balcony) and two bedrooms above.
 - Bedrooms: a double bed, a single, two small beds for children, or a study with a desk (the watchman's logbook). Bedside candles, chests, rugs, cloaks on peg rails.
 - The doors swing open as you walk up. The folk at home and one find each, from the browser's V379 (`hearthvale_homes_browser.json`): the first look writes a journal entry and gives 25 XP (Hannah's and the Down House a healing draught, the Trapper's 20 gold).
+
+### The Hearth & Home Inn
+- On the south-west bank, off the square's north side, its back terrace on posts over the riverbank (plan: `Tools/world/villages/hearthvale-inn-plan.png`).
+- Half-timbered over a fieldstone ground floor, the upper storey jettied, dormers, the inglenook's chimney up the left gable, the hanging sign, benches and lanterns out front.
+- The common room: inglenook with cauldron and pewter, settles, trestle tables, the bar with its casks, herbs from the beams. Bess the innkeeper, a patron, Ellie with the ale, a hooded stranger in the corner.
+- Upstairs (the stair along the front wall): a passage and three guest rooms over the river. "Rest at the inn" by the middle room's bed restores your health, and at night sleeps you to morning.
