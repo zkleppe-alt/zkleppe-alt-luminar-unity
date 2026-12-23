@@ -724,6 +724,7 @@ public static partial class LuminarSceneBuilder
         var tw = new GameObject("Talk"); tw.transform.SetParent(tubalW.transform, false);
         var twp = tw.AddComponent<LuminarUsePoint>(); twp.action = LuminarUsePoint.ActionKind.Talk; twp.label = "Brother Tubal"; twp.reach = 2.2f;
         twp.lines = new[] { "I've the east drum, knight. Take the west one and we'll turn together." };
+        twp.errand = "q1c";   // his errand, asked right here: the wick-cutter he hid in the cage room, fifty paces back
         cPoints.Add(twp);
         // the portcullis, and the vault behind it
         var port = new GameObject("The Portcullis").transform; port.SetParent(cata, false);
