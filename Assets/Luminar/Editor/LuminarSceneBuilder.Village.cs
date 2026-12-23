@@ -25,7 +25,7 @@ public static partial class LuminarSceneBuilder
     [Serializable] class VMarketGame { public string kind, name; public float x, z; }
     [Serializable] class VMarketFolk { public string name, look; public float x, z; public string[] lines; }
     [Serializable] class VPalisade { public float radius, from_deg, to_deg, gate_deg, gate_width; }
-    [Serializable] class VFolk { public string name, look, at; public bool sit, work, top, night; public string[] lines, after; }
+    [Serializable] class VFolk { public string name, look, at; public bool sit, work, top, night; public string[] lines, after; public float[] offset; public float face = -1f; }
 
     // the look of Hearthvale: warm timber, terracotta and plaster in the valley, dark logs and shingles on the hill
     static Material vLog, vLogDark, vShingle, vPlaster, vTimber, vTerracotta, vStone, vDarkStone, vShutter, vFlowers, vGlass, vDoor,
@@ -1813,13 +1813,11 @@ public static partial class LuminarSceneBuilder
     static string ErrandFor(string folkName)
     {
         if (string.IsNullOrEmpty(folkName) || LuminarStory.Story.sideQuests == null) return null;
-        string[] titles = { "Widow", "Brother", "Sister", "Old", "Mother", "Father", "Master", "Little", "Aunt", "Uncle" };
         foreach (var q in LuminarStory.Story.sideQuests)
         {
             if (q.town != villageNow || string.IsNullOrEmpty(q.giver)) continue;
-            string key = System.Array.Find(q.giver.Split(' '), w => w.Length > 1 && char.IsUpper(w[0]) && System.Array.IndexOf(titles, w) < 0);
-            if (key == null) continue;
-            if (System.Array.IndexOf(folkName.Split(' ', ','), key) >= 0) return q.id;
+            string giver = q.giver == "Martha the baker" ? "Martha" : q.giver;   // the baker is Martha of the Sawyer's House
+            if (folkName == giver) return q.id;
         }
         return null;
     }
@@ -1909,6 +1907,8 @@ public static partial class LuminarSceneBuilder
                     }
                     else if (who.top && towerTop != Vector3.zero) { at = towerTop; yaw = 160f; }
                     else if (who.at == "gate" && gateInside != Vector3.zero) { at = gateInside; yaw = 0f; }
+                    else if (who.offset != null && who.offset.Length == 2 && places.TryGetValue(who.at, out Vector3 near))   // a set spot near a building
+                    { at = near + new Vector3(who.offset[0], 0, who.offset[1]); at.y = GroundAt(terrain, at); yaw = who.face >= 0f ? who.face : 200f; }
                     else if (places.TryGetValue(who.at, out Vector3 p)) { at = p + new Vector3(1.8f, 0, 2.4f); at.y = GroundAt(terrain, at); yaw = 200f; }
                     else continue;
                     LuminarUsePoint talk = Person(root, who, at, yaw, who.sit);

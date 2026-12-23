@@ -188,6 +188,16 @@ FOLK = [
     dict(name="A gate guard", look="soldier", at="gate", work=True, night=True, lines=[
         "The palisade’s new, but the timber’s good — Gideon cut every stake.",
         "We open the gate at dawn and keep a lantern lit all night."]),
+    # the givers of Hearthvale's three catacomb errands (the browser's side quests): Widow Hannah by her family's graves,
+    # Brother Silas at the chapel steps; Martha the baker is Martha of the Sawyer's House (she answers that door)
+    dict(name="Widow Hannah", look="elder", at="Hearthvale Chapel", offset=[-0.5, -14.5], face=5.7, lines=[
+        "I come up to the churchyard most days. I can’t go down to him, but I can stand over him.",
+        "The lamb’s in good hands now. I sleep easier for it."]),
+    dict(name="Brother Silas", look="brother", at="Hearthvale Chapel", offset=[17.6, -4.4], face=90.0, lines=[
+        "The brothers kept the lamps below for four hundred years. Then the shadow came, and we came up, and the lamps went out.",
+        "Brother Hollis says we’ll go back down when the chapel’s clean. I’ll believe it when I hear the bell."], after=[
+        "The bell! We take the lamps down tomorrow. Four hundred years, and we nearly let them go out.",
+        "Matins from the old psalter every morning now, if it’s come home."]),
     dict(name="Mercy", look="child", at="The Goat Pen", work=True, lines=[
         "I’m helping Hannah with the goats! She lets me feed the little ones.",
         "The barn loft smells like summer. Don’t fall in the hay."]),

@@ -1336,6 +1336,38 @@
    ]
   },
   {
+   "name": "Widow Hannah",
+   "look": "elder",
+   "at": "Hearthvale Chapel",
+   "offset": [
+    -0.5,
+    -14.5
+   ],
+   "face": 5.7,
+   "lines": [
+    "I come up to the churchyard most days. I can’t go down to him, but I can stand over him.",
+    "The lamb’s in good hands now. I sleep easier for it."
+   ]
+  },
+  {
+   "name": "Brother Silas",
+   "look": "brother",
+   "at": "Hearthvale Chapel",
+   "offset": [
+    17.6,
+    -4.4
+   ],
+   "face": 90.0,
+   "lines": [
+    "The brothers kept the lamps below for four hundred years. Then the shadow came, and we came up, and the lamps went out.",
+    "Brother Hollis says we’ll go back down when the chapel’s clean. I’ll believe it when I hear the bell."
+   ],
+   "after": [
+    "The bell! We take the lamps down tomorrow. Four hundred years, and we nearly let them go out.",
+    "Matins from the old psalter every morning now, if it’s come home."
+   ]
+  },
+  {
    "name": "Mercy",
    "look": "child",
    "at": "The Goat Pen",

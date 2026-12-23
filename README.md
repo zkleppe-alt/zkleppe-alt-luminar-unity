@@ -138,9 +138,10 @@ and the catacombs lead up into the nave (the sanctum, menu 3). Build order: menu
   ghost, his question, the Shepherd's Staff).
 - Tab shows the map: rooms you've been in, or all of them with the brothers' map; the compass marks unopened chests and
   the great doors. Keys, chests, doors, cleared rooms and secrets are all kept in the save (`cata0:*` flags).
-- Hearthvale's three errands are planned in (`LuminarErrands`, from story.json's side quests): Hannah the goatherd's
-  (Old Ezra's tomb under the west gallery, with his olive-wood lamb), Martha's (her boy Asa hiding in the dark corner of
-  the plate crypt), and Old Silas's (the old psalter behind a loose stone on the vault-only dais). Talk to the giver,
+- Hearthvale's three errands are planned in (`LuminarErrands`, from story.json's side quests): Widow Hannah's, by
+  her family's graves in the churchyard (Old Ezra's tomb under the west gallery, with his olive-wood lamb), Martha the
+  baker's, of the Sawyer's House (her boy Asa hiding in the dark corner of the plate crypt), and Brother Silas's, at the
+  chapel steps (the old psalter behind a loose stone on the vault-only dais). Talk to the giver,
   find it, go back. Active errands show on the map (Tab).
 - The pieces: `LuminarChest`, `LuminarKeyDoor`, `LuminarRoomClear`, `LuminarArena`, `LuminarToolGate`, `LuminarTomb`,
   `LuminarDungeonMap` (and the puzzle pieces above). The yard's last station hands out the tools for testing.

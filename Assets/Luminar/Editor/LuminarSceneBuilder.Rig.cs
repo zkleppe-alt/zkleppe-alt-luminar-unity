@@ -258,6 +258,13 @@ public static partial class LuminarSceneBuilder
             L.beard = elder || (!child && h % 3 == 0);
             L.strawHat = !child && !soldier && h % 4 == 1;
         }
+        if (look == "brother")   // a brother of the catacombs: a brown habit to the ankle, a rope belt, the tonsure
+        {
+            L.skirt = true; L.beard = h % 2 == 0; L.strawHat = false;
+            L.top = L.top2 = Matte("Folk Habit", new Color(0.36f, 0.27f, 0.19f));
+            L.belt = Matte("Folk Rope Belt", new Color(0.78f, 0.70f, 0.50f));
+            L.legs = L.top;
+        }
         if (soldier)
         {
             L.top = Matte("Knight Mail", new Color(0.36f, 0.37f, 0.40f)); L.top2 = Mat("Knight Cape", new Color(0.19f, 0.24f, 0.42f));
