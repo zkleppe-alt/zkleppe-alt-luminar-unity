@@ -204,6 +204,7 @@ python3 Tools/export_chapels.py /path/to/your/3dlumi/checkout
 - They move with Quaternius's Universal Animation Library (CC0), baked onto these bones by the browser: idle, walk, jog, sprint, sneak, sword idle and four blows, guard, hits, roll, jump, fall, land, death, talk, nod, head shake, sowing.
 - `Tools/art/people.py` reads them from the browser repo (beside this one) and writes `Art/People/people.bytes`; the menu builders make the meshes and clips from it (`Art/People/Generated`, rebuilt whenever people.bytes changes). No packages needed.
 - Kinds: villager (man, woman), elder, child, soldier (the watch), brother (a habit), each varied in skin, hair and the dye of their clothes. A `LuminarFolk` on each plays idle, walk, run and talk by how they move, and nods or shakes its head now and then.
+- Every villager in the game wears it now (`Npc` → `WearBody`): the rig (`LuminarRig`) still works out the poses in code and its boxes are hidden; `LuminarBody` turns the skeleton's bones with the rig's joints for sitting, lying and working, and lets the clips play for standing, walking, running and talking, blending between them. They talk with their hands while they answer you. Without people.bytes they stay boxes.
 
 ### Hearthvale (the first village)
 - Laid out in `Tools/world/villages/hearthvale.py` (run it, then `build_world.py`); menu 6 builds it from `World/Villages/hearthvale.json`. A map of it is in `Tools/world/villages/hearthvale-layout.png`.

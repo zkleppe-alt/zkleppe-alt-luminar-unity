@@ -84,6 +84,8 @@ public sealed class LuminarUsePoint : MonoBehaviour
         if (action == ActionKind.Talk)
         {
             string who = string.IsNullOrEmpty(speaker) ? label : speaker;
+            var folk = GetComponentInParent<LuminarFolk>() ?? (transform.parent != null ? transform.parent.GetComponentInChildren<LuminarFolk>() : null);
+            if (folk != null) folk.Talk(5f);   // they talk with their hands while they answer
             if (LuminarStory.TryTalk(who, actor)) return;   // the quest has something for them to say
             if (!string.IsNullOrEmpty(errand) && LuminarErrands.TryTalk(errand, actor)) return;   // their errand
             bool after = !string.IsNullOrEmpty(afterFlag) && LuminarStory.Flags.Contains(afterFlag) && linesAfter != null && linesAfter.Length > 0;

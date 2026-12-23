@@ -234,7 +234,8 @@ public static partial class LuminarSceneBuilder
     {
         var root = new GameObject(name);
         root.transform.position = at;
-        BuildFolk(root.transform, name, look ?? "peasant", scale, look == null && m != null ? m.color : (Color?)null);
+        LuminarRig rig = BuildFolk(root.transform, name, look ?? "peasant", scale, look == null && m != null ? m.color : (Color?)null);
+        WearBody(root, rig, look ?? "peasant", name, scale);   // the new body over the rig (stays boxes without Art/People/people.bytes)
         float h = LuminarScale.KnightHeight * scale, r = LuminarScale.ActorRadius * scale;
         var col = root.AddComponent<CapsuleCollider>();
         col.height = h; col.radius = r; col.center = new Vector3(0, h / 2f, 0);

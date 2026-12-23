@@ -330,6 +330,63 @@ public static partial class LuminarSceneBuilder
         return root;
     }
 
+    // ---------- wearing the body over a rig (villagers now; the knight next) ----------
+
+    // Puts the new body on an actor that has a LuminarRig: hides the rig's boxes, hangs the body's arms and legs straight
+    // as the rig's rest has them, moves the rig's joints onto the body's joints (so whatever the rig holds sits in the
+    // body's hands), and records how each joint turns its bone. False (and nothing changed) without people.bytes.
+    static bool WearBody(GameObject actor, LuminarRig rig, string look, string name, float scale)
+    {
+        if (rig == null || People() == null) return false;
+        var boxes = actor.GetComponentsInChildren<Renderer>(true);
+        GameObject body = MakeFolk(look, name, actor.transform);
+        if (body == null) return false;
+        foreach (Renderer r in boxes) r.enabled = false;
+        body.name = "Body";
+        body.transform.localPosition = Vector3.zero; body.transform.localRotation = Quaternion.identity;
+        body.transform.localScale = Vector3.one * scale * (look == "child" ? 0.88f : 1f);
+
+        var B = new Dictionary<string, Transform>();
+        foreach (Transform t in body.GetComponentsInChildren<Transform>(true)) if (!B.ContainsKey(t.name)) B[t.name] = t;
+        Transform Bn(string n) => B.TryGetValue(n, out Transform t) ? t : null;
+        Vector3 down = -actor.transform.up, side = actor.transform.right;
+        void Aim(string bone, string child, Vector3 dir)
+        {
+            Transform b = Bn(bone), c = Bn(child);
+            if (b == null || c == null) return;
+            b.rotation = Quaternion.FromToRotation(c.position - b.position, dir) * b.rotation;
+        }
+        // the rig's rest: arms hang at the sides, a little out from the hips; legs straight down
+        Aim("upperarm_l", "lowerarm_l", (down - side * 0.12f).normalized); Aim("lowerarm_l", "hand_l", (down - side * 0.04f).normalized);
+        Aim("upperarm_r", "lowerarm_r", (down + side * 0.12f).normalized); Aim("lowerarm_r", "hand_r", (down + side * 0.04f).normalized);
+        Aim("hand_l", "middle_01_l", down); Aim("hand_r", "middle_01_r", down);
+        Aim("thigh_l", "calf_l", (down - side * 0.03f).normalized); Aim("thigh_r", "calf_r", (down + side * 0.03f).normalized);
+        Aim("calf_l", "foot_l", down); Aim("calf_r", "foot_r", down);
+
+        var pairs = new (Transform pivot, string bone)[] {
+            (rig.hips, "pelvis"), (rig.spine, "spine_01"), (rig.chest, "spine_03"), (rig.neck, "neck_01"), (rig.head, "Head"),
+            (rig.armL, "upperarm_l"), (rig.foreL, "lowerarm_l"), (rig.handL, "hand_l"), (rig.armR, "upperarm_r"), (rig.foreR, "lowerarm_r"), (rig.handR, "hand_r"),
+            (rig.thighL, "thigh_l"), (rig.shinL, "calf_l"), (rig.footL, "foot_l"), (rig.thighR, "thigh_r"), (rig.shinR, "calf_r"), (rig.footR, "foot_r") };
+        var piv = new List<Transform>(); var bon = new List<Transform>(); var off = new List<Quaternion>();
+        foreach (var (pivot, bone) in pairs)
+        {
+            Transform b = Bn(bone);
+            if (pivot == null || b == null) continue;
+            pivot.position = b.position;   // (parents come first, so each joint lands where its bone is)
+        }
+        foreach (var (pivot, bone) in pairs)
+        {
+            Transform b = Bn(bone);
+            if (pivot == null || b == null) continue;
+            piv.Add(pivot); bon.Add(b); off.Add(Quaternion.Inverse(pivot.rotation) * b.rotation);
+        }
+        var wear = actor.AddComponent<LuminarBody>();
+        wear.rig = rig; wear.folk = body.GetComponent<LuminarFolk>();
+        wear.pivots = piv.ToArray(); wear.bones = bon.ToArray(); wear.offsets = off.ToArray();
+        wear.pelvis = Bn("pelvis"); wear.pelvisInHips = rig.hips.InverseTransformPoint(wear.pelvis.position);
+        return true;
+    }
+
     // ---------- menu 9: the look test ----------
 
     [MenuItem("Luminar/9. Build People Look Test (the new villagers)", priority = 9)]
@@ -372,6 +429,23 @@ public static partial class LuminarSceneBuilder
             var f = all.GetComponent<LuminarFolk>(); f.cycleAll = true;
             var names = new List<string>(); foreach (var kv in People().clips["male"]) names.Add(kv.Key);
             f.cycleClips = names.ToArray();
+        }
+
+        // the village way: rig villagers wearing the body, holding the rig's poses (bench, ground, lying, working)
+        var poses = new (LuminarRig.Pose pose, string look, string name)[] {
+            (LuminarRig.Pose.Sit, "elder", "Old Jethro"), (LuminarRig.Pose.Sit, "peasantF", "Keturah"), (LuminarRig.Pose.SitGround, "child", "Mercy"),
+            (LuminarRig.Pose.Lie, "peasant", "A sleeper"), (LuminarRig.Pose.Work, "peasant", "Gideon the sawyer"), (LuminarRig.Pose.Stand, "brother", "Brother Hollis") };
+        for (int i = 0; i < poses.Length; i++)
+        {
+            Vector3 at = new Vector3(-8f + i * 3.2f, 0, -4.5f);
+            GameObject npc = Npc(poses[i].name, at, null, poses[i].look == "child" ? 0.72f : 1f, poses[i].look);
+            npc.transform.rotation = Quaternion.Euler(0, 180, 0);
+            npc.GetComponent<LuminarRig>().pose = poses[i].pose;
+            if (poses[i].pose == LuminarRig.Pose.Sit)
+            {
+                Flat("Bench Seat", at + new Vector3(0, 0.42f, 0.05f), new Vector3(1.0f, 0.08f, 0.4f), Matte("Village Plank", new Color(0.55f, 0.42f, 0.28f)));
+                Flat("Bench Legs", at + new Vector3(0, 0.2f, 0.05f), new Vector3(0.8f, 0.4f, 0.3f), Matte("Village Timber", new Color(0.42f, 0.30f, 0.20f)));
+            }
         }
 
         Camera cam = Camera.main;

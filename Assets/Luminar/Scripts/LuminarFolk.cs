@@ -34,6 +34,8 @@ public class LuminarFolk : MonoBehaviour
         }
     }
 
+    public float Speed => speed;   // metres a second, as the person is actually moving
+
     // Someone is talking to this person: the talking motion for a while.
     public void Talk(float seconds = 4f) => talkUntil = Time.time + seconds;
 
