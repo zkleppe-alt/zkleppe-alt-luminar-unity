@@ -195,7 +195,12 @@ public sealed partial class LuminarKnight : MonoBehaviour
     {
         float bossDistance = float.PositiveInfinity, clawDistance = float.PositiveInfinity;
         bool boss = chapel != null && chapel.CanTarget && InSwordArc(chapel.Guardian, out bossDistance);
-        bool claw = enemy != null && enemy.isActiveAndEnabled && enemy.Health.Alive && InSwordArc(enemy.transform, out clawDistance);
+        // every living demon in the sword's arc, nearest first (not just the one the knight last had in mind)
+        var struck = new System.Collections.Generic.List<LuminarClaw>();
+        foreach (var c in LuminarClaw.Live)
+            if (c != null && c.isActiveAndEnabled && c.Health != null && c.Health.Alive && InSwordArc(c.transform, out float d))
+            { struck.Add(c); if (d < clawDistance) { clawDistance = d; enemy = c; } }
+        bool claw = struck.Count > 0;
         LuminarFx.Arc(transform, Reach, ArcHalf);
         if (!boss && !claw) { feedback = "Miss"; return; }
 
@@ -211,10 +216,15 @@ public sealed partial class LuminarKnight : MonoBehaviour
             return;
         }
 
-        if (enemy.Staggered) damage = Mathf.RoundToInt(damage * 1.5f);      // combat.js: parry opening
-        LuminarFx.Pop(enemy.gameObject, damage.ToString(), LuminarFx.Damage, true); // before it can vanish
-        enemy.ReceiveSword(damage);
-        feedback = enemy.Health.Alive ? $"Sword hit: {damage}"
+        bool anyDown = false;
+        foreach (var c in struck)
+        {
+            int dmg = c.Staggered ? Mathf.RoundToInt(damage * 1.5f) : damage;   // combat.js: parry opening
+            LuminarFx.Pop(c.gameObject, dmg.ToString(), LuminarFx.Damage, true); // before it can vanish
+            c.ReceiveSword(dmg);
+            if (!c.Health.Alive) anyDown = true;
+        }
+        feedback = !anyDown ? $"Sword hit: {damage}{(struck.Count > 1 ? $" (x{struck.Count})" : "")}"
                  : LuminarClaw.Remaining == 0 ? "Room clear!" : $"Demon down. {LuminarClaw.Remaining} left.";
     }
 

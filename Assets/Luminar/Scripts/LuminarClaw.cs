@@ -16,6 +16,7 @@ public sealed class LuminarClaw : MonoBehaviour
     // Unity port: registry so the knight can find the nearest living claw on a full floor.
     static readonly List<LuminarClaw> live = new List<LuminarClaw>();
     public static int Remaining => live.Count;
+    public static IReadOnlyList<LuminarClaw> Live => live;
     public static LuminarClaw Nearest(Vector3 from)
     {
         LuminarClaw best = null; float bestSq = float.MaxValue;
@@ -120,7 +121,12 @@ public sealed class LuminarClaw : MonoBehaviour
     public void ReceiveSword(int damage)
     {
         if (!Health.Hurt(damage)) return;
-        if (!Health.Alive) { gameObject.SetActive(false); return; }
+        if (!Health.Alive)
+        {
+            // a demon down is worth something: more for a stronger one
+            if (player != null) { int xp = 6 + 4 * demonLevel; LuminarProgress.GainXp(player, xp); LuminarFx.Pop(player.gameObject, $"+{xp} XP", LuminarFx.Gold, false); }
+            gameObject.SetActive(false); return;
+        }
         if (phase == Phase.Windup || phase == Phase.Rake)
         {
             nextWindup = Time.time + 50f / 60f; // combat.js: a hit interrupts a claw's wind-up
