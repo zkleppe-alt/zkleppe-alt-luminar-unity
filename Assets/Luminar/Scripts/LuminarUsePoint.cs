@@ -20,14 +20,14 @@ public sealed class LuminarUsePoint : MonoBehaviour
     public string scene;                   // Enter: the scene beyond the door
     public string arriveAt;                // Enter: the object you stand at on arrival (empty: the scene's own start)
     public string afterFlag;               // Talk: once this story flag is set (e.g. chapel:0) ...
+    public string insideSpot;              // Enter: once afterFlag is set, step in to this object (the cleansed chapel's nave)
     [TextArea] public string[] linesAfter; // ... they say these instead
     public bool blessingRequired;          // Use on a separate exit / next-chapter door.
     bool opened;
 
     public bool Visible => isActiveAndEnabled && !opened
         && (action != ActionKind.General || (chapel != null && chapel.GeneralAvailable))
-        && (action != ActionKind.Ride || (lift != null && !lift.Moving))
-        && (action != ActionKind.Enter || string.IsNullOrEmpty(afterFlag) || !LuminarStory.Flags.Contains(afterFlag));   // a cleansed chapel: just walk in
+        && (action != ActionKind.Ride || (lift != null && !lift.Moving));
     public string Prompt => action == ActionKind.Ride ? "Ride the lift " + (liftTop ? "down" : "up")
         : action == ActionKind.Find ? "Look at " + label
         : action == ActionKind.Rest ? "Rest at " + label
@@ -50,8 +50,14 @@ public sealed class LuminarUsePoint : MonoBehaviour
         }
         if (action == ActionKind.Enter)
         {
-            if (!string.IsNullOrEmpty(afterFlag) && LuminarStory.Flags.Contains(afterFlag) && linesAfter != null && linesAfter.Length > 0)
-            { actor.Say(label, linesAfter); return; }
+            if (!string.IsNullOrEmpty(afterFlag) && LuminarStory.Flags.Contains(afterFlag))
+            {
+                // the chapel is free: walk straight in (the door swings open too, but this never leaves you outside)
+                var spot = string.IsNullOrEmpty(insideSpot) ? null : GameObject.Find(insideSpot);
+                var knight = actor.GetComponent<LuminarKnight>();
+                if (spot != null && knight != null) { LuminarGame.Place(knight, spot.transform.position, spot.transform.eulerAngles.y); return; }
+                if (linesAfter != null && linesAfter.Length > 0) { actor.Say(label, linesAfter); return; }
+            }
             if (blessingRequired && (chapel == null || !chapel.Cleansed)) { actor.Say(label, new[] { "Receive the general's blessing first." }); return; }
             if (LuminarGame.Current != null) LuminarGame.Current.Travel(scene, arriveAt);
             else UnityEngine.SceneManagement.SceneManager.LoadScene(scene);

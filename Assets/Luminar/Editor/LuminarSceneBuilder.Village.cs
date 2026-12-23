@@ -1238,7 +1238,12 @@ public static partial class LuminarSceneBuilder
         var enter = door.AddComponent<LuminarUsePoint>();
         enter.action = LuminarUsePoint.ActionKind.Enter; enter.label = b.name; enter.scene = "HearthvaleSanctum"; enter.reach = 2.6f;
         enter.afterFlag = "chapel:0";
+        enter.insideSpot = "Chapel Nave";
         points.Add(enter);
+        var nave = new GameObject("Chapel Nave");   // just inside, facing the altar
+        nave.transform.SetParent(f.root, false);
+        nave.transform.localPosition = new Vector3(0, 0.2f, di / 2 - 1.4f);
+        nave.transform.localRotation = Quaternion.Euler(0, 180, 0);
         var arrive = new GameObject("Chapel Arrival");   // where you come out, back from the sanctum
         arrive.transform.SetParent(f.root, false);
         arrive.transform.localPosition = new Vector3(0, 0.2f, tz + tw / 2 + 2.6f);

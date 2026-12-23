@@ -61,7 +61,7 @@ public sealed class LuminarGame : MonoBehaviour
         LuminarJournal.Written -= SaveSoon;
     }
 
-    void Start() => StartCoroutine(Arrive(SceneManager.GetActiveScene(), true));
+    void Start() { if (Current == this) StartCoroutine(Arrive(SceneManager.GetActiveScene(), true)); }   // a duplicate from the new scene does nothing
 
     void OnSceneLoaded(Scene scene, LoadSceneMode mode) { if (Current == this) StartCoroutine(Arrive(scene, false)); }
 
@@ -199,7 +199,7 @@ public sealed class LuminarGame : MonoBehaviour
             Place(knight, new Vector3(d.pos[0], d.pos[1] + 0.2f, d.pos[2]), d.yaw);
     }
 
-    static void Place(LuminarKnight knight, Vector3 at, float yaw)
+    public static void Place(LuminarKnight knight, Vector3 at, float yaw)
     {
         var cc = knight.GetComponent<CharacterController>();
         if (cc != null) cc.enabled = false;
