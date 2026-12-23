@@ -53,8 +53,12 @@ def face(x, z, tx, tz): return round(math.degrees(math.atan2(tx - x, tz - z)) % 
 SQUARE = dict(x=-17.0 * SPREAD, z=-12.0 * SPREAD, w=34.0, d=27.0, yaw=0.0)
 GREEN = (SQUARE["x"], SQUARE["z"])
 B = []   # buildings
+# Homes a size bigger again (Zak, Dec 2026: "the interiors in the small houses are really crowded"): the rooms the
+# browser furnishes need the floor. Cottages and log houses get HOME_GROW on top of FOOT.
+HOME_GROW = 1.3
 def add(kind, name, x, z, yaw, w, d, **kw):
     if kind in GROW: w, d = round(w * FOOT, 2), round(d * FOOT, 2)
+    if kind in ("cottage", "log"): w, d = round(w * HOME_GROW, 2), round(d * HOME_GROW, 2)
     B.append(dict(kind=kind, name=name, x=round(x, 2), z=round(z, 2), yaw=round(yaw, 1), w=w, d=d, **kw))
 
 # --- the green, the chapel and the valley cottages (south-west bank) ---
@@ -67,13 +71,13 @@ add("stage", "The Stage", GREEN[0] + 13.5, GREEN[1] - 2, 270, 6.0, 4.0)         
 add("tree", "The Square Oak", GREEN[0] - 9, GREEN[1] + 1, 0, 1.0, 1.0)
 add("board", "The Notice Board", GREEN[0] + 12, GREEN[1] + 10.5, 225, 1.8, 0.3)
 cottages = [
-    ("Martha's Bakehouse", -4, -32, 7.5, 6.0),
-    ("The Weaver's House", -42, -36, 6.0, 4.6),
-    ("The Carpenter's House", -16, -38, 6.0, 6.0),
-    ("The Farmer's Cottage", -55.7, -1.6, 6.0, 6.0),
+    ("Martha's Bakehouse", -1, -30, 7.5, 6.0),
+    ("The Weaver's House", -40, -40, 6.0, 4.6),
+    ("The Carpenter's House", -19, -38, 6.0, 6.0),
+    ("The Farmer's Cottage", -55.7, 3.0, 6.0, 6.0),
     ("Widow Ruth's Cottage", -44, 12, 6.0, 4.6),
-    ("Amos the Shepherd's Cottage", -52, 33, 6.0, 7.0),
-    ("The Beekeeper's Cottage", -40, 30, 6.0, 5.4),
+    ("Amos the Shepherd's Cottage", -53, 34, 6.0, 7.0),
+    ("The Beekeeper's Cottage", -37, 26, 6.0, 5.4),
 ]
 for name, x, z, w, d in cottages:
     x, z = K(x, z)
@@ -108,13 +112,13 @@ add("inn", "Hearth & Home Inn", ix, iz, (RIVER_YAW + 90) % 360, 9.4, 6.9, folk=[
 # --- log houses on the north-east bank (porches; the two-storey ones with balconies and a side stair) ---
 logs = [
     ("The Sawyer's House", 50, -8, 1, False, "Martha"),
-    ("The Cooper's House", 42, 8, 1, False, "Eli the cooper"),
+    ("The Cooper's House", 38, 11, 1, False, "Eli the cooper"),
     ("Hilltop Lodge", 40, 38, 2, True, "Dinah"),
     ("The High House", 30, 54, 2, True, "Mother Ashby"),
     ("The Trapper's House", 52, 24, 1, False, "Leah"),
-    ("Hannah's House", 62, -1, 1, False, "Little Tom"),
+    ("Hannah's House", 60, 5, 1, False, "Little Tom"),
     ("The Miller's House", -9.84, 41.0, 1, False, None),   # beside the mill, clear of Tarn Beck
-    ("The Down House", -60, 18, 1, False, "Phoebe the dairywoman"),    # the dairywoman's (browser down1)
+    ("The Down House", -60, 19, 1, False, "Phoebe the dairywoman"),    # the dairywoman's (browser down1)
 ]
 for name, x, z, st, bal, who in logs:
     x, z = K(x, z)
@@ -126,15 +130,15 @@ add("pen", "The Goat Pen", *K(-16, -52), face(*K(-16, -52), *K(-20, -40)), 10.0,
 GATE_ANGLE = math.degrees(math.atan2(-0.82, 0.58))      # the road out to Ironhold, measured from east
 add("watchtower", "The Watchtower", *K(53 * math.cos(math.radians(-66)), 53 * math.sin(math.radians(-66))), face(0, -58, 0, 0), 3.6, 3.6)
 add("log", "The Watchman's House", *K(4, -50), face(*K(4, -50), *GREEN), 7.2, 7.8, storeys=2, balcony=True)
-add("log", "The Lake House", *K(-56, -31), face(*K(-56, -31), *GREEN), 7.2, 7.8, storeys=2, balcony=False)   # the Ferriers' (browser down2)
+add("log", "The Lake House", *K(-55, -26), face(*K(-55, -26), *GREEN), 7.2, 7.8, storeys=2, balcony=False)   # the Ferriers' (browser down2)
 PALISADE = dict(radius=60.0 * SPREAD, from_deg=-110.0, to_deg=-45.0, gate_deg=round(GATE_ANGLE, 1), gate_width=5.0)
 
 # --- yards ---
-add("garden", "The Farmer's Garden", *K(-55.7, 7.4), 0, 8.0, 5.0)
+add("garden", "The Farmer's Garden", *K(-48, -6), 0, 8.0, 5.0)
 add("garden", "Keturah's Peas", *K(-38, -4), 90, 6.0, 4.0)
 add("hives", "The Beehives", *K(-46, 40), 0, 5.0, 3.0)
 add("woodpile", "Woodpile", *K(58, -14), 90, 3.0, 1.2)
-add("woodpile", "Woodpile", *K(-10, -40), 0, 3.0, 1.2)
+add("woodpile", "Woodpile", *K(-7, -43), 0, 3.0, 1.2)
 add("washing", "Washing Line", *K(-31, -38), 60, 6.0, 0.2)
 add("henhouse", "Hen House", *K(-28, -32), 200, 2.4, 1.8)
 
