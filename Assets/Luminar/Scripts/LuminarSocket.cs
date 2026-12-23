@@ -34,7 +34,7 @@ public sealed class LuminarSocket : MonoBehaviour, ILuminarSwitch
         {
             paid = true;
             if (!string.IsNullOrEmpty(rightMessage)) LuminarJournal.Toast(rightMessage);
-            if (gold > 0) { knight.gold += gold; LuminarFx.Pop(knight.gameObject, $"+{gold} gold", LuminarFx.Gold, false); }
+            if (gold > 0) { LuminarProgress.AddGold(knight, gold); LuminarFx.Pop(knight.gameObject, $"+{gold} gold", LuminarFx.Gold, false); }
             if (!string.IsNullOrEmpty(flag)) LuminarStory.SetFlag(flag);
         }
     }

@@ -27,6 +27,7 @@ public sealed class LuminarInteractor : MonoBehaviour
     void Update()
     {
         Prompt = ""; Panel = "";
+        if (LuminarMenu.IsOpen) { ControlsLocked = true; return; }
         if (ExternalLock) { ControlsLocked = true; return; }
         bool modalAtStart = lines != null || answers != null;
         if (!player.Health.Alive) { ControlsLocked = false; return; }

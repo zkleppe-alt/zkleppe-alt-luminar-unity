@@ -1,0 +1,342 @@
+{
+ "source": "3dlumi src/data/systems.json SKILL_TREE",
+ "branches": [
+  {
+   "key": "striker",
+   "name": "Striker · the Sword",
+   "color": "#e0556a",
+   "style": "Roll through blows and punish the opening.",
+   "nodes": [
+    {
+     "id": "st0",
+     "tier": 0,
+     "name": "Strong Arm",
+     "cost": 1,
+     "desc": "+3 Attack",
+     "bonus": {
+      "atk": 3
+     }
+    },
+    {
+     "id": "st1",
+     "tier": 1,
+     "name": "Keen Edge",
+     "cost": 2,
+     "desc": "+5% Crit",
+     "bonus": {
+      "crit": 0.05
+     }
+    },
+    {
+     "id": "st2",
+     "tier": 2,
+     "name": "Opening Strike",
+     "cost": 3,
+     "desc": "+15% damage to a foe that is reeling or open",
+     "bonus": {
+      "openDmg": 0.15
+     }
+    },
+    {
+     "id": "st3",
+     "tier": 3,
+     "name": "Off Balance",
+     "cost": 4,
+     "desc": "Foes reel 25% longer after a parry or a perfect dodge",
+     "bonus": {
+      "staggerK": 0.25
+     }
+    },
+    {
+     "id": "st4",
+     "tier": 4,
+     "name": "Battle Fury",
+     "cost": 5,
+     "desc": "+6 Attack, +4% Crit",
+     "bonus": {
+      "atk": 6,
+      "crit": 0.04
+     }
+    },
+    {
+     "id": "st5",
+     "tier": 5,
+     "name": "Punisher",
+     "cost": 5,
+     "desc": "After a perfect dodge your next blow is a certain critical",
+     "bonus": {
+      "punish": 1
+     }
+    },
+    {
+     "id": "st6",
+     "tier": 6,
+     "name": "Riposte",
+     "cost": 6,
+     "desc": "+20% more damage to a reeling or open foe",
+     "bonus": {
+      "openDmg": 0.2
+     }
+    },
+    {
+     "id": "st7",
+     "tier": 7,
+     "name": "Whirlwind",
+     "cost": 7,
+     "desc": "Spin and charged blows hit 25% harder",
+     "bonus": {
+      "heavyK": 0.25
+     }
+    },
+    {
+     "id": "st8",
+     "tier": 8,
+     "name": "Relentless",
+     "cost": 8,
+     "desc": "+6 Attack; foes reel 35% longer still",
+     "bonus": {
+      "atk": 6,
+      "staggerK": 0.35
+     }
+    },
+    {
+     "id": "st9",
+     "tier": 9,
+     "name": "Sword of the Spirit",
+     "cost": 9,
+     "desc": "ULT: +10 Attack, +10% Crit, criticals strike for 2.2×",
+     "bonus": {
+      "atk": 10,
+      "crit": 0.1,
+      "critMult": 0.4
+     }
+    }
+   ]
+  },
+  {
+   "key": "guardian",
+   "name": "Guardian · the Shield",
+   "color": "#5a9ae0",
+   "style": "Stand your ground: parry, counter, outlast.",
+   "nodes": [
+    {
+     "id": "gd0",
+     "tier": 0,
+     "name": "Toughened",
+     "cost": 1,
+     "desc": "+4 Defense",
+     "bonus": {
+      "def": 4
+     }
+    },
+    {
+     "id": "gd1",
+     "tier": 1,
+     "name": "Vigor",
+     "cost": 2,
+     "desc": "+20 Max HP",
+     "bonus": {
+      "maxHp": 20
+     }
+    },
+    {
+     "id": "gd2",
+     "tier": 2,
+     "name": "Sure Guard",
+     "cost": 3,
+     "desc": "The parry window is a quarter wider",
+     "bonus": {
+      "parryMs": 50
+     }
+    },
+    {
+     "id": "gd3",
+     "tier": 3,
+     "name": "Stand Firm",
+     "cost": 4,
+     "desc": "+6 Defense, 6% damage reduction",
+     "bonus": {
+      "def": 6,
+      "dmgReduce": 0.06
+     }
+    },
+    {
+     "id": "gd4",
+     "tier": 4,
+     "name": "Counter",
+     "cost": 5,
+     "desc": "After a parry your next blow hits 60% harder",
+     "bonus": {
+      "counter": 0.6
+     }
+    },
+    {
+     "id": "gd5",
+     "tier": 5,
+     "name": "Bulwark",
+     "cost": 5,
+     "desc": "+35 Max HP; a guarded blow costs half as much",
+     "bonus": {
+      "maxHp": 35,
+      "blockK": 0.05
+     }
+    },
+    {
+     "id": "gd6",
+     "tier": 6,
+     "name": "Watchful",
+     "cost": 6,
+     "desc": "The parry window wider again",
+     "bonus": {
+      "parryMs": 50
+     }
+    },
+    {
+     "id": "gd7",
+     "tier": 7,
+     "name": "Iron Will",
+     "cost": 7,
+     "desc": "+8 Defense, 9% damage reduction",
+     "bonus": {
+      "def": 8,
+      "dmgReduce": 0.09
+     }
+    },
+    {
+     "id": "gd8",
+     "tier": 8,
+     "name": "Unbroken",
+     "cost": 8,
+     "desc": "Red blows no longer break your guard: you hold, and take half",
+     "bonus": {
+      "redBlock": 1
+     }
+    },
+    {
+     "id": "gd9",
+     "tier": 9,
+     "name": "Armor of God",
+     "cost": 9,
+     "desc": "ULT: +12 Defense, +40 Max HP, 10% damage reduction",
+     "bonus": {
+      "def": 12,
+      "maxHp": 40,
+      "dmgReduce": 0.1
+     }
+    }
+   ]
+  },
+  {
+   "key": "psalmist",
+   "name": "Psalmist · the Spirit",
+   "color": "#e0c050",
+   "style": "Mend, bless, and fight as one with your companion.",
+   "nodes": [
+    {
+     "id": "ps0",
+     "tier": 0,
+     "name": "Steady Hand",
+     "cost": 1,
+     "desc": "+20% Healing",
+     "bonus": {
+      "healMult": 0.2
+     }
+    },
+    {
+     "id": "ps1",
+     "tier": 1,
+     "name": "Provision",
+     "cost": 2,
+     "desc": "+15% Gold",
+     "bonus": {
+      "goldMult": 0.15
+     }
+    },
+    {
+     "id": "ps2",
+     "tier": 2,
+     "name": "Shepherd's Call",
+     "cost": 3,
+     "desc": "Your companion's command is ready 15% sooner",
+     "bonus": {
+      "cmdCd": 0.15
+     }
+    },
+    {
+     "id": "ps3",
+     "tier": 3,
+     "name": "Laying On Hands",
+     "cost": 4,
+     "desc": "+25% Healing, +15 Max HP",
+     "bonus": {
+      "healMult": 0.25,
+      "maxHp": 15
+     }
+    },
+    {
+     "id": "ps4",
+     "tier": 4,
+     "name": "Psalm of Mending",
+     "cost": 5,
+     "desc": "A parry or a perfect dodge restores 4% of your health",
+     "bonus": {
+      "mend": 0.04
+     }
+    },
+    {
+     "id": "ps5",
+     "tier": 5,
+     "name": "Holy Burst",
+     "cost": 5,
+     "desc": "A parry or a perfect dodge looses a burst of light on foes near you",
+     "bonus": {
+      "burst": 1.0
+     }
+    },
+    {
+     "id": "ps6",
+     "tier": 6,
+     "name": "Still Waters",
+     "cost": 6,
+     "desc": "In a fight you slowly mend: 1% of your health every three seconds",
+     "bonus": {
+      "regen": 0.01
+     }
+    },
+    {
+     "id": "ps7",
+     "tier": 7,
+     "name": "Kindred",
+     "cost": 7,
+     "desc": "Command ready 20% sooner; your companion strikes 25% harder",
+     "bonus": {
+      "cmdCd": 0.2,
+      "petDmg": 0.25
+     }
+    },
+    {
+     "id": "ps8",
+     "tier": 8,
+     "name": "Anointed",
+     "cost": 8,
+     "desc": "The Holy Burst doubled; +25% Gold",
+     "bonus": {
+      "burst": 1.0,
+      "goldMult": 0.25
+     }
+    },
+    {
+     "id": "ps9",
+     "tier": 9,
+     "name": "Living Water",
+     "cost": 9,
+     "desc": "ULT: +40% Healing; once a fight, a blow that would fell you leaves you standing at 40%",
+     "bonus": {
+      "healMult": 0.4,
+      "revive": 0.4
+     }
+    }
+   ]
+  }
+ ]
+}

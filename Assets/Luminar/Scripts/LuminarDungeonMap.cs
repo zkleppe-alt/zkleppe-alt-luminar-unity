@@ -13,6 +13,9 @@ public sealed class LuminarDungeonMap : MonoBehaviour
     public Room[] rooms;
     [TextArea] public string[] intro;
     bool show; float nextCheck, introAt = -1f;
+    public static LuminarDungeonMap Current { get; private set; }
+    void OnEnable() => Current = this;
+    void OnDisable() { if (Current == this) Current = null; }
     static Texture2D white;
 
     void Start() { introAt = Time.time + 0.8f; }
@@ -40,13 +43,20 @@ public sealed class LuminarDungeonMap : MonoBehaviour
 
     void OnGUI()
     {
-        if (!show || rooms == null || rooms.Length == 0) return;
+        if (!show || LuminarMenu.IsOpen) return;
+        float pw0 = Screen.width * 0.8f, ph0 = Screen.height * 0.8f;
+        Draw(new Rect((Screen.width - pw0) / 2f, (Screen.height - ph0) / 2f, pw0, ph0));
+    }
+
+    // the map, drawn into a panel (its own on Tab, or the menu's Map page)
+    public void Draw(Rect panel)
+    {
+        if (rooms == null || rooms.Length == 0) return;
         if (white == null) { white = new Texture2D(1, 1); white.SetPixel(0, 0, Color.white); white.Apply(); }
         bool hasMap = LuminarDungeon.Has(dungeon, "map"), hasCompass = LuminarDungeon.Has(dungeon, "compass");
         float minX = float.MaxValue, minZ = float.MaxValue, maxX = float.MinValue, maxZ = float.MinValue;
         foreach (var r in rooms) { minX = Mathf.Min(minX, r.min.x); minZ = Mathf.Min(minZ, r.min.y); maxX = Mathf.Max(maxX, r.max.x); maxZ = Mathf.Max(maxZ, r.max.y); }
-        float pw = Screen.width * 0.8f, ph = Screen.height * 0.8f;
-        Rect panel = new Rect((Screen.width - pw) / 2f, (Screen.height - ph) / 2f, pw, ph);
+        float pw = panel.width, ph = panel.height;
         Fill(panel, new Color(0.08f, 0.07f, 0.06f, 0.9f));
         float s = Mathf.Min((pw - 60f) / (maxX - minX), (ph - 110f) / (maxZ - minZ));
         float ox = panel.x + (pw - (maxX - minX) * s) / 2f, oy = panel.y + 60f;

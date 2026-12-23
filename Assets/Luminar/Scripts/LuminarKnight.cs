@@ -51,7 +51,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
 
     void Update()
     {
-        if (!Health.Alive) return;
+        if (!Health.Alive || LuminarMenu.IsOpen) return;
         // Unity port: lets one knight fight a whole floor of claws (Part 1's slice had one).
         if (enemy == null || enemy.Health == null || !enemy.Health.Alive)
             enemy = LuminarClaw.Nearest(transform.position);
@@ -108,6 +108,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
         }
 
         FocusUpdate(k, m, g);
+        SkillTick();
         if (dodgeLeft <= 0f && Focus != null)   // fixed on a foe: always facing it; W A S D close in, back off and circle
         {
             Vector3 toFoe = Focus.position - transform.position; toFoe.y = 0f;
@@ -211,7 +212,10 @@ public sealed partial class LuminarKnight : MonoBehaviour
         if (!boss && !claw) { feedback = "Miss"; return; }
 
         int damage = Mathf.Max(1, attack + Random.Range(-2, 3));            // combat.js: light x1.0, jitter -2 to +2
-        if (Random.value < 0.06f) damage = Mathf.RoundToInt(damage * 1.8f); // starter stats + base crit
+        bool crit = punishReady || Random.value < 0.06f + LuminarSkills.Sum(b => b.crit);   // base crit + Keen Edge, Battle Fury...
+        if (crit) damage = Mathf.RoundToInt(damage * (1.8f + LuminarSkills.Sum(b => b.critMult)));
+        if (counterReady) damage = Mathf.RoundToInt(damage * (1f + LuminarSkills.Sum(b => b.counter)));   // Counter, after a parry
+        punishReady = counterReady = false;
 
         if (boss && (!claw || bossDistance <= clawDistance))
         {
@@ -225,7 +229,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
         bool anyDown = false;
         foreach (var c in struck)
         {
-            int dmg = c.Staggered ? Mathf.RoundToInt(damage * 1.5f) : damage;   // combat.js: parry opening
+            int dmg = c.Staggered ? Mathf.RoundToInt(damage * (1.5f + LuminarSkills.Sum(b => b.openDmg))) : damage;   // parry opening (+ Opening Strike, Riposte)
             LuminarFx.Pop(c.gameObject, dmg.ToString(), LuminarFx.Damage, true); // before it can vanish
             c.ReceiveSword(dmg);
             if (!c.Health.Alive) anyDown = true;
@@ -238,16 +242,38 @@ public sealed partial class LuminarKnight : MonoBehaviour
 
     public DefenseResult ReceiveStrike(int damage, bool unblockable = false)
     {
-        if (!Health.Alive || Time.time < safeUntil) return DefenseResult.Miss;
-        if (!unblockable && guarding && Time.time - guardSince < 0.2f) // combat.js: base parry window (200 ms)
+        if (!Health.Alive) return DefenseResult.Miss;
+        if (Time.time < safeUntil)
+        {
+            // rolled clear just as the blow came: a perfect dodge (Punisher, Psalm of Mending, Holy Burst)
+            if (Time.time - rollAt < 0.35f && !perfectThisRoll) { perfectThisRoll = true; OnTurnedBlow("Perfect dodge!"); if (LuminarSkills.Sum(b => b.punish) > 0) punishReady = true; }
+            return DefenseResult.Miss;
+        }
+        float parryWindow = 0.2f + LuminarSkills.Sum(b => b.parryMs) / 1000f;   // base 200 ms (+ Sure Guard, Watchful)
+        if (!unblockable && guarding && Time.time - guardSince < parryWindow)
         {
             safeUntil = Time.time + 16f / 60f;
             feedback = "Parry! Strike while it reels.";
             LuminarFx.Pop(gameObject, "Parry!", LuminarFx.Gold, false);
+            if (LuminarSkills.Sum(b => b.counter) > 0) counterReady = true;
+            OnTurnedBlow(null);
             return DefenseResult.Parry;
         }
-        bool blocked = !unblockable && guarding;
-        if (blocked) damage = Mathf.Max(1, Mathf.CeilToInt(damage * 0.1f));
+        bool holdsRed = unblockable && guarding && LuminarSkills.Sum(b => b.redBlock) > 0;   // Unbroken
+        bool blocked = (!unblockable && guarding) || holdsRed;
+        if (blocked) damage = holdsRed ? Mathf.Max(1, damage / 2) : Mathf.Max(1, Mathf.CeilToInt(damage * Mathf.Max(0.02f, 0.1f - LuminarSkills.Sum(b => b.blockK))));
+        damage = Mathf.Max(1, Mathf.RoundToInt(damage * (1f - Mathf.Min(0.6f, LuminarSkills.Sum(b => b.dmgReduce)))));   // Stand Firm, Iron Will...
+        // Living Water: once a fight (once a scene here), a blow that would fell you leaves you standing
+        float revive = LuminarSkills.Sum(b => b.revive);
+        if (revive > 0f && !revivedHere && damage >= Health.HP)
+        {
+            revivedHere = true;
+            Health.SetHP(Mathf.Max(1, Mathf.RoundToInt(Health.maxHP * revive)));
+            safeUntil = Time.time + 1f;
+            feedback = "Living water: you stand.";
+            LuminarFx.Pop(gameObject, "Living Water", LuminarFx.Heal, false);
+            return DefenseResult.Block;
+        }
         safeUntil = Time.time + 26f / 60f; // combat.js: chapel post-hit immunity
         Health.Hurt(damage);
         LuminarFx.Pop(gameObject, blocked ? $"block {damage}" : $"-{damage}", blocked ? LuminarFx.Muted : LuminarFx.Hurt, !blocked);

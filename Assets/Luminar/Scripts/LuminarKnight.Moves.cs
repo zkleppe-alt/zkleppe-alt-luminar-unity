@@ -808,4 +808,37 @@ public sealed partial class LuminarKnight
         }
         else if (focusMarker != null) focusMarker.SetActive(false);
     }
+
+    // ---------- what the skills add to a fight ----------
+
+    bool punishReady, counterReady, perfectThisRoll, revivedHere;
+    float regenAt;
+
+    // a blow turned aside (a parry or a perfect dodge): Psalm of Mending heals, Holy Burst strikes what's near
+    void OnTurnedBlow(string say)
+    {
+        if (!string.IsNullOrEmpty(say)) { feedback = say; LuminarFx.Pop(gameObject, say, LuminarFx.Gold, false); }
+        float mend = LuminarSkills.Sum(b => b.mend);
+        if (mend > 0f) { int healed = Health.Heal(Mathf.Max(1, Mathf.RoundToInt(Health.maxHP * mend))); if (healed > 0) LuminarFx.Pop(gameObject, $"+{healed}", LuminarFx.Heal, false); }
+        float burst = LuminarSkills.Sum(b => b.burst);
+        if (burst > 0f)
+        {
+            int hurt = Mathf.Max(1, Mathf.RoundToInt(attack * 0.5f * burst));
+            foreach (var c in new System.Collections.Generic.List<LuminarClaw>(LuminarClaw.Live))
+                if (c != null && c.Health != null && c.Health.Alive && Vector3.Distance(c.transform.position, transform.position) < 3.2f)
+                { LuminarFx.Pop(c.gameObject, hurt.ToString(), LuminarFx.Damage, true); c.ReceiveSword(hurt); }
+        }
+    }
+
+    // Still Waters: in a fight (a foe close by), a little health back every three seconds
+    void SkillTick()
+    {
+        if (RollT < 0f) perfectThisRoll = false;
+        float regen = LuminarSkills.Sum(b => b.regen);
+        if (regen <= 0f || Time.time < regenAt || Health.HP >= Health.maxHP) return;
+        regenAt = Time.time + 3f;
+        bool fighting = false;
+        foreach (var c in LuminarClaw.Live) if (c != null && c.Health != null && c.Health.Alive && Vector3.Distance(c.transform.position, transform.position) < 10f) { fighting = true; break; }
+        if (fighting) Health.Heal(Mathf.Max(1, Mathf.RoundToInt(Health.maxHP * regen)));
+    }
 }

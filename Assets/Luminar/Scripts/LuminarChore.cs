@@ -81,7 +81,7 @@ public sealed class LuminarChore : MonoBehaviour
         if (DoneToday) return;
         DoneToday = true;
         LuminarStory.SetFlag(Flag(dayNow));
-        if (knight != null) { knight.gold += gold; LuminarProgress.GainXp(knight, xp); LuminarFx.Pop(knight.gameObject, $"+{gold} gold", LuminarFx.Gold, false); }
+        if (knight != null) { LuminarProgress.AddGold(knight, gold); LuminarProgress.GainXp(knight, xp); LuminarFx.Pop(knight.gameObject, $"+{gold} gold", LuminarFx.Gold, false); }
         LuminarJournal.Toast($"{owner}: “{thanks}”  +{gold} gold  +{xp} XP");
         LuminarJournal.Write("chore:" + id, village, $"I helped {owner}: {title}. A knight serves.");
     }

@@ -29,6 +29,7 @@ public sealed class LuminarOrbit : MonoBehaviour
     void Update()
     {
         MouseWasLocked = Cursor.lockState == CursorLockMode.Locked;
+        if (LuminarMenu.IsOpen) return;   // the menu has the mouse
         Mouse mouse = Mouse.current;
         Keyboard keys = Keyboard.current;
         if (keys != null && keys.escapeKey.wasPressedThisFrame) Cursor.lockState = CursorLockMode.None;
@@ -47,8 +48,8 @@ public sealed class LuminarOrbit : MonoBehaviour
         {
             Vector2 delta = mouse.delta.ReadValue();
             // core.js: 0.0024 rad/pixel yaw, 0.0019 pitch, translated to Unity axes.
-            yaw += delta.x * 0.0024f * Mathf.Rad2Deg;
-            pitch -= delta.y * 0.0019f * Mathf.Rad2Deg;
+            yaw += delta.x * 0.0024f * Mathf.Rad2Deg * LuminarMenu.MouseSensitivity;
+            pitch -= delta.y * 0.0019f * Mathf.Rad2Deg * LuminarMenu.MouseSensitivity * (LuminarMenu.InvertY ? -1f : 1f);
         }
 
         Gamepad pad = Gamepad.current;

@@ -159,6 +159,21 @@ them. E at each part and the knight works at it (a broom, an axe, down on one kn
 
 Done, the owner thanks you (a little gold, some XP, a line in the journal); each new day they want doing again.
 
+## The menu (Esc / Start)
+
+The browser game's ☰ menu, in Unity (`LuminarMenu`): the game waits while it's open. Tabs with 1–7, ← →, LB / RB, or a click.
+
+- **Character:** level, experience, health, attack, defence, crit, damage turned aside, gold, skill points, chapels, errands, chores, days.
+- **Gear:** sword (General Aiden's blade once given), shield, armour, and the tools (staff, hammer, lantern, rope).
+- **Items:** healing draughts (drink one), keepsakes from the folk, the Ossuary's keys, map and compass.
+- **Skills:** the browser's three ways (`Tools/story/export_skills.py` → `Resources/Story/skills.json`): Striker, Guardian,
+  Psalmist, ten skills each, learned in order with a point a level; respec (the first free). Their effects are in the
+  fights: attack, defence, health, crits, the parry window, counters, longer staggers, damage reduction, cheaper blocks,
+  Unbroken, stronger draughts, more gold, mending and the Holy Burst on a parry or a perfect dodge (roll just as a blow
+  comes), Still Waters, Living Water. The companion's and the charged blows' skills wait for those.
+- **Quests:** the story, the errands, today's chores, and the journal. **Map:** the dungeon's (in a dungeon) or the
+  villages and landmarks. **System:** save, load, mouse sensitivity, invert Y, the controls.
+
 ## If `git pull` fails or you unzipped files by hand
 
 This puts your copy exactly in step with GitHub. It only touches the project's own files, never your Unity settings, packages or the graphics files you copied in:

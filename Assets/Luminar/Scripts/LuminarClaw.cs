@@ -106,7 +106,7 @@ public sealed class LuminarClaw : MonoBehaviour
                 break;
 
             case Phase.Stagger:
-                if (elapsed >= 72f / 60f) Enter(Phase.Approach);
+                if (elapsed >= 72f / 60f * (1f + LuminarSkills.Sum(b => b.staggerK))) Enter(Phase.Approach);   // + Off Balance, Relentless
                 break;
         }
 

@@ -156,7 +156,7 @@ public sealed class LuminarCarryable : MonoBehaviour
         var knight = thrower != null ? thrower : FindFirstObjectByType<LuminarKnight>();
         if (knight != null && (giveGold > 0 || givePotion))
         {
-            knight.gold += giveGold;
+            LuminarProgress.AddGold(knight, giveGold);
             if (givePotion) knight.potions++;
             string got = (giveGold > 0 ? $"+{giveGold} gold" : "") + (givePotion ? (giveGold > 0 ? "  " : "") + "+1 healing draught" : "");
             LuminarFx.Pop(gameObject, got, LuminarFx.Gold, false);

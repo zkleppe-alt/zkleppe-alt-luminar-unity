@@ -153,7 +153,7 @@ public sealed class LuminarGame : MonoBehaviour
         catch { return null; }
     }
 
-    void LoadSaved()
+    public void LoadSaved()
     {
         var d = Read(slot);
         if (d == null) return;

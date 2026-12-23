@@ -49,8 +49,7 @@ public sealed class LuminarChest : MonoBehaviour
                 break;
             case Contents.AidenBlade:
                 LuminarStory.SetFlag("gear:aiden-blade");
-                if (knight != null) knight.attack += 6;
-                if (knight != null) knight.gold += gold;
+                if (knight != null) { LuminarProgress.Recalc(knight); gold = LuminarProgress.AddGold(knight, gold); }
                 title = "General Aiden's blade";
                 say = new[] { "His own sword, laid in the chest at the foot of the altar, the edge kept bright all these years.", $"“Take it, knight. I have the Word now; I need the blade less than you.” (+6 attack, +{gold} gold)" };
                 break;
@@ -60,7 +59,7 @@ public sealed class LuminarChest : MonoBehaviour
                 say = new[] { "A stoppered flask, still good. (+1 healing draught)" };
                 break;
             default:
-                if (knight != null) knight.gold += gold;
+                if (knight != null) gold = LuminarProgress.AddGold(knight, gold);
                 title = $"{gold} gold";
                 say = new[] { $"Coins, old ones, with the shepherds' crook stamped on them. (+{gold} gold)" };
                 break;

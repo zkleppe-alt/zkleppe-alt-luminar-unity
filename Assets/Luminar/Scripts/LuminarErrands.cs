@@ -52,7 +52,7 @@ public static class LuminarErrands
     {
         LuminarStory.SetFlag(F(q.id, "done"));
         var knight = actor.GetComponent<LuminarKnight>();
-        if (knight != null) { LuminarProgress.GainXp(knight, 40); knight.gold += 15; if (q.kind == "lost") knight.potions++; }
+        if (knight != null) { LuminarProgress.GainXp(knight, 40); LuminarProgress.AddGold(knight, 15); if (q.kind == "lost") knight.potions++; }
         LuminarJournal.Write("sq:" + q.id, q.town, q.journal + " " + q.verse);
         LuminarJournal.Toast($"Errand done: {Short(q)}  +40 XP  +15 gold{(q.kind == "lost" ? "  +1 loaf (a healing draught)" : "")}");
     }

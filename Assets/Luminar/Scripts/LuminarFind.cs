@@ -23,7 +23,7 @@ public sealed class LuminarFind : MonoBehaviour
             {
                 LuminarProgress.GainXp(knight, 25);
                 if (give == "potion") knight.potions++;
-                if (give == "gold") knight.gold += 20;
+                if (give == "gold") LuminarProgress.AddGold(knight, 20);
             }
             LuminarJournal.Toast($"Written in your journal.  +25 XP{(give == "potion" ? "  +1 healing draught" : give == "gold" ? "  +20 gold" : "")}");
         });

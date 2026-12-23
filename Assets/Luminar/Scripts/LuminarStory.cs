@@ -51,6 +51,14 @@ public static class LuminarStory
         SkipSatisfied();
     }
 
+    // forget every flag that starts so (a skills respec); returns how many went
+    public static int ClearFlags(string prefix)
+    {
+        int n = Flags.RemoveWhere(f => f.StartsWith(prefix));
+        if (n > 0) Changed?.Invoke();
+        return n;
+    }
+
     public static void SetFlag(string flag) { if (Flags.Add(flag)) { Changed?.Invoke(); SkipSatisfied(); } }
     public static void Refresh() => SkipSatisfied();   // after a load
 
@@ -89,7 +97,7 @@ public static class LuminarStory
             s.done = true;
             if (!string.IsNullOrEmpty(d.journal)) LuminarJournal.Write("quest:" + d.id, "Luminar", d.journal);
             var k = actor != null ? actor.GetComponent<LuminarKnight>() : UnityEngine.Object.FindFirstObjectByType<LuminarKnight>();
-            if (k != null) { LuminarProgress.GainXp(k, d.xp); k.gold += d.gold; }
+            if (k != null) { LuminarProgress.GainXp(k, d.xp); LuminarProgress.AddGold(k, d.gold); }
             LuminarJournal.Toast($"Quest complete: {d.title}" + (d.xp > 0 ? $"  +{d.xp} XP" : "") + (d.gold > 0 ? $"  +{d.gold} gold" : ""));
             Changed?.Invoke();
             Begin(d.next);
@@ -122,17 +130,37 @@ public static class LuminarProgress
         k.xp += amount;
         bool up = false;
         while (k.xp >= XpNext(k.level)) { k.xp -= XpNext(k.level); SetLevel(k, k.level + 1); up = true; }
-        if (up) LuminarJournal.Toast($"Level {k.level}!  Attack {k.attack}, defence {k.defense}, health {k.Health.maxHP}.");
+        if (up) LuminarJournal.Toast($"Level {k.level}!  A skill point to spend (Esc, then Skills).  Attack {k.attack}, defence {k.defense}, health {k.Health.maxHP}.");
+    }
+
+    // gold, with the Psalmist's Provision
+    public static int AddGold(LuminarKnight k, int amount)
+    {
+        if (k == null || amount <= 0) return 0;
+        int got = Mathf.RoundToInt(amount * (1f + LuminarSkills.Sum(b => b.goldMult)));
+        k.gold += got;
+        return got;
+    }
+
+    // attack, defence and health from the level, the gear and the skills learned (heal: fill up to the new most)
+    public static void Recalc(LuminarKnight k, bool heal = false)
+    {
+        int level = Mathf.Max(1, k.level);
+        k.attack = 12 + 3 * (level - 1) + (LuminarStory.Flags.Contains("gear:aiden-blade") ? 6 : 0) + Mathf.RoundToInt(LuminarSkills.Sum(b => b.atk));
+        k.defense = Mathf.FloorToInt(1.5f * (level - 1)) + Mathf.RoundToInt(LuminarSkills.Sum(b => b.def));
+        k.potionHeal = Mathf.RoundToInt(40f * (1f + LuminarSkills.Sum(b => b.healMult)));
+        var hp = k.GetComponent<LuminarHealth>();
+        if (hp != null)
+        {
+            hp.maxHP = 100 + 12 * (level - 1) + Mathf.RoundToInt(LuminarSkills.Sum(b => b.maxHp));
+            if (heal) hp.RestoreFull(); else hp.SetHP(Mathf.Min(hp.HP, hp.maxHP));
+        }
     }
 
     // the stats for a level (level 1: 100 HP, attack 12, defence 0 — the browser's new knight)
     public static void SetLevel(LuminarKnight k, int level)
     {
-        level = Mathf.Max(1, level);
-        k.level = level;
-        k.attack = 12 + 3 * (level - 1) + (LuminarStory.Flags.Contains("gear:aiden-blade") ? 6 : 0);   // General Aiden's blade, once given
-        k.defense = Mathf.FloorToInt(1.5f * (level - 1));
-        var hp = k.GetComponent<LuminarHealth>();
-        if (hp != null) { hp.maxHP = 100 + 12 * (level - 1); hp.RestoreFull(); }
+        k.level = Mathf.Max(1, level);
+        Recalc(k, heal: true);
     }
 }
