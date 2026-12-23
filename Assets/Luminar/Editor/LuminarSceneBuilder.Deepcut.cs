@@ -50,9 +50,28 @@ public static partial class LuminarSceneBuilder
         Vector3 d = b - a; float L = d.magnitude;
         Quaternion q = Quaternion.LookRotation(d / L, Vector3.up);
         Vector3 P(float x, float y, float z) => a + q * new Vector3(x, y, z);
+        // On a slope the walls and roof lean with the drift, so their tops sit forward (going down) or back (going up) of
+        // the ends by up to (h + 0.4) x tan(slope). Trim them so nothing pokes into the rooms, and close each end with an
+        // upright collar (a header over the doorway and a cheek each side) so no slit of void shows above the mouth.
+        float tanS = Mathf.Abs(d.y) / Mathf.Max(0.01f, Mathf.Sqrt(d.x * d.x + d.z * d.z));
+        float shift = (h + 0.4f) * tanS * (d.y < 0 ? 1f : -1f);   // + : tops lean forward
+        float trimStart = shift < 0 ? -shift : 0f, trimEnd = shift > 0 ? shift : 0f, Lw = L - trimStart - trimEnd, zc = trimStart + Lw / 2;
         Solid(name + " Floor", cata, P(0, -0.2f, L / 2), new Vector3(w + 1.2f, 0.4f, L), q, cFloor, cWall);
-        foreach (int s in new[] { -1, 1 }) Solid(name + " Wall", cata, P(s * (w / 2 + 0.3f), h / 2, L / 2), new Vector3(0.6f, h + 0.8f, L), q, cStone, cWall);
-        Solid(name + " Roof", cata, P(0, h + 0.2f, L / 2), new Vector3(w + 1.2f, 0.4f, L), q, cDark, cWall);
+        foreach (int s in new[] { -1, 1 }) Solid(name + " Wall", cata, P(s * (w / 2 + 0.3f), h / 2, zc), new Vector3(0.6f, h + 0.8f, Lw), q, cStone, cWall);
+        Solid(name + " Roof", cata, P(0, h + 0.2f, zc), new Vector3(w + 1.2f, 0.4f, Lw), q, cDark, cWall);
+        if (tanS > 0.01f)
+        {
+            Vector3 flat = new Vector3(d.x, 0, d.z).normalized;
+            Quaternion qf = Quaternion.LookRotation(flat, Vector3.up);
+            float D = Mathf.Abs(shift) + 0.4f;
+            foreach (var (end, inward) in new[] { (a, flat), (b, -flat) })
+            {
+                Vector3 c = end + inward * (D / 2);
+                Solid(name + " Collar (header)", cata, new Vector3(c.x, end.y + h + 1.3f, c.z), new Vector3(w + 1.2f, 2.6f, D), qf, cStone, cWall);
+                foreach (int s in new[] { -1, 1 })
+                    Solid(name + " Collar (cheek)", cata, new Vector3(c.x, end.y + (h + 2.6f - 0.6f) / 2, c.z) + qf * new Vector3(s * (w / 2 + 0.3f), 0, 0), new Vector3(0.6f, h + 3.2f, D), qf, cStone, cWall);
+            }
+        }
         for (float z = 1.5f; z < L - 0.8f; z += 3f)
         {
             foreach (int s in new[] { -1, 1 }) Solid("Set Post", cata, P(s * (w / 2 - 0.14f), h / 2, z), new Vector3(0.24f, h, 0.24f), q, cWood);
@@ -845,6 +864,7 @@ public static partial class LuminarSceneBuilder
 
         // ----- General Miriam's tomb: square, plain, deep; her hammer in the dust -----
         CRoom("General Miriam's Tomb", 82f, 45f, 94f, 55.5f, -14f, 9f, skip: "N");
+        CB("Tomb Wall N (above the Deep's roof)", 81.5f, -6f, 55.5f, 94.5f, -4.6f, 56f, cStone);
         foreach (float x in new[] { 84f, 92f }) SmithPillar(x, 47f, -14f, 9f);
         CB("Tomb Dais", 85f, -14f, 46f, 91f, -13.7f, 52f, kDark);
         Sarcophagus(new Vector3(88f, -13.7f, 49f), 0f, open: true);
