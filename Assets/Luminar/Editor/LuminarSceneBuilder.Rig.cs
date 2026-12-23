@@ -199,7 +199,7 @@ public static partial class LuminarSceneBuilder
         Bit(axe, "Axe Handle", new Vector3(0, 0.3f, 0), new Vector3(0.04f, 0.8f, 0.04f), wood);
         Bit(axe, "Axe Head", new Vector3(0, 0.62f, 0.08f), new Vector3(0.03f, 0.16f, 0.2f), silver);
         broom.gameObject.SetActive(false); axe.gameObject.SetActive(false);
-        rig.broom = broom.gameObject; rig.axe = axe.gameObject; rig.sword = sword.gameObject;
+        rig.broom = broom.gameObject; rig.axe = axe.gameObject;
         // the sword in the right hand, held point forward and down
         Transform sword = Bone("Sword", rig.handR, new Vector3(0, -0.06f, 0.02f));
         sword.localRotation = Quaternion.Euler(60f, 0, 0);
@@ -207,6 +207,7 @@ public static partial class LuminarSceneBuilder
         Bit(sword, "Pommel", new Vector3(0, 0, -0.12f), new Vector3(0.05f, 0.05f, 0.05f), gold);
         Bit(sword, "Crossguard", new Vector3(0, 0, 0.035f), new Vector3(0.2f, 0.03f, 0.03f), gold);
         Bit(sword, "Blade", new Vector3(0, 0, 0.45f), new Vector3(0.05f, 0.78f, 0.012f), silver, 0.4f, new Vector3(-90f, 0, 0));   // narrowing to the point
+        rig.sword = sword.gameObject;
         // the shield on the left forearm, face outward (it comes round in front when he guards)
         Bit(rig.foreL, "Shield", new Vector3(-0.085f, -0.13f, 0.0f), new Vector3(0.04f, 0.56f, 0.42f), cape, 0.75f);
         Bit(rig.foreL, "Shield Rim", new Vector3(-0.08f, -0.13f, 0.0f), new Vector3(0.035f, 0.6f, 0.46f), silver, 0.75f);
