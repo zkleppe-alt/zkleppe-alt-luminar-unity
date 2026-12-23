@@ -11,6 +11,7 @@
 //   ivy and ladders          any height; at the top he climbs over by himself
 //   crouch                   1.15 m tall: build crawl spaces 1.3 m high
 //   slide (Ctrl while sprinting)  about 3 m, under anything 1.3 m high
+//   shallow dive             sprint into deep water, or Space while swimming and moving: about 4 m of glide
 //   swimming                 water deeper than 1.25 m; climb out onto a bank or wall up to about 1.4 m above the water
 //   a fall you walk away from  up to about 6 m (no fall damage yet)
 public static class LuminarMoves
@@ -29,4 +30,5 @@ public static class LuminarMoves
     public const float SwimDepth = 1.25f;       // water this deep over his feet and he swims
     public const float SwimFloat = 1.3f;        // swimming, his feet hang this far under the surface (chest-deep, as in the browser)
     public const float DiveDepth = 1.4f, DiveTime = 1.5f;
+    public const float GlideDepth = 0.5f, GlideTime = 0.9f;   // the shallow dive: about 4 m, half a metre under
 }

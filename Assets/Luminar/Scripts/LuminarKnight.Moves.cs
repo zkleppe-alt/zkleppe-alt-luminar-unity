@@ -9,6 +9,8 @@ using UnityEngine;
 //   Walk into ivy or a ladder: climb. W / S up and down, A / D sideways (ivy), Space jump off, Ctrl let go; over the top by himself.
 //   Ctrl: crouch low (1.15 m) to get under things; he stands back up only where there's room. Ctrl while sprinting: slide.
 //   Deep water (chest high): he swims. Space dives under for a moment; swim into a bank or a low wall to climb out.
+//   Shallow dive: sprint (or sprint-jump) off a bank into deep water and he goes in head first, gliding fast just under the
+//   surface. Swimming, Space while moving does the same short glide; Space while still dives straight down.
 public sealed partial class LuminarKnight
 {
     public enum Moves { Free, Hang, Climb, Mantle, Swim }
@@ -17,7 +19,8 @@ public sealed partial class LuminarKnight
 
     float groundedAt = -9f, jumpPressedAt = -9f, pushAt = -1f, dropAt = -1f, noGrabUntil, modeSince;
     bool hangReleased;      // forward let go of since he caught the ledge (so holding W from the jump doesn't pull him straight up)
-    float slideLeft, diveT = -1f, diveReadyAt;
+    float slideLeft, diveT = -1f, diveReadyAt, glideT = -1f;
+    Vector3 glideDir;
     Vector3 slideDir;
     Transform body;         // everything you see of him; squashed when crouching
     Vector3 wallN;          // the face he's on looks this way: out, toward him
@@ -157,7 +160,7 @@ public sealed partial class LuminarKnight
     bool TryTraverse(Vector3 wish)
     {
         if (LuminarWaterBody.SurfaceAt(transform.position, out float surface) && surface - transform.position.y > LuminarMoves.SwimDepth)
-        { StartSwim(); return true; }
+        { bool running = sprint && wish.sqrMagnitude > 0.25f; StartSwim(running ? wish.normalized : Vector3.zero); return true; }
         if (Time.time < noGrabUntil) return false;
         bool pushing = wish.sqrMagnitude > 0.25f;
         if (!pushing) { pushAt = -1f; return false; }
@@ -264,11 +267,19 @@ public sealed partial class LuminarKnight
                                                   : "Climbing. W / S / A / D · Space jump off · Ctrl let go";
     }
 
-    void StartSwim()
+    void StartSwim(Vector3 runningDir)
     {
         ForceStand();
-        Move = Moves.Swim; modeSince = Time.time; vy = 0f; sprint = false; diveT = -1f;
+        Move = Moves.Swim; modeSince = Time.time; vy = 0f; sprint = false; diveT = -1f; glideT = -1f;
         feedback = "Swimming. Space dives under · swim into a bank to climb out";
+        if (runningDir != Vector3.zero) StartGlide(runningDir);   // in at a run: a shallow dive
+    }
+
+    void StartGlide(Vector3 dir)
+    {
+        glideT = 0f; glideDir = dir; diveT = -1f;
+        transform.rotation = Quaternion.LookRotation(dir);
+        feedback = "Shallow dive";
     }
 
     void Pose(Vector3 feet, Vector3 facing)
@@ -369,8 +380,25 @@ public sealed partial class LuminarKnight
         if (wish.sqrMagnitude > 0.25f && FindLedge(feet, wish, 0.6f, 2.1f, R + 0.45f, out Vector3 face, out Vector3 n, out float top))
         { StartMantle(face, n, top, 0.45f); return; }
         // a short dive under, then back up
-        if (divePressed && diveT < 0f && Time.time >= diveReadyAt) { diveT = 0f; feedback = "Dive"; }
+        if (divePressed && diveT < 0f && glideT < 0f && Time.time >= diveReadyAt)
+        {
+            if (wish.sqrMagnitude > 0.25f) StartGlide(wish.normalized);   // moving: a shallow dive forward
+            else { diveT = 0f; feedback = "Dive"; }                       // still: straight down
+        }
         float under = 0f;
+        if (glideT >= 0f)
+        {
+            // head first, just under the surface, fast and slowing; steer a little
+            glideT += dt;
+            float u = Mathf.Clamp01(glideT / LuminarMoves.GlideTime);
+            if (wish.sqrMagnitude > 0.25f) glideDir = Vector3.RotateTowards(glideDir, wish.normalized, 1.2f * dt, 0f);
+            Vector3 g = glideDir * (baseSpeed * actorPace * Mathf.Lerp(1.5f, 0.5f, u) * dt);
+            g.y = (surface - LuminarMoves.SwimFloat - LuminarMoves.GlideDepth * Mathf.Sin(Mathf.PI * u) - feet.y) * Mathf.Min(1f, 6f * dt);
+            transform.rotation = Quaternion.LookRotation(glideDir);
+            motor.Move(g);
+            if (u >= 1f) { glideT = -1f; diveReadyAt = Time.time + 0.4f; feedback = "Swimming"; }
+            return;
+        }
         if (diveT >= 0f)
         {
             diveT += dt;

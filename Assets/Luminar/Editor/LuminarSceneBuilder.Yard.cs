@@ -123,7 +123,7 @@ public static partial class LuminarSceneBuilder
         // 8. Swimming: a raised pool, 2 m deep
         sx = 57f;
         Sign(sx, "Swimming", "Climb the steps and jump in: in water over 1.25 m deep you swim.",
-             "Space dives under for a moment. Swim into the side and you climb out.");
+             "Space dives: standing still, straight down; moving, a shallow dive forward.", "Sprint (V) off the rim to go in head first with a shallow dive. Swim into the side and you climb out.");
         const float poolW = 8f, poolD = 8f, rim = 2.2f, water = 2.0f, t = 0.5f;
         Block("Pool Wall Front", sx, 0, 1f, poolW + 2 * t, rim, t, stone);
         Block("Pool Wall Back", sx, 0, 1f + poolD + t, poolW + 2 * t, rim, t, stone);
