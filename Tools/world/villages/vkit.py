@@ -180,9 +180,9 @@ class Village:
                 if rd < 3.6: P.append(f"{b['name']} is on the road ({rd:.1f} m)")
             lim = far.get(b["kind"], far.get(b["name"], plot)) if isinstance(far, dict) else plot
             if max(math.hypot(*p) for p in cs) > lim: P.append(f"{b['name']} reaches past the plot")
-            if self.square and b["kind"] not in SMALL | {"yard", "apron"}:
+            if self.square and b["kind"] not in SMALL | {"yard", "apron", "platform"}:
                 if any(self.in_square(*p) for p in cs): P.append(f"{b['name']} intrudes on the square")
-        solid = [b for b in self.B if b["kind"] not in ("bridge", "banner", "yard", "apron", "camel", "palm")]
+        solid = [b for b in self.B if b["kind"] not in ("bridge", "banner", "yard", "apron", "camel", "palm", "platform")]
         WATER = {"quay", "breakwater", "lighthouse", "boat", "ship", "pier", "boardwalk", "slip", "crane", "barrels", "racks"}
         for i, a in enumerate(solid):
             for b in solid[i + 1:]:
@@ -197,12 +197,12 @@ class Village:
                     x, z = ax + (bx - ax) * t, az + (bz - az) * t
                     for b in self.B:
                         if b.get("deck", 0) > 0: continue
-                        if b["kind"] not in SMALL | {"pasture", "garden", "yard", "shed", "mine", "headframe", "gate", "yard", "apron", "quay", "boardwalk", "breakwater", "pier", "market", "souk", "palm", "camel"} and self.in_core(b, x, z, 0.6): hit.add(b["name"])
+                        if b["kind"] not in SMALL | {"pasture", "garden", "yard", "shed", "mine", "headframe", "gate", "yard", "apron", "platform", "quay", "boardwalk", "breakwater", "pier", "market", "souk", "palm", "camel", "terrace"} and self.in_core(b, x, z, 0.6): hit.add(b["name"])
             if hit: P.append(f"lane {li} runs through {sorted(hit)}")
         for w in self.WALLS:
             pts = [tuple(p) for p in np.array(w["points"]).reshape(-1, 2)]
             for b in self.B:
-                if b["kind"] in ("bridge", "gate", "banner", "yard", "apron") or b.get("wall_ok"): continue
+                if b["kind"] in ("bridge", "gate", "banner", "yard", "apron", "platform") or b.get("wall_ok"): continue
                 if min(poly_d(*p, pts) for p in self.corners(b) + [np.array([b["x"], b["z"]])]) < 3.2: P.append(f"{b['name']} is on the town wall")
         print(f"{self.name} problems:", P or "none")
 
@@ -224,7 +224,7 @@ class Village:
     # ---- trees among the houses ----
     def free(self, x, z, pad=3.2, lane=3.0):
         for b in self.B:
-            if b["kind"] in ("bridge", "banner", "yard", "apron", "ropebridge") or b.get("deck", 0) > 0: continue
+            if b["kind"] in ("bridge", "banner", "yard", "apron", "ropebridge", "platform") or b.get("deck", 0) > 0: continue
             if self.in_core(b, x, z, pad + (FRONT.get(b["kind"], 0) / 2)): return False
         if any(seg_d(x, z, a, b) < lane for L in self.LANES + self.RAILS for a, b in zip(L[:-1], L[1:])): return False
         if any(poly_d(x, z, R) < 6 for R in self.roads): return False

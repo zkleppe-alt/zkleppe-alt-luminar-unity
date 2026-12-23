@@ -254,6 +254,12 @@ Menu 6 builds them all. The art is simple on purpose: every piece is the right s
   - The souk runs under its awnings up the ridge to the chapel at the top. The flat-roofed adobe houses (style `adobe`) step up the slope.
   - On the west, the spring pool sits in its ring of date palms, with the Oasis Rest beside it. By the south road, the camels kneel in the caravanserai.
   - Chapter 5 runs: go to Dusthaven, climb to the chapel, ask Miriam the water-carrier, then reach the dry well. The cisterns come next.
+- **Crystalpeak (chapter 6):** the mountain hold on its saddle.
+  - The plaza has a fountain. The Mountain Cathedral (taller tower) stands on a raised platform against the rock, with steps up from the plaza.
+  - Granite houses are set into the west cliff. The terraces step down the mountain to the south-east behind their walls.
+  - At the western end the falls come off the cliff, with a cave behind the falling water.
+  - Up the lift, on the ledge under the summit, are the hot spring and its arcade, and the Warm Hearth inn.
+  - Chapter 6 runs: go to Crystalpeak, climb to the cathedral, ask Pilgrim Silas, then go behind the falls. The crypts come next.
 
 ### The flag of Luminar
 - Zak's shield patch as the browser game flies it (ARMS, V215): the crown and its cross over the cart-wheel, the wreath of thorns, the three drops, ΧΡΙCΤΟC ΒΑCΙΛΕΥC arched over all, in each town's own colours. `Tools/art/capture/capture_arms.py` takes every town's flag from the browser game into `Art/Arms/`.

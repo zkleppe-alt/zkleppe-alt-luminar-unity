@@ -1,0 +1,1175 @@
+{
+ "village": "Crystalpeak",
+ "centre": [
+  1354.3,
+  143.05,
+  2653.9
+ ],
+ "look": "mountain",
+ "sea": -123.05,
+ "square": {
+  "x": 12.0,
+  "z": 0.0,
+  "w": 28.0,
+  "d": 20.0,
+  "yaw": 180.0
+ },
+ "buildings": [
+  {
+   "kind": "well",
+   "name": "The Plaza Fountain",
+   "x": 12.0,
+   "z": 0.0,
+   "yaw": 0.0,
+   "w": 2.6,
+   "d": 2.6
+  },
+  {
+   "kind": "board",
+   "name": "The Notice Board",
+   "x": 24.0,
+   "z": -8.0,
+   "yaw": 0.0,
+   "w": 1.8,
+   "d": 0.3
+  },
+  {
+   "kind": "banner",
+   "name": "Plaza Banner 1",
+   "x": -1.0,
+   "z": 9.5,
+   "yaw": 180.0,
+   "w": 0.4,
+   "d": 0.4
+  },
+  {
+   "kind": "banner",
+   "name": "Plaza Banner 2",
+   "x": 25.0,
+   "z": 9.5,
+   "yaw": 180.0,
+   "w": 0.4,
+   "d": 0.4
+  },
+  {
+   "kind": "platform",
+   "name": "The Cathedral Platform",
+   "x": 2.0,
+   "z": 38.0,
+   "yaw": 180.0,
+   "w": 22.0,
+   "d": 34.0
+  },
+  {
+   "kind": "chapel",
+   "name": "The Mountain Cathedral",
+   "x": 2.0,
+   "z": 38.0,
+   "yaw": 180.0,
+   "w": 15.2,
+   "d": 22.4,
+   "style": "cathedral"
+  },
+  {
+   "kind": "cottage",
+   "name": "The Guide's Cave-House",
+   "x": -40.0,
+   "z": 28.0,
+   "yaw": 100.0,
+   "w": 11.44,
+   "d": 8.32,
+   "style": "granite",
+   "home": {
+    "id": "cp_home3",
+    "trade": "trapper",
+    "bedrooms": [
+     "double",
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "Guide Ruth",
+      "look": "peasantF",
+      "at": "hearth",
+      "lines": [
+       "I take pilgrims up to the spring and the cross. Mind the ice past the spring."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "rope",
+     "who": "A guide’s rope",
+     "lines": [
+      "A climbing rope coiled on its peg, knotted every arm’s length, the end whipped neat.",
+      "On the peg: “He will not suffer thy foot to be moved.” — Psalm 121:3"
+     ],
+     "journal": "Guide Ruth of Crystalpeak hangs her rope on a peg carved with Psalm 121:3: “He will not suffer thy foot to be moved.”",
+     "give": "",
+     "at": "trade"
+    }
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "The Herbalist's Cave-House",
+   "x": -42.0,
+   "z": 6.0,
+   "yaw": 90.0,
+   "w": 11.44,
+   "d": 8.32,
+   "style": "granite",
+   "home": {
+    "id": "cp_home4",
+    "trade": "beekeeper",
+    "bedrooms": [
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "Herbalist Mara",
+      "look": "peasantF",
+      "at": "trade",
+      "lines": [
+       "Snow-gentian for fevers, pine-resin for cuts. The mountain has a remedy for most things."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "honey",
+     "who": "A jar of pine salve",
+     "lines": [
+      "A jar of pine-resin salve, golden, smelling of the high woods, a label in a careful hand.",
+      "“Is there no balm in Gilead; is there no physician there?” — Jeremiah 8:22",
+      "(You take the jar: it heals like a draught.)"
+     ],
+     "journal": "Herbalist Mara of Crystalpeak labels her pine salve with Jeremiah 8:22: “Is there no balm in Gilead?”",
+     "give": "potion",
+     "at": "trade"
+    }
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "The Monk's Cell",
+   "x": -32.0,
+   "z": 48.0,
+   "yaw": 140.0,
+   "w": 8.32,
+   "d": 7.07,
+   "style": "granite",
+   "home": {
+    "id": "cp_home1",
+    "trade": "widow",
+    "bedrooms": [
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "Brother Benedict",
+      "look": "brother",
+      "at": "hearth",
+      "lines": [
+       "A simple cell. A quiet mind."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "book",
+     "who": "A psalter by the bed",
+     "lines": [
+      "A psalter on the bedside shelf, the candle beside it burned to a stub.",
+      "Open at: “I will lift up mine eyes unto the hills, from whence cometh my help.” — Psalm 121:1. The next line is underlined: “My help cometh from the LORD.”"
+     ],
+     "journal": "Brother Benedict of Crystalpeak keeps his psalter open at Psalm 121 — and underlines the second line: “My help cometh from the LORD.”",
+     "give": "",
+     "at": "right"
+    }
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "The Abbot's Quarters",
+   "x": 32.0,
+   "z": 38.0,
+   "yaw": 220.0,
+   "w": 11.44,
+   "d": 9.57,
+   "style": "granite",
+   "home": {
+    "id": "cp_home2",
+    "trade": "watch",
+    "bedrooms": [
+     "single",
+     "study"
+    ],
+    "folk": [
+     {
+      "name": "The Abbot",
+      "look": "elder",
+      "at": "hearth",
+      "lines": [
+       "The spring is a gift. Use it, then go in strength."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "The Pilgrim's Supply",
+   "x": 40.0,
+   "z": 4.0,
+   "yaw": 270.0,
+   "w": 11.44,
+   "d": 9.57,
+   "style": "granite",
+   "resident": "The quartermaster",
+   "lines": [
+    "Warm cloaks, climbing gear, blessed oil.",
+    "Going up the Crystal Stair? Take the cloak. Don’t argue. Everyone argues and then comes back for the cloak."
+   ]
+  },
+  {
+   "kind": "cottage",
+   "name": "The Terrace-Farmer's House",
+   "x": 8.0,
+   "z": -34.0,
+   "yaw": 330.0,
+   "w": 10.4,
+   "d": 9.57,
+   "style": "granite",
+   "home": {
+    "id": "cp_home5",
+    "trade": "farmer",
+    "bedrooms": [
+     "double",
+     "twin"
+    ],
+    "folk": [
+     {
+      "name": "Farmer Obed",
+      "look": "peasant",
+      "at": "table",
+      "lines": [
+       "Potatoes on the high terraces, barley on the low. Every wall you see, my fathers built."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kind": "terrace",
+   "name": "Terrace 1",
+   "x": 26.0,
+   "z": -50.0,
+   "yaw": 135.0,
+   "w": 34.0,
+   "d": 8.0
+  },
+  {
+   "kind": "terrace",
+   "name": "Terrace 2",
+   "x": 35.0,
+   "z": -61.0,
+   "yaw": 135.0,
+   "w": 34.0,
+   "d": 8.0
+  },
+  {
+   "kind": "terrace",
+   "name": "Terrace 3",
+   "x": 44.0,
+   "z": -72.0,
+   "yaw": 135.0,
+   "w": 34.0,
+   "d": 8.0
+  },
+  {
+   "kind": "terrace",
+   "name": "Terrace 4",
+   "x": 53.0,
+   "z": -83.0,
+   "yaw": 135.0,
+   "w": 34.0,
+   "d": 8.0
+  },
+  {
+   "kind": "falls",
+   "name": "Behind the Falls",
+   "x": -70.0,
+   "z": 22.0,
+   "yaw": 95.0,
+   "w": 8.0,
+   "d": 6.0,
+   "label": "THE FALLS",
+   "lines": [
+    "The spring’s overflow falls off the cliff into a pool, white and loud. Behind the falling water, a darkness in the rock — a cave mouth.",
+    "Cold breathes out of it, colder than the snow, and far in, a blue light."
+   ]
+  },
+  {
+   "kind": "pool",
+   "name": "The Hot Spring",
+   "x": -30.0,
+   "z": 104.0,
+   "yaw": 0.0,
+   "w": 14.0,
+   "d": 10.0,
+   "hot": true
+  },
+  {
+   "kind": "inn",
+   "name": "The Warm Hearth",
+   "x": 0.0,
+   "z": 104.0,
+   "yaw": 180.0,
+   "w": 12.8,
+   "d": 9.6,
+   "style": "granite",
+   "folk": [
+    {
+     "name": "Hannah of the Warm Hearth",
+     "look": "peasantF",
+     "at": "bar",
+     "lines": [
+      "The spring’s overflow runs off the edge and falls past the town. All winter it ran warm, and in the summer it froze. Backwards, knight.",
+      "And at night there’s a light behind the falling water — blue as ice."
+     ]
+    },
+    {
+     "name": "A patron",
+     "look": "peasant",
+     "at": "table",
+     "lines": [
+      "Hot spring first, warm bed after. Mountain wisdom."
+     ]
+    },
+    {
+     "name": "A pilgrim",
+     "look": "peasant",
+     "at": "guest",
+     "lines": [
+      "A pilgrim, bound for the cross at the summit."
+     ]
+    },
+    {
+     "name": "A hooded stranger",
+     "look": "elder",
+     "at": "corner",
+     "lines": [
+      "…",
+      "Work for a blade like yours, if you have the stomach. Not tonight."
+     ]
+    }
+   ]
+  }
+ ],
+ "lanes": [
+  {
+   "points": [
+    -2.0,
+    8.0,
+    -20.0,
+    14.0,
+    -36.64,
+    6.0
+   ]
+  },
+  {
+   "points": [
+    -20.0,
+    14.0,
+    -28.0,
+    28.0,
+    -34.72,
+    27.07
+   ]
+  },
+  {
+   "points": [
+    -28.0,
+    28.0,
+    -22.0,
+    44.0,
+    -28.96,
+    44.37
+   ]
+  },
+  {
+   "points": [
+    26.0,
+    10.0,
+    28.15,
+    33.42
+   ]
+  },
+  {
+   "points": [
+    26.0,
+    -6.0,
+    34.22,
+    4.0
+   ]
+  },
+  {
+   "points": [
+    6.0,
+    -10.0,
+    5.01,
+    -28.82
+   ]
+  },
+  {
+   "points": [
+    22.0,
+    -10.0,
+    26.0,
+    -34.0,
+    38.0,
+    -56.0,
+    48.0,
+    -66.0,
+    58.0,
+    -78.0
+   ]
+  },
+  {
+   "points": [
+    -20.0,
+    14.0,
+    -40.0,
+    18.0,
+    -56.0,
+    22.0,
+    -62.0,
+    22.0
+   ]
+  }
+ ],
+ "rails": [],
+ "walls": [],
+ "folk": [
+  {
+   "name": "Pilgrim Silas",
+   "look": "elder",
+   "at": "The Plaza Fountain",
+   "lines": [
+    "When the wind drops you can hear it — singing, behind the falls. Through all that roar, clear as a bell.",
+    "It isn’t the brothers. The brothers are all barred out of the cathedral like the rest of us."
+   ],
+   "after": [
+    "The singing behind the falls is the brothers now. They go in under the water every morning to say the hours with the dead."
+   ],
+   "offset": [
+    -16.0,
+    4.0
+   ],
+   "face": 104.0
+  },
+  {
+   "name": "Little Jesse",
+   "look": "child",
+   "at": "Behind the Falls",
+   "lines": [
+    "I threw a snowball through the waterfall and it didn’t splash — it went THUNK! Like it hit a door! There’s a cave back there, I know it."
+   ],
+   "after": [
+    "I went behind the waterfall with Brother Ammon! There’s a cave, and steps, and it’s FREEZING."
+   ],
+   "offset": [
+    16.0,
+    -4.0
+   ],
+   "face": 284.0
+  },
+  {
+   "name": "Brother Ezekiel",
+   "look": "brother",
+   "at": "The Mountain Cathedral",
+   "lines": [
+    "The cathedral’s barred and frost creeps out from under the door. Ask Pilgrim Silas at the fountain — he’s heard singing where no one sings.",
+    "I keep the cathedral steps clear of snow, though its doors are barred. Somebody must be ready for when they open."
+   ],
+   "offset": [
+    4.0,
+    -23.0
+   ],
+   "face": 350.1
+  },
+  {
+   "name": "A brother",
+   "look": "brother",
+   "at": "The Plaza Fountain",
+   "lines": [
+    "Peace be upon your journey, knight.",
+    "Soak in the spring up the lift — it will mend your wounds."
+   ],
+   "offset": [
+    6.0,
+    4.0
+   ],
+   "face": 236.3
+  },
+  {
+   "name": "A sister",
+   "look": "peasantF",
+   "at": "The Plaza Fountain",
+   "lines": [
+    "The cold teaches patience. The spring teaches mercy."
+   ],
+   "offset": [
+    4.0,
+    -5.0
+   ],
+   "face": 321.3
+  }
+ ],
+ "terrain": {
+  "relief": [],
+  "pads": [
+   {
+    "name": "The Town Square",
+    "corners": [
+     [
+      27.0,
+      11.0
+     ],
+     [
+      27.0,
+      -11.0
+     ],
+     [
+      -3.0,
+      11.0
+     ],
+     [
+      -3.0,
+      -11.0
+     ]
+    ],
+    "blend": 6.0
+   },
+   {
+    "name": "The Cathedral Platform",
+    "corners": [
+     [
+      14.0,
+      56.0
+     ],
+     [
+      14.0,
+      20.0
+     ],
+     [
+      -10.0,
+      56.0
+     ],
+     [
+      -10.0,
+      20.0
+     ]
+    ],
+    "blend": 5.0,
+    "level": 2.0
+   },
+   {
+    "name": "The Mountain Cathedral",
+    "corners": [
+     [
+      10.6,
+      50.2
+     ],
+     [
+      10.6,
+      21.8
+     ],
+     [
+      -6.6,
+      50.2
+     ],
+     [
+      -6.6,
+      21.8
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Guide's Cave-House",
+    "corners": [
+     [
+      -43.91,
+      35.51
+     ],
+     [
+      -31.78,
+      33.37
+     ],
+     [
+      -46.25,
+      22.28
+     ],
+     [
+      -34.12,
+      20.14
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Herbalist's Cave-House",
+    "corners": [
+     [
+      -47.16,
+      12.72
+     ],
+     [
+      -34.84,
+      12.72
+     ],
+     [
+      -47.16,
+      -0.72
+     ],
+     [
+      -34.84,
+      -0.72
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Monk's Cell",
+    "corners": [
+     [
+      -30.96,
+      54.79
+     ],
+     [
+      -23.85,
+      46.31
+     ],
+     [
+      -38.87,
+      48.16
+     ],
+     [
+      -31.75,
+      39.68
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Abbot's Quarters",
+    "corners": [
+     [
+      40.87,
+      38.11
+     ],
+     [
+      32.14,
+      27.72
+     ],
+     [
+      30.57,
+      46.75
+     ],
+     [
+      21.85,
+      36.36
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Pilgrim's Supply",
+    "corners": [
+     [
+      45.78,
+      -2.72
+     ],
+     [
+      32.22,
+      -2.72
+     ],
+     [
+      45.78,
+      10.72
+     ],
+     [
+      32.22,
+      10.72
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Terrace-Farmer's House",
+    "corners": [
+     [
+      5.52,
+      -42.11
+     ],
+     [
+      -1.26,
+      -30.36
+     ],
+     [
+      16.26,
+      -35.91
+     ],
+     [
+      9.48,
+      -24.16
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Terrace 1",
+    "corners": [
+     [
+      35.19,
+      -33.74
+     ],
+     [
+      42.26,
+      -40.81
+     ],
+     [
+      9.74,
+      -59.19
+     ],
+     [
+      16.81,
+      -66.26
+     ]
+    ],
+    "blend": 5.0,
+    "level": -3.0
+   },
+   {
+    "name": "Terrace 2",
+    "corners": [
+     [
+      44.19,
+      -44.74
+     ],
+     [
+      51.26,
+      -51.81
+     ],
+     [
+      18.74,
+      -70.19
+     ],
+     [
+      25.81,
+      -77.26
+     ]
+    ],
+    "blend": 5.0,
+    "level": -8.5
+   },
+   {
+    "name": "Terrace 3",
+    "corners": [
+     [
+      53.19,
+      -55.74
+     ],
+     [
+      60.26,
+      -62.81
+     ],
+     [
+      27.74,
+      -81.19
+     ],
+     [
+      34.81,
+      -88.26
+     ]
+    ],
+    "blend": 5.0,
+    "level": -14.0
+   },
+   {
+    "name": "Terrace 4",
+    "corners": [
+     [
+      62.19,
+      -66.74
+     ],
+     [
+      69.26,
+      -73.81
+     ],
+     [
+      36.74,
+      -92.19
+     ],
+     [
+      43.81,
+      -99.26
+     ]
+    ],
+    "blend": 5.0,
+    "level": -19.5
+   },
+   {
+    "name": "Behind the Falls",
+    "corners": [
+     [
+      -73.55,
+      27.33
+     ],
+     [
+      -65.58,
+      26.63
+     ],
+     [
+      -74.42,
+      17.37
+     ],
+     [
+      -66.45,
+      16.67
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Hot Spring",
+    "corners": [
+     [
+      -38.0,
+      98.0
+     ],
+     [
+      -38.0,
+      110.0
+     ],
+     [
+      -22.0,
+      98.0
+     ],
+     [
+      -22.0,
+      110.0
+     ]
+    ],
+    "blend": 5.0,
+    "level": 50.0
+   },
+   {
+    "name": "The Warm Hearth",
+    "corners": [
+     [
+      7.4,
+      114.0
+     ],
+     [
+      7.4,
+      96.6
+     ],
+     [
+      -7.4,
+      114.0
+     ],
+     [
+      -7.4,
+      96.6
+     ]
+    ],
+    "blend": 5.0,
+    "level": 50.0
+   }
+  ],
+  "grade": [
+   {
+    "points": [
+     -2.0,
+     8.0,
+     -20.0,
+     14.0,
+     -36.64,
+     6.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -20.0,
+     14.0,
+     -28.0,
+     28.0,
+     -34.72,
+     27.07
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -28.0,
+     28.0,
+     -22.0,
+     44.0,
+     -28.96,
+     44.37
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     26.0,
+     10.0,
+     28.15,
+     33.42
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     26.0,
+     -6.0,
+     34.22,
+     4.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     6.0,
+     -10.0,
+     5.01,
+     -28.82
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     22.0,
+     -10.0,
+     26.0,
+     -34.0,
+     38.0,
+     -56.0,
+     48.0,
+     -66.0,
+     58.0,
+     -78.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -20.0,
+     14.0,
+     -40.0,
+     18.0,
+     -56.0,
+     22.0,
+     -62.0,
+     22.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   }
+  ],
+  "clear": [
+   [
+    12.0,
+    0.0,
+    7.8
+   ],
+   [
+    24.0,
+    -8.0,
+    6.9
+   ],
+   [
+    -1.0,
+    9.5,
+    6.3
+   ],
+   [
+    25.0,
+    9.5,
+    6.3
+   ],
+   [
+    2.0,
+    38.0,
+    26.2
+   ],
+   [
+    2.0,
+    38.0,
+    19.5
+   ],
+   [
+    -40.0,
+    28.0,
+    13.1
+   ],
+   [
+    -42.0,
+    6.0,
+    13.1
+   ],
+   [
+    -32.0,
+    48.0,
+    11.5
+   ],
+   [
+    32.0,
+    38.0,
+    13.5
+   ],
+   [
+    40.0,
+    4.0,
+    13.5
+   ],
+   [
+    8.0,
+    -34.0,
+    13.1
+   ],
+   [
+    26.0,
+    -50.0,
+    23.5
+   ],
+   [
+    35.0,
+    -61.0,
+    23.5
+   ],
+   [
+    44.0,
+    -72.0,
+    23.5
+   ],
+   [
+    53.0,
+    -83.0,
+    23.5
+   ],
+   [
+    -70.0,
+    22.0,
+    11.0
+   ],
+   [
+    -30.0,
+    104.0,
+    14.6
+   ],
+   [
+    0.0,
+    104.0,
+    14.0
+   ],
+   [
+    -13.7,
+    58.6,
+    8.0
+   ]
+  ]
+ },
+ "trees": [
+  [
+   -84.79,
+   26.16,
+   "Pine"
+  ],
+  [
+   -90.11,
+   -4.44,
+   "Pine"
+  ],
+  [
+   34.37,
+   78.95,
+   "Pine"
+  ],
+  [
+   61.08,
+   41.02,
+   "Pine"
+  ],
+  [
+   85.35,
+   54.67,
+   "Pine"
+  ],
+  [
+   -54.54,
+   -9.83,
+   "Pine"
+  ],
+  [
+   25.48,
+   64.6,
+   "Pine"
+  ],
+  [
+   81.9,
+   15.67,
+   "Pine"
+  ],
+  [
+   -95.79,
+   37.56,
+   "Pine"
+  ],
+  [
+   -94.12,
+   0.13,
+   "Pine"
+  ],
+  [
+   109.8,
+   -1.62,
+   "Pine"
+  ],
+  [
+   -27.35,
+   62.9,
+   "Pine"
+  ],
+  [
+   67.18,
+   0.23,
+   "Pine"
+  ],
+  [
+   78.86,
+   -9.78,
+   "Pine"
+  ]
+ ],
+ "chapel": {
+  "index": 5,
+  "general": "General Lydia",
+  "door": [
+   "The doors are barred from within. Frost has crept out from under them, though the sun is on the steps.",
+   "Someone in the town may know another way in."
+  ],
+  "lines": [
+   "You came in behind the falls and up through the ice. I heard the brothers sing with you, knight, and I had forgotten the tune.",
+   "I climbed for my own salvation and froze. It was given me instead — as snow is given."
+  ]
+ }
+}

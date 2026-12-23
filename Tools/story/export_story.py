@@ -146,7 +146,21 @@ QUESTS = [
              dict(kind="chapel", chapel=4, text="Climb down the well into the cisterns and free General Josiah. (The cisterns are built next.)"),
          ],
          journal="Dusthaven’s chapel is barred. The town well in the market square ran dry the night it was barred, and the cisterns the town’s fathers cut — where the caravan-folk bury their dead — are under it. Since then, things answer from the bottom of the well.",
-         xp=110, gold=45, next=""),
+         xp=110, gold=45, next="c6"),
+    dict(id="c6", chapter=6, title="Singing Behind the Water",
+         start="Frost creeps out from under the Mountain Cathedral’s doors, though the sun is on the steps.",
+         steps=[
+             dict(kind="go", who="Crystalpeak", skipIf="chapel:5", text="Climb the stair-road to Crystalpeak, the mountain hold on its saddle."),
+             dict(kind="go", who="The Mountain Cathedral", skipIf="chapel:5", text="Go up the steps of the cathedral’s platform at the head of the plaza."),
+             dict(kind="talk", who="Pilgrim Silas", skipIf="chapel:5", text="The cathedral is barred and frost creeps from under its door. Ask in the town — Pilgrim Silas by the fountain has heard something.", lines=[
+                 "When the wind drops you can hear it — singing, behind the falls. Through all that roar, clear as a bell.",
+                 "The pilgrims and brothers who died on the mountain were carried in behind the waterfall at the west end of the town. There’s a cave there, down into the crypts.",
+                 "Walk in under the falling water, knight. You’ll be soaked. You’ll live."]),
+             dict(kind="go", who="Behind the Falls", skipIf="chapel:5", text="Go to the falls at the town’s western end and in behind the falling water."),
+             dict(kind="chapel", chapel=5, text="Go down through the ice-crypts and free General Lydia. (The crypts are built next.)"),
+         ],
+         journal="Crystalpeak’s cathedral is barred. The pilgrims and brothers who died on the mountain were carried in behind the waterfall at the west end of the town, where a cave goes down into the crypts under the cathedral. Since the dark came there has been singing behind the water, and a cold blue light.",
+         xp=120, gold=50, next=""),
 ]
 
 out = dict(source="3dlumi src/data/built/head.js", stages=dialogue.get("stages", []), chapels=chapels, sideQuests=side, quests=QUESTS)

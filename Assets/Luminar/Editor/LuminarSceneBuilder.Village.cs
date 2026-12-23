@@ -14,7 +14,7 @@ public static partial class LuminarSceneBuilder
 {
     [Serializable] class VillageLayout { public string village, look; public float[] centre; public VSquare square; public VMarket market; public VBuilding[] buildings; public VLane[] lanes, rails; public VWall[] walls; public VPalisade palisade; public VFolk[] folk; public VChapel chapel; public float sea; }
     [Serializable] class VSquare { public float x, z, w, d, yaw; }
-    [Serializable] class VBuilding { public string kind, name, resident; public float x, z, yaw, w, d; public int storeys, sheep, row; public bool balcony, @sealed, water, small, yours, head, smoke, dry; public float side, deck, deckH, deckR, h0, h1; public string town, style, label, rig; public float[] wheel; public string[] lines, signs; public VHome home; public VFolk[] folk; }
+    [Serializable] class VBuilding { public string kind, name, resident; public float x, z, yaw, w, d; public int storeys, sheep, row; public bool balcony, @sealed, water, small, yours, head, smoke, dry, hot; public float side, deck, deckH, deckR, h0, h1; public string town, style, label, rig; public float[] wheel; public string[] lines, signs; public VHome home; public VFolk[] folk; }
     [Serializable] class VHome { public string id, trade; public string[] bedrooms; public VHomeFolk[] folk; public VHomeFind find; }
     [Serializable] class VHomeFolk { public string name, look, at; public string[] lines; }
     [Serializable] class VHomeFind { public string kind, who, give, journal, at; public string[] lines; }
@@ -1090,8 +1090,8 @@ public static partial class LuminarSceneBuilder
         bool flat = b.style == "adobe";   // Dusthaven: mud plaster, a flat roof you could walk, a parapet, turquoise doors
         // the look by the town (style): stone (Ironhold's miners' houses: grey stone, slate), harbour (whitewash and tile),
         // beach (the Strand: pale blue planks, shingles), tar (net lofts and the smokehouse: tarred boards, slate)
-        Material wallM = b.style switch { "stone" => tStone, "beach" => hBeach, "tar" => hTar, "tree" => vLog, "adobe" => dAdobe, _ => vPlaster };
-        Material roofM = b.style switch { "stone" => tSlate, "beach" => vShingle, "tar" => tSlate, "tree" => vShingle, _ => vTerracotta };
+        Material wallM = b.style switch { "stone" => tStone, "granite" => tStoneDark, "beach" => hBeach, "tar" => hTar, "tree" => vLog, "adobe" => dAdobe, _ => vPlaster };
+        Material roofM = b.style switch { "stone" => tSlate, "granite" => tSlate, "beach" => vShingle, "tar" => tSlate, "tree" => vShingle, _ => vTerracotta };
         bool inside = b.home != null && b.home.bedrooms != null && b.home.bedrooms.Length > 0;
         if (!inside && b.storeys > 1) H += (b.storeys - 1) * 3.4f;   // the tall net lofts
         float doorX = W * 0.12f;
@@ -1210,7 +1210,7 @@ public static partial class LuminarSceneBuilder
         Roof(f, H, rise, W, D, 0.5f, vShingle, true);
 
         // the bell tower over the door: hollow at its foot (a porch into the nave), its spire on top
-        float tz = D / 2 + 2.2f, TH = 17f, tw = 4.8f, tt = 0.6f;
+        float tz = D / 2 + 2.2f, TH = b.style == "cathedral" ? 24f : 17f, tw = b.style == "cathedral" ? 6.0f : 4.8f, tt = 0.6f;
         foreach (int s in new[] { -1, 1 })
             f.Put("Tower Side", new Vector3(s * (tw / 2 - tt / 2), TH / 2, tz), new Vector3(tt, TH, tw), vStone, default, true, true);
         foreach (int s in new[] { -1, 1 })
@@ -1989,6 +1989,9 @@ public static partial class LuminarSceneBuilder
                     case "palm": Palm(root, b, c, terrain); break;
                     case "serai": Caravanserai(root, b, c, terrain, wallLayer); break;
                     case "camel": Camel(root, b, c, terrain); break;
+                    case "platform": Platform(root, b, c, terrain); break;
+                    case "terrace": Terrace(root, b, c, terrain); break;
+                    case "falls": Falls(root, b, c, terrain, points); break;
                     default: Yard(root, b, c, terrain); break;
                 }
             }

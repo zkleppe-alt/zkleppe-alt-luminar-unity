@@ -99,7 +99,16 @@ public static partial class LuminarSceneBuilder
             float a = k * Mathf.PI * 2 / 16;
             Vector3 p = new Vector3(Mathf.Cos(a) * b.w / 2, 0.15f, Mathf.Sin(a) * b.d / 2);
             f.Put("Pool Stone", p, new Vector3(1.4f, 0.3f, 0.8f), dAdobeDark, new Vector3(0, -a * Mathf.Rad2Deg + 90, 0), false);
-            if (k % 3 == 0) f.Put("Reeds", p * 0.92f + Vector3.up * 0.5f, new Vector3(0.6f, 1.0f, 0.6f), vGreen, default, false);
+            if (k % 3 == 0 && !b.hot) f.Put("Reeds", p * 0.92f + Vector3.up * 0.5f, new Vector3(0.6f, 1.0f, 0.6f), vGreen, default, false);
+        }
+        if (b.hot)   // the hot spring: steam over the water, a granite arcade along one side
+        {
+            for (int k = 0; k < 5; k++)
+                f.Put("Steam", new Vector3((k - 2) * b.w * 0.15f, 0.8f + (k % 2) * 0.6f, (k % 3 - 1) * b.d * 0.15f), new Vector3(2.4f, 1.2f, 2.4f), Glow("Steam", new Color(0.95f, 0.97f, 1f), 0.2f), default, false);
+            for (float x = -b.w / 2; x <= b.w / 2 + 0.01f; x += b.w / 4)
+                f.Put("Arcade Pillar", new Vector3(x, 1.6f, -b.d / 2 - 1.2f), new Vector3(0.6f, 3.2f, 0.6f), tStone);
+            f.Put("Arcade Roof", new Vector3(0, 3.3f, -b.d / 2 - 1.2f), new Vector3(b.w + 1f, 0.3f, 2.4f), tSlate);
+            var place = f.root.gameObject.AddComponent<LuminarPlace>(); place.placeName = b.name; place.radius = 10f;
         }
     }
 
