@@ -164,7 +164,15 @@ ornamental. Build order: menu 10, then menu 6 (the world adds the scene to the b
   map). West: the Stope (a ladder up the scaffold; a crook vault to the high deck). East: the Ore Chute (carry the crate
   of ore onto the tipple plate: the tool store's bars lift, a small key; a corner too dark to enter: the lantern, later).
   Down to the Pump Station. West again: the Sump (dive for the compass). North, deepest: the Deep Drift to the Bottom
-  Heading (a collapse, three demons, a small key). East, locked: the Long Drift to the Breakthrough.
+  Heading (a collapse, three demons, a small key). East, locked: the Long Drift to the Cart Shed and the Great Workings.
+- **The Great Workings (the cart ride):** a cavern 40 m across and 18 deep, with tracks on timber trestles. Four ore carts
+  wait on the loading platform, each painted with a miner's mark, and each is set to its own line through three sets of
+  points. The PICK line drops to the spoil pit and tips you on the heap (a ladder back up). The BELL line is the
+  inspection round and brings you home. The HAMMER line climbs to the strongbox ledge (a chest; a ladder down). The LAMP
+  line swoops round and climbs to the far landing: the only way on to the Breakthrough. A return cart waits there.
+  Hints: chalk notes in the Ore Chute (pick), on the pump-house door (bell) and in the Stope (hammer), the cart-master's
+  board and the verse over the shed door (Psalm 119:105), and painted boards at each set of points showing which marks
+  go which way. `LuminarMineCart` does the ride (faster downhill, hauled up the rises).
 - **The smiths' catacombs (−10 m):** the First Gallery (burial slots, the miners' rails running in, Tubalcain's grave
   beside them), the Hall of the Smiths (two colonnades, four demons: clearing them opens the Smelting Gallery), the
   Forge Hall (cold furnaces, two winches fourteen metres apart, the portcullis over the key vault), the Cart Siding

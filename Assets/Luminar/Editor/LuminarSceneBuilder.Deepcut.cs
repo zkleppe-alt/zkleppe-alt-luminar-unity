@@ -21,7 +21,9 @@ using Object = UnityEngine.Object;
 //     -> the second drift down to the Pump Station (y -10)
 //       west: down to the Sump (flooded: the compass on the bottom)
 //       north: the Deep Drift, deepest of all, to the Bottom Heading (y -16: a collapse, demons, a small key)
-//       east (locked): the Long Drift, after a vein, to the Breakthrough, where it broke through a dressed wall.
+//       east (locked): the Long Drift to the Cart Shed and the Great Workings: four marked carts, four lines (the
+//             cart ride: pick the right cart from the hints), and the lamp line to the far landing and the Breakthrough,
+//             where the miners broke through a dressed wall.
 //   THE SMITHS' CATACOMBS (plain squared ironstone, square pillars with iron straps, flat lintels, no ornament), y -10:
 //     the First Gallery (burial slots; the miners' rails run in: Tubalcain's grave beside them, Jabal's errand)
 //     -> the Hall of the Smiths (colonnades; four demons: clearing them opens the Smelting Gallery)
@@ -86,7 +88,7 @@ public static partial class LuminarSceneBuilder
     }
 
     // an ore cart: an iron tub on four wheels (tipped: on its side, off the rails)
-    static void OreCart(Vector3 at, float yaw, bool tipped = false, bool full = true)
+    static Transform OreCart(Vector3 at, float yaw, bool tipped = false, bool full = true)
     {
         var g = new GameObject("Ore Cart").transform; g.SetParent(cata, false);
         g.SetPositionAndRotation(at, Quaternion.Euler(tipped ? 0 : 0, yaw, tipped ? 80f : 0));
@@ -105,6 +107,78 @@ public static partial class LuminarSceneBuilder
             ore.transform.localPosition = new Vector3(0, 0.98f, 0); ore.transform.localRotation = Quaternion.identity;
             Object.DestroyImmediate(ore.GetComponent<Collider>());
         }
+        return g;
+    }
+
+    // ---------- the Great Workings: the cart lines ----------
+    // a smooth line through control points (Catmull-Rom), sampled about every metre: the rails and the cart's path
+    static List<Vector3> CartLine(params Vector3[] c)
+    {
+        var pts = new List<Vector3>();
+        for (int i = 0; i + 1 < c.Length; i++)
+        {
+            Vector3 p0 = c[Mathf.Max(0, i - 1)], p1 = c[i], p2 = c[i + 1], p3 = c[Mathf.Min(c.Length - 1, i + 2)];
+            int n = Mathf.Max(1, Mathf.CeilToInt(Vector3.Distance(p1, p2)));
+            for (int k = 0; k < n; k++)
+            {
+                float t = k / (float)n, t2 = t * t, t3 = t2 * t;
+                pts.Add(0.5f * ((2f * p1) + (-p0 + p2) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 + (-p0 + 3f * p1 - 3f * p2 + p3) * t3));
+            }
+        }
+        pts.Add(c[c.Length - 1]);
+        return pts;
+    }
+
+    // lay rails along a line (skipping stretches another line already laid), with timber trestles down to the cavern
+    // floor wherever the line runs above it
+    static void LayLine(List<Vector3> pts, HashSet<Vector3Int> laid, float floorY, Rect[] solidUnder)
+    {
+        for (int i = 0; i + 1 < pts.Count; i++)
+        {
+            Vector3 a = pts[i], b = pts[i + 1], m = (a + b) / 2;
+            var key = new Vector3Int(Mathf.RoundToInt(m.x * 2), Mathf.RoundToInt(m.y * 2), Mathf.RoundToInt(m.z * 2));
+            if (laid.Contains(key)) continue;
+            laid.Add(key);
+            if ((b - a).sqrMagnitude < 0.01f) continue;
+            Rails(a, b);
+            bool overSolid = false;
+            foreach (Rect r in solidUnder) if (r.Contains(new Vector2(m.x, m.z))) overSolid = true;
+            if (i % 4 != 0 || overSolid || m.y - floorY < 1.2f) continue;
+            Vector3 dir = (b - a); dir.y = 0; dir.Normalize();
+            Vector3 side = Vector3.Cross(Vector3.up, dir);
+            Quaternion q = Quaternion.LookRotation(dir, Vector3.up);
+            float h = m.y - 0.12f - floorY;
+            foreach (int sd in new[] { -1, 1 })
+                Solid("Trestle Post", cata, new Vector3(m.x, floorY + h / 2, m.z) + side * (sd * 0.8f), new Vector3(0.22f, h, 0.22f), q, cWood);
+            var beam = Solid("Trestle Cap", cata, new Vector3(m.x, m.y - 0.2f, m.z), new Vector3(1.9f, 0.18f, 0.3f), q, cWood); Object.DestroyImmediate(beam.GetComponent<Collider>());
+            if (h > 5f) { var brace = Solid("Trestle Brace", cata, new Vector3(m.x, floorY + h * 0.45f, m.z), new Vector3(1.7f, 0.14f, 0.2f), q * Quaternion.Euler(0, 0, 35f), cWood); Object.DestroyImmediate(brace.GetComponent<Collider>()); }
+        }
+    }
+
+    static readonly Dictionary<string, Color> MarkColour = new Dictionary<string, Color> {
+        { "pick", new Color(0.72f, 0.18f, 0.12f) }, { "bell", new Color(0.20f, 0.36f, 0.72f) },
+        { "hammer", new Color(0.22f, 0.52f, 0.26f) }, { "lamp", new Color(0.92f, 0.72f, 0.22f) } };
+
+    // a signboard on a tall post beside a branch, just past a points (switch): painted squares for the marks that go this way
+    static void PointsSign(List<Vector3> route, Vector3 junction, float floorY, params string[] marks)
+    {
+        int j = 0; float best = 1e9f;
+        for (int i = 0; i < route.Count; i++) { float d = (route[i] - junction).sqrMagnitude; if (d < best) { best = d; j = i; } }
+        int k = Mathf.Min(route.Count - 2, j + 4);
+        Vector3 p = route[k], dir = route[k + 1] - route[k]; dir.y = 0; dir.Normalize();
+        Vector3 side = Vector3.Cross(Vector3.up, dir), at = p + side * 1.7f;
+        float top = p.y + 2.6f;
+        Solid("Points Post", cata, new Vector3(at.x, (floorY + top) / 2, at.z), new Vector3(0.24f, top - floorY, 0.24f), Quaternion.identity, cWood);
+        Quaternion face = Quaternion.LookRotation(-dir, Vector3.up);
+        float w = 0.2f + 0.55f * marks.Length;
+        var board = Solid("Points Board", cata, new Vector3(at.x, top, at.z), new Vector3(w, 0.7f, 0.08f), face, cWood); Object.DestroyImmediate(board.GetComponent<Collider>());
+        for (int i = 0; i < marks.Length; i++)
+        {
+            Vector3 c = new Vector3(at.x, top, at.z) + face * new Vector3(-w / 2 + 0.375f + i * 0.55f, 0, 0.06f);
+            var sq = Solid("Mark: " + marks[i], cata, c, new Vector3(0.42f, 0.42f, 0.03f), face, Glow("Deepcut Mark " + marks[i], MarkColour[marks[i]], 0.6f));
+            Object.DestroyImmediate(sq.GetComponent<Collider>());
+        }
+        MineLamp(new Vector3(at.x, top + 0.9f, at.z));
     }
 
     static void Rubble(Vector3 at, float spread, int n, int seed)
@@ -263,7 +337,8 @@ public static partial class LuminarSceneBuilder
         MakeCarryable(cata, new Vector3(-41f, -0.5f, 50f), "pot", false, clay, cPoints, potion: true);
         Tablet(new Vector3(-36f, -4f, 50.5f), 180f, "scratched into a pit-prop",
             "They followed the iron up, not down, here: the stope climbs into the hill until the seam ran out.",
-            "The high deck we reached with a pole and a leap. Old Shem could do it with a pick in his other hand.");
+            "The high deck we reached with a pole and a leap. Old Shem could do it with a pick in his other hand.",
+            "And lower down, in chalk: wages up the HAMMER line to the strongbox ledge. It doesn't come back down; take the ladder.");
         Rubble(new Vector3(-34f, -4f, 49.4f), 1.0f, 6, 3);
         MineLamp(new Vector3(-39f, 2.4f, 45f)); MineLamp(new Vector3(-31f, 4.2f, 42f));
 
@@ -286,6 +361,8 @@ public static partial class LuminarSceneBuilder
         MakeChest("toolstore-key", LuminarChest.Contents.SmallKey, new Vector3(34f, -4f, 35.4f), 0f);
         Tablet(new Vector3(29f, -4f, 39f), 45f, "the tipple-man's notice",
             "A FULL TUB ON THE PLATE AND THE STORE OPENS. AN EMPTY HAND DOES NOT.", "(The plate wants weight: the ore, not you.)");
+        Tablet(new Vector3(39.4f, -4f, 42f), -90f, "chalked by the chute, in a hurry",
+            "Spoil goes down the PICK line in the Great Workings. Don't ride it, unless you fancy a heap of slag for a bed.");
         // the dark corner: no lamp has burned here since the seam ran out (the lantern, from a later chapter)
         var dark = CB("Darkness", 40.05f, -4f, 47.2f, 40.45f, -1.8f, 48.8f, Matte("Cata Pitch Dark", new Color(0.005f, 0.005f, 0.005f)));
         dark.isStatic = false;
@@ -311,6 +388,8 @@ public static partial class LuminarSceneBuilder
         Tablet(new Vector3(4.6f, -10f, 99.4f), 180f, "chalked on the pump-house board",
             "PUMP BROKE. WATER IN THE WEST SUMP. DEEP DRIFT STILL DRY: GO DOWN AND GET IT BEFORE IT FLOODS.",
             "And under it, in another hand: “Long Drift east after the bright vein. Elders say leave it. We will not leave it.”");
+        Tablet(new Vector3(-5.4f, -10f, 91.5f), 90f, "on the pump-house door",
+            "INSPECTION: ride the BELL cart. It rings its way round the whole of the workings and brings you home again.");
         MineLamp(new Vector3(5.4f, -5.6f, 91f)); MineLamp(new Vector3(-5.4f, -5.6f, 92f));
         Fiend(new Vector3(-2.5f, -10f, 93f), 45, 4, "Claw (pump station)", other);
         Fiend(new Vector3(2.5f, -10f, 97f), 45, 4, "Claw (pump station)", other);
@@ -349,12 +428,114 @@ public static partial class LuminarSceneBuilder
         Fiend(new Vector3(2f, -16f, 133f), 48, 5, "Claw (bottom heading)", other);
         Fiend(new Vector3(0f, -16f, 137f), 48, 5, "Claw (bottom heading)", other);
 
-        // ----- east (locked): the Long Drift, after the bright vein, to the Breakthrough -----
+        // ----- east (locked): the Long Drift, after the bright vein, to the Cart Shed and the Great Workings -----
         MakeKeyDoor("long-drift", false, new Vector3(6.25f, -10f, 95f), false, 3.6f, 3.6f, new Vector3(-1.3f, 0, 0));
-        Drift("The Long Drift", new Vector3(6f, -10f, 95f), new Vector3(40f, -10f, 95f), 3.6f, 3.6f);
-        Fiend(new Vector3(24f, -10f, 95f), 45, 5, "Claw (long drift)", other);
-        CRoom("The Breakthrough", 40f, 90f, 48f, 100f, -10f, 4.5f, skip: "E", gaps: new[] { new Gap('W', 95f, 3.6f, 3.6f) });
-        Rails(new Vector3(40f, -10f, 95f), new Vector3(48.5f, -10f, 95f));
+        Drift("The Long Drift", new Vector3(6f, -10f, 95f), new Vector3(16f, -10f, 95f), 3.6f, 3.6f);
+        Fiend(new Vector3(11f, -10f, 95f), 45, 5, "Claw (long drift)", other);
+        CRoom("The Cart Shed", 16f, 90f, 26f, 100f, -10f, 4.5f, gaps: new[] { new Gap('W', 95f, 3.6f, 3.6f), new Gap('N', 20f, 3f, 3.6f) });
+        Tablet(new Vector3(25.4f, -10f, 95f), -90f, "the cart-master's board, nailed up by the door",
+            "FOUR CARTS, FOUR MARKS: THE PICK, THE BELL, THE HAMMER AND THE LAMP. ONE RUNS TO THE FAR LANDING AND THE LONG DRIFT. RIDE THE WRONG ONE AND YOU'LL KNOW IT SOON ENOUGH.",
+            "The shifts chalked notes about the lines wherever they happened to be standing. Read what they left.");
+        Tablet(new Vector3(18.5f, -10f, 99.4f), 180f, "painted over the door to the workings, very old",
+            "“Thy word is a lamp unto my feet, and a light unto my path.” (Psalm 119:105)");
+        CB("Shed Rack", 16.1f, -10f, 91f, 16.6f, -8f, 94f, cWood);
+        OreCart(new Vector3(23.5f, -10f, 92f), 0f, full: false);
+        MakeCarryable(cata, new Vector3(25.2f, -10f, 90.8f), "pot", false, clay, cPoints, potion: true);
+        MineLamp(new Vector3(21f, -6.2f, 91f));
+
+        // ----- the Great Workings: a cavern they hollowed out chasing the vein, 40 m across and 18 deep, its floor a
+        // spoil-strewn pit; four ore carts on the loading platform, each painted with a miner's mark, each set to its
+        // own line through the points. The pick line goes down to the spoil (it tips you on the heap; a ladder back up),
+        // the bell line is the inspection round and comes home, the hammer line climbs to the strongbox ledge (a chest;
+        // a ladder down), and the lamp line runs round and up to the far landing, the only way on. A return cart
+        // waits on the far landing. Hints: the shift notes in the Ore Chute, the Pump Station and the Stope, the shed's
+        // board and its verse, and the painted boards at the points, which show which marks go which way.
+        const float pit = -22f;
+        CRoom("The Great Workings", 8f, 100.5f, 48f, 140f, pit, 18f, gaps: new[] { new Gap('S', 20f, 3f, 3.6f, 12f), new Gap('S', 44f, 3f, 3.6f, 12f) });
+        CB("Loading Platform", 8f, pit, 100.5f, 26f, -10f, 107f, cStone);
+        CB("Far Landing", 37f, pit, 100.5f, 48f, -10f, 106f, cStone);
+        CB("Strongbox Ledge", 20f, pit, 136f, 29.6f, -14f, 140f, cStone);
+        var upLadder = CB("Ladder (pit to the loading platform)", 20.6f, pit, 107f, 21.4f, -10f, 107.12f, cWood);
+        upLadder.AddComponent<LuminarClimbable>().ladder = true;
+        var ledgeLadder = CB("Ladder (strongbox ledge to the pit)", 21.6f, pit, 135.88f, 22.4f, -14f, 136f, cWood);
+        ledgeLadder.AddComponent<LuminarClimbable>().ladder = true;
+        Rubble(new Vector3(23.5f, pit, 120f), 1.6f, 12, 17);
+        Rubble(new Vector3(34f, pit, 128f), 2.5f, 8, 19);
+        Rubble(new Vector3(15f, pit, 134f), 2.0f, 8, 23);
+        var rocks = new[] { new Rect(8f, 100.5f, 18f, 6.5f), new Rect(37f, 100.5f, 11f, 5.5f), new Rect(20f, 136f, 9.6f, 4f) };
+        Vector3 J1 = new Vector3(32f, -15f, 105.2f), J2 = new Vector3(40f, -18f, 119f), J3 = new Vector3(40f, -17f, 134.5f);
+        Vector3[] E0 = { new Vector3(21f, -10f, 103.6f), new Vector3(24f, -10f, 103.6f), new Vector3(26f, -10f, 103.6f), new Vector3(29.5f, -12.5f, 104f), J1 };
+        Vector3[] E1 = { new Vector3(36f, -16.5f, 109f), new Vector3(39f, -17.5f, 114f), J2 };
+        Vector3[] E2 = { new Vector3(43f, -18f, 124f), new Vector3(43f, -17.5f, 130f), J3 };
+        Vector3[] Siding(float z) => new[] { new Vector3(12.5f, -10f, z), new Vector3(16.5f, -10f, z) };
+        Vector3[] Cat(params Vector3[][] parts) { var l = new List<Vector3>(); foreach (var p in parts) l.AddRange(p); return l.ToArray(); }
+        var routes = new Dictionary<string, List<Vector3>> {
+            { "pick", CartLine(Cat(Siding(101.3f), E0, new[] { new Vector3(31f, -17f, 110f), new Vector3(28f, -19.5f, 115f), new Vector3(24f, -21.4f, 118f) })) },
+            { "bell", CartLine(Cat(Siding(102.9f), E0, E1, new[] { new Vector3(37f, -18f, 125f), new Vector3(30f, -17f, 129f), new Vector3(22f, -15.5f, 129.5f), new Vector3(15f, -13.5f, 126f),
+                                                                   new Vector3(11f, -12f, 119f), new Vector3(9.6f, -10.6f, 112f), new Vector3(9.6f, -10f, 108.5f), new Vector3(9.6f, -10f, 105.8f) })) },
+            { "hammer", CartLine(Cat(Siding(104.5f), E0, E1, E2, new[] { new Vector3(35f, -16f, 137f), new Vector3(31f, -14.6f, 137.6f), new Vector3(29.4f, -14f, 137.6f), new Vector3(25f, -14f, 137.6f) })) },
+            { "lamp", CartLine(Cat(Siding(106.1f), E0, E1, E2, new[] { new Vector3(44f, -16f, 136.5f), new Vector3(45.5f, -14.5f, 130f), new Vector3(45.5f, -12.5f, 122f),
+                                                                       new Vector3(44.5f, -10.6f, 113f), new Vector3(42f, -10f, 108f), new Vector3(41.5f, -10f, 104.5f) })) },
+            { "return", CartLine(new Vector3(39.5f, -10f, 101.8f), new Vector3(37f, -10f, 101.6f), new Vector3(31.5f, -10.8f, 101.5f), new Vector3(26f, -10f, 101.5f), new Vector3(23f, -10f, 101.5f)) },
+        };
+        var laid = new HashSet<Vector3Int>();
+        foreach (var r in routes.Values) LayLine(r, laid, pit, rocks);
+        var exits = new Dictionary<string, (Vector3 at, float yaw, bool tip, string[] lines)> {
+            { "pick", (new Vector3(22f, pit, 116.2f), 200f, true, new[] { "Down and down the pick line, faster and faster, until the cart hits the stop and tips you onto the spoil heap.", "(A ladder goes back up to the loading platform.)" }) },
+            { "bell", (new Vector3(11f, -10f, 104.8f), 90f, false, new[] { "The bell cart rattles all the way round the workings, ringing at every bend… and brings you home to the loading platform." }) },
+            { "hammer", (new Vector3(23.6f, -14f, 138.6f), 270f, false, new[] { "The hammer line climbs to a ledge high on the north wall and stops at the buffer. The strongbox ledge.", "(The line doesn't come back. There's a ladder down.)" }) },
+            { "lamp", (new Vector3(44f, -10f, 102.4f), 180f, false, new[] { "The lamp cart runs out of the dark and up onto the far landing.", "“Thy word is a lamp unto my feet, and a light unto my path.” (Psalm 119:105)" }) },
+            { "return", (new Vector3(22f, -10f, 102.8f), 270f, false, new[] { "The return cart trundles you back across the workings to the loading platform." }) },
+        };
+        foreach (var kv in routes)
+        {
+            List<Vector3> r = kv.Value; string mk = kv.Key;
+            Transform cartT = OreCart(r[0], Quaternion.LookRotation(r[1] - r[0]).eulerAngles.y, full: false);
+            cartT.name = mk == "return" ? "The Return Cart" : $"The {mk} cart";
+            foreach (Transform t in cartT) t.gameObject.isStatic = false;
+            cartT.gameObject.isStatic = false;
+            if (mk != "return")
+                foreach (int sd in new[] { -1, 1 })
+                {
+                    var markPlate = Solid("Painted Mark", cartT, Vector3.zero, new Vector3(0.03f, 0.42f, 0.42f), Quaternion.identity, Glow("Deepcut Mark " + mk, MarkColour[mk], 0.6f));
+                    markPlate.transform.localPosition = new Vector3(sd * 0.57f, 0.65f, 0); markPlate.transform.localRotation = Quaternion.identity;
+                    markPlate.isStatic = false; Object.DestroyImmediate(markPlate.GetComponent<Collider>());
+                }
+            var ride = cartT.gameObject.AddComponent<LuminarMineCart>();
+            ride.mark = mk == "return" ? "return" : mk; ride.cart = cartT; ride.path = r.ToArray();
+            var ex = exits[mk]; ride.exit = ex.at; ride.exitYaw = ex.yaw; ride.tip = ex.tip; ride.arriveLines = ex.lines;
+            var useGo = new GameObject("Ride: " + cartT.name); useGo.transform.SetParent(cata, false);
+            Vector3 back = (r[0] - r[1]).normalized;
+            useGo.transform.position = r[0] + back * 1.1f;
+            var up3 = useGo.AddComponent<LuminarUsePoint>();
+            up3.action = LuminarUsePoint.ActionKind.Cart; up3.cart = ride; up3.label = mk == "return" ? "the return cart" : $"the cart marked with the {mk}"; up3.reach = 1.3f;
+            cPoints.Add(up3);
+            if (mk != "return")   // a small board at the head of each siding: the mark, painted big
+            {
+                Vector3 bp = r[0] + back * 1.9f + Vector3.Cross(Vector3.up, -back) * 0.0f;
+                Solid("Siding Post", cata, bp + Vector3.up * 0.6f, new Vector3(0.12f, 1.2f, 0.12f), Quaternion.identity, cWood);
+                var sb = Solid("Siding Mark", cata, bp + Vector3.up * 1.3f, new Vector3(0.05f, 0.5f, 0.5f), Quaternion.identity, Glow("Deepcut Mark " + mk, MarkColour[mk], 0.6f));
+                Object.DestroyImmediate(sb.GetComponent<Collider>());
+            }
+        }
+        PointsSign(routes["pick"], J1, pit, "pick");
+        PointsSign(routes["bell"], J1, pit, "bell", "hammer", "lamp");
+        PointsSign(routes["bell"], J2, pit, "bell");
+        PointsSign(routes["hammer"], J2, pit, "hammer", "lamp");
+        PointsSign(routes["hammer"], J3, pit, "hammer");
+        PointsSign(routes["lamp"], J3, pit, "lamp");
+        MakeChest("strongbox", LuminarChest.Contents.Gold, new Vector3(21.2f, -14f, 139f), 90f, 100);
+        MakeCarryable(cata, new Vector3(28.6f, -14f, 139.4f), "pot", false, clay, cPoints, potion: true);
+        Tablet(new Vector3(20.6f, -14f, 137f), 90f, "scratched on the strongbox ledge",
+            "Wages went up the hammer line every Sabbath eve and came down by the ladder in a sack. Nobody ever robbed it: you'd have to choose the right cart first.");
+        foreach (var lp in new[] { new Vector3(10f, -7.6f, 101.2f), new Vector3(24.5f, -7.6f, 106.4f), new Vector3(46.6f, -7.6f, 101.4f), new Vector3(21f, -11.6f, 139.4f),
+                                   new Vector3(9f, -16f, 125f), new Vector3(47.3f, -15f, 120f), new Vector3(28f, -17f, 139.4f) }) MineLamp(lp);
+        Fiend(new Vector3(18f, pit, 124f), 45, 5, "Claw (the pit)", other);
+        Fiend(new Vector3(30f, pit, 132f), 45, 5, "Claw (the pit)", other);
+
+        CRoom("The Breakthrough", 40f, 90f, 48f, 100f, -10f, 4.5f, skip: "E", gaps: new[] { new Gap('N', 44f, 3f, 3.6f) });
+        Rails(new Vector3(44f, -10f, 100.5f), new Vector3(44f, -10f, 95f));
+        Rails(new Vector3(44f, -10f, 95f), new Vector3(48.5f, -10f, 95f));
         CB("Breakthrough Wall E", 48f, -10f, 89.5f, 48.5f, -5.5f, 91.5f, cStone); CB("Breakthrough Wall E", 48f, -10f, 98.5f, 48.5f, -5.5f, 100.5f, cStone);
         Rubble(new Vector3(46.5f, -10f, 92f), 1.2f, 7, 5);
         Rubble(new Vector3(46.5f, -10f, 98.4f), 1.0f, 5, 9);
