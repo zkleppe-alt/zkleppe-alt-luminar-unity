@@ -169,6 +169,40 @@ public static partial class LuminarSceneBuilder
         AddSeats(yard, signs);
         MakeSteed(new Vector3(sx + 3f, 0, 3f), 0f, "Bramble", new Color(0.45f, 0.30f, 0.18f), signs);
 
+        // 10. Carrying, setting down, throwing; a pressure plate that only a crate will hold down
+        sx = 85f;
+        Sign(sx, "Carrying and throwing", "E picks up a pot or a crate; E again sets it down. With a pot in your hands, strike (J or click) throws it.",
+             "Pots break when they hit something: throw them at the wall. Some have something inside.",
+             "The crate is too heavy to throw, and slows you down. Set it on the plate and the bars lift.");
+        Material clay = Matte("Yard Clay", new Color(0.70f, 0.42f, 0.28f));
+        Material wood = Matte("Yard Crate", new Color(0.55f, 0.40f, 0.24f));
+        MakeCarryable(yard, new Vector3(sx - 3.5f, 0, 1.5f), "pot", false, clay, signs);
+        MakeCarryable(yard, new Vector3(sx - 2.5f, 0, 1.8f), "pot", false, clay, signs, gold: 10);
+        MakeCarryable(yard, new Vector3(sx - 1.5f, 0, 1.4f), "pot", false, clay, signs, potion: true);
+        Block("Target Wall", sx - 2.5f, 0, 9f, 6f, 2.5f, 0.5f, stone);
+        MakeCarryable(yard, new Vector3(sx + 2.5f, 0, 1.5f), "crate", true, wood, signs);
+        // the plate, and the alcove behind its bars
+        var plateGo = new GameObject("Pressure Plate");
+        plateGo.transform.SetParent(yard, false);
+        plateGo.transform.position = new Vector3(sx + 3f, 0, 5.5f);
+        var plateLook = Solid("Plate Stone", plateGo.transform, new Vector3(sx + 3f, 0.04f, 5.5f), new Vector3(1.2f, 0.08f, 1.2f), Quaternion.identity, dark);
+        plateLook.isStatic = false; Object.DestroyImmediate(plateLook.GetComponent<Collider>());
+        var plate = plateGo.AddComponent<LuminarPressurePlate>();
+        plate.requireHeavy = true; plate.latch = true; plate.plateVisual = plateLook.transform;
+        foreach (int s in new[] { -1, 1 }) Block("Alcove Wall", sx + 3f + s * 1.35f, 0, 10f, 0.3f, 2.5f, 2.6f, stone);
+        Block("Alcove Back", sx + 3f, 0, 11.2f, 3f, 2.5f, 0.3f, stone);
+        Block("Alcove Roof", sx + 3f, 2.5f, 10f, 3f, 0.2f, 2.6f, stone);
+        var bars = new GameObject("Bars").transform; bars.SetParent(yard, false);
+        for (float bx = -1.0f; bx <= 1.01f; bx += 0.25f)
+        {
+            var bar = Solid("Bar", bars, new Vector3(sx + 3f + bx, 1.25f, 8.75f), new Vector3(0.06f, 2.5f, 0.06f), Quaternion.identity, Mat("Village Iron", new Color(0.30f, 0.30f, 0.32f)));
+            bar.isStatic = false;
+        }
+        var barCollider = Solid("Bars Blocker", bars, new Vector3(sx + 3f, 1.25f, 8.75f), new Vector3(2.4f, 2.5f, 0.1f), Quaternion.identity, stone);
+        barCollider.isStatic = false; barCollider.GetComponent<Renderer>().enabled = false;
+        plate.hideWhenPressed = new[] { bars.gameObject };
+        MakeCarryable(yard, new Vector3(sx + 3f, 0, 10.3f), "pot", false, clay, signs, gold: 25);
+
         LuminarKnight knight = MakeKnight(new Vector3(0, 0, -8));
         Wire(knight, new LuminarClaw[0], wallLayer);
         knight.enemy = null;
@@ -180,7 +214,7 @@ public static partial class LuminarSceneBuilder
         knight.gameObject.AddComponent<LuminarFallGuard>();
         knight.orbit.distance = 5.2f;
         BuildHud(knight, interactor, null, mockupLayout: true, questTitle: "The parkour yard",
-                 questStep: "Nine stations, left to right. Read each sign (E). V sprint, Ctrl crouch, Space jump.");
+                 questStep: "Ten stations, left to right. Read each sign (E). V sprint, Ctrl crouch, Space jump.");
         Save(scene, "ParkourYard");
     }
 }

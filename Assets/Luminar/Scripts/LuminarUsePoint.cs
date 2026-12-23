@@ -2,7 +2,7 @@ using UnityEngine;
 
 public sealed class LuminarUsePoint : MonoBehaviour
 {
-    public enum ActionKind { Talk, Door, GuardianDoor, General, Ride, Find, Rest, Buy, Game, Enter, Sit, Lie, Mount }
+    public enum ActionKind { Talk, Door, GuardianDoor, General, Ride, Find, Rest, Buy, Game, Enter, Sit, Lie, Mount, PickUp }
     public ActionKind action;
     public string label = "Villager";
     [Min(0.1f)] public float reach = 1.7f * LuminarScale.Tile; // core.js: default nearest check (tiles), in metres
@@ -25,6 +25,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
     public Transform seat;                 // Sit / Lie: where (this object if empty); Lie: lengthwise along its longer side
     public float seatYaw = float.NaN;      // Lie: which way the bed runs (degrees); NaN: sit facing back the way he came
     public LuminarSteed steed;             // Mount: the horse
+    public LuminarCarryable carry;         // PickUp: the thing to lift
     public bool underwater;                // Find: only reachable by diving down to it (the bottom of a pond, a river, a lake)
     public bool blessingRequired;          // Use on a separate exit / next-chapter door.
     bool opened;
@@ -33,7 +34,8 @@ public sealed class LuminarUsePoint : MonoBehaviour
         && (action != ActionKind.General || (chapel != null && chapel.GeneralAvailable))
         && (action != ActionKind.Ride || (lift != null && !lift.Moving))
         && (!underwater || LuminarKnight.Diving)
-        && (action != ActionKind.Mount || (steed != null && steed.Rider == null));
+        && (action != ActionKind.Mount || (steed != null && steed.Rider == null))
+        && (action != ActionKind.PickUp || (carry != null && !carry.Held && !carry.Broken && !carry.Moving));
     public string Prompt => action == ActionKind.Ride ? "Ride the lift " + (liftTop ? "down" : "up")
         : action == ActionKind.Find ? "Look at " + label
         : action == ActionKind.Rest ? "Rest at " + label
@@ -42,6 +44,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
         : action == ActionKind.Sit ? "Sit on " + label
         : action == ActionKind.Lie ? "Lie on " + label
         : action == ActionKind.Mount ? "Mount " + label
+        : action == ActionKind.PickUp ? "Pick up " + label
         : action == ActionKind.Enter ? (blessingRequired ? "Return to " : "Enter ") + label
         : !string.IsNullOrEmpty(verb) ? verb + " " + label
         : (action == ActionKind.Talk || action == ActionKind.General ? "Talk to " : "Open ") + label;
@@ -80,6 +83,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
             if (sitter != null) sitter.SitOn(at.position, seatYaw, action == ActionKind.Lie);
             return;
         }
+        if (action == ActionKind.PickUp) { var lifter = actor.GetComponent<LuminarKnight>(); if (lifter != null) lifter.PickUp(carry); return; }
         if (action == ActionKind.Mount) { var rider = actor.GetComponent<LuminarKnight>(); if (rider != null && steed != null) rider.MountSteed(steed); return; }
         if (action == ActionKind.Find) { if (find != null) find.Look(actor); return; }
         if (action == ActionKind.Game) { if (game != null) game.Play(actor); return; }

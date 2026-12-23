@@ -105,6 +105,8 @@ public sealed class LuminarRig : MonoBehaviour
             snap = true;
         }
         if (knight.Guarding) { Set(B.ArmL, -78f, 0f, 30f); Set(B.ForeL, -75f, 0f, 0f); }
+        if (knight.Carrying)   // both hands under it, held out in front
+        { Set(B.ArmL, -72f, 0f, 14f); Set(B.ArmR, -72f, 0f, -14f); Set(B.ForeL, -38f, 0f, 10f); Set(B.ForeR, -38f, 0f, -10f); Add(B.Spine, -4f); }
         CapeFollow(speed);
     }
 

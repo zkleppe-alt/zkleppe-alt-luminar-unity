@@ -89,9 +89,9 @@ public sealed partial class LuminarKnight : MonoBehaviour
 
         bool guardInput = (m != null && m.rightButton.isPressed) || (k != null && k.kKey.isPressed) || (g != null && g.leftShoulder.isPressed);
         if (guardInput && !guarding) guardSince = now;
-        guarding = guardInput;
+        guarding = guardInput && Carried == null;   // hands full: no shield
 
-        bool dodge = (k != null && (k.leftAltKey.wasPressedThisFrame || k.cKey.wasPressedThisFrame)) || (g != null && g.buttonEast.wasPressedThisFrame);
+        bool dodge = Carried == null && ((k != null && (k.leftAltKey.wasPressedThisFrame || k.cKey.wasPressedThisFrame)) || (g != null && g.buttonEast.wasPressedThisFrame));
         if (dodge && now >= nextDodge && dodgeLeft <= 0f && swingLeft <= SwingTime / 2f)
         {
             swingLeft = 0f; hitPending = false;
@@ -112,11 +112,13 @@ public sealed partial class LuminarKnight : MonoBehaviour
         bool swing = (m != null && (orbit == null ? Cursor.lockState == CursorLockMode.Locked : orbit.MouseWasLocked) && m.leftButton.wasPressedThisFrame)
                      || (k != null && k.jKey.wasPressedThisFrame)
                      || (g != null && (g.buttonWest.wasPressedThisFrame || g.rightTrigger.wasPressedThisFrame));
+        if (Carried != null) { if (swing) Throw(wish); swing = false; }   // hands full: the strike button throws it
         if (swing && swingLeft <= SwingTime * 0.6f) bufferUntil = now + 20f / 60f;
         if (swingLeft <= 0f && dodgeLeft <= 0f && bufferUntil > now) { swingLeft = SwingTime; hitPending = true; bufferUntil = 0f; }
 
         // core.js walking uses the chapel speed and actor scale; combat.js slows guard and a swing.
         float mul = swingLeft > 0f ? (swingLeft > SwingTime * 0.35f ? 0.25f : 0.6f) : guarding ? 0.6f : 1f;
+        if (Carried != null && Carried.heavy) { sprint = false; mul *= 0.6f; jumpPressed = false; }   // a heavy load: slow, and no jumping
         Vector3 move = wish * (baseSpeed * actorPace * (crouch ? 0.45f : sprint ? 1f : 0.66f) * mul * dt);
         if (Sliding(ref move, dt)) jumpPressed = false;   // a slide carries him; no jumping out of it
 

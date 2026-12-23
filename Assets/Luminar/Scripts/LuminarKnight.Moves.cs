@@ -71,6 +71,9 @@ public sealed partial class LuminarKnight
         foreach (Transform c in transform) if (c != body) kids.Add(c);
         foreach (Transform c in kids) c.SetParent(body, true);
         rig = GetComponent<LuminarRig>();
+        carryPoint = new GameObject("Carry Point").transform;      // held in front, at the chest
+        carryPoint.SetParent(transform, false);
+        carryPoint.localPosition = new Vector3(0, 1.15f, 0.62f);
     }
 
     // crouch down, or stand back up (only if there's headroom); true when he ends up as asked
@@ -177,8 +180,11 @@ public sealed partial class LuminarKnight
     bool TryTraverse(Vector3 wish)
     {
         if (LuminarWaterBody.SurfaceAt(transform.position, out float surface) && surface - transform.position.y > LuminarMoves.SwimDepth)
-        { bool running = sprint && wish.sqrMagnitude > 0.25f; StartSwim(running ? wish.normalized : Vector3.zero); return true; }
-        if (Time.time < noGrabUntil) return false;
+        {
+            if (Carried != null) Drop(Vector3.zero);   // can't swim holding it
+            bool running = sprint && wish.sqrMagnitude > 0.25f; StartSwim(running ? wish.normalized : Vector3.zero); return true;
+        }
+        if (Time.time < noGrabUntil || Carried != null) return false;   // hands full: no climbing
         bool pushing = wish.sqrMagnitude > 0.25f;
         if (!pushing) { pushAt = -1f; return false; }
         Vector3 dir = wish.normalized, feet = transform.position;
@@ -509,7 +515,7 @@ public sealed partial class LuminarKnight
     // Z on the ground: sit where he stands
     bool TrySitOnGround()
     {
-        if (!SitKey() || !motor.isGrounded || swingLeft > 0f || dodgeLeft > 0f) return false;
+        if (!SitKey() || !motor.isGrounded || swingLeft > 0f || dodgeLeft > 0f || Carried != null) return false;
         ForceStand();
         standSpot = transform.position; seatedOnSomething = false;
         Seat(Moves.Sit, transform.position, transform.eulerAngles.y, 0f);
@@ -585,6 +591,7 @@ public sealed partial class LuminarKnight
     public void MountSteed(LuminarSteed steed)
     {
         if (Move != Moves.Free || steed == null || steed.Rider != null) return;
+        if (Carried != null) SetDown();
         ForceStand();
         Steed = steed;
         Move = Moves.Ride; modeSince = Time.time; vy = 0f; sprint = false;
@@ -613,5 +620,53 @@ public sealed partial class LuminarKnight
         Steed = null;
         motor.enabled = true;
         Move = Moves.Free; vy = -2f; noGrabUntil = Time.time + 0.3f; feedback = "";
+    }
+
+    // ---------- carrying, setting down, throwing ----------
+
+    Transform carryPoint;
+    public LuminarCarryable Carried { get; private set; }
+    public bool Carrying => Carried != null;
+
+    public bool PickUp(LuminarCarryable item)
+    {
+        if (item == null || Carried != null || Move != Moves.Free || item.Held || item.Broken) return false;
+        ForceStand();
+        Carried = item;
+        item.Hold(carryPoint, this);
+        feedback = item.heavy ? $"Carrying the {item.itemName}. E set it down" : $"Carrying the {item.itemName}. E set it down · J / click throw";
+        return true;
+    }
+
+    // set it down gently in front, on whatever's there (or at his feet if there's no room)
+    public void SetDown()
+    {
+        if (Carried == null) return;
+        Vector3 front = transform.position + transform.forward * 0.9f + Vector3.up * 1.2f;
+        Vector3 at = transform.position + transform.forward * 0.6f + Vector3.up * 0.3f;
+        if (!Physics.Raycast(transform.position + Vector3.up * 1.2f, transform.forward, 0.9f, Mask, NoTriggers)
+            && Physics.Raycast(front, Vector3.down, out RaycastHit g, 3f, Mask, NoTriggers))
+            at = g.point + Vector3.up * (Carried.HalfHeight + 0.02f);
+        LuminarCarryable item = Carried; Carried = null;
+        item.Place(at, transform.rotation);
+        feedback = "";
+    }
+
+    void Throw(Vector3 wish)
+    {
+        if (Carried == null) return;
+        if (Carried.heavy) { Drop(transform.forward * 1.5f); return; }   // too heavy to throw: a shove
+        Vector3 dir = wish.sqrMagnitude > 0.25f ? wish.normalized : transform.forward;
+        transform.rotation = Quaternion.LookRotation(dir);
+        LuminarCarryable item = Carried; Carried = null;
+        item.Release(dir * LuminarMoves.ThrowSpeed + Vector3.up * LuminarMoves.ThrowLift, this);
+        feedback = "Throw";
+    }
+
+    void Drop(Vector3 velocity)
+    {
+        if (Carried == null) return;
+        LuminarCarryable item = Carried; Carried = null;
+        item.Release(velocity, this);
     }
 }

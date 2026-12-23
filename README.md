@@ -97,6 +97,9 @@ Menu **7. Build Parkour Yard** makes a test scene with one station per move and 
 - Water over 1.25 m deep: you swim (sea, lakes, the middle of rivers). Space or Ctrl dives under: Space up, Ctrl down, about 20 s of breath, E picks things up off the bottom (a Find point with `underwater` ticked only shows while diving). Sprint into deep water for a head-first glide. Swim into a bank to climb out.
 - Z sits down anywhere (Z again lies down); E on a bench, chair, pew or bed sits or lies on it. Z, Space or walking gets up.
 - E by a horse mounts it (Bramble waits near the Hearthvale start). W A S D, V gallop, Space jumps a fence; Z or Ctrl gets down. Horses stop at deep water.
+- Carrying (`LuminarCarryable`): E picks up a pot or crate, E sets it down, strike (J / click) throws. Pots break on a hard
+  hit and give up what's inside (gold, a draught, or a hidden object such as a key: `reveal`); thrown things hurt what they hit.
+  Crates are heavy: slow to carry, can't be thrown, and hold down a `LuminarPressurePlate` (which opens bars, gates...).
 - Jumps forgive a little: just after running off an edge, or pressed just before landing.
 
 `Assets/Luminar/Scripts/LuminarMoves.cs` lists the measures, and the catacombs are built to its "build" numbers.

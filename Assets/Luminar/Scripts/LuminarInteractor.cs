@@ -53,6 +53,12 @@ public sealed class LuminarInteractor : MonoBehaviour
                 callback?.Invoke();
             }
         }
+        else if (player.Carrying)
+        {
+            // hands full: E sets it down (the strike button throws, in LuminarKnight)
+            if (use) player.SetDown();
+            else Prompt = player.Carried.heavy ? "E / Y Set down" : "E / Y Set down · J / X Throw";
+        }
         else if (chapel == null || !chapel.InFight)
         {
             var point = Nearest();

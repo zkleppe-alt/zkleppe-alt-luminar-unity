@@ -112,4 +112,36 @@ public static partial class LuminarSceneBuilder
         }
         Debug.Log($"[Luminar] {seats} seats and {beds} beds can be sat and lain on (E).");
     }
+
+    // something to pick up (E), set down (E) and throw (strike): a pot breaks and gives up what's inside; a crate is heavy
+    static LuminarCarryable MakeCarryable(Transform parent, Vector3 at, string label, bool heavy, Material m, List<LuminarUsePoint> points,
+                                          int gold = 0, bool potion = false)
+    {
+        GameObject go = GameObject.CreatePrimitive(heavy ? PrimitiveType.Cube : PrimitiveType.Cylinder);
+        go.name = label;
+        go.transform.SetParent(parent, false);
+        Vector3 size = heavy ? new Vector3(0.75f, 0.75f, 0.75f) : new Vector3(0.42f, 0.25f, 0.42f);   // a cylinder primitive is 2 tall
+        go.transform.position = at + Vector3.up * (heavy ? 0.38f : 0.26f);
+        go.transform.localScale = size;
+        go.GetComponent<Renderer>().sharedMaterial = m;
+        if (!heavy)   // a neck and a rim, so it reads as a pot
+        {
+            var neck = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            neck.name = "Neck"; neck.transform.SetParent(go.transform, false);
+            neck.transform.localPosition = new Vector3(0, 1.1f, 0); neck.transform.localScale = new Vector3(0.6f, 0.25f, 0.6f);
+            neck.GetComponent<Renderer>().sharedMaterial = m;
+            Object.DestroyImmediate(neck.GetComponent<Collider>());
+        }
+        var rb = go.AddComponent<Rigidbody>();
+        rb.mass = heavy ? 30f : 2f;
+        rb.interpolation = RigidbodyInterpolation.Interpolate;
+        var item = go.AddComponent<LuminarCarryable>();
+        item.itemName = label; item.heavy = heavy; item.breakable = !heavy; item.giveGold = gold; item.givePotion = potion;
+        var pt = new GameObject("Pick Up");
+        pt.transform.SetParent(go.transform, false);
+        var p = pt.AddComponent<LuminarUsePoint>();
+        p.action = LuminarUsePoint.ActionKind.PickUp; p.label = "the " + label; p.carry = item; p.reach = 1.7f;
+        points.Add(p);
+        return item;
+    }
 }
