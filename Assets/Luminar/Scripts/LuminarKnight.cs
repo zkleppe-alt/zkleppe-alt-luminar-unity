@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(CharacterController), typeof(LuminarHealth))]
-public sealed class LuminarKnight : MonoBehaviour
+public sealed partial class LuminarKnight : MonoBehaviour
 {
     public LuminarOrbit orbit;
     public LuminarClaw enemy;              // Current claw. Auto-picks the nearest living claw when empty or dead.
@@ -81,6 +81,10 @@ public sealed class LuminarKnight : MonoBehaviour
         if (wantsSprint) { sprint = !sprint; if (sprint) crouch = false; }
         if (wantsCrouch) { crouch = !crouch; if (crouch) sprint = false; }
 
+        // hanging, climbing or pulling himself up: the moves have the knight this frame (no sword, no guard)
+        bool jumpPressed = (k != null && k.spaceKey.wasPressedThisFrame) || (g != null && g.buttonSouth.wasPressedThisFrame);
+        if (Traversing) { guarding = false; swingLeft = dodgeLeft = bufferUntil = 0f; hitPending = false; TraverseUpdate(wish, axes, jumpPressed, wantsCrouch, dt); return; }
+
         bool guardInput = (m != null && m.rightButton.isPressed) || (k != null && k.kKey.isPressed) || (g != null && g.leftShoulder.isPressed);
         if (guardInput && !guarding) guardSince = now;
         guarding = guardInput;
@@ -126,8 +130,10 @@ public sealed class LuminarKnight : MonoBehaviour
         bool drink = (k != null && (k.qKey.wasPressedThisFrame || k.pKey.wasPressedThisFrame)) || (g != null && g.rightShoulder.wasPressedThisFrame);
         if (drink) DrinkPotion();
 
-        bool jump = (k != null && k.spaceKey.wasPressedThisFrame) || (g != null && g.buttonSouth.wasPressedThisFrame);
-        MoveWithGravity(move, jump && !rolledThisFrame, dt);
+        if (!rolledThisFrame) move = EdgeGuard(move, wish);
+        if (Traversing) return;   // crouched at an edge and kept going: he's lowered himself to hang
+        MoveWithGravity(move, jumpPressed && !rolledThisFrame, dt);
+        if (!rolledThisFrame && swingLeft <= 0f && TryTraverse(wish)) return;
 
         if (swingLeft <= 0f) return;
         swingLeft = Mathf.Max(0f, swingLeft - dt);
@@ -152,7 +158,13 @@ public sealed class LuminarKnight : MonoBehaviour
 
     void MoveWithGravity(Vector3 move, bool jump, float dt)
     {
-        if (motor.isGrounded && vy <= 0f) vy = jump ? JumpVelocity : -2f;
+        // a little forgiveness: jump just after running off an edge (coyote time), or just before landing (buffered)
+        float now = Time.time;
+        if (jump) jumpPressedAt = now;
+        if (motor.isGrounded) groundedAt = now;
+        if (now - groundedAt < LuminarMoves.Coyote && now - jumpPressedAt < LuminarMoves.Buffer && vy <= 0.5f)
+        { vy = JumpVelocity; jumpPressedAt = groundedAt = -9f; }
+        else if (motor.isGrounded && vy <= 0f) vy = -2f;
         move.y = vy * dt - 0.5f * Gravity * dt * dt;
         vy -= Gravity * dt;
         CollisionFlags touches = motor.Move(move);

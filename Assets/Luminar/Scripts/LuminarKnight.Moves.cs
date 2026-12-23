@@ -1,0 +1,268 @@
+using UnityEngine;
+
+// Parkour: climbing onto ledges, vaulting rails, catching a ledge mid-jump, hanging and shimmying along it, pulling up,
+// lowering himself over an edge, and climbing ivy and ladders. The measures are in LuminarMoves.
+//   Walk into a waist-high ledge: climb onto it.  Sprint at a low rail: vault it.
+//   Jump at a high ledge (or across a gap at one): catch it and hang.
+//   Hanging: W or Space pull up · A / D along the ledge · S or Ctrl let go.
+//   Crouch (Ctrl) and walk to an edge: he stops at it; keep walking and he lowers himself to hang.
+//   Walk into ivy or a ladder: climb. W / S up and down, A / D sideways (ivy), Space jump off, Ctrl let go; over the top by himself.
+public sealed partial class LuminarKnight
+{
+    public enum Moves { Free, Hang, Climb, Mantle }
+    public Moves Move { get; private set; }
+    public bool Traversing => Move != Moves.Free;
+
+    float groundedAt = -9f, jumpPressedAt = -9f, pushAt = -1f, dropAt = -1f, noGrabUntil, modeSince;
+    Vector3 wallN;          // the face he's on looks this way: out, toward him
+    float ledgeY;
+    Vector3 mFrom, mCtrl, mTo; float mT, mDur;
+
+    const float R = LuminarScale.ActorRadius;
+    const QueryTriggerInteraction NoTriggers = QueryTriggerInteraction.Ignore;
+    static int Mask => Physics.DefaultRaycastLayers;
+    static bool Solidish(Collider c) => c != null && !c.isTrigger && !(c is CharacterController);
+
+    // ---------- looking ----------
+
+    // A ledge ahead: the wall face (at the top), which way it faces, and the top, with room to stand up there.
+    bool FindLedge(Vector3 feet, Vector3 dir, float minUp, float maxUp, float reach, out Vector3 face, out Vector3 n, out float top, bool stand = true)
+    {
+        face = n = Vector3.zero; top = 0f;
+        dir.y = 0f; if (dir.sqrMagnitude < 1e-4f) return false; dir.Normalize();
+        Vector3 o = feet + Vector3.up * Mathf.Max(0.2f, minUp - 0.15f);
+        if (!Physics.Raycast(o, dir, out RaycastHit w, reach, Mask, NoTriggers) || !Solidish(w.collider)) return false;
+        n = w.normal; if (Mathf.Abs(n.y) > 0.45f) return false;
+        n.y = 0f; n.Normalize();
+        if (Vector3.Dot(n, dir) > -0.5f) return false;   // only a wall he's facing
+        Vector3 inside = w.point - n * 0.3f;
+        float startY = feet.y + maxUp + 0.5f;
+        if (!Physics.Raycast(new Vector3(inside.x, startY, inside.z), Vector3.down, out RaycastHit t, maxUp + 0.8f - minUp, Mask, NoTriggers)
+            || !Solidish(t.collider) || t.normal.y < 0.7f) return false;
+        top = t.point.y;
+        if (top < feet.y + minUp || top > feet.y + maxUp) return false;
+        face = new Vector3(w.point.x, top, w.point.z);
+        if (stand) return RoomToStand(face - n * (R + 0.15f));
+        // to hang from it there need only be a lip to hold: clear just above the edge
+        return !Physics.CheckSphere(face - n * 0.2f + Vector3.up * 0.3f, 0.15f, Mask, NoTriggers);
+    }
+
+    static bool RoomToStand(Vector3 feet) =>
+        !Physics.CheckCapsule(feet + Vector3.up * (R + 0.08f), feet + Vector3.up * (LuminarScale.KnightHeight - R), R * 0.95f, Mask, NoTriggers);
+
+    static bool RoomToHang(Vector3 feet) =>
+        !Physics.CheckCapsule(feet + Vector3.up * (R + 0.05f), feet + Vector3.up * (LuminarScale.KnightHeight - R), R * 0.85f, Mask, NoTriggers);
+
+    bool FindClimbable(Vector3 feet, Vector3 dir, float height, out Vector3 n, out float distance)
+    {
+        n = Vector3.zero; distance = 0f;
+        dir.y = 0f; if (dir.sqrMagnitude < 1e-4f) return false; dir.Normalize();
+        if (!Physics.Raycast(feet + Vector3.up * height, dir, out RaycastHit h, R + 0.5f, Mask, NoTriggers) || !Solidish(h.collider)) return false;
+        if (h.collider.GetComponentInParent<LuminarClimbable>() == null) return false;
+        n = h.normal; n.y = 0f; if (n.sqrMagnitude < 1e-4f) return false; n.Normalize();
+        distance = h.distance;
+        return Vector3.Dot(n, dir) < -0.5f;
+    }
+
+    bool Ladder(Vector3 feet, Vector3 dir)
+    {
+        return Physics.Raycast(feet + Vector3.up * 1.0f, dir, out RaycastHit h, R + 0.6f, Mask, NoTriggers)
+               && h.collider.GetComponentInParent<LuminarClimbable>() is LuminarClimbable c && c.ladder;
+    }
+
+    bool Held(ref float since, float seconds)
+    {
+        if (since < 0f) since = Time.time;
+        return Time.time - since >= seconds;
+    }
+
+    // ---------- starting a move (called after the ordinary walk) ----------
+
+    bool TryTraverse(Vector3 wish)
+    {
+        if (Time.time < noGrabUntil) return false;
+        bool pushing = wish.sqrMagnitude > 0.25f;
+        if (!pushing) { pushAt = -1f; return false; }
+        Vector3 dir = wish.normalized, feet = transform.position;
+
+        if (FindClimbable(feet, dir, 1.0f, out Vector3 cn, out _))
+        {
+            if (!motor.isGrounded || Held(ref pushAt, LuminarMoves.PushToClimb)) { StartClimb(cn); return true; }
+            return false;
+        }
+        if (motor.isGrounded)
+        {
+            if (FindLedge(feet, dir, LuminarMoves.StepUp, LuminarMoves.ClimbOnMax, R + 0.35f, out Vector3 face, out Vector3 n, out float top))
+            {
+                if (sprint && top - feet.y <= LuminarMoves.VaultMax && TryVault(feet, face, n, top)) return true;
+                if (Held(ref pushAt, LuminarMoves.PushToClimb)) { StartMantle(face, n, top, 0.32f); return true; }
+                return false;
+            }
+            pushAt = -1f;
+            return false;
+        }
+        // in the air: climb straight onto something low, or catch a ledge at hand height
+        if (vy < 3.5f)
+        {
+            if (FindLedge(feet, dir, 0.3f, 1.55f, R + 0.45f, out Vector3 face, out Vector3 n, out float top))
+            { StartMantle(face, n, top, 0.28f); return true; }
+            if (FindLedge(feet, dir, 1.55f, LuminarMoves.HangReach + 0.35f, R + 0.45f, out face, out n, out top, stand: false))
+                return StartHang(face, n, top);
+        }
+        return false;
+    }
+
+    // crouched at an edge: stop there; keep going and he lowers himself over it to hang
+    Vector3 EdgeGuard(Vector3 move, Vector3 wish)
+    {
+        if (!crouch || !motor.isGrounded || wish.sqrMagnitude < 0.05f) { dropAt = -1f; return move; }
+        Vector3 dir = wish.normalized, feet = transform.position;
+        if (Physics.Raycast(feet + dir * (R + 0.2f) + Vector3.up * 0.3f, Vector3.down, 1.1f, Mask, NoTriggers)) { dropAt = -1f; return move; }
+        feedback = "At the edge. Keep going to lower yourself over.";
+        if (Held(ref dropAt, LuminarMoves.PushToDrop)
+            && Physics.Raycast(feet + dir * (R + 0.6f) + Vector3.down * 0.3f, -dir, out RaycastHit e, R + 0.8f, Mask, NoTriggers)
+            && Solidish(e.collider) && Vector3.Dot(e.normal, dir) > 0.5f)
+        {
+            Vector3 n = e.normal; n.y = 0f; n.Normalize();
+            dropAt = -1f;
+            if (StartHang(new Vector3(e.point.x, feet.y, e.point.z), n, feet.y)) return Vector3.zero;
+        }
+        float ahead = Vector3.Dot(move, dir);
+        return ahead > 0f ? move - dir * ahead : move;
+    }
+
+    bool StartHang(Vector3 face, Vector3 n, float top)
+    {
+        Vector3 feet = face + n * (R + 0.04f); feet.y = top - LuminarMoves.HangReach;
+        // ground right under him: it's a ledge to climb from standing, not one to hang from
+        if (Physics.Raycast(feet + Vector3.up * LuminarMoves.HangReach, Vector3.down, out RaycastHit g, LuminarMoves.HangReach - 0.05f, Mask, NoTriggers) && Solidish(g.collider))
+        {
+            if (top - g.point.y <= LuminarMoves.ClimbOnMax + 0.2f) { StartMantle(face, n, top, 0.32f); return true; }
+            return false;
+        }
+        if (!RoomToHang(feet)) return false;
+        Move = Moves.Hang; modeSince = Time.time; wallN = n; ledgeY = top; vy = 0f; sprint = false; crouch = false;
+        Pose(feet, -n);
+        feedback = "Hanging. W / Space pull up · A / D along · S / Ctrl let go";
+        return true;
+    }
+
+    void StartMantle(Vector3 face, Vector3 n, float top, float seconds)
+    {
+        Move = Moves.Mantle; modeSince = Time.time; vy = 0f; crouch = false;
+        mFrom = transform.position;
+        mTo = face - n * (R + 0.15f); mTo.y = top + 0.02f;
+        mCtrl = new Vector3(mFrom.x, top + 0.35f, mFrom.z);
+        mT = 0f; mDur = Mathf.Max(0.15f, seconds);
+        transform.rotation = Quaternion.LookRotation(-n);
+        motor.enabled = false;
+        feedback = "Climb";
+    }
+
+    bool TryVault(Vector3 feet, Vector3 face, Vector3 n, float top)
+    {
+        // thin enough to go over: the far side drops back down within a vault's width
+        Vector3 beyond = face - n * LuminarMoves.VaultThick;
+        if (!Physics.Raycast(new Vector3(beyond.x, top + 0.3f, beyond.z), Vector3.down, out RaycastHit land, top - feet.y + 1.2f, Mask, NoTriggers)) return false;
+        if (land.point.y > top - 0.4f || !RoomToStand(land.point)) return false;
+        Move = Moves.Mantle; modeSince = Time.time; vy = 0f;
+        mFrom = feet; mTo = land.point + Vector3.up * 0.02f;
+        Vector3 over = face - n * 0.35f; mCtrl = new Vector3(over.x, top + 0.7f, over.z);
+        mT = 0f; mDur = 0.38f;
+        transform.rotation = Quaternion.LookRotation(-n);
+        motor.enabled = false;
+        feedback = "Vault";
+        return true;
+    }
+
+    void StartClimb(Vector3 n)
+    {
+        Move = Moves.Climb; modeSince = Time.time; wallN = n; vy = 0f; sprint = false; crouch = false;
+        transform.rotation = Quaternion.LookRotation(-n);
+        feedback = Ladder(transform.position, -n) ? "Ladder. W / S up and down · Space jump off · Ctrl let go"
+                                                  : "Climbing. W / S / A / D · Space jump off · Ctrl let go";
+    }
+
+    void Pose(Vector3 feet, Vector3 facing)
+    {
+        motor.enabled = false;
+        transform.SetPositionAndRotation(feet, Quaternion.LookRotation(facing));
+        motor.enabled = true;
+    }
+
+    void LetGo(float push)
+    {
+        Move = Moves.Free; vy = 0f; noGrabUntil = Time.time + 0.4f;
+        if (motor.enabled && push > 0f) motor.Move(wallN * push);
+    }
+
+    // ---------- while hanging, climbing or pulling up ----------
+
+    void TraverseUpdate(Vector3 wish, Vector2 axes, bool jumpPressed, bool crouchPressed, float dt)
+    {
+        if (Move == Moves.Mantle)
+        {
+            mT += dt / mDur;
+            float u = Mathf.Clamp01(mT), e = u * u * (3f - 2f * u);
+            Vector3 a = Vector3.Lerp(mFrom, mCtrl, e), b = Vector3.Lerp(mCtrl, mTo, e);
+            transform.position = Vector3.Lerp(a, b, e);
+            if (u >= 1f) { transform.position = mTo; motor.enabled = true; Move = Moves.Free; vy = -2f; groundedAt = Time.time; }
+            return;
+        }
+
+        Vector3 feet = transform.position;
+        if (Move == Moves.Hang)
+        {
+            Vector3 along = Vector3.Cross(Vector3.up, wallN);      // sideways along the wall
+            float side = Vector3.Dot(wish, along), into = Vector3.Dot(wish, -wallN);
+            if (crouchPressed || into < -0.6f) { crouch = false; LetGo(0.12f); feedback = "Let go"; return; }
+            if (jumpPressed || (into > 0.6f && Time.time - modeSince > 0.3f))
+            {
+                Vector3 face = feet - wallN * (R + 0.04f); face.y = ledgeY;
+                if (RoomToStand(face - wallN * (R + 0.15f))) { StartMantle(face, wallN, ledgeY, 0.5f); return; }
+                feedback = "No room to stand up there.";
+            }
+            if (Mathf.Abs(side) > 0.2f)
+            {
+                Vector3 step = feet + along * (Mathf.Sign(side) * Mathf.Min(1f, Mathf.Abs(side)) * LuminarMoves.ShimmySpeed * dt);
+                if (FindLedge(step, -wallN, LuminarMoves.HangReach - 0.45f, LuminarMoves.HangReach + 0.3f, R + 0.5f, out Vector3 f2, out Vector3 n2, out float t2, stand: false))
+                {
+                    Vector3 p = f2 + n2 * (R + 0.04f); p.y = t2 - LuminarMoves.HangReach;
+                    if (RoomToHang(p)) { wallN = n2; ledgeY = t2; Pose(p, -n2); }
+                }
+            }
+            return;
+        }
+
+        // climbing ivy or a ladder
+        bool ladder = Ladder(feet, -wallN);
+        if (crouchPressed) { crouch = false; LetGo(0.15f); feedback = "Let go"; return; }
+        if (jumpPressed)
+        {
+            Move = Moves.Free; noGrabUntil = Time.time + 0.45f;
+            motor.Move(wallN * 0.4f);
+            transform.rotation = Quaternion.LookRotation(wallN);
+            vy = JumpVelocity * 0.6f;
+            feedback = "Jump off";
+            return;
+        }
+        float upIn = axes.y, sideIn = ladder ? 0f : axes.x;
+        Vector3 right = transform.right;
+        Vector3 delta = Vector3.up * (upIn * LuminarMoves.ClimbSpeed * dt) + right * (sideIn * LuminarMoves.ClimbSpeed * 0.75f * dt);
+        Vector3 next = feet + delta;
+        if (FindClimbable(next, -wallN, 1.0f, out Vector3 n, out float dist))
+        {
+            wallN = n;
+            Vector3 hold = -wallN * (dist - (R + 0.05f));            // keep a hand's distance from the surface
+            motor.Move(delta + hold);
+            transform.rotation = Quaternion.LookRotation(-wallN);
+            if (upIn < -0.1f && motor.isGrounded) { Move = Moves.Free; feedback = ""; }
+            return;
+        }
+        if (upIn > 0.1f)    // run out of ivy going up: over the top
+        {
+            if (FindLedge(feet, -wallN, 0.3f, 2.4f, R + 0.6f, out Vector3 face, out Vector3 n3, out float top)) { StartMantle(face, n3, top, 0.45f); return; }
+        }
+        else if (upIn < -0.1f && Physics.Raycast(feet + Vector3.up * 0.1f, Vector3.down, 0.35f, Mask, NoTriggers)) { Move = Moves.Free; feedback = ""; }
+    }
+}

@@ -85,6 +85,18 @@ python3 Tools/world/build_world.py
 
 and run menu 6 again. Nothing is sculpted by hand, so the plan stays the single source of truth.
 
+## Moves (parkour) and the parkour yard
+
+Menu **7. Build Parkour Yard** makes a test scene with one station per move and a sign at each (E to read).
+
+- Walk into a ledge up to 1.3 m: climb onto it. Sprint (V) at a rail or low wall: vault it.
+- Jump at a ledge up to 2.9 m (or across a gap at one): catch it and hang. Hanging: W / Space pull up, A / D shimmy, S / Ctrl let go.
+- Crouch (Ctrl) at an edge: you stop there; keep walking and you lower yourself to hang.
+- Ivy and ladders (`LuminarClimbable`): walk into them to climb; over the top by yourself; Space jumps off.
+- Jumps forgive a little: just after running off an edge, or pressed just before landing.
+
+`Assets/Luminar/Scripts/LuminarMoves.cs` lists the measures, and the catacombs are built to its "build" numbers.
+
 ## If `git pull` fails or you unzipped files by hand
 
 This puts your copy exactly in step with GitHub. It only touches the project's own files, never your Unity settings, packages or the graphics files you copied in:

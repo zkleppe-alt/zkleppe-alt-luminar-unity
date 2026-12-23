@@ -11,11 +11,13 @@ public sealed class LuminarFallGuard : MonoBehaviour
     float fallingFor;
     string note; float noteUntil;
 
-    void Awake() { motor = GetComponent<CharacterController>(); lastSafe = transform.position; }
+    LuminarKnight knight;
+    void Awake() { motor = GetComponent<CharacterController>(); knight = GetComponent<LuminarKnight>(); lastSafe = transform.position; }
 
     void LateUpdate()
     {
         if (!motor.enabled) { fallingFor = 0; return; }     // carried by the lift, or teleporting
+        if (knight != null && knight.Traversing) { fallingFor = 0; return; }   // hanging from a ledge or on the ivy: not falling
         if (motor.isGrounded) { lastSafe = transform.position; fallingFor = 0; return; }
         fallingFor += Time.deltaTime;
         Terrain t = Terrain.activeTerrain;

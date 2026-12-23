@@ -1,0 +1,128 @@
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using System.Collections.Generic;
+using Object = UnityEngine.Object;
+
+// Menu 7: the parkour yard. One station for each move, built to the measures in LuminarMoves, with a signpost at each
+// to read (E). Test the moves here before they go into the catacombs.
+public static partial class LuminarSceneBuilder
+{
+    [MenuItem("Luminar/7. Build Parkour Yard (test the moves)", priority = 7)]
+    public static void BuildParkourYard()
+    {
+        if (!TmpReady()) return;
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        int wallLayer = EnsureLayer(WallLayerName);
+        Scene scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+        AfternoonLight();
+
+        GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+        ground.name = "Ground";
+        ground.transform.localScale = new Vector3(12, 1, 8);
+        ground.GetComponent<Renderer>().sharedMaterial = Matte("Look Grass", Grass);
+
+        Transform yard = new GameObject("Parkour Yard").transform;
+        Material stone = Matte("Yard Stone", SunlitStone), timber = Matte("Look Timber", WarmTimber);
+        Material dark = Matte("Yard Dark Stone", new Color(0.45f, 0.42f, 0.40f));
+        Material ivy = Matte("Yard Ivy", new Color(0.26f, 0.45f, 0.18f));
+        Material mark = Matte("Yard Mark", new Color(0.86f, 0.70f, 0.30f));
+        var signs = new List<LuminarUsePoint>();
+
+        // the piece's base sits on y; size is width (x), height, depth (z)
+        GameObject Block(string name, float x, float y, float z, float w, float h, float d, Material m)
+            => Solid(name, yard, new Vector3(x, y + h / 2f, z), new Vector3(w, h, d), Quaternion.identity, m, wallLayer);
+
+        void Sign(float x, string title, params string[] lines)
+        {
+            Block(title + " Sign Post", x - 2.2f, 0, -2.5f, 0.15f, 1.3f, 0.15f, timber).GetComponent<Collider>().enabled = false;
+            Solid(title + " Sign", yard, new Vector3(x - 2.2f, 1.35f, -2.5f), new Vector3(0.9f, 0.5f, 0.06f), Quaternion.identity, timber);
+            var go = new GameObject(title + " (read)");
+            go.transform.SetParent(yard, false);
+            go.transform.position = new Vector3(x - 2.2f, 0, -3.0f);
+            var p = go.AddComponent<LuminarUsePoint>();
+            p.action = LuminarUsePoint.ActionKind.Talk; p.verb = "Read"; p.label = title; p.lines = lines; p.reach = 2.2f;
+            signs.Add(p);
+        }
+
+        // 1. Climb on: walk into them
+        float sx = -30f;
+        Sign(sx, "Climbing on", "Walk into a ledge up to about 1.3 m and keep walking: you climb onto it.",
+             "These are 0.6, 0.9 and 1.2 m. Anything under 0.45 m you just step up.");
+        Block("Climb 0.6", sx - 3f, 0, 2f, 2f, 0.6f, 2f, stone);
+        Block("Climb 0.9", sx, 0, 2f, 2f, 0.9f, 2f, stone);
+        Block("Climb 1.2", sx + 3f, 0, 2f, 2f, 1.2f, 2f, stone);
+        Block("Climb 1.2 then 2.4", sx, 0, 6f, 6f, 1.2f, 2f, stone);
+        Block("Climb 2.4", sx, 1.2f, 7.5f, 6f, 1.2f, 1f, stone);
+
+        // 2. Vault: sprint at them
+        sx = -19f;
+        Sign(sx, "Vaulting", "Sprint (V) at a rail or a low wall and you vault it.",
+             "Walk into it instead and you climb on top. The rail is 1.0 m, the wall 0.9 m high and 0.8 m thick.");
+        Block("Rail", sx, 0, 2.5f, 3.5f, 1.0f, 0.25f, timber);
+        Block("Low Wall", sx, 0, 7f, 3.5f, 0.9f, 0.8f, stone);
+        Block("Rail 2", sx, 0, 11.5f, 3.5f, 1.0f, 0.25f, timber);
+
+        // 3. Gaps
+        sx = -8f;
+        Sign(sx, "Jumping gaps", "Platforms 1.2 m high: climb on, then jump the gaps.",
+             "The first gap (1.8 m) you can jump walking. The second (2.8 m) needs a sprint (V).",
+             "The last platform is higher, 3.2 m across: jump and catch its edge, then pull up (W or Space).",
+             "Fall short and you'll usually catch the edge anyway.");
+        Block("Gap Platform 1", sx, 0, 1.5f, 3f, 1.2f, 3f, stone);
+        Block("Gap Platform 2", sx, 0, 1.5f + 3f + 1.8f, 3f, 1.2f, 3f, stone);
+        Block("Gap Platform 3", sx, 0, 1.5f + 6f + 1.8f + 2.8f, 3f, 1.2f, 3f, stone);
+        Block("Gap Platform 4 (catch it)", sx, 0, 1.5f + 9f + 1.8f + 2.8f + 3.2f, 3f, 2.4f, 3f, dark);
+        Block("Gap Mark 1", sx, 0, 1.5f + 1.5f + 0.9f, 3f, 0.02f, 1.8f, mark).GetComponent<Collider>().enabled = false;
+
+        // 4. Catch a ledge from the ground
+        sx = 4f;
+        Sign(sx, "Catching a ledge", "Jump at a high wall to catch its edge and hang.",
+             "Then W or Space pulls you up, A / D moves you along, S or Ctrl lets go.",
+             "These are 2.0, 2.5 and 2.9 m: 2.9 m is as high as a jump reaches.");
+        Block("Ledge 2.0", sx - 3.5f, 0, 2f, 3f, 2.0f, 1.5f, stone);
+        Block("Ledge 2.5", sx, 0, 2f, 3f, 2.5f, 1.5f, stone);
+        Block("Ledge 2.9", sx + 3.5f, 0, 2f, 3f, 2.9f, 1.5f, dark);
+
+        // 5. Shimmy: a long wall with a low roof over the middle, so the middle can only be crossed hanging
+        sx = 17f;
+        Sign(sx, "Shimmying", "Catch the wall's edge at the left end and move along it with A / D.",
+             "Over the middle a roof leaves no room to stand, so you can't pull up there: keep going to the right end.",
+             "From the top, crouch (Ctrl) and walk off the front edge: you stop, then lower yourself to hang.");
+        Block("Shimmy Wall", sx, 0, 3f, 10f, 2.4f, 1.2f, stone);
+        Block("Shimmy Roof", sx, 3.0f, 3f, 4f, 0.4f, 1.6f, dark);
+        foreach (int s in new[] { -1, 1 }) Block("Shimmy Roof Post", sx + s * 1.8f, 2.4f, 3.4f, 0.3f, 0.6f, 0.3f, timber);
+
+        // 6. Ivy and a ladder
+        sx = 30f;
+        Sign(sx, "Ivy and ladders", "Walk into the ivy or the ladder and you climb.",
+             "W / S up and down; on ivy A / D sideways too. At the top you climb over by yourself.",
+             "Space jumps off backwards; Ctrl lets go.");
+        Block("Ivy Tower", sx - 2.5f, 0, 3f, 3f, 5f, 3f, stone);
+        var ivyPanel = Block("Ivy", sx - 2.5f, 0.3f, 1.45f, 2.4f, 4.6f, 0.12f, ivy);
+        ivyPanel.AddComponent<LuminarClimbable>();
+        Block("Ladder Tower", sx + 2.5f, 0, 3f, 3f, 4f, 3f, stone);
+        var ladder = Block("Ladder", sx + 2.5f, 0, 1.42f, 0.7f, 4.0f, 0.1f, timber);
+        ladder.AddComponent<LuminarClimbable>().ladder = true;
+        ladder.GetComponent<Renderer>().enabled = false;       // the collider; the rails and rungs are the look
+        foreach (int s in new[] { -1, 1 })
+            Solid("Ladder Rail", ladder.transform.parent, new Vector3(sx + 2.5f + s * 0.32f, 2.0f, 1.36f), new Vector3(0.07f, 4.0f, 0.07f), Quaternion.identity, timber).GetComponent<Collider>().enabled = false;
+        for (float y = 0.3f; y < 4f; y += 0.35f)
+            Solid("Ladder Rung", yard, new Vector3(sx + 2.5f, y, 1.36f), new Vector3(0.62f, 0.05f, 0.05f), Quaternion.identity, timber).GetComponent<Collider>().enabled = false;
+
+        LuminarKnight knight = MakeKnight(new Vector3(0, 0, -8));
+        Wire(knight, new LuminarClaw[0], wallLayer);
+        knight.enemy = null;
+        knight.showDebugHud = false;
+        var interactor = knight.gameObject.AddComponent<LuminarInteractor>();
+        interactor.walls = 1 << wallLayer;
+        interactor.points = signs.ToArray();
+        knight.interactions = interactor;
+        knight.gameObject.AddComponent<LuminarFallGuard>();
+        knight.orbit.distance = 5.2f;
+        BuildHud(knight, interactor, null, mockupLayout: true, questTitle: "The parkour yard",
+                 questStep: "Six stations, left to right. Read each sign (E). V sprint, Ctrl crouch, Space jump.");
+        Save(scene, "ParkourYard");
+    }
+}
