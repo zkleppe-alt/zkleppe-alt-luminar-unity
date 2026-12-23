@@ -12,6 +12,122 @@
   "d": 27.0,
   "yaw": 0.0
  },
+ "market": {
+  "weekday": 1,
+  "stalls": [
+   {
+    "goods": "cakes",
+    "seller": {
+     "name": "Dorcas",
+     "look": "peasantF",
+     "lines": [
+      "Honey cakes! Martha’s recipe, Hester’s honey — Hearthvale’s own, you’ll not find them anywhere else."
+     ]
+    },
+    "buy": {
+     "label": "a honey cake",
+     "price": 10,
+     "lines": [
+      "There you are, still warm. It’ll put the strength back in you."
+     ]
+    }
+   },
+   {
+    "goods": "cheese",
+    "seller": {
+     "name": "Simeon the cheesemonger",
+     "look": "elder",
+     "lines": [
+      "Goat’s cheese from Hannah’s herd, cow’s from the downs. Try a crumb. Go on.",
+      "Forty years at markets and I still can’t resist a sample myself."
+     ]
+    }
+   },
+   {
+    "goods": "cloth",
+    "seller": {
+     "name": "Lydia the cloth seller",
+     "look": "peasantF",
+     "lines": [
+      "Purple from the south and Naomi’s blue from the lane. Feel that weave.",
+      "My namesake sold purple in Thyatira and opened her house to the apostles. I open my stall to anybody."
+     ]
+    }
+   },
+   {
+    "goods": "fish",
+    "seller": {
+     "name": "Old Zebedee",
+     "look": "elder",
+     "lines": [
+      "Fresh from the lake this morning. My sons wanted to be fishers of men. I stuck with fish.",
+      "Eels, perch, a pike the size of your arm. Ask the Ferriers — they ferried me over."
+     ]
+    }
+   },
+   {
+    "goods": "veg",
+    "seller": {
+     "name": "Jem, Farmer Eli’s boy",
+     "look": "child",
+     "lines": [
+      "Peas, beans, onions, the first apples! Pa says shout louder. PEAS! BEANS!",
+      "Ma’s on the porch shelling more. We never run out of peas."
+     ]
+    }
+   },
+   {
+    "goods": "pedlar",
+    "seller": {
+     "name": "Tamsin the pedlar",
+     "look": "peasantF",
+     "lines": [
+      "Ribbons, bells, a little brass compass that always points home — or so the man said who sold it me.",
+      "I’m only here on market days. Monday Hearthvale, Tuesday Ironhold, and on round the roads. Look for my cart."
+     ]
+    }
+   }
+  ],
+  "games": [
+   {
+    "kind": "strength",
+    "name": "the Test of Strength",
+    "x": -13.280000000000001,
+    "z": -20.080000000000002
+   },
+   {
+    "kind": "rings",
+    "name": "Ring Toss",
+    "x": -19.28,
+    "z": -11.580000000000002
+   }
+  ],
+  "folk": [
+   {
+    "name": "A villager at the stalls",
+    "look": "peasant",
+    "x": -28.78,
+    "z": -9.580000000000002,
+    "lines": [
+     "Monday’s the best day of the week. Don’t tell the pastor."
+    ]
+   },
+   {
+    "name": "A woman with a basket",
+    "look": "peasantF",
+    "x": -22.28,
+    "z": -22.580000000000002,
+    "lines": [
+     "Cheese, then cloth, then a honey cake for walking home. That’s the order. Always."
+    ]
+   }
+  ],
+  "notice": [
+   "MARKET DAY — every Monday on the square, morning till evening.",
+   "Honey cakes, cheese, cloth, fish, the season’s vegetables, and the pedlar’s cart.",
+   "Fair games by the stage: the Test of Strength and Ring Toss. No wagers. — The Elders of Hearthvale"
+  ]
+ },
  "buildings": [
   {
    "kind": "chapel",

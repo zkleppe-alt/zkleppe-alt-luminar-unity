@@ -123,7 +123,7 @@ public static partial class LuminarSceneBuilder
             knight.orbit.yawStart = 35f;
             knight.transform.rotation = Quaternion.Euler(0, 35f, 0);
 
-            BuildHud(knight, interactor, null, mockupLayout: true, questTitle: "The new Luminar", questStep: "Explore Hearthvale: E to talk or knock. N for dusk or dawn. F to fly, T to travel.");
+            BuildHud(knight, interactor, null, mockupLayout: true, questTitle: "The new Luminar", questStep: "Explore Hearthvale: E to talk, look, rest. N dusk or dawn, M market day. F fly, T travel.");
         }
         finally { EditorUtility.ClearProgressBar(); }
         Save(scene, "LuminarWorld");

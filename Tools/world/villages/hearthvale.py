@@ -350,7 +350,30 @@ for b in B:
             problems.append(f"{b['name']} intrudes on the square"); break
 print("problems:", problems or "none")
 
-out = dict(village="Hearthvale", centre=[CX, V["y"], CZ], square=SQUARE, buildings=B, lanes=[dict(points=[round(float(v), 2) for p in L for v in p]) for L in LANES],
+# --- market day (browser V309): Mondays on the square, morning till evening. One seller to a stall (by stall number),
+# Hearthvale's own speciality (honey cakes, they heal), the pedlar, two fair games, and folk come to look.
+MARKET = dict(weekday=1, stalls=[
+    dict(goods="cakes", seller=dict(name="Dorcas", look="peasantF", lines=[
+        "Honey cakes! Martha’s recipe, Hester’s honey — Hearthvale’s own, you’ll not find them anywhere else."]),
+        buy=dict(label="a honey cake", price=10, lines=["There you are, still warm. It’ll put the strength back in you."])),
+    dict(goods="cheese", seller=dict(name="Simeon the cheesemonger", look="elder", lines=[
+        "Goat’s cheese from Hannah’s herd, cow’s from the downs. Try a crumb. Go on.", "Forty years at markets and I still can’t resist a sample myself."])),
+    dict(goods="cloth", seller=dict(name="Lydia the cloth seller", look="peasantF", lines=[
+        "Purple from the south and Naomi’s blue from the lane. Feel that weave.", "My namesake sold purple in Thyatira and opened her house to the apostles. I open my stall to anybody."])),
+    dict(goods="fish", seller=dict(name="Old Zebedee", look="elder", lines=[
+        "Fresh from the lake this morning. My sons wanted to be fishers of men. I stuck with fish.", "Eels, perch, a pike the size of your arm. Ask the Ferriers — they ferried me over."])),
+    dict(goods="veg", seller=dict(name="Jem, Farmer Eli’s boy", look="child", lines=[
+        "Peas, beans, onions, the first apples! Pa says shout louder. PEAS! BEANS!", "Ma’s on the porch shelling more. We never run out of peas."])),
+    dict(goods="pedlar", seller=dict(name="Tamsin the pedlar", look="peasantF", lines=[
+        "Ribbons, bells, a little brass compass that always points home — or so the man said who sold it me.",
+        "I’m only here on market days. Monday Hearthvale, Tuesday Ironhold, and on round the roads. Look for my cart."])),
+], games=[dict(kind="strength", name="the Test of Strength", x=SQUARE["x"] + 9.5, z=SQUARE["z"] - 4.0),
+          dict(kind="rings", name="Ring Toss", x=SQUARE["x"] + 3.5, z=SQUARE["z"] + 4.5)],
+   folk=[dict(name="A villager at the stalls", look="peasant", x=SQUARE["x"] - 6.0, z=SQUARE["z"] + 6.5, lines=["Monday’s the best day of the week. Don’t tell the pastor."]),
+         dict(name="A woman with a basket", look="peasantF", x=SQUARE["x"] + 0.5, z=SQUARE["z"] - 6.5, lines=["Cheese, then cloth, then a honey cake for walking home. That’s the order. Always."])],
+   notice=["MARKET DAY — every Monday on the square, morning till evening.", "Honey cakes, cheese, cloth, fish, the season’s vegetables, and the pedlar’s cart.", "Fair games by the stage: the Test of Strength and Ring Toss. No wagers. — The Elders of Hearthvale"])
+
+out = dict(village="Hearthvale", centre=[CX, V["y"], CZ], square=SQUARE, market=MARKET, buildings=B, lanes=[dict(points=[round(float(v), 2) for p in L for v in p]) for L in LANES],
            palisade=PALISADE, folk=FOLK)
 json.dump(out, open(os.path.join(HERE, "hearthvale.json"), "w"), indent=1, ensure_ascii=False)
 print(len(B), "buildings,", len(LANES), "lanes,", len(FOLK), "folk")

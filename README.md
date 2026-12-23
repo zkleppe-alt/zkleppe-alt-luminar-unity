@@ -131,3 +131,9 @@ python3 Tools/export_chapels.py /path/to/your/3dlumi/checkout
 
 - The cottages: a deep one gets the hall and two bedrooms behind; a shallow one (the Weaver's, Widow Ruth's, the Beekeeper's) one bedroom beside the hall, the hearth on the back wall. Beds in small rooms lie along the room so the doorway stays clear.
 - New folk and finds: Pip at Martha's Bakehouse (the first loaf), Naomi the weaver, Joel the carpenter, Farmer Eli, Widow Ruth (Samuel's chair), Amos the shepherd (his crook), Hester the beekeeper (honey), Tobias the miller.
+
+### Market day
+- Mondays on the square, morning till evening (browser V309). The village clock now counts days: the HUD's top right shows the day. The game starts on a Monday morning; M jumps to the next market morning, N to dusk or dawn.
+- Six stalls open: Dorcas's honey cakes (Hearthvale's own; buy one for 10 gold, it heals), Simeon's cheese, Lydia's cloth, Old Zebedee's fish, Jem's vegetables, and Tamsin the pedlar's cart. Bunting across the square, folk come to look. The rest of the week the stalls are shuttered.
+- Fair games by the stage (no wagers): the Test of Strength (strike past 92% to ring the bell) and Ring Toss (three ringers from six). A win gives a honey cake, once a market day.
+- Read the notice board on the square for when.

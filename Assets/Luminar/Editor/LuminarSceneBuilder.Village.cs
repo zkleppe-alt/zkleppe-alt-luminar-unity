@@ -12,13 +12,18 @@ using Object = UnityEngine.Object;
 // 2.8 m doors and 1.45 m windows; footprints from the layout are already x1.6 the browser's.
 public static partial class LuminarSceneBuilder
 {
-    [Serializable] class VillageLayout { public string village; public float[] centre; public VSquare square; public VBuilding[] buildings; public VLane[] lanes; public VPalisade palisade; public VFolk[] folk; }
+    [Serializable] class VillageLayout { public string village; public float[] centre; public VSquare square; public VMarket market; public VBuilding[] buildings; public VLane[] lanes; public VPalisade palisade; public VFolk[] folk; }
     [Serializable] class VSquare { public float x, z, w, d, yaw; }
     [Serializable] class VBuilding { public string kind, name, resident; public float x, z, yaw, w, d; public int storeys; public bool balcony; public float[] wheel; public string[] lines; public VHome home; public VFolk[] folk; }
     [Serializable] class VHome { public string id, trade; public string[] bedrooms; public VHomeFolk[] folk; public VHomeFind find; }
     [Serializable] class VHomeFolk { public string name, look, at; public string[] lines; }
     [Serializable] class VHomeFind { public string kind, who, give, journal, at; public string[] lines; }
     [Serializable] class VLane { public float[] points; }
+    [Serializable] class VMarket { public int weekday; public VMarketStall[] stalls; public VMarketGame[] games; public VMarketFolk[] folk; public string[] notice; }
+    [Serializable] class VMarketStall { public string goods; public VFolk seller; public VMarketBuy buy; }
+    [Serializable] class VMarketBuy { public string label; public int price; public string[] lines; }
+    [Serializable] class VMarketGame { public string kind, name; public float x, z; }
+    [Serializable] class VMarketFolk { public string name, look; public float x, z; public string[] lines; }
     [Serializable] class VPalisade { public float radius, from_deg, to_deg, gate_deg, gate_width; }
     [Serializable] class VFolk { public string name, look, at; public bool sit, work, top, night; public string[] lines; }
 
@@ -1425,7 +1430,7 @@ public static partial class LuminarSceneBuilder
         f.Put("Bucket", new Vector3(0.3f, 1.4f, 0), new Vector3(0.3f, 0.3f, 0.3f), vTimber, default, false);
     }
 
-    static void Stall(Transform parent, VBuilding b, Vector3 c, Terrain terrain, int index)
+    static Frame Stall(Transform parent, VBuilding b, Vector3 c, Terrain terrain, int index)
     {
         Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w, b.d, terrain, -1, 0.06f);
         float W = b.w, D = b.d;
@@ -1434,8 +1439,8 @@ public static partial class LuminarSceneBuilder
                 f.Put("Stall Post", new Vector3(sx * (W / 2 - 0.1f), sz > 0 ? 1.35f : 1.6f, sz * (D / 2 - 0.1f)), new Vector3(0.14f, sz > 0 ? 2.7f : 3.2f, 0.14f), vTimber);
         f.Put("Counter", new Vector3(0, 0.5f, D / 2 - 0.3f), new Vector3(W, 1.0f, 0.5f), vPlank);
         f.Put("Awning", new Vector3(0, 3.0f, 0.1f), new Vector3(W + 0.4f, 0.06f, D + 0.6f), index % 2 == 0 ? vAwningA : vAwningB, new Vector3(-12, 0, 0), false);
-        // empty for now: market day (browser V309) fills them
         f.Put("Crate", new Vector3(-W / 2 + 0.5f, 0.25f, -D / 2 + 0.5f), new Vector3(0.6f, 0.5f, 0.6f), vTimber);
+        return f;   // market day (browser V309) fills it
     }
 
     static void Stage(Transform parent, VBuilding b, Vector3 c, Terrain terrain)
@@ -1505,6 +1510,167 @@ public static partial class LuminarSceneBuilder
                 Tree(b.name, f.root.position);
                 break;
         }
+    }
+
+    // ---------- market day ----------
+
+    static void MarketDay(Transform root, VillageLayout lay, List<Frame> stalls, Dictionary<string, Vector3> places, Terrain terrain, List<LuminarUsePoint> points)
+    {
+        VMarket mk = lay.market;
+        var marketGo = new GameObject("Market Day");
+        marketGo.transform.SetParent(root, false);
+        var market = marketGo.AddComponent<LuminarMarket>();
+        market.weekday = mk.weekday; market.village = lay.village;
+        var opens = new List<GameObject>(); var shuts = new List<GameObject>();
+        Frame Sub(Frame parent, string name, List<GameObject> list)
+        {
+            var t = new GameObject(name).transform;
+            t.SetParent(parent.root, false);
+            list.Add(t.gameObject);
+            return new Frame { root = t, floor = parent.floor, wallLayer = parent.wallLayer };
+        }
+        Material[] wares = { vStraw, vCloth, vAwningB, Matte("Market Fish", new Color(0.62f, 0.66f, 0.70f)), vGreen, vFire };
+        for (int i = 0; i < stalls.Count && i < mk.stalls.Length; i++)
+        {
+            Frame st = stalls[i];
+            VMarketStall data = mk.stalls[i];
+            Frame open = Sub(st, "Open", opens), shut = Sub(st, "Shut", shuts);
+            // the counter's front edge is at local z ~ +D/2 - 0.3 (Stall builds it there); goods on top, more on crates beside
+            float W = 5.4f, cz = 1.35f;
+            switch (data.goods)
+            {
+                case "cakes":
+                    for (int k = 0; k < 8; k++) open.Put("Honey Cake", new Vector3(-1.6f + (k % 4) * 0.5f, 1.08f, cz + (k / 4) * 0.25f - 0.12f), new Vector3(0.3f, 0.12f, 0.3f), vStraw, default, false);
+                    open.Put("Honey Pot", new Vector3(1.4f, 1.18f, cz), new Vector3(0.3f, 0.32f, 0.3f), vFire, default, false);
+                    break;
+                case "cheese":
+                    for (int k = 0; k < 5; k++) open.Put("Cheese Wheel", new Vector3(-1.6f + k * 0.75f, 1.1f, cz), new Vector3(0.5f, 0.18f, 0.5f), k % 2 == 0 ? vStraw : vPillow, default, false);
+                    break;
+                case "cloth":
+                    for (int k = 0; k < 4; k++) open.Put("Bolt of Cloth", new Vector3(-1.5f + k * 1.0f, 1.12f, cz), new Vector3(0.8f, 0.22f, 0.3f), k % 2 == 0 ? vAwningB : Matte("Market Purple", new Color(0.45f, 0.22f, 0.50f)), default, false);
+                    open.Put("Hanging Cloth", new Vector3(0, 2.0f, -0.8f), new Vector3(3.0f, 1.2f, 0.03f), vAwningA, default, false);
+                    break;
+                case "fish":
+                    for (int k = 0; k < 7; k++) open.Put("Fish", new Vector3(-1.6f + k * 0.5f, 1.06f, cz), new Vector3(0.12f, 0.07f, 0.45f), wares[3], new Vector3(0, 10 * (k % 3), 0), false);
+                    open.Put("Ice Tub", new Vector3(1.9f, 0.4f, cz + 0.6f), new Vector3(0.8f, 0.6f, 0.6f), vTimber);
+                    break;
+                case "veg":
+                    for (int k = 0; k < 4; k++)
+                    {
+                        open.Put("Basket", new Vector3(-1.5f + k * 1.0f, 1.12f, cz), new Vector3(0.6f, 0.25f, 0.4f), vStraw, default, false);
+                        open.Put("Produce", new Vector3(-1.5f + k * 1.0f, 1.28f, cz), new Vector3(0.5f, 0.12f, 0.32f), k == 3 ? vAwningA : vGreen, default, false);
+                    }
+                    break;
+                default:   // the pedlar's cart of odds and ends
+                    open.Put("Pedlar Cart", new Vector3(0, 0.6f, -0.3f), new Vector3(2.4f, 0.6f, 1.2f), vPlank);
+                    foreach (int s in new[] { -1, 1 }) Column(open.root, "Cart Wheel", open.World(new Vector3(s * 1.3f, 0, -0.3f)), 0.9f, 0.12f, vLogDark);
+                    for (int k = 0; k < 6; k++) open.Put("Trinket", new Vector3(-1.5f + k * 0.6f, 1.12f, cz), new Vector3(0.18f, 0.18f, 0.18f), wares[k % wares.Length], new Vector3(0, k * 20, 0), false);
+                    open.Put("Ribbons", new Vector3(0, 2.2f, cz - 0.2f), new Vector3(2.6f, 0.5f, 0.02f), vAwningA, default, false);
+                    break;
+            }
+            // shut the rest of the week: boards across the counter
+            shut.Put("Shutter", new Vector3(0, 1.4f, cz + 0.1f), new Vector3(W - 0.4f, 0.8f, 0.06f), vPlank, default, false);
+            shut.Put("Shutter Bar", new Vector3(0, 1.4f, cz + 0.15f), new Vector3(W - 0.2f, 0.1f, 0.06f), vLogDark, default, false);
+            // the seller behind the counter, and (for the speciality) something to buy
+            if (data.seller != null && !string.IsNullOrEmpty(data.seller.name))
+            {
+                LuminarUsePoint talk = Person(open.root, data.seller, open.World(new Vector3(0.6f, 0, -0.4f)), open.root.eulerAngles.y, false);
+                points.Add(talk);
+            }
+            if (data.buy != null && data.buy.price > 0)
+            {
+                var go = new GameObject("Buy: " + data.buy.label);
+                go.transform.SetParent(open.root, false);
+                go.transform.localPosition = new Vector3(-1.2f, 0, cz + 0.9f);
+                var buy = go.AddComponent<LuminarUsePoint>();
+                buy.action = LuminarUsePoint.ActionKind.Buy; buy.label = data.buy.label; buy.price = data.buy.price; buy.lines = data.buy.lines;
+                buy.speaker = data.seller != null ? data.seller.name : null; buy.give = "potion"; buy.reach = 1.8f;
+                points.Add(buy);
+            }
+        }
+
+        // the fair games and the folk who come to look: market day only
+        var fair = new GameObject("Fair");
+        fair.transform.SetParent(marketGo.transform, false);
+        opens.Add(fair);
+        if (mk.games != null)
+            foreach (VMarketGame g in mk.games)
+            {
+                Vector3 c = Centre(g.x, g.z); c.y = GroundAt(terrain, c);
+                Frame gf = MakeFrame(fair.transform, g.name, c, 0, 2.4f, 2.4f, terrain, -1, 0.04f);
+                var game = gf.root.gameObject.AddComponent<LuminarFairGame>();
+                if (g.kind == "strength")
+                {
+                    game.kind = LuminarFairGame.Kind.Strength;
+                    gf.Put("Striker Base", new Vector3(0, 0.15f, 0), new Vector3(1.4f, 0.3f, 1.4f), vPlank);
+                    gf.Put("Striker Post", new Vector3(0, 2.6f, -0.4f), new Vector3(0.3f, 5.0f, 0.2f), vAwningA);
+                    for (int k = 1; k < 10; k++) gf.Put("Mark", new Vector3(0, 0.3f + k * 0.48f, -0.29f), new Vector3(0.34f, 0.04f, 0.02f), vPillow, default, false);
+                    var bell = new GameObject("Bell").transform; bell.SetParent(gf.root, false); bell.localPosition = new Vector3(0, 5.25f, -0.4f);
+                    GameObject bellBody = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                    bellBody.transform.SetParent(bell, false); bellBody.transform.localPosition = new Vector3(0, -0.15f, 0); bellBody.transform.localScale = new Vector3(0.45f, 0.4f, 0.45f);
+                    bellBody.GetComponent<Renderer>().sharedMaterial = Matte("Lift Bell", new Color(0.70f, 0.52f, 0.22f));
+                    Object.DestroyImmediate(bellBody.GetComponent<Collider>());
+                    GameObject puck = gf.Put("Puck", new Vector3(0, 0.5f, -0.22f), new Vector3(0.24f, 0.14f, 0.14f), vIron, default, false);
+                    puck.isStatic = false; bell.gameObject.isStatic = false; bellBody.isStatic = false;
+                    game.bell = bell; game.puck = puck.transform; game.postHeight = 4.4f;
+                    gf.Put("Pad", new Vector3(0, 0.32f, 0.35f), new Vector3(0.5f, 0.05f, 0.5f), vDoor, default, false);
+                    gf.Put("Mallet", new Vector3(0.9f, 0.6f, 0.4f), new Vector3(0.08f, 1.2f, 0.08f), vTimber, new Vector3(0, 0, 15), false);
+                    gf.Put("Mallet Head", new Vector3(1.05f, 1.2f, 0.4f), new Vector3(0.25f, 0.25f, 0.45f), vTimber, default, false);
+                }
+                else
+                {
+                    game.kind = LuminarFairGame.Kind.Rings;
+                    gf.Put("Peg Board", new Vector3(0, 0.6f, -0.6f), new Vector3(2.2f, 0.1f, 0.9f), vPlank);
+                    for (int k = 0; k < 5; k++) gf.Put("Peg", new Vector3(-0.88f + k * 0.44f, 0.82f, -0.6f), new Vector3(0.06f, 0.36f, 0.06f), vAwningA, default, false);
+                    foreach (int s2 in new[] { -1, 1 }) gf.Put("Board Leg", new Vector3(s2 * 1.0f, 0.3f, -0.6f), new Vector3(0.1f, 0.6f, 0.8f), vLogDark, default, false);
+                    gf.Put("Throw Line", new Vector3(0, 0.02f, 1.2f), new Vector3(2.0f, 0.02f, 0.08f), vPillow, default, false);
+                    for (int k = 0; k < 6; k++) gf.Put("Ring", new Vector3(-0.6f + (k % 3) * 0.2f, 0.92f + (k / 3) * 0.04f, 1.6f), new Vector3(0.22f, 0.03f, 0.22f), vStraw, default, false);
+                    Box(gf, "Ring Table", new Vector3(-0.4f, 0, 1.6f), new Vector3(0.9f, 0.88f, 0.6f), 0, vTimber, 0f);
+                }
+                var use = new GameObject("Play");
+                use.transform.SetParent(gf.root, false);
+                use.transform.localPosition = new Vector3(0, 0, g.kind == "strength" ? 0.9f : 1.4f);
+                var up = use.AddComponent<LuminarUsePoint>();
+                up.action = LuminarUsePoint.ActionKind.Game; up.label = g.name; up.game = game; up.reach = 2.0f;
+                points.Add(up);
+            }
+        if (mk.folk != null)
+            foreach (VMarketFolk fk in mk.folk)
+            {
+                Vector3 c = Centre(fk.x, fk.z); c.y = GroundAt(terrain, c) + 0.04f;
+                points.Add(Person(fair.transform, new VFolk { name = fk.name, look = fk.look, lines = fk.lines }, c, 160f, false));
+            }
+        // bunting across the square between the corner lamps
+        if (lay.square != null)
+        {
+            VSquare sq = lay.square;
+            Vector3 sc = Centre(sq.x, sq.z); sc.y = GroundAt(terrain, sc);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Vector3 a = sc + new Vector3(-sq.w / 2 + 1.2f, 3.4f, side * (sq.d / 2 - 1.2f)), b = sc + new Vector3(sq.w / 2 - 1.2f, 3.4f, side * (sq.d / 2 - 1.2f));
+                int n = 24;
+                for (int k = 0; k <= n; k++)
+                {
+                    float u = k / (float)n;
+                    Vector3 p = Vector3.Lerp(a, b, u) + Vector3.down * Mathf.Sin(u * Mathf.PI) * 0.9f;
+                    GameObject flag = Solid("Bunting", fair.transform, p, new Vector3(0.35f, 0.4f, 0.02f), Quaternion.Euler(0, 0, 45), k % 3 == 0 ? vAwningA : k % 3 == 1 ? vAwningB : vStraw);
+                    Object.DestroyImmediate(flag.GetComponent<Collider>());
+                }
+            }
+        }
+        // the notice board tells you when
+        if (mk.notice != null && places.TryGetValue("The Notice Board", out Vector3 nb))
+        {
+            var go = new GameObject("Read: the notice board");
+            go.transform.SetParent(root, false);
+            go.transform.position = nb + Vector3.up * 0.04f;
+            var u = go.AddComponent<LuminarUsePoint>();
+            u.action = LuminarUsePoint.ActionKind.Talk; u.label = "the notice board"; u.verb = "Read"; u.speaker = "The notice board"; u.lines = mk.notice; u.reach = 2.2f;
+            points.Add(u);
+        }
+        market.open = opens.ToArray();
+        market.shut = shuts.ToArray();
+        foreach (var g in opens) g.SetActive(false);   // the clock decides at play
     }
 
     // ---------- folk ----------
@@ -1577,6 +1743,7 @@ public static partial class LuminarSceneBuilder
             Vector3 towerTop = Vector3.zero, gateInside = Vector3.zero;
             if (lay.square != null && lay.square.w > 0) TownSquare(root, lay.square, terrain, wallLayer);
             int stalls = 0;
+            var stallFrames = new List<Frame>();
             foreach (VBuilding b in lay.buildings)
             {
                 Vector3 c = Centre(b.x, b.z);
@@ -1595,13 +1762,15 @@ public static partial class LuminarSceneBuilder
                     case "pen": Pen(root, b, c, terrain); break;
                     case "watchtower": Watchtower(root, b, c, terrain, out towerTop); break;
                     case "well": Well(root, b, c, terrain); break;
-                    case "stall": Stall(root, b, c, terrain, stalls++); break;
+                    case "stall": stallFrames.Add(Stall(root, b, c, terrain, stalls++)); break;
                     case "stage": Stage(root, b, c, terrain); break;
                     case "garden": Garden(root, b, c, terrain); break;
                     default: Yard(root, b, c, terrain); break;
                 }
             }
             if (lay.palisade != null && lay.palisade.radius > 0) Palisade(root, lay.palisade, terrain, out gateInside);
+            if (lay.market != null && lay.market.stalls != null)
+                MarketDay(root, lay, stallFrames, places, terrain, points);
 
             // folk: porch-sitters go in at dusk and come out at dawn (their routine walks them to the door); workers keep their posts
             int n = 0;
