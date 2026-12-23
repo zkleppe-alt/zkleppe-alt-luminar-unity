@@ -187,6 +187,7 @@ public sealed class LuminarGame : MonoBehaviour
         foreach (var f in d.flags) LuminarStory.Flags.Add(f);
         LuminarStory.Quests.AddRange(d.quests);
         if (LuminarStory.Quests.Count == 0) LuminarStory.Begin(firstQuest);
+        LuminarStory.Refresh();   // a save from before the steps learned to skip: catch up
         LuminarJournal.Restore(d.journal);
         var clock = LuminarVillageClock.Main;
         if (clock != null) { clock.day = d.day; clock.dayFraction = d.dayFraction; }

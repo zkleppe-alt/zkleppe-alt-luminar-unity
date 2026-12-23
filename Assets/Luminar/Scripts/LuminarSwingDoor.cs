@@ -7,6 +7,7 @@ public sealed class LuminarSwingDoor : MonoBehaviour
     public float openAngle = 100f;   // swings inward (the leaf hangs from the left jamb, seen from outside)
     public float reach = 2.6f;       // metres from the doorway, either side
     public float speed = 240f;       // degrees a second
+    public string requiredFlag;      // stays shut until the story sets this (the chapel, until it's cleansed)
     Transform knight;
     float angle;
 
@@ -20,7 +21,8 @@ public sealed class LuminarSwingDoor : MonoBehaviour
     {
         if (hinge == null || knight == null) return;
         Vector3 d = knight.position - transform.position; d.y = 0;
-        bool near = d.magnitude < reach && Mathf.Abs(knight.position.y - transform.position.y) < 2f;
+        bool near = d.magnitude < reach && Mathf.Abs(knight.position.y - transform.position.y) < 2f
+                    && (string.IsNullOrEmpty(requiredFlag) || LuminarStory.Flags.Contains(requiredFlag));
         angle = Mathf.MoveTowards(angle, near ? openAngle : 0f, speed * Time.deltaTime);
         hinge.localRotation = Quaternion.Euler(0, angle, 0);
     }

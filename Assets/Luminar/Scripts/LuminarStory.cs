@@ -13,7 +13,7 @@ public static class LuminarStory
     [Serializable] public class Book { public string title; public string[] lines; }
     [Serializable] public class SideQuest { public string town, id, kind, giver, journal, verse; public int level; public string[] ask, wait, found, done; }
     [Serializable] public class Quest { public string id, title, start, journal, next; public int chapter, xp, gold; public Step[] steps; }
-    [Serializable] public class Step { public string kind, who, text; public int chapel; public string[] lines; }
+    [Serializable] public class Step { public string kind, who, text, skipIf; public int chapel; public string[] lines; }
     [Serializable] public class QuestState { public string id; public int step; public bool done; }
 
     static Data data;
@@ -51,7 +51,8 @@ public static class LuminarStory
         SkipSatisfied();
     }
 
-    public static void SetFlag(string flag) { if (Flags.Add(flag)) Changed?.Invoke(); }
+    public static void SetFlag(string flag) { if (Flags.Add(flag)) { Changed?.Invoke(); SkipSatisfied(); } }
+    public static void Refresh() => SkipSatisfied();   // after a load
 
     // A talk step: if this person is who the current step wants, they say the step's lines and the quest moves on
     public static bool TryTalk(string who, LuminarInteractor actor)
@@ -71,10 +72,10 @@ public static class LuminarStory
 
     public static void CleanseChapel(int index, LuminarInteractor actor)
     {
-        SetFlag("chapel:" + index);
         Chapels = Mathf.Max(Chapels, index + 1);
         Step st = CurrentStep;
-        if (st != null && st.kind == "chapel" && st.chapel == index) Advance(actor);
+        if (st != null && st.kind == "chapel" && st.chapel == index) { Flags.Add("chapel:" + index); Advance(actor); }
+        else SetFlag("chapel:" + index);
         Changed?.Invoke();
     }
 
@@ -102,7 +103,8 @@ public static class LuminarStory
     static void SkipSatisfied()
     {
         Step st = CurrentStep;
-        if (st != null && st.kind == "chapel" && Flags.Contains("chapel:" + st.chapel)) Advance(null);
+        if (st == null) return;
+        if ((st.kind == "chapel" && Flags.Contains("chapel:" + st.chapel)) || (!string.IsNullOrEmpty(st.skipIf) && Flags.Contains(st.skipIf))) Advance(null);
     }
 
     static bool Same(string a, string b) => string.Equals((a ?? "").Trim(), (b ?? "").Trim(), StringComparison.OrdinalIgnoreCase);

@@ -26,7 +26,8 @@ public sealed class LuminarUsePoint : MonoBehaviour
 
     public bool Visible => isActiveAndEnabled && !opened
         && (action != ActionKind.General || (chapel != null && chapel.GeneralAvailable))
-        && (action != ActionKind.Ride || (lift != null && !lift.Moving));
+        && (action != ActionKind.Ride || (lift != null && !lift.Moving))
+        && (action != ActionKind.Enter || string.IsNullOrEmpty(afterFlag) || !LuminarStory.Flags.Contains(afterFlag));   // a cleansed chapel: just walk in
     public string Prompt => action == ActionKind.Ride ? "Ride the lift " + (liftTop ? "down" : "up")
         : action == ActionKind.Find ? "Look at " + label
         : action == ActionKind.Rest ? "Rest at " + label

@@ -60,17 +60,18 @@ for town_key, qs in (side_raw.get("quests") or {}).items():
 
 # ---------- the main story, as Unity runs it ----------
 # step kinds:  talk (to who, by their name),  go (reach a place, by its name),  chapel (cleanse chapel N)
+# skipIf: a flag that makes the step pass at once (the chapel freed before you were sent to it)
 # A step's lines are what that person says while the step is on. Rewards: xp, gold. "next" starts another quest.
 QUESTS = [
     dict(id="c1", chapter=1, title="Yea, Hath God Said?",
          start="The chapel bell of Hearthvale has been silent since the new moon.",
          steps=[
-             dict(kind="talk", who="Old Jethro", text="Ask Old Jethro on the bakehouse bench why the bell is silent.", lines=[
+             dict(kind="talk", who="Old Jethro", skipIf="chapel:0", text="Ask Old Jethro on the bakehouse bench why the bell is silent.", lines=[
                  "You’ve noticed the bell. Everyone has. It’s not rung since the new moon.",
                  "General Aiden kept the chapel — kept it nine years. Then something came up out of the floor and he went quiet, and the doors barred themselves from inside.",
                  "Folk who put their ear to the door say there’s a voice under the floor, asking one thing over and over: “Yea, hath God said?”",
                  "You’re a knight. Will you go and see? The chapel’s on the square — you can’t miss the tower."]),
-             dict(kind="go", who="Hearthvale Chapel", text="Go to the chapel on the town square."),
+             dict(kind="go", who="Hearthvale Chapel", skipIf="chapel:0", text="Go to the chapel on the town square."),
              dict(kind="chapel", chapel=0, text="Go into the chapel and free General Aiden from the Shadow Imp."),
              dict(kind="talk", who="Old Jethro", text="Tell Old Jethro the chapel is free.", lines=[
                  "I heard it! The bell, this morning — the whole vale stopped in the street to listen.",

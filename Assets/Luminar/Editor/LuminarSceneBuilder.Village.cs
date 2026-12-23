@@ -323,7 +323,7 @@ public static partial class LuminarSceneBuilder
     // ---------- inside the homes (browser V379 grid rooms, laid into the real house) ----------
 
     // a door on a hinge at the left jamb, swinging in as the knight comes near
-    static void SwingDoor(Frame f, Vector3 doorway, float w, float h, float t)
+    static void SwingDoor(Frame f, Vector3 doorway, float w, float h, float t, string requiredFlag = null)
     {
         var hinge = new GameObject("Door Hinge").transform;
         hinge.SetParent(f.root, false);
@@ -337,6 +337,7 @@ public static partial class LuminarSceneBuilder
         sensor.transform.localPosition = doorway;
         var swing = sensor.AddComponent<LuminarSwingDoor>();
         swing.hinge = hinge;
+        swing.requiredFlag = requiredFlag;
         f.Put("Threshold", doorway + new Vector3(0, -0.02f, 0), new Vector3(w, 0.06f, t + 0.1f), vLogDark, default, false);
     }
 
@@ -1118,29 +1119,51 @@ public static partial class LuminarSceneBuilder
         return f.root;
     }
 
+    // The chapel: before it's cleansed its door opens the sanctum scene (menu 3), where the Shadow Imp holds General Aiden;
+    // after, the door swings open on the chapel itself: the nave, pews either side of the aisle, the altar and its cross,
+    // the lectern with the book open on it, and the general keeping it.
     static void Chapel(Transform parent, VBuilding b, Vector3 c, Terrain terrain, int wallLayer, List<LuminarUsePoint> points)
     {
         Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w + 1, b.d + 1, terrain, wallLayer, 0.25f);
-        float W = b.w, D = b.d, H = 8.0f;
+        float W = b.w, D = b.d, H = 8.0f, t = 0.6f, wi = W - 2 * t, di = D - 2 * t;
+        f.innerPane = 0f;
+        Material gold = Matte("Look Gold", new Color(0.85f, 0.68f, 0.30f));
+        Material flag = Matte("Chapel Flagstones", new Color(0.62f, 0.58f, 0.52f));
+        Material stained = Glow("Chapel Stained Glass", new Color(0.55f, 0.65f, 0.95f), 0.9f);
         foreach (int s in new[] { -1, 1 })
         {
-            f.Put("Wall Side", new Vector3(s * (W / 2 - 0.3f), H / 2, 0), new Vector3(0.6f, H, D), vStone, default, true, true);
+            f.Put("Wall Side", new Vector3(s * (W / 2 - t / 2), H / 2, 0), new Vector3(t, H, D), vStone, default, true, true);
             for (int i = -2; i <= 2; i++)
+            {
                 f.Put("Lancet", new Vector3(s * (W / 2 - 0.02f), 3.6f, i * 3.2f), new Vector3(0.06f, 2.8f, 1.0f), vGlass, default, false);
+                f.Put("Lancet Inside", new Vector3(s * (W / 2 - t - 0.02f), 3.6f, i * 3.2f), new Vector3(0.04f, 2.8f, 1.0f), stained, default, false);
+            }
             for (int i = -3; i <= 3; i += 2)
                 f.Put("Buttress", new Vector3(s * (W / 2 + 0.3f), 2.2f, i * 2.7f), new Vector3(0.6f, 4.4f, 0.9f), vStone);
         }
-        f.Put("Wall Back", new Vector3(0, H / 2, -D / 2 + 0.3f), new Vector3(W, H, 0.6f), vStone, default, true, true);
-        f.Put("Wall Front", new Vector3(0, H / 2, D / 2 - 0.3f), new Vector3(W, H, 0.6f), vStone, default, true, true);
+        f.Put("Wall Back", new Vector3(0, H / 2, -D / 2 + t / 2), new Vector3(W, H, t), vStone, default, true, true);
+        // the front wall, open into the tower
+        const float archW = 2.4f, archH = 3.6f;
+        foreach (int s in new[] { -1, 1 })
+            f.Put("Wall Front", new Vector3(s * (archW / 2 + (W - archW) / 4), H / 2, D / 2 - t / 2), new Vector3((W - archW) / 2, H, t), vStone, default, true, true);
+        f.Put("Wall Over Arch", new Vector3(0, (archH + H) / 2, D / 2 - t / 2), new Vector3(archW, H - archH, t), vStone, default, true, true);
         float rise = W * 0.75f;
         Gable(f, "Gables", H, W, rise, D, vStone, true);
         Roof(f, H, rise, W, D, 0.5f, vShingle, true);
-        // the bell tower over the door, with its spire
-        float tz = D / 2 + 2.2f, TH = 17f;
-        f.Put("Tower", new Vector3(0, TH / 2, tz), new Vector3(4.8f, TH, 4.8f), vStone, default, true, true);
+
+        // the bell tower over the door: hollow at its foot (a porch into the nave), its spire on top
+        float tz = D / 2 + 2.2f, TH = 17f, tw = 4.8f, tt = 0.6f;
         foreach (int s in new[] { -1, 1 })
-            f.Put("Belfry Opening", new Vector3(s * 2.11f, TH - 2.2f, tz), new Vector3(0.04f, 2.2f, 1.4f), vGlass, new Vector3(0, 0, 0), false);
-        f.Put("Belfry Opening", new Vector3(0, TH - 2.2f, tz + 2.11f), new Vector3(1.4f, 2.2f, 0.04f), vGlass, default, false);
+            f.Put("Tower Side", new Vector3(s * (tw / 2 - tt / 2), TH / 2, tz), new Vector3(tt, TH, tw), vStone, default, true, true);
+        foreach (int s in new[] { -1, 1 })
+            f.Put("Tower Front", new Vector3(s * (1.0f + (tw - 2.0f) / 4), TH / 2, tz + tw / 2 - tt / 2), new Vector3((tw - 2.0f) / 2, TH, tt), vStone, default, true, true);
+        f.Put("Tower Over Door", new Vector3(0, (3.4f + TH) / 2, tz + tw / 2 - tt / 2), new Vector3(2.0f, TH - 3.4f, tt), vStone, default, true, true);
+        f.Put("Tower Ceiling", new Vector3(0, 5.2f, tz), new Vector3(tw - 2 * tt, 0.2f, tw), vCeiling, default, true, true);
+        f.Put("Tower Floor", new Vector3(0, -0.03f, tz), new Vector3(tw - 2 * tt, 0.1f, tw), flag);
+        f.Put("Bell Rope", new Vector3(0.9f, 3.0f, tz - 0.6f), new Vector3(0.05f, 4.4f, 0.05f), vStraw, default, false);
+        foreach (int s in new[] { -1, 1 })
+            f.Put("Belfry Opening", new Vector3(s * 2.41f, TH - 2.2f, tz), new Vector3(0.04f, 2.2f, 1.4f), vGlass, default, false);
+        f.Put("Belfry Opening", new Vector3(0, TH - 2.2f, tz + 2.41f), new Vector3(1.4f, 2.2f, 0.04f), vGlass, default, false);
         var spire = new GameObject("Spire");
         spire.transform.SetParent(f.root, false);
         spire.transform.localPosition = new Vector3(0, TH, tz);
@@ -1148,24 +1171,77 @@ public static partial class LuminarSceneBuilder
         spire.transform.localScale = new Vector3(3.2f, 8.5f, 3.2f);
         spire.AddComponent<MeshFilter>().sharedMesh = ConeMesh(4);
         spire.AddComponent<MeshRenderer>().sharedMaterial = vShingle;
-        f.Put("Cross Upright", new Vector3(0, TH + 9.2f, tz), new Vector3(0.14f, 1.4f, 0.14f), Matte("Look Gold", new Color(0.85f, 0.68f, 0.30f)), default, false);
-        f.Put("Cross Arm", new Vector3(0, TH + 9.4f, tz), new Vector3(0.8f, 0.14f, 0.14f), Matte("Look Gold", new Color(0.85f, 0.68f, 0.30f)), default, false);
-        f.Put("Chapel Door", new Vector3(0, 1.7f, tz + 2.12f), new Vector3(2.0f, 3.4f, 0.1f), vDoor, default, false);
-        f.Put("Door Arch", new Vector3(0, 3.55f, tz + 2.15f), new Vector3(2.6f, 0.36f, 0.16f), vDarkStone, default, false);
-        f.Put("Chapel Steps", new Vector3(0, -0.12f, tz + 3.0f), new Vector3(4.4f, 0.24f, 1.8f), vDarkStone);
-        // the door: into the chapel (the Hearthvale sanctum scene, menu 3) until it's cleansed; after, the chapel at peace
+        f.Put("Cross Upright", new Vector3(0, TH + 9.2f, tz), new Vector3(0.14f, 1.4f, 0.14f), gold, default, false);
+        f.Put("Cross Arm", new Vector3(0, TH + 9.4f, tz), new Vector3(0.8f, 0.14f, 0.14f), gold, default, false);
+        SwingDoor(f, new Vector3(0, 0, tz + tw / 2 - tt / 2), 2.0f, 3.4f, tt, "chapel:0");   // shut fast until the chapel is free
+        f.Put("Door Arch", new Vector3(0, 3.55f, tz + tw / 2 + 0.05f), new Vector3(2.6f, 0.36f, 0.16f), vDarkStone, default, false);
+        f.Put("Chapel Steps", new Vector3(0, -0.12f, tz + tw / 2 + 0.9f), new Vector3(4.4f, 0.24f, 1.8f), vDarkStone);
+
+        // ---- the nave ----
+        f.Put("Nave Floor", new Vector3(0, -0.03f, 0), new Vector3(wi, 0.1f, di), flag);
+        f.Put("Ceiling", new Vector3(0, H + 0.06f, 0), new Vector3(wi, 0.12f, di), vCeiling, default, true, true);
+        for (float z = -di / 2 + 1.5f; z < di / 2; z += 3.0f)
+            f.Put("Tie Beam", new Vector3(0, H - 0.3f, z), new Vector3(wi, 0.32f, 0.32f), vLogDark, default, false);
+        f.Put("Aisle Runner", new Vector3(0, 0.03f, 0.8f), new Vector3(1.4f, 0.03f, di - 6f), vAwningA, default, false);
+        // pews either side of the aisle
+        for (float z = di / 2 - 3.2f; z > -di / 2 + 5.2f; z -= 1.6f)
+            foreach (int s in new[] { -1, 1 })
+            {
+                float px = s * (1.2f + (wi / 2 - 1.6f) / 2);
+                float pw = wi / 2 - 1.8f;
+                f.Put("Pew Seat", new Vector3(px, 0.46f, z), new Vector3(pw, 0.08f, 0.5f), vTimber);
+                f.Put("Pew Back", new Vector3(px, 0.85f, z - 0.27f), new Vector3(pw, 0.8f, 0.08f), vTimber, default, false);
+                foreach (int e in new[] { -1, 1 }) f.Put("Pew End", new Vector3(px + e * pw / 2, 0.5f, z), new Vector3(0.08f, 1.0f, 0.6f), vLogDark, default, false);
+            }
+        // the sanctuary: a step up, the altar and its cloth, the cross, candles, the lectern and the open book
+        float az = -di / 2 + 1.8f;
+        f.Put("Sanctuary Step", new Vector3(0, 0.12f, -di / 2 + 2.0f), new Vector3(wi, 0.24f, 4.0f), flag);
+        f.Put("Altar", new Vector3(0, 0.24f + 0.5f, az - 0.6f), new Vector3(2.4f, 1.0f, 1.0f), vStone);
+        f.Put("Altar Cloth", new Vector3(0, 0.24f + 1.02f, az - 0.6f), new Vector3(2.5f, 0.04f, 1.1f), vPillow, default, false);
+        f.Put("Altar Frontal", new Vector3(0, 0.24f + 0.7f, az - 0.04f), new Vector3(1.0f, 0.6f, 0.02f), vAwningA, default, false);
+        f.Put("Wall Cross Upright", new Vector3(0, 4.2f, -di / 2 + 0.04f), new Vector3(0.24f, 2.8f, 0.08f), gold, default, false);
+        f.Put("Wall Cross Arm", new Vector3(0, 4.8f, -di / 2 + 0.04f), new Vector3(1.4f, 0.24f, 0.08f), gold, default, false);
+        f.Put("East Window", new Vector3(0, 4.4f, -di / 2 + 0.02f), new Vector3(2.0f, 3.6f, 0.02f), stained, default, false);
+        foreach (int s in new[] { -1, 1 })
+        {
+            f.Put("Candlestick", new Vector3(s * 0.9f, 0.24f + 1.2f, az - 0.6f), new Vector3(0.08f, 0.36f, 0.08f), gold, default, false);
+            f.Put("Candle", new Vector3(s * 0.9f, 0.24f + 1.45f, az - 0.6f), new Vector3(0.07f, 0.16f, 0.07f), vLampLit, default, false);
+        }
+        Vector3 lectern = new Vector3(-2.6f, 0.24f, az + 1.0f);
+        f.Put("Lectern", lectern + Vector3.up * 0.6f, new Vector3(0.5f, 1.2f, 0.5f), vTimber);
+        f.Put("Lectern Top", lectern + new Vector3(0, 1.25f, 0.05f), new Vector3(0.7f, 0.06f, 0.55f), vTimber, new Vector3(-20, 0, 0), false);
+        f.Put("Open Book", lectern + new Vector3(0, 1.31f, 0.06f), new Vector3(0.6f, 0.04f, 0.42f), vPillow, new Vector3(-20, 0, 0), false);
+        f.Put("Font", new Vector3(2.8f, 0.5f, di / 2 - 1.4f), new Vector3(0.9f, 1.0f, 0.9f), vStone);
+        f.Put("Font Water", new Vector3(2.8f, 1.02f, di / 2 - 1.4f), new Vector3(0.7f, 0.02f, 0.7f), vWater, default, false);
+        // light: the candles, lamps down the nave, and the daylight through the glass
+        for (float z = di / 2 - 4f; z > -di / 2 + 2f; z -= 5.5f)
+        {
+            f.Put("Hanging Lamp", new Vector3(0, H - 1.6f, z), new Vector3(0.4f, 0.4f, 0.4f), vLampLit, default, false);
+            RoomLight(f, new Vector3(0, H - 2.0f, z), 9f, 1.1f);
+        }
+        var altarLight = new GameObject("Altar Light").AddComponent<Light>();
+        altarLight.transform.SetParent(f.root, false); altarLight.transform.localPosition = new Vector3(0, 2.4f, az);
+        altarLight.type = LightType.Point; altarLight.range = 7f; altarLight.intensity = 1.6f; altarLight.color = new Color(1f, 0.85f, 0.55f); altarLight.shadows = LightShadows.None;
+
+        // General Aiden, keeping the chapel again
+        var aiden = new VFolk { name = "General Aiden", look = "soldier", lines = new[] {
+            "Welcome, knight. You found me with my book shut and my head full of the memory of it. Never again.",
+            "It lies open on the lectern now, where anyone can read it — and I read it first, every morning, before the door opens.",
+            "“All scripture is given by inspiration of God, and is profitable for doctrine, for reproof, for correction, for instruction in righteousness.” Not the words of men, knight. The breath of God.",
+            "Nine more chapels, nine more generals. Go carefully — and take the Word with you, not just the memory of it." } };
+        points.Add(Person(f.root, aiden, f.World(new Vector3(2.2f, 0.24f, az + 1.2f)), f.root.eulerAngles.y, false));
+
+        // the door: into the sanctum scene until the chapel is cleansed (then the prompt goes and the door simply opens)
         var door = new GameObject("Chapel Door");
         door.transform.SetParent(f.root, false);
-        door.transform.localPosition = new Vector3(0, 0, tz + 3.2f);
+        door.transform.localPosition = new Vector3(0, 0, tz + tw / 2 + 0.9f);
         var enter = door.AddComponent<LuminarUsePoint>();
         enter.action = LuminarUsePoint.ActionKind.Enter; enter.label = b.name; enter.scene = "HearthvaleSanctum"; enter.reach = 2.6f;
         enter.afterFlag = "chapel:0";
-        enter.linesAfter = new[] { "The chapel is quiet and full of light. General Aiden keeps the door again, his book open on the lectern now.",
-                                   "“Thy word is a lamp unto my feet, and a light unto my path.” is chalked fresh above the font." };
         points.Add(enter);
         var arrive = new GameObject("Chapel Arrival");   // where you come out, back from the sanctum
         arrive.transform.SetParent(f.root, false);
-        arrive.transform.localPosition = new Vector3(0, 0.2f, tz + 5.0f);
+        arrive.transform.localPosition = new Vector3(0, 0.2f, tz + tw / 2 + 2.6f);
         arrive.transform.localRotation = Quaternion.identity;
         var place = f.root.gameObject.AddComponent<LuminarPlace>();
         place.placeName = b.name; place.radius = 16f;

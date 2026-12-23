@@ -1438,6 +1438,7 @@
     {
      "kind": "talk",
      "who": "Old Jethro",
+     "skipIf": "chapel:0",
      "text": "Ask Old Jethro on the bakehouse bench why the bell is silent.",
      "lines": [
       "You’ve noticed the bell. Everyone has. It’s not rung since the new moon.",
@@ -1449,6 +1450,7 @@
     {
      "kind": "go",
      "who": "Hearthvale Chapel",
+     "skipIf": "chapel:0",
      "text": "Go to the chapel on the town square."
     },
     {
