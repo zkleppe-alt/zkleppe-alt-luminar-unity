@@ -1190,7 +1190,7 @@ public static partial class LuminarSceneBuilder
                 float px = s * (1.2f + (wi / 2 - 1.6f) / 2);
                 float pw = wi / 2 - 1.8f;
                 f.Put("Pew Seat", new Vector3(px, 0.46f, z), new Vector3(pw, 0.08f, 0.5f), vTimber);
-                f.Put("Pew Back", new Vector3(px, 0.85f, z - 0.27f), new Vector3(pw, 0.8f, 0.08f), vTimber, default, false);
+                f.Put("Pew Back", new Vector3(px, 0.85f, z + 0.27f), new Vector3(pw, 0.8f, 0.08f), vTimber, default, false);
                 foreach (int e in new[] { -1, 1 }) f.Put("Pew End", new Vector3(px + e * pw / 2, 0.5f, z), new Vector3(0.08f, 1.0f, 0.6f), vLogDark, default, false);
             }
         // the sanctuary: a step up, the altar and its cloth, the cross, candles, the lectern and the open book

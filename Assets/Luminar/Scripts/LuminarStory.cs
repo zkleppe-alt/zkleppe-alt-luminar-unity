@@ -130,7 +130,7 @@ public static class LuminarProgress
     {
         level = Mathf.Max(1, level);
         k.level = level;
-        k.attack = 12 + 3 * (level - 1);
+        k.attack = 12 + 3 * (level - 1) + (LuminarStory.Flags.Contains("gear:aiden-blade") ? 6 : 0);   // General Aiden's blade, once given
         k.defense = Mathf.FloorToInt(1.5f * (level - 1));
         var hp = k.GetComponent<LuminarHealth>();
         if (hp != null) { hp.maxHP = 100 + 12 * (level - 1); hp.RestoreFull(); }

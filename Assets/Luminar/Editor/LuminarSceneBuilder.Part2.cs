@@ -91,7 +91,14 @@ public static partial class LuminarSceneBuilder
         exitPoint.chapel = encounter;
         exitPoint.reach = 1.4f * T;
 
-        interactor.points = new[] { gatePoint, aidenPoint, exitPoint };
+        // the chapel's reward: a chest at the altar's foot that appears once the Imp is down and the general has blessed you
+        var rewardHolder = new GameObject("Reward (shown when the chapel is free)").AddComponent<LuminarFlagShow>();
+        rewardHolder.flag = "chapel:0";
+        cata = rewardHolder.transform; cPoints = new System.Collections.Generic.List<LuminarUsePoint>();
+        cIron = Mat("Village Iron", new Color(0.30f, 0.30f, 0.32f)); cGold = Mat("Knight Gold", new Color(0.83f, 0.66f, 0.29f));
+        var reward = MakeChest("aiden-blade", LuminarChest.Contents.AidenBlade, altar + new Vector3(1.6f, 0f, 1.2f), 180f, 100);
+        reward.dungeon = "chapel0";
+        interactor.points = new[] { gatePoint, aidenPoint, exitPoint }.Concat(cPoints).ToArray();
 
         new GameObject("Luminar Game (save)").AddComponent<LuminarGame>();
         BuildHud(knight, interactor, encounter);

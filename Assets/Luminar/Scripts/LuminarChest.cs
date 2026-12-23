@@ -4,7 +4,7 @@ using UnityEngine;
 // A chest: E opens it (once; the save remembers). Inside: a small key, the great key, the map, the compass, gold or a draught.
 public sealed class LuminarChest : MonoBehaviour
 {
-    public enum Contents { SmallKey, BossKey, Map, Compass, Gold, Potion }
+    public enum Contents { SmallKey, BossKey, Map, Compass, Gold, Potion, AidenBlade }
     public string dungeon = "cata0";
     public string id;
     public Contents contents;
@@ -46,6 +46,13 @@ public sealed class LuminarChest : MonoBehaviour
                 LuminarDungeon.Set(dungeon, "compass");
                 title = "The compass";
                 say = new[] { "An old brass compass. Its needle shivers toward things hidden.", "On the map (Tab) it marks every chest not yet opened, and the great doors." };
+                break;
+            case Contents.AidenBlade:
+                LuminarStory.SetFlag("gear:aiden-blade");
+                if (knight != null) knight.attack += 6;
+                if (knight != null) knight.gold += gold;
+                title = "General Aiden's blade";
+                say = new[] { "His own sword, laid in the chest at the foot of the altar, the edge kept bright all these years.", $"“Take it, knight. I have the Word now; I need the blade less than you.” (+6 attack, +{gold} gold)" };
                 break;
             case Contents.Potion:
                 if (knight != null) knight.potions++;

@@ -39,7 +39,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
     float vy, swingLeft, dodgeLeft, nextDodge, safeUntil, guardSince, bufferUntil;
     Vector3 dodgeDir;
     bool sprint, crouch, guarding, hitPending;
-    string feedback = "Find the claw demon.";
+    string feedback = "";
 
     void Awake()
     {
