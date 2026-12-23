@@ -194,21 +194,31 @@ DOORS = {   # knock at a door: who answers (the browser's interiors, V379)
     "Hearthvale Chapel": ("The chapel", ["The door is barred from inside. Something stirs beneath the floor.",
                                          "(The trial of General Aiden is built in its own scene for now: Luminar menu 3.)"]),
 }
-# Inside: the browser's V379 interiors (hearthvale_homes_browser.json, copied from hearthvale.js PLANS):
-# a grid per floor (W wall . floor r rug T table c chair B bed D dresser S shelf F hearth K bench C cabinet
-# R barrel P plant X chest x crate w window U/d stairs o door), the folk at home, and one find each.
+# Inside: the homes are laid out as real houses (Zak: "bedrooms in the homes"), keeping the browser's V379 idea:
+# the folk at home and one find each (their words from hearthvale_homes_browser.json, copied from hearthvale.js PLANS).
+#   One storey: a hall at the front (hearth on the middle wall, table, the trade's corner) and two bedrooms behind.
+#   Two storeys: the hall and the stair below; a sitting room (onto the balcony) and two bedrooms above.
+# Bedrooms: "double", "twin" (two small beds), "single", "study" (a desk). Folk and finds go to named spots:
+#   hearth, table, trade, shelf, chest, left, right (the bedrooms), sitting.
 HOMES = json.load(open(os.path.join(HERE, "hearthvale_homes_browser.json"), encoding="utf-8"))
-HOME_OF = {"The Sawyer's House": "saw", "The Cooper's House": "cooper", "Hilltop Lodge": "lodge", "Hannah's House": "goat",
-           "The High House": "high", "The Trapper's House": "trap", "The Watchman's House": "watch",
-           "The Down House": "down1", "The Lake House": "down2"}
+ROOMS = {
+    "The Sawyer's House":   dict(id="saw",    trade="carver",  bedrooms=["double", "single"], find="shelf",  folk={"Martha": "hearth"}),
+    "The Cooper's House":   dict(id="cooper", trade="cooper",  bedrooms=["double", "single"], find="trade",  folk={"Eli the cooper": "trade"}),
+    "Hilltop Lodge":        dict(id="lodge",  trade="builder", bedrooms=["single", "single"], find="left",   folk={"Dinah": "hearth"}),
+    "Hannah's House":       dict(id="goat",   trade="dairy",   bedrooms=["single", "single"], find="hearth", folk={"Little Tom": "table"}),
+    "The High House":       dict(id="high",   trade="family",  bedrooms=["double", "twin"],   find="right",  folk={"Mother Ashby": "hearth", "The Ashby twins": "right"}),
+    "The Trapper's House":  dict(id="trap",   trade="trapper", bedrooms=["double", "single"], find="chest",  folk={"Leah": "table"}),
+    "The Watchman's House": dict(id="watch",  trade="watch",   bedrooms=["double", "study"],  find="right",  folk={"Judith": "hearth"}),
+    "The Down House":       dict(id="down1",  trade="dairy",   bedrooms=["double", "twin"],   find="table",  folk={"Phoebe the dairywoman": "trade"}),
+    "The Lake House":       dict(id="down2",  trade="sailor",  bedrooms=["double", "single"], find="right",  folk={"Master Ferrier": "hearth"}),
+}
 for b in B:
-    if b["name"] in HOME_OF:
-        h = HOMES[HOME_OF[b["name"]]]
-        floors = h["floors"][:b.get("storeys", 1)]
-        find = dict(h["find"]); find.setdefault("give", ""); find["f"] = min(find["f"], len(floors) - 1)
-        b["home"] = dict(id=HOME_OF[b["name"]], floors=[dict(rows=r) for r in floors],
-                         folk=[dict(name=n["name"], look=n["look"], floor=min(n["floor"], len(floors) - 1), x=n["x"], y=n["y"], lines=n["lines"]) for n in h["npcs"]],
-                         find=find)
+    if b["name"] in ROOMS:
+        R = ROOMS[b["name"]]; h = HOMES[R["id"]]
+        find = dict(h["find"]); find.setdefault("give", "")
+        b["home"] = dict(id=R["id"], trade=R["trade"], bedrooms=R["bedrooms"],
+                         folk=[dict(name=n["name"], look=n["look"], at=R["folk"].get(n["name"], "hearth"), lines=n["lines"]) for n in h["npcs"]],
+                         find=dict(kind=find["kind"], who=find["who"], lines=find["lines"], journal=find["journal"], give=find["give"], at=R["find"]))
     elif b["name"] in DOORS:
         who, lines = DOORS[b["name"]]; b["resident"] = who; b["lines"] = lines
 
