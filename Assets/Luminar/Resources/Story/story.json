@@ -1587,6 +1587,52 @@
    "journal": "Saltmere’s chapel is barred. The fisherfolk used to row their dead in under the Gull Head, the headland west of the harbour, to a landing where the brothers carried them down the sea-stair into the caves under the town. Since the dark came a small bell rings in there at the turn of the tide.",
    "xp": 90,
    "gold": 35,
+   "next": "c4"
+  },
+  {
+   "id": "c4",
+   "chapter": 4,
+   "title": "Singing Under the Stones",
+   "start": "Thornwood’s chapel, up in the Chapel Oak, is barred by roots that move.",
+   "steps": [
+    {
+     "kind": "go",
+     "who": "Thornwood",
+     "skipIf": "chapel:3",
+     "text": "Take the road into the deep wood to Thornwood, the village up in the trees."
+    },
+    {
+     "kind": "go",
+     "who": "The Chapel Oak",
+     "skipIf": "chapel:3",
+     "text": "Climb the stair round the Chapel Oak to the chapel on its deck."
+    },
+    {
+     "kind": "talk",
+     "who": "Hunter Esau",
+     "skipIf": "chapel:3",
+     "text": "Roots have grown over the chapel door. Ask about the village — Hunter Esau at the fire-ring has seen something out west.",
+     "lines": [
+      "I followed a hart out past the brook, right to the Old Stones. It stopped at the edge of the ring and wouldn’t go in.",
+      "The woodsmen carried their dead out there, to the stone well in the middle of the ring, and down the stair into the root-crypts. Under the village. Under the Oak.",
+      "There’s singing in the ground there of a night. Cross the brook bridge and keep west, knight."
+     ]
+    },
+    {
+     "kind": "go",
+     "who": "The Old Stones",
+     "skipIf": "chapel:3",
+     "text": "Cross the brook and go west into the deep wood to the Old Stones."
+    },
+    {
+     "kind": "chapel",
+     "chapel": 3,
+     "text": "Go down the well into the root-crypts and free General Deborah. (The root-crypts are built next.)"
+    }
+   ],
+   "journal": "Thornwood’s chapel, up in the Chapel Oak, is barred. The woodsmen used to carry their dead out to the Old Stones — a ring in the deep wood, older than the village — and down the stair in the stone well at its middle, into the crypts under the village.",
+   "xp": 100,
+   "gold": 40,
    "next": ""
   }
  ]

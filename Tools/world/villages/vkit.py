@@ -23,7 +23,7 @@ HOMES = {"log", "cottage"}
 FRONT = {"log": 3.4, "cottage": 2.0, "chapel": 4.0, "inn": 1.6, "keep": 2.5, "forge": 3.0, "hall": 2.0, "mine": 4.0, "tomb": 2.0}
 # what may stand on the square, cross a lane, or go without a level pad of its own
 SMALL = {"well", "stall", "stage", "tree", "board", "bridge", "banner", "anvil", "brazier", "cart", "rack", "barrels"}
-NO_PAD = SMALL | {"pasture", "mill", "sawmill", "slag", "mine", "headframe", "smelter", "ship", "boat", "pier", "slip", "grotto", "boardwalk", "racks", "crane"}
+NO_PAD = SMALL | {"pasture", "mill", "sawmill", "slag", "mine", "headframe", "smelter", "ship", "boat", "pier", "slip", "grotto", "boardwalk", "racks", "crane", "ropebridge", "stones", "firering"}
 
 
 def face(x, z, tx, tz): return round(math.degrees(math.atan2(tx - x, tz - z)) % 360, 1)
@@ -174,7 +174,7 @@ class Village:
             if b["kind"] not in wet_ok and self.sea_check:
                 low = min(self.ground(*p) for p in cs)
                 if low < self.sea + 0.8 and b.get("level", -99) < self.sea + 0.8: P.append(f"{b['name']} is in the sea ({low - self.sea:.1f} m above it)")
-            if b["kind"] not in road_ok and self.roads:
+            if b["kind"] not in road_ok and self.roads and not b.get("deck"):
                 pts = cs + [np.array([b["x"], b["z"]])] + [(cs[i] + cs[j]) / 2 for i, j in ((0, 1), (2, 3), (0, 2), (1, 3))]
                 rd = min(poly_d(*p, R) for p in pts for R in self.roads)
                 if rd < 3.6: P.append(f"{b['name']} is on the road ({rd:.1f} m)")
@@ -187,6 +187,7 @@ class Village:
         for i, a in enumerate(solid):
             for b in solid[i + 1:]:
                 if a["kind"] in WATER and b["kind"] in WATER: continue   # moored alongside, built onto each other
+                if a.get("deck", 0) != b.get("deck", 0) or "ropebridge" in (a["kind"], b["kind"]): continue   # up in the trees, over the ground
                 if (a["kind"] == "boardwalk") != (b["kind"] == "boardwalk") and {a["kind"], b["kind"]} & HOMES: continue   # the Strand runs past their porches
                 if self.overlap(a, b): P.append(f"{a['name']} overlaps {b['name']}")
         for li, L in enumerate(self.LANES + self.RAILS):
@@ -195,6 +196,7 @@ class Village:
                 for t in np.linspace(0, 1, 30):
                     x, z = ax + (bx - ax) * t, az + (bz - az) * t
                     for b in self.B:
+                        if b.get("deck", 0) > 0: continue
                         if b["kind"] not in SMALL | {"pasture", "garden", "yard", "shed", "mine", "headframe", "gate", "yard", "apron", "quay", "boardwalk", "breakwater", "pier", "market"} and self.in_core(b, x, z, 0.6): hit.add(b["name"])
             if hit: P.append(f"lane {li} runs through {sorted(hit)}")
         for w in self.WALLS:
@@ -210,7 +212,7 @@ class Village:
         if self.square:
             s = self.square; sq = [dict(name="The Town Square", corners=self.fp(dict(kind="square", x=s["x"], z=s["z"], yaw=s["yaw"], w=s["w"] + 1, d=s["d"] + 1), 0.5), blend=6.0)]
         pads = sq + [dict(name=b["name"], corners=self.fp(b, 1.0), blend=5.0, **({"level": b.pop("level")} if "level" in b else {}))
-                     for b in self.B if b["kind"] not in NO_PAD and not b.get("no_pad")]
+                     for b in self.B if b["kind"] not in NO_PAD and not b.get("no_pad") and not b.get("deck")]
         grade = [dict(points=[round(float(v), 2) for p_ in L for v in p_], inner=2.2, outer=5.5) for L in self.LANES + self.RAILS]
         clear = [[round(b["x"], 1), round(b["z"], 1), round(math.hypot(b["w"], b["d"]) / 2 + 6, 1)] for b in self.B if b["kind"] not in ("bridge",)] + self.clear
         for w in self.WALLS:
@@ -222,7 +224,7 @@ class Village:
     # ---- trees among the houses ----
     def free(self, x, z, pad=3.2, lane=3.0):
         for b in self.B:
-            if b["kind"] in ("bridge", "banner", "yard", "apron"): continue
+            if b["kind"] in ("bridge", "banner", "yard", "apron", "ropebridge") or b.get("deck", 0) > 0: continue
             if self.in_core(b, x, z, pad + (FRONT.get(b["kind"], 0) / 2)): return False
         if any(seg_d(x, z, a, b) < lane for L in self.LANES + self.RAILS for a, b in zip(L[:-1], L[1:])): return False
         if any(poly_d(x, z, R) < 6 for R in self.roads): return False

@@ -6,6 +6,7 @@
   1083.0
  ],
  "look": "harbour",
+ "sea": -12.04,
  "square": {
   "x": -16.0,
   "z": -8.0,
@@ -120,7 +121,8 @@
    "z": -64.9,
    "yaw": 140.6,
    "w": 7.0,
-   "d": 64.0
+   "d": 64.0,
+   "side": 1.0
   },
   {
    "kind": "breakwater",
@@ -166,12 +168,7 @@
    "yaw": 230.6,
    "w": 8.0,
    "d": 26.0,
-   "rig": "carrack",
-   "resident": "Merchant Elishah of Tarshish",
-   "lines": [
-    "Silver, iron, tin and lead — Tarshish trades in all of it. And we carry back your herring, God help us.",
-    "Your Jonah tried to sail with us once, the old stories say. We had a bad crossing."
-   ]
+   "rig": "carrack"
   },
   {
    "kind": "ship",
@@ -181,12 +178,7 @@
    "yaw": 156.6,
    "w": 6.0,
    "d": 18.0,
-   "rig": "dhow",
-   "resident": "Merchant Sabtah of Sheba",
-   "lines": [
-    "Frankincense, gold, and spices you have no names for. Smell that.",
-    "A queen of ours came north once to test a wise king with hard questions. She went home amazed."
-   ]
+   "rig": "dhow"
   },
   {
    "kind": "boat",
@@ -1165,6 +1157,36 @@
     5.63
    ],
    "face": 221.2
+  },
+  {
+   "name": "Merchant Elishah of Tarshish",
+   "look": "peasant",
+   "at": "The West Breakwater",
+   "lines": [
+    "Silver, iron, tin and lead — Tarshish trades in all of it. And we carry back your herring, God help us.",
+    "Your Jonah tried to sail with us once, the old stories say. We had a bad crossing."
+   ],
+   "work": true,
+   "offset": [
+    0.7,
+    -0.07
+   ],
+   "face": 153.8
+  },
+  {
+   "name": "Merchant Sabtah of Sheba",
+   "look": "elder",
+   "at": "The West Breakwater Head",
+   "lines": [
+    "Frankincense, gold, and spices you have no names for. Smell that.",
+    "A queen of ours came north once to test a wise king with hard questions. She went home amazed."
+   ],
+   "work": true,
+   "offset": [
+    2.16,
+    -3.4
+   ],
+   "face": 69.1
   }
  ],
  "terrain": {

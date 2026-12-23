@@ -14,7 +14,7 @@ public static partial class LuminarSceneBuilder
 {
     [Serializable] class VillageLayout { public string village, look; public float[] centre; public VSquare square; public VMarket market; public VBuilding[] buildings; public VLane[] lanes, rails; public VWall[] walls; public VPalisade palisade; public VFolk[] folk; public VChapel chapel; public float sea; }
     [Serializable] class VSquare { public float x, z, w, d, yaw; }
-    [Serializable] class VBuilding { public string kind, name, resident; public float x, z, yaw, w, d; public int storeys, sheep, row; public bool balcony, @sealed, water, small, yours, head, smoke; public float side; public string town, style, label, rig; public float[] wheel; public string[] lines, signs; public VHome home; public VFolk[] folk; }
+    [Serializable] class VBuilding { public string kind, name, resident; public float x, z, yaw, w, d; public int storeys, sheep, row; public bool balcony, @sealed, water, small, yours, head, smoke; public float side, deck, deckH, deckR, h0, h1; public string town, style, label, rig; public float[] wheel; public string[] lines, signs; public VHome home; public VFolk[] folk; }
     [Serializable] class VHome { public string id, trade; public string[] bedrooms; public VHomeFolk[] folk; public VHomeFind find; }
     [Serializable] class VHomeFolk { public string name, look, at; public string[] lines; }
     [Serializable] class VHomeFind { public string kind, who, give, journal, at; public string[] lines; }
@@ -25,7 +25,7 @@ public static partial class LuminarSceneBuilder
     [Serializable] class VMarketGame { public string kind, name; public float x, z; }
     [Serializable] class VMarketFolk { public string name, look; public float x, z; public string[] lines; }
     [Serializable] class VPalisade { public float radius, from_deg, to_deg, gate_deg, gate_width; }
-    [Serializable] class VFolk { public string name, look, at; public bool sit, work, top, night; public string[] lines, after; public float[] offset; public float face = -1f; }
+    [Serializable] class VFolk { public string name, look, at; public bool sit, work, top, night; public string[] lines, after; public float[] offset; public float face = -1f; public float deck; }
 
     // the look of Hearthvale: warm timber, terracotta and plaster in the valley, dark logs and shingles on the hill
     static Material vLog, vLogDark, vShingle, vPlaster, vTimber, vTerracotta, vStone, vDarkStone, vShutter, vFlowers, vGlass, vDoor,
@@ -101,6 +101,7 @@ public static partial class LuminarSceneBuilder
                 float g = GroundAt(terrain, p);
                 top = Mathf.Max(top, g); low = Mathf.Min(low, g);
             }
+        if (deckLift > 0f) { top += deckLift; low = top; }   // up on a tree's deck (Thornwood): the deck is its ground
         t.position = new Vector3(centre.x, top + raise, centre.z);
         var f = new Frame { root = t, floor = top + raise, wallLayer = wallLayer };
         if (top - low > 0.05f || raise > 0.2f)   // a footing down to the lowest ground
@@ -1087,8 +1088,8 @@ public static partial class LuminarSceneBuilder
         if (hTar == null) HarbourMaterials();
         // the look by the town (style): stone (Ironhold's miners' houses: grey stone, slate), harbour (whitewash and tile),
         // beach (the Strand: pale blue planks, shingles), tar (net lofts and the smokehouse: tarred boards, slate)
-        Material wallM = b.style switch { "stone" => tStone, "beach" => hBeach, "tar" => hTar, _ => vPlaster };
-        Material roofM = b.style switch { "stone" => tSlate, "beach" => vShingle, "tar" => tSlate, _ => vTerracotta };
+        Material wallM = b.style switch { "stone" => tStone, "beach" => hBeach, "tar" => hTar, "tree" => vLog, _ => vPlaster };
+        Material roofM = b.style switch { "stone" => tSlate, "beach" => vShingle, "tar" => tSlate, "tree" => vShingle, _ => vTerracotta };
         bool inside = b.home != null && b.home.bedrooms != null && b.home.bedrooms.Length > 0;
         if (!inside && b.storeys > 1) H += (b.storeys - 1) * 3.4f;   // the tall net lofts
         float doorX = W * 0.12f;
@@ -1301,7 +1302,7 @@ public static partial class LuminarSceneBuilder
         // ---- the churchyard: gravestones (the way down into the catacombs is the shepherds' tomb, up on the sheep hill) ----
         Material grave = Matte("Look Stone", SunlitStone);
         float[,] stones = { { 8.5f, -8f }, { 10f, -9.5f }, { 12.5f, -8.5f }, { 14f, -10f }, { 9f, 2f }, { 11f, 3.5f }, { 13.5f, 2.5f }, { 15f, 4f }, { 9.5f, 6f }, { 12f, 7f } };
-        for (int i = 0; i < stones.GetLength(0); i++)
+        for (int i = 0; i < stones.GetLength(0) && deckLift <= 0f; i++)
         {
             Vector3 at = new Vector3(stones[i, 0], 0, stones[i, 1]);
             float g = GroundAt(terrain, f.World(at)) - f.floor;   // the churchyard runs off the chapel's level ground
@@ -1908,6 +1909,7 @@ public static partial class LuminarSceneBuilder
                 Vector3 c = Centre(b.x, b.z);
                 c.y = GroundAt(terrain, c);
                 places[b.name] = c;
+                deckLift = b.deck;
                 switch (b.kind)
                 {
                     case "log": { LogHouse(root, b, c, terrain, wallLayer, points, out Vector3 seat, out Vector3 door); seats[b.name] = seat; doors[b.name] = door; break; }
@@ -1948,6 +1950,11 @@ public static partial class LuminarSceneBuilder
                     case "pier": Pier(root, b, c); break;
                     case "boardwalk": Boardwalk(root, b, c, terrain); break;
                     case "grotto": Headland(root, b, c, points); break;
+                    case "bigtree": BigTree(root, b, c, terrain); break;
+                    case "ropebridge": RopeBridge(root, b, c, terrain); break;
+                    case "stones": OldStones(root, b, c, terrain, points); break;
+                    case "firering": FireRing(root, b, c, terrain); break;
+                    case "sawpit": SawPit(root, b, c, terrain); break;
                     default: Yard(root, b, c, terrain); break;
                 }
             }
@@ -1961,6 +1968,7 @@ public static partial class LuminarSceneBuilder
                 Gatehouse(root, g, gc, terrain, wallH);
             }
             if (lay.rails != null) foreach (VLane r in lay.rails) Rails(root, r, terrain);
+            deckLift = 0f;
             if (lay.palisade != null && lay.palisade.radius > 0) Palisade(root, lay.palisade, terrain, out gateInside);
             if (lay.market != null && lay.market.stalls != null)
                 MarketDay(root, lay, stallFrames, places, terrain, points);
@@ -1978,7 +1986,7 @@ public static partial class LuminarSceneBuilder
                     else if (who.top && towerTop != Vector3.zero) { at = towerTop; yaw = 160f; }
                     else if (who.at == "gate" && gateInside != Vector3.zero) { at = gateInside; yaw = 0f; }
                     else if (who.offset != null && who.offset.Length == 2 && places.TryGetValue(who.at, out Vector3 near))   // a set spot near a building
-                    { at = near + new Vector3(who.offset[0], 0, who.offset[1]); at.y = GroundAt(terrain, at); yaw = who.face >= 0f ? who.face : 200f; }
+                    { at = near + new Vector3(who.offset[0], 0, who.offset[1]); at.y = GroundAt(terrain, at) + who.deck; yaw = who.face >= 0f ? who.face : 200f; }
                     else if (places.TryGetValue(who.at, out Vector3 p)) { at = p + new Vector3(1.8f, 0, 2.4f); at.y = GroundAt(terrain, at); yaw = 200f; }
                     else continue;
                     LuminarUsePoint talk = Person(root, who, at, yaw, who.sit);

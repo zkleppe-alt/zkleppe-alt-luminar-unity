@@ -243,6 +243,12 @@ Menu 6 builds them all. The art is simple on purpose: every piece is the right s
   - The chapel stands on its bluff over the lagoon. Out west, the Gull Head and its grotto can only be reached by boat.
   - `shores.json` keeps the sea's edge as the land lay before the harbour was built, so the layout doesn't drift when the quays change the shore.
   - Chapter 3 runs: go to Saltmere, find the chapel, ask Fisherman Abner, then ask Bart for your boat. The grotto and the sea-stair come next.
+- **Thornwood (chapter 4):** the village up in the trees, on the east bank of the Thorn River.
+  - Five giant trees each have a deck of planks round the trunk and a stair winding up to it. The houses stand on the decks (layout `deck`), and rope bridges sag from deck to deck.
+  - The Chapel Oak carries the chapel. Brother Hollis sweeps its deck.
+  - On the ground are the fire-ring, the Hollow Log Inn, the Woodcutter's Trade, the Hunter's Lodge, the Forester's Hut and the saw-pit.
+  - Over the brook bridge and west into the deep wood stand the Old Stones, a ring round a sunken well with a stair going down.
+  - Chapter 4 runs: go to Thornwood, climb to the Chapel Oak, ask Hunter Esau, then reach the Old Stones. The root-crypts come next.
 
 ### The flag of Luminar
 - Zak's shield patch as the browser game flies it (ARMS, V215): the crown and its cross over the cart-wheel, the wreath of thorns, the three drops, ΧΡΙCΤΟC ΒΑCΙΛΕΥC arched over all, in each town's own colours. `Tools/art/capture/capture_arms.py` takes every town's flag from the browser game into `Art/Arms/`.

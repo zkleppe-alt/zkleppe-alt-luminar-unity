@@ -55,6 +55,9 @@ for b in lay["buildings"]:
     c = np.array([b["x"], b["z"]]); pts = [c + r_ * sx * b["w"] / 2 + f * sz * b["d"] / 2 for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
     cv2.fillPoly(img, [np.array([P(*q) for q in pts])], col.get(b["kind"], (60, 60, 60)))
     if b["kind"] not in ("bridge", "banner"): cv2.line(img, P(*c), P(*(c + f * (b["d"] / 2 + 2))), (0, 255, 255), 2)
+for b in lay["buildings"]:
+    if b["kind"] == "bigtree":
+        cv2.circle(img, P(b["x"], b["z"]), int(b.get("deckR", 6) * PX), (60, 110, 150), 2); cv2.circle(img, P(b["x"], b["z"]), int(b["w"] / 2 * PX), (30, 60, 90), -1)
 for t_ in lay.get("trees", []):
     cv2.circle(img, P(t_[0], t_[1]), int(2.2 * PX), {"Willow": (80, 160, 120), "Oak": (20, 90, 30), "Orchard": (60, 140, 200), "Shrub": (40, 110, 90), "Pine": (30, 70, 30)}.get(t_[2], (30, 100, 60)), -1)
 places = {b["name"]: (b["x"], b["z"]) for b in lay["buildings"]}
