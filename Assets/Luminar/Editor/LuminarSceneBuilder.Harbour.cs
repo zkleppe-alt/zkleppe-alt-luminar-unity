@@ -61,22 +61,91 @@ public static partial class LuminarSceneBuilder
             f.Put("Armour Stone", new Vector3(-b.w / 2 - 1.0f, 0.2f, z), new Vector3(2.0f, 1.8f, 2.2f), hRock, new Vector3(12, z * 17 % 40, 8), false);
     }
 
-    static void Lighthouse(Transform parent, VBuilding b, Vector3 c, Terrain terrain)
+    // The lighthouse (browser V373): a hollow tower in white and red you can go into. A door off the breakwater, a stair
+    // winding up the inside wall two and a half turns to the lamp floor, the lamp in its glass lantern, a railed gallery
+    // round the top. Dark since the autumn storms: the keeper's errand (oil, a wick, a flint) lights it (sm:lh:lit).
+    static void Lighthouse(Transform parent, VBuilding b, Vector3 c, Terrain terrain, List<LuminarUsePoint> points)
     {
         float g = GroundAt(terrain, c);
-        var t = new GameObject(b.name).transform; t.SetParent(parent, false); t.position = new Vector3(c.x, g, c.z);
-        const float H = 15f;
-        Column(t, "Lighthouse Tower", t.position, 4.2f, H, vPlaster);
-        var body = Solid("Lighthouse Body", t, t.position + Vector3.up * H / 2, new Vector3(3.6f, H, 3.6f), Quaternion.identity, vPlaster);
-        Object.DestroyImmediate(body.GetComponent<Renderer>()); Object.DestroyImmediate(body.GetComponent<MeshFilter>());
-        for (int k = 1; k < 4; k++) Column(t, "Red Band", t.position + Vector3.up * (k * 3.8f), 4.3f, 1.2f, vAwningA);
-        Column(t, "Gallery", t.position + Vector3.up * H, 5.6f, 0.3f, tStoneDark);
-        Column(t, "Lamp Room", t.position + Vector3.up * (H + 0.3f), 2.8f, 2.2f, vLampLit);
-        Cone(t, "Lamp Roof", t.position + Vector3.up * (H + 2.5f), 3.4f, 2.0f, vIron, 10);
+        var t = new GameObject(b.name).transform; t.SetParent(parent, false); t.SetPositionAndRotation(new Vector3(c.x, g, c.z), Quaternion.Euler(0, b.yaw, 0));
+        var f = new Frame { root = t, floor = g, wallLayer = EnsureLayer(WallLayerName) };
+        const float H = 13.5f, R = 2.75f, T = 0.35f, Rin = R - T;   // the lamp floor's height; the wall's outer radius and thickness
+        const int Seg = 24;
+        f.Put("Lighthouse Floor", new Vector3(0, -0.1f, 0), new Vector3(R * 2f, 0.3f, R * 2f), tStoneDark);
+        // the wall: a ring of slabs, the door gap facing +z (back along the breakwater); a red band every few metres
+        for (int i = 0; i < Seg; i++)
+        {
+            float a = (i + 0.5f) * 360f / Seg; bool door = Mathf.Abs(Mathf.DeltaAngle(a, 0f)) < 360f / Seg;
+            Vector3 dir = Quaternion.Euler(0, a, 0) * Vector3.forward; float wSeg = 2f * Mathf.PI * R / Seg + 0.08f;
+            float y0 = door ? 2.5f : 0f;
+            f.Put("Tower Wall", dir * (R - T / 2) + Vector3.up * (y0 + (H - y0) / 2), new Vector3(wSeg, H - y0, T), vPlaster, new Vector3(0, a, 0), true, true);
+            for (int k = 1; k <= 3; k++)
+                if (!(door && k * 3.6f < 2.6f)) f.Put("Red Band", dir * (R + 0.01f) + Vector3.up * (k * 3.6f), new Vector3(wSeg, 1.1f, 0.06f), vAwningA, new Vector3(0, a, 0), false);
+            if (i % 6 == 3) f.Put("Slit Window", dir * (R + 0.02f) + Vector3.up * (2.5f + i * 0.4f), new Vector3(0.3f, 0.9f, 0.05f), vGlass, new Vector3(0, a, 0), false);
+        }
+        f.Put("Lighthouse Door (open)", new Vector3(-0.55f, 1.25f, R + 0.05f), new Vector3(0.08f, 2.4f, 1.1f), vDoor, new Vector3(0, 70, 0), false);
+        f.Put("Door Lintel", new Vector3(0, 2.6f, R - T / 2), new Vector3(1.6f, 0.25f, T + 0.05f), tStoneDark);
+        // the stair: 0.25 m risers round the inside wall, from beside the door, two and a half turns to the lamp floor
+        int steps = Mathf.RoundToInt(H / 0.25f); float turn = 2.5f * 360f / steps, a0 = 40f;
+        Column(t, "Stair Newel", t.position, 0.7f, H, tStoneDark);
+        for (int k = 0; k < steps; k++)
+        {
+            float a = a0 + k * turn, top = (k + 1) * (H / steps);
+            Vector3 dir = Quaternion.Euler(0, b.yaw + a, 0) * Vector3.forward;
+            Solid("Stair Step", t, t.position + dir * ((Rin + 0.35f) / 2f) + Vector3.up * (top - 0.12f), new Vector3(0.62f, 0.24f, Rin - 0.35f), Quaternion.Euler(0, b.yaw + a, 0), tStone);
+        }
+        // the lamp floor: wedges over the whole tower and the gallery out to the rail, open over the last steps (the hatch)
+        float aTop = a0 + (steps - 1) * turn;
+        for (int i = 0; i < 36; i++)
+        {
+            float a = (i + 0.5f) * 10f;
+            float back = Mathf.DeltaAngle(a, aTop);   // the hatch: the 110 degrees of stair just below the floor
+            bool hatch = back > -5f && back < 115f;
+            Vector3 dir = Quaternion.Euler(0, a, 0) * Vector3.forward;
+            if (hatch) f.Put("Gallery Floor", dir * ((R + 1.2f + Rin) / 2f) + Vector3.up * (H - 0.1f), new Vector3(2f * Mathf.PI * (R + 1.2f) / 36f + 0.1f, 0.2f, R + 1.2f - Rin), tStoneDark, new Vector3(0, a, 0));
+            else f.Put("Lamp Floor", dir * ((R + 1.2f) / 2f) + Vector3.up * (H - 0.1f), new Vector3(2f * Mathf.PI * (R + 1.2f) / 36f + 0.1f, 0.2f, R + 1.2f), tStoneDark, new Vector3(0, a, 0));
+            f.Put("Gallery Rail", dir * (R + 1.15f) + Vector3.up * (H + 0.55f), new Vector3(2f * Mathf.PI * (R + 1.2f) / 36f + 0.05f, 1.1f, 0.08f), vIron, new Vector3(0, a, 0));
+        }
+        // the lantern: the lamp on its plinth inside a ring of glass (no walls to walk into but the plinth), the cap over it
+        f.Put("Lamp Plinth", new Vector3(0, H + 0.45f, 0), new Vector3(1.0f, 0.9f, 1.0f), tStoneDark);
+        for (int i = 0; i < 8; i++)
+        {
+            float a = i * 45f; Vector3 dir = Quaternion.Euler(0, a, 0) * Vector3.forward;
+            f.Put("Lantern Glass", dir * 1.9f + Vector3.up * (H + 1.5f), new Vector3(1.55f, 2.6f, 0.04f), vGlass, new Vector3(0, a, 0), false);
+            f.Put("Lantern Mullion", Quaternion.Euler(0, a + 22.5f, 0) * Vector3.forward * 2.0f + Vector3.up * (H + 1.5f), new Vector3(0.08f, 2.6f, 0.08f), vIron, default, false);
+        }
+        Cone(t, "Lamp Roof", t.position + Vector3.up * (H + 2.8f), 4.6f, 2.2f, vIron, 12);
+        Column(t, "Lamp", t.position + Vector3.up * (H + 0.9f), 0.7f, 0.9f, vGlass);
+        var lit = new GameObject("The Light (once lit)").transform; lit.SetParent(t, false);
+        lit.gameObject.AddComponent<LuminarFlagShow>().flag = "sm:lh:lit";
+        var flame = new GameObject("Lit"); flame.transform.SetParent(lit, false);
+        Column(flame.transform, "Lamp Flame", t.position + Vector3.up * (H + 0.95f), 0.75f, 0.95f, vLampLit);
         var lamp = new GameObject("Lighthouse Lamp").AddComponent<Light>();
-        lamp.transform.SetParent(t, false); lamp.transform.localPosition = Vector3.up * (H + 1.4f);
-        lamp.type = LightType.Point; lamp.range = 45f; lamp.intensity = 3f; lamp.color = new Color(1f, 0.85f, 0.55f); lamp.shadows = LightShadows.None;
-        Solid("Lighthouse Door", t, t.position + new Vector3(0, 1.3f, 2.12f), new Vector3(1.2f, 2.4f, 0.1f), Quaternion.identity, vDoor);
+        lamp.transform.SetParent(flame.transform, false); lamp.transform.position = t.position + Vector3.up * (H + 1.4f);
+        lamp.type = LightType.Point; lamp.range = 60f; lamp.intensity = 4f; lamp.color = new Color(1f, 0.85f, 0.55f); lamp.shadows = LightShadows.None;
+        var inner = new GameObject("Lighthouse Inside Light").AddComponent<Light>();
+        inner.transform.SetParent(t, false); inner.transform.localPosition = Vector3.up * (H * 0.5f);
+        inner.type = LightType.Point; inner.range = 9f; inner.intensity = 0.9f; inner.color = new Color(1f, 0.9f, 0.75f); inner.shadows = LightShadows.None;
+        // the lamp, lit with the keeper's oil, wick and flint
+        var lightGo = new GameObject("Light the Lamp"); lightGo.transform.SetParent(t, false);
+        lightGo.transform.position = t.position + Quaternion.Euler(0, b.yaw + aTop + 150f, 0) * Vector3.forward * 1.25f + Vector3.up * H;
+        var lp = lightGo.AddComponent<LuminarUsePoint>(); lp.action = LuminarUsePoint.ActionKind.Talk; lp.verb = "Look at"; lp.label = "the great lamp"; lp.speaker = "The great lamp"; lp.reach = 1.8f;
+        lp.lines = new[] { "The great lamp of Saltmere, behind its glass. It burns, and far out on the water the ships steer by it." };
+        var ft = lightGo.AddComponent<LuminarFlagTalk>(); ft.place = "Saltmere"; lp.flagTalk = ft;
+        ft.stages = new[] {
+            new LuminarTalkStage { need = new[] { "!sm:lh:lit", "sm:lh:oil", "sm:lh:wick", "sm:lh:flint" }, set = "sm:lh:lit", gold = 60,
+                toast = "The Saltmere light burns again.  +60 gold from the harbour",
+                journal = "I lit the Saltmere lighthouse again. The keeper says the ships from the far lands will come in now.",
+                lines = new[] { "You fill the lamp, trim the new wick, and strike the flint. The wick takes the spark, the oil catches, and the great lamp blooms behind its glass.",
+                                "Far out on the water, a sail turns toward the light.",
+                                "“Ye are the light of the world. A city that is set on an hill cannot be hid.” (Matthew 5:14)" } },
+            new LuminarTalkStage { need = new[] { "!sm:lh:lit" }, lines = new[] { "The lamp is cold, the glass grey with salt. You'll need oil, a wick and a flint: the keeper below will tell you where." } } };
+        points.Add(lp);
+        var look = new GameObject("Look Out"); look.transform.SetParent(t, false);
+        look.transform.position = t.position + Quaternion.Euler(0, b.yaw + 180f, 0) * Vector3.forward * (R + 0.6f) + Vector3.up * H;
+        var lo = look.AddComponent<LuminarUsePoint>(); lo.action = LuminarUsePoint.ActionKind.Talk; lo.verb = "Look out from"; lo.label = "the gallery"; lo.speaker = "The Saltmere light"; lo.reach = 1.6f;
+        lo.lines = new[] { "The whole coast at your feet: the harbour and its fleet, the long pier and the ships from far countries, the sea running out to meet the sky." };
+        points.Add(lo);
         var place = t.gameObject.AddComponent<LuminarPlace>(); place.placeName = b.name; place.radius = 10f;
     }
 
@@ -84,6 +153,12 @@ public static partial class LuminarSceneBuilder
     static void Ship(Transform parent, VBuilding b, Vector3 c)
     {
         if (b.kind == "boat" && b.yours) { RowingBoat(parent, b, c); return; }
+        if (!string.IsNullOrEmpty(b.flag))   // a ship that only comes in once the story says so (the far lands' ships, once the light burns)
+        {
+            var holder = new GameObject(b.name + " (once " + b.flag + ")").transform; holder.SetParent(parent, false);
+            holder.gameObject.AddComponent<LuminarFlagShow>().flag = b.flag;
+            parent = holder;
+        }
         Frame f = SeaFrame(parent, b, c);
         float W = b.w, L = b.d, Hh = b.kind == "boat" ? 0.9f : 3.2f, draft = b.kind == "boat" ? 0.3f : 1.6f;
         f.Put("Hull", new Vector3(0, Hh / 2 - draft, -L * 0.08f), new Vector3(W, Hh, L * 0.72f), hHull);
@@ -103,6 +178,41 @@ public static partial class LuminarSceneBuilder
         {
             for (int k = -1; k <= 1; k++) f.Put("Thwart", new Vector3(0, Hh - draft - 0.1f, k * L * 0.2f), new Vector3(W - 0.2f, 0.08f, 0.3f), vPlank, default, false);
             foreach (int s in new[] { -1, 1 }) f.Put("Oar", new Vector3(s * (W / 2 + 0.2f), Hh - draft, 0), new Vector3(0.08f, 0.06f, 3.0f), vTimber, new Vector3(0, s * 8, 0), false);
+            return;
+        }
+        if (b.gang != null && b.gang.Length == 3)   // the gangplank down (or up) to her berth on the quay or the breakwater
+        {
+            float side = b.gang[0], len = b.gang[1], berth = villageCentre.y + b.gang[2] - SeaY, deckTop = Hh - draft;
+            float ang = Mathf.Atan2(berth - deckTop, len) * Mathf.Rad2Deg;
+            f.Put("Gangplank", new Vector3(side * (W / 2 + len / 2 - 0.2f), (deckTop + berth) / 2 + 0.06f, 0), new Vector3(len + 0.6f, 0.12f, 1.1f), vPlank, new Vector3(0, 0, side * ang));
+            foreach (int s2 in new[] { -1, 1 })
+                f.Put("Gangplank Rope", new Vector3(side * (W / 2 + len / 2 - 0.2f), (deckTop + berth) / 2 + 0.95f, s2 * 0.55f), new Vector3(len + 0.6f, 0.04f, 0.04f), hRope, new Vector3(0, 0, side * ang), false);
+        }
+        if (b.rig == "longship")   // low and clinker-built: a dragon at the prow, shields down the sides, one striped square sail
+        {
+            f.Put("Dragon Neck", new Vector3(0, Hh - draft + 1.2f, L * 0.47f), new Vector3(0.35f, 2.4f, 0.35f), hHull, new Vector3(18, 0, 0));
+            f.Put("Dragon Head", new Vector3(0, Hh - draft + 2.4f, L * 0.52f), new Vector3(0.45f, 0.5f, 0.9f), hHull);
+            for (float z = -L * 0.32f; z < L * 0.3f; z += 1.2f)
+                foreach (int s2 in new[] { -1, 1 })
+                    f.Put("Shield", new Vector3(s2 * (W / 2 + 0.02f), Hh - draft + 0.25f, z), new Vector3(0.06f, 0.75f, 0.75f), (Mathf.RoundToInt(z) & 1) == 0 ? vAwningA : hSail, default, false);
+            float mh = L * 0.55f;
+            f.Put("Mast", new Vector3(0, Hh - draft + mh / 2, 0), new Vector3(0.3f, mh, 0.3f), vTimber);
+            f.Put("Yard", new Vector3(0, Hh - draft + mh * 0.9f, 0), new Vector3(W * 1.8f, 0.14f, 0.14f), vTimber, default, false);
+            for (int k = 0; k < 5; k++)
+                f.Put("Striped Sail", new Vector3(-W * 0.85f + k * W * 0.34f + W * 0.17f, Hh - draft + mh * 0.62f, 0.15f), new Vector3(W * 0.34f, mh * 0.52f, 0.06f), (k & 1) == 0 ? vAwningA : hSail, default, false);
+            return;
+        }
+        if (b.rig == "junk")   // a red hull with a high square stern, three masts of battened sails
+        {
+            f.Put("Red Strake", new Vector3(0, Hh - draft - 0.3f, -L * 0.08f), new Vector3(W + 0.04f, 0.5f, L * 0.72f), vAwningA, default, false);
+            f.Put("High Stern", new Vector3(0, Hh - draft + 1.5f, -L * 0.38f), new Vector3(W - 0.2f, 3.0f, L * 0.16f), hHull);
+            foreach (var (mz, scale) in new[] { (-0.18f, 0.8f), (0.06f, 1.0f), (0.3f, 0.7f) })
+            {
+                float mh = L * 0.62f * scale, y0 = Hh - draft;
+                f.Put("Mast", new Vector3(0, y0 + mh / 2, mz * L), new Vector3(0.28f, mh, 0.28f), vTimber);
+                f.Put("Battened Sail", new Vector3(0, y0 + mh * 0.58f, mz * L + 0.2f), new Vector3(W * 1.3f * scale, mh * 0.7f, 0.06f), vCloth, default, false);
+                for (int k = 0; k < 6; k++) f.Put("Batten", new Vector3(0, y0 + mh * (0.26f + k * 0.12f), mz * L + 0.25f), new Vector3(W * 1.35f * scale, 0.07f, 0.07f), vTimber, default, false);
+            }
             return;
         }
         f.Put("Stern Castle", new Vector3(0, Hh - draft + 1.1f, -L * 0.36f), new Vector3(W - 0.4f, 2.2f, L * 0.18f), hHull);

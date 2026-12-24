@@ -193,6 +193,30 @@ ornamental. Build order: menus 10 and 11 (either order), then menu 6 (the world 
   `LuminarFlagShow.invert`, and the village folk's `flag` (someone who's only there once the story says so).
 - Kept in the save under `cata1:*`. The Smith's Hammer also opens the cracked wall in Hearthvale's Ossuary.
 
+## Saltmere, the town (menu 6)
+
+- **The ground fits the town now.** Saltmere used to sit on the round flat plot every village gets, with the harbour cut
+  in 10 m below it. Its layout now asks for a *coast*: the ground's height is set by how far a place is from the sea's
+  edge, from the quay's level along the water (and the beach's along the Strand), up through the terraces of Harbour
+  Street to the square on the height, and on to the downs behind. Over the lagoon the land ends in a steep bank: the chapel
+  stands on a real bluff. (`terrain.coast` in the layout; `build_world.py` applies it after the plots.)
+- **The harbour basin is dredged** (it was a hand's depth everywhere, so the ships sat on the bottom), and the quay and
+  breakwaters no longer spread a sloping bank out into the water.
+- **Harbour Street** is a street: seven houses close either side, stepping down the slope to the quay, the lighthouse at
+  the end of the view. **Rope Walk** runs across the slope from it, past the rope-maker's, the fishwife's and the
+  crabber's, to the boatwright's door. **Chapel Lane** climbs from the square's top corner to the chapel green (a
+  fountain, the candle stall) and the chapel door; the sexton's cottage is across the Ironhold road. New townsfolk at
+  their doors: Pilot Jethro, Crabber Shem, Salter Huldah, Ropemaker Elkanah, Leah's mother, the old sexton.
+- **The lighthouse** is a hollow tower you go into: a stair winds two and a half turns up the inside wall to the lamp
+  floor, the lamp in its glass lantern, a railed gallery round the top (look out from it). It has been dark since the
+  autumn storms: **the keeper's errand** (browser V373) wants lamp oil (the fishwife at the market, 10 gold), a wick
+  (Chandler Silas, 5 gold) and a flint (the boatwright's lad at the slip). Light it and the harbour pays you, and two
+  more ships come in from the far lands: **the Junk of Sinim** (battened sails) and **the Longship of the North Isles**
+  (dragon prow, shields, striped sail), with their traders aboard. Flags `sm:lh:asked/oil/wick/flint/lit`.
+- **The ships** are walkable: a gangplank from each down to its berth on the quay or a breakwater, the merchants of
+  Tarshish and Sheba on their decks. **The net lofts** have their outside stair and balcony. **Pier-fisher Jude** fishes
+  off the T-head at the end of the long pier.
+
 ## Saltmere's sea-caves (menu 12)
 
 Down the sea-stair from the grotto landing under the Gull Head: a deep sea cave the fisherfolk turned into their

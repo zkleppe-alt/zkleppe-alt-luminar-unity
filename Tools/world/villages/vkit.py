@@ -212,14 +212,15 @@ class Village:
         sq = []
         if self.square:
             s = self.square; sq = [dict(name="The Town Square", corners=self.fp(dict(kind="square", x=s["x"], z=s["z"], yaw=s["yaw"], w=s["w"] + 1, d=s["d"] + 1), 0.5), blend=6.0)]
-        pads = sq + [dict(name=b["name"], corners=self.fp(b, 1.0), blend=5.0, **({"level": b.pop("level")} if "level" in b else {}))
+        pads = sq + [dict(name=b["name"], corners=self.fp(b, 1.0), blend=b.pop("blend", 5.0), **({"level": b.pop("level")} if "level" in b else {}))
                      for b in self.B if b["kind"] not in NO_PAD and not b.get("no_pad") and not b.get("deck") and not b.get("stilt")]
         grade = [dict(points=[round(float(v), 2) for p_ in L for v in p_], inner=2.2, outer=5.5) for L in self.LANES + self.RAILS]
         grade += [dict(points=[round(float(v), 2) for p_ in L for v in p_], inner=2.4, outer=6.0, linear=True) for L in self.RAMPS]   # last: steady climbs
         clear = [[round(b["x"], 1), round(b["z"], 1), round(math.hypot(b["w"], b["d"]) / 2 + 6, 1)] for b in self.B if b["kind"] not in ("bridge",)] + self.clear
         for w in self.WALLS:
             for p in np.array(w["points"]).reshape(-1, 2): clear.append([round(float(p[0]), 1), round(float(p[1]), 1), 8.0])
-        return dict(relief=self.relief, pads=pads, grade=grade, clear=clear, ridges=getattr(self, "ridges", []), trenches=getattr(self, "trenches", []))
+        return dict(relief=self.relief, pads=pads, grade=grade, clear=clear, ridges=getattr(self, "ridges", []), trenches=getattr(self, "trenches", []),
+                    **({"coast": self.coast} if getattr(self, "coast", None) else {}))
     @classmethod
     def fp(cls, b, pad): return [[round(float(v), 2) for v in q] for q in cls.corners(b, pad)]
 

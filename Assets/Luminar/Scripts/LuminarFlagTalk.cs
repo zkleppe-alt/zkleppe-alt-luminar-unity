@@ -12,6 +12,7 @@ public class LuminarTalkStage
     [TextArea] public string[] lines;
     public string set;          // story flag set once said
     public int gold, potions;   // the reward, given as the talk ends
+    public int cost;            // gold it takes (a thing bought): short of it, they say so and nothing happens
     public string toast;
     [TextArea] public string journal;
 }
@@ -40,6 +41,9 @@ public sealed class LuminarFlagTalk : MonoBehaviour
         {
             if (!Met(s.need) || s.lines == null || s.lines.Length == 0) continue;
             var stage = s;
+            var buyer = actor != null ? actor.GetComponent<LuminarKnight>() : null;
+            if (s.cost > 0 && buyer != null && buyer.gold < s.cost)
+            { actor.Say(who, new[] { $"That's {s.cost} gold, and you've {buyer.gold}. Come back when your purse is heavier." }); return true; }
             actor.Say(who, s.lines, () => Reward(stage, actor));
             return true;
         }
@@ -50,10 +54,11 @@ public sealed class LuminarFlagTalk : MonoBehaviour
     {
         if (!string.IsNullOrEmpty(s.set)) LuminarStory.SetFlag(s.set);
         var knight = actor != null ? actor.GetComponent<LuminarKnight>() : null;
+        if (knight != null && s.cost > 0) knight.gold = Mathf.Max(0, knight.gold - s.cost);
         if (knight != null && s.gold > 0) LuminarProgress.AddGold(knight, s.gold);
         if (knight != null && s.potions > 0) knight.potions += s.potions;
         if (!string.IsNullOrEmpty(s.toast)) LuminarJournal.Toast(s.toast);
         if (!string.IsNullOrEmpty(s.journal)) LuminarJournal.Write("talk:" + (s.set ?? s.journal.GetHashCode().ToString()), place, s.journal);
-        if ((s.gold > 0 || s.potions > 0) && LuminarGame.Current != null) LuminarGame.Current.Save();
+        if ((s.gold > 0 || s.potions > 0 || s.cost > 0 || !string.IsNullOrEmpty(s.set)) && LuminarGame.Current != null) LuminarGame.Current.Save();
     }
 }

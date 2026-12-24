@@ -235,6 +235,29 @@ for name, x, y, ch, rad in P.VILLAGES:
                 target += r_["h"] * smooth(r_["r"], 0, np.hypot(vx_ - r_["x"], vz_ - r_["z"]))
     h = h * (1 - w) + target * w
     village_info.append(dict(name=name, chapter=ch, x=round(x * MPU, 1), z=round((P.MAP_H - y) * MPU, 1), y=round(level, 2), radius=rad))
+# A harbour town can ask for its ground as a coast: the height set by how far a place is from the sea's edge (the quay's
+# level along the water, climbing inland to the town on its slope), over a wider plot than the round village one. The sea
+# and every lake keep their own ground, so the shore doesn't move; by other water (a lagoon) the land drops in a steep bank.
+for name, x, y, ch, rad in P.VILLAGES:
+    C_ = LAYOUTS.get(name, {}).get("terrain", {}).get("coast")
+    if not C_: continue
+    vx_, vz_ = village_xy(name); dc_ = np.hypot(vx_, vz_)
+    lvl_ = next(v["y"] for v in village_info if v["name"] == name)
+    water_ = (h < P.SEA_LEVEL).astype(np.uint8)   # the water as the plots left it
+    _, lab_ = cv2.connectedComponents(water_, connectivity=4)
+    sx_, sz_ = C_["sea_point"]; v_ = next(p_ for p_ in P.VILLAGES if p_[0] == name)
+    sp_ = px(((v_[1] * MPU + sx_) / MPU, P.MAP_H - ((P.MAP_H - v_[2]) * MPU + sz_) / MPU))
+    sea_ = lab_ == lab_[int(sp_[1]), int(sp_[0])]
+    other_ = (water_ > 0) & ~sea_
+    d_sea = cv2.distanceTransform((~sea_).astype(np.uint8), cv2.DIST_L2, cv2.DIST_MASK_PRECISE) * CELL
+    d_oth = cv2.distanceTransform((~other_).astype(np.uint8), cv2.DIST_L2, cv2.DIST_MASK_PRECISE) * CELL
+    prof_ = np.array(C_["profile"], np.float64)
+    target_ = lvl_ + np.interp(d_sea, prof_[:, 0], prof_[:, 1])
+    target_ = np.minimum(target_, P.SEA_LEVEL + C_.get("bank_foot", 1.0) + d_oth * C_.get("bank", 1.6))
+    w_ = smooth(C_["radius"] + C_["blend"], C_["radius"], dc_) * smooth(2, 8, river_edge) * (water_ == 0)
+    w_ = cv2.GaussianBlur(w_.astype(np.float32), (0, 0), 1.5) * (water_ == 0)
+    h = h * (1 - w_) + target_ * w_
+    print(f"{name}: coast profile over {C_['radius']:.0f} m (+{C_['blend']:.0f} m blend)")
 for L in P.LAKES:   # a pond inside a village's levelled plot (the Homestead's) is dug again, after the levelling
     if L.get("in_plot"):
         next(l_ for l_ in lake_info if l_["name"] == L["name"])["level"] = round(carve_lake(L), 2)

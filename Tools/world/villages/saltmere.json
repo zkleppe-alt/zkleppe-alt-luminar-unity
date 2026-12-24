@@ -147,7 +147,7 @@
    "name": "The Lighthouse",
    "x": -142.4,
    "z": -101.0,
-   "yaw": 0.0,
+   "yaw": 346.5,
    "w": 6.0,
    "d": 6.0
   },
@@ -168,7 +168,12 @@
    "yaw": 230.6,
    "w": 8.0,
    "d": 26.0,
-   "rig": "carrack"
+   "rig": "carrack",
+   "gang": [
+    1,
+    2.6,
+    -10.24
+   ]
   },
   {
    "kind": "ship",
@@ -178,7 +183,44 @@
    "yaw": 156.6,
    "w": 6.0,
    "d": 18.0,
-   "rig": "dhow"
+   "rig": "dhow",
+   "gang": [
+    1,
+    2.1,
+    -10.24
+   ]
+  },
+  {
+   "kind": "ship",
+   "name": "The Longship of the North Isles",
+   "x": -107.66,
+   "z": -56.96,
+   "yaw": 140.6,
+   "w": 5.0,
+   "d": 20.0,
+   "rig": "longship",
+   "flag": "sm:lh:lit",
+   "gang": [
+    -1,
+    2.85,
+    -10.24
+   ]
+  },
+  {
+   "kind": "ship",
+   "name": "The Junk of Sinim",
+   "x": -93.68,
+   "z": -100.47,
+   "yaw": 230.6,
+   "w": 7.0,
+   "d": 22.0,
+   "rig": "junk",
+   "flag": "sm:lh:lit",
+   "gang": [
+    -1,
+    2.1,
+    -10.24
+   ]
   },
   {
    "kind": "boat",
@@ -192,8 +234,8 @@
   {
    "kind": "boat",
    "name": "Fishing Boat 2",
-   "x": -102.52,
-   "z": -92.85,
+   "x": -105.33,
+   "z": -92.57,
    "yaw": 310.6,
    "w": 2.4,
    "d": 6.5
@@ -210,8 +252,8 @@
   {
    "kind": "boat",
    "name": "Fishing Boat 4",
-   "x": -86.62,
-   "z": -90.15,
+   "x": -94.51,
+   "z": -83.69,
    "yaw": 70.6,
    "w": 2.4,
    "d": 6.5
@@ -275,12 +317,7 @@
    "yaw": 230.6,
    "w": 12.48,
    "d": 9.57,
-   "style": "harbour",
-   "resident": "Chandler Silas",
-   "lines": [
-    "Rope, pitch, hooks and lamp-oil. Everything a boat needs but courage.",
-    "Your boat’s the little one with the blue thwart, moored by the steps. Harbourmaster Bart had her brought round."
-   ]
+   "style": "harbour"
   },
   {
    "kind": "cottage",
@@ -400,6 +437,7 @@
    "d": 9.57,
    "style": "tar",
    "storeys": 3,
+   "balcony": true,
    "label": "Net Loft",
    "resident": "A net-hand",
    "lines": [
@@ -416,6 +454,7 @@
    "d": 9.57,
    "style": "tar",
    "storeys": 3,
+   "balcony": true,
    "label": "Net Loft",
    "resident": "A net-hand",
    "lines": [
@@ -432,6 +471,7 @@
    "d": 9.57,
    "style": "tar",
    "storeys": 3,
+   "balcony": true,
    "label": "Net Loft",
    "resident": "A net-hand",
    "lines": [
@@ -452,7 +492,7 @@
    "name": "The Boatwright's House",
    "x": -19.66,
    "z": -92.46,
-   "yaw": 192.0,
+   "yaw": 339.3,
    "w": 11.44,
    "d": 9.57,
    "style": "harbour",
@@ -787,9 +827,24 @@
   },
   {
    "kind": "cottage",
+   "name": "The Pilot's House",
+   "x": -40.06,
+   "z": -15.37,
+   "yaw": 151.4,
+   "w": 11.44,
+   "d": 9.57,
+   "style": "harbour",
+   "resident": "Pilot Jethro",
+   "lines": [
+    "I take the big ships in over the bar. Their captains trust nobody else, and they're right not to.",
+    "Keep the light in your eye and the bar under your keel. That's all piloting is. That, and forty years."
+   ]
+  },
+  {
+   "kind": "cottage",
    "name": "Fisher's Cottage",
-   "x": -45.33,
-   "z": -17.11,
+   "x": -51.68,
+   "z": -21.71,
    "yaw": 151.4,
    "w": 11.44,
    "d": 9.57,
@@ -827,9 +882,47 @@
   },
   {
    "kind": "cottage",
+   "name": "The Sailmaker's Cottage",
+   "x": -63.29,
+   "z": -28.05,
+   "yaw": 151.4,
+   "w": 11.44,
+   "d": 9.57,
+   "style": "harbour",
+   "home": {
+    "id": "sm_home9",
+    "trade": "weaver",
+    "bedrooms": [
+     "double"
+    ],
+    "folk": [
+     {
+      "name": "Sailmaker Tabitha",
+      "look": "peasantF",
+      "at": "trade",
+      "lines": [
+       "A good sail is a prayer you can see. Well. That’s what my mother said."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "cloth",
+     "who": "A sail on the floor",
+     "lines": [
+      "A new sail spread across the floor, half its seams sewn, a palm-thimble left on it.",
+      "Stitched into the corner patch: “The wind bloweth where it listeth.” — John 3:8"
+     ],
+     "journal": "Sailmaker Tabitha of Saltmere stitches John 3:8 into every sail’s corner patch: “The wind bloweth where it listeth.”",
+     "give": "",
+     "at": "trade"
+    }
+   }
+  },
+  {
+   "kind": "cottage",
    "name": "Netmender's Hut",
-   "x": -35.67,
-   "z": -38.04,
+   "x": -27.95,
+   "z": -32.69,
    "yaw": 331.4,
    "w": 11.44,
    "d": 9.57,
@@ -866,47 +959,24 @@
   },
   {
    "kind": "cottage",
-   "name": "The Sailmaker's Cottage",
-   "x": -63.09,
-   "z": -26.8,
-   "yaw": 151.4,
+   "name": "The Salter's House",
+   "x": -39.57,
+   "z": -39.03,
+   "yaw": 331.4,
    "w": 11.44,
    "d": 9.57,
    "style": "harbour",
-   "home": {
-    "id": "sm_home9",
-    "trade": "weaver",
-    "bedrooms": [
-     "double"
-    ],
-    "folk": [
-     {
-      "name": "Sailmaker Tabitha",
-      "look": "peasantF",
-      "at": "trade",
-      "lines": [
-       "A good sail is a prayer you can see. Well. That’s what my mother said."
-      ]
-     }
-    ],
-    "find": {
-     "kind": "cloth",
-     "who": "A sail on the floor",
-     "lines": [
-      "A new sail spread across the floor, half its seams sewn, a palm-thimble left on it.",
-      "Stitched into the corner patch: “The wind bloweth where it listeth.” — John 3:8"
-     ],
-     "journal": "Sailmaker Tabitha of Saltmere stitches John 3:8 into every sail’s corner patch: “The wind bloweth where it listeth.”",
-     "give": "",
-     "at": "trade"
-    }
-   }
+   "resident": "Salter Huldah",
+   "lines": [
+    "Salt from the pans out on the lagoon flats. A herring without salt is a herring for a day.",
+    "“Ye are the salt of the earth.” My mother said it was the finest thing ever said about a trade."
+   ]
   },
   {
    "kind": "cottage",
    "name": "The Cooper's House",
-   "x": -56.17,
-   "z": -49.23,
+   "x": -59.38,
+   "z": -49.84,
    "yaw": 331.4,
    "w": 11.44,
    "d": 9.57,
@@ -945,6 +1015,81 @@
    ]
   },
   {
+   "kind": "cottage",
+   "name": "The Rope-maker's House",
+   "x": -46.43,
+   "z": -58.72,
+   "yaw": 50.6,
+   "w": 11.44,
+   "d": 9.57,
+   "style": "harbour",
+   "resident": "Ropemaker Elkanah",
+   "lines": [
+    "Three strands, laid up tight. “A threefold cord is not quickly broken.” It's carved over my door.",
+    "This lane was a rope walk once, the whole length of it. You can still see the posts."
+   ]
+  },
+  {
+   "kind": "cottage",
+   "name": "The Fishwife's House",
+   "x": -37.55,
+   "z": -69.54,
+   "yaw": 50.6,
+   "w": 11.44,
+   "d": 9.57,
+   "style": "harbour",
+   "resident": "Leah's mother",
+   "lines": [
+    "Leah's down at the market. She'll talk your ear off about that bell. She's not wrong, mind."
+   ]
+  },
+  {
+   "kind": "cottage",
+   "name": "The Crabber's Cottage",
+   "x": -26.22,
+   "z": -51.19,
+   "yaw": 230.6,
+   "w": 11.44,
+   "d": 9.57,
+   "style": "harbour",
+   "resident": "Crabber Shem",
+   "lines": [
+    "Pots out at dawn, in at dusk. A crab walks sideways and still gets where it's going. So do I."
+   ]
+  },
+  {
+   "kind": "well",
+   "name": "The Chapel Fountain",
+   "x": 24.0,
+   "z": 3.0,
+   "yaw": 245.0,
+   "w": 2.6,
+   "d": 2.6
+  },
+  {
+   "kind": "stall",
+   "name": "The Candle Stall",
+   "x": 16.0,
+   "z": -1.0,
+   "yaw": 20.0,
+   "w": 4.8,
+   "d": 3.2
+  },
+  {
+   "kind": "cottage",
+   "name": "The Sexton's Cottage",
+   "x": 20.0,
+   "z": 36.0,
+   "yaw": 150.0,
+   "w": 11.44,
+   "d": 9.57,
+   "style": "harbour",
+   "resident": "The old sexton",
+   "lines": [
+    "I sweep the chapel steps every morning and keep the churchyard. Most of Saltmere lies in the sea-caves, but a few of us like to lie where we can see the harbour."
+   ]
+  },
+  {
    "kind": "grotto",
    "name": "The Gull Head",
    "x": -163.35,
@@ -962,12 +1107,24 @@
  "lanes": [
   {
    "points": [
-    -25.9,
-    1.9,
-    20.0,
-    8.0,
+    -7.16,
+    0.84,
+    6.0,
+    4.0,
+    16.0,
+    7.5,
     39.67,
     17.18
+   ]
+  },
+  {
+   "points": [
+    16.0,
+    7.5,
+    24.0,
+    22.0,
+    22.99,
+    30.82
    ]
   },
   {
@@ -992,16 +1149,20 @@
   },
   {
    "points": [
-    -20.9,
-    -98.31,
-    -23.4,
-    -110.06
+    -53.14,
+    -34.47,
+    -41.72,
+    -48.38,
+    -31.57,
+    -60.75,
+    -21.85,
+    -86.67
    ]
   },
   {
    "points": [
-    -6.1,
-    -17.9,
+    -25.9,
+    1.9,
     -40.0,
     6.0,
     -46.82,
@@ -1145,60 +1306,234 @@
   },
   {
    "name": "The lighthouse keeper",
-   "look": "peasant",
+   "look": "elder",
    "at": "The Lighthouse",
    "lines": [
     "Forty-one steps to the lamp. I count them every night.",
-    "“Let your light so shine before men.” My father carved it on the lamp-house door. It's the only sermon a lighthouse knows."
+    "“Let your light so shine before men.” My father carved it on the lamp-house door."
    ],
    "work": true,
-   "offset": [
-    0.56,
-    5.63
+   "talk": [
+    {
+     "need": [
+      "sm:lh:lit"
+     ],
+     "lines": [
+      "Look at her shine. Ships will find us again: from Tarshish, from Sinim, from Sheba and the North.",
+      "“Let your light so shine before men, that they may see your good works, and glorify your Father which is in heaven.” (Matthew 5:16)",
+      "Go up any time you like. The view from the gallery is the best in Saltmere."
+     ]
+    },
+    {
+     "need": [
+      "!sm:lh:asked"
+     ],
+     "set": "sm:lh:asked",
+     "toast": "For the lighthouse: lamp oil from the fishwife at the market, a wick from the Chandlery, a flint from the boatwright's yard.",
+     "journal": "Saltmere's lighthouse has been dark since the autumn storms. The keeper needs lamp oil (the fishwife at the market), a wick (the Chandlery) and a flint (the boatwright's yard) to light it again.",
+     "lines": [
+      "She's been dark since the autumn storms. The oil ran out, the wick burnt through, and my flint went over the rail into the sea.",
+      "Without the light no ship from abroad will risk our harbour, and the fishing boats come home blind.",
+      "Bring me lamp oil, a new wick and a flint, and we'll light her together. Would you do that for us?"
+     ]
+    },
+    {
+     "need": [
+      "sm:lh:oil",
+      "sm:lh:wick",
+      "sm:lh:flint"
+     ],
+     "lines": [
+      "You have it all! Up the stair with you: fill the lamp, trim the wick, strike the flint.",
+      "Two and a half turns. Mind your head on the hatch."
+     ]
+    },
+    {
+     "need": [],
+     "lines": [
+      "Lamp oil from the fishwife at the market, a wick from the Chandlery, a flint from the boatwright's yard by the slip.",
+      "“Thy word is a lamp unto my feet, and a light unto my path.” (Psalm 119:105)"
+     ]
+    }
    ],
-   "face": 221.2
+   "offset": [
+    -0.74,
+    -0.79
+   ],
+   "face": 0.6
+  },
+  {
+   "name": "A fishwife",
+   "look": "peasantF",
+   "at": "The Fish Market",
+   "lines": [
+    "Fresh this morning: herring, mackerel, a fine cod. Eat it today, it won't keep.",
+    "Simon, Andrew, James and John: fishermen all, before they were called. Our trade's in good company."
+   ],
+   "talk": [
+    {
+     "need": [
+      "sm:lh:asked",
+      "!sm:lh:oil",
+      "!sm:lh:lit"
+     ],
+     "set": "sm:lh:oil",
+     "cost": 10,
+     "toast": "Lamp oil for the lighthouse.  -10 gold",
+     "lines": [
+      "For the lighthouse? Then it's the good oil, clear as honey, from this morning's cod. Ten gold, and God bless the keeper."
+     ]
+    }
+   ],
+   "offset": [
+    0.82,
+    -9.67
+   ],
+   "face": 230.6
+  },
+  {
+   "name": "Chandler Silas",
+   "look": "peasant",
+   "at": "The Chandlery",
+   "lines": [
+    "Rope, pitch, hooks and lamp-oil. Everything a boat needs but courage.",
+    "Your boat's the little one with the blue thwart, moored by the steps. Harbourmaster Bart had her brought round."
+   ],
+   "talk": [
+    {
+     "need": [
+      "sm:lh:asked",
+      "!sm:lh:wick",
+      "!sm:lh:lit"
+     ],
+     "set": "sm:lh:wick",
+     "cost": 5,
+     "toast": "A lamp wick for the lighthouse.  -5 gold",
+     "lines": [
+      "A lighthouse wick: the broad flat kind, woven cotton. I've kept one by for when the keeper came asking. Five gold."
+     ]
+    }
+   ],
+   "offset": [
+    -7.13,
+    -1.72
+   ],
+   "face": 230.6
+  },
+  {
+   "name": "The boatwright's lad",
+   "look": "child",
+   "at": "The Boatyard Slip",
+   "lines": [
+    "She'll be the finest smack in Saltmere when she's planked. Oak keel, larch strakes.",
+    "Master Ebed says Noah had the plans given him. We work from his father's."
+   ],
+   "work": true,
+   "talk": [
+    {
+     "need": [
+      "sm:lh:asked",
+      "!sm:lh:flint",
+      "!sm:lh:lit"
+     ],
+     "set": "sm:lh:flint",
+     "toast": "A flint and steel for the lighthouse.",
+     "lines": [
+      "A flint and a steel, for the light? Master Ebed keeps a spare in the tool chest. Take them and welcome. He won't take a coin for that, and nor will I."
+     ]
+    }
+   ],
+   "offset": [
+    -9.37,
+    -3.56
+   ],
+   "face": 69.2
   },
   {
    "name": "Merchant Elishah of Tarshish",
    "look": "peasant",
-   "at": "The West Breakwater",
+   "at": "The Carrack of Tarshish",
    "lines": [
-    "Silver, iron, tin and lead — Tarshish trades in all of it. And we carry back your herring, God help us.",
-    "Your Jonah tried to sail with us once, the old stories say. We had a bad crossing."
+    "Silver, iron, tin and lead: Tarshish trades in all of it. And we carry back your herring, God help us.",
+    "“They that go down to the sea in ships, that do business in great waters; these see the works of the LORD.” (Psalm 107:23-24)"
    ],
    "work": true,
+   "deck": 6.26,
    "offset": [
-    0.7,
-    -0.07
+    1.55,
+    1.27
    ],
-   "face": 153.8
+   "face": 230.6
   },
   {
    "name": "Merchant Sabtah of Sheba",
    "look": "elder",
-   "at": "The West Breakwater Head",
+   "at": "The Dhow of Sheba",
    "lines": [
     "Frankincense, gold, and spices you have no names for. Smell that.",
-    "A queen of ours came north once to test a wise king with hard questions. She went home amazed."
+    "“The kings of Sheba and Seba shall offer gifts.” (Psalm 72:10) We still carry the same cargo the old queens did."
    ],
    "work": true,
+   "deck": 4.36,
    "offset": [
-    2.16,
-    -3.4
+    -0.79,
+    1.84
    ],
-   "face": 69.1
+   "face": 156.6
+  },
+  {
+   "name": "A trader of Sinim",
+   "look": "peasant",
+   "at": "The Junk of Sinim",
+   "lines": [
+    "From the far east: tea, silk and fine porcelain, a year's sailing.",
+    "“Behold, these shall come from far… and these from the land of Sinim.” (Isaiah 49:12) I like to think it was written of us.",
+    "We saw your light from far out. A lighthouse is a kindness to strangers."
+   ],
+   "work": true,
+   "deck": 6.04,
+   "offset": [
+    1.55,
+    1.27
+   ],
+   "face": 230.6,
+   "flag": "sm:lh:lit"
+  },
+  {
+   "name": "A seafarer of the North Isles",
+   "look": "soldier",
+   "at": "The Longship of the North Isles",
+   "lines": [
+    "We row when the wind fails. My arms are thicker than your mast.",
+    "We trade walrus ivory and furs for your salt and grain. Cold seas make good friends of warm harbours."
+   ],
+   "work": true,
+   "deck": 5.53,
+   "offset": [
+    -1.27,
+    1.55
+   ],
+   "face": 140.6,
+   "flag": "sm:lh:lit"
+  },
+  {
+   "name": "Pier-fisher Jude",
+   "look": "elder",
+   "at": "The Long Pier",
+   "lines": [
+    "Fish bite best off the end of the pier at the turn of the tide. I've been out here forty years, give or take a storm."
+   ],
+   "work": true,
+   "deck": 7.56,
+   "offset": [
+    -3.0,
+    -43.4
+   ],
+   "face": 180.0
   }
  ],
  "terrain": {
-  "relief": [
-   {
-    "kind": "hill",
-    "x": 50.0,
-    "z": 22.0,
-    "r": 20.0,
-    "h": 1.5
-   }
-  ],
+  "relief": [],
   "pads": [
    {
     "name": "The Town Square",
@@ -1264,7 +1599,7 @@
       -93.26
      ]
     ],
-    "blend": 5.0,
+    "blend": 1.2,
     "level": -10.239999999999998
    },
    {
@@ -1287,7 +1622,7 @@
       -62.33
      ]
     ],
-    "blend": 5.0,
+    "blend": 1.2,
     "level": -10.239999999999998
    },
    {
@@ -1310,30 +1645,30 @@
       -99.38
      ]
     ],
-    "blend": 5.0,
+    "blend": 1.2,
     "level": -10.239999999999998
    },
    {
     "name": "The Lighthouse",
     "corners": [
      [
-      -146.4,
-      -105.0
+      -145.36,
+      -105.82
      ],
      [
-      -146.4,
-      -97.0
+      -147.22,
+      -98.04
      ],
      [
-      -138.4,
-      -105.0
+      -137.58,
+      -103.96
      ],
      [
-      -138.4,
-      -97.0
+      -139.44,
+      -96.18
      ]
     ],
-    "blend": 5.0,
+    "blend": 1.2,
     "level": -10.239999999999998
    },
    {
@@ -1356,7 +1691,7 @@
       -112.84
      ]
     ],
-    "blend": 5.0,
+    "blend": 1.2,
     "level": -10.239999999999998
    },
    {
@@ -1547,20 +1882,20 @@
     "name": "The Boatwright's House",
     "corners": [
      [
-      -11.88,
-      -88.2
+      -23.9,
+      -100.25
      ],
      [
-      -14.71,
-      -101.47
+      -28.7,
+      -87.55
      ],
      [
-      -25.03,
-      -85.4
+      -11.33,
+      -95.5
      ],
      [
-      -27.85,
-      -98.68
+      -16.13,
+      -82.8
      ]
     ],
     "blend": 5.0
@@ -1704,45 +2039,45 @@
     "level": -8.639999999999999
    },
    {
-    "name": "Fisher's Cottage",
+    "name": "The Pilot's House",
     "corners": [
      [
-      -42.2,
-      -8.81
+      -36.93,
+      -7.07
      ],
      [
-      -35.7,
-      -20.73
+      -30.43,
+      -18.99
      ],
      [
-      -54.0,
-      -15.25
+      -48.73,
+      -13.51
      ],
      [
-      -47.5,
-      -27.16
+      -42.23,
+      -25.42
      ]
     ],
     "blend": 5.0
    },
    {
-    "name": "Netmender's Hut",
+    "name": "Fisher's Cottage",
     "corners": [
      [
-      -38.8,
-      -46.34
+      -48.55,
+      -13.41
      ],
      [
-      -45.3,
-      -34.42
+      -42.05,
+      -25.33
      ],
      [
-      -27.0,
-      -39.9
+      -60.35,
+      -19.85
      ],
      [
-      -33.5,
-      -27.99
+      -53.85,
+      -31.76
      ]
     ],
     "blend": 5.0
@@ -1751,20 +2086,64 @@
     "name": "The Sailmaker's Cottage",
     "corners": [
      [
-      -59.96,
-      -18.5
+      -60.16,
+      -19.75
      ],
      [
-      -53.46,
-      -30.42
+      -53.66,
+      -31.67
      ],
      [
-      -71.76,
-      -24.94
+      -71.96,
+      -26.19
      ],
      [
-      -65.26,
-      -36.85
+      -65.46,
+      -38.1
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Netmender's Hut",
+    "corners": [
+     [
+      -31.08,
+      -40.99
+     ],
+     [
+      -37.58,
+      -29.07
+     ],
+     [
+      -19.28,
+      -34.55
+     ],
+     [
+      -25.78,
+      -22.64
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Salter's House",
+    "corners": [
+     [
+      -42.7,
+      -47.33
+     ],
+     [
+      -49.2,
+      -35.41
+     ],
+     [
+      -30.9,
+      -40.89
+     ],
+     [
+      -37.4,
+      -28.98
      ]
     ],
     "blend": 5.0
@@ -1773,20 +2152,20 @@
     "name": "The Cooper's House",
     "corners": [
      [
-      -59.3,
-      -57.53
+      -62.51,
+      -58.14
      ],
      [
-      -65.8,
-      -45.61
+      -69.01,
+      -46.22
      ],
      [
-      -47.5,
-      -51.09
+      -50.71,
+      -51.7
      ],
      [
-      -54.0,
-      -39.18
+      -57.21,
+      -39.79
      ]
     ],
     "blend": 5.0
@@ -1812,17 +2191,119 @@
      ]
     ],
     "blend": 5.0
+   },
+   {
+    "name": "The Rope-maker's House",
+    "corners": [
+     [
+      -55.17,
+      -57.2
+     ],
+     [
+      -44.68,
+      -48.59
+     ],
+     [
+      -46.63,
+      -67.58
+     ],
+     [
+      -36.15,
+      -58.97
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Fishwife's House",
+    "corners": [
+     [
+      -46.29,
+      -68.02
+     ],
+     [
+      -35.8,
+      -59.41
+     ],
+     [
+      -37.75,
+      -78.4
+     ],
+     [
+      -27.27,
+      -69.79
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Crabber's Cottage",
+    "corners": [
+     [
+      -17.48,
+      -52.71
+     ],
+     [
+      -27.97,
+      -61.32
+     ],
+     [
+      -26.02,
+      -42.33
+     ],
+     [
+      -36.5,
+      -50.94
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Sexton's Cottage",
+    "corners": [
+     [
+      22.93,
+      44.37
+     ],
+     [
+      29.71,
+      32.62
+     ],
+     [
+      11.29,
+      37.65
+     ],
+     [
+      18.07,
+      25.9
+     ]
+    ],
+    "blend": 5.0
    }
   ],
   "grade": [
    {
     "points": [
-     -25.9,
-     1.9,
-     20.0,
-     8.0,
+     -7.16,
+     0.84,
+     6.0,
+     4.0,
+     16.0,
+     7.5,
      39.67,
      17.18
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     16.0,
+     7.5,
+     24.0,
+     22.0,
+     22.99,
+     30.82
     ],
     "inner": 2.2,
     "outer": 5.5
@@ -1851,18 +2332,22 @@
    },
    {
     "points": [
-     -20.9,
-     -98.31,
-     -23.4,
-     -110.06
+     -53.14,
+     -34.47,
+     -41.72,
+     -48.38,
+     -31.57,
+     -60.75,
+     -21.85,
+     -86.67
     ],
     "inner": 2.2,
     "outer": 5.5
    },
    {
     "points": [
-     -6.1,
-     -17.9,
+     -25.9,
+     1.9,
      -40.0,
      6.0,
      -46.82,
@@ -1974,13 +2459,23 @@
     15.5
    ],
    [
+    -107.7,
+    -57.0,
+    16.3
+   ],
+   [
+    -93.7,
+    -100.5,
+    17.5
+   ],
+   [
     -101.1,
     -78.8,
     9.5
    ],
    [
-    -102.5,
-    -92.8,
+    -105.3,
+    -92.6,
     9.5
    ],
    [
@@ -1989,8 +2484,8 @@
     9.5
    ],
    [
-    -86.6,
-    -90.2,
+    -94.5,
+    -83.7,
     9.5
    ],
    [
@@ -2164,28 +2659,68 @@
     20.3
    ],
    [
-    -45.3,
-    -17.1,
+    -40.1,
+    -15.4,
     13.5
    ],
    [
-    -35.7,
-    -38.0,
+    -51.7,
+    -21.7,
     13.5
    ],
    [
-    -63.1,
-    -26.8,
+    -63.3,
+    -28.1,
     13.5
    ],
    [
-    -56.2,
-    -49.2,
+    -27.9,
+    -32.7,
+    13.5
+   ],
+   [
+    -39.6,
+    -39.0,
+    13.5
+   ],
+   [
+    -59.4,
+    -49.8,
     13.5
    ],
    [
     -52.0,
     8.0,
+    13.5
+   ],
+   [
+    -46.4,
+    -58.7,
+    13.5
+   ],
+   [
+    -37.5,
+    -69.5,
+    13.5
+   ],
+   [
+    -26.2,
+    -51.2,
+    13.5
+   ],
+   [
+    24.0,
+    3.0,
+    7.8
+   ],
+   [
+    16.0,
+    -1.0,
+    8.9
+   ],
+   [
+    20.0,
+    36.0,
     13.5
    ],
    [
@@ -2206,8 +2741,97 @@
     ],
     "depth": 4.0,
     "half": 30.0
+   },
+   {
+    "name": "The basin by the quay",
+    "points": [
+     -118.45,
+     -49.0,
+     -81.65,
+     -93.84
+    ],
+    "depth": 3.6,
+    "half": 9.0
+   },
+   {
+    "name": "The basin",
+    "points": [
+     -130.71,
+     -61.65,
+     -96.45,
+     -103.39
+    ],
+    "depth": 3.6,
+    "half": 15.0
+   },
+   {
+    "name": "The harbour mouth",
+    "points": [
+     -113.5,
+     -88.93,
+     -132.88,
+     -112.6
+    ],
+    "depth": 3.6,
+    "half": 14.0
    }
-  ]
+  ],
+  "coast": {
+   "sea_point": [
+    -160.0,
+    -160.0
+   ],
+   "radius": 175.0,
+   "blend": 45.0,
+   "bank": 1.7,
+   "bank_foot": 0.8,
+   "profile": [
+    [
+     0,
+     -10.44
+    ],
+    [
+     16,
+     -10.04
+    ],
+    [
+     28,
+     -9.04
+    ],
+    [
+     45,
+     -6.239999999999999
+    ],
+    [
+     65,
+     -3.4399999999999995
+    ],
+    [
+     85,
+     -1.0399999999999991
+    ],
+    [
+     100,
+     -0.03999999999999915
+    ],
+    [
+     125,
+     1.3600000000000012
+    ],
+    [
+     165,
+     3.960000000000001
+    ],
+    [
+     230,
+     7.960000000000001
+    ],
+    [
+     320,
+     12.96
+    ]
+   ]
+  }
  },
  "trees": [
   [

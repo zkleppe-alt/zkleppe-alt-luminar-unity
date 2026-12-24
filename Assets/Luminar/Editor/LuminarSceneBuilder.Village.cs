@@ -16,7 +16,7 @@ public static partial class LuminarSceneBuilder
     [Serializable] class VRing { public float[] points, gate; public string flag; }   // the Homestead meadow's ring of trees, and its one gate
     [Serializable] class VForest { public float[] poly, clear; }                     // the forest round it: its edge (for the fog), and clear places (x, z, r)
     [Serializable] class VSquare { public float x, z, w, d, yaw; }
-    [Serializable] class VBuilding { public string kind, name, resident; public float x, z, yaw, w, d; public int storeys, sheep, row; public bool balcony, @sealed, water, small, yours, head, smoke, dry, hot, stilt, punt; public float side, deck, deckH, deckR, h0, h1; public string town, style, label, rig; public float[] wheel; public string[] lines, signs; public VHome home; public VFolk[] folk; }
+    [Serializable] class VBuilding { public string kind, name, resident; public float x, z, yaw, w, d; public int storeys, sheep, row; public bool balcony, @sealed, water, small, yours, head, smoke, dry, hot, stilt, punt; public float side, deck, deckH, deckR, h0, h1; public string town, style, label, rig, flag; public float[] wheel, gang; public string[] lines, signs; public VHome home; public VFolk[] folk; }
     [Serializable] class VHome { public string id, trade; public string[] bedrooms; public VHomeFolk[] folk; public VHomeFind find; }
     [Serializable] class VHomeFolk { public string name, look, at; public string[] lines; }
     [Serializable] class VHomeFind { public string kind, who, give, journal, at; public string[] lines; }
@@ -1984,7 +1984,7 @@ public static partial class LuminarSceneBuilder
                     case "yard": case "apron": break;   // level ground only (the terrain generator's)
                     case "quay": Quay(root, b, c, terrain); break;
                     case "breakwater": Breakwater(root, b, c, terrain); break;
-                    case "lighthouse": Lighthouse(root, b, c, terrain); break;
+                    case "lighthouse": Lighthouse(root, b, c, terrain, points); break;
                     case "ship": case "boat": Ship(root, b, c); points.AddRange(boatPoints); boatPoints.Clear(); break;
                     case "crane": Crane(root, b, c, terrain); break;
                     case "market": FishMarket(root, b, c, terrain, points); break;
