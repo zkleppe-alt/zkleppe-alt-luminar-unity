@@ -801,4 +801,31 @@ The chapel burned and did not fall. Its beams are charred and still smouldering,
 
 General Gideon hangs in red-hot chains over the altar. His trial is on regeneration (the browser's answer, index 2). **Gideon's Sword** is the reward: +12 attack, in place of Aiden's +6. The west door goes out to the churchyard ("Chapel Arrival 6").
 
+### Ashfield itself, finished (menu 6)
+
+`AshDress` in Ash.cs is called for any village with the "ash" look, as MonasteryDress is for Crystalpeak's.
+
+**Always there:**
+- The scorch above every chapel window.
+- In the burnt quarter: rubble heaps, fallen charred beams, burnt stumps, ash drifts and scorched ground. They are kept clear of the buildings and lanes.
+- In the ruins: charred door frames and burnt joists jutting from the wall heads.
+- At the lone chimneys: fallen brick, and a pot still on its crane.
+- The new timber houses stand on the old fire-blackened footings, with shavings by the door.
+- At the house going up: sawhorses, stacked shingles and salvaged stone.
+
+**Before the chapel is free** (shown until `chapel:6`):
+- Smoke rising out of the ruins, the chimneys and the cellar door.
+- Embers glowing in some of the ruins.
+- Ash smoking at the chapel's threshold.
+- The old cracked bell lying at the foot of the tower.
+
+**After** (shown once `chapel:6` is set):
+- Green coming up through the ash: grass, fireweed and daisies round the churchyard and through the quarter.
+- Bellfounder Tirzah's new bell, hung on a fresh oak frame at the top of the old tower.
+- The dove banner over the altar, once Brother Hadad has it back (errand q6c done). It hangs above the wall cross.
+
+**What people say:** Gideon's lines in the chapel now match his story. Hadad, Naomi, Joab, Ard, Eber and the folk at the well have after-lines.
+
+**Still to come:** Gideon's spar at his tomb. Every general is meant to spar, so it waits for a pass over all of them.
+
 A note on rebuilding the world: each run of `build_world.py` lowers a few of Crystalpeak's hillside cells by 0.8 m (their level feeds back into the terrain). Until that's fixed, keep the committed terrain and `crystalpeak.json` unless Crystalpeak itself changed.

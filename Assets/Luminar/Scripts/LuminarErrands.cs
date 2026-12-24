@@ -10,6 +10,7 @@ public static class LuminarErrands
     public static bool Asked(string id) => LuminarStory.Flags.Contains(F(id, "asked"));
     public static bool Found(string id) => LuminarStory.Flags.Contains(F(id, "found"));
     public static bool Done(string id) => LuminarStory.Flags.Contains(F(id, "done"));
+    public static string DoneFlag(string id) => F(id, "done");   // (for a LuminarFlagShow: the dove back over the altar once it is brought home)
     public static bool Active(string id) => Asked(id) && !Done(id);
 
     // the giver: ask, then wait, then thank (true if they had something errand-ish to say)

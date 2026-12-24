@@ -1534,7 +1534,7 @@
     {
      "kind": "chapel",
      "chapel": 1,
-     "text": "Go down through the Deepcut and its galleries into the chapel, and free General Miriam. (The Deepcut’s galleries are built next.)"
+     "text": "Go down through the Deepcut and its galleries into the chapel, and free General Miriam."
     }
    ],
    "journal": "Ironhold’s chapel is barred. Long ago the town’s colliers, digging the Deepcut, broke through into the galleries where the smiths are buried, and the Elders sealed the mine. Since the dark came there has been knocking in it at night — three knocks, then quiet.",
@@ -1673,7 +1673,7 @@
     {
      "kind": "chapel",
      "chapel": 4,
-     "text": "Climb down the well into the cisterns and free General Josiah. (The cisterns are built next.)"
+     "text": "Climb down the well into the cisterns and free General Josiah."
     }
    ],
    "journal": "Dusthaven’s chapel is barred. The town well in the market square ran dry the night it was barred, and the cisterns the town’s fathers cut — where the caravan-folk bury their dead — are under it. Since then, things answer from the bottom of the well.",
@@ -1719,7 +1719,7 @@
     {
      "kind": "chapel",
      "chapel": 5,
-     "text": "Go down through the ice-crypts and free General Lydia. (The crypts are built next.)"
+     "text": "Go down through the ice-crypts and free General Lydia."
     }
    ],
    "journal": "Crystalpeak’s cathedral is barred. The pilgrims and brothers who died on the mountain were carried in behind the waterfall at the west end of the town, where a cave goes down into the crypts under the cathedral. Since the dark came there has been singing behind the water, and a cold blue light.",
@@ -1765,7 +1765,7 @@
     {
      "kind": "chapel",
      "chapel": 6,
-     "text": "Clear the ash, go down through the cellars, and free General Gideon. (The cellars are built next.)"
+     "text": "Go down through the cellars under the burnt quarter, and free General Gideon."
     }
    ],
    "journal": "Ashfield’s chapel is barred. The cellars under the town — where Ashfield buries its dead — were reached from the old cooper’s cellar in the burnt quarter, its door now half-sunk in the ash. Since the dark came, a horn sounds under the ash at night, and the snow will not lie there.",

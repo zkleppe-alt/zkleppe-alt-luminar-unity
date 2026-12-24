@@ -52,7 +52,7 @@ for i, (x_, z_, y_, w_, d_) in enumerate([(-58, 16, 60, 7, 6), (-82, 62, 120, 8,
 add("ruin", "The Old Cooper's Ruin", -74.0, 40.0, 80, 9.0, 8.0, label="Cooper's Ruin")
 add("cellar", "The Cellar Door", -66.0, 30.0, 110, 2.2, 3.0, label="CELLAR DOOR", lines=[
     "A cellar door half-sunk in the ash by the old cooper’s ruin, its iron ring warm to the touch. The ash round it is still smoking, faintly.",
-    "Snow never lies here. Clear the ash, and the stair goes down."])
+    "Snow never lies here. Under the ash, a stair goes down into the dark."])
 for i, (x_, z_) in enumerate([(-44, 64), (6, 92), (-80, 4)]):
     add("chimney", f"Lone Chimney {i + 1}", x_, z_, i * 40, 1.6, 1.6)
 add("cottage", "The Ashen Dwelling", 16.0, 34.0, 225, 5.5, 4.6, style="ash")
@@ -89,19 +89,27 @@ v.folk("Builder Jabez", "peasant", "The House Going Up", near=(80.0, -14.0), fac
 v.folk("Little Abijah", "child", "The Old Cooper's Ruin", near=(-56.0, 26.0), face_to=(-66, 30), lines=[
     "I found a door in the ash by the cooper’s ruin! The handle was WARM!", "Mama says leave it alone. I left it alone. Mostly."],
     after=["The cooper’s door was open and the brothers went down with lamps! Can I go down? Mama says no."])
-v.folk("Ploughman Eber", "peasant", "The Ash Field", near=(-6.0, -62.0), face_to=(10, -78), work=True, lines=["Ash makes good soil, they say. Give it fifteen years. Well — it’s been fifteen years. Look at the barley come up."])
-v.folk("Brother Ard", "brother", "Ashfield Chapel", near=(-10.0, 34.0), face_to=(-8, 54), lines=["I sweep the ash off the chapel steps each morning. It blows back. I sweep it again. That is what faith looks like in Ashfield."])
+v.folk("Ploughman Eber", "peasant", "The Ash Field", near=(-6.0, -62.0), face_to=(10, -78), work=True, lines=["Ash makes good soil, they say. Give it fifteen years. Well — it’s been fifteen years. Look at the barley come up."],
+    after=["Green coming up through the old quarter now, too. Fireweed first, always. Then the grass. Then us."])
+v.folk("Brother Ard", "brother", "Ashfield Chapel", near=(-10.0, 34.0), face_to=(-8, 54), lines=["I sweep the ash off the chapel steps each morning. It blows back. I sweep it again. That is what faith looks like in Ashfield."],
+    after=["I swept the steps this morning and the ash stayed swept. I stood there a long while with the broom, knight, not knowing what to do with myself."])
 v.folk("Old Naomi", "elder", "The Cinder Rest", near=(27.0, 17.0), face_to=(34, 24), lines=[
     "My grandmother Jael kept the hearth of the old inn for sixty years. The whole valley warmed its hands at it.",
-    "The new inn's fire is a good fire. It isn't hers."])
+    "The new inn's fire is a good fire. It isn't hers."],
+    after=["The fires under the town went out the night the chapel opened. All of them at once. I sat up by the inn fire till morning, and it was a good fire, and I let it be enough."])
 v.folk("Joab the bellows-man", "peasant", "The Emberforge", near=(57.0, -1.0), face_to=(64, -4), work=True, lines=[
     "I work the forge bellows. Forty years. My father worked the great bellows under the market, before the fire.",
-    "My boy Eli keeps going off on his own. Listening, he says. To what, I ask him."])
+    "My boy Eli keeps going off on his own. Listening, he says. To what, I ask him."],
+    after=["The great bellows under the market — the General says they'll go back in, when the cellars are swept. A wind for the forges again. My father would have liked that."])
 v.folk("Brother Hadad", "brother", "Ashfield Chapel", near=(4.0, 44.0), face_to=(-8, 54), lines=[
     "The General had the dove taken down off the chapel wall and his own banner put up. A fire. Just a fire.",
-    "The dove's still down in the cellars, I think. Under the ash."])
-v.folk("A survivor", "peasant", "The New Well", near=(30.0, -2.0), face_to=(34, -6), lines=["The mountain burns, but we endure.", "Faith is what the fire could not take."])
-v.folk("A rebuilder", "peasantF", "The New Well", near=(40.0, 0.0), face_to=(34, -6), lines=["We rebuild, stone by blackened stone."])
+    "The dove's still down in the cellars, I think. Under the ash."],
+    after=["The fires in the floors went out the day the chapel was cleansed — all of them at once, like a breath blown out. We have swept the cellars since. There is green coming up in the churchyard.",
+           "The General comes down to the galleries sometimes and stands under the vanes and watches them turn. He does not say anything. He says he is learning to listen."])
+v.folk("A survivor", "peasant", "The New Well", near=(30.0, -2.0), face_to=(34, -6), lines=["The mountain burns, but we endure.", "Faith is what the fire could not take."],
+    after=["No smoke over the old quarter this morning. First morning in fifteen years. I didn't know the sky was that colour."])
+v.folk("A rebuilder", "peasantF", "The New Well", near=(40.0, 0.0), face_to=(34, -6), lines=["We rebuild, stone by blackened stone."],
+    after=["Tirzah's bell rang this morning, up in the old tower. Half the town cried. The other half pretended not to."])
 
 # --- inside the homes ---
 def home(name, id_, trade, bedrooms, folk, find_at=None, kind=None, who=None, lines=None, journal=None, give=""):
@@ -133,8 +141,9 @@ home("The Glazier's House", "af_home5", "builder", ["double", "single"], [dict(n
 v.extra["chapel"] = dict(index=v.chapel["index"], general=v.chapel["general"], door=[
     "The doors are barred from within. They are hot to the touch, and the ash at the threshold is still smoking.",
     "Someone in the town may know another way in."],
-    lines=["You came up through the cellars and the horn stopped. It was mine, knight. I blew it every night to keep the fire company.",
-           "I quenched the Spirit and called it discipline. He rekindles even generals."])
+    lines=["You came up through the cellars and the horn stopped. It was mine, knight. Every night the thing in here blew it, under the ash, to call the town down to the fire.",
+           "I shouted for fifteen years and called it the Spirit. He was never in the shouting. “Not by might, nor by power, but by my spirit.”",
+           "The dove goes back up over the altar when Brother Hadad finds it. I'll stand under it and keep quiet. I'm learning."])
 HINT = {"Brother Ard": "The chapel’s barred and the doors are hot. Ask Widow Hagar — she’s heard the horn under the old quarter."}
 for f_ in v.FOLK:
     if f_["name"] in HINT: f_["lines"] = [HINT[f_["name"]]] + f_["lines"]

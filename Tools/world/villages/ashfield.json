@@ -411,7 +411,7 @@
    "label": "CELLAR DOOR",
    "lines": [
     "A cellar door half-sunk in the ash by the old cooper’s ruin, its iron ring warm to the touch. The ash round it is still smoking, faintly.",
-    "Snow never lies here. Clear the ash, and the stair goes down."
+    "Snow never lies here. Under the ash, a stair goes down into the dark."
    ]
   },
   {
@@ -673,6 +673,9 @@
     "Ash makes good soil, they say. Give it fifteen years. Well — it’s been fifteen years. Look at the barley come up."
    ],
    "work": true,
+   "after": [
+    "Green coming up through the old quarter now, too. Fireweed first, always. Then the grass. Then us."
+   ],
    "offset": [
     -16.0,
     16.0
@@ -687,6 +690,9 @@
     "The chapel’s barred and the doors are hot. Ask Widow Hagar — she’s heard the horn under the old quarter.",
     "I sweep the ash off the chapel steps each morning. It blows back. I sweep it again. That is what faith looks like in Ashfield."
    ],
+   "after": [
+    "I swept the steps this morning and the ash stayed swept. I stood there a long while with the broom, knight, not knowing what to do with myself."
+   ],
    "offset": [
     -2.0,
     -20.0
@@ -700,6 +706,9 @@
    "lines": [
     "My grandmother Jael kept the hearth of the old inn for sixty years. The whole valley warmed its hands at it.",
     "The new inn's fire is a good fire. It isn't hers."
+   ],
+   "after": [
+    "The fires under the town went out the night the chapel opened. All of them at once. I sat up by the inn fire till morning, and it was a good fire, and I let it be enough."
    ],
    "offset": [
     -7.0,
@@ -716,6 +725,9 @@
     "My boy Eli keeps going off on his own. Listening, he says. To what, I ask him."
    ],
    "work": true,
+   "after": [
+    "The great bellows under the market — the General says they'll go back in, when the cellars are swept. A wind for the forges again. My father would have liked that."
+   ],
    "offset": [
     -7.0,
     3.0
@@ -729,6 +741,10 @@
    "lines": [
     "The General had the dove taken down off the chapel wall and his own banner put up. A fire. Just a fire.",
     "The dove's still down in the cellars, I think. Under the ash."
+   ],
+   "after": [
+    "The fires in the floors went out the day the chapel was cleansed — all of them at once, like a breath blown out. We have swept the cellars since. There is green coming up in the churchyard.",
+    "The General comes down to the galleries sometimes and stands under the vanes and watches them turn. He does not say anything. He says he is learning to listen."
    ],
    "offset": [
     12.0,
@@ -744,6 +760,9 @@
     "The mountain burns, but we endure.",
     "Faith is what the fire could not take."
    ],
+   "after": [
+    "No smoke over the old quarter this morning. First morning in fifteen years. I didn't know the sky was that colour."
+   ],
    "offset": [
     -4.0,
     4.0
@@ -756,6 +775,9 @@
    "at": "The New Well",
    "lines": [
     "We rebuild, stone by blackened stone."
+   ],
+   "after": [
+    "Tirzah's bell rang this morning, up in the old tower. Half the town cried. The other half pretended not to."
    ],
    "offset": [
     6.0,
@@ -1767,8 +1789,9 @@
    "Someone in the town may know another way in."
   ],
   "lines": [
-   "You came up through the cellars and the horn stopped. It was mine, knight. I blew it every night to keep the fire company.",
-   "I quenched the Spirit and called it discipline. He rekindles even generals."
+   "You came up through the cellars and the horn stopped. It was mine, knight. Every night the thing in here blew it, under the ash, to call the town down to the fire.",
+   "I shouted for fifteen years and called it the Spirit. He was never in the shouting. “Not by might, nor by power, but by my spirit.”",
+   "The dove goes back up over the altar when Brother Hadad finds it. I'll stand under it and keep quiet. I'm learning."
   ]
  }
 }

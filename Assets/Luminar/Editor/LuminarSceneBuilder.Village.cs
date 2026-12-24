@@ -2110,6 +2110,7 @@ public static partial class LuminarSceneBuilder
             walkTops.Clear();
             // Dusthaven's walls are golden limestone with square towers (Jerusalem's, Constantinople's)
             if (lay.look == "mountain") MonasteryDress(root, lay.buildings);   // Crystalpeak: the brothers' carving on everything they built
+            if (lay.look == "ash") AshDress(root, lay, terrain);              // Ashfield: the burnt town, and how it greens once the chapel is free
             bool desertWalls = lay.look == "desert" && lay.walls != null && lay.walls.Length > 0;
             if (tStone == null) TownMaterials();
             Material keepS = tStone, keepD = tStoneDark;
