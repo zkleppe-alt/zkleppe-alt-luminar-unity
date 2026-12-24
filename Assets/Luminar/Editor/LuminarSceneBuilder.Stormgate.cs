@@ -317,10 +317,13 @@ public static partial class LuminarSceneBuilder
         f.Put("Cross Arm", new Vector3(0, T + Hc + 4.95f + cw * 0.42f, 0), new Vector3(0.8f, 0.16f, 0.16f), sgGold, default, false);
         // the stair down to the royal crypt (chapter 8's way in; the crypt is built next)
         var go = new GameObject("The Stair Down (the royal crypt)"); go.transform.SetParent(f.root, false); go.transform.localPosition = new Vector3(0, T, cd / 2 + 0.9f);
-        var u2 = go.AddComponent<LuminarUsePoint>(); u2.action = LuminarUsePoint.ActionKind.Talk; u2.verb = "Look down"; u2.label = "the stair into the royal crypt"; u2.speaker = b.name; u2.reach = 2.4f;
+        var u2 = go.AddComponent<LuminarUsePoint>(); u2.action = LuminarUsePoint.ActionKind.Enter; u2.verb = "Go down"; u2.label = "the stair into the royal crypt"; u2.reach = 2.4f;
+        u2.scene = RoyalCryptScene; u2.arriveAt = "Mausoleum Stair Foot";
         u2.lines = new[] { "Inside the bronze doors a stair goes down into the dark, under the Royal Circle: the crypt of the kings of Stormgate, and their guard, and their people.",
-                           "A hum comes up it, like a storm about to break, and under that, faintly, singing.", "(The royal crypt is built next.)" };
+                           "A hum comes up it, like a storm about to break, and under that, faintly, singing." };
         points.Add(u2);
+        var outside = new GameObject("The Royal Mausoleum (outside)"); outside.transform.SetParent(f.root, false);
+        outside.transform.localPosition = new Vector3(0, T, D / 2 + 2.6f); outside.transform.localRotation = Quaternion.identity;
         var dp = DoorPoint(f, new Vector3(-2.6f, T, D / 2 + 0.6f), b.name, b.lines);
         if (dp != null) { dp.verb = "Look at"; points.Add(dp); }
         var place = f.root.gameObject.AddComponent<LuminarPlace>(); place.placeName = b.name; place.radius = 10f;

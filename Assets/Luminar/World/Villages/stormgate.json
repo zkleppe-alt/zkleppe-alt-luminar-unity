@@ -1706,7 +1706,7 @@
    "look": "brother",
    "at": "Stormgate Cathedral",
    "lines": [
-    "The cathedral's barred. Ask the royal guard at the mausoleum on the Royal Circle — he hears things under there at night.",
+    "The cathedral's barred. Ask Sergeant Abner at the mausoleum on the Royal Circle: he hears things under there at night.",
     "The cathedral's doors are barred from within, knight, and the whole capital prays outside them."
    ],
    "offset": [
@@ -1716,18 +1716,51 @@
    "face": 0.0
   },
   {
-   "name": "A royal guard",
+   "name": "Sergeant Abner",
    "look": "soldier",
    "at": "The Royal Mausoleum",
    "lines": [
-    "The kings of Stormgate lie under here, and their guard. I don't like what I hear down there at night, knight. Singing, and something under it like thunder."
+    "The kings of Stormgate lie under here, and their guard. I don't like what I hear down there at night, knight. Singing, and something under it like thunder.",
+    "There's a side place down there behind a storm-column's lightning. The old guard roll is in it: every name that ever kept the king's door, and the names of the people they kept. Nobody can get past that lightning. Not without the right shield."
    ],
    "work": true,
+   "after": [
+    "The storm-columns went quiet the day the cathedral was cleansed. The king came down here himself the next morning, to the tombs of his fathers, and then to hers. He stood a long time.",
+    "The General walks the crypt with the king now, of an evening. They do not count the stones. They talk about the people."
+   ],
    "offset": [
     5.16,
     -9.82
    ],
    "face": 332.3
+  },
+  {
+   "name": "Old Benaiah",
+   "look": "elder",
+   "at": "The Guard Barracks",
+   "lines": [
+    "I served under the General's father in the guard. My brother Ira's buried in the royal crypt, with the guard. His shield's hung on his tomb.",
+    "\"Who kept the gate and the people in it,\" they cut on it. He made them."
+   ],
+   "offset": [
+    -4.92,
+    13.66
+   ],
+   "face": 160.2
+  },
+  {
+   "name": "Leah the seamstress",
+   "look": "peasantF",
+   "at": "The Fountain of the Ten",
+   "lines": [
+    "My husband Uriah's in the guard. He went down into the crypt on his own to see what the noise was. He wouldn't wait for the others.",
+    "The banners on the walls, knight? Every stitch mine. Royal blue is a hard dye to hold."
+   ],
+   "offset": [
+    -10.0,
+    -4.0
+   ],
+   "face": 68.2
   },
   {
    "name": "Harbourmaster Joanna",

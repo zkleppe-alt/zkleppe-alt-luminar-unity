@@ -210,7 +210,17 @@ v.folk("A citizen", "peasant", "The Fountain of the Ten", near=(-6.0, -108.0), f
 v.folk("A townswoman", "peasantF", "The Fountain of the Ten", near=(6.0, -116.0), face_to=(0, -112), lines=["The cathedral bells haven't rung since the dark came. Seven bells, silent. The city doesn't sound like itself."])
 v.folk("A herald", "soldier", "The Fountain of the Ten", near=(0.0, -102.0), face_to=(0, -120), lines=["Hear ye! The King holds open court in his hall on the Royal Circle, and any subject may come and be heard. Any subject at all."])
 v.folk("A monk on the steps", "brother", "Stormgate Cathedral", near=(0.0, -16.0), face_to=(0, 14), lines=["The cathedral's doors are barred from within, knight, and the whole capital prays outside them."])
-v.folk("A royal guard", "soldier", "The Royal Mausoleum", near=P(74.0, 176.0), face_to=P(64.0, 180.0), work=True, lines=["The kings of Stormgate lie under here, and their guard. I don't like what I hear down there at night, knight. Singing, and something under it like thunder."])
+v.folk("Sergeant Abner", "soldier", "The Royal Mausoleum", near=P(74.0, 176.0), face_to=P(64.0, 180.0), work=True, lines=[
+    "The kings of Stormgate lie under here, and their guard. I don't like what I hear down there at night, knight. Singing, and something under it like thunder.",
+    "There's a side place down there behind a storm-column's lightning. The old guard roll is in it: every name that ever kept the king's door, and the names of the people they kept. Nobody can get past that lightning. Not without the right shield."],
+    after=["The storm-columns went quiet the day the cathedral was cleansed. The king came down here himself the next morning, to the tombs of his fathers, and then to hers. He stood a long time.",
+           "The General walks the crypt with the king now, of an evening. They do not count the stones. They talk about the people."])
+v.folk("Old Benaiah", "elder", "The Guard Barracks", near=P(118.0, 96.0), face_to=P(125.0, 102.0), lines=[
+    "I served under the General's father in the guard. My brother Ira's buried in the royal crypt, with the guard. His shield's hung on his tomb.",
+    "\"Who kept the gate and the people in it,\" they cut on it. He made them."])
+v.folk("Leah the seamstress", "peasantF", "The Fountain of the Ten", near=(-10.0, -116.0), face_to=(0, -112), lines=[
+    "My husband Uriah's in the guard. He went down into the crypt on his own to see what the noise was. He wouldn't wait for the others.",
+    "The banners on the walls, knight? Every stitch mine. Royal blue is a hard dye to hold."])
 v.folk("Harbourmaster Joanna", "peasantF", "The Royal Quay", near=(-6.0, QL + 2.0), face_to=(0, QL - 20), work=True, lines=["The Seraph and the Gull at the quay, the longships out on the moorings. Walk up a gangplank if you like, knight — the captains don't bite."])
 
 # ---------------- the chapel and its general (chapter 8: General Ruth) ----------------
@@ -219,7 +229,7 @@ v.extra["chapel"] = dict(index=v.chapel["index"], general=v.chapel["general"], d
     "Someone in the capital may know another way in."],
     lines=["You came to me through the city's own people, knight. I kept the king's door ten years and never once asked after his soul.",
            "Ye also, as lively stones, are built up a spiritual house. Not the walls, knight. The people."])
-HINT = {"A monk on the steps": "The cathedral's barred. Ask the royal guard at the mausoleum on the Royal Circle — he hears things under there at night."}
+HINT = {"A monk on the steps": "The cathedral's barred. Ask Sergeant Abner at the mausoleum on the Royal Circle: he hears things under there at night."}
 for f_ in v.FOLK:
     if f_["name"] in HINT: f_["lines"] = [HINT[f_["name"]]] + f_["lines"]
 

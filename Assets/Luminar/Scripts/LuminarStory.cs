@@ -152,12 +152,13 @@ public static class LuminarProgress
         bool plate = LuminarStory.Flags.Contains("gear:miriam-armour");
         bool helm = LuminarStory.Flags.Contains("gear:deborah-helm");
         bool cloak = LuminarStory.Flags.Contains("gear:josiah-cloak");
-        k.defense = Mathf.FloorToInt(1.5f * (level - 1)) + (plate ? 8 : 0) + (gauntlets ? 4 : 0) + (helm ? 5 : 0) + (cloak ? 6 : 0) + (ring ? 4 : 0) + Mathf.RoundToInt(LuminarSkills.Sum(b => b.def));
+        bool rshield = LuminarStory.Flags.Contains("gear:ruth-shield");
+        k.defense = Mathf.FloorToInt(1.5f * (level - 1)) + (plate ? 8 : 0) + (gauntlets ? 4 : 0) + (helm ? 5 : 0) + (cloak ? 6 : 0) + (ring ? 4 : 0) + (rshield ? 7 : 0) + Mathf.RoundToInt(LuminarSkills.Sum(b => b.def));
         k.potionHeal = Mathf.RoundToInt(40f * (1f + LuminarSkills.Sum(b => b.healMult)));
         var hp = k.GetComponent<LuminarHealth>();
         if (hp != null)
         {
-            hp.maxHP = 100 + 12 * (level - 1) + (plate ? 8 : 0) + (helm ? 10 : 0) + (cloak ? 12 : 0) + (ring ? 15 : 0) + Mathf.RoundToInt(LuminarSkills.Sum(b => b.maxHp));
+            hp.maxHP = 100 + 12 * (level - 1) + (plate ? 8 : 0) + (helm ? 10 : 0) + (cloak ? 12 : 0) + (ring ? 15 : 0) + (rshield ? 12 : 0) + Mathf.RoundToInt(LuminarSkills.Sum(b => b.maxHp));
             if (heal) hp.RestoreFull(); else hp.SetHP(Mathf.Min(hp.HP, hp.maxHP));
         }
     }

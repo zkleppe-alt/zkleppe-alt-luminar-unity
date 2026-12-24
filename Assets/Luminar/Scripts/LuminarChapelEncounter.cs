@@ -100,6 +100,7 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
         bool free = LuminarStory.Flags.Contains("chapel:" + chapelIndex);   // back again, after: the chapel is already free
         if (chainedGeneral != null) chainedGeneral.SetActive(!free);
         if (freedGeneral != null) freedGeneral.SetActive(free);
+        if (showOnDefeat != null) foreach (var g in showOnDefeat) if (g != null) g.SetActive(free);
         if (free)
         {
             stage = Stage.Cleansed;
@@ -140,6 +141,7 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
         if (style == 4) { FireUpdate(Time.deltaTime); return; }
         if (style == 5) { FrostUpdate(Time.deltaTime); return; }
         if (style == 6) { CharUpdate(Time.deltaTime); return; }
+        if (style == 7) { ThunderUpdate(Time.deltaTime); return; }
 
         float dt = Time.deltaTime;
         timer -= dt;
@@ -206,28 +208,34 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
         motor.Move(step);
     }
 
+    public GameObject[] showOnDefeat;                    // shown when it falls (Stormgate: King Karl himself, the storm gone out of him)
+
+    void Defeated()
+    {
+        Paint(false);
+        guardianHealth.gameObject.SetActive(false);
+        if (ring != null) ring.gameObject.SetActive(false);
+        if (lashLine != null) lashLine.gameObject.SetActive(false);
+        foreach (var fx in new[] { fin, wave, pool, mound }) if (fx != null) fx.gameObject.SetActive(false);
+        if (spikes != null) foreach (var sp in spikes) if (sp != null) sp.gameObject.SetActive(false);
+        if (shoots != null) foreach (var sh in shoots) if (sh != null) sh.gameObject.SetActive(false);   // its shoots wither with it
+        HideFire();
+        if (chainedGeneral != null) chainedGeneral.SetActive(false);   // the chains break, and she comes down
+        if (freedGeneral != null) freedGeneral.SetActive(true);
+        stage = Stage.Trial;
+        Status = $"{BossName} defeated. Speak to {GeneralName}.";
+        if (showOnDefeat != null) foreach (var g in showOnDefeat) if (g != null) g.SetActive(true);
+    }
+
     public int ReceiveSword(int damage)
     {
         if (!CanTarget || beat == Beat.Roar || Time.time < nextSword) return 0;
+        if (style == 7) { Status = "You will not strike your king. Turn his blows: guard as they land, and the storm comes out of him."; return 0; }
         if (Ghostly) { Status = style == 4 ? "It's high over the hall, out of reach. Watch for the burning line." : style == 3 ? "Your blade bites only earth. Wait for it to come up." : style == 2 ? "Your blade cuts only water. Wait for it to rise." : "The blade passes through it. It's only solid while it acts: strike as it swings, or as it recovers."; return 0; }
         if (beat == Beat.Stagger) damage = Mathf.RoundToInt(damage * 1.5f);
         if (!guardianHealth.Hurt(damage)) return 0;
         nextSword = Time.time + (beat == Beat.Approach || beat == Beat.Tell ? 0.65f : 0.20f);
-        if (!guardianHealth.Alive)
-        {
-            Paint(false);
-            guardianHealth.gameObject.SetActive(false);
-            if (ring != null) ring.gameObject.SetActive(false);
-            if (lashLine != null) lashLine.gameObject.SetActive(false);
-            foreach (var fx in new[] { fin, wave, pool, mound }) if (fx != null) fx.gameObject.SetActive(false);
-            if (spikes != null) foreach (var sp in spikes) if (sp != null) sp.gameObject.SetActive(false);
-            if (shoots != null) foreach (var sh in shoots) if (sh != null) sh.gameObject.SetActive(false);   // its shoots wither with it
-            HideFire();
-            if (chainedGeneral != null) chainedGeneral.SetActive(false);   // the chains break, and she comes down
-            if (freedGeneral != null) freedGeneral.SetActive(true);
-            stage = Stage.Trial;
-            Status = $"{BossName} defeated. Speak to {GeneralName}.";
-        }
+        if (!guardianHealth.Alive) Defeated();
         return damage;
     }
 
@@ -1566,6 +1574,149 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
 
             case Beat.Roar:
                 if (timer <= 0f) { Enter(Beat.Approach, 20f / 60f); Status = "It comes on, cinders falling off it."; }
+                break;
+        }
+
+        if (motor.isGrounded && verticalSpeed < 0f) verticalSpeed = -2f;
+        verticalSpeed -= 17f * T_ * dt;
+        step.y = verticalSpeed * dt;
+        motor.Move(step);
+    }
+    // ---------- the Thunder Lord, in King Karl (Stormgate, chapter 8; Ruth's tomb: "Do not strike him. Turn his blows, and
+    // the storm will come out of him.") ----------
+    // The king himself, storm-light crawling over his armour, his eyes white. A blade does nothing to it but wound the man,
+    // so the knight's sword will not land. Every blow of his turned with a parry (guard just as it lands) drives a gout of
+    // the storm out of him: that is the only way it is hurt. His moves: his sword, two or three cuts (parry each); the
+    // volley, bolts down his facing (step aside, or guard); the spread, a ring of bolts every way (close in); and the
+    // thunderclap, a ring along the floor that no guard turns (get distance, or jump it).
+    enum ThMove { None, Sword, Volley, Spread, Clap }
+    ThMove thmove; int thCuts;
+    public int parriesToFree = 8;
+
+    bool ThunderParried()
+    {
+        int dmg = Mathf.CeilToInt(guardianHealth.maxHP / (float)Mathf.Max(1, parriesToFree));
+        guardianHealth.Hurt(dmg);
+        int left = Mathf.CeilToInt(guardianHealth.HP / (float)dmg);
+        Status = left > 0 ? $"Turned! The storm comes out of him in a gout of light. ({left} more)" : "Turned! The last of the storm goes out of him.";
+        if (!guardianHealth.Alive) Defeated();
+        return true;
+    }
+
+    void ThunderUpdate(float dt)
+    {
+        timer -= dt;
+        BoltTick(dt);
+        float hp = (float)guardianHealth.HP / guardianHealth.maxHP;
+        if (hp < 0.35f) enraged = true;
+        if (Phase < 3 && hp < (Phase == 1 ? 0.66f : 0.33f) && beat != Beat.Tell && beat != Beat.Roar && volleyLeft == 0)
+        {
+            Phase++; thmove = ThMove.None; Enter(Beat.Roar, 84f / 60f);
+            Status = Phase == 2 ? "Phase 2: He fights it now. Some of his blows come slower; read them." : "Phase 3: The storm throws everything it has left!";
+        }
+        Vector3 delta = player.transform.position - Guardian.position;
+        float height = Mathf.Abs(delta.y); delta.y = 0f;
+        float gap = delta.magnitude;
+        float quick = Phase == 3 ? 0.85f : Phase == 2 ? 1.1f : 1f;
+        Vector3 step = Vector3.zero;
+
+        if (slamRolling && ring != null)
+        {
+            float before = ringR;
+            ringR += 5.2f * T_ * dt;
+            ring.localScale = new Vector3(ringR * 2f, 0.02f, ringR * 2f);
+            Vector3 rel = player.transform.position - ring.position; float pr = Flat(rel).magnitude;
+            if (pr >= before - 0.3f && pr <= ringR + 0.3f && player.Grounded && Mathf.Abs(rel.y) < 1.0f && !chargeHit) { chargeHit = true; Hit(1.1f, true); Status = "The thunderclap throws you!"; }
+            if (ringR > 7.5f * T_) { ring.gameObject.SetActive(false); slamRolling = false; }
+        }
+        if (volleyLeft > 0 && Time.time >= volleyAt)
+        {
+            volleyLeft--; volleyAt = Time.time + 0.13f;
+            Bolt(Guardian.position + Vector3.up * 1.2f + lockDir * 0.9f, lockDir * 12f);
+            if (volleyLeft == 0 && lashLine != null) lashLine.gameObject.SetActive(false);
+        }
+
+        switch (beat)
+        {
+            case Beat.Approach:
+                if (gap > 0.001f) Guardian.rotation = Quaternion.Slerp(Guardian.rotation, Quaternion.LookRotation(delta), dt * 6f);
+                if (gap > 1.8f * T_) step = delta.normalized * Mathf.Min(0.045f * 60f * T_ * dt, gap - 1.8f * T_);
+                if (timer > 0f || volleyLeft > 0) break;
+                float r = Random.value;
+                if (gap <= 2.6f * T_) thmove = r < 0.6f ? ThMove.Sword : r < 0.82f ? ThMove.Clap : ThMove.Spread;
+                else thmove = r < 0.45f ? ThMove.Volley : r < 0.75f ? ThMove.Spread : ThMove.Sword;   // (his sword: he closes first)
+                if (delta.sqrMagnitude > 0.01f) Guardian.rotation = Quaternion.LookRotation(delta);
+                switch (thmove)
+                {
+                    case ThMove.Sword:
+                        if (gap > 2.6f * T_) { thmove = ThMove.None; timer = 0.3f; break; }
+                        thCuts = Phase == 1 ? 2 : 3;
+                        Enter(Beat.Tell, (Phase == 2 ? 30f : 24f) / 60f * quick); Status = "He raises his sword (guard just as it lands!)"; break;
+                    case ThMove.Spread:
+                        if (ring != null) { ring.gameObject.SetActive(true); ring.position = Guardian.position + Vector3.up * 0.06f; ring.localScale = new Vector3(1.5f * T_ * 2f, 0.02f, 1.5f * T_ * 2f); }
+                        Enter(Beat.Tell, 28f / 60f * quick); Status = "Light gathers round him (close in: inside the ring you're safe)"; break;
+                    case ThMove.Volley:
+                        lockDir = delta.normalized;
+                        if (lashLine != null)
+                        {
+                            lashLine.gameObject.SetActive(true); lashLine.rotation = Quaternion.LookRotation(lockDir);
+                            lashLine.position = new Vector3(Guardian.position.x, arenaMin.y + 0.06f, Guardian.position.z) + lockDir * (6f * T_ / 2f);
+                            lashLine.localScale = new Vector3(0.9f * T_, 0.02f, 6f * T_);
+                        }
+                        Enter(Beat.Tell, 20f / 60f * quick); Status = "He levels his hand (step out of the line, or guard)"; break;
+                    case ThMove.Clap:
+                        if (ring != null) { ring.gameObject.SetActive(true); ring.position = Guardian.position + Vector3.up * 0.06f; ring.localScale = new Vector3(1.6f * T_ * 2f, 0.02f, 1.6f * T_ * 2f); }
+                        Enter(Beat.Tell, 32f / 60f * quick); Status = "He lifts both hands to the roof (get distance, or jump the thunder)"; break;
+                }
+                break;
+
+            case Beat.Tell:
+                if (timer > 0f) break;
+                if (thmove == ThMove.Sword)
+                {
+                    thCuts--;
+                    if (gap <= 2.3f * T_ && height <= 1.1f * T_ && Vector3.Angle(Guardian.forward, delta) <= 60f && Land(1f, false)) { ThunderParried(); thmove = ThMove.None; break; }
+                    if (thCuts > 0) { Enter(Beat.Tell, (Phase == 3 ? 16f : 20f) / 60f); Status = "Again!"; break; }
+                    Enter(Beat.Recover, 44f / 60f); Status = "He staggers back, the light crawling on him.";
+                }
+                else if (thmove == ThMove.Spread)
+                {
+                    if (ring != null && !slamRolling) ring.gameObject.SetActive(false);
+                    int n = Phase == 1 ? 12 : Phase == 2 ? 14 : 18;
+                    float off = Random.value * 360f / n;
+                    for (int i = 0; i < n; i++)
+                    {
+                        Vector3 d = Quaternion.Euler(0, off + i * 360f / n, 0) * Vector3.forward;
+                        Bolt(Guardian.position + Vector3.up * 1.1f + d * 1.5f * T_, d * 7.5f);
+                    }
+                    Enter(Beat.Recover, 56f / 60f); Status = "The ring of lightning flies out.";
+                }
+                else if (thmove == ThMove.Volley)
+                {
+                    volleyLeft = Phase == 3 ? 6 : 4; volleyAt = Time.time;
+                    Enter(Beat.Recover, 60f / 60f); Status = "The bolts go down the line.";
+                }
+                else if (thmove == ThMove.Clap)
+                {
+                    if (gap <= 1.6f * T_ && height <= 1.1f * T_) Hit(1.3f, true);
+                    chargeHit = false; ringR = 1.6f * T_; slamRolling = ring != null;
+                    Enter(Beat.Recover, 64f / 60f); Status = "The thunder rolls out along the floor!";
+                }
+                thmove = ThMove.None;
+                break;
+
+            case Beat.Stagger:
+            case Beat.Recover:
+                if (timer <= 0f)
+                {
+                    thmove = ThMove.None;
+                    Enter(Beat.Approach, (Phase == 1 ? 40f : Phase == 2 ? 34f : 24f) / 60f);
+                    Status = "He comes on, the storm crackling over his armour.";
+                }
+                break;
+
+            case Beat.Roar:
+                if (timer <= 0f) { Enter(Beat.Approach, 20f / 60f); Status = "He comes on, the storm crackling over his armour."; }
                 break;
         }
 

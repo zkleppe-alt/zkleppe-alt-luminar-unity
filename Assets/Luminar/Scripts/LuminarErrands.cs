@@ -58,7 +58,7 @@ public static class LuminarErrands
         LuminarJournal.Toast($"Errand done: {Short(q)}  +40 XP  +15 gold{(q.kind == "lost" ? "  +1 loaf (a healing draught)" : "")}");
     }
 
-    static string Title(LuminarStory.SideQuest q) => q.id == "q0a" ? "A shepherd's tomb" : q.id == "q2c" ? "In the silt" : q.id == "q2a" ? "A net-mender's tomb" : q.id == "q3a" ? "A woodsman's tomb" : q.id == "q4a" ? "A caravan-mistress's tomb" : q.id == "q3c" ? "In the ash" : q.id == "q4c" ? "Wrapped in a cloth" : q.id == "q5a" ? "A guide's tomb" : q.id == "q5c" ? "Under a crust of frost" : q.id == "q6a" ? "A hearth-keeper's tomb" : q.id == "q6c" ? "Under the ash" : q.kind == "tomb" ? "A grave"
+    static string Title(LuminarStory.SideQuest q) => q.id == "q0a" ? "A shepherd's tomb" : q.id == "q2c" ? "In the silt" : q.id == "q2a" ? "A net-mender's tomb" : q.id == "q3a" ? "A woodsman's tomb" : q.id == "q4a" ? "A caravan-mistress's tomb" : q.id == "q3c" ? "In the ash" : q.id == "q4c" ? "Wrapped in a cloth" : q.id == "q5a" ? "A guide's tomb" : q.id == "q5c" ? "Under a crust of frost" : q.id == "q6a" ? "A hearth-keeper's tomb" : q.id == "q6c" ? "Under the ash" : q.id == "q7a" ? "A guardsman's tomb" : q.id == "q7c" ? "Behind the lightning" : q.kind == "tomb" ? "A grave"
         : q.kind == "lost" ? (q.id == "q0b" ? "Someone hiding" : "Someone in the dark") : "Behind a loose stone";
     public static string Short(LuminarStory.SideQuest q) => q.id switch
     {
@@ -83,6 +83,9 @@ public static class LuminarErrands
         "q6a" => "visit Jael's tomb in the hearth-hall and bring up her hearthstone",
         "q6b" => "find Joab's boy Eli in the burnt galleries",
         "q6c" => "blow the ash out of the side vault and bring up the dove banner",
+        "q7a" => "visit Ira's tomb in the guard's ossuary and bring up his shield",
+        "q7b" => "find Leah's husband Uriah in the storm galleries",
+        "q7c" => "bring the guard roll out from behind the lightning",
         _ => q.id,
     };
 

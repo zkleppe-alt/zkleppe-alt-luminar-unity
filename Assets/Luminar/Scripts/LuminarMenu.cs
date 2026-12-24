@@ -148,7 +148,8 @@ public sealed class LuminarMenu : MonoBehaviour
         var rows = new List<(string, string, string)> {
             gsword ? ("Sword", "Gideon's Sword", "+12 attack. Plain steel, a ram's horn on the pommel. Swing it when you're sent, and not before.")
                 : ("Sword", blade ? "General Aiden's blade" : "Rusty old sword", blade ? "+6 attack. His own sword, kept bright all those years." : "It has seen better days."),
-            ("Shield", "The knight's shield", "Blue, with the gold cross. Guard (K / LB); a guard just as a blow lands is a parry."),
+            LuminarStory.Flags.Contains("gear:ruth-shield") ? ("Shield", "The Captain's Buckler", "+7 defence, +12 health. Ruth's, oak under iron, the cross worn where her arm rested. Guard (K / LB); a guard just as a blow lands is a parry.")
+                : ("Shield", "The knight's shield", "Blue, with the gold cross. Guard (K / LB); a guard just as a blow lands is a parry."),
             LuminarStory.Flags.Contains("gear:miriam-armour") ? ("Armour", "Miriam's Breastplate", "+8 defence, +8 health. Forged by the General of Ironhold; given, not earned.")
                 : ("Armour", "Knight's plate over mail", "The cape, the plume, the crosses front and back."),
             LuminarStory.Flags.Contains("gear:deborah-helm") ? ("Head", "Deborah's Helm", "+5 defence, +10 health. A lamp worked into the brow: look inward first.")
@@ -166,7 +167,8 @@ public sealed class LuminarMenu : MonoBehaviour
                             { "lantern", "Deborah's Lantern", "Lights the dark where no torch will burn, and burns the roots. (Thornwood's.)" },
                             { "mirror", "Josiah's Sun Mirror", "Set it in an empty mirror-bracket and turn it to send the sun where you will. (Dusthaven's.)" },
                             { "rope", "Lydia's Rope", "Cast it over an iron pulley and let it lift you. (Crystalpeak's.)" },
-                            { "horn", "Gideon's Horn", "Blow it at a drift of ash and the breath scatters it; at a wind-vane, and it turns. (Ashfield's.)" } };
+                            { "horn", "Gideon's Horn", "Blow it at a drift of ash and the breath scatters it; at a wind-vane, and it turns. (Ashfield's.)" },
+                            { "shield", "Ruth's Shield", "Raise it (hold Guard) in a storm-column's bolt and the lightning breaks on it; turn it to a copper rod and the bolt goes there. (Stormgate's.)" } };
         for (int i = 0; i < tools.GetLength(0); i++)
         {
             bool has = LuminarDungeon.HasTool(tools[i, 0]);
@@ -202,6 +204,7 @@ public sealed class LuminarMenu : MonoBehaviour
         if (LuminarErrands.Done("q0c")) keeps.Add("Brother Silas reads matins from the old psalter you brought home.");
         if (LuminarErrands.Done("q3a")) keeps.Add("The old stump Elah felled the year Gideon was born, with the axe-head set on it.");
         if (LuminarErrands.Done("q5a")) keeps.Add("Zacchaeus's cairn of valley stones, one for every climb. Old Silas says: add one now and then.");
+        if (LuminarErrands.Done("q7a")) keeps.Add("Ira's round shield on its old stand, from the royal crypt. Old Benaiah says: let it keep your gate.");
         if (LuminarErrands.Done("q6a")) keeps.Add("Jael's hearthstone from the old inn, still faintly warm. Old Naomi says: light it of a winter's night.");
         if (LuminarErrands.Done("q4a")) keeps.Add("Keturah's water-jar, still full. Old Hagar says: never cross the sand with an empty jar.");
         if (keeps.Count == 0) keeps.Add("Nothing yet. The folk of the towns may give you something to keep.");

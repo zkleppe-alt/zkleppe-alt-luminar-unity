@@ -1793,9 +1793,9 @@
     },
     {
      "kind": "talk",
-     "who": "A royal guard",
+     "who": "Sergeant Abner",
      "skipIf": "chapel:7",
-     "text": "The cathedral is barred. The monk on its steps says to ask the royal guard at the mausoleum on the Royal Circle.",
+     "text": "The cathedral is barred. The monk on its steps says to ask Sergeant Abner at the mausoleum on the Royal Circle.",
      "lines": [
       "The kings of Stormgate lie under the Royal Circle, and their guard with them. The stair goes down inside the mausoleum.",
       "At night I hear singing down there, knight, and something under it like thunder. And the King goes down to the cathedral doors and stands there with the air crackling round him.",
@@ -1811,7 +1811,7 @@
     {
      "kind": "chapel",
      "chapel": 7,
-     "text": "Go down through the royal crypt and free General Ruth. (The royal crypt is built next.)"
+     "text": "Go down through the royal crypt and free General Ruth."
     }
    ],
    "journal": "Stormgate's cathedral on its Temple Mount is barred, and its seven bells have been silent since the dark came. The whole capital prays outside its doors. The kings of Stormgate are buried in a crypt under the Royal Circle, reached by a stair inside the Royal Mausoleum.",

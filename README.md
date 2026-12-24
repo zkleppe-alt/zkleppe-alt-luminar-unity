@@ -880,8 +880,46 @@ Zak: "the Pinnacle of Luminar, the grandest feature of the kingdom in beauty and
 - The four embassies: the Sun of Sheba (1 Kings 10:7), the Wind of Tarshish, the Ophir Queen, and the Dove of Mistral. Each has its own sails, flag and envoy.
 - She is already in when you first arrive, and won't leave while you're aboard.
 
-**Chapter 8 now runs:**
+**Chapter 8 runs:**
 1. Go to Stormgate.
 2. Climb to the cathedral.
-3. Ask the royal guard at the mausoleum.
-4. Go to the mausoleum. The royal crypt is next.
+3. Ask Sergeant Abner at the mausoleum.
+4. Go down the mausoleum's stair into the royal crypt (menu 23).
+5. Go up to the nave (menu 24).
+
+### The royal crypt (menu 23, `StormgateCrypt`)
+
+The Crypt of the Kings, under the Royal Circle. `Tools/dungeons/royalcrypt_plan.py` draws the plan, keeping the browser's puzzles and story (catacomb.js LV[7]); Ruth's tomb is the browser's own (`royal_browser.json`). `royalcrypt.py` turns it into boxes, and `draw_grid_plan.py` draws `royal-crypt-plan.png`.
+
+**The rooms:**
+- **The Rotunda of the Founder:** under the mausoleum's dome, where the stair comes down.
+- **The Kings' Gallery:** the kings on marble tombs with gilt effigies, their crowns at their feet; blue banners. Its locked door leads down to the storm galleries.
+- **The Crypt Hall:** clear its demons and the map alcove opens. The bell-loft is up Lydia's Rope; the great door leads to the Guards' Rest and the stair to the nave.
+- **The Guard's Ossuary (west):** shields over the dead. Carry the fallen grave-marker onto the stone plate and the bars over the key lift. Ira's tomb is here, and a walled tomb for the hammer.
+- **The People's Catacombs (east):** name plaques on the niches, in the dark (the lantern). The compass is here.
+- **The Storm Galleries:** the storm-columns, the Stormbound Warden, the great-key vault, and the stair to Ruth's tomb.
+
+**The storm** (`LuminarStorm`, `LuminarStormRod`):
+- Each column's bolt runs straight until a wall, a pier or a tomb stops it.
+- Without Ruth's Shield a bolt throws you back, hurt (never killed).
+- With the shield raised (hold Guard) it breaks on you, and it goes the way you face, squared to the hall's lines. Face a copper rod in line and it charges.
+- Three charged rods open the vault.
+- The bolts cut off two pockets of the hall: Uriah is in one, and the guard roll is behind the lightning in the other.
+
+**Ruth's tomb:** the lie is "keep the stones and you have kept the people"; the answer is 1 Peter 2:5. She gives you the shield (tool `shield`).
+
+**Errands:**
+- Old Benaiah, at the barracks (q7a): Ira's tomb and his shield.
+- Leah the seamstress, at the fountain (q7b): her husband Uriah.
+- Sergeant Abner, at the mausoleum (q7c): the guard roll.
+
+### The nave (menu 24, `StormgateSanctum`)
+
+King Karl stands in the nave with the Thunder Lord in him (encounter style 7).
+
+- **A sword won't land:** you will not strike your king. Every parry drives the storm out of him; eight parries free him.
+- **His moves:**
+  - his sword, two or three cuts (parry each);
+  - a volley down his facing, and a ring of bolts every way;
+  - the thunderclap, a ring along the floor that no guard turns.
+- **Afterwards:** he kneels by the altar (`showOnDefeat`). General Ruth's trial is the two marks of a true church. The Captain's Buckler is the reward (+7 defence, +12 health).
