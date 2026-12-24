@@ -808,6 +808,34 @@
    "face": 243.4
   },
   {
+   "name": "Old Silas the guide",
+   "look": "elder",
+   "at": "The Guide's Cave-House",
+   "lines": [
+    "Forty years my father brought pilgrims up the Stair. I bring them up now. Fewer every year.",
+    "Mind the ice on the turns, knight. And look back now and then. It's a long way you've come."
+   ],
+   "offset": [
+    5.87,
+    -1.03
+   ],
+   "face": 132.5
+  },
+  {
+   "name": "Sister Phoebe",
+   "look": "peasantF",
+   "at": "The Cloister",
+   "lines": [
+    "I keep the soup on in the cloister kitchen. Someone always comes in from the cold wanting it.",
+    "The brothers work too hard. They think the cold is good for the soul. It is good for chilblains."
+   ],
+   "offset": [
+    -14.0,
+    -26.0
+   ],
+   "face": 49.4
+  },
+  {
    "name": "Sister Agnes",
    "look": "peasantF",
    "at": "Beehives 2",
@@ -822,7 +850,7 @@
    "face": 36.9
   },
   {
-   "name": "Brother Simeon at the stall",
+   "name": "Brother Simeon",
    "look": "brother",
    "at": "The Brothers' Crystal Stall",
    "lines": [
@@ -1153,7 +1181,7 @@
      ]
     ],
     "blend": 5.0,
-    "level": 10.6
+    "level": 9.0
    },
    {
     "name": "Brother Mark's Cell",
@@ -1176,7 +1204,7 @@
      ]
     ],
     "blend": 5.0,
-    "level": 13.6
+    "level": 12.0
    },
    {
     "name": "The Hermit's Cave",
@@ -1199,7 +1227,7 @@
      ]
     ],
     "blend": 5.0,
-    "level": 33.5
+    "level": 31.9
    },
    {
     "name": "The High Hermitage",
@@ -1222,7 +1250,7 @@
      ]
     ],
     "blend": 5.0,
-    "level": 41.9
+    "level": 40.3
    },
    {
     "name": "The Crystal Mine",

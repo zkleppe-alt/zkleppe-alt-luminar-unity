@@ -145,7 +145,8 @@ public sealed partial class LuminarKnight : MonoBehaviour
         bool drink = (k != null && (k.qKey.wasPressedThisFrame || k.pKey.wasPressedThisFrame)) || (g != null && g.rightShoulder.wasPressedThisFrame);
         if (drink) DrinkPotion();
 
-        if (!rolledThisFrame) move = EdgeGuard(move, wish);
+        if (!rolledThisFrame && !Vaulting) move = IceMove(move, wish, dt);   // on ice: the slide carries him (LuminarKnight.Ice.cs)
+        if (!rolledThisFrame && !onIce) move = EdgeGuard(move, wish);
         if (Traversing) return;   // crouched at an edge and kept going: he's lowered himself to hang
         MoveWithGravity(move, jumpPressed && !rolledThisFrame, dt);
         if (!rolledThisFrame && swingLeft <= 0f && TryTraverse(wish)) return;
@@ -183,6 +184,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
         move.y = vy * dt - 0.5f * Gravity * dt * dt;
         vy -= Gravity * dt;
         CollisionFlags touches = motor.Move(move);
+        IceHit(touches);
         if ((touches & CollisionFlags.Above) != 0 && vy > 0f) vy = 0f;
         if ((touches & CollisionFlags.Below) != 0 && vy < 0f) vy = -2f;
     }

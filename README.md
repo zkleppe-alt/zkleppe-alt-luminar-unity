@@ -695,3 +695,45 @@ Hellgate no longer sits in a flat disc in the volcano's crater. The city now cli
 - The cathedral's nave (General Michael, the Void Champion) and its dungeon, with the three errands.
 - The two vaults' rooms.
 - The throne hall (the finale).
+
+## Crystalpeak's frost-crypts (menu 19) and the Mountain Cathedral's nave (menu 20)
+
+These are chapter 6's dungeon and its last fight. They come before Hellgate's ossuary, which needs Lydia's Rope (and later chapters' tools).
+
+### The crypts
+
+**How you get in:** the cave behind the falls at Crystalpeak's west end now goes down into the crypts (scene `CrystalpeakCrypts`). You come back out at "Behind the Falls (outside)".
+
+**The plan** is the browser's own (catacomb.js LV[5], exported to `Tools/dungeons/crystal_browser.json`). `frostcrypts.py` turns it into boxes (`Editor/Plans/frostcrypts.json`); `draw_grid_plan.py` draws `frost-crypts-plan.png`.
+
+**The rooms:**
+- **The frost hall:** demons (clear them and the map alcove opens), a frozen vine up to the gallery.
+- **The bell-ringers' perch:** high on the north wall, under an iron pulley.
+- **The ice crypt:** holds the small key.
+- **The chamber of the noon sun:** an empty mirror-bracket (Josiah's mirror) and the disc that opens the gate of light.
+- **The bone-crypt:** in the dark (Deborah's lantern).
+- **The walled tomb:** Miriam's hammer opens it.
+- **The frozen falls:** through the locked door. The Frostbound Warden is here, and the tomb-stair opens once it falls.
+- **General Lydia's tomb:** her vision, her question (Ephesians 2:8–9) and **Lydia's Rope**.
+- **The great key:** cast the rope over the pulley on the falls' high ledge and it lifts you up to the great chest. Then the great door and the stair up to the nave.
+
+**Ice** (`LuminarIce`, `LuminarKnight.Ice.cs`): step onto it and you slide straight along the tile grid until a pillar or a wall stops you (or you run off onto stone). Then you settle onto the tile's middle and choose again.
+
+**Lydia's Rope:** at an iron pulley, use the rope (a tool gate). After that, "Let it lift you up" / "Go down" warp you between the foot and the top of the ledge.
+
+**Errands:**
+- Old Silas the guide (q5a): his father Zacchaeus's tomb in the frost hall, a cairn of valley stones on it.
+- Sister Phoebe (q5b): Brother Matthias, kneeling by the frozen falls.
+- Brother Simeon (q5c): the pardon-book up on the perch (the rope gets you there).
+
+### The nave (`CrystalpeakSanctum`)
+
+A tall granite nave, frosted, with snow-light in the clerestory and icicles on the beams.
+
+**The Frost Revenant** (encounter style 5, 600 HP, level 15):
+- **The spread:** a ring of ice bolts thrown every way at once. Close in; inside the ring you're safe.
+- **The volley:** bolts loosed straight down its facing. Step aside.
+- **The slam:** a ring rolled out along the floor. Get distance, or jump it.
+- **Its claw.**
+
+General Lydia hangs in chains of ice over the altar. Her trial is on justification. **Lydia's Ring** is the reward (+3 attack, +4 defence, +15 health). The west door goes out to the cloister ("Chapel Arrival 5").

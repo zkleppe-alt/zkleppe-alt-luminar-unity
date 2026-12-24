@@ -13,7 +13,7 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
 
     // which chapel this is (the defaults are Hearthvale's, so the old sanctum scene needs nothing new)
     public int chapelIndex = 0;
-    public int style = 0;                                // 0 the Shadow Imp, 1 the Iron Wraith, 2 the Tide Specter, 3 the Root Fiend, 4 the Ember Hollow
+    public int style = 0;                                // 0 the Shadow Imp, 1 the Iron Wraith, 2 the Tide Specter, 3 the Root Fiend, 4 the Ember Hollow, 5 the Frost Revenant
     public string bossName = "Shadow Imp";
     public string generalName = "General Aiden";
     public string townName = "Hearthvale";
@@ -45,6 +45,7 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
     public Transform[] embers;                           // where the embers will fall (glowing marks)
     public Transform[] grain;                            // the stacks of grain-sacks: cover from its breath, until they burn ("Sacks", "Fire", "Ash" under each)
     public Vector3 arenaMin, arenaMax;                   // the nave's floor (it circles over it; y is the floor)
+    public Transform[] bolts;                            // the Frost Revenant's bolts of ice (a pool, reused)
     public string BossName => bossName;
     public string GeneralName => generalName;
     public string EarnedRewardId => Cleansed ? rewardId : ""; // Session flag, not an inventory entry.
@@ -95,6 +96,7 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
         if (spikes != null) foreach (var sp in spikes) if (sp != null) sp.gameObject.SetActive(false);
         if (shoots != null) foreach (var sh in shoots) if (sh != null) sh.gameObject.SetActive(false);
         HideFire();
+        if (bolts != null) foreach (var b in bolts) if (b != null) b.gameObject.SetActive(false);
         bool free = LuminarStory.Flags.Contains("chapel:" + chapelIndex);   // back again, after: the chapel is already free
         if (chainedGeneral != null) chainedGeneral.SetActive(!free);
         if (freedGeneral != null) freedGeneral.SetActive(free);
@@ -136,6 +138,7 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
         if (style == 2) { TideUpdate(Time.deltaTime); return; }
         if (style == 3) { RootUpdate(Time.deltaTime); return; }
         if (style == 4) { FireUpdate(Time.deltaTime); return; }
+        if (style == 5) { FrostUpdate(Time.deltaTime); return; }
 
         float dt = Time.deltaTime;
         timer -= dt;
@@ -1251,5 +1254,162 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
         stepIndex++;
         if (stepIndex < ClawCount) { ClawStep(quick, delta); return; }
         fmove = FMove.None; Enter(Beat.Recover, 48f / 60f); Status = "It folds its burning wings. Strike!";
+    }
+
+    // ---------- the Frost Revenant (Crystalpeak, bossfight.js chapel 5 and the brothers' notes) ----------
+    // A thing of old ice in a monk's cowl, a crown of icicles, a lantern of cold blue fire in its chest. Its moves, from the
+    // brothers' notes: the spread, a ring of bolts thrown out in every direction at once (no outrunning it: close in and be
+    // inside the ring when it opens); the volley, bolts loosed straight down its facing (step out of the line, don't back
+    // away along it; the tell is very short); the slam, a ring thrown out along the floor (put distance between you, or
+    // jump it); and close in, its frozen claw. Read the tell, not the blow; strike after it has committed.
+    enum FrMove { None, Claw, Spread, Volley, Slam }
+    FrMove frmove; float[] boltLife; Vector3[] boltVel; int boltNext, volleyLeft; float volleyAt; bool slamRolling;
+
+    void Bolt(Vector3 from, Vector3 vel)
+    {
+        if (bolts == null || bolts.Length == 0) return;
+        if (boltLife == null) { boltLife = new float[bolts.Length]; boltVel = new Vector3[bolts.Length]; }
+        int i = boltNext++ % bolts.Length;
+        bolts[i].gameObject.SetActive(true); bolts[i].position = from; boltVel[i] = vel; boltLife[i] = 2.4f;
+        if (vel.sqrMagnitude > 0.01f) bolts[i].rotation = Quaternion.LookRotation(vel);
+    }
+
+    void BoltTick(float dt)
+    {
+        if (bolts == null || boltLife == null) return;
+        Vector3 k = player.transform.position + Vector3.up * 1.0f;
+        for (int i = 0; i < bolts.Length; i++)
+        {
+            if (bolts[i] == null || !bolts[i].gameObject.activeSelf) continue;
+            boltLife[i] -= dt;
+            Vector3 p = bolts[i].position + boltVel[i] * dt; bolts[i].position = p;
+            if (boltLife[i] <= 0f || p.x < arenaMin.x - 1f || p.x > arenaMax.x + 1f || p.z < arenaMin.z - 1f || p.z > arenaMax.z + 1f) { bolts[i].gameObject.SetActive(false); continue; }
+            if (Flat(p - k).magnitude < 0.55f && Mathf.Abs(p.y - k.y) < 1.1f)
+            {
+                bolts[i].gameObject.SetActive(false);
+                Hit(0.75f, false);
+                Status = "The ice takes you!";
+            }
+        }
+    }
+
+    void FrostUpdate(float dt)
+    {
+        timer -= dt;
+        BoltTick(dt);
+        float hp = (float)guardianHealth.HP / guardianHealth.maxHP;
+        if (hp < 0.35f) enraged = true;
+        if (Phase < 3 && hp < (Phase == 1 ? 0.66f : 0.33f) && beat != Beat.Tell && beat != Beat.Roar && volleyLeft == 0)
+        {
+            Phase++; frmove = FrMove.None; Enter(Beat.Roar, 84f / 60f);
+            Status = Phase == 2 ? "Phase 2: Colder. More bolts in every throw." : "Phase 3: The cold has all of it now!";
+        }
+        Vector3 delta = player.transform.position - Guardian.position;
+        float height = Mathf.Abs(delta.y); delta.y = 0f;
+        float gap = delta.magnitude;
+        float quick = Phase == 3 ? 0.85f : 1f;
+        Vector3 step = Vector3.zero;
+
+        // the slam's ring, rolling out along the floor
+        if (slamRolling && ring != null)
+        {
+            float before = ringR;
+            ringR += 5.2f * T_ * dt;
+            ring.localScale = new Vector3(ringR * 2f, 0.02f, ringR * 2f);
+            Vector3 rel = player.transform.position - ring.position; float pr = Flat(rel).magnitude;
+            if (pr >= before - 0.3f && pr <= ringR + 0.3f && player.Grounded && Mathf.Abs(rel.y) < 1.0f && !chargeHit) { chargeHit = true; Hit(1.2f, true); Status = "The frost-ring throws you!"; }
+            if (ringR > 7.5f * T_) { ring.gameObject.SetActive(false); slamRolling = false; }
+        }
+        // the volley: its bolts loosed one after another down the locked line
+        if (volleyLeft > 0 && Time.time >= volleyAt)
+        {
+            volleyLeft--; volleyAt = Time.time + 0.13f;
+            Bolt(Guardian.position + Vector3.up * 1.2f + lockDir * 0.9f, lockDir * 12f);
+            if (volleyLeft == 0 && lashLine != null) lashLine.gameObject.SetActive(false);
+        }
+
+        switch (beat)
+        {
+            case Beat.Approach:
+                if (gap > 0.001f) Guardian.rotation = Quaternion.Slerp(Guardian.rotation, Quaternion.LookRotation(delta), dt * 6f);
+                if (gap > 1.9f * T_) step = delta.normalized * Mathf.Min(0.04f * 60f * T_ * dt, gap - 1.9f * T_);
+                if (timer > 0f || volleyLeft > 0) break;
+                float r = Random.value;
+                if (gap <= 2.6f * T_) frmove = r < 0.45f ? FrMove.Claw : r < 0.72f ? FrMove.Slam : FrMove.Spread;
+                else frmove = r < 0.55f ? FrMove.Volley : r < 0.85f ? FrMove.Spread : FrMove.Slam;
+                if (delta.sqrMagnitude > 0.01f) Guardian.rotation = Quaternion.LookRotation(delta);
+                switch (frmove)
+                {
+                    case FrMove.Claw: Enter(Beat.Tell, 24f / 60f * quick); Status = "A frozen claw rakes (step back, or guard as it lands)"; break;
+                    case FrMove.Spread:
+                        if (ring != null) { ring.gameObject.SetActive(true); ring.position = Guardian.position + Vector3.up * 0.06f; ring.localScale = new Vector3(1.5f * T_ * 2f, 0.02f, 1.5f * T_ * 2f); }
+                        Enter(Beat.Tell, 30f / 60f * quick); Status = "It gathers a ring of ice (close in: inside the ring, you're safe)"; break;
+                    case FrMove.Volley:
+                        lockDir = delta.normalized;
+                        if (lashLine != null)
+                        {
+                            lashLine.gameObject.SetActive(true); lashLine.rotation = Quaternion.LookRotation(lockDir);
+                            lashLine.position = new Vector3(Guardian.position.x, arenaMin.y + 0.06f, Guardian.position.z) + lockDir * (6f * T_ / 2f);
+                            lashLine.localScale = new Vector3(0.9f * T_, 0.02f, 6f * T_);
+                        }
+                        Enter(Beat.Tell, 18f / 60f * quick); Status = "It levels its hand (step out of the line, sideways!)"; break;
+                    case FrMove.Slam:
+                        if (ring != null) { ring.gameObject.SetActive(true); ring.position = Guardian.position + Vector3.up * 0.06f; ring.localScale = new Vector3(1.6f * T_ * 2f, 0.02f, 1.6f * T_ * 2f); }
+                        Enter(Beat.Tell, 30f / 60f * quick); Status = "It rears up to slam (get distance, or jump the ring)"; break;
+                }
+                break;
+
+            case Beat.Tell:
+                if (timer > 0f) break;
+                if (frmove == FrMove.Claw)
+                {
+                    if (gap <= 2.3f * T_ && height <= 1.1f * T_ && Vector3.Angle(Guardian.forward, delta) <= 57f && Land(1f, false)) { frmove = FrMove.None; break; }
+                    Enter(Beat.Recover, 40f / 60f); Status = "It draws back its claw. Strike!";
+                }
+                else if (frmove == FrMove.Spread)
+                {
+                    if (ring != null && !slamRolling) ring.gameObject.SetActive(false);
+                    int n = Phase == 1 ? 12 : Phase == 2 ? 16 : 20;
+                    float off = Random.value * 360f / n;
+                    for (int i = 0; i < n; i++)
+                    {
+                        Vector3 d = Quaternion.Euler(0, off + i * 360f / n, 0) * Vector3.forward;
+                        Bolt(Guardian.position + Vector3.up * 1.1f + d * 1.5f * T_, d * 7.5f);
+                    }
+                    Enter(Beat.Recover, 56f / 60f); Status = "The ring of ice flies out. Inside it, strike!";
+                }
+                else if (frmove == FrMove.Volley)
+                {
+                    volleyLeft = Phase == 3 ? 7 : 5; volleyAt = Time.time;
+                    Enter(Beat.Recover, 60f / 60f); Status = "The volley goes down the line. Strike from the side!";
+                }
+                else if (frmove == FrMove.Slam)
+                {
+                    if (gap <= 1.6f * T_ && height <= 1.1f * T_) Hit(1.5f, true);   // under the slam itself
+                    chargeHit = false; ringR = 1.6f * T_; slamRolling = ring != null;
+                    Enter(Beat.Recover, 64f / 60f); Status = "The frost-ring rolls out. Strike while it rises!";
+                }
+                frmove = FrMove.None;
+                break;
+
+            case Beat.Stagger:
+            case Beat.Recover:
+                if (timer <= 0f)
+                {
+                    frmove = FrMove.None;
+                    Enter(Beat.Approach, (Phase == 1 ? 40f : Phase == 2 ? 30f : 22f) / 60f);
+                    Status = "It glides toward you, the cold coming off it like smoke.";
+                }
+                break;
+
+            case Beat.Roar:
+                if (timer <= 0f) { Enter(Beat.Approach, 20f / 60f); Status = "It glides toward you, the cold coming off it like smoke."; }
+                break;
+        }
+
+        if (motor.isGrounded && verticalSpeed < 0f) verticalSpeed = -2f;
+        verticalSpeed -= 17f * T_ * dt;
+        step.y = verticalSpeed * dt;
+        motor.Move(step);
     }
 }

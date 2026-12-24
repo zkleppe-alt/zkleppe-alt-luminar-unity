@@ -4,7 +4,7 @@ using UnityEngine;
 // A chest: E opens it (once; the save remembers). Inside: a small key, the great key, the map, the compass, gold or a draught.
 public sealed class LuminarChest : MonoBehaviour
 {
-    public enum Contents { SmallKey, BossKey, Map, Compass, Gold, Potion, AidenBlade, MiriamArmour, CalebGauntlets, DeborahHelm, JosiahCloak }
+    public enum Contents { SmallKey, BossKey, Map, Compass, Gold, Potion, AidenBlade, MiriamArmour, CalebGauntlets, DeborahHelm, JosiahCloak, LydiaRing }
     public string dungeon = "cata0";
     public string id;
     public Contents contents;
@@ -76,6 +76,12 @@ public sealed class LuminarChest : MonoBehaviour
                 if (knight != null) { LuminarProgress.Recalc(knight); gold = LuminarProgress.AddGold(knight, gold); }
                 title = "Josiah's Cloak";
                 say = new[] { "His cloak, laid at the altar's foot: caravan wool, sun-faded olive, a little bronze mirror sewn at the clasp.", $"“Wear it, knight, over your plate. It kept the sun off me across forty years of sand; let it remind you whose light you carry.” (+6 defence, +12 health, +{gold} gold)" };
+                break;
+            case Contents.LydiaRing:
+                LuminarStory.SetFlag("gear:lydia-ring");
+                if (knight != null) { LuminarProgress.Recalc(knight); gold = LuminarProgress.AddGold(knight, gold); }
+                title = "Lydia's Ring";
+                say = new[] { "Her ring, laid at the altar's foot: plain gold, warm from the altar-candle, a coil of rope cut round it.", $"“Wear it, knight. The abbot put it on my hand the night I was pardoned, and I never once let myself believe it. Believe it for me.” (+3 attack, +4 defence, +15 health, +{gold} gold)" };
                 break;
             case Contents.Potion:
                 if (knight != null) knight.potions++;

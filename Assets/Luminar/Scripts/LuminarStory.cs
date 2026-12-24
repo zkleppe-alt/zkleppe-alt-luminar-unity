@@ -147,16 +147,17 @@ public static class LuminarProgress
     {
         int level = Mathf.Max(1, k.level);
         bool gauntlets = LuminarStory.Flags.Contains("gear:caleb-gauntlets");
-        k.attack = 12 + 3 * (level - 1) + (LuminarStory.Flags.Contains("gear:aiden-blade") ? 6 : 0) + (gauntlets ? 4 : 0) + Mathf.RoundToInt(LuminarSkills.Sum(b => b.atk));
+        bool ring = LuminarStory.Flags.Contains("gear:lydia-ring");
+        k.attack = 12 + 3 * (level - 1) + (LuminarStory.Flags.Contains("gear:aiden-blade") ? 6 : 0) + (gauntlets ? 4 : 0) + (ring ? 3 : 0) + Mathf.RoundToInt(LuminarSkills.Sum(b => b.atk));
         bool plate = LuminarStory.Flags.Contains("gear:miriam-armour");
         bool helm = LuminarStory.Flags.Contains("gear:deborah-helm");
         bool cloak = LuminarStory.Flags.Contains("gear:josiah-cloak");
-        k.defense = Mathf.FloorToInt(1.5f * (level - 1)) + (plate ? 8 : 0) + (gauntlets ? 4 : 0) + (helm ? 5 : 0) + (cloak ? 6 : 0) + Mathf.RoundToInt(LuminarSkills.Sum(b => b.def));
+        k.defense = Mathf.FloorToInt(1.5f * (level - 1)) + (plate ? 8 : 0) + (gauntlets ? 4 : 0) + (helm ? 5 : 0) + (cloak ? 6 : 0) + (ring ? 4 : 0) + Mathf.RoundToInt(LuminarSkills.Sum(b => b.def));
         k.potionHeal = Mathf.RoundToInt(40f * (1f + LuminarSkills.Sum(b => b.healMult)));
         var hp = k.GetComponent<LuminarHealth>();
         if (hp != null)
         {
-            hp.maxHP = 100 + 12 * (level - 1) + (plate ? 8 : 0) + (helm ? 10 : 0) + (cloak ? 12 : 0) + Mathf.RoundToInt(LuminarSkills.Sum(b => b.maxHp));
+            hp.maxHP = 100 + 12 * (level - 1) + (plate ? 8 : 0) + (helm ? 10 : 0) + (cloak ? 12 : 0) + (ring ? 15 : 0) + Mathf.RoundToInt(LuminarSkills.Sum(b => b.maxHp));
             if (heal) hp.RestoreFull(); else hp.SetHP(Mathf.Min(hp.HP, hp.maxHP));
         }
     }

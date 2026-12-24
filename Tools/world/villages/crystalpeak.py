@@ -129,8 +129,14 @@ v.folk("Brother Cyprian", "brother", "The Crystal Mine", near=(-64.0, -2.0), fac
     "We cut a little crystal, enough for bread and lamp-oil. I carry it down the Stair myself; the traders in Dusthaven pay well for it.",
     "“Surely there is a vein for the silver… But where shall wisdom be found?” (Job 28:1, 12) Not in the vein, knight. I look up from it now and then.",
     "But we broke into a geode at the bottom, and something came up out of it. I've stopped going past the Cutting. If you go down, rest at our fire first."])
+v.folk("Old Silas the guide", "elder", "The Guide's Cave-House", near=v.door("The Guide's Cave-House", 1.8), face_to=(-20, 14), lines=[
+    "Forty years my father brought pilgrims up the Stair. I bring them up now. Fewer every year.",
+    "Mind the ice on the turns, knight. And look back now and then. It's a long way you've come."])
+v.folk("Sister Phoebe", "peasantF", "The Cloister", near=(-14.0, 8.0), face_to=(0, 20), lines=[
+    "I keep the soup on in the cloister kitchen. Someone always comes in from the cold wanting it.",
+    "The brothers work too hard. They think the cold is good for the soul. It is good for chilblains."])
 v.folk("Sister Agnes", "peasantF", "Beehives 2", near=(3.0, -53.0), face_to=(6, -49), work=True, lines=["The bees don't mind the cold if you don't. Thyme honey, from the high meadows. Taste."])
-v.folk("Brother Simeon at the stall", "brother", "The Brothers' Crystal Stall", near=(22.0, 5.0), face_to=(22, 8), lines=["Lamp-crystal for your lantern, knight; it takes the light and gives it back threefold. The proceeds keep the pilgrims' beds."])
+v.folk("Brother Simeon", "brother", "The Brothers' Crystal Stall", near=(22.0, 5.0), face_to=(22, 8), lines=["Lamp-crystal for your lantern, knight; it takes the light and gives it back threefold. The proceeds keep the pilgrims' beds."])
 v.folk("The hermit", "elder", "The Hermit's Cave", near=v.local(v.get("The Hermit's Cave"), 0.0, 2.6), face_to=v.local(v.get("The Hermit's Cave"), 0.0, 8.0), lines=[
     "Forty years on this rock. People think I came up here to get away from them. I came up to pray for them without being interrupted.",
     "Go down, knight. Your work is down there."])

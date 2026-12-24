@@ -156,6 +156,8 @@ public sealed class LuminarMenu : MonoBehaviour
                 : ("Hands", "Mailed gloves", "Plain, and cold in the mornings."),
             LuminarStory.Flags.Contains("gear:josiah-cloak") ? ("Cloak", "Josiah's Cloak", "+6 defence, +12 health. Caravan wool over your plate; a little bronze mirror at the clasp.")
                 : ("Cloak", "The knight's cape", "Blue, with the gold cross."),
+            LuminarStory.Flags.Contains("gear:lydia-ring") ? ("Ring", "Lydia's Ring", "+3 attack, +4 defence, +15 health. Plain gold, a coil of rope cut round it: pardoned in full, nothing owing.")
+                : ("Ring", "— none —", ""),
         };
         string[,] tools = { { "staff", "The Shepherd's Staff", "General Aiden's crook. Sprint and jump to vault the chasms." },
                             { "hammer", "The Smith's Hammer", "Breaks a cracked wall. (Ironhold's.)" },
@@ -197,6 +199,7 @@ public sealed class LuminarMenu : MonoBehaviour
         if (LuminarErrands.Done("q0b")) keeps.Add("A loaf from Martha's oven, every morning, for as long as she's an oven.");
         if (LuminarErrands.Done("q0c")) keeps.Add("Brother Silas reads matins from the old psalter you brought home.");
         if (LuminarErrands.Done("q3a")) keeps.Add("The old stump Elah felled the year Gideon was born, with the axe-head set on it.");
+        if (LuminarErrands.Done("q5a")) keeps.Add("Zacchaeus's cairn of valley stones, one for every climb. Old Silas says: add one now and then.");
         if (LuminarErrands.Done("q4a")) keeps.Add("Keturah's water-jar, still full. Old Hagar says: never cross the sand with an empty jar.");
         if (keeps.Count == 0) keeps.Add("Nothing yet. The folk of the towns may give you something to keep.");
         foreach (var k in keeps) { GUI.Label(new Rect(b.x + 16, y, b.width - 32, 34), "· " + k, label); y += 38; }

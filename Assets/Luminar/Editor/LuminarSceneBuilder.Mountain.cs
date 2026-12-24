@@ -53,9 +53,13 @@ public static partial class LuminarSceneBuilder
         glow.type = LightType.Point; glow.range = 6f; glow.intensity = 1.4f; glow.color = new Color(0.5f, 0.75f, 1f); glow.shadows = LightShadows.None;
         var u = new GameObject("The Cave").AddComponent<LuminarUsePoint>();
         u.transform.SetParent(t, false); u.transform.localPosition = new Vector3(0, 0, -0.6f);
-        u.action = LuminarUsePoint.ActionKind.Talk; u.label = b.name; u.verb = "Look into"; u.speaker = b.name; u.reach = 2.6f;
+        // in under the falling water and down into the frost-crypts (menu 19); back out to here
+        u.action = LuminarUsePoint.ActionKind.Enter; u.label = "the cave behind the falls (down into the crypts)"; u.verb = "Go in under the falls to"; u.reach = 2.6f;
+        u.scene = FrostCryptsScene; u.arriveAt = "Falls Stair Foot";
         u.lines = b.lines != null && b.lines.Length > 0 ? b.lines : new[] { "A cave behind the falling water." };
         points.Add(u);
+        var outside = new GameObject("Behind the Falls (outside)"); outside.transform.SetParent(t, false);
+        outside.transform.localPosition = new Vector3(0, 0.1f, 4.9f); outside.transform.localRotation = Quaternion.identity;
         var place = t.gameObject.AddComponent<LuminarPlace>(); place.placeName = b.name; place.radius = 10f;
     }
 }
