@@ -228,7 +228,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
         if (!boss && !claw) { feedback = "Miss"; return; }
 
         int damage = Mathf.Max(1, attack + Random.Range(-2, 3));            // combat.js: light x1.0, jitter -2 to +2
-        bool crit = punishReady || Random.value < 0.06f + LuminarSkills.Sum(b => b.crit);   // base crit + Keen Edge, Battle Fury...
+        bool crit = punishReady || Random.value < 0.06f + LuminarSkills.Sum(b => b.crit) + LuminarGear.Crit;   // base crit + Keen Edge, Battle Fury...
         if (crit) damage = Mathf.RoundToInt(damage * (1.8f + LuminarSkills.Sum(b => b.critMult)));
         if (counterReady) damage = Mathf.RoundToInt(damage * (1f + LuminarSkills.Sum(b => b.counter)));   // Counter, after a parry
         punishReady = counterReady = false;

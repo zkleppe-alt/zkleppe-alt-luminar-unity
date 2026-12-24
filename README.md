@@ -1064,10 +1064,30 @@ From the 2D game (Dec 24): "the bodies of the generals on display, whether hangi
 - **When the guardian falls:** the binding strains and comes apart in two goes, then the body drops in front of the altar and lies still. The light comes down, the colour comes back, he kneels and stands, and the freed general takes his place. The timings are the 2D game's: 5.6 s in all.
 - **How each binding breaks, by its name:** ice and frost melt (Lydia is now frozen to the wall in a block of ice); roots, vines, nets and straps wither and drop; chains snap and fall.
 
+## Gear, shops, smiths and inns (`LuminarGear`, `LuminarShop`)
+
+The browser game's shop, smith and inn rules and prices (`systems.json`: EQUIP, SHOP_ITEMS, POTIONS), exported by `Tools/story/export_gear.py` to `Resources/Story/gear.json`.
+
+- **Gear in slots:** weapon, shield, helm, armour, legs, hands, cloak, ring and bow. One piece is worn in each.
+  - Owned and worn pieces are kept in the story's flags (`own:<id>`, `wear:<slot>=<id>`). What the knight carries (bread, greater draughts, elixirs) is a new `items` list in the save.
+  - Attack, defence, health and crit come from the level, the worn gear and the skills.
+  - A new piece goes on at once if it is better than what is worn.
+  - On the menu's Gear page, click a piece you own to put it on.
+- **The generals' gifts are gear now,** with the same numbers as before: Aiden's blade, Gideon's sword, Ruth's buckler, Miriam's and Michael's armour, Deborah's helm, Caleb's gauntlets, Josiah's cloak, Lydia's ring and Samuel's bow.
+  - An earlier save's `gear:` flags become them (`LuminarGear.Migrate`), so nothing is lost.
+  - One piece per slot means Gideon's sword replaces Aiden's blade, and Michael's armour replaces Miriam's, which matches what the totals already did.
+- **The keepers:** speak to one and the shop opens over the game. `Keepers` in `Village.cs` lists who keeps what.
+  - **Every inn's keeper:** a bed until dawn, morning or evening (full health, and the game saves), plus draughts and bread.
+  - **The general stores** (Stormgate's Market Hall, the Mistmarket, Thornwood's Woodcutter's Trade): draughts, greater draughts, elixirs, bread, leather and the short sword.
+  - **The forges** (Ironhold's Great Forge, Ashfield's Emberforge): swords, the war hammer, leather, mail, and the kite shield.
+    - Plate, the tower shield and the greatsword come in once Crystalpeak is free. The browser game finds those in chests, so their prices are new.
+  - Ash-Mary in Hellgate still sells her draughts through her talk.
+- **Not yet:** the gear doesn't change how the knight looks. KLK's light and heavy weapons and their specials (Holy Slash, Earthshaker…) are kept in the data for the combat revamp. The 3D game's town armour sets and skill-tree sets, the tonics, the stylist and Reuben are still to come.
+
 ## Still to bring over from the 2D and 3D games
 
 Checked against both on Dec 24, 2026. The world, the ten towns, every dungeon, nave and general, the errands and the finale are in. Still to come:
-- **Gear and the economy:** shops and inns, the smith with the skill-tree and town armour sets, the stylist, and Reuben the wandering merchant.
+- **Gear and the economy:** the town armour sets and skill-tree sets, the tonics, the stylist, and Reuben the wandering merchant. (Shops, forges, inns and gear slots are in; see above.)
 - **Companions:** the pet, its fights and command, its final form you can ride, and the pet tournament.
 - **Pastimes and mini-games:**
   - the lyre and songbook; campfires, the hunt and cooking;

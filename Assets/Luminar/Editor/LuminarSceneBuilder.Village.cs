@@ -202,6 +202,8 @@ public static partial class LuminarSceneBuilder
         var u = go.AddComponent<LuminarUsePoint>();
         u.action = LuminarUsePoint.ActionKind.Talk;
         u.label = f.root.name; u.verb = "Knock at"; u.speaker = who; u.lines = lines; u.reach = 2.2f;
+        ShopFor(u, who);
+        if (u.shop != null) u.verb = "Trade at";
         return u;
     }
 
@@ -1981,7 +1983,36 @@ public static partial class LuminarSceneBuilder
         point.reach = 2.4f;
         if (who.after != null && who.after.Length > 0) { point.afterFlag = ChapelFlag; point.linesAfter = who.after; }   // once the village's chapel is free
         point.errand = ErrandFor(who.name);
+        ShopFor(point, who.name);
         return point;
+    }
+
+    // the keepers: an inn's keeper makes up a bed and sells from the kitchen; the general stores; the forges (LuminarShop)
+    static readonly (string village, string who, string kind, string title, string greet)[] Keepers = {
+        ("Hearthvale", "Bess the innkeeper", "inn", "Hearth & Home Inn", "A bed and a hot supper, knight. What'll it be?"),
+        ("Ironhold", "The innkeeper", "inn", "The Anvil Rest Inn", "Beds upstairs, stew on the fire. Mind the smiths, they snore."),
+        ("Ironhold", "The Master Smith", "smith", "The Great Forge", "Steel from the Deepcut's own iron. Every blade proved on the anvil."),
+        ("Saltmere", "The innkeeper", "inn", "The Salty Anchor", "Room with a view of the harbour, and the gulls for free."),
+        ("Thornwood", "The innkeeper", "inn", "The Hollow Log Inn", "Rest under the old oak, knight. The beds smell of pine."),
+        ("Thornwood", "The trader", "store", "The Woodcutter's Trade", "Leather and draughts for the road through the wood."),
+        ("Dusthaven", "The innkeeper", "inn", "The Oasis Rest", "Cool water and a cool bed, out of the sun."),
+        ("Crystalpeak", "Hannah of the Warm Hearth", "inn", "The Warm Hearth", "Come in out of the cold. The brothers' bread is still warm."),
+        ("Ashfield", "The innkeeper", "inn", "The Cinder Rest", "The roof's new and the beds are dry. That's more than most of Ashfield."),
+        ("Ashfield", "The Emberforge master", "smith", "The Emberforge", "The forge-fire never went out, even when the town did. What do you need?"),
+        ("Stormgate", "The innkeeper", "inn", "The Gilded Gate Inn", "The finest beds in the realm, knight, and the king's own ale."),
+        ("Stormgate", "A merchant", "store", "The Market Hall", "Wares from every corner of the realm!"),
+        ("Shadowmere", "The innkeeper", "inn", "The Lantern Rest", "Lantern stays lit all night here. Rest easy."),
+        ("Shadowmere", "A hooded trader", "store", "The Mistmarket", "Wares for those who walk in shadow.") };
+    static void ShopFor(LuminarUsePoint point, string who)
+    {
+        foreach (var k in Keepers)
+        {
+            if (k.village != villageNow || k.who != who) continue;
+            var shop = point.gameObject.AddComponent<LuminarShop>();
+            shop.kind = k.kind; shop.title = k.title; shop.keeper = who; shop.greet = new[] { k.greet };
+            point.shop = shop;
+            return;
+        }
     }
 
     // ---------- the whole village ----------

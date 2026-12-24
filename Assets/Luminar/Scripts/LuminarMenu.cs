@@ -30,6 +30,7 @@ public sealed class LuminarMenu : MonoBehaviour
     void Update()
     {
         var kb = Keyboard.current; var pad = Gamepad.current;
+        if (LuminarShop.IsOpen) return;   // a shop's window is open over the game
         bool toggle = (kb != null && kb.iKey.wasPressedThisFrame) || (pad != null && pad.startButton.wasPressedThisFrame) || (IsOpen && kb != null && kb.escapeKey.wasPressedThisFrame);
         if (toggle) { if (IsOpen) Close(); else Open(); }
         if (!IsOpen) return;
@@ -124,7 +125,7 @@ public sealed class LuminarMenu : MonoBehaviour
     void Character(Rect b)
     {
         var hp = knight.Health;
-        float crit = (0.06f + LuminarSkills.Sum(x => x.crit)) * 100f, reduce = Mathf.Min(0.6f, LuminarSkills.Sum(x => x.dmgReduce)) * 100f;
+        float crit = (0.06f + LuminarSkills.Sum(x => x.crit) + LuminarGear.Crit) * 100f, reduce = Mathf.Min(0.6f, LuminarSkills.Sum(x => x.dmgReduce)) * 100f;
         int chores = 0; foreach (string f in LuminarStory.Flags) if (f.StartsWith("chore:")) chores++;
         int errands = 0; foreach (var q in LuminarStory.Story.sideQuests ?? new LuminarStory.SideQuest[0]) if (LuminarErrands.Done(q.id)) errands++;
         var clock = LuminarVillageClock.Main;
@@ -144,26 +145,28 @@ public sealed class LuminarMenu : MonoBehaviour
 
     void Gear(Rect b)
     {
-        bool blade = LuminarStory.Flags.Contains("gear:aiden-blade"), gsword = LuminarStory.Flags.Contains("gear:gideon-sword");
-        var rows = new List<(string, string, string)> {
-            gsword ? ("Sword", "Gideon's Sword", "+12 attack. Plain steel, a ram's horn on the pommel. Swing it when you're sent, and not before.")
-                : ("Sword", blade ? "General Aiden's blade" : "Rusty old sword", blade ? "+6 attack. His own sword, kept bright all those years." : "It has seen better days."),
-            LuminarStory.Flags.Contains("gear:ruth-shield") ? ("Shield", "The Captain's Buckler", "+7 defence, +12 health. Ruth's, oak under iron, the cross worn where her arm rested. Guard (K / LB); a guard just as a blow lands is a parry.")
-                : ("Shield", "The knight's shield", "Blue, with the gold cross. Guard (K / LB); a guard just as a blow lands is a parry."),
-            LuminarStory.Flags.Contains("gear:michael-armour") ? ("Armour", "Michael's Armour", "+14 defence, +20 health. Gate-plate over Miriam's breastplate, a gold trumpet over the heart: wear it lighter than he did.")
-                : LuminarStory.Flags.Contains("gear:miriam-armour") ? ("Armour", "Miriam's Breastplate", "+8 defence, +8 health. Forged by the General of Ironhold; given, not earned.")
-                : ("Armour", "Knight's plate over mail", "The cape, the plume, the crosses front and back."),
-            LuminarStory.Flags.Contains("gear:deborah-helm") ? ("Head", "Deborah's Helm", "+5 defence, +10 health. A lamp worked into the brow: look inward first.")
-                : ("Head", "The knight's helm", "Plumed, and dented once or twice."),
-            LuminarStory.Flags.Contains("gear:caleb-gauntlets") ? ("Hands", "Caleb's Gauntlets", "+4 attack, +4 defence. Worn bright from twenty years of ledgers; given back to hold people.")
-                : ("Hands", "Mailed gloves", "Plain, and cold in the mornings."),
-            LuminarStory.Flags.Contains("gear:josiah-cloak") ? ("Cloak", "Josiah's Cloak", "+6 defence, +12 health. Caravan wool over your plate; a little bronze mirror at the clasp.")
-                : ("Cloak", "The knight's cape", "Blue, with the gold cross."),
-            LuminarStory.Flags.Contains("gear:samuel-bow") ? ("Bow", "Samuel's Bow", "+5 attack, +10 health. Yew, unstrung, a lamp carved at the grip: the enemy is real; keep your distance, and never admire its shape.")
-                : ("Bow", "— none —", ""),
-            LuminarStory.Flags.Contains("gear:lydia-ring") ? ("Ring", "Lydia's Ring", "+3 attack, +4 defence, +15 health. Plain gold, a coil of rope cut round it: pardoned in full, nothing owing.")
-                : ("Ring", "— none —", ""),
-        };
+        // what is worn in each slot; click another piece you own to put it on instead (bought at the shops and forges, or a general's gift)
+        float y = b.y;
+        GUI.Label(new Rect(b.x, y, b.width, 30), $"Attack {knight.attack}  ·  Defence {knight.defense}  ·  Health {knight.Health.maxHP}  ·  click a piece to wear it", small); y += 34;
+        foreach (string slot in LuminarGear.Slots)
+        {
+            var worn = LuminarGear.Get(LuminarGear.Worn(slot) ?? "");
+            Fill(new Rect(b.x, y, b.width, 50), Box);
+            GUI.Label(new Rect(b.x + 12, y + 12, 130, 30), LuminarGear.SlotName(slot), small);
+            GUI.Label(new Rect(b.x + 140, y + 2, 520, 30), worn != null ? worn.name : "— none —", head);
+            GUI.Label(new Rect(b.x + 140, y + 28, 520, 24), worn != null ? worn.note : "", small);
+            float x = b.x + 680;
+            foreach (var it in LuminarGear.OwnedIn(slot))
+            {
+                if (worn != null && it.id == worn.id) continue;
+                if (x > b.xMax - 200) break;
+                if (GUI.Button(new Rect(x, y + 5, 190, 40), it.name, button)) { LuminarGear.Wear(it.id); LuminarProgress.Recalc(knight); note = $"You put on the {it.name}."; }
+                x += 198;
+            }
+            y += 54;
+        }
+        y += 6;
+        var rows = new List<(string, string, string)>();
         string[,] tools = { { "staff", "The Shepherd's Staff", "General Aiden's crook. Sprint and jump to vault the chasms." },
                             { "hammer", "The Smith's Hammer", "Breaks a cracked wall. (Ironhold's.)" },
                             { "bell", "The Tide Bell", "Rung at a bell-post, turns the tide in the sea-caves. (Saltmere's.)" },
@@ -179,14 +182,12 @@ public sealed class LuminarMenu : MonoBehaviour
             bool has = LuminarDungeon.HasTool(tools[i, 0]);
             rows.Add(("Tool", has ? tools[i, 1] : "— not found yet —", has ? tools[i, 2] : ""));
         }
-        float y = b.y;
-        foreach (var (slot, what, about) in rows)
+        // the tools, three to a row, small
+        for (int i = 0; i < rows.Count; i++)
         {
-            Fill(new Rect(b.x, y, b.width, 78), Box);
-            GUI.Label(new Rect(b.x + 16, y + 8, 160, 40), slot, small);
-            GUI.Label(new Rect(b.x + 180, y + 6, 600, 40), what, head);
-            GUI.Label(new Rect(b.x + 180, y + 42, b.width - 200, 34), about, small);
-            y += 88;
+            var (slot, what, about) = rows[i];
+            float cw = (b.width - 20) / 3, cx = b.x + (i % 3) * (cw + 10), cy = y + (i / 3) * 34;
+            GUI.Label(new Rect(cx, cy, cw, 36), $"<color=#9E9480>{slot}</color>  {what}", small);
         }
     }
 
@@ -202,6 +203,15 @@ public sealed class LuminarMenu : MonoBehaviour
             else { knight.potions--; note = $"+{knight.Health.Heal(knight.potionHeal)} health."; }
         }
         float y = b.y + 110;
+        foreach (var it in LuminarGear.Items)
+        {
+            if (it.kind == "gear" || it.id == "potion" || LuminarGear.Count(it.id) <= 0) continue;
+            Fill(new Rect(b.x, y, b.width, 60), Box);
+            GUI.Label(new Rect(b.x + 16, y + 6, 700, 34), $"{it.name} × {LuminarGear.Count(it.id)}", head);
+            GUI.Label(new Rect(b.x + 16, y + 36, 900, 24), it.note, small);
+            if (GUI.Button(new Rect(b.xMax - 220, y + 8, 200, 44), it.kind == "food" ? "Eat one" : "Drink one", button)) note = LuminarGear.Use(it.id, knight);
+            y += 68;
+        }
         GUI.Label(new Rect(b.x, y, 600, 40), "Keepsakes", head); y += 44;
         var keeps = new List<string>();
         if (LuminarErrands.Done("q0a")) keeps.Add("A little lamb carved out of olive wood, worn smooth by a thumb. Old Ezra's, from Widow Hannah.");

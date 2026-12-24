@@ -24,6 +24,7 @@ public sealed class LuminarGame : MonoBehaviour
         public int level = 1, xp, gold, potions, hp = -1;
         public int chapels;
         public List<string> flags = new List<string>();
+        public List<string> items = new List<string>();   // what the knight carries (LuminarGear: bread, greater draughts, elixirs)
         public List<LuminarJournal.Entry> journal = new List<LuminarJournal.Entry>();
         public List<LuminarStory.QuestState> quests = new List<LuminarStory.QuestState>();
         public string savedAt;
@@ -182,6 +183,7 @@ public sealed class LuminarGame : MonoBehaviour
         if (clock != null) { d.day = clock.day; d.dayFraction = clock.dayFraction; }
         d.chapels = LuminarStory.Chapels;
         d.flags = new List<string>(LuminarStory.Flags);
+        d.items = LuminarGear.Capture();
         d.quests = new List<LuminarStory.QuestState>(LuminarStory.Quests);
         d.journal = new List<LuminarJournal.Entry>(LuminarJournal.Entries);
         return d;
@@ -193,6 +195,7 @@ public sealed class LuminarGame : MonoBehaviour
         LuminarStory.Reset();
         LuminarStory.Chapels = d.chapels;
         foreach (var f in d.flags) LuminarStory.Flags.Add(f);
+        LuminarGear.Restore(d.items);
         LuminarStory.Quests.AddRange(d.quests);
         if (LuminarStory.Quests.Count == 0) LuminarStory.Begin(firstQuest);
         LuminarStory.Refresh();   // a save from before the steps learned to skip: catch up
