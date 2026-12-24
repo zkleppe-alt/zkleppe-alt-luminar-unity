@@ -1,0 +1,4241 @@
+{
+ "village": "Hellgate",
+ "centre": [
+  1843.4,
+  230.0,
+  2712.8
+ ],
+ "look": "citadel",
+ "sea": -210.0,
+ "buildings": [
+  {
+   "kind": "circlewall",
+   "name": "The Outer Wall",
+   "x": -74.24,
+   "z": -74.24,
+   "yaw": 225.0,
+   "w": 4.0,
+   "d": 3.2,
+   "fx": 56.57,
+   "fz": 56.57,
+   "r": 185,
+   "arc": [
+    156.0,
+    294.0
+   ],
+   "h0": -54.0,
+   "h1": -50,
+   "gate": 225.0,
+   "t": 3.2,
+   "level_gate": true,
+   "broken": true,
+   "towers": [
+    163.0,
+    172.54,
+    182.08,
+    191.62,
+    201.15,
+    210.69,
+    239.31,
+    248.85,
+    258.38,
+    267.92,
+    277.46,
+    287.0
+   ]
+  },
+  {
+   "kind": "circlewall",
+   "name": "The First Wall",
+   "x": -49.5,
+   "z": -49.5,
+   "yaw": 225.0,
+   "w": 4.0,
+   "d": 3.2,
+   "fx": 56.57,
+   "fz": 56.57,
+   "r": 150,
+   "arc": [
+    156.0,
+    294.0
+   ],
+   "h0": -50,
+   "h1": -38,
+   "gate": 225.0,
+   "t": 3.2,
+   "stairs": [
+    232.29,
+    217.71
+   ],
+   "towers": [
+    163.0,
+    175.4,
+    187.8,
+    200.2,
+    212.6,
+    237.4,
+    249.8,
+    262.2,
+    274.6,
+    287.0
+   ]
+  },
+  {
+   "kind": "circlewall",
+   "name": "The Second Wall",
+   "x": -33.94,
+   "z": -33.94,
+   "yaw": 225.0,
+   "w": 4.0,
+   "d": 3.2,
+   "fx": 56.57,
+   "fz": 56.57,
+   "r": 128,
+   "arc": [
+    156.0,
+    294.0
+   ],
+   "h0": -38,
+   "h1": -25,
+   "gate": 225.0,
+   "t": 3.2,
+   "stairs": [
+    234.23
+   ],
+   "towers": [
+    163.0,
+    176.78,
+    190.56,
+    204.33,
+    245.67,
+    259.44,
+    273.22,
+    287.0
+   ]
+  },
+  {
+   "kind": "circlewall",
+   "name": "The Third Wall",
+   "x": -19.8,
+   "z": -19.8,
+   "yaw": 225.0,
+   "w": 4.0,
+   "d": 3.2,
+   "fx": 56.57,
+   "fz": 56.57,
+   "r": 108,
+   "arc": [
+    156.0,
+    294.0
+   ],
+   "h0": -25,
+   "h1": -12,
+   "gate": 225.0,
+   "t": 3.2,
+   "stairs": [
+    214.09
+   ],
+   "towers": [
+    163.0,
+    180.71,
+    198.43,
+    233.86,
+    251.57,
+    269.29,
+    287.0
+   ]
+  },
+  {
+   "kind": "circlewall",
+   "name": "The Fourth Wall",
+   "x": -7.07,
+   "z": -7.07,
+   "yaw": 225.0,
+   "w": 4.0,
+   "d": 3.2,
+   "fx": 56.57,
+   "fz": 56.57,
+   "r": 90,
+   "arc": [
+    156.0,
+    294.0
+   ],
+   "h0": -12,
+   "h1": 0,
+   "gate": 225.0,
+   "t": 3.2,
+   "stairs": [
+    237.04
+   ],
+   "towers": [
+    163.0,
+    183.67,
+    204.33,
+    245.67,
+    266.33,
+    287.0
+   ]
+  },
+  {
+   "kind": "circlewall",
+   "name": "The Fifth Wall",
+   "x": 5.66,
+   "z": 5.66,
+   "yaw": 225.0,
+   "w": 4.0,
+   "d": 3.2,
+   "fx": 56.57,
+   "fz": 56.57,
+   "r": 72,
+   "arc": [
+    156.0,
+    294.0
+   ],
+   "h0": 0,
+   "h1": 12,
+   "gate": 225.0,
+   "t": 3.2,
+   "stairs": [
+    210.03
+   ],
+   "towers": [
+    163.0,
+    187.8,
+    237.4,
+    262.2,
+    287.0
+   ]
+  },
+  {
+   "kind": "circlewall",
+   "name": "The Sixth Wall",
+   "x": 18.39,
+   "z": 18.39,
+   "yaw": 225.0,
+   "w": 4.0,
+   "d": 3.2,
+   "fx": 56.57,
+   "fz": 56.57,
+   "r": 54,
+   "arc": [
+    156.0,
+    294.0
+   ],
+   "h0": 12,
+   "h1": 25,
+   "gate": 225.0,
+   "t": 3.2,
+   "stairs": [
+    246.41
+   ],
+   "towers": [
+    163.0,
+    194.0,
+    256.0,
+    287.0
+   ]
+  },
+  {
+   "kind": "circlewall",
+   "name": "The Citadel Wall",
+   "x": 31.11,
+   "z": 31.11,
+   "yaw": 225.0,
+   "w": 4.0,
+   "d": 3.2,
+   "fx": 56.57,
+   "fz": 56.57,
+   "r": 36,
+   "arc": [
+    156.0,
+    294.0
+   ],
+   "h0": 25,
+   "h1": 42,
+   "gate": 225.0,
+   "t": 3.2,
+   "stairs": [
+    266.23,
+    183.77
+   ],
+   "towers": [
+    163.0,
+    287.0
+   ]
+  },
+  {
+   "kind": "statue",
+   "name": "A Fallen King (east 1)",
+   "x": -61.61,
+   "z": -76.54,
+   "yaw": 45.0,
+   "w": 1.6,
+   "d": 1.6,
+   "fallen": false,
+   "style": "king"
+  },
+  {
+   "kind": "statue",
+   "name": "A Fallen King (west 1)",
+   "x": -76.54,
+   "z": -61.61,
+   "yaw": 45.0,
+   "w": 1.6,
+   "d": 1.6,
+   "fallen": true,
+   "style": "king"
+  },
+  {
+   "kind": "brazier",
+   "name": "Causeway Brazier 1",
+   "x": -80.82,
+   "z": -62.03,
+   "yaw": 0.0,
+   "w": 0.8,
+   "d": 0.8,
+   "style": "violet"
+  },
+  {
+   "kind": "brazier",
+   "name": "Causeway Brazier 2",
+   "x": -62.03,
+   "z": -80.82,
+   "yaw": 0.0,
+   "w": 0.8,
+   "d": 0.8,
+   "style": "violet"
+  },
+  {
+   "kind": "statue",
+   "name": "A Fallen King (east 2)",
+   "x": -56.96,
+   "z": -71.3,
+   "yaw": 315.0,
+   "w": 1.6,
+   "d": 1.6,
+   "fallen": true,
+   "style": "king"
+  },
+  {
+   "kind": "statue",
+   "name": "A Fallen King (west 2)",
+   "x": -71.3,
+   "z": -56.96,
+   "yaw": 135.0,
+   "w": 1.6,
+   "d": 1.6,
+   "fallen": true,
+   "style": "king"
+  },
+  {
+   "kind": "brazier",
+   "name": "Causeway Brazier 3",
+   "x": -75.53,
+   "z": -57.45,
+   "yaw": 0.0,
+   "w": 0.8,
+   "d": 0.8,
+   "style": "violet"
+  },
+  {
+   "kind": "brazier",
+   "name": "Causeway Brazier 4",
+   "x": -57.45,
+   "z": -75.53,
+   "yaw": 0.0,
+   "w": 0.8,
+   "d": 0.8,
+   "style": "violet"
+  },
+  {
+   "kind": "statue",
+   "name": "A Fallen King (east 3)",
+   "x": -52.31,
+   "z": -66.07,
+   "yaw": 45.0,
+   "w": 1.6,
+   "d": 1.6,
+   "fallen": true,
+   "style": "king"
+  },
+  {
+   "kind": "statue",
+   "name": "A Fallen King (west 3)",
+   "x": -66.07,
+   "z": -52.31,
+   "yaw": 45.0,
+   "w": 1.6,
+   "d": 1.6,
+   "fallen": false,
+   "style": "king"
+  },
+  {
+   "kind": "brazier",
+   "name": "Causeway Brazier 5",
+   "x": -70.23,
+   "z": -52.88,
+   "yaw": 0.0,
+   "w": 0.8,
+   "d": 0.8,
+   "style": "violet"
+  },
+  {
+   "kind": "brazier",
+   "name": "Causeway Brazier 6",
+   "x": -52.88,
+   "z": -70.23,
+   "yaw": 0.0,
+   "w": 0.8,
+   "d": 0.8,
+   "style": "violet"
+  },
+  {
+   "kind": "statue",
+   "name": "A Fallen King (east 4)",
+   "x": -47.67,
+   "z": -60.83,
+   "yaw": 315.0,
+   "w": 1.6,
+   "d": 1.6,
+   "fallen": false,
+   "style": "king"
+  },
+  {
+   "kind": "statue",
+   "name": "A Fallen King (west 4)",
+   "x": -60.83,
+   "z": -47.67,
+   "yaw": 135.0,
+   "w": 1.6,
+   "d": 1.6,
+   "fallen": true,
+   "style": "king"
+  },
+  {
+   "kind": "brazier",
+   "name": "Causeway Brazier 7",
+   "x": -64.93,
+   "z": -48.3,
+   "yaw": 0.0,
+   "w": 0.8,
+   "d": 0.8,
+   "style": "violet"
+  },
+  {
+   "kind": "brazier",
+   "name": "Causeway Brazier 8",
+   "x": -48.3,
+   "z": -64.93,
+   "yaw": 0.0,
+   "w": 0.8,
+   "d": 0.8,
+   "style": "violet"
+  },
+  {
+   "kind": "tent",
+   "name": "The West Camp",
+   "x": -98.07,
+   "z": -9.07,
+   "yaw": 69.4,
+   "w": 4.6,
+   "d": 4.0,
+   "style": "tarp"
+  },
+  {
+   "kind": "brazier",
+   "name": "The West Camp Cookfire",
+   "x": -107.41,
+   "z": -3.11,
+   "yaw": 0.0,
+   "w": 0.8,
+   "d": 0.8,
+   "style": "cookfire"
+  },
+  {
+   "kind": "tent",
+   "name": "The Far West Camp",
+   "x": -112.78,
+   "z": 41.75,
+   "yaw": 85.8,
+   "w": 4.6,
+   "d": 4.0,
+   "style": "tarp"
+  },
+  {
+   "kind": "brazier",
+   "name": "The Far West Camp Cookfire",
+   "x": -119.82,
+   "z": 50.41,
+   "yaw": 0.0,
+   "w": 0.8,
+   "d": 0.8,
+   "style": "cookfire"
+  },
+  {
+   "kind": "tent",
+   "name": "The East Camp",
+   "x": -3.28,
+   "z": -99.34,
+   "yaw": 23.4,
+   "w": 4.6,
+   "d": 4.0,
+   "style": "tarp"
+  },
+  {
+   "kind": "brazier",
+   "name": "The East Camp Cookfire",
+   "x": -14.0,
+   "z": -101.93,
+   "yaw": 0.0,
+   "w": 0.8,
+   "d": 0.8,
+   "style": "cookfire"
+  },
+  {
+   "kind": "tent",
+   "name": "The Under-Wall Camp",
+   "x": 26.61,
+   "z": -97.55,
+   "yaw": 12.6,
+   "w": 4.6,
+   "d": 4.0,
+   "style": "tarp"
+  },
+  {
+   "kind": "brazier",
+   "name": "The Under-Wall Camp Cookfire",
+   "x": 17.02,
+   "z": -102.07,
+   "yaw": 0.0,
+   "w": 0.8,
+   "d": 0.8,
+   "style": "cookfire"
+  },
+  {
+   "kind": "stall",
+   "name": "Ash-Mary's Rag-Market 1",
+   "x": -77.11,
+   "z": -28.59,
+   "yaw": 237.5,
+   "w": 3.84,
+   "d": 2.88,
+   "style": "rags"
+  },
+  {
+   "kind": "stall",
+   "name": "Ash-Mary's Rag-Market 2",
+   "x": -82.72,
+   "z": -19.06,
+   "yaw": 241.5,
+   "w": 3.84,
+   "d": 2.88,
+   "style": "rags"
+  },
+  {
+   "kind": "stall",
+   "name": "Ash-Mary's Rag-Market 3",
+   "x": -87.66,
+   "z": -9.16,
+   "yaw": 245.5,
+   "w": 3.84,
+   "d": 2.88,
+   "style": "rags"
+  },
+  {
+   "kind": "well",
+   "name": "The Cistern by the Great Gate",
+   "x": -28.22,
+   "z": -79.12,
+   "yaw": 0.0,
+   "w": 2.6,
+   "d": 2.6,
+   "style": "cistern"
+  },
+  {
+   "kind": "cottage",
+   "name": "The Pilgrims' Hospice",
+   "x": 71.39,
+   "z": -112.78,
+   "yaw": 5.0,
+   "w": 12.48,
+   "d": 9.36,
+   "style": "granite",
+   "lines": [
+    "A low stone house under the Outer Wall, a scallop shell painted over its door: the pilgrims' hospice. Brother Jude keeps it."
+   ]
+  },
+  {
+   "kind": "cottage",
+   "name": "The Ruined Gatehouse Lodge",
+   "x": -111.5,
+   "z": 11.54,
+   "yaw": 67.0,
+   "w": 12.48,
+   "d": 9.36,
+   "style": "granite"
+  },
+  {
+   "kind": "tent",
+   "name": "Captain Joab's Watch",
+   "x": -33.82,
+   "z": -93.86,
+   "yaw": 31.0,
+   "w": 4.6,
+   "d": 4.0,
+   "style": "watch"
+  },
+  {
+   "kind": "banner",
+   "name": "The Watch's Banner",
+   "x": -98.15,
+   "z": -36.39,
+   "yaw": 0.0,
+   "w": 0.4,
+   "d": 0.4,
+   "town": "Hellgate"
+  },
+  {
+   "kind": "ruin",
+   "name": "An Old Outer House 1",
+   "x": 29.04,
+   "z": -117.26,
+   "yaw": 15.0,
+   "w": 7.0,
+   "d": 5.5
+  },
+  {
+   "kind": "ruin",
+   "name": "An Old Outer House 2",
+   "x": -117.26,
+   "z": 29.04,
+   "yaw": 75.0,
+   "w": 7.0,
+   "d": 5.5
+  },
+  {
+   "kind": "ruin",
+   "name": "A House of First Circle 1",
+   "x": 73.65,
+   "z": -82.54,
+   "yaw": 171.4,
+   "w": 7.0,
+   "d": 5.5
+  },
+  {
+   "kind": "ruin",
+   "name": "A House of First Circle 2",
+   "x": 44.36,
+   "z": -83.05,
+   "yaw": 186.6,
+   "w": 7.0,
+   "d": 5.5
+  },
+  {
+   "kind": "ruin",
+   "name": "A House of First Circle 3",
+   "x": 15.59,
+   "z": -77.46,
+   "yaw": 193.0,
+   "w": 7.0,
+   "d": 5.5
+  },
+  {
+   "kind": "ruin",
+   "name": "A House of First Circle 4",
+   "x": -11.38,
+   "z": -66.01,
+   "yaw": 208.2,
+   "w": 7.0,
+   "d": 5.5
+  },
+  {
+   "kind": "ruin",
+   "name": "A House of First Circle 5",
+   "x": -75.94,
+   "z": 10.94,
+   "yaw": 253.4,
+   "w": 7.0,
+   "d": 5.5
+  },
+  {
+   "kind": "ruin",
+   "name": "A House of First Circle 6",
+   "x": -82.54,
+   "z": 39.49,
+   "yaw": 259.8,
+   "w": 7.0,
+   "d": 5.5
+  },
+  {
+   "kind": "ruin",
+   "name": "A House of First Circle 7",
+   "x": -83.05,
+   "z": 68.78,
+   "yaw": 275.0,
+   "w": 7.0,
+   "d": 5.5
+  },
+  {
+   "kind": "ruin",
+   "name": "The Hall of Records",
+   "x": -59.75,
+   "z": 33.96,
+   "yaw": 259.0,
+   "w": 14.0,
+   "d": 9.0,
+   "style": "library",
+   "lines": [
+    "The Hall of Records. The roof fell in long ago; the shelves stand open to the sky, and the rain has had the books."
+   ]
+  },
+  {
+   "kind": "ruin",
+   "name": "The Old Barracks",
+   "x": 33.96,
+   "z": -59.75,
+   "yaw": 191.0,
+   "w": 14.0,
+   "d": 9.0,
+   "style": "barracks",
+   "lines": [
+    "The Old Barracks. Racks of rusted spears, cots gone to sticks, and on the wall a roll of the watch, every name scratched out but one."
+   ]
+  },
+  {
+   "kind": "ruin",
+   "name": "A House of Second Circle 1",
+   "x": 71.09,
+   "z": -61.69,
+   "yaw": 174.6,
+   "w": 7.0,
+   "d": 5.5
+  },
+  {
+   "kind": "ruin",
+   "name": "A House of Second Circle 2",
+   "x": 2.48,
+   "z": -49.59,
+   "yaw": 203.0,
+   "w": 7.0,
+   "d": 5.5
+  },
+  {
+   "kind": "ruin",
+   "name": "A House of Second Circle 3",
+   "x": -49.59,
+   "z": 2.48,
+   "yaw": 242.2,
+   "w": 7.0,
+   "d": 5.5
+  },
+  {
+   "kind": "ruin",
+   "name": "A House of Second Circle 4",
+   "x": -61.69,
+   "z": 71.09,
+   "yaw": 279.4,
+   "w": 7.0,
+   "d": 5.5
+  },
+  {
+   "kind": "vault",
+   "name": "The Undercroft of the Kings",
+   "x": -34.51,
+   "z": 14.1,
+   "yaw": 65.0,
+   "w": 4.0,
+   "d": 3.0,
+   "lines": [
+    "A stair goes down under the Third Circle into the dark, between two carved crowns: the Undercroft of the Kings."
+   ]
+  },
+  {
+   "kind": "vault",
+   "name": "The Deep Archive",
+   "x": 14.1,
+   "z": -34.51,
+   "yaw": 25.0,
+   "w": 4.0,
+   "d": 3.0,
+   "lines": [
+    "A narrow stair, a door of black iron at its foot, and over it in old letters: THE DEEP ARCHIVE. WHAT IS WRITTEN REMAINS."
+   ]
+  },
+  {
+   "kind": "ruin",
+   "name": "A House of Third Circle 1",
+   "x": 65.3,
+   "z": -43.2,
+   "yaw": 171.0,
+   "w": 7.0,
+   "d": 5.5
+  },
+  {
+   "kind": "ruin",
+   "name": "A House of Third Circle 2",
+   "x": 40.9,
+   "z": -42.35,
+   "yaw": 188.2,
+   "w": 7.0,
+   "d": 5.5
+  },
+  {
+   "kind": "ruin",
+   "name": "A House of Third Circle 3",
+   "x": -42.35,
+   "z": 40.9,
+   "yaw": 263.4,
+   "w": 7.0,
+   "d": 5.5
+  },
+  {
+   "kind": "ruin",
+   "name": "A House of Third Circle 4",
+   "x": -43.2,
+   "z": 65.3,
+   "yaw": 271.8,
+   "w": 7.0,
+   "d": 5.5
+  },
+  {
+   "kind": "bastion",
+   "name": "The West Bastion",
+   "x": -25.42,
+   "z": 55.14,
+   "yaw": 269.0,
+   "w": 11.0,
+   "d": 5.0
+  },
+  {
+   "kind": "bastion",
+   "name": "The East Bastion",
+   "x": 55.14,
+   "z": -25.42,
+   "yaw": 181.0,
+   "w": 11.0,
+   "d": 5.0
+  },
+  {
+   "kind": "ruin",
+   "name": "A House of Fourth Circle 1",
+   "x": 29.82,
+   "z": -21.1,
+   "yaw": 198.2,
+   "w": 6.5,
+   "d": 5.0
+  },
+  {
+   "kind": "ruin",
+   "name": "A House of Fourth Circle 2",
+   "x": 11.83,
+   "z": -12.33,
+   "yaw": 215.4,
+   "w": 6.5,
+   "d": 5.0
+  },
+  {
+   "kind": "ruin",
+   "name": "A House of Fourth Circle 3",
+   "x": -12.33,
+   "z": 11.83,
+   "yaw": 233.8,
+   "w": 6.5,
+   "d": 5.0
+  },
+  {
+   "kind": "ruin",
+   "name": "A House of Fourth Circle 4",
+   "x": -21.1,
+   "z": 29.82,
+   "yaw": 251.0,
+   "w": 6.5,
+   "d": 5.0
+  },
+  {
+   "kind": "ruin",
+   "name": "A Great House of Fifth Circle 1",
+   "x": 59.93,
+   "z": -7.49,
+   "yaw": 179.4,
+   "w": 7.5,
+   "d": 5.0
+  },
+  {
+   "kind": "ruin",
+   "name": "A Great House of Fifth Circle 2",
+   "x": 39.97,
+   "z": -5.39,
+   "yaw": 191.8,
+   "w": 7.5,
+   "d": 5.0
+  },
+  {
+   "kind": "ruin",
+   "name": "A Great House of Fifth Circle 3",
+   "x": -5.39,
+   "z": 39.97,
+   "yaw": 255.0,
+   "w": 7.5,
+   "d": 5.0
+  },
+  {
+   "kind": "ruin",
+   "name": "A Great House of Fifth Circle 4",
+   "x": -7.49,
+   "z": 59.93,
+   "yaw": 276.2,
+   "w": 7.5,
+   "d": 5.0
+  },
+  {
+   "kind": "kingstombs",
+   "name": "The Kings' Tombs",
+   "x": 14.07,
+   "z": 45.18,
+   "yaw": 255.0,
+   "w": 9.0,
+   "d": 4.6,
+   "style": "kings",
+   "lines": [
+    "Ten tombs of the city's kings, each lid carved with its king lying in his robes, and every one of them has laid his crown down at the feet of a carved cross.",
+    "The last tomb is empty. Its lid was never carved. The city fell before the tenth king died."
+   ]
+  },
+  {
+   "kind": "ruin",
+   "name": "A House of Sixth Circle 1",
+   "x": 57.38,
+   "z": 10.43,
+   "yaw": 175.8,
+   "w": 6.5,
+   "d": 5.0
+  },
+  {
+   "kind": "ruin",
+   "name": "A House of Sixth Circle 2",
+   "x": 43.08,
+   "z": 12.44,
+   "yaw": 197.0,
+   "w": 6.5,
+   "d": 5.0
+  },
+  {
+   "kind": "throne",
+   "name": "The Throne Hall",
+   "x": 78.49,
+   "z": 78.49,
+   "yaw": 225.0,
+   "w": 16.0,
+   "d": 6.0,
+   "lines": [
+    "The throne hall's doors are cut into the mountain itself, between two kings forty feet tall. They are shut, and the stone hums.",
+    "Somewhere behind them, in the dark under the crater, something is waiting for you to open them."
+   ]
+  },
+  {
+   "kind": "chapel",
+   "name": "The Desecrated Cathedral",
+   "x": 67.27,
+   "z": 43.36,
+   "yaw": 321.0,
+   "w": 15.2,
+   "d": 20.8,
+   "style": "cathedral",
+   "dark": true
+  },
+  {
+   "kind": "kingscourt",
+   "name": "The Court of the Fallen Kings",
+   "x": 42.99,
+   "z": 68.38,
+   "yaw": 131.0,
+   "w": 16.0,
+   "d": 14.0,
+   "style": "kings"
+  },
+  {
+   "kind": "brazier",
+   "name": "Forecourt Brazier 1",
+   "x": 63.0,
+   "z": 77.61,
+   "yaw": 0.0,
+   "w": 0.8,
+   "d": 0.8,
+   "style": "violet"
+  },
+  {
+   "kind": "brazier",
+   "name": "Forecourt Brazier 2",
+   "x": 67.9,
+   "z": 75.43,
+   "yaw": 0.0,
+   "w": 0.8,
+   "d": 0.8,
+   "style": "violet"
+  },
+  {
+   "kind": "brazier",
+   "name": "Forecourt Brazier 3",
+   "x": 75.43,
+   "z": 67.9,
+   "yaw": 0.0,
+   "w": 0.8,
+   "d": 0.8,
+   "style": "violet"
+  },
+  {
+   "kind": "brazier",
+   "name": "Forecourt Brazier 4",
+   "x": 77.61,
+   "z": 63.0,
+   "yaw": 0.0,
+   "w": 0.8,
+   "d": 0.8,
+   "style": "violet"
+  },
+  {
+   "kind": "banner",
+   "name": "The Torn Banner",
+   "x": 52.33,
+   "z": 52.33,
+   "yaw": 0.0,
+   "w": 0.4,
+   "d": 0.4,
+   "town": "Hellgate"
+  }
+ ],
+ "lanes": [
+  {
+   "points": [
+    -74.95,
+    -74.95,
+    -52.32,
+    -52.32
+   ]
+  }
+ ],
+ "rails": [],
+ "walls": [],
+ "folk": [
+  {
+   "name": "Tam the Toll",
+   "look": "peasant",
+   "at": "The Second Wall",
+   "lines": [
+    "Stair's three coin, knight. Toll of the Second Circle.",
+    "…It isn't a real toll. But you could pay it anyway."
+   ],
+   "after": [
+    "Here, I owe you something. Not the coin. An apology.",
+    "“Zacchaeus stood, and said… if I have taken any thing from any man by false accusation, I restore him fourfold.” I can't do fourfold. I can do what's right."
+   ],
+   "offset": [
+    -19.44,
+    18.38
+   ],
+   "face": 157.8
+  },
+  {
+   "name": "Ash-Mary",
+   "look": "peasantF",
+   "at": "Ash-Mary's Rag-Market 2",
+   "lines": [
+    "Rag-market. Everything for sale, nothing for free, no questions.",
+    "Where'd it come from? The dead don't ask either."
+   ],
+   "work": true,
+   "after": [
+    "Same stall, honest prices. I give back what I can't prove is mine.",
+    "I used to sell the dead's things. Now I sell bread and needles. It's a better trade."
+   ],
+   "offset": [
+    2.63,
+    1.43
+   ],
+   "face": 241.5
+  },
+  {
+   "name": "Wren",
+   "look": "child",
+   "at": "The East Camp",
+   "lines": [
+    "Don't touch anything. That's ours.",
+    "My father's sick. The water here's bad, but the cistern by the Great Gate is clean. If you've a skin… please."
+   ],
+   "after": [
+    "We've got a real door now! With a latch!"
+   ],
+   "offset": [
+    6.24,
+    -9.1
+   ],
+   "face": 325.6
+  },
+  {
+   "name": "Old Corvin",
+   "look": "elder",
+   "at": "The East Camp",
+   "lines": [
+    "(He's shivering under a pile of rags, burning with fever. He doesn't look up.)"
+   ],
+   "sit": true,
+   "after": [
+    "The fever broke the very morning the bell rang in the cathedral. I don't think that's a coincidence."
+   ],
+   "offset": [
+    18.29,
+    -4.8
+   ],
+   "face": 284.7
+  },
+  {
+   "name": "Rook",
+   "look": "peasant",
+   "at": "The West Camp",
+   "lines": [
+    "Keep walking, tin-man. Nothing here for the likes of you.",
+    "We pick the bones of this city. Dead men don't mind.",
+    "…You're still here. Fine. My sister went down into the Undercroft of the Kings for salvage, a month back. Didn't come up."
+   ],
+   "offset": [
+    -3.06,
+    -7.9
+   ],
+   "face": 21.2
+  },
+  {
+   "name": "Silent Jael",
+   "look": "peasantF",
+   "at": "The Far West Camp",
+   "lines": [
+    "…",
+    "(She watches you, hood pulled low, and says nothing.)"
+   ],
+   "after": [
+    "I didn't speak for nine years. Not a word. The night the bell rang I sang.",
+    "“He hath put a new song in my mouth, even praise unto our God.” That's the one I sang."
+   ],
+   "offset": [
+    4.45,
+    9.06
+   ],
+   "face": 206.2
+  },
+  {
+   "name": "Captain Joab",
+   "look": "soldier",
+   "at": "Captain Joab's Watch",
+   "lines": [
+    "General Michael held this gate for the realm when the city fell, and we've held it since. A hundred men once. Forty now.",
+    "Abaddon sits up there under the crater. The cathedral is his too; the General's in it, bound. Go carefully, knight."
+   ],
+   "offset": [
+    -19.74,
+    4.28
+   ],
+   "face": 304.4
+  },
+  {
+   "name": "A sentry",
+   "look": "soldier",
+   "at": "The Outer Wall",
+   "lines": [
+    "The Ash Road's quiet tonight. Quiet's worse."
+   ],
+   "offset": [
+    -12.53,
+    8.39
+   ],
+   "face": 163.6
+  },
+  {
+   "name": "Brother Jude",
+   "look": "brother",
+   "at": "The Pilgrims' Hospice",
+   "lines": [
+    "Ten thousand pilgrims came up the Ash Road to pray at this gate against the dark, before the city fell. We keep their names.",
+    "Rest here when you need to. The beds are hard but the walls are thick."
+   ],
+   "offset": [
+    0.55,
+    6.26
+   ],
+   "face": 270.3
+  },
+  {
+   "name": "Widow Naomi",
+   "look": "peasantF",
+   "at": "The Pilgrims' Hospice",
+   "lines": [
+    "I walked here from Saltmere after my husband. I'm still deciding whether to walk home."
+   ],
+   "offset": [
+    -14.82,
+    6.35
+   ],
+   "face": 113.2
+  },
+  {
+   "name": "General Michael's banner-bearer",
+   "look": "soldier",
+   "at": "The Desecrated Cathedral",
+   "lines": [
+    "I carried the General's banner up here. Now I stand at his door and can't go in. The doors won't have me.",
+    "“For the Lord himself shall descend from heaven with a shout.” He used to say it every morning on the wall."
+   ],
+   "after": [
+    "The General walks the walls again, every morning, saying it. I carry the banner behind him."
+   ],
+   "offset": [
+    -9.24,
+    8.43
+   ],
+   "face": 132.4
+  }
+ ],
+ "terrain": {
+  "relief": [],
+  "pads": [
+   {
+    "name": "The West Camp",
+    "corners": [
+     [
+      -102.04,
+      -7.04
+     ],
+     [
+      -96.42,
+      -4.93
+     ],
+     [
+      -99.72,
+      -13.21
+     ],
+     [
+      -94.1,
+      -11.1
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Far West Camp",
+    "corners": [
+     [
+      -116.01,
+      44.82
+     ],
+     [
+      -110.03,
+      45.26
+     ],
+     [
+      -115.53,
+      38.24
+     ],
+     [
+      -109.55,
+      38.68
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The East Camp",
+    "corners": [
+     [
+      -7.5,
+      -100.78
+     ],
+     [
+      -5.12,
+      -95.28
+     ],
+     [
+      -1.44,
+      -103.4
+     ],
+     [
+      0.94,
+      -97.9
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Under-Wall Camp",
+    "corners": [
+     [
+      22.74,
+      -99.76
+     ],
+     [
+      24.04,
+      -93.9
+     ],
+     [
+      29.18,
+      -101.2
+     ],
+     [
+      30.48,
+      -95.34
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Pilgrims' Hospice",
+    "corners": [
+     [
+      63.68,
+      -117.81
+     ],
+     [
+      64.85,
+      -104.5
+     ],
+     [
+      78.11,
+      -119.07
+     ],
+     [
+      79.27,
+      -105.76
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Ruined Gatehouse Lodge",
+    "corners": [
+     [
+      -119.56,
+      15.99
+     ],
+     [
+      -107.26,
+      21.21
+     ],
+     [
+      -113.9,
+      2.66
+     ],
+     [
+      -101.6,
+      7.88
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Captain Joab's Watch",
+    "corners": [
+     [
+      -38.19,
+      -94.73
+     ],
+     [
+      -35.1,
+      -89.59
+     ],
+     [
+      -32.54,
+      -98.13
+     ],
+     [
+      -29.45,
+      -92.99
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "An Old Outer House 1",
+    "corners": [
+     [
+      23.72,
+      -119.72
+     ],
+     [
+      25.66,
+      -112.47
+     ],
+     [
+      32.42,
+      -122.05
+     ],
+     [
+      34.36,
+      -114.8
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "An Old Outer House 2",
+    "corners": [
+     [
+      -122.05,
+      32.42
+     ],
+     [
+      -114.8,
+      34.36
+     ],
+     [
+      -119.72,
+      23.72
+     ],
+     [
+      -112.47,
+      25.66
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House of First Circle 1",
+    "corners": [
+     [
+      77.54,
+      -78.16
+     ],
+     [
+      78.66,
+      -85.57
+     ],
+     [
+      68.64,
+      -79.51
+     ],
+     [
+      69.76,
+      -86.92
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House of First Circle 2",
+    "corners": [
+     [
+      49.26,
+      -79.84
+     ],
+     [
+      48.4,
+      -87.29
+     ],
+     [
+      40.32,
+      -78.81
+     ],
+     [
+      39.46,
+      -86.26
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House of First Circle 3",
+    "corners": [
+     [
+      20.82,
+      -74.82
+     ],
+     [
+      19.13,
+      -82.13
+     ],
+     [
+      12.05,
+      -72.79
+     ],
+     [
+      10.36,
+      -80.1
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House of First Circle 4",
+    "corners": [
+     [
+      -5.64,
+      -64.83
+     ],
+     [
+      -9.19,
+      -71.44
+     ],
+     [
+      -13.57,
+      -60.58
+     ],
+     [
+      -17.12,
+      -67.19
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House of First Circle 5",
+    "corners": [
+     [
+      -71.06,
+      7.7
+     ],
+     [
+      -78.25,
+      5.56
+     ],
+     [
+      -73.63,
+      16.32
+     ],
+     [
+      -80.82,
+      14.18
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House of First Circle 6",
+    "corners": [
+     [
+      -78.05,
+      35.73
+     ],
+     [
+      -85.43,
+      34.4
+     ],
+     [
+      -79.65,
+      44.58
+     ],
+     [
+      -87.03,
+      43.25
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House of First Circle 7",
+    "corners": [
+     [
+      -79.71,
+      63.97
+     ],
+     [
+      -87.18,
+      64.62
+     ],
+     [
+      -78.92,
+      72.94
+     ],
+     [
+      -86.39,
+      73.59
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Hall of Records",
+    "corners": [
+     [
+      -52.82,
+      27.16
+     ],
+     [
+      -63.62,
+      25.06
+     ],
+     [
+      -55.88,
+      42.86
+     ],
+     [
+      -66.68,
+      40.76
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Old Barracks",
+    "corners": [
+     [
+      42.86,
+      -55.88
+     ],
+     [
+      40.76,
+      -66.68
+     ],
+     [
+      27.16,
+      -52.82
+     ],
+     [
+      25.06,
+      -63.62
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House of Second Circle 1",
+    "corners": [
+     [
+      75.22,
+      -57.53
+     ],
+     [
+      75.92,
+      -65.0
+     ],
+     [
+      66.26,
+      -58.38
+     ],
+     [
+      66.96,
+      -65.85
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House of Second Circle 2",
+    "corners": [
+     [
+      8.09,
+      -47.9
+     ],
+     [
+      5.16,
+      -54.8
+     ],
+     [
+      -0.2,
+      -44.38
+     ],
+     [
+      -3.13,
+      -51.28
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House of Second Circle 3",
+    "corners": [
+     [
+      -44.17,
+      0.25
+     ],
+     [
+      -50.81,
+      -3.25
+     ],
+     [
+      -48.37,
+      8.21
+     ],
+     [
+      -55.01,
+      4.71
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House of Second Circle 4",
+    "corners": [
+     [
+      -58.73,
+      66.04
+     ],
+     [
+      -66.12,
+      67.26
+     ],
+     [
+      -57.26,
+      74.92
+     ],
+     [
+      -64.65,
+      76.14
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House of Third Circle 1",
+    "corners": [
+     [
+      69.16,
+      -38.79
+     ],
+     [
+      70.33,
+      -46.2
+     ],
+     [
+      60.27,
+      -40.2
+     ],
+     [
+      61.44,
+      -47.61
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House of Third Circle 2",
+    "corners": [
+     [
+      45.89,
+      -39.28
+     ],
+     [
+      44.82,
+      -46.7
+     ],
+     [
+      36.98,
+      -38.0
+     ],
+     [
+      35.91,
+      -45.42
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House of Third Circle 3",
+    "corners": [
+     [
+      -38.11,
+      36.86
+     ],
+     [
+      -45.56,
+      36.0
+     ],
+     [
+      -39.14,
+      45.8
+     ],
+     [
+      -46.59,
+      44.94
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House of Third Circle 4",
+    "corners": [
+     [
+      -39.59,
+      60.68
+     ],
+     [
+      -47.09,
+      60.92
+     ],
+     [
+      -39.31,
+      69.68
+     ],
+     [
+      -46.81,
+      69.92
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The West Bastion",
+    "corners": [
+     [
+      -21.81,
+      48.7
+     ],
+     [
+      -28.81,
+      48.58
+     ],
+     [
+      -22.03,
+      61.7
+     ],
+     [
+      -29.03,
+      61.58
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The East Bastion",
+    "corners": [
+     [
+      61.7,
+      -22.03
+     ],
+     [
+      61.58,
+      -29.03
+     ],
+     [
+      48.7,
+      -21.81
+     ],
+     [
+      48.58,
+      -28.81
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House of Fourth Circle 1",
+    "corners": [
+     [
+      34.95,
+      -19.1
+     ],
+     [
+      32.76,
+      -25.75
+     ],
+     [
+      26.88,
+      -16.45
+     ],
+     [
+      24.69,
+      -23.1
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House of Fourth Circle 2",
+    "corners": [
+     [
+      17.32,
+      -11.94
+     ],
+     [
+      13.27,
+      -17.64
+     ],
+     [
+      10.39,
+      -7.02
+     ],
+     [
+      6.34,
+      -12.72
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House of Fourth Circle 3",
+    "corners": [
+     [
+      -7.0,
+      10.47
+     ],
+     [
+      -12.64,
+      6.33
+     ],
+     [
+      -12.02,
+      17.33
+     ],
+     [
+      -17.66,
+      13.19
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House of Fourth Circle 4",
+    "corners": [
+     [
+      -16.41,
+      26.94
+     ],
+     [
+      -23.03,
+      24.66
+     ],
+     [
+      -19.17,
+      34.98
+     ],
+     [
+      -25.79,
+      32.7
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A Great House of Fifth Circle 1",
+    "corners": [
+     [
+      64.64,
+      -3.94
+     ],
+     [
+      64.72,
+      -10.94
+     ],
+     [
+      55.14,
+      -4.04
+     ],
+     [
+      55.22,
+      -11.04
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A Great House of Fifth Circle 2",
+    "corners": [
+     [
+      45.34,
+      -2.94
+     ],
+     [
+      43.9,
+      -9.79
+     ],
+     [
+      36.04,
+      -0.99
+     ],
+     [
+      34.6,
+      -7.84
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A Great House of Fifth Circle 3",
+    "corners": [
+     [
+      -0.78,
+      36.29
+     ],
+     [
+      -7.54,
+      34.48
+     ],
+     [
+      -3.24,
+      45.46
+     ],
+     [
+      -10.0,
+      43.65
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A Great House of Fifth Circle 4",
+    "corners": [
+     [
+      -4.52,
+      54.83
+     ],
+     [
+      -11.48,
+      55.59
+     ],
+     [
+      -3.5,
+      64.27
+     ],
+     [
+      -10.46,
+      65.03
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Kings' Tombs",
+    "corners": [
+     [
+      18.68,
+      40.72
+     ],
+     [
+      12.31,
+      39.01
+     ],
+     [
+      15.83,
+      51.35
+     ],
+     [
+      9.46,
+      49.64
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House of Sixth Circle 1",
+    "corners": [
+     [
+      61.36,
+      14.23
+     ],
+     [
+      61.87,
+      7.25
+     ],
+     [
+      52.89,
+      13.61
+     ],
+     [
+      53.4,
+      6.63
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House of Sixth Circle 2",
+    "corners": [
+     [
+      48.17,
+      14.54
+     ],
+     [
+      46.12,
+      7.85
+     ],
+     [
+      40.04,
+      17.03
+     ],
+     [
+      37.99,
+      10.34
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Desecrated Cathedral",
+    "corners": [
+     [
+      67.76,
+      29.09
+     ],
+     [
+      50.9,
+      49.92
+     ],
+     [
+      81.13,
+      39.91
+     ],
+     [
+      64.26,
+      60.74
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Court of the Fallen Kings",
+    "corners": [
+     [
+      42.86,
+      80.42
+     ],
+     [
+      54.93,
+      69.92
+     ],
+     [
+      31.05,
+      66.84
+     ],
+     [
+      43.12,
+      56.34
+     ]
+    ],
+    "blend": 5.0
+   }
+  ],
+  "grade": [
+   {
+    "points": [
+     -74.95,
+     -74.95,
+     -52.32,
+     -52.32
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   }
+  ],
+  "clear": [
+   [
+    -74.2,
+    -74.2,
+    8.6
+   ],
+   [
+    -49.5,
+    -49.5,
+    8.6
+   ],
+   [
+    -33.9,
+    -33.9,
+    8.6
+   ],
+   [
+    -19.8,
+    -19.8,
+    8.6
+   ],
+   [
+    -7.1,
+    -7.1,
+    8.6
+   ],
+   [
+    5.7,
+    5.7,
+    8.6
+   ],
+   [
+    18.4,
+    18.4,
+    8.6
+   ],
+   [
+    31.1,
+    31.1,
+    8.6
+   ],
+   [
+    -61.6,
+    -76.5,
+    7.1
+   ],
+   [
+    -76.5,
+    -61.6,
+    7.1
+   ],
+   [
+    -80.8,
+    -62.0,
+    6.6
+   ],
+   [
+    -62.0,
+    -80.8,
+    6.6
+   ],
+   [
+    -57.0,
+    -71.3,
+    7.1
+   ],
+   [
+    -71.3,
+    -57.0,
+    7.1
+   ],
+   [
+    -75.5,
+    -57.5,
+    6.6
+   ],
+   [
+    -57.5,
+    -75.5,
+    6.6
+   ],
+   [
+    -52.3,
+    -66.1,
+    7.1
+   ],
+   [
+    -66.1,
+    -52.3,
+    7.1
+   ],
+   [
+    -70.2,
+    -52.9,
+    6.6
+   ],
+   [
+    -52.9,
+    -70.2,
+    6.6
+   ],
+   [
+    -47.7,
+    -60.8,
+    7.1
+   ],
+   [
+    -60.8,
+    -47.7,
+    7.1
+   ],
+   [
+    -64.9,
+    -48.3,
+    6.6
+   ],
+   [
+    -48.3,
+    -64.9,
+    6.6
+   ],
+   [
+    -98.1,
+    -9.1,
+    9.0
+   ],
+   [
+    -107.4,
+    -3.1,
+    6.6
+   ],
+   [
+    -112.8,
+    41.8,
+    9.0
+   ],
+   [
+    -119.8,
+    50.4,
+    6.6
+   ],
+   [
+    -3.3,
+    -99.3,
+    9.0
+   ],
+   [
+    -14.0,
+    -101.9,
+    6.6
+   ],
+   [
+    26.6,
+    -97.5,
+    9.0
+   ],
+   [
+    17.0,
+    -102.1,
+    6.6
+   ],
+   [
+    -77.1,
+    -28.6,
+    8.4
+   ],
+   [
+    -82.7,
+    -19.1,
+    8.4
+   ],
+   [
+    -87.7,
+    -9.2,
+    8.4
+   ],
+   [
+    -28.2,
+    -79.1,
+    7.8
+   ],
+   [
+    71.4,
+    -112.8,
+    13.8
+   ],
+   [
+    -111.5,
+    11.5,
+    13.8
+   ],
+   [
+    -33.8,
+    -93.9,
+    9.0
+   ],
+   [
+    -98.2,
+    -36.4,
+    6.3
+   ],
+   [
+    29.0,
+    -117.3,
+    10.5
+   ],
+   [
+    -117.3,
+    29.0,
+    10.5
+   ],
+   [
+    73.7,
+    -82.5,
+    10.5
+   ],
+   [
+    44.4,
+    -83.0,
+    10.5
+   ],
+   [
+    15.6,
+    -77.5,
+    10.5
+   ],
+   [
+    -11.4,
+    -66.0,
+    10.5
+   ],
+   [
+    -75.9,
+    10.9,
+    10.5
+   ],
+   [
+    -82.5,
+    39.5,
+    10.5
+   ],
+   [
+    -83.0,
+    68.8,
+    10.5
+   ],
+   [
+    -59.8,
+    34.0,
+    14.3
+   ],
+   [
+    34.0,
+    -59.8,
+    14.3
+   ],
+   [
+    71.1,
+    -61.7,
+    10.5
+   ],
+   [
+    2.5,
+    -49.6,
+    10.5
+   ],
+   [
+    -49.6,
+    2.5,
+    10.5
+   ],
+   [
+    -61.7,
+    71.1,
+    10.5
+   ],
+   [
+    -34.5,
+    14.1,
+    8.5
+   ],
+   [
+    14.1,
+    -34.5,
+    8.5
+   ],
+   [
+    65.3,
+    -43.2,
+    10.5
+   ],
+   [
+    40.9,
+    -42.4,
+    10.5
+   ],
+   [
+    -42.4,
+    40.9,
+    10.5
+   ],
+   [
+    -43.2,
+    65.3,
+    10.5
+   ],
+   [
+    -25.4,
+    55.1,
+    12.0
+   ],
+   [
+    55.1,
+    -25.4,
+    12.0
+   ],
+   [
+    29.8,
+    -21.1,
+    10.1
+   ],
+   [
+    11.8,
+    -12.3,
+    10.1
+   ],
+   [
+    -12.3,
+    11.8,
+    10.1
+   ],
+   [
+    -21.1,
+    29.8,
+    10.1
+   ],
+   [
+    59.9,
+    -7.5,
+    10.5
+   ],
+   [
+    40.0,
+    -5.4,
+    10.5
+   ],
+   [
+    -5.4,
+    40.0,
+    10.5
+   ],
+   [
+    -7.5,
+    59.9,
+    10.5
+   ],
+   [
+    14.1,
+    45.2,
+    11.1
+   ],
+   [
+    57.4,
+    10.4,
+    10.1
+   ],
+   [
+    43.1,
+    12.4,
+    10.1
+   ],
+   [
+    78.5,
+    78.5,
+    14.5
+   ],
+   [
+    67.3,
+    43.4,
+    18.9
+   ],
+   [
+    43.0,
+    68.4,
+    16.6
+   ],
+   [
+    63.0,
+    77.6,
+    6.6
+   ],
+   [
+    67.9,
+    75.4,
+    6.6
+   ],
+   [
+    75.4,
+    67.9,
+    6.6
+   ],
+   [
+    77.6,
+    63.0,
+    6.6
+   ],
+   [
+    52.3,
+    52.3,
+    6.3
+   ],
+   [
+    60.15,
+    47.23,
+    13.0
+   ],
+   [
+    54.15,
+    46.87,
+    13.0
+   ],
+   [
+    49.02,
+    50.01,
+    13.0
+   ],
+   [
+    46.62,
+    55.52,
+    13.0
+   ],
+   [
+    64.45,
+    36.03,
+    13.0
+   ],
+   [
+    52.75,
+    34.9,
+    13.0
+   ],
+   [
+    42.14,
+    39.97,
+    13.0
+   ],
+   [
+    35.65,
+    49.77,
+    13.0
+   ],
+   [
+    35.13,
+    61.52,
+    13.0
+   ],
+   [
+    68.75,
+    24.83,
+    13.0
+   ],
+   [
+    57.16,
+    22.58,
+    13.0
+   ],
+   [
+    45.5,
+    24.42,
+    13.0
+   ],
+   [
+    35.17,
+    30.15,
+    13.0
+   ],
+   [
+    27.43,
+    39.06,
+    13.0
+   ],
+   [
+    23.19,
+    50.08,
+    13.0
+   ],
+   [
+    22.99,
+    61.89,
+    13.0
+   ],
+   [
+    73.05,
+    13.63,
+    13.0
+   ],
+   [
+    61.38,
+    10.82,
+    13.0
+   ],
+   [
+    49.37,
+    11.14,
+    13.0
+   ],
+   [
+    37.86,
+    14.55,
+    13.0
+   ],
+   [
+    27.62,
+    20.82,
+    13.0
+   ],
+   [
+    19.36,
+    29.53,
+    13.0
+   ],
+   [
+    13.63,
+    40.09,
+    13.0
+   ],
+   [
+    10.82,
+    51.76,
+    13.0
+   ],
+   [
+    11.14,
+    63.77,
+    13.0
+   ],
+   [
+    77.36,
+    2.42,
+    13.0
+   ],
+   [
+    65.64,
+    -0.72,
+    13.0
+   ],
+   [
+    53.53,
+    -1.35,
+    13.0
+   ],
+   [
+    41.56,
+    0.55,
+    13.0
+   ],
+   [
+    30.24,
+    4.89,
+    13.0
+   ],
+   [
+    20.07,
+    11.5,
+    13.0
+   ],
+   [
+    11.5,
+    20.07,
+    13.0
+   ],
+   [
+    4.89,
+    30.24,
+    13.0
+   ],
+   [
+    0.55,
+    41.56,
+    13.0
+   ],
+   [
+    -1.35,
+    53.53,
+    13.0
+   ],
+   [
+    -0.72,
+    65.64,
+    13.0
+   ],
+   [
+    2.42,
+    77.36,
+    13.0
+   ],
+   [
+    81.66,
+    -8.78,
+    13.0
+   ],
+   [
+    69.93,
+    -12.14,
+    13.0
+   ],
+   [
+    57.79,
+    -13.42,
+    13.0
+   ],
+   [
+    45.62,
+    -12.57,
+    13.0
+   ],
+   [
+    33.78,
+    -9.62,
+    13.0
+   ],
+   [
+    22.63,
+    -4.65,
+    13.0
+   ],
+   [
+    12.52,
+    2.17,
+    13.0
+   ],
+   [
+    3.74,
+    10.65,
+    13.0
+   ],
+   [
+    -3.43,
+    20.52,
+    13.0
+   ],
+   [
+    -8.78,
+    31.48,
+    13.0
+   ],
+   [
+    -12.14,
+    43.21,
+    13.0
+   ],
+   [
+    -13.42,
+    55.35,
+    13.0
+   ],
+   [
+    -12.57,
+    67.52,
+    13.0
+   ],
+   [
+    -9.62,
+    79.36,
+    13.0
+   ],
+   [
+    85.96,
+    -19.98,
+    13.0
+   ],
+   [
+    75.02,
+    -23.33,
+    13.0
+   ],
+   [
+    63.72,
+    -25.12,
+    13.0
+   ],
+   [
+    52.28,
+    -25.32,
+    13.0
+   ],
+   [
+    40.92,
+    -23.92,
+    13.0
+   ],
+   [
+    29.87,
+    -20.96,
+    13.0
+   ],
+   [
+    19.34,
+    -16.49,
+    13.0
+   ],
+   [
+    9.54,
+    -10.6,
+    13.0
+   ],
+   [
+    0.65,
+    -3.4,
+    13.0
+   ],
+   [
+    -7.16,
+    4.97,
+    13.0
+   ],
+   [
+    -13.72,
+    14.34,
+    13.0
+   ],
+   [
+    -18.91,
+    24.53,
+    13.0
+   ],
+   [
+    -22.64,
+    35.35,
+    13.0
+   ],
+   [
+    -24.82,
+    46.58,
+    13.0
+   ],
+   [
+    -25.42,
+    58.0,
+    13.0
+   ],
+   [
+    -24.42,
+    69.4,
+    13.0
+   ],
+   [
+    -21.85,
+    80.54,
+    13.0
+   ],
+   [
+    90.26,
+    -31.19,
+    13.0
+   ],
+   [
+    79.31,
+    -34.64,
+    13.0
+   ],
+   [
+    68.03,
+    -36.73,
+    13.0
+   ],
+   [
+    56.57,
+    -37.43,
+    13.0
+   ],
+   [
+    45.11,
+    -36.73,
+    13.0
+   ],
+   [
+    33.83,
+    -34.64,
+    13.0
+   ],
+   [
+    22.88,
+    -31.19,
+    13.0
+   ],
+   [
+    12.44,
+    -26.43,
+    13.0
+   ],
+   [
+    2.65,
+    -20.43,
+    13.0
+   ],
+   [
+    -6.33,
+    -13.29,
+    13.0
+   ],
+   [
+    -14.37,
+    -5.1,
+    13.0
+   ],
+   [
+    -21.36,
+    4.01,
+    13.0
+   ],
+   [
+    -27.18,
+    13.89,
+    13.0
+   ],
+   [
+    -31.76,
+    24.42,
+    13.0
+   ],
+   [
+    -35.02,
+    35.42,
+    13.0
+   ],
+   [
+    -36.92,
+    46.74,
+    13.0
+   ],
+   [
+    -37.42,
+    58.21,
+    13.0
+   ],
+   [
+    -36.52,
+    69.65,
+    13.0
+   ],
+   [
+    -34.23,
+    80.9,
+    13.0
+   ],
+   [
+    94.56,
+    -42.39,
+    13.0
+   ],
+   [
+    84.0,
+    -45.82,
+    13.0
+   ],
+   [
+    73.15,
+    -48.12,
+    13.0
+   ],
+   [
+    62.12,
+    -49.28,
+    13.0
+   ],
+   [
+    51.02,
+    -49.28,
+    13.0
+   ],
+   [
+    39.99,
+    -48.12,
+    13.0
+   ],
+   [
+    29.14,
+    -45.82,
+    13.0
+   ],
+   [
+    18.58,
+    -42.39,
+    13.0
+   ],
+   [
+    8.45,
+    -37.88,
+    13.0
+   ],
+   [
+    -1.16,
+    -32.33,
+    13.0
+   ],
+   [
+    -10.14,
+    -25.81,
+    13.0
+   ],
+   [
+    -18.38,
+    -18.38,
+    13.0
+   ],
+   [
+    -25.81,
+    -10.14,
+    13.0
+   ],
+   [
+    -32.33,
+    -1.16,
+    13.0
+   ],
+   [
+    -37.88,
+    8.45,
+    13.0
+   ],
+   [
+    -42.39,
+    18.58,
+    13.0
+   ],
+   [
+    -45.82,
+    29.14,
+    13.0
+   ],
+   [
+    -48.12,
+    39.99,
+    13.0
+   ],
+   [
+    -49.28,
+    51.02,
+    13.0
+   ],
+   [
+    -49.28,
+    62.12,
+    13.0
+   ],
+   [
+    -48.12,
+    73.15,
+    13.0
+   ],
+   [
+    -45.82,
+    84.0,
+    13.0
+   ],
+   [
+    -42.39,
+    94.56,
+    13.0
+   ],
+   [
+    98.86,
+    -53.59,
+    13.0
+   ],
+   [
+    89.1,
+    -56.86,
+    13.0
+   ],
+   [
+    79.09,
+    -59.26,
+    13.0
+   ],
+   [
+    68.9,
+    -60.78,
+    13.0
+   ],
+   [
+    58.63,
+    -61.41,
+    13.0
+   ],
+   [
+    48.34,
+    -61.14,
+    13.0
+   ],
+   [
+    38.11,
+    -59.98,
+    13.0
+   ],
+   [
+    28.02,
+    -57.92,
+    13.0
+   ],
+   [
+    18.15,
+    -55.0,
+    13.0
+   ],
+   [
+    8.58,
+    -51.23,
+    13.0
+   ],
+   [
+    -0.64,
+    -46.64,
+    13.0
+   ],
+   [
+    -9.41,
+    -41.26,
+    13.0
+   ],
+   [
+    -17.69,
+    -35.13,
+    13.0
+   ],
+   [
+    -25.4,
+    -28.31,
+    13.0
+   ],
+   [
+    -32.49,
+    -20.84,
+    13.0
+   ],
+   [
+    -38.89,
+    -12.79,
+    13.0
+   ],
+   [
+    -44.58,
+    -4.2,
+    13.0
+   ],
+   [
+    -49.49,
+    4.84,
+    13.0
+   ],
+   [
+    -53.59,
+    14.28,
+    13.0
+   ],
+   [
+    -56.86,
+    24.04,
+    13.0
+   ],
+   [
+    -59.26,
+    34.05,
+    13.0
+   ],
+   [
+    -60.78,
+    44.24,
+    13.0
+   ],
+   [
+    -61.41,
+    54.51,
+    13.0
+   ],
+   [
+    -61.14,
+    64.8,
+    13.0
+   ],
+   [
+    -59.98,
+    75.03,
+    13.0
+   ],
+   [
+    -57.92,
+    85.12,
+    13.0
+   ],
+   [
+    -55.0,
+    94.99,
+    13.0
+   ],
+   [
+    103.16,
+    -64.8,
+    13.0
+   ],
+   [
+    92.4,
+    -68.39,
+    13.0
+   ],
+   [
+    81.38,
+    -71.04,
+    13.0
+   ],
+   [
+    70.16,
+    -72.72,
+    13.0
+   ],
+   [
+    58.84,
+    -73.41,
+    13.0
+   ],
+   [
+    47.5,
+    -73.11,
+    13.0
+   ],
+   [
+    36.23,
+    -71.83,
+    13.0
+   ],
+   [
+    25.12,
+    -69.57,
+    13.0
+   ],
+   [
+    14.25,
+    -66.35,
+    13.0
+   ],
+   [
+    3.69,
+    -62.19,
+    13.0
+   ],
+   [
+    -6.46,
+    -57.13,
+    13.0
+   ],
+   [
+    -16.13,
+    -51.2,
+    13.0
+   ],
+   [
+    -25.24,
+    -44.46,
+    13.0
+   ],
+   [
+    -33.74,
+    -36.94,
+    13.0
+   ],
+   [
+    -41.54,
+    -28.72,
+    13.0
+   ],
+   [
+    -48.6,
+    -19.84,
+    13.0
+   ],
+   [
+    -54.86,
+    -10.38,
+    13.0
+   ],
+   [
+    -60.27,
+    -0.42,
+    13.0
+   ],
+   [
+    -64.8,
+    9.98,
+    13.0
+   ],
+   [
+    -68.39,
+    20.74,
+    13.0
+   ],
+   [
+    -71.04,
+    31.76,
+    13.0
+   ],
+   [
+    -72.72,
+    42.98,
+    13.0
+   ],
+   [
+    -73.41,
+    54.3,
+    13.0
+   ],
+   [
+    -73.11,
+    65.64,
+    13.0
+   ],
+   [
+    -71.83,
+    76.91,
+    13.0
+   ],
+   [
+    -69.57,
+    88.02,
+    13.0
+   ],
+   [
+    -66.35,
+    98.89,
+    13.0
+   ],
+   [
+    107.46,
+    -76.0,
+    13.0
+   ],
+   [
+    98.09,
+    -79.23,
+    13.0
+   ],
+   [
+    88.51,
+    -81.79,
+    13.0
+   ],
+   [
+    78.78,
+    -83.68,
+    13.0
+   ],
+   [
+    68.95,
+    -84.89,
+    13.0
+   ],
+   [
+    59.05,
+    -85.41,
+    13.0
+   ],
+   [
+    49.14,
+    -85.24,
+    13.0
+   ],
+   [
+    39.26,
+    -84.37,
+    13.0
+   ],
+   [
+    29.48,
+    -82.82,
+    13.0
+   ],
+   [
+    19.82,
+    -80.59,
+    13.0
+   ],
+   [
+    10.34,
+    -77.69,
+    13.0
+   ],
+   [
+    1.09,
+    -74.14,
+    13.0
+   ],
+   [
+    -7.9,
+    -69.95,
+    13.0
+   ],
+   [
+    -16.57,
+    -65.15,
+    13.0
+   ],
+   [
+    -24.88,
+    -59.75,
+    13.0
+   ],
+   [
+    -32.79,
+    -53.78,
+    13.0
+   ],
+   [
+    -40.27,
+    -47.28,
+    13.0
+   ],
+   [
+    -47.28,
+    -40.27,
+    13.0
+   ],
+   [
+    -53.78,
+    -32.79,
+    13.0
+   ],
+   [
+    -59.75,
+    -24.88,
+    13.0
+   ],
+   [
+    -65.15,
+    -16.57,
+    13.0
+   ],
+   [
+    -69.95,
+    -7.9,
+    13.0
+   ],
+   [
+    -74.14,
+    1.09,
+    13.0
+   ],
+   [
+    -77.69,
+    10.34,
+    13.0
+   ],
+   [
+    -80.59,
+    19.82,
+    13.0
+   ],
+   [
+    -82.82,
+    29.48,
+    13.0
+   ],
+   [
+    -84.37,
+    39.26,
+    13.0
+   ],
+   [
+    -85.24,
+    49.14,
+    13.0
+   ],
+   [
+    -85.41,
+    59.05,
+    13.0
+   ],
+   [
+    -84.89,
+    68.95,
+    13.0
+   ],
+   [
+    -83.68,
+    78.78,
+    13.0
+   ],
+   [
+    -81.79,
+    88.51,
+    13.0
+   ],
+   [
+    -79.23,
+    98.09,
+    13.0
+   ],
+   [
+    -76.0,
+    107.46,
+    13.0
+   ],
+   [
+    111.76,
+    -87.2,
+    13.0
+   ],
+   [
+    101.6,
+    -90.7,
+    13.0
+   ],
+   [
+    91.21,
+    -93.48,
+    13.0
+   ],
+   [
+    80.66,
+    -95.53,
+    13.0
+   ],
+   [
+    69.99,
+    -96.84,
+    13.0
+   ],
+   [
+    59.26,
+    -97.41,
+    13.0
+   ],
+   [
+    48.51,
+    -97.22,
+    13.0
+   ],
+   [
+    37.8,
+    -96.28,
+    13.0
+   ],
+   [
+    27.19,
+    -94.6,
+    13.0
+   ],
+   [
+    16.71,
+    -92.18,
+    13.0
+   ],
+   [
+    6.43,
+    -89.04,
+    13.0
+   ],
+   [
+    -3.6,
+    -85.19,
+    13.0
+   ],
+   [
+    -13.34,
+    -80.65,
+    13.0
+   ],
+   [
+    -22.75,
+    -75.43,
+    13.0
+   ],
+   [
+    -31.76,
+    -69.58,
+    13.0
+   ],
+   [
+    -40.35,
+    -63.11,
+    13.0
+   ],
+   [
+    -48.46,
+    -56.06,
+    13.0
+   ],
+   [
+    -56.06,
+    -48.46,
+    13.0
+   ],
+   [
+    -63.11,
+    -40.35,
+    13.0
+   ],
+   [
+    -69.58,
+    -31.76,
+    13.0
+   ],
+   [
+    -75.43,
+    -22.75,
+    13.0
+   ],
+   [
+    -80.65,
+    -13.34,
+    13.0
+   ],
+   [
+    -85.19,
+    -3.6,
+    13.0
+   ],
+   [
+    -89.04,
+    6.43,
+    13.0
+   ],
+   [
+    -92.18,
+    16.71,
+    13.0
+   ],
+   [
+    -94.6,
+    27.19,
+    13.0
+   ],
+   [
+    -96.28,
+    37.8,
+    13.0
+   ],
+   [
+    -97.22,
+    48.51,
+    13.0
+   ],
+   [
+    -97.41,
+    59.26,
+    13.0
+   ],
+   [
+    -96.84,
+    69.99,
+    13.0
+   ],
+   [
+    -95.53,
+    80.66,
+    13.0
+   ],
+   [
+    -93.48,
+    91.21,
+    13.0
+   ],
+   [
+    -90.7,
+    101.6,
+    13.0
+   ],
+   [
+    -87.2,
+    111.76,
+    13.0
+   ],
+   [
+    116.06,
+    -98.4,
+    13.0
+   ],
+   [
+    105.1,
+    -102.18,
+    13.0
+   ],
+   [
+    93.91,
+    -105.18,
+    13.0
+   ],
+   [
+    82.54,
+    -107.39,
+    13.0
+   ],
+   [
+    71.04,
+    -108.8,
+    13.0
+   ],
+   [
+    59.47,
+    -109.4,
+    13.0
+   ],
+   [
+    47.88,
+    -109.2,
+    13.0
+   ],
+   [
+    36.34,
+    -108.19,
+    13.0
+   ],
+   [
+    24.9,
+    -106.38,
+    13.0
+   ],
+   [
+    13.61,
+    -103.77,
+    13.0
+   ],
+   [
+    2.53,
+    -100.39,
+    13.0
+   ],
+   [
+    -8.29,
+    -96.23,
+    13.0
+   ],
+   [
+    -18.79,
+    -91.34,
+    13.0
+   ],
+   [
+    -28.93,
+    -85.72,
+    13.0
+   ],
+   [
+    -38.64,
+    -79.41,
+    13.0
+   ],
+   [
+    -47.9,
+    -72.44,
+    13.0
+   ],
+   [
+    -56.64,
+    -64.83,
+    13.0
+   ],
+   [
+    -64.83,
+    -56.64,
+    13.0
+   ],
+   [
+    -72.44,
+    -47.9,
+    13.0
+   ],
+   [
+    -79.41,
+    -38.64,
+    13.0
+   ],
+   [
+    -85.72,
+    -28.93,
+    13.0
+   ],
+   [
+    -91.34,
+    -18.79,
+    13.0
+   ],
+   [
+    -96.23,
+    -8.29,
+    13.0
+   ],
+   [
+    -100.39,
+    2.53,
+    13.0
+   ],
+   [
+    -103.77,
+    13.61,
+    13.0
+   ],
+   [
+    -106.38,
+    24.9,
+    13.0
+   ],
+   [
+    -108.19,
+    36.34,
+    13.0
+   ],
+   [
+    -109.2,
+    47.88,
+    13.0
+   ],
+   [
+    -109.4,
+    59.47,
+    13.0
+   ],
+   [
+    -108.8,
+    71.04,
+    13.0
+   ],
+   [
+    -107.39,
+    82.54,
+    13.0
+   ],
+   [
+    -105.18,
+    93.91,
+    13.0
+   ],
+   [
+    -102.18,
+    105.1,
+    13.0
+   ],
+   [
+    -98.4,
+    116.06,
+    13.0
+   ],
+   [
+    120.36,
+    -109.61,
+    13.0
+   ],
+   [
+    108.61,
+    -113.65,
+    13.0
+   ],
+   [
+    96.61,
+    -116.87,
+    13.0
+   ],
+   [
+    84.42,
+    -119.24,
+    13.0
+   ],
+   [
+    72.08,
+    -120.75,
+    13.0
+   ],
+   [
+    59.68,
+    -121.4,
+    13.0
+   ],
+   [
+    47.25,
+    -121.19,
+    13.0
+   ],
+   [
+    34.88,
+    -120.1,
+    13.0
+   ],
+   [
+    22.61,
+    -118.16,
+    13.0
+   ],
+   [
+    10.5,
+    -115.36,
+    13.0
+   ],
+   [
+    -1.38,
+    -111.73,
+    13.0
+   ],
+   [
+    -12.98,
+    -107.28,
+    13.0
+   ],
+   [
+    -24.24,
+    -102.03,
+    13.0
+   ],
+   [
+    -35.11,
+    -96.01,
+    13.0
+   ],
+   [
+    -45.53,
+    -89.24,
+    13.0
+   ],
+   [
+    -55.45,
+    -81.76,
+    13.0
+   ],
+   [
+    -64.83,
+    -73.61,
+    13.0
+   ],
+   [
+    -73.61,
+    -64.83,
+    13.0
+   ],
+   [
+    -81.76,
+    -55.45,
+    13.0
+   ],
+   [
+    -89.24,
+    -45.53,
+    13.0
+   ],
+   [
+    -96.01,
+    -35.11,
+    13.0
+   ],
+   [
+    -102.03,
+    -24.24,
+    13.0
+   ],
+   [
+    -107.28,
+    -12.98,
+    13.0
+   ],
+   [
+    -111.73,
+    -1.38,
+    13.0
+   ],
+   [
+    -115.36,
+    10.5,
+    13.0
+   ],
+   [
+    -118.16,
+    22.61,
+    13.0
+   ],
+   [
+    -120.1,
+    34.88,
+    13.0
+   ],
+   [
+    -121.19,
+    47.25,
+    13.0
+   ],
+   [
+    -121.4,
+    59.68,
+    13.0
+   ],
+   [
+    -120.75,
+    72.08,
+    13.0
+   ],
+   [
+    -119.24,
+    84.42,
+    13.0
+   ],
+   [
+    -116.87,
+    96.61,
+    13.0
+   ],
+   [
+    -113.65,
+    108.61,
+    13.0
+   ],
+   [
+    -109.61,
+    120.36,
+    13.0
+   ],
+   [
+    124.66,
+    -120.81,
+    13.0
+   ],
+   [
+    112.12,
+    -125.13,
+    13.0
+   ],
+   [
+    99.31,
+    -128.56,
+    13.0
+   ],
+   [
+    86.29,
+    -131.09,
+    13.0
+   ],
+   [
+    73.13,
+    -132.71,
+    13.0
+   ],
+   [
+    59.89,
+    -133.4,
+    13.0
+   ],
+   [
+    46.63,
+    -133.17,
+    13.0
+   ],
+   [
+    33.41,
+    -132.01,
+    13.0
+   ],
+   [
+    20.32,
+    -129.94,
+    13.0
+   ],
+   [
+    7.39,
+    -126.96,
+    13.0
+   ],
+   [
+    -5.29,
+    -123.08,
+    13.0
+   ],
+   [
+    -17.67,
+    -118.33,
+    13.0
+   ],
+   [
+    -29.69,
+    -112.72,
+    13.0
+   ],
+   [
+    -41.29,
+    -106.29,
+    13.0
+   ],
+   [
+    -52.41,
+    -99.07,
+    13.0
+   ],
+   [
+    -63.0,
+    -91.09,
+    13.0
+   ],
+   [
+    -73.01,
+    -82.39,
+    13.0
+   ],
+   [
+    -82.39,
+    -73.01,
+    13.0
+   ],
+   [
+    -91.09,
+    -63.0,
+    13.0
+   ],
+   [
+    -99.07,
+    -52.41,
+    13.0
+   ],
+   [
+    -106.29,
+    -41.29,
+    13.0
+   ],
+   [
+    -112.72,
+    -29.69,
+    13.0
+   ],
+   [
+    -118.33,
+    -17.67,
+    13.0
+   ],
+   [
+    -123.08,
+    -5.29,
+    13.0
+   ],
+   [
+    -126.96,
+    7.39,
+    13.0
+   ],
+   [
+    -129.94,
+    20.32,
+    13.0
+   ],
+   [
+    -132.01,
+    33.41,
+    13.0
+   ],
+   [
+    -133.17,
+    46.63,
+    13.0
+   ],
+   [
+    -133.4,
+    59.89,
+    13.0
+   ],
+   [
+    -132.71,
+    73.13,
+    13.0
+   ],
+   [
+    -131.09,
+    86.29,
+    13.0
+   ],
+   [
+    -128.56,
+    99.31,
+    13.0
+   ],
+   [
+    -125.13,
+    112.12,
+    13.0
+   ],
+   [
+    -120.81,
+    124.66,
+    13.0
+   ]
+  ],
+  "ridges": [],
+  "trenches": [],
+  "pits": []
+ },
+ "trees": [],
+ "circles": {
+  "fx": 56.57,
+  "fz": 56.57,
+  "axis": 225.0,
+  "half": 62.0,
+  "radii": [
+   185,
+   150,
+   128,
+   108,
+   90,
+   72,
+   54,
+   36
+  ],
+  "floors": [
+   -50,
+   -38,
+   -25,
+   -12,
+   0,
+   12,
+   25,
+   42
+  ],
+  "names": [
+   "the Outer Quarter",
+   "the First Circle",
+   "the Second Circle",
+   "the Third Circle",
+   "the Fourth Circle",
+   "the Fifth Circle",
+   "the Sixth Circle",
+   "the Citadel"
+  ]
+ },
+ "chapel": {
+  "index": 9,
+  "general": "General Michael"
+ }
+}

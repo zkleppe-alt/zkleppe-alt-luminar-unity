@@ -26,6 +26,14 @@ RIDGES = [
     ("Stormgate Heights",[(700,902),(780,912),(852,912)],            75, 140, False),
     ("Aldric's Bluff",  [(122,640),(150,634),(178,640)],               32,  50, False),   # the waterfall cave: the Homestead's north wall
 ]
+# Hellgate (Zak, Dec 2026: the fallen fortress city "fit to the mountain more naturally"): no round plot. Its seven circles
+# climb the volcano's south-west shoulder, where the ridge from the Crystal Massif meets the cone: each circle a terrace cut
+# and filled into the slope, stepping up toward the citadel cut into the cone. Metres from the village centre (x east,
+# z north); "bear" the way the circles face downhill (degrees from north); levels relative to "level" (the 4th circle's floor).
+TERRACED = {
+    "Hellgate": dict(level=230.0, fx=56.57, fz=56.57, bear=225.0, half=62.0, fade=14.0, outer=185.0, blend=30.0, core=30.0, core_blend=14.0, step_in=1.5,
+                     radii=[185, 150, 128, 108, 90, 72, 54, 36], levels=[-50, -50, -38, -25, -12, 0, 12, 25, 42]),
+}
 VOLCANO = dict(x=875, y=168, height=390, radius_m=260, crater_m=42)
 
 # Regions (soft-edged) that shape the ground and its paint
@@ -43,7 +51,7 @@ REGIONS = {
     "ash":     [(660,382),(802,302),(902,322),(912,462),(822,562),(702,582),(660,482)],
     "marsh":   [(760,602),(902,582),(962,662),(942,762),(842,792),(760,722)],
     "saltmarsh":[(86,852),(250,846),(286,940),(204,1002),(100,962)],
-    "hellgate":[(812,82),(948,132),(962,262),(882,302),(802,232),(798,142)],
+    "hellgate":[(812,82),(948,132),(962,262),(882,302),(830,282),(768,262),(750,222),(780,182),(798,142)],   # the volcano, and the city on its south-west shoulder
 }
 SALT_PAN = dict(x=420, y=420, rx=58, ry=30)
 
@@ -77,7 +85,7 @@ DRY_WASHES = [[(360,282),(392,352),(414,404)], [(522,332),(462,400),(444,414)]]
 VILLAGES = [
     ("Hearthvale",195,230,1,98),("Ironhold",160,430,2,60),("Homestead",150,676,0,74),("Saltmere",150,925,3,65),
     ("Thornwood",440,790,4,65),("Dusthaven",470,470,5,60),("Crystalpeak",594,236,6,55),("Ashfield",760,470,7,65),
-    ("Stormgate",650,955,8,95),("Shadowmere",842,762,9,60),("Hellgate",875,170,10,50),
+    ("Stormgate",650,955,8,95),("Shadowmere",842,762,9,60),("Hellgate",808.52,210.16,10,60),
     ("Highmeadow",164,135,0,45),     # the Reach's hamlet: shepherds, beekeeper, the school's farm
 ]
 # Places that are not villages: (name, kind, x, y, flat radius m, facing degrees: 0 = arch spans east-west)
@@ -109,15 +117,17 @@ ROADS = [  # chapter path, then the Homestead link
     [(594,236),(640,262),(668,310),(705,398),(760,470)],
     [(760,470),(692,560),(672,700),(656,850),(650,955)],
     [(650,955),(748,882),(812,812),(842,762)],
-    [(842,762),(900,600),(912,462),(892,300),(875,170)],
+    [(842,762),(900,600),(912,462),(892,300)],   # then the Ash Road (a trail) up the volcano to Hellgate's outer gate
 ]
 # Paths: narrower trails (the Scholar's Way switchbacks, the forest tracks)
 # Trails are paths whose ground is smoothed along their length so they are always walkable
 TRAIL_MAX_GRADE = 10   # degrees (~18%): steeper than this, the ground is cut or filled
-TRAIL_STEPS = [True, False]   # stone steps on the hairpin turns (Scholar's Way only)
+TRAIL_STEPS = [True, False, True]
+TRAIL_END = {2: 180.0}   # the Ash Road arrives level with Hellgate's Outer Quarter (plan.TERRACED)   # stone steps on the hairpin turns (Scholar's Way, the Ash Road)
 TRAILS = [
     [(199,212),(199,182),(186,158),(204,134),(226,122),(162,110),(226,98),(162,86),(214,74),(176,62),(220,52),(182,44),(199,40)],   # the Scholar's Way: easy through the foothills, long switchbacks up the steep upper mount
     [(444,1244),(498,1262),(518,1302),(486,1342),(420,1346),(384,1310),(406,1272),(462,1270),(488,1300),(464,1326),(426,1318),(430,1296),(444,1304)],  # up Mount Tabor
+    [(892,300),(757.9,293.1),(790.2,306.0),(823.9,309.6),(856.4,304.2),(830.2,303.7),(805.3,297.7),(782.8,286.6),(763.8,271.2),(790.4,283.4),(818.3,287.8),(845.5,284.6),(820.4,281.3),(797.8,271.9),(779.0,257.5),(774.7,244.0)],   # the Ash Road: switchbacks up the volcano's south flank to Hellgate's outer gate
 ]
 PATHS = TRAILS + [
     [(176,150),(164,135)],                                   # to Highmeadow

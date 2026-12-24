@@ -690,6 +690,21 @@ public static partial class LuminarSceneBuilder
                 f.Put("Great Anvil Waist", new Vector3(0, 1.3f, 0), new Vector3(b.w * 0.45f, 0.4f, b.d * 0.35f), vIron, default, false);
                 foreach (int s in new[] { -1, 1 }) f.Put("Hammer", new Vector3(s * 0.4f, 0.86f, b.d / 2 + 0.4f), new Vector3(0.12f, 0.06f, 1.4f), vTimber, new Vector3(0, s * 35, 0), false);
                 break;
+            case "brazier" when b.style == "cookfire":   // the outcasts' cookfires (Hellgate): a ring of stones, a pot on a tripod
+                for (int i = 0; i < 8; i++) { float a = i * Mathf.PI / 4f; f.Put("Fire Stone", new Vector3(Mathf.Sin(a) * 0.55f, 0.1f, Mathf.Cos(a) * 0.55f), new Vector3(0.25f, 0.2f, 0.25f), vDarkStone, default, false); }
+                f.Put("Embers", new Vector3(0, 0.06f, 0), new Vector3(0.6f, 0.1f, 0.6f), tGlow, default, false);
+                f.Put("Cookpot", new Vector3(0, 0.55f, 0), new Vector3(0.45f, 0.35f, 0.45f), vIron, default, false);
+                foreach (int k in new[] { 0, 1, 2 }) f.Put("Tripod Leg", new Vector3(Mathf.Sin(k * 2.1f) * 0.4f, 0.6f, Mathf.Cos(k * 2.1f) * 0.4f), new Vector3(0.05f, 1.3f, 0.05f), vLogDark, new Vector3(Mathf.Cos(k * 2.1f) * 18, 0, -Mathf.Sin(k * 2.1f) * 18), false);
+                Lantern(f, new Vector3(0, 0.6f, 0), 6f);
+                break;
+            case "brazier" when b.style == "violet":   // Hellgate's braziers, burning violet while Abaddon holds the city
+                HellgateMaterials();
+                f.Put("Brazier Stand", new Vector3(0, 0.6f, 0), new Vector3(0.18f, 1.2f, 0.18f), vIron);
+                f.Put("Brazier Bowl", new Vector3(0, 1.3f, 0), new Vector3(0.8f, 0.3f, 0.8f), vIron, default, false);
+                f.Put("Brazier Fire", new Vector3(0, 1.5f, 0), new Vector3(0.55f, 0.3f, 0.55f), hgViolet, default, false);
+                { var l = new GameObject("Violet Light").AddComponent<Light>(); l.transform.SetParent(f.root, false); l.transform.localPosition = new Vector3(0, 1.9f, 0);
+                  l.type = LightType.Point; l.range = 8f; l.intensity = 1.4f; l.color = new Color(0.65f, 0.35f, 1f); l.shadows = LightShadows.None; }
+                break;
             case "brazier":
                 f.Put("Brazier Stand", new Vector3(0, 0.6f, 0), new Vector3(0.18f, 1.2f, 0.18f), vIron);
                 f.Put("Brazier Bowl", new Vector3(0, 1.3f, 0), new Vector3(0.8f, 0.3f, 0.8f), vIron, default, false);

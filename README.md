@@ -666,3 +666,32 @@ This is the Crystalpeak brothers' small mine: granite, blue crystal in the walls
   - **North, the Deep Vein:** this leads down to **the Geode**, a cave of great crystals with two demons and a Crystal-eater. Clearing them lowers the slab into **the Heart of the Vein**: the one crystal the brothers won't cut (Matthew 6:19–20), with a potion.
 
 Flags use the dungeon id `mine6`. Brother Cyprian (in Crystalpeak) now warns about the geode.
+
+## Hellgate (chapter 10): the fallen fortress city, built into the mountain
+
+Hellgate no longer sits in a flat disc in the volcano's crater. The city now climbs the volcano's **south-west shoulder**, where the ridge from the Crystal Massif meets the cone. Crystalpeak looks straight across at it.
+
+**The terraces.** Each circle is a terrace cut and filled into the slope. The world builder does this through `plan.TERRACED`: circle radii and floor levels around the citadel's centre, over an arc facing downhill. The arc's ends fade into the mountain's own rock.
+
+**The walls.** Each wall (`circlewall`) is a retaining wall. Its walk is flush with the circle above, and its face drops to the circle below. It has towers, a battered foot and a parapet.
+
+**The climb.**
+- Floors run from the Outer Quarter at 180 m up to the citadel at 272 m.
+- **The Great Stair** climbs each wall's face in a flight along the arc, to a gate on the axis. The flights zig-zag up the middle. The Great Gate and the Citadel each have a double flight.
+- **The Ash Road** is a new trail: switchbacks up the volcano's south flank from the Shadowmere road to the Outer Gate. Its end is pinned level with the Outer Quarter (`plan.TRAIL_END`).
+
+**What's in each part, from the browser's Hellgate (hellgate.js, hgcity.js):**
+- **The Outer Quarter:** the outcasts' camps and cookfires, Ash-Mary's rag-market and the cistern by the Great Gate. The Great Causeway is lined with fallen kings and violet braziers. Captain Joab's watch and Brother Jude's pilgrims' hospice are by the broken Outer Gate.
+- **The circles:** ruined houses, the Hall of Records and the Old Barracks (roofless), and the stairs down to the Undercroft of the Kings and the Deep Archive. Also the two broken bastions (ladders, a plank walk) and the kings' tombs.
+- **The Citadel:** cut back into the cone. The Throne Hall's bronze doors are carved in the cliff under the crater, between two colossal kings. The Desecrated Cathedral (the chapter's chapel, blackened, violet in its windows) and the Court of the Fallen Kings are here too.
+
+**Folk:** Tam the Toll, Ash-Mary, Wren, Old Corvin, Rook, Silent Jael, Captain Joab, Brother Jude, Widow Naomi and the General's banner-bearer.
+
+**Files:**
+- Layout: `Tools/world/villages/hellgate.py`, with its plan `hellgate-layout.png`.
+- Builders: `LuminarSceneBuilder.Hellgate.cs`.
+
+**Still to build:**
+- The cathedral's nave (General Michael, the Void Champion) and its dungeon, with the three errands.
+- The two vaults' rooms.
+- The throne hall (the finale).

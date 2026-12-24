@@ -16,7 +16,7 @@ public static partial class LuminarSceneBuilder
     [Serializable] class VRing { public float[] points, gate; public string flag; }   // the Homestead meadow's ring of trees, and its one gate
     [Serializable] class VForest { public float[] poly, clear; }                     // the forest round it: its edge (for the fog), and clear places (x, z, r)
     [Serializable] class VSquare { public float x, z, w, d, yaw; }
-    [Serializable] class VBuilding { public string kind, name, resident; public float x, z, yaw, w, d; public int storeys, sheep, row; public bool balcony, @sealed, water, small, yours, head, smoke, dry, hot, stilt, punt; public float side, deck, deckH, deckR, h0, h1; public string town, style, label, rig, flag, hi, h3; public float[] wheel, gang; public bool wc, rugs, roofTent, porch; public float[] cuts; public string[] lines, signs; public VHome home; public VFolk[] folk; }
+    [Serializable] class VBuilding { public string kind, name, resident; public float x, z, yaw, w, d; public int storeys, sheep, row; public bool balcony, @sealed, water, small, yours, head, smoke, dry, hot, stilt, punt; public float side, deck, deckH, deckR, h0, h1; public string town, style, label, rig, flag, hi, h3; public float[] wheel, gang; public bool wc, rugs, roofTent, porch; public float[] cuts; public float fx, fz, r, t, gate; public float[] arc, stairs, towers; public bool level_gate, broken, fallen, dark; public string[] lines, signs; public VHome home; public VFolk[] folk; }
     [Serializable] class VHome { public string id, trade; public string[] bedrooms; public VHomeFolk[] folk; public VHomeFind find; }
     [Serializable] class VHomeFolk { public string name, look, at; public string[] lines; }
     [Serializable] class VHomeFind { public string kind, who, give, journal, at; public string[] lines; }
@@ -2020,7 +2020,7 @@ public static partial class LuminarSceneBuilder
                 {
                     case "log": { LogHouse(root, b, c, terrain, wallLayer, points, out Vector3 seat, out Vector3 door); seats[b.name] = seat; doors[b.name] = door; break; }
                     case "cottage": { Cottage(root, b, c, terrain, wallLayer, points, out Vector3 seat, out Vector3 door); seats[b.name] = seat; doors[b.name] = door; break; }
-                    case "chapel": Chapel(root, b, c, terrain, wallLayer, points); break;
+                    case "chapel": Chapel(root, b, c, terrain, wallLayer, points); if (b.dark) Desecrate(root, b.name); break;
                     case "inn": Inn(root, b, c, terrain, wallLayer, points); break;
                     case "mill": Mill(root, b, c, terrain, wallLayer, false, points); break;
                     case "sawmill": Mill(root, b, c, terrain, wallLayer, true, points); break;
@@ -2088,7 +2088,14 @@ public static partial class LuminarSceneBuilder
                     case "platform": Platform(root, b, c, terrain); break;
                     case "terrace": Terrace(root, b, c, terrain); break;
                     case "falls": Falls(root, b, c, terrain, points); break;
-                    case "ruin": Ruin(root, b, c, terrain, wallLayer); break;
+                    case "ruin": Ruin(root, b, c, terrain, wallLayer); RuinDressing(root, b, c, terrain, points); break;
+                    case "circlewall": CircleWall(root, b, terrain, wallLayer, points); break;
+                    case "statue": KingStatue(root, b, c, terrain); break;
+                    case "throne": ThroneHall(root, b, c, terrain, wallLayer, points); break;
+                    case "vault": VaultStair(root, b, c, terrain, wallLayer, points); break;
+                    case "bastion": Bastion(root, b, c, terrain, wallLayer); break;
+                    case "kingstombs": KingsTombs(root, b, c, terrain, wallLayer, points); break;
+                    case "kingscourt": KingsCourt(root, b, c, terrain, wallLayer); break;
                     case "chimney": LoneChimney(root, b, c, terrain); break;
                     case "belltower": BellTower(root, b, c, terrain, wallLayer); break;
                     case "cellar": CellarDoor(root, b, c, terrain, points); break;

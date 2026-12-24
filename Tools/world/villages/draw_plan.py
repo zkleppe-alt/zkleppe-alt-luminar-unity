@@ -23,7 +23,7 @@ img = np.zeros((W, W, 3), np.uint8)
 gy_, gx_ = np.gradient(hh, 1 / PX); shade = np.clip(0.75 + (-gx_ * 0.6 + gy_ * 0.6) * 0.35, 0.35, 1.2)
 img[..., 1] = (120 + 90 * t).astype(np.uint8); img[..., 0] = (60 + 80 * t).astype(np.uint8); img[..., 2] = (60 + 120 * t).astype(np.uint8)
 img[:] = np.clip(img * shade[..., None], 0, 255).astype(np.uint8)
-for lv in range(int(base) - 30, int(base) + 140):
+for lv in range(int(base) - 80, int(base) + 140):
     c = ((hh >= lv) != (np.roll(hh, 1, 0) >= lv)) | ((hh >= lv) != (np.roll(hh, 1, 1) >= lv))
     img[c] = (40, 80, 40) if (lv - int(base)) % 5 else (0, 0, 0)
 def P(x, z): return (int((x + HALFW) * PX), int((HALFW - z) * PX))
@@ -48,11 +48,25 @@ for w in lay.get("walls", []):
 if lay.get("square"):
     sq = lay["square"]; y = math.radians(sq["yaw"]); f = np.array([math.sin(y), math.cos(y)]); r_ = np.array([f[1], -f[0]]); c = np.array([sq["x"], sq["z"]])
     cv2.fillPoly(img, [np.array([P(*(c + r_ * sx * sq["w"] / 2 + f * sz * sq["d"] / 2)) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))])], (150, 175, 190))
+for b in lay["buildings"]:   # a city's circle walls (Hellgate): the arc, its towers, the stair up its face
+    if b["kind"] != "circlewall": continue
+    fx, fz, r = b["fx"], b["fz"], b["r"]
+    def A(rr, deg): return P(fx + rr * math.sin(math.radians(deg)), fz + rr * math.cos(math.radians(deg)))
+    a0, a1 = b["arc"]; n = int(abs(a1 - a0) * 2) + 2
+    pts = np.array([A(r - b["t"] / 2, a0 + (a1 - a0) * i / n) for i in range(n + 1)], np.int32)
+    cv2.polylines(img, [pts], False, (120, 120, 135), int(b["t"] * PX))
+    for tdeg in b.get("towers", []): cv2.circle(img, A(r + 0.5, tdeg), int(3.2 * PX), (85, 85, 100), -1)
+    for foot in b.get("stairs", []):
+        m_ = int(abs(foot - b["gate"]) * 4) + 2
+        sp = np.array([A(r + 2.1, foot + (b["gate"] - foot) * i / m_) for i in range(m_ + 1)], np.int32)
+        cv2.polylines(img, [sp], False, (60, 200, 240), int(3.4 * PX))
+    cv2.circle(img, A(r - b["t"] / 2, b["gate"]), int(2.2 * PX), (40, 200, 255), -1)
 col = {"log": (40, 70, 120), "cottage": (80, 130, 220), "chapel": (230, 230, 230), "inn": (30, 30, 200), "keep": (170, 170, 180), "forge": (40, 60, 160),
        "smelter": (30, 90, 200), "mine": (10, 10, 10), "slag": (50, 50, 60), "shed": (70, 110, 140), "headframe": (60, 90, 110), "tomb": (200, 200, 200)}
 for b in lay["buildings"]:
     y = math.radians(b["yaw"]); f = np.array([math.sin(y), math.cos(y)]); r_ = np.array([f[1], -f[0]])
     c = np.array([b["x"], b["z"]]); pts = [c + r_ * sx * b["w"] / 2 + f * sz * b["d"] / 2 for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    if b["kind"] == "circlewall": continue
     cv2.fillPoly(img, [np.array([P(*q) for q in pts])], col.get(b["kind"], (60, 60, 60)))
     if b["kind"] not in ("bridge", "banner"): cv2.line(img, P(*c), P(*(c + f * (b["d"] / 2 + 2))), (0, 255, 255), 2)
 for b in lay["buildings"]:
@@ -68,7 +82,7 @@ for k in range(-int(HALFW) // 50 * 50, int(HALFW), 50):
     cv2.putText(img, str(k), P(k, -HALFW + 6), 0, 0.6, (255, 255, 255), 1); cv2.putText(img, str(k), P(-HALFW + 2, k), 0, 0.6, (255, 255, 255), 1)
 SKIP = {"stall", "well", "tree", "board", "stage", "woodpile", "washing", "henhouse", "hives", "bridge", "banner", "brazier", "cart", "rack", "barrels", "anvil", "slag", "palm", "camel", "boat", "ropebridge", "boardwalk"}
 for b in lay["buildings"]:
-    if b["kind"] in SKIP: continue
+    if b["kind"] in SKIP or b["kind"] in ("statue", "circlewall") or b["name"].startswith(("A ", "An ")) or "Cookfire" in b["name"]: continue
     n = b.get("label") or b["name"].replace("The ", "").replace("'s House", "").replace("'s Cottage", "").replace(" House", "")
     p = P(b["x"], b["z"]); big = b["kind"] in ("mine", "keep", "tomb"); sc = 0.7 if big else 0.5
     (tw, th), _ = cv2.getTextSize(n, 0, sc, 2); q = (p[0] - tw // 2, p[1] + th // 2)

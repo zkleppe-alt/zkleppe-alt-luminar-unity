@@ -22,8 +22,8 @@ HOMES = {"log", "cottage"}
 # how far in front of a building its porch, steps or door yard reach (kept clear of everything else)
 FRONT = {"log": 3.4, "cottage": 2.0, "chapel": 4.0, "inn": 1.6, "keep": 2.5, "forge": 3.0, "hall": 2.0, "mine": 4.0, "tomb": 2.0}
 # what may stand on the square, cross a lane, or go without a level pad of its own
-SMALL = {"well", "stall", "stage", "tree", "board", "bridge", "banner", "anvil", "brazier", "cart", "rack", "barrels", "cactus", "jugs", "spices", "rugrack", "wayside", "hives"}
-NO_PAD = SMALL | {"pasture", "mill", "sawmill", "slag", "mine", "headframe", "smelter", "ship", "boat", "pier", "slip", "grotto", "boardwalk", "racks", "crane", "ropebridge", "stones", "firering", "stairs"}
+SMALL = {"statue", "well", "stall", "stage", "tree", "board", "bridge", "banner", "anvil", "brazier", "cart", "rack", "barrels", "cactus", "jugs", "spices", "rugrack", "wayside", "hives"}
+NO_PAD = SMALL | {"pasture", "mill", "sawmill", "slag", "mine", "headframe", "smelter", "ship", "boat", "pier", "slip", "grotto", "boardwalk", "racks", "crane", "ropebridge", "stones", "firering", "stairs", "circlewall", "throne", "vault"}
 
 
 def face(x, z, tx, tz): return round(math.degrees(math.atan2(tx - x, tz - z)) % 360, 1)
@@ -199,7 +199,7 @@ class Village:
                     x, z = ax + (bx - ax) * t, az + (bz - az) * t
                     for b in self.B:
                         if b.get("deck", 0) > 0: continue
-                        if b["kind"] not in SMALL | {"pasture", "garden", "yard", "shed", "mine", "headframe", "gate", "yard", "apron", "platform", "quay", "boardwalk", "breakwater", "pier", "market", "souk", "palm", "camel", "terrace", "stairs", "arch", "cardo", "arcade", "pgate", "cloister"} and self.in_core(b, x, z, 0.6): hit.add(b["name"])
+                        if b["kind"] not in SMALL | {"pasture", "garden", "yard", "shed", "mine", "headframe", "gate", "yard", "apron", "platform", "quay", "boardwalk", "breakwater", "pier", "market", "souk", "palm", "camel", "terrace", "stairs", "arch", "cardo", "arcade", "pgate", "cloister", "circlewall", "statue"} and self.in_core(b, x, z, 0.6): hit.add(b["name"])
             if hit: P.append(f"lane {li} runs through {sorted(hit)}")
         for w in self.WALLS:
             pts = [tuple(p) for p in np.array(w["points"]).reshape(-1, 2)]

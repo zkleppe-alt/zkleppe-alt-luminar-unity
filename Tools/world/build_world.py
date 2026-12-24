@@ -222,9 +222,33 @@ for name, x, y, ch, rad in P.VILLAGES:
     cx, cy = px((x, y)); d = np.hypot(xx - cx, yy - cy) * CELL
     core = d < rad
     level = max(float(np.median(h[core])), P.SEA_LEVEL + 2.5)
+    T_ = LAYOUTS.get(name, {}).get("terrain")
+    TR_ = (T_ or {}).get("terraces") or P.TERRACED.get(name)
+    if TR_:
+        # A city built in circles up a mountainside (Hellgate): no round plot. Its ground is cut and filled into terraces,
+        # one flat floor to each circle, stepping up toward the focus; each step lies under the circle's wall. Over its arc
+        # (a sector of the circles, facing downhill) the terraces are set; past the arc's ends and outside the outermost
+        # circle they fade into the mountain, so the mountain's own rock rises round the city's flanks.
+        level = float(TR_["level"])
+        vx_, vz_ = village_xy(name)
+        rx_, rz_ = vx_ - TR_["fx"], vz_ - TR_["fz"]
+        rr_ = np.hypot(rx_, rz_)
+        bear_ = np.degrees(np.arctan2(rx_, rz_))
+        da_ = np.abs((bear_ - TR_["bear"] + 180) % 360 - 180)
+        R_, L_ = TR_["radii"], TR_["levels"]   # radii outermost first; levels: one more than radii (the floor inside the last)
+        tgt_ = np.full_like(h, level + L_[0])
+        for k_, r_ in enumerate(R_):
+            tgt_ = np.where(rr_ < r_ - TR_.get("step_in", 1.5), level + L_[k_ + 1], tgt_)
+        # the floors meet in a sharp step (the wall covers it); soften by a cell or so
+        tgt_ = cv2.GaussianBlur(tgt_.astype(np.float32), (0, 0), 0.6).astype(h.dtype)
+        w = smooth(TR_["half"] + TR_["fade"], TR_["half"], da_) * smooth(TR_["outer"] + TR_["blend"], TR_["outer"], rr_)
+        w = np.maximum(w, smooth(TR_.get("core", 0) + TR_.get("core_blend", 0), TR_.get("core", 0), rr_)) * smooth(2, 8, river_edge)
+        h = h * (1 - w) + tgt_ * w
+        village_info.append(dict(name=name, chapter=ch, x=round(x * MPU, 1), z=round((P.MAP_H - y) * MPU, 1), y=round(level, 2), radius=rad))
+        print(f"{name}: {len(R_)} circles terraced up the mountain, floors {level + min(L_):.0f}..{level + max(L_):.0f} m")
+        continue
     w = smooth(rad + 45, rad, d) * smooth(2, 8, river_edge)     # keep any river channel that runs through
     target = np.full_like(h, level)
-    T_ = LAYOUTS.get(name, {}).get("terrain")
     if T_:
         vx_, vz_ = village_xy(name)
         for r_ in T_.get("relief", []):
@@ -281,10 +305,14 @@ for ti, tr in enumerate(P.TRAILS):
     prof = cv2.GaussianBlur(samp.reshape(1, -1).astype(np.float32), (0, 0), max(1.0, 12 / seglen)).ravel().astype(np.float64)
     # Hold the trail to a real grade: wherever it is steeper, share the difference out (cut above, fill below)
     dmax = math.tan(math.radians(P.TRAIL_MAX_GRADE)) * seglen
+    pin_ = getattr(P, "TRAIL_END", {}).get(ti)   # a trail that must arrive at a set height (a gate on a terrace)
+    if pin_ is not None:   # ramp the profile up to it from the far end, so the limit below spreads the climb back along the trail
+        prof = prof + (pin_ - prof[-1]) * np.linspace(0, 1, len(prof)) ** 0.5
     for _ in range(20000):
         dd = np.diff(prof); ex = np.sign(dd) * np.clip(np.abs(dd) - dmax, 0, None)
         if np.abs(ex).max() < 1e-3: break
         prof[:-1] += ex / 2; prof[1:] -= ex / 2
+        if pin_ is not None: prof[-1] = pin_
     img = np.full((GH, GW), 255, np.uint8); pc = np.zeros((GH, GW), np.float32)
     for (a_, b_, ha, hb) in zip(curve[:-1], curve[1:], prof[:-1], prof[1:]):
         pa, pb = tuple(int(round(v)) for v in px(a_)), tuple(int(round(v)) for v in px(b_))
