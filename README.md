@@ -949,3 +949,43 @@ King Karl stands in the nave with the Thunder Lord in him (encounter style 7).
   - a volley down his facing, and a ring of bolts every way;
   - the thunderclap, a ring along the floor that no guard turns.
 - **Afterwards:** he kneels by the altar (`showOnDefeat`). General Ruth's trial is the two marks of a true church. The Captain's Buckler is the reward (+7 defence, +12 health).
+
+## Shadowmere, the marsh town (chapter 9)
+
+**Getting to the dungeon:**
+- Watchman Gideon at the tower sends you to Old Asa at the jetty.
+- Asa's punt poles you across to the knights' isle and waits there to bring you back (`PuntFerry` in `Harbour.cs`; the village gives it `ferry=[...]`).
+- The barrow door "opens to a bell". Ring the Tide Bell at the knights' watch-bell beside it; the slab rolls aside on the barrow stair (`Barrow` in `Forest.cs`, tool gate `cata8:gate:barrow-door`).
+
+**Errand givers:** these villagers now carry the browser's names, so their errands (q8a to q8c) find them: Old Mordecai at the Knights' Hall, Hannah the reed-cutter (renamed from Dinah) and Brother Ansel on the chapel steps (renamed from Brother Mordecai).
+
+### The barrow (menu 25, `ShadowmereBarrow`)
+
+The Barrow of the Fallen Knights, from the isle down under the black mere to the chapel on the dry rise.
+- **Files:** `Tools/dungeons/shadowbarrow_plan.py` draws the plan, keeping the browser's puzzles and story (catacomb.js LV[8]). Samuel's tomb is the browser's own (`shadow_browser.json`). `shadowbarrow.py` turns it into boxes, and `draw_grid_plan.py` draws `shadow-barrow-plan.png` (it now shades water too).
+- **Every earlier general's tool has a job:**
+  - **Barrow Hall:** the knights on their biers. The sunken barrow holds Sir Gareth (q8a). The banner-loft is under a pulley (rope). Clearing the hall opens the map alcove.
+  - **Dark Sepulchre:** behind roots (lantern) and in the dark. The horses' ossuary is bricked up (hammer). Its marker-stone goes on the plate, and the key alcove opens.
+  - **Sunken Grave:** crossed on the crook rings (staff). A drift of earth and ash hides a side-grave (horn). The locked door leads down.
+  - **Drowned Galleries:** black water, and the General's bell-post turns it (bell; `LuminarTide` "galleries", it starts high).
+    - At high water, swim to the far pier and let the rope lift you to the High Ledge: the compass, and the knights' roll (q8c). Tobiah sits on the far shore (q8b).
+    - At low water, the Drowned Warden and its demons come up off the floor. Their room-clear lives under the low-water `LuminarFlagShow`, so `LuminarRoomClear.On` now also reads the saved flag.
+    - The vault of the great key sits behind the knights' seal (Samuel's horn of oil, tool `oil`).
+  - **Chamber of the Light-shaft:** the noon light, a fallen pier, a mirror on its stand, the empty bracket (Josiah's mirror) and the sun-disc. Lighting the disc opens the stair down to Samuel's tomb.
+  - **The way out:** the great door, then the Brothers' Way past a storm-column turned on it (Ruth's shield), then the Brothers' Rest and the stair to the nave.
+- **Samuel's tomb:** the lie is "There are no devils"; Ephesians 6:12 answers it. He gives Samuel's Horn of Oil.
+
+Checked here (not in Unity):
+- With every door open, the walk check reaches all 20 points; with doors shut, only the hall and the sunken grave.
+- Without the staff vault, the far side of the sunken grave is out of reach.
+- The leak check found no leaks.
+
+### The nave (menu 26, `ShadowmereSanctum`)
+
+The Dark Paladin is a knight in black plate in your shape (encounter style 8, `LuminarChapelEncounter.Paladin.cs`).
+- **Its reflections:** one, then two, then three stand round you, placed as if the nave were turned about you.
+  - A reflection's blow is cold air, but striking one shatters it, and the real one hits you; the reflection forms again 4 s later.
+  - The knight's swing checks the reflections first (`LuminarKnight.ResolveSwing`).
+- **Telling the real one:** only it casts a shadow, and every 9 s (7 s in phase 3) a light falls on it from the roof. You can't lock on to it (`NoFocus`).
+- **Its moves:** sword combos of 2 or 3 cuts (parry them), a lunge from range (roll), and now and then it flickers into a reflection's place.
+- **Afterwards:** General Samuel's trial asks what Scripture teaches about demons. Samuel's Bow is the reward, a new Bow row on the gear page (+5 attack, +10 health).

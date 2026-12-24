@@ -30,6 +30,9 @@ add("chapel", "Shadowmere Chapel", -26.0, 8.0, 20, 8.0, 13.0)
 add("keep", "The Knights' Hall", 30.0, 2.0, 340, 8.0, 6.0, storeys=2, resident="Old Sir Bevan",
     lines=["I carried the banner of the knights of Shadowmere for forty years. Now I carry the key to an empty hall.", "Sit, knight. Tell me how the world goes."])
 add("keep", "The Watch Tower", 48.0, 16.0, 340, 3.0, 3.0, storeys=4)
+v.folk("Old Mordecai", "elder", "The Knights' Hall", near=(22.0, 10.0), face_to=(30, 2), lines=[
+    "I rode with the knights before my knees went. Forty years on the marsh road. They’re all on the isle now, but me and Bevan."],
+    after=["The road’s kept again. I heard the bell. I sat down on the step and wept like a boy."])
 
 # --- the landing: a small square by the road, the Mistmarket and the Lantern Rest ---
 v.square = dict(x=-4.0, z=58.0, w=24.0, d=16.0, yaw=0.0)
@@ -61,7 +64,9 @@ jy = face(*J0, *ISLE)
 jx, jz = J0[0] + math.sin(math.radians(jy)) * jl / 2, J0[1] + math.cos(math.radians(jy)) * jl / 2
 add("pier", "The Jetty", jx, jz, jy, 2.6, jl)
 pe = (J0[0] + math.sin(math.radians(jy)) * (jl + 1.5), J0[1] + math.cos(math.radians(jy)) * (jl + 1.5))
-add("boat", "Asa's Punt", pe[0] + 2.4, pe[1], jy, 1.8, 5.5, punt=True)
+LAND = (ISLE[0] - math.sin(math.radians(jy)) * 6.5, ISLE[1] - math.cos(math.radians(jy)) * 6.5)   # where Asa puts you ashore on the isle
+add("boat", "Asa's Punt", pe[0] + 2.4, pe[1], jy, 1.8, 5.5, punt=True,
+    ferry=[round(LAND[0], 2), round(LAND[1], 2), round(MERE + 1.5, 2), round(pe[0], 2), round(pe[1], 2), round(MERE + 1.7, 2)])
 add("yard", "The Knights' Isle", ISLE[0], ISLE[1], 0, 22.0, 18.0, level=MERE + 1.4)
 add("barrow", "The Knights' Tomb", ISLE[0], ISLE[1] + 2.0, (jy + 180) % 360, 8.0, 7.0, label="THE KNIGHTS' TOMB", lines=[
     "The tomb of the old knights of Shadowmere: a long barrow of turf over stone, its door a single slab with a sword cut in it. A little bronze bell hangs on a frame beside it.",
@@ -93,8 +98,9 @@ v.folk("Little Joel", "child", "The Jetty", near=SP(81, 3), face_to=ISLE, lines=
     after=["Asa took ME across to the isle! With the brothers! I touched the knights’ door!"])
 v.folk("Old Asa the Ferryman", "elder", "The Jetty", near=(pe[0] - 0.8, pe[1] - 0.8), face_to=ISLE, work=True, lines=[
     "The isle? Nobody’s asked in fifteen years. My father poled the old knights out there, every one of them, and I poled the last.",
-    "(Asa’s punt is built; the crossing comes with the knights’ tomb, next.)"])
-v.folk("Brother Mordecai", "brother", "Shadowmere Chapel", near=(-16.0, 24.0), face_to=(-26, 8), lines=["I keep the chapel steps, though the doors are barred. The mist comes up under them every evening, black as ink."])
+    "Ask me proper, knight, and I’ll take you. Step into the punt at the jetty’s end."],
+    after=["The bell on the isle rang three times at dawn. I poled the brothers out with a lamp for the tomb door. First time in fifteen years I wasn’t the only one in the boat on the way back."])
+v.folk("Brother Ansel", "brother", "Shadowmere Chapel", near=(-16.0, 24.0), face_to=(-26, 8), lines=["I keep the chapel steps, though the doors are barred. The mist comes up under them every evening, black as ink."])
 v.folk("A watcher", "peasant", "The Landing Lamp-Well", near=(2.0, 54.0), face_to=(-4, 58), lines=["The mist hides much… keep your lantern lit.", "Spirits walk here. Faith keeps them at bay."])
 v.folk("A watcher's wife", "peasantF", "The Landing Lamp-Well", near=(-10.0, 52.0), face_to=(-4, 58), lines=["We do not fear the dark. We watch it."])
 
@@ -109,11 +115,11 @@ home("The Watcher's Cabin", "sh_home2", "watch", ["single"], [dict(name="The old
      "On its shutter: “Watchman, what of the night? The morning cometh.” — Isaiah 21:11–12"],
      "The old watcher of Shadowmere keeps his watch-lamp ready, Isaiah 21 on its shutter: “Watchman, what of the night? The morning cometh.”")
 home("The Eel-Fisher's House", "sh_home3", "sailor", ["double", "single"], [dict(name="Eel-fisher Tobit", look="peasant", at="trade", lines=["Eels in the traps, eels in the pot, eels in my dreams. You get used to it."])])
-home("The Reed-Cutter's House", "sh_home4", "weaver", ["double"], [dict(name="Reed-cutter Dinah", look="peasantF", at="trade", lines=["Every roof in Shadowmere is my reeds. Twelve years they last — longer than the fear does, lately."])],
+home("The Reed-Cutter's House", "sh_home4", "weaver", ["double"], [dict(name="Hannah the reed-cutter", look="peasantF", at="trade", lines=["Every roof in Shadowmere is my reeds. Twelve years they last — longer than the fear does, lately."])],
      "trade", "wheat", "A bundle of reeds", [
      "A bundle of cut reeds tied with willow, the best of the year, set aside.",
      "A slip of bark in the tie: “A bruised reed shall he not break.” — Isaiah 42:3"],
-     "Reed-cutter Dinah of Shadowmere ties her best bundle with a slip of bark: “A bruised reed shall he not break.” (Isaiah 42:3)")
+     "Hannah the reed-cutter of Shadowmere ties her best bundle with a slip of bark: “A bruised reed shall he not break.” (Isaiah 42:3)")
 home("The Lamplighter's House", "sh_home5", "watch", ["double", "single"], [dict(name="Lamplighter Hosea", look="peasant", at="hearth", lines=["I light the boardwalk lamps at dusk and put them out at dawn. In fifteen years I have not missed a night."])],
      "shelf", "lamp", "The lamplighter’s taper", [
      "A long brass taper-pole on its pegs, the wick end black from fifteen years of nights.",
@@ -126,7 +132,7 @@ v.extra["chapel"] = dict(index=v.chapel["index"], general=v.chapel["general"], d
     "Someone in the town may know another way in."],
     lines=["You came under the mere from the knights’ tomb. I heard the bell, knight. I rang it for fifteen years and called it watching.",
            "I bowed to a bright messenger and forgot the Lord. Never again, knight. Never again."])
-HINT = {"Brother Mordecai": "The chapel’s barred and black water comes under the door. Ask Watchman Gideon at the tower what he hears on the isle."}
+HINT = {"Brother Ansel": "The chapel’s barred and black water comes under the door. Ask Watchman Gideon at the tower what he hears on the isle."}
 for f_ in v.FOLK:
     if f_["name"] in HINT: f_["lines"] = [HINT[f_["name"]]] + f_["lines"]
 

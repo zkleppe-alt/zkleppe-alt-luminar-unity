@@ -9,7 +9,7 @@ public sealed class LuminarRoomClear : MonoBehaviour, ILuminarSwitch
     public LuminarClaw[] claws;
     public string message = "The hall falls quiet.";
     bool cleared;
-    public bool On => cleared;
+    public bool On => cleared || LuminarDungeon.Has(dungeon, "clear:" + id);   // (read even while it is hidden: the drowned galleries' clear lives under the low water)
 
     void OnEnable() { LuminarGame.Applied += Refresh; Refresh(); }
     void OnDisable() => LuminarGame.Applied -= Refresh;

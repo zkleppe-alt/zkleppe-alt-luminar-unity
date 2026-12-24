@@ -172,6 +172,7 @@ public static partial class LuminarSceneBuilder
             f.Put("Punt Floor", new Vector3(0, 0.41f, 0), new Vector3(W - 0.2f, 0.04f, L - 0.3f), vPlank, default, false);
             f.Put("Pole", new Vector3(W / 2 - 0.2f, 1.2f, L * 0.3f), new Vector3(0.07f, 4.6f, 0.07f), vTimber, new Vector3(-20, 0, 0), false);
             Lantern(f, new Vector3(0, 1.1f, L / 2 - 0.4f), 6f);
+            if (b.ferry != null && b.ferry.Length == 6) PuntFerry(parent, b);
             return;
         }
         if (b.kind == "boat")
@@ -342,6 +343,32 @@ public static partial class LuminarSceneBuilder
 
     // Your boat (the blue thwart): a rowing boat you get into at the water steps and row anywhere in the bay (LuminarSteed, boat)
     static readonly List<LuminarUsePoint> boatPoints = new List<LuminarUsePoint>();
+
+    // Old Asa's punt (Shadowmere): he poles you across to the knights' isle and waits there to bring you back.
+    // ferry: the isle's landing x, z, height, then the jetty's end x, z, height (village-local; heights over the village).
+    static void PuntFerry(Transform parent, VBuilding b)
+    {
+        Vector3 isle = Centre(b.ferry[0], b.ferry[1]); isle.y = villageCentre.y + b.ferry[2];
+        Vector3 jetty = Centre(b.ferry[3], b.ferry[4]); jetty.y = villageCentre.y + b.ferry[5];
+        Vector3 across = isle - jetty; across.y = 0f;
+        Quaternion toIsle = Quaternion.LookRotation(across.sqrMagnitude > 0.01f ? across : Vector3.forward), toJetty = Quaternion.LookRotation(-across);
+        var land = new GameObject("Asa's Landing (the knights' isle)").transform; land.SetParent(parent, false); land.SetPositionAndRotation(isle + Vector3.up * 0.1f, toIsle);
+        var back = new GameObject("Asa's Landing (the jetty)").transform; back.SetParent(parent, false); back.SetPositionAndRotation(jetty + Vector3.up * 0.1f, toJetty);
+        var over = new GameObject("Be Poled Across").AddComponent<LuminarUsePoint>(); over.transform.SetParent(parent, false); over.transform.position = jetty;
+        over.action = LuminarUsePoint.ActionKind.Enter; over.label = "Asa's punt (across to the knights' isle)"; over.verb = "Step aboard"; over.warpTo = land; over.reach = 2.4f;
+        over.lines = new[] { "Old Asa looks at you a long moment, then at the isle. “Fifteen years,” he says. “Step in, then. Sit in the middle.”",
+                             "He poles you out across the black water without a word, the lantern swinging at the bow, the mist closing behind you. The isle comes up out of it, grey turf and a long barrow.",
+                             "“I'll wait,” he says. “I waited for the last of them, too.”" };
+        boatPoints.Add(over);
+        // his punt drawn up at the isle, and the way back
+        var punt2 = new GameObject("Asa's Punt (at the isle)").transform; punt2.SetParent(parent, false); punt2.SetPositionAndRotation(isle - across.normalized * 2.2f + Vector3.down * 0.5f, toIsle);
+        var hull = GameObject.CreatePrimitive(PrimitiveType.Cube); hull.name = "Punt"; hull.transform.SetParent(punt2, false); hull.transform.localPosition = new Vector3(0, 0.15f, 0); hull.transform.localScale = new Vector3(1.8f, 0.5f, 5.5f);
+        hull.GetComponent<Renderer>().sharedMaterial = hTar; Object.DestroyImmediate(hull.GetComponent<Collider>());
+        var ret = new GameObject("Be Poled Back").AddComponent<LuminarUsePoint>(); ret.transform.SetParent(parent, false); ret.transform.position = isle;
+        ret.action = LuminarUsePoint.ActionKind.Enter; ret.label = "Asa's punt (back to the jetty)"; ret.verb = "Step aboard"; ret.warpTo = back; ret.reach = 2.4f;
+        ret.lines = new[] { "Asa is where he said he'd be, leaning on his pole. He takes you back across without asking what you found." };
+        boatPoints.Add(ret);
+    }
     static void RowingBoat(Transform parent, VBuilding b, Vector3 c)
     {
         float W = b.w, L = b.d, Hh = 0.9f, draft = 0.3f;

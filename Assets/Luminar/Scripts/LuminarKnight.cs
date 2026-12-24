@@ -211,6 +211,20 @@ public sealed partial class LuminarKnight : MonoBehaviour
             { struck.Add(c); if (d < clawDistance) { clawDistance = d; enemy = c; } }
         bool claw = struck.Count > 0;
         LuminarFx.Arc(transform, Reach, ArcHalf);
+        // the Dark Paladin's reflections (Shadowmere): the nearest thing in the arc may be only a reflection
+        if (chapel != null && chapel.InFight && chapel.reflections != null)
+        {
+            Transform refl = null; float rd = float.PositiveInfinity;
+            foreach (var r in chapel.reflections)
+                if (r != null && r.gameObject.activeInHierarchy && InSwordArc(r, out float d) && d < rd) { rd = d; refl = r; }
+            if (refl != null && (!boss || rd < bossDistance) && (!claw || rd < clawDistance))
+            {
+                LuminarFx.Pop(refl.gameObject, "a reflection", LuminarFx.Muted, false);
+                chapel.StrikeReflection(refl);
+                feedback = "Only a reflection.";
+                return;
+            }
+        }
         if (!boss && !claw) { feedback = "Miss"; return; }
 
         int damage = Mathf.Max(1, attack + Random.Range(-2, 3));            // combat.js: light x1.0, jitter -2 to +2

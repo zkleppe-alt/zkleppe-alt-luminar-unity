@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.Events;
 
 [DefaultExecutionOrder(15)]
-public sealed class LuminarChapelEncounter : MonoBehaviour
+public sealed partial class LuminarChapelEncounter : MonoBehaviour
 {
     public LuminarKnight player;
     public LuminarHealth guardianHealth;   // Put this on the Guardian root; set Max HP to 276.
@@ -97,6 +97,7 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
         if (shoots != null) foreach (var sh in shoots) if (sh != null) sh.gameObject.SetActive(false);
         HideFire();
         if (bolts != null) foreach (var b in bolts) if (b != null) b.gameObject.SetActive(false);
+        PaladinHide();
         bool free = LuminarStory.Flags.Contains("chapel:" + chapelIndex);   // back again, after: the chapel is already free
         if (chainedGeneral != null) chainedGeneral.SetActive(!free);
         if (freedGeneral != null) freedGeneral.SetActive(free);
@@ -142,6 +143,7 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
         if (style == 5) { FrostUpdate(Time.deltaTime); return; }
         if (style == 6) { CharUpdate(Time.deltaTime); return; }
         if (style == 7) { ThunderUpdate(Time.deltaTime); return; }
+        if (style == 8) { PaladinUpdate(Time.deltaTime); return; }
 
         float dt = Time.deltaTime;
         timer -= dt;
@@ -220,6 +222,7 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
         if (spikes != null) foreach (var sp in spikes) if (sp != null) sp.gameObject.SetActive(false);
         if (shoots != null) foreach (var sh in shoots) if (sh != null) sh.gameObject.SetActive(false);   // its shoots wither with it
         HideFire();
+        PaladinHide();
         if (chainedGeneral != null) chainedGeneral.SetActive(false);   // the chains break, and she comes down
         if (freedGeneral != null) freedGeneral.SetActive(true);
         stage = Stage.Trial;

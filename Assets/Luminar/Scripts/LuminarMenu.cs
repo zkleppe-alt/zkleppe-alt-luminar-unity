@@ -158,6 +158,8 @@ public sealed class LuminarMenu : MonoBehaviour
                 : ("Hands", "Mailed gloves", "Plain, and cold in the mornings."),
             LuminarStory.Flags.Contains("gear:josiah-cloak") ? ("Cloak", "Josiah's Cloak", "+6 defence, +12 health. Caravan wool over your plate; a little bronze mirror at the clasp.")
                 : ("Cloak", "The knight's cape", "Blue, with the gold cross."),
+            LuminarStory.Flags.Contains("gear:samuel-bow") ? ("Bow", "Samuel's Bow", "+5 attack, +10 health. Yew, unstrung, a lamp carved at the grip: the enemy is real; keep your distance, and never admire its shape.")
+                : ("Bow", "— none —", ""),
             LuminarStory.Flags.Contains("gear:lydia-ring") ? ("Ring", "Lydia's Ring", "+3 attack, +4 defence, +15 health. Plain gold, a coil of rope cut round it: pardoned in full, nothing owing.")
                 : ("Ring", "— none —", ""),
         };
@@ -168,7 +170,8 @@ public sealed class LuminarMenu : MonoBehaviour
                             { "mirror", "Josiah's Sun Mirror", "Set it in an empty mirror-bracket and turn it to send the sun where you will. (Dusthaven's.)" },
                             { "rope", "Lydia's Rope", "Cast it over an iron pulley and let it lift you. (Crystalpeak's.)" },
                             { "horn", "Gideon's Horn", "Blow it at a drift of ash and the breath scatters it; at a wind-vane, and it turns. (Ashfield's.)" },
-                            { "shield", "Ruth's Shield", "Raise it (hold Guard) in a storm-column's bolt and the lightning breaks on it; turn it to a copper rod and the bolt goes there. (Stormgate's.)" } };
+                            { "shield", "Ruth's Shield", "Raise it (hold Guard) in a storm-column's bolt and the lightning breaks on it; turn it to a copper rod and the bolt goes there. (Stormgate's.)" },
+                            { "oil", "Samuel's Horn of Oil", "Anoint with it what is set apart: the knights' seal opens to nothing else. (Shadowmere's.)" } };
         for (int i = 0; i < tools.GetLength(0); i++)
         {
             bool has = LuminarDungeon.HasTool(tools[i, 0]);
@@ -205,6 +208,7 @@ public sealed class LuminarMenu : MonoBehaviour
         if (LuminarErrands.Done("q3a")) keeps.Add("The old stump Elah felled the year Gideon was born, with the axe-head set on it.");
         if (LuminarErrands.Done("q5a")) keeps.Add("Zacchaeus's cairn of valley stones, one for every climb. Old Silas says: add one now and then.");
         if (LuminarErrands.Done("q7a")) keeps.Add("Ira's round shield on its old stand, from the royal crypt. Old Benaiah says: let it keep your gate.");
+        if (LuminarErrands.Done("q8a")) keeps.Add("Sir Gareth's dented helm on a post by the gate, from the knights' barrow. Old Mordecai says: let it keep the road to your door.");
         if (LuminarErrands.Done("q6a")) keeps.Add("Jael's hearthstone from the old inn, still faintly warm. Old Naomi says: light it of a winter's night.");
         if (LuminarErrands.Done("q4a")) keeps.Add("Keturah's water-jar, still full. Old Hagar says: never cross the sand with an empty jar.");
         if (keeps.Count == 0) keeps.Add("Nothing yet. The folk of the towns may give you something to keep.");

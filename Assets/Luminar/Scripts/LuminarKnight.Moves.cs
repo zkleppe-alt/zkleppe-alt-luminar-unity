@@ -796,7 +796,7 @@ public sealed partial class LuminarKnight
             if (score < bestScore) { bestScore = score; best = t; bestH = h; }
         }
         foreach (var c in LuminarClaw.Live) if (c != null) Consider(c.transform, c.Health);
-        if (chapel != null && chapel.CanTarget) Consider(chapel.Guardian, chapel.guardianHealth);
+        if (chapel != null && chapel.CanTarget && !chapel.NoFocus) Consider(chapel.Guardian, chapel.guardianHealth);   // (not the Dark Paladin: no fixing your eyes on it)
         if (best == null) { if (sayIfNone) feedback = "Nothing to fix on."; return; }
         SetFocus(best, bestH);
     }

@@ -227,6 +227,8 @@ public static partial class LuminarSceneBuilder
     static float stiltFloor = float.NaN;   // set while building a house on stilts over the water
 
     // The knights' tomb on its isle: a long barrow of turf over stone, the door a slab with a sword cut in it, the watch-bell
+    // on its frame beside it. "They say it opens to a bell": ring the Tide Bell (Caleb's) at the frame and the slab grinds
+    // aside on the barrow stair, down into the Barrow of the Fallen Knights (chapter 9's dungeon, menu 25).
     static void Barrow(Transform parent, VBuilding b, Vector3 c, Terrain terrain, List<LuminarUsePoint> points)
     {
         Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w, b.d, terrain, -1, 0.0f);
@@ -235,17 +237,44 @@ public static partial class LuminarSceneBuilder
         var top = Dome(f.root, "Barrow Top", f.World(new Vector3(0, 2.4f, -0.8f)), b.w, 1.4f, turf);
         top.transform.localScale = new Vector3(b.w, 2.8f, b.d);
         f.Put("Door Stones", new Vector3(0, 1.3f, b.d / 2 - 0.6f), new Vector3(3.0f, 2.8f, 0.8f), tStoneDark);
-        f.Put("Door Slab", new Vector3(0, 1.1f, b.d / 2 - 0.15f), new Vector3(1.6f, 2.2f, 0.2f), tStone);
-        f.Put("Cut Sword", new Vector3(0, 1.2f, b.d / 2 - 0.04f), new Vector3(0.12f, 1.5f, 0.02f), tDark != null ? tDark : vGlass, default, false);
-        f.Put("Cut Sword Guard", new Vector3(0, 1.7f, b.d / 2 - 0.04f), new Vector3(0.6f, 0.1f, 0.02f), tDark != null ? tDark : vGlass, default, false);
+        f.Put("Doorway (dark)", new Vector3(0, 1.1f, b.d / 2 - 0.2f), new Vector3(1.5f, 2.1f, 0.1f), vGlass != null ? Matte("Barrow Doorway Dark", new Color(0.03f, 0.03f, 0.03f)) : tStoneDark, default, false);
+        var sealedDoor = new GameObject("The Door Slab (until the bell)"); sealedDoor.transform.SetParent(f.root, false);
+        foreach (var go in new[] {
+            f.Put("Door Slab", new Vector3(0, 1.1f, b.d / 2 - 0.15f), new Vector3(1.6f, 2.2f, 0.2f), tStone),
+            f.Put("Cut Sword", new Vector3(0, 1.2f, b.d / 2 - 0.04f), new Vector3(0.12f, 1.5f, 0.02f), tDark != null ? tDark : vGlass, default, false),
+            f.Put("Cut Sword Guard", new Vector3(0, 1.7f, b.d / 2 - 0.04f), new Vector3(0.6f, 0.1f, 0.02f), tDark != null ? tDark : vGlass, default, false) })
+            go.transform.SetParent(sealedDoor.transform, true);
+        var openSlab = f.Put("Door Slab (rolled aside)", new Vector3(1.4f, 1.1f, b.d / 2 + 0.1f), new Vector3(1.6f, 2.2f, 0.2f), tStone, new Vector3(0, -12, 0));
         foreach (int s in new[] { -1, 1 }) f.Put("Bell Frame", new Vector3(2.6f + s * 0.5f, 1.2f, b.d / 2 + 0.4f), new Vector3(0.14f, 2.4f, 0.14f), vLogDark);
         f.Put("Bell Beam", new Vector3(2.6f, 2.4f, b.d / 2 + 0.4f), new Vector3(1.2f, 0.12f, 0.12f), vLogDark, default, false);
         f.Put("Watch-Bell", new Vector3(2.6f, 2.05f, b.d / 2 + 0.4f), new Vector3(0.36f, 0.4f, 0.36f), Matte("Look Gold", new Color(0.85f, 0.68f, 0.30f)), default, false);
-        var u = new GameObject("The Tomb Door").AddComponent<LuminarUsePoint>();
-        u.transform.SetParent(f.root, false); u.transform.localPosition = new Vector3(0, 0, b.d / 2 + 1.4f);
-        u.action = LuminarUsePoint.ActionKind.Talk; u.label = b.name; u.verb = "Look at"; u.speaker = b.name; u.reach = 2.6f;
-        u.lines = b.lines != null && b.lines.Length > 0 ? b.lines : new[] { "A sealed tomb." };
-        points.Add(u);
+        var sealedLook = new GameObject("The Tomb Door").AddComponent<LuminarUsePoint>();
+        sealedLook.transform.SetParent(sealedDoor.transform, false); sealedLook.transform.position = f.World(new Vector3(0, 0, b.d / 2 + 1.4f));
+        sealedLook.action = LuminarUsePoint.ActionKind.Talk; sealedLook.label = b.name; sealedLook.verb = "Look at"; sealedLook.speaker = b.name; sealedLook.reach = 2.6f;
+        sealedLook.lines = b.lines != null && b.lines.Length > 0 ? b.lines : new[] { "A sealed tomb." };
+        points.Add(sealedLook);
+        // the way in, once the bell is rung
+        var wayIn = new GameObject("The Barrow Stair (open)"); wayIn.transform.SetParent(f.root, false);
+        openSlab.transform.SetParent(wayIn.transform, true);
+        var enter = new GameObject("Down the Barrow Stair").AddComponent<LuminarUsePoint>();
+        enter.transform.SetParent(wayIn.transform, false); enter.transform.position = f.World(new Vector3(0, 0, b.d / 2 + 1.0f));
+        enter.action = LuminarUsePoint.ActionKind.Enter; enter.label = "the barrow stair (down to the knights)"; enter.reach = 2.4f;
+        enter.scene = ShadowBarrowScene; enter.arriveAt = "Barrow Stair Foot";
+        enter.lines = new[] { "Behind the slab a stair goes down into the barrow, cold stone, black and polished. Somewhere below, water drips.", "The knights of Shadowmere are down there, rank on rank of them. And under the mere, the way to the chapel." };
+        points.Add(enter);
+        var gateGo = new GameObject("The Watch-Bell (ring the Tide Bell here)"); gateGo.transform.SetParent(f.root, false);
+        gateGo.transform.position = f.World(new Vector3(2.6f, 0, b.d / 2 + 1.6f));
+        var tg = gateGo.AddComponent<LuminarToolGate>();
+        tg.dungeon = "cata8"; tg.id = "barrow-door"; tg.tool = "bell"; tg.title = "The knights' watch-bell";
+        tg.blockers = new[] { sealedDoor }; tg.reveal = new[] { wayIn };
+        tg.hint = new[] { "A little bronze bell on a frame beside the tomb door, green with age. You strike it: it gives a dead, flat note, and the slab does not stir.",
+                          "“They say it opens to a bell,” Asa said. Not to this one, it seems. A bell that turns the tide, maybe." };
+        tg.opened = new[] { "You ring the Tide Bell beside the old watch-bell. The two notes meet over the water, and the watch-bell answers by itself: one stroke, clear.",
+                            "Under your feet something heavy turns, and the door slab grinds aside on the barrow stair." };
+        var gp = gateGo.AddComponent<LuminarUsePoint>(); gp.action = LuminarUsePoint.ActionKind.Gate; gp.label = "the knights' watch-bell"; gp.gate = tg; gp.reach = 2.2f;
+        points.Add(gp);
+        var outside = new GameObject("The Knights' Tomb (outside)"); outside.transform.SetParent(f.root, false);
+        outside.transform.localPosition = new Vector3(0, 0.1f, b.d / 2 + 2.6f); outside.transform.localRotation = Quaternion.identity;
         var place = f.root.gameObject.AddComponent<LuminarPlace>(); place.placeName = b.name; place.radius = 10f;
     }
 }

@@ -4,7 +4,7 @@ using UnityEngine;
 // A chest: E opens it (once; the save remembers). Inside: a small key, the great key, the map, the compass, gold or a draught.
 public sealed class LuminarChest : MonoBehaviour
 {
-    public enum Contents { SmallKey, BossKey, Map, Compass, Gold, Potion, AidenBlade, MiriamArmour, CalebGauntlets, DeborahHelm, JosiahCloak, LydiaRing, GideonSword, RuthShield }
+    public enum Contents { SmallKey, BossKey, Map, Compass, Gold, Potion, AidenBlade, MiriamArmour, CalebGauntlets, DeborahHelm, JosiahCloak, LydiaRing, GideonSword, RuthShield, SamuelBow }
     public string dungeon = "cata0";
     public string id;
     public Contents contents;
@@ -94,6 +94,12 @@ public sealed class LuminarChest : MonoBehaviour
                 if (knight != null) { LuminarProgress.Recalc(knight); gold = LuminarProgress.AddGold(knight, gold); }
                 title = "The Captain's Buckler";
                 say = new[] { "The guard captain's buckler, laid at the altar's foot: round, oak under iron, the king's cross on it worn almost away where Ruth's arm rested ten years at a door.", $"“Wear it on your arm, knight, with the shield I gave you in the crypt. And hold them both over someone.” (+7 defence, +12 health, +{gold} gold)" };
+                break;
+            case Contents.SamuelBow:
+                LuminarStory.SetFlag("gear:samuel-bow");
+                if (knight != null) { LuminarProgress.Recalc(knight); gold = LuminarProgress.AddGold(knight, gold); }
+                title = "Samuel's Bow";
+                say = new[] { "His bow, unstrung, laid at the altar's foot: yew, dark with handling, a little lamp carved at the grip.", $"“Carry it, knight. The enemy is real; keep your distance from it, and never stop to admire its shape.” (+5 attack, +10 health, +{gold} gold)" };
                 break;
             case Contents.Potion:
                 if (knight != null) knight.potions++;

@@ -1581,7 +1581,7 @@
     {
      "kind": "chapel",
      "chapel": 2,
-     "text": "Get into your boat at the water steps, row out round the harbour wall and in under the Gull Head to the grotto landing, go down the sea-stair into the sea-caves, find General Caleb's tomb and his Tide Bell, read the names the ledgers lost, and climb to the nave to free him."
+     "text": "Row in under the Gull Head, climb the sea-stair, and free General Caleb."
     }
    ],
    "journal": "Saltmere’s chapel is barred. The fisherfolk used to row their dead in under the Gull Head, the headland west of the harbour, to a landing where the brothers carried them down the sea-stair into the caves under the town. Since the dark came a small bell rings in there at the turn of the tide.",
@@ -1614,7 +1614,7 @@
      "text": "Roots have grown over the chapel door. Ask about the village — Hunter Esau at the fire-ring has seen something out west.",
      "lines": [
       "I followed a hart out past the brook, right to the Old Stones. It stopped at the edge of the ring and wouldn’t go in.",
-      "The woodsmen carried their dead out there, to the sunken court in the middle of the ring, and through its door into the root-crypts. Under the village. Under the Oak.",
+      "The woodsmen carried their dead out there, to the stone well in the middle of the ring, and down the stair into the root-crypts. Under the village. Under the Oak.",
       "There’s singing in the ground there of a night. Cross the brook bridge and keep west, knight."
      ]
     },
@@ -1627,10 +1627,10 @@
     {
      "kind": "chapel",
      "chapel": 3,
-     "text": "Go down into the sunken court at the Old Stones and through the woodsmen’s door into the root-crypts. Find General Deborah’s tomb and her lantern, burn out the heart of the roots, and climb to the nave to free her."
+     "text": "Go down the well into the root-crypts and free General Deborah."
     }
    ],
-   "journal": "Thornwood’s chapel, up in the Chapel Oak, is barred. The woodsmen used to carry their dead out to the Old Stones — a ring in the deep wood, older than the village — and down into the sunken court at its middle, through the woodsmen’s door into the crypts under the village.",
+   "journal": "Thornwood’s chapel, up in the Chapel Oak, is barred. The woodsmen used to carry their dead out to the Old Stones — a ring in the deep wood, older than the village — and down the stair in the stone well at its middle, into the crypts under the village.",
    "xp": 100,
    "gold": 40,
    "next": "c5"
@@ -1852,12 +1852,23 @@
      "kind": "talk",
      "who": "Old Asa the Ferryman",
      "skipIf": "chapel:8",
-     "text": "Go down the Lamp Walk to the jetty and ask old Asa to pole you across."
+     "text": "Go down the Lamp Walk to the jetty and ask old Asa to pole you across.",
+     "lines": [
+      "The isle? Nobody’s asked in fifteen years. My father poled the old knights out there, every one of them, and I poled the last.",
+      "They say the tomb door opens to a bell. Not the little one on its frame; that one only rings by itself. A bell that turns water, my father said.",
+      "Step into the punt when you’re ready. I’ll take you, and I’ll wait."
+     ]
+    },
+    {
+     "kind": "go",
+     "who": "The Knights' Tomb",
+     "skipIf": "chapel:8",
+     "text": "Step aboard Asa’s punt at the end of the jetty and cross to the knights’ isle."
     },
     {
      "kind": "chapel",
      "chapel": 8,
-     "text": "Cross to the knights’ isle, open the tomb to the bell, and free General Samuel. (The crossing and the barrow are built next.)"
+     "text": "Ring the Tide Bell at the knights’ watch-bell beside the barrow door, go down through the barrow and under the mere, and free General Samuel in the chapel."
     }
    ],
    "journal": "Shadowmere’s chapel is barred. The old knights were rowed out to their tomb on the islet past the jetty, and their barrow goes down under the mere to the chapel. Since the dark came, a bell rings out there in the mist, and a light walks on the islet.",

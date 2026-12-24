@@ -30,6 +30,9 @@ for li, (D, ax) in enumerate(zip(L, axes)):
             if c == "X": col = (0.06, 0.04, 0.04)
             if c in "LG": col = (0.75, 0.55, 0.25) if c == "L" else (0.95, 0.8, 0.3)
             if c.isdigit(): col = (0.55, 0.55, 0.62)
+            for wq in D.get("water", []):
+                r = wq["r"]
+                if r[0] <= x <= r[2] and r[1] <= y <= r[3] and hh < wq["hi"]: col = (0.16, 0.30, 0.42)
             if dk and dk[0] <= x <= dk[2] and dk[1] <= y <= dk[3]: col = tuple(v * 0.45 for v in col)
             ax.add_patch(Rectangle((x, -y - 1), 1, 1, color=col, lw=0))
             if c in MARK:
