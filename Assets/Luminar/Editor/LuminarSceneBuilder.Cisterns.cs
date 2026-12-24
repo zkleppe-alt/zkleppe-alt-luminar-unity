@@ -26,7 +26,7 @@ public static partial class LuminarSceneBuilder
 {
     public const string CisternsScene = "DusthavenCisterns";
     [System.Serializable] class CSBeam { public string[] rows; public float ox, zy, oy; }
-    [System.Serializable] class CSThing { public string t, id, s, title; public float x, y, z, yaw, w, h, x1, y1, z1; public int n, m, lvl, gx, gy; public bool ax; public string[] lines; public float[] arrive; }
+    [System.Serializable] class CSThing { public string t, id, s, title; public float x, y, z, yaw, w, h, x1, y1, z1, ph; public int n, m, lvl, gx, gy; public bool ax; public string[] lines; public float[] arrive; }
     [System.Serializable] class CSPlan { public RCBox[] boxes; public CSThing[] things; public RCRoom[] rooms; public CSBeam beam; }
 
     static Material dSand, dBronze, dGilt, dPlaster, dSunCore, dSunHalo, dSunBowl;

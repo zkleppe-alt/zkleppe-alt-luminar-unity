@@ -139,6 +139,7 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
         if (style == 3) { RootUpdate(Time.deltaTime); return; }
         if (style == 4) { FireUpdate(Time.deltaTime); return; }
         if (style == 5) { FrostUpdate(Time.deltaTime); return; }
+        if (style == 6) { CharUpdate(Time.deltaTime); return; }
 
         float dt = Time.deltaTime;
         timer -= dt;
@@ -1404,6 +1405,167 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
 
             case Beat.Roar:
                 if (timer <= 0f) { Enter(Beat.Approach, 20f / 60f); Status = "It glides toward you, the cold coming off it like smoke."; }
+                break;
+        }
+
+        if (motor.isGrounded && verticalSpeed < 0f) verticalSpeed = -2f;
+        verticalSpeed -= 17f * T_ * dt;
+        step.y = verticalSpeed * dt;
+        motor.Move(step);
+    }
+    // ---------- the Char Demon (Ashfield, bossfight.js chapel 6 and the brothers' notes) ----------
+    // A hulk of clinker and coal, split with fire, horns like bellows-nozzles. Its moves, from the brothers' notes: the charge
+    // (it lowers itself and charges, and cannot turn once committed: break sideways at the last moment; the tell is very
+    // short); the summon (it calls lesser things up out of the floor: kill them quickly, or they pin you for the next one);
+    // the spread (a ring of bolts in every direction at once: close in, be inside the ring when it opens); the volley (bolts
+    // down its facing: step out of the line). Read the tell, not the blow; strike after it has committed.
+    enum ChMove { None, Charge, Summon, Spread, Volley }
+    ChMove chmove; float chRun;
+
+    void CharSummon()
+    {
+        if (shoots == null || shoots.Length == 0 || shootSpots == null || shootSpots.Length == 0) return;
+        int alive = 0; foreach (var sh in shoots) if (sh != null && sh.gameObject.activeSelf && sh.Health != null && sh.Health.Alive) alive++;
+        int want = Mathf.Min(Phase == 3 ? 3 : 2, 4 - alive);
+        for (int n = 0; n < want; n++)
+        {
+            LuminarClaw free = null;
+            foreach (var sh in shoots) if (sh != null && (!sh.gameObject.activeSelf || !sh.Health.Alive)) { free = sh; break; }
+            if (free == null) return;
+            Vector3 best = shootSpots[0]; float near = float.MaxValue;   // up out of the floor round the knight, not on him
+            foreach (var q in shootSpots)
+            {
+                float d = (q - player.transform.position).sqrMagnitude;
+                if (d < 2.5f * 2.5f) continue;
+                bool taken = false; foreach (var sh in shoots) if (sh != null && sh.gameObject.activeSelf && sh.Health.Alive && (sh.transform.position - q).sqrMagnitude < 1f) taken = true;
+                if (!taken && d < near) { near = d; best = q; }
+            }
+            var cc = free.GetComponent<CharacterController>(); if (cc != null) cc.enabled = false;
+            free.transform.position = best; if (cc != null) cc.enabled = true;
+            free.gameObject.SetActive(true); free.Health.SetHP(free.Health.maxHP);
+        }
+        LuminarJournal.Toast("Things climb up out of the floor, glowing at the seams. Kill them quickly.");
+    }
+
+    int CharAlive()
+    {
+        int alive = 0; if (shoots != null) foreach (var sh in shoots) if (sh != null && sh.gameObject.activeSelf && sh.Health != null && sh.Health.Alive) alive++;
+        return alive;
+    }
+
+    void CharUpdate(float dt)
+    {
+        timer -= dt;
+        BoltTick(dt);
+        float hp = (float)guardianHealth.HP / guardianHealth.maxHP;
+        if (hp < 0.35f) enraged = true;
+        if (Phase < 3 && hp < (Phase == 1 ? 0.66f : 0.33f) && beat != Beat.Tell && beat != Beat.Roar && volleyLeft == 0 && chRun <= 0f)
+        {
+            Phase++; chmove = ChMove.None; Enter(Beat.Roar, 84f / 60f);
+            Status = Phase == 2 ? "Phase 2: It burns hotter. More bolts in every throw." : "Phase 3: The whole nave is burning!";
+        }
+        Vector3 delta = player.transform.position - Guardian.position;
+        float height = Mathf.Abs(delta.y); delta.y = 0f;
+        float gap = delta.magnitude;
+        float quick = Phase == 3 ? 0.85f : 1f;
+        Vector3 step = Vector3.zero;
+
+        if (volleyLeft > 0 && Time.time >= volleyAt)
+        {
+            volleyLeft--; volleyAt = Time.time + 0.13f;
+            Bolt(Guardian.position + Vector3.up * 1.3f + lockDir * 0.9f, lockDir * 12f);
+            if (volleyLeft == 0 && lashLine != null) lashLine.gameObject.SetActive(false);
+        }
+
+        switch (beat)
+        {
+            case Beat.Approach:
+                if (gap > 0.001f) Guardian.rotation = Quaternion.Slerp(Guardian.rotation, Quaternion.LookRotation(delta), dt * 5f);
+                if (gap > 2.0f * T_) step = delta.normalized * Mathf.Min(0.035f * 60f * T_ * dt, gap - 2.0f * T_);
+                if (timer > 0f || volleyLeft > 0) break;
+                float r = Random.value; bool few = CharAlive() == 0;
+                if (gap <= 2.6f * T_) chmove = r < 0.45f ? ChMove.Spread : r < 0.75f ? ChMove.Charge : (few ? ChMove.Summon : ChMove.Volley);
+                else chmove = r < 0.4f ? ChMove.Charge : r < 0.7f ? ChMove.Volley : (few ? ChMove.Summon : ChMove.Spread);
+                if (delta.sqrMagnitude > 0.01f) Guardian.rotation = Quaternion.LookRotation(delta);
+                switch (chmove)
+                {
+                    case ChMove.Charge:
+                        lockDir = delta.sqrMagnitude > 0.01f ? delta.normalized : Guardian.forward;
+                        if (lashLine != null)
+                        {
+                            lashLine.gameObject.SetActive(true); lashLine.rotation = Quaternion.LookRotation(lockDir);
+                            lashLine.position = new Vector3(Guardian.position.x, arenaMin.y + 0.06f, Guardian.position.z) + lockDir * (8f * T_ / 2f);
+                            lashLine.localScale = new Vector3(1.4f * T_, 0.02f, 8f * T_);
+                        }
+                        Enter(Beat.Tell, 16f / 60f * quick); Status = "It lowers its horns (break sideways, now!)"; break;
+                    case ChMove.Summon: Enter(Beat.Tell, 26f / 60f * quick); Status = "It strikes the floor, and the floor answers (kill what comes up, quickly)"; break;
+                    case ChMove.Spread:
+                        if (ring != null) { ring.gameObject.SetActive(true); ring.position = Guardian.position + Vector3.up * 0.06f; ring.localScale = new Vector3(1.5f * T_ * 2f, 0.02f, 1.5f * T_ * 2f); }
+                        Enter(Beat.Tell, 26f / 60f * quick); Status = "It swells with fire (close in: inside the ring, you're safe)"; break;
+                    case ChMove.Volley:
+                        lockDir = delta.normalized;
+                        if (lashLine != null)
+                        {
+                            lashLine.gameObject.SetActive(true); lashLine.rotation = Quaternion.LookRotation(lockDir);
+                            lashLine.position = new Vector3(Guardian.position.x, arenaMin.y + 0.06f, Guardian.position.z) + lockDir * (6f * T_ / 2f);
+                            lashLine.localScale = new Vector3(0.9f * T_, 0.02f, 6f * T_);
+                        }
+                        Enter(Beat.Tell, 18f / 60f * quick); Status = "It opens its maw down the line (step out of it, sideways!)"; break;
+                }
+                break;
+
+            case Beat.Tell:
+                if (timer > 0f) break;
+                if (chmove == ChMove.Charge)
+                {
+                    if (lashLine != null) lashLine.gameObject.SetActive(false);
+                    chargeHit = false; chRun = 9f * T_;
+                    Enter(Beat.Recover, 9f); Status = "The charge!";
+                    break;   // the run itself is in Recover, below
+                }
+                if (chmove == ChMove.Summon) { CharSummon(); Enter(Beat.Recover, 60f / 60f); Status = "It is spent a moment. Strike, or cut down what came up!"; }
+                else if (chmove == ChMove.Spread)
+                {
+                    if (ring != null) ring.gameObject.SetActive(false);
+                    int n = Phase == 1 ? 12 : Phase == 2 ? 16 : 20;
+                    float off = Random.value * 360f / n;
+                    for (int i = 0; i < n; i++)
+                    {
+                        Vector3 d = Quaternion.Euler(0, off + i * 360f / n, 0) * Vector3.forward;
+                        Bolt(Guardian.position + Vector3.up * 1.2f + d * 1.5f * T_, d * 7.5f);
+                    }
+                    Enter(Beat.Recover, 56f / 60f); Status = "The ring of fire flies out. Inside it, strike!";
+                }
+                else if (chmove == ChMove.Volley)
+                {
+                    volleyLeft = Phase == 3 ? 7 : 5; volleyAt = Time.time;
+                    Enter(Beat.Recover, 60f / 60f); Status = "The volley goes down the line. Strike from the side!";
+                }
+                chmove = ChMove.None;
+                break;
+
+            case Beat.Stagger:
+            case Beat.Recover:
+                if (chRun > 0f)   // the charge: straight, fast, committed; into a wall, and it is stuck a moment
+                {
+                    float d = Mathf.Min(chRun, 8f * T_ * dt);
+                    chRun -= d; step = lockDir * d;
+                    Vector3 rel = player.transform.position - Guardian.position; rel.y = 0;
+                    if (!chargeHit && rel.magnitude < 1.1f * T_ && height < 1.2f * T_) { chargeHit = true; Hit(1.5f, true); Status = "It runs you down!"; }
+                    if ((motor.collisionFlags & CollisionFlags.Sides) != 0) chRun = 0f;
+                    if (chRun <= 0f) { chRun = 0f; chmove = ChMove.None; timer = 1.3f; Status = "It's stuck at the charge's end, smoking. Strike now!"; }
+                    break;
+                }
+                if (timer <= 0f)
+                {
+                    chmove = ChMove.None;
+                    Enter(Beat.Approach, (Phase == 1 ? 40f : Phase == 2 ? 30f : 22f) / 60f);
+                    Status = "It comes on, cinders falling off it.";
+                }
+                break;
+
+            case Beat.Roar:
+                if (timer <= 0f) { Enter(Beat.Approach, 20f / 60f); Status = "It comes on, cinders falling off it."; }
                 break;
         }
 

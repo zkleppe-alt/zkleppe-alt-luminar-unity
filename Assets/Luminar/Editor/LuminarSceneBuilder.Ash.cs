@@ -96,9 +96,12 @@ public static partial class LuminarSceneBuilder
         glow.type = LightType.Point; glow.range = 3f; glow.intensity = 0.8f; glow.color = new Color(1f, 0.45f, 0.2f); glow.shadows = LightShadows.None;
         var u = new GameObject("The Cellar Door").AddComponent<LuminarUsePoint>();
         u.transform.SetParent(f.root, false); u.transform.localPosition = new Vector3(0, 0, 1.6f);
-        u.action = LuminarUsePoint.ActionKind.Talk; u.label = b.name; u.verb = "Look at"; u.speaker = b.name; u.reach = 2.4f;
+        u.action = LuminarUsePoint.ActionKind.Enter; u.label = "the cellar door (down into the cellars)"; u.verb = "Go down through"; u.reach = 2.4f;
+        u.scene = AshCellarsScene; u.arriveAt = "Cellar Stair Foot";
         u.lines = b.lines != null && b.lines.Length > 0 ? b.lines : new[] { "A cellar door in the ash." };
         points.Add(u);
+        var outside = new GameObject("The Cellar Door (outside)"); outside.transform.SetParent(f.root, false);
+        outside.transform.localPosition = new Vector3(0, 0.1f, 3.2f); outside.transform.localRotation = Quaternion.identity;
         var place = f.root.gameObject.AddComponent<LuminarPlace>(); place.placeName = b.name; place.radius = 6f;
     }
 

@@ -750,3 +750,55 @@ A tall granite nave, frosted, with snow-light in the clerestory and icicles on t
 - **Its claw.**
 
 General Lydia hangs in chains of ice over the altar. Her trial is on justification. **Lydia's Ring** is the reward (+3 attack, +4 defence, +15 health). The west door goes out to the cloister ("Chapel Arrival 5").
+
+## Ashfield's cellars (menu 21) and the chapel's nave (menu 22)
+
+These are chapter 7's dungeon and its last fight, and they give Gideon's Horn. In Ashfield, the Cellar Door by the cooper's ruin now takes you down (it used to be only a talk point).
+
+### The cellars (redrawn for a town that burned)
+
+`Tools/dungeons/ashcellars_plan.py` draws the plan, keeping the browser's puzzles and story; Gideon's tomb is the browser's own (`ash_browser.json`). `ashcellars.py` turns the plan into boxes (`Editor/Plans/ashcellars.json`), and `draw_grid_plan.py` draws `ash-cellars-plan.png`.
+
+- **The cooper's cellar:** down the cellar door, among his barrels.
+- **Cellar Row:** the soot-black brick vault that ran under the old high street, joining the town's cellars:
+  - the vintner's cellar and its racks;
+  - the ash-choked vault (Brother Hadad's banner; the horn clears it);
+  - the baker's cellar, where the old ovens breathe fire up through the floor, row by row;
+  - the coal-store, in the dark (the lantern);
+  - the chandlery.
+- **The Hearth-hall:**
+  - brick piers, and the hearth-folk's dead in brick niches, a flame cut at every tomb's head (Jael's is one);
+  - demons (clear them and the map alcove opens);
+  - the bellows-loft high in the east wall under an iron pulley (Lydia's Rope);
+  - the great door north to the brothers' rest and the nave; the locked door south and down.
+- **The burnt galleries:**
+  - the fall in the floor, crossed by the crook rings with the staff (fall in and climb the ladder on the near side);
+  - the listening gallery, where the boy Eli is;
+  - the Smoke Hall, with the Charred Warden, breathing floors, the brothers' three still wind-vanes in the smoke (ash chokes the third), a crumbling ledge out to the compass, and the great-key vault. Beat the Warden and the tomb stair opens.
+- **Gideon's tomb:** his vision and question. The lie: "the louder the fire, the surer the Spirit". The answer is Zechariah 4:6, "Not by might, nor by power, but by my spirit." He gives you the horn.
+
+**The breathing floors** (`LuminarEmbers`): each row flares and dies down in turn, as in the browser (heat = sin(t × 1.6 + phase), burning above 0.3). Standing on a flaring row costs 4% of your health every 0.45 s, but never kills. Once the chapel is free, they go out.
+
+**Gideon's Horn** (tool `horn`):
+- At a drift of ash (a tool gate), it blows the drift away.
+- At a wind-vane (a tool gate plus `LuminarVane`, a switch), it sets the vane turning.
+- When all three vanes turn, the smoke clears and the vault gate (a `LuminarLock`) opens.
+
+**Errands** (their givers are now in the village):
+- Old Naomi, by the Cinder Rest (q6a): Jael's tomb and her hearthstone.
+- Joab the bellows-man, at the Emberforge (q6b): his boy Eli.
+- Brother Hadad, at the chapel (q6c): the dove banner.
+
+### The nave (`AshfieldSanctum`)
+
+The chapel burned and did not fall. Its beams are charred and still smouldering, the windows glow red, and the General's fire banner hangs where the dove was.
+
+**The Char Demon** (encounter style 6, 670 HP, level 19):
+- **The charge:** a very short tell, then a straight run it can't turn out of. Break sideways; if it hits a wall it is stuck a moment.
+- **The summon:** cinder-things come up out of the floor near you. Kill them quickly.
+- **The spread:** a ring of fire bolts. Close in.
+- **The volley:** bolts straight down its facing. Step aside.
+
+General Gideon hangs in red-hot chains over the altar. His trial is on regeneration (the browser's answer, index 2). **Gideon's Sword** is the reward: +12 attack, in place of Aiden's +6. The west door goes out to the churchyard ("Chapel Arrival 6").
+
+A note on rebuilding the world: each run of `build_world.py` lowers a few of Crystalpeak's hillside cells by 0.8 m (their level feeds back into the terrain). Until that's fixed, keep the committed terrain and `crystalpeak.json` unless Crystalpeak itself changed.

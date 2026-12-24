@@ -4,7 +4,7 @@ using UnityEngine;
 // A chest: E opens it (once; the save remembers). Inside: a small key, the great key, the map, the compass, gold or a draught.
 public sealed class LuminarChest : MonoBehaviour
 {
-    public enum Contents { SmallKey, BossKey, Map, Compass, Gold, Potion, AidenBlade, MiriamArmour, CalebGauntlets, DeborahHelm, JosiahCloak, LydiaRing }
+    public enum Contents { SmallKey, BossKey, Map, Compass, Gold, Potion, AidenBlade, MiriamArmour, CalebGauntlets, DeborahHelm, JosiahCloak, LydiaRing, GideonSword }
     public string dungeon = "cata0";
     public string id;
     public Contents contents;
@@ -82,6 +82,12 @@ public sealed class LuminarChest : MonoBehaviour
                 if (knight != null) { LuminarProgress.Recalc(knight); gold = LuminarProgress.AddGold(knight, gold); }
                 title = "Lydia's Ring";
                 say = new[] { "Her ring, laid at the altar's foot: plain gold, warm from the altar-candle, a coil of rope cut round it.", $"“Wear it, knight. The abbot put it on my hand the night I was pardoned, and I never once let myself believe it. Believe it for me.” (+3 attack, +4 defence, +15 health, +{gold} gold)" };
+                break;
+            case Contents.GideonSword:
+                LuminarStory.SetFlag("gear:gideon-sword");
+                if (knight != null) { LuminarProgress.Recalc(knight); gold = LuminarProgress.AddGold(knight, gold); }
+                title = "Gideon's Sword";
+                say = new[] { "His sword, laid at the altar's foot: plain steel, the grip bound in leather gone dark with handling, a ram's horn cut on the pommel. It is cool to the touch.", $"“Take it, knight. I swung it loudest of anyone in the valley. Swing it when you're sent, and not before.” (+12 attack in place of Aiden's +6, +{gold} gold)" };
                 break;
             case Contents.Potion:
                 if (knight != null) knight.potions++;

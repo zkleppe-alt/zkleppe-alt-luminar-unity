@@ -694,6 +694,49 @@
    "face": 5.7
   },
   {
+   "name": "Old Naomi",
+   "look": "elder",
+   "at": "The Cinder Rest",
+   "lines": [
+    "My grandmother Jael kept the hearth of the old inn for sixty years. The whole valley warmed its hands at it.",
+    "The new inn's fire is a good fire. It isn't hers."
+   ],
+   "offset": [
+    -7.0,
+    -7.0
+   ],
+   "face": 45.0
+  },
+  {
+   "name": "Joab the bellows-man",
+   "look": "peasant",
+   "at": "The Emberforge",
+   "lines": [
+    "I work the forge bellows. Forty years. My father worked the great bellows under the market, before the fire.",
+    "My boy Eli keeps going off on his own. Listening, he says. To what, I ask him."
+   ],
+   "work": true,
+   "offset": [
+    -7.0,
+    3.0
+   ],
+   "face": 113.2
+  },
+  {
+   "name": "Brother Hadad",
+   "look": "brother",
+   "at": "Ashfield Chapel",
+   "lines": [
+    "The General had the dove taken down off the chapel wall and his own banner put up. A fire. Just a fire.",
+    "The dove's still down in the cellars, I think. Under the ash."
+   ],
+   "offset": [
+    12.0,
+    -10.0
+   ],
+   "face": 309.8
+  },
+  {
    "name": "A survivor",
    "look": "peasant",
    "at": "The New Well",
@@ -1599,7 +1642,10 @@
     -80.0,
     24.0
    ]
-  ]
+  ],
+  "ridges": [],
+  "trenches": [],
+  "pits": []
  },
  "trees": [
   [

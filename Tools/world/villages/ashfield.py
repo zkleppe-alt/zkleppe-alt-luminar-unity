@@ -91,6 +91,15 @@ v.folk("Little Abijah", "child", "The Old Cooper's Ruin", near=(-56.0, 26.0), fa
     after=["The cooper’s door was open and the brothers went down with lamps! Can I go down? Mama says no."])
 v.folk("Ploughman Eber", "peasant", "The Ash Field", near=(-6.0, -62.0), face_to=(10, -78), work=True, lines=["Ash makes good soil, they say. Give it fifteen years. Well — it’s been fifteen years. Look at the barley come up."])
 v.folk("Brother Ard", "brother", "Ashfield Chapel", near=(-10.0, 34.0), face_to=(-8, 54), lines=["I sweep the ash off the chapel steps each morning. It blows back. I sweep it again. That is what faith looks like in Ashfield."])
+v.folk("Old Naomi", "elder", "The Cinder Rest", near=(27.0, 17.0), face_to=(34, 24), lines=[
+    "My grandmother Jael kept the hearth of the old inn for sixty years. The whole valley warmed its hands at it.",
+    "The new inn's fire is a good fire. It isn't hers."])
+v.folk("Joab the bellows-man", "peasant", "The Emberforge", near=(57.0, -1.0), face_to=(64, -4), work=True, lines=[
+    "I work the forge bellows. Forty years. My father worked the great bellows under the market, before the fire.",
+    "My boy Eli keeps going off on his own. Listening, he says. To what, I ask him."])
+v.folk("Brother Hadad", "brother", "Ashfield Chapel", near=(4.0, 44.0), face_to=(-8, 54), lines=[
+    "The General had the dove taken down off the chapel wall and his own banner put up. A fire. Just a fire.",
+    "The dove's still down in the cellars, I think. Under the ash."])
 v.folk("A survivor", "peasant", "The New Well", near=(30.0, -2.0), face_to=(34, -6), lines=["The mountain burns, but we endure.", "Faith is what the fire could not take."])
 v.folk("A rebuilder", "peasantF", "The New Well", near=(40.0, 0.0), face_to=(34, -6), lines=["We rebuild, stone by blackened stone."])
 

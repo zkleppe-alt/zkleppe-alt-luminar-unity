@@ -9,7 +9,7 @@ fig.patch.set_facecolor("#16181c")
 MARK = {"C": ("#e8b84a", "chest"), "Q": ("#ffd24a", "great chest"), "t": ("#c9c2b0", "tablet"), "k": ("#9fb7d8", "book"), "p": ("#d0483a", ""), "c": ("#d0483a", ""), "b": ("#d0483a", ""), "s": ("#d0483a", ""),
         "m": ("#ff2d2d", "warden"), "O": ("#8b8f98", ""), "T": ("#a69c8c", ""), "q": ("#ff9d2e", "pulley"), "U": ("#fff3a8", "sun"), "e": ("#c48a3a", "bracket"), "o": ("#e0a84a", "disc"),
         "W": ("#b07a5a", "cracked"), "H": ("#8a6a48", ""), "|": ("#5a8a5a", ""), "F": ("#ff8a3a", ""), "l": ("#ffcc66", ""), "A": ("#ffffff", "tomb"), "S": ("#7ad0ff", "in"), "N": ("#7ad0ff", "nave"),
-        "v": ("#7ad0ff", "down"), "u": ("#7ad0ff", "up"), "r": ("#6a8a3a", "roots"), "a": ("#9a948c", "ash"), "x": ("#c87a3a", "rod"), "f": ("#9ad8ff", "storm"), "P": ("#d8b060", "plate"), "B": ("#b0a48c", "block")}
+        "v": ("#7ad0ff", "down"), "u": ("#7ad0ff", "up"), "r": ("#6a8a3a", "roots"), "a": ("#9a948c", "ash"), "x": ("#c87a3a", "rod"), "f": ("#9ad8ff", "storm"), "P": ("#d8b060", "plate"), "B": ("#b0a48c", "block"), "R": ("#d8d8e0", "ring"), "y": ("#7ad8a0", "vane"), "%": ("#b8864a", "crumble")}
 for li, (D, ax) in enumerate(zip(L, axes)):
     rows = D["rows"]; H = len(rows); W = max(len(r) for r in rows)
     raised = D.get("raised", []) + [dict(r=q["r"], h=(q["h0"] + q["h1"]) / 2) for q in D.get("ramps", [])]
@@ -26,6 +26,8 @@ for li, (D, ax) in enumerate(zip(L, axes)):
             hh = h_at(x, y); g = 0.32 + 0.06 * hh
             col = (g * 0.9, g * 0.95, g * 1.05)
             if c == "_": col = (0.62, 0.82, 0.95)
+            if c == "h": col = (0.78, 0.3, 0.12)
+            if c == "X": col = (0.06, 0.04, 0.04)
             if c in "LG": col = (0.75, 0.55, 0.25) if c == "L" else (0.95, 0.8, 0.3)
             if c.isdigit(): col = (0.55, 0.55, 0.62)
             if dk and dk[0] <= x <= dk[2] and dk[1] <= y <= dk[3]: col = tuple(v * 0.45 for v in col)
@@ -37,5 +39,6 @@ for li, (D, ax) in enumerate(zip(L, axes)):
                                                  bbox=dict(boxstyle="round,pad=0.2", fc="#000000aa", ec="none"))
     ax.set_xlim(0, W); ax.set_ylim(-H, 0); ax.set_aspect("equal"); ax.axis("off"); ax.set_title(D["name"], color="white")
 fig.suptitle(title, color="white", fontsize=14)
-fig.text(0.01, 0.01, "orange square: pulley (Lydia's rope)   pale blue: ice   red: demons   gold: chests   brighter floor = higher   dim box = in the dark (lantern)", color="#ccc", fontsize=8)
+import os
+fig.text(0.01, 0.01, os.environ.get("LEGEND") or "orange square: pulley (Lydia's rope)   pale blue: ice   red: demons   gold: chests   brighter floor = higher   dim box = in the dark (lantern)", color="#ccc", fontsize=8)
 fig.savefig(out, dpi=110, bbox_inches="tight", facecolor=fig.get_facecolor())
