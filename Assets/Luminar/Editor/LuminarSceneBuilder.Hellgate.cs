@@ -28,6 +28,9 @@ public static partial class LuminarSceneBuilder
     static void CircleWall(Transform parent, VBuilding b, Terrain terrain, int wallLayer, List<LuminarUsePoint> points)
     {
         HellgateMaterials();
+        bool royal = b.style == "royal";   // Stormgate's: pale limestone, royal blue, the gates whole and standing open
+        Material keepA = hgAshlar, keepD = hgAshlarDark, keepB = hgBronze;
+        if (royal) { StormgateMaterials(); hgAshlar = b.ashlar ? sgAshlar : sgStone; hgAshlarDark = sgStoneDark; hgBronze = sgBronze; }
         var root = new GameObject(b.name).transform; root.SetParent(parent, false);
         Vector3 F = Centre(b.fx, b.fz);
         float R = b.r, T = b.t > 0 ? b.t : 3.2f, hiY = VY(b.h1), loY = VY(b.h0);
@@ -46,6 +49,8 @@ public static partial class LuminarSceneBuilder
             float top = b.broken ? hiY + 0.4f + (float)rnd.NextDouble() * 1.6f : hiY;
             float bottom = Mathf.Min(Mathf.Min(loY, outside), inside) - 1.5f;
             if (b.level_gate && atGate) continue;   // the Outer Gate: the road runs through on the ground
+            bool inGap = b.gaps != null && System.Array.Exists(b.gaps, gp => Mathf.Abs(Mathf.DeltaAngle(am, gp)) < Mathf.Rad2Deg * (b.level_gate ? 3.8f : 6.2f) / R);
+            if (inGap && b.level_gate) continue;   // another gate's gatehouse stands here
             Box("Wall", Arc(F, R - T / 2, am, (top + bottom) / 2), new Vector3(len, top - bottom, T), am, hgAshlar);
             // a battered foot, and a string course under the parapet
             float foot = Mathf.Min(loY + 2.2f, top - 1.0f);
@@ -53,6 +58,7 @@ public static partial class LuminarSceneBuilder
             Box("String Course", Arc(F, R + 0.12f, am, hiY - 0.35f), new Vector3(len, 0.25f, 0.3f), am, hgAshlarDark, false);
             // the parapet on the outer edge, merlons on it; none at the stair's head
             if (atGate && !b.level_gate) continue;
+            if (inGap) continue;   // a retaining wall's opening in its parapet (Stormgate's King's Balcony)
             if (b.broken && rnd.NextDouble() < 0.3) continue;
             Box("Parapet", Arc(F, R - 0.3f, am, top + 0.5f), new Vector3(len, 1.0f, 0.6f), am, hgAshlar);
             int merl = Mathf.Max(1, Mathf.RoundToInt(len / 1.5f));
@@ -69,7 +75,7 @@ public static partial class LuminarSceneBuilder
         {
             float g = GroundAt(terrain, Arc(F, R + 2.5f, tb, 0));
             float bottom = Mathf.Min(g, loY) - 1.0f, top = hiY + (b.broken ? 2.5f : 4.5f) + (float)rnd.NextDouble() * 1.2f;
-            bool ruined = rnd.NextDouble() < 0.35;
+            bool ruined = !royal && rnd.NextDouble() < 0.35;
             if (ruined) top -= 2.5f;
             Box("Tower", Arc(F, R + 0.4f, tb, (top + bottom) / 2), new Vector3(6.0f, top - bottom, 6.2f), tb, hgAshlar);
             Box("Tower Cap", Arc(F, R + 0.4f, tb, top + 0.15f), new Vector3(6.4f, 0.3f, 6.6f), tb, hgAshlarDark, false);
@@ -82,6 +88,15 @@ public static partial class LuminarSceneBuilder
                     Box("Tower Merlon", p, new Vector3(0.8f, 0.9f, 0.4f), tb, hgAshlar, false);
                 }
             Box("Tower Slit", Arc(F, R + 3.52f, tb, hiY - 2.0f), new Vector3(0.3f, 1.4f, 0.04f), tb, vGlass, false);
+            if (royal)   // a blue cap and a banner on every tower of the capital
+            {
+                var cap = new GameObject("Tower Roof"); cap.transform.SetParent(root, false); cap.transform.position = Arc(F, R + 0.4f, tb, top + 1.2f);
+                cap.transform.rotation = Quaternion.Euler(0, tb + 45f, 0); cap.transform.localScale = new Vector3(6.2f, 4.2f, 6.2f);
+                cap.AddComponent<MeshFilter>().sharedMesh = ConeMesh(4); cap.AddComponent<MeshRenderer>().sharedMaterial = sgBlue;
+                Box("Tower Banner", Arc(F, R + 3.56f, tb, hiY - 4.4f), new Vector3(1.4f, 3.6f, 0.05f), tb, sgBlue, false);
+                Box("Banner Cross", Arc(F, R + 3.6f, tb, hiY - 4.0f), new Vector3(0.18f, 1.6f, 0.03f), tb, sgGold, false);
+                Box("Banner Cross Arm", Arc(F, R + 3.6f, tb, hiY - 3.7f), new Vector3(0.8f, 0.18f, 0.03f), tb, sgGold, false);
+            }
         }
         // the gate: at a stair's head, two piers and an arch over the gap in the parapet; at ground level (the Outer Gate),
         // two gate towers, the arch, one leaf of the gate fallen
@@ -102,9 +117,19 @@ public static partial class LuminarSceneBuilder
                 Box("Gate Arch", Arc(F, R - T / 2, ab, hiY + 5.6f + Mathf.Sin(t * Mathf.PI) * 0.8f + 1.2f), new Vector3(Mathf.Deg2Rad * 2 * gx * R / 7f + 0.05f, 1.2f + (1 - Mathf.Sin(t * Mathf.PI)) * 1.0f, T + 0.6f), ab, k % 2 == 0 ? hgAshlar : hgAshlarDark, false);
             }
             Box("Over the Gate", Arc(F, R - T / 2, gate, hiY + 8.2f), new Vector3(Mathf.Deg2Rad * 2 * gx * R + 1f, 2.2f, T + 0.6f), gate, hgAshlar);
-            Box("The Fallen Leaf", Arc(F, R + 1.8f, gate + gx * 0.5f, g0 + 0.25f), new Vector3(3.0f, 0.4f, 5.0f), gate + 20f, hgBronze);
-            Box("The Hanging Leaf", Arc(F, R - T + 0.6f, gate - gx * 0.75f, g0 + 2.8f), new Vector3(0.35f, 5.6f, 3.2f), gate + 60f, hgBronze, false);
-            var mark = new GameObject("Hellgate Outer Gate (outside)"); mark.transform.SetParent(root, false); mark.transform.position = Arc(F, R + 8f, gate, g0);
+            if (royal)   // the Great Gate's leaves, whole, standing open against the passage walls; the royal arms over the arch
+            {
+                foreach (int s in new[] { -1, 1 }) Box("Gate Leaf (open)", Arc(F, R - T + 0.2f, gate + s * gx * 0.92f, g0 + 3.0f), new Vector3(0.35f, 6.0f, 3.4f), gate + s * 80f, hgBronze, false);
+                Box("The Royal Arms", Arc(F, R + 0.35f, gate, hiY + 7.2f), new Vector3(2.4f, 2.8f, 0.12f), gate, sgBlue, false);
+                Box("The Royal Arms (cross)", Arc(F, R + 0.42f, gate, hiY + 7.3f), new Vector3(0.36f, 2.0f, 0.06f), gate, sgGold, false);
+                Box("The Royal Arms (cross arm)", Arc(F, R + 0.42f, gate, hiY + 7.7f), new Vector3(1.4f, 0.36f, 0.06f), gate, sgGold, false);
+            }
+            else
+            {
+                Box("The Fallen Leaf", Arc(F, R + 1.8f, gate + gx * 0.5f, g0 + 0.25f), new Vector3(3.0f, 0.4f, 5.0f), gate + 20f, hgBronze);
+                Box("The Hanging Leaf", Arc(F, R - T + 0.6f, gate - gx * 0.75f, g0 + 2.8f), new Vector3(0.35f, 5.6f, 3.2f), gate + 60f, hgBronze, false);
+            }
+            var mark = new GameObject(royal ? b.name + " Great Gate (outside)" : "Hellgate Outer Gate (outside)"); mark.transform.SetParent(root, false); mark.transform.position = Arc(F, R + 8f, gate, g0);
         }
         else
         {
@@ -139,6 +164,7 @@ public static partial class LuminarSceneBuilder
         }
         var place = root.gameObject.AddComponent<LuminarPlace>(); place.placeName = b.name; place.radius = 6f;
         root.position = root.position;   // (the pieces are placed in world space)
+        if (royal) { hgAshlar = keepA; hgAshlarDark = keepD; hgBronze = keepB; }
     }
 
     // ---------- the old kings: standing on their plinths, or thrown down beside them ----------

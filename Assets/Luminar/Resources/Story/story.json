@@ -1783,21 +1783,38 @@
      "kind": "go",
      "who": "Stormgate",
      "skipIf": "chapel:7",
-     "text": "Take the road to Stormgate, the capital, where the Great River meets the sea."
+     "text": "Take the road to Stormgate, the capital on its hill where the Great River meets the sea."
     },
     {
      "kind": "go",
      "who": "Stormgate Cathedral",
      "skipIf": "chapel:7",
-     "text": "Cross the great square to the cathedral."
+     "text": "Climb the city: round the Lower City to the Royal Stair, round the Royal Circle to the Temple Stair, and up onto the Temple Mount to the cathedral."
+    },
+    {
+     "kind": "talk",
+     "who": "A royal guard",
+     "skipIf": "chapel:7",
+     "text": "The cathedral is barred. The monk on its steps says to ask the royal guard at the mausoleum on the Royal Circle.",
+     "lines": [
+      "The kings of Stormgate lie under the Royal Circle, and their guard with them. The stair goes down inside the mausoleum.",
+      "At night I hear singing down there, knight, and something under it like thunder. And the King goes down to the cathedral doors and stands there with the air crackling round him.",
+      "If there's a way up into the cathedral that isn't through its doors, it's down there. Mind yourself."
+     ]
+    },
+    {
+     "kind": "go",
+     "who": "The Royal Mausoleum",
+     "skipIf": "chapel:7",
+     "text": "Go to the Royal Mausoleum on the Royal Circle, behind it the King's Balcony over the Grand Courtyard."
     },
     {
      "kind": "chapel",
      "chapel": 7,
-     "text": "Find the way into the cathedral and free General Ruth. (The capital’s way in is built next.)"
+     "text": "Go down through the royal crypt and free General Ruth. (The royal crypt is built next.)"
     }
    ],
-   "journal": "Stormgate’s cathedral is barred, and its seven bells have been silent since the dark came. The whole capital prays outside its doors.",
+   "journal": "Stormgate's cathedral on its Temple Mount is barred, and its seven bells have been silent since the dark came. The whole capital prays outside its doors. The kings of Stormgate are buried in a crypt under the Royal Circle, reached by a stair inside the Royal Mausoleum.",
    "xp": 140,
    "gold": 60,
    "next": "c9"

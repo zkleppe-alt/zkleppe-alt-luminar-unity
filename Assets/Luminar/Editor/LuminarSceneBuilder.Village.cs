@@ -16,7 +16,7 @@ public static partial class LuminarSceneBuilder
     [Serializable] class VRing { public float[] points, gate; public string flag; }   // the Homestead meadow's ring of trees, and its one gate
     [Serializable] class VForest { public float[] poly, clear; }                     // the forest round it: its edge (for the fog), and clear places (x, z, r)
     [Serializable] class VSquare { public float x, z, w, d, yaw; }
-    [Serializable] class VBuilding { public string kind, name, resident; public float x, z, yaw, w, d; public int storeys, sheep, row; public bool balcony, @sealed, water, small, yours, head, smoke, dry, hot, stilt, punt; public float side, deck, deckH, deckR, h0, h1; public string town, style, label, rig, flag, hi, h3; public float[] wheel, gang; public bool wc, rugs, roofTent, porch; public float[] cuts; public float fx, fz, r, t, gate; public float[] arc, stairs, towers; public bool level_gate, broken, fallen, dark; public string[] lines, signs; public VHome home; public VFolk[] folk; }
+    [Serializable] class VBuilding { public string kind, name, resident; public float x, z, yaw, w, d; public int storeys, sheep, row; public bool balcony, @sealed, water, small, yours, head, smoke, dry, hot, stilt, punt; public float side, deck, deckH, deckR, h0, h1; public string town, style, label, rig, flag, hi, h3; public float[] wheel, gang; public bool wc, rugs, roofTent, porch; public float[] cuts; public float fx, fz, r, t, gate; public float[] arc, stairs, towers; public bool level_gate, broken, fallen, dark; public float[] gaps; public bool envoy, ashlar; public string kind2, paving; public float level; public string[] lines, signs; public VHome home; public VFolk[] folk; }
     [Serializable] class VHome { public string id, trade; public string[] bedrooms; public VHomeFolk[] folk; public VHomeFind find; }
     [Serializable] class VHomeFolk { public string name, look, at; public string[] lines; }
     [Serializable] class VHomeFind { public string kind, who, give, journal, at; public string[] lines; }
@@ -1123,8 +1123,8 @@ public static partial class LuminarSceneBuilder
         bool flat = b.style == "adobe";   // Dusthaven: mud plaster, a flat roof you could walk, a parapet, turquoise doors
         // the look by the town (style): stone (Ironhold's miners' houses: grey stone, slate), harbour (whitewash and tile),
         // beach (the Strand: pale blue planks, shingles), tar (net lofts and the smokehouse: tarred boards, slate)
-        Material wallM = b.style switch { "stone" => tStone, "granite" => tStoneDark, "beach" => hBeach, "tar" => hTar, "tree" => vLog, "adobe" => dAdobe, "timber" => aFresh, "ash" => aSoot, "marsh" => vLogDark, "town" => vPlaster, _ => vPlaster };
-        Material roofM = b.style switch { "stone" => tSlate, "granite" => tSlate, "beach" => vShingle, "tar" => tSlate, "tree" => vShingle, "timber" => vShingle, "ash" => aCharred, "marsh" => vStraw, "town" => Matte("Capital Roof Blue", new Color(0.20f, 0.30f, 0.56f)), _ => vTerracotta };
+        Material wallM = b.style switch { "stone" => tStone, "granite" => tStoneDark, "beach" => hBeach, "tar" => hTar, "tree" => vLog, "adobe" => dAdobe, "timber" => aFresh, "ash" => aSoot, "marsh" => vLogDark, "town" => vPlaster, "noble" => (sgStone ?? vPlaster), _ => vPlaster };
+        Material roofM = b.style switch { "stone" => tSlate, "granite" => tSlate, "beach" => vShingle, "tar" => tSlate, "tree" => vShingle, "timber" => vShingle, "ash" => aCharred, "marsh" => vStraw, "town" => Matte("Capital Roof Blue", new Color(0.20f, 0.30f, 0.56f)), "noble" => (sgBlue ?? vTerracotta), _ => vTerracotta };
         bool inside = b.home != null && b.home.bedrooms != null && b.home.bedrooms.Length > 0;
         if (!inside && b.storeys > 1) H += (b.storeys - 1) * 3.4f;   // the tall net lofts
         float doorX = W * 0.12f;
@@ -2016,6 +2016,7 @@ public static partial class LuminarSceneBuilder
                 deckLift = b.deck;
                 stiltFloor = b.stilt && b.kind != "boardwalk" ? SeaY + 1.8f : float.NaN;
                 if (lay.forest != null && ForestPiece(root, b, c, terrain, wallLayer, points)) continue;   // the Forest of Disillusionment's own pieces
+                if (lay.look == "capital" && CapitalPiece(root, b, c, terrain, wallLayer, points)) continue;   // Stormgate's own pieces (Stormgate.cs)
                 switch (b.kind)
                 {
                     case "log": { LogHouse(root, b, c, terrain, wallLayer, points, out Vector3 seat, out Vector3 door); seats[b.name] = seat; doors[b.name] = door; break; }

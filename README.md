@@ -585,12 +585,7 @@ Menu 6 builds them all. The art is simple on purpose: every piece is the right s
   - The new quarter rises in fresh oak (style `timber`) round a new square: the Cinder Rest, the Emberforge, a house going up in its scaffolding, the crane and the saw-pit.
   - South of the road, the ash fields are being sown.
   - Chapter 7 runs: go to Ashfield, find the chapel, ask Widow Hagar, then reach the cellar door. The cellars come next.
-- **Stormgate (chapter 8):** the capital, where the Great River runs down through the city to the sea.
-  - A curtain wall with round towers circles the city. It has the North Gate, the East Gate, a river gate and a sea gate where the river passes, and the Harbour Stair, with stone steps down the cliff to the quay and the Royal Galley.
-  - The great square has the Capital Market Hall. The cathedral (taller tower) faces it from the south-east.
-  - The keep stands four storeys high on the castle hill in its own bailey. The Royal Way climbs to it in switchbacks (layout `RAMPS`: graded as one steady climb).
-  - The Gilded Gate Inn and the Guard Barracks are here, with townhouses (style `town`, blue roofs) on Guild Row, Harbour Street and Weavers' Lane over the river, reached by two bridges. Each townhouse has its citizen at home.
-  - Chapter 8 runs: go to Stormgate, then reach the cathedral. The way in comes next.
+- **Stormgate (chapter 8):** the King's city, restructured in Dec 2026 as "the Pinnacle of Luminar". See the section "Stormgate, the King's city" below.
 - **Shadowmere (chapter 9):** the marsh town on the south shore of the black mere.
   - On the dry rise stand the chapel, the old Knights' Hall and its watch tower. The landing below them has the Mistmarket and the Lantern Rest.
   - Houses stand on stilts out over the water (layout `stilt`), joined by the Lamp Walk boardwalk with a lamp on every length.
@@ -829,3 +824,64 @@ General Gideon hangs in red-hot chains over the altar. His trial is on regenerat
 **Still to come:** Gideon's spar at his tomb. Every general is meant to spar, so it waits for a pass over all of them.
 
 A note on rebuilding the world: each run of `build_world.py` lowers a few of Crystalpeak's hillside cells by 0.8 m (their level feeds back into the terrain). Until that's fixed, keep the committed terrain and `crystalpeak.json` unless Crystalpeak itself changed.
+
+## Stormgate, the King's city (chapter 8)
+
+Zak: "the Pinnacle of Luminar, the grandest feature of the kingdom in beauty and elegance and prosperity, but also humility and grace." He asked for:
+- the chapel and its courtyard at the highest point (Temple Mount, mixed with Viking and Roman architecture);
+- royal and noble housing and the throne room on the tier below;
+- a circular fortress city tiered up in a twirl, with a big courtyard on the first floor for parades, meetings and markets;
+- the mausoleum, with a balcony behind it over the courtyard for the king to address his people;
+- a grand harbour with the navy, walkable boats, and foreign dignitaries sailing in and out.
+
+**The ground:**
+- The hill is three full circles on one centre, set up in `plan.TERRACED["Stormgate"]` (`half` 180 makes them full rings). It now has `keep_sea`, which keeps the sea's own ground, and `dig`, which cuts the harbour basin below the Great Gate.
+- The Great River now bends west round the hill to the sea.
+- The Ashfield road ends at the North Gate; the Shadowmere road leaves from the East Gate.
+- Floors: the Lower City at 30 m, the Royal Circle at +14 m, the Temple Mount at +30 m.
+
+**The road twirls up anticlockwise:**
+1. In at the Great Gate (south), onto the Grand Courtyard.
+2. Round the Lower City by the east to the Royal Stair, under the Royal Arch (Micah 6:8).
+3. Round the Royal Circle past the King's Hall (north) to the Temple Stair (west).
+4. Up into the Temple court.
+
+**The walls:** they are Hellgate's `CircleWall` in the `royal` style:
+- pale limestone, blue tower caps and banners, the Great Gate whole and standing open, the royal arms over it;
+- the Temple Wall in honey-gold ashlar;
+- `gaps`: at a level gate, room for the other gates' gatehouses; on a retaining wall, an opening in the parapet for the King's Balcony.
+
+**Each tier** (Stormgate.cs, `CapitalPiece`):
+
+| Tier | What's there |
+|---|---|
+| Temple Mount | The summit paved edge to edge, with a great cross inlaid in the forecourt. The cathedral. The Royal Stoa (two rows of Roman columns under a steep oak-shingled Norse roof) round the south rim, over the city and the sea. The Laver on its twelve oxen (1 Kings 7). Olive trees. The Pinnacle of the Temple (Matthew 4:9). |
+| Royal Circle | The King's Hall. Six lords' houses (style `noble`) and the royal guardhouse. The Royal Gardens and the Queen's Garden. On the south arc, the Royal Mausoleum between two gardens of graves, and the King's Balcony behind it. |
+| Lower City | The Grand Courtyard, with the Fountain of the Ten, colonnades either side, the market stalls, a herald, and King Ethelred's statue. The Market Hall, the Gilded Gate Inn, the Guildhall, the barracks and training yard, the Royal Stables, and the 25 townhouses along the Ring Street. |
+| Harbour | The Harbour Stair down to the Royal Quay. The moles and the Harbour Light. The fleet, with walkable decks. The Envoys' Pier, the shipwrights' slip, the Customs House, warehouses, and Harbourmaster Joanna's house. |
+
+**The pieces in detail:**
+- **King's Hall:** the palace and throne room. A timber great hall of tarred oak staves on a stone podium, behind a Roman portico of eight columns with a pediment and the royal arms. It has a steep shingle roof with crossed bargeboards and gilt beasts' heads at the gables. Inside:
+  - two ranks of oak pillars carrying the ten village shields;
+  - iron wheels of candles, and a crimson runner to the dais;
+  - the throne under a blue canopy, with tapestries either side.
+
+  Before the cathedral is free, the Lord Chancellor keeps the hall and the throne is empty; afterwards, King Karl sits on it.
+- **Royal Mausoleum:** the browser's temple-tomb. A stepped plinth, a colonnade all round, a pediment, a drum and a dome with a gilt cross. Its bronze doors stand open on the stair down to the royal crypt (the crypt is built next).
+- **King's Balcony:** thrown out over the Royal Wall above the courtyard, on corbels. A marble balustrade, a blue canopy on four columns, a cross over it, and royal banners hanging down the wall beneath.
+- **Fountain of the Ten:** the ten villages' shields, all the same size (Galatians 3:28).
+- **King Ethelred:** the present king's father, in bronze on foot, bareheaded, holding his crown out (Psalm 115:1).
+- **The fleet:**
+  - the carracks Seraph and Gull at the quay, with gangplanks;
+  - the longships Constance and Shield of Hearthvale on the moorings.
+
+**The ship from over the sea** (`LuminarVoyage`):
+- She sails in through the harbour mouth to the Envoys' Pier, lies there about five minutes with her envoys on the pier, sails out, and comes back about four minutes later as another realm's ship.
+- The four embassies: the Sun of Sheba (1 Kings 10:7), the Wind of Tarshish, the Ophir Queen, and the Dove of Mistral. Each has its own sails, flag and envoy.
+- She is already in when you first arrive, and won't leave while you're aboard.
+
+**Chapter 8 now runs:**
+1. Go to Stormgate.
+2. Climb to the cathedral.
+3. Ask the royal guard at the mausoleum.
+4. Go to the mausoleum. The royal crypt is next.

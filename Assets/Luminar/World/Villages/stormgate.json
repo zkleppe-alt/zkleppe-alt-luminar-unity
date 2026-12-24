@@ -1,34 +1,417 @@
 {
  "village": "Stormgate",
  "centre": [
-  1482.0,
-  36.74,
-  1014.6
+  1532.2,
+  30.0,
+  1080.7
  ],
  "look": "capital",
- "sea": -16.74,
+ "sea": -10.0,
  "square": {
-  "x": 22.0,
-  "z": 4.0,
-  "w": 36.0,
-  "d": 28.0,
+  "x": 0.0,
+  "z": -113.0,
+  "w": 58.0,
+  "d": 30.0,
   "yaw": 0.0
  },
  "buildings": [
   {
-   "kind": "well",
-   "name": "The Great Fountain",
-   "x": 22.0,
-   "z": 4.0,
+   "kind": "circlewall",
+   "name": "The Curtain Wall",
+   "x": 0.0,
+   "z": -140.0,
+   "yaw": 180.0,
+   "w": 4.0,
+   "d": 3.2,
+   "fx": 0.0,
+   "fz": 0.0,
+   "r": 140,
+   "arc": [
+    0,
+    360
+   ],
+   "h0": -3.0,
+   "h1": 9.0,
+   "gate": 180.0,
+   "t": 3.2,
+   "level_gate": true,
+   "gaps": [
+    0.0,
+    45.0
+   ],
+   "style": "royal",
+   "towers": [
+    20,
+    60,
+    80,
+    100,
+    120,
+    140,
+    160,
+    200,
+    220,
+    240,
+    260,
+    280,
+    300,
+    320,
+    340
+   ]
+  },
+  {
+   "kind": "circlewall",
+   "name": "The Royal Wall",
+   "x": 74.48,
+   "z": 43.0,
+   "yaw": 60.0,
+   "w": 4.0,
+   "d": 3.2,
+   "fx": 0.0,
+   "fz": 0.0,
+   "r": 86,
+   "arc": [
+    0,
+    360
+   ],
+   "h0": 0.0,
+   "h1": 14.0,
+   "gate": 60.0,
+   "t": 3.2,
+   "stairs": [
+    74.69
+   ],
+   "style": "royal",
+   "gaps": [
+    180.0
+   ],
+   "towers": [
+    15,
+    105,
+    150,
+    195,
+    240,
+    285,
+    330
+   ]
+  },
+  {
+   "kind": "circlewall",
+   "name": "The Temple Wall",
+   "x": -39.84,
+   "z": -23.0,
+   "yaw": 240.0,
+   "w": 4.0,
+   "d": 3.2,
+   "fx": 0.0,
+   "fz": 0.0,
+   "r": 46,
+   "arc": [
+    0,
+    360
+   ],
+   "h0": 14.0,
+   "h1": 30.0,
+   "gate": 240.0,
+   "t": 3.2,
+   "stairs": [
+    270.74
+   ],
+   "ashlar": true,
+   "style": "royal",
+   "towers": [
+    135.0
+   ]
+  },
+  {
+   "kind": "templecourt",
+   "name": "The Temple Court",
+   "x": 0.0,
+   "z": -6.0,
+   "yaw": 180.0,
+   "w": 70.0,
+   "d": 56.0,
+   "level": 30.0,
+   "paving": "temple",
+   "no_pad": true
+  },
+  {
+   "kind": "chapel",
+   "name": "Stormgate Cathedral",
+   "x": 0.0,
+   "z": 14.0,
+   "yaw": 180.0,
+   "w": 22.4,
+   "d": 38.4,
+   "style": "cathedral"
+  },
+  {
+   "kind": "stoa",
+   "name": "The Royal Stoa",
+   "x": 0.0,
+   "z": -41.0,
    "yaw": 0.0,
-   "w": 3.0,
-   "d": 3.0
+   "w": 4.0,
+   "d": 5.0,
+   "fx": 0.0,
+   "fz": 0.0,
+   "r": 41.0,
+   "arc": [
+    118,
+    232
+   ],
+   "level": 30.0
+  },
+  {
+   "kind": "well",
+   "name": "The Laver",
+   "x": 0.0,
+   "z": -26.0,
+   "yaw": 0.0,
+   "w": 4.0,
+   "d": 4.0,
+   "level": 30.0,
+   "style": "laver"
+  },
+  {
+   "kind": "lookout",
+   "name": "The Pinnacle of the Temple",
+   "x": 28.99,
+   "z": -28.99,
+   "yaw": 135.0,
+   "w": 6.0,
+   "d": 6.0,
+   "level": 30.0,
+   "no_pad": true,
+   "lines": [
+    "The south-east corner of the Temple Mount, the highest point of the city walls: the whole realm's south below you. The harbour, the fleet, the sea to the isles, the Heights to the east, the river to the west.",
+    "“All these things will I give thee, if thou wilt fall down and worship me.” — Matthew 4:9. The tempter brought the Lord to a pinnacle like this one. He would not have it on those terms."
+   ]
+  },
+  {
+   "kind": "tree",
+   "name": "Olive Tree 1",
+   "x": -12.68,
+   "z": -27.19,
+   "yaw": 0.0,
+   "w": 1.0,
+   "d": 1.0,
+   "level": 30.0,
+   "kind2": "olive"
+  },
+  {
+   "kind": "tree",
+   "name": "Olive Tree 2",
+   "x": 12.68,
+   "z": -27.19,
+   "yaw": 0.0,
+   "w": 1.0,
+   "d": 1.0,
+   "level": 30.0,
+   "kind2": "olive"
+  },
+  {
+   "kind": "greathall",
+   "name": "The King's Hall",
+   "x": 0.0,
+   "z": 62.0,
+   "yaw": 0.0,
+   "w": 28.0,
+   "d": 15.0,
+   "resident": "King Karl",
+   "lines": [
+    "The King's Hall: a great timber hall on a stone podium, its roof-ridges carved at the ends, a portico of stone columns before its doors.",
+    "“Open to every subject who would be heard,” is cut over the door. King Ethelred's rule, and his son's."
+   ]
+  },
+  {
+   "kind": "manor",
+   "name": "Lord Edmund's House",
+   "x": 21.73,
+   "z": 53.78,
+   "yaw": 22.0,
+   "w": 10.0,
+   "d": 8.0,
+   "storeys": 3
+  },
+  {
+   "kind": "manor",
+   "name": "Lady Abigail's House",
+   "x": -29.0,
+   "z": 50.23,
+   "yaw": 330.0,
+   "w": 10.0,
+   "d": 8.0,
+   "storeys": 3
+  },
+  {
+   "kind": "manor",
+   "name": "The Chancellor's House",
+   "x": -50.23,
+   "z": 29.0,
+   "yaw": 300.0,
+   "w": 10.0,
+   "d": 8.0,
+   "storeys": 3
+  },
+  {
+   "kind": "manor",
+   "name": "Lord Hal's House",
+   "x": 57.12,
+   "z": -10.07,
+   "yaw": 100.0,
+   "w": 10.0,
+   "d": 8.0,
+   "storeys": 3
+  },
+  {
+   "kind": "manor",
+   "name": "The Admiral's House",
+   "x": 47.51,
+   "z": -33.27,
+   "yaw": 125.0,
+   "w": 10.0,
+   "d": 8.0,
+   "storeys": 3
+  },
+  {
+   "kind": "manor",
+   "name": "The Steward's House",
+   "x": -58.0,
+   "z": -0.0,
+   "yaw": 270.0,
+   "w": 10.0,
+   "d": 8.0,
+   "storeys": 3
+  },
+  {
+   "kind": "mausoleum",
+   "name": "The Royal Mausoleum",
+   "x": 0.0,
+   "z": -64.0,
+   "yaw": 0.0,
+   "w": 13.0,
+   "d": 11.0,
+   "lines": [
+    "A marble temple-tomb on a stepped plinth, a colonnade all round, a drum and a dome with a gilt cross.",
+    "Over the door: THE KINGS OF STORMGATE. “I am the resurrection, and the life.”"
+   ]
+  },
+  {
+   "kind": "balcony",
+   "name": "The King's Balcony",
+   "x": 0.0,
+   "z": -87.0,
+   "yaw": 180.0,
+   "w": 12.0,
+   "d": 5.0,
+   "level": 14.0,
+   "lines": [
+    "A balcony thrown out from the Royal Wall over the Grand Courtyard, its balustrade of white stone, a canopy over it on four columns, the royal banners hanging down the wall beneath.",
+    "From here the king speaks to his people. The whole courtyard can hear a man who does not shout. King Karl says that is the point."
+   ]
+  },
+  {
+   "kind": "garden",
+   "name": "The Garden of Graves",
+   "x": -27.89,
+   "z": -59.82,
+   "yaw": 295.0,
+   "w": 18.0,
+   "d": 12.0,
+   "style": "graves"
+  },
+  {
+   "kind": "garden",
+   "name": "The Garden of the Kings' Dead",
+   "x": 27.89,
+   "z": -59.82,
+   "yaw": 245.0,
+   "w": 18.0,
+   "d": 12.0,
+   "style": "graves"
+  },
+  {
+   "kind": "garden",
+   "name": "The Royal Gardens",
+   "x": -46.67,
+   "z": -46.67,
+   "yaw": 318.0,
+   "w": 14.0,
+   "d": 10.0,
+   "style": "royal"
+  },
+  {
+   "kind": "garden",
+   "name": "The Queen's Garden",
+   "x": 65.36,
+   "z": 9.19,
+   "yaw": 172.0,
+   "w": 12.0,
+   "d": 10.0,
+   "style": "royal"
+  },
+  {
+   "kind": "cottage",
+   "name": "The Royal Guardhouse",
+   "x": 42.42,
+   "z": 39.56,
+   "yaw": 47.0,
+   "w": 14.56,
+   "d": 10.4,
+   "style": "stone",
+   "storeys": 2,
+   "resident": "The Captain of the Guard",
+   "lines": [
+    "The royal guard keeps the King's door, knight, and the mausoleum's. Mind your manners on the Royal Way."
+   ]
+  },
+  {
+   "kind": "well",
+   "name": "The Fountain of the Ten",
+   "x": 0.0,
+   "z": -112.0,
+   "yaw": 0.0,
+   "w": 6.0,
+   "d": 6.0,
+   "style": "ten"
+  },
+  {
+   "kind": "stoa",
+   "name": "The West Colonnade",
+   "x": -49.87,
+   "z": -106.94,
+   "yaw": 0.0,
+   "w": 4.0,
+   "d": 5.0,
+   "fx": 0.0,
+   "fz": 0.0,
+   "r": 118.0,
+   "arc": [
+    205.0,
+    221.0
+   ]
+  },
+  {
+   "kind": "stoa",
+   "name": "The East Colonnade",
+   "x": 49.87,
+   "z": -106.94,
+   "yaw": 0.0,
+   "w": 4.0,
+   "d": 5.0,
+   "fx": 0.0,
+   "fz": 0.0,
+   "r": 118.0,
+   "arc": [
+    139.0,
+    155.0
+   ]
   },
   {
    "kind": "stall",
    "name": "Market Stall 1",
-   "x": 10.0,
-   "z": -6.0,
+   "x": -18.0,
+   "z": -104.0,
    "yaw": 0.0,
    "w": 5.44,
    "d": 3.52
@@ -36,8 +419,8 @@
   {
    "kind": "stall",
    "name": "Market Stall 2",
-   "x": 18.0,
-   "z": -6.0,
+   "x": -9.0,
+   "z": -100.0,
    "yaw": 0.0,
    "w": 5.44,
    "d": 3.52
@@ -45,8 +428,8 @@
   {
    "kind": "stall",
    "name": "Market Stall 3",
-   "x": 26.0,
-   "z": -6.0,
+   "x": 9.0,
+   "z": -100.0,
    "yaw": 0.0,
    "w": 5.44,
    "d": 3.52
@@ -54,8 +437,8 @@
   {
    "kind": "stall",
    "name": "Market Stall 4",
-   "x": 34.0,
-   "z": -6.0,
+   "x": 18.0,
+   "z": -104.0,
    "yaw": 0.0,
    "w": 5.44,
    "d": 3.52
@@ -63,8 +446,8 @@
   {
    "kind": "stall",
    "name": "Market Stall 5",
-   "x": 10.0,
-   "z": 14.0,
+   "x": -18.0,
+   "z": -122.0,
    "yaw": 180.0,
    "w": 5.44,
    "d": 3.52
@@ -72,94 +455,63 @@
   {
    "kind": "stall",
    "name": "Market Stall 6",
-   "x": 34.0,
-   "z": 14.0,
+   "x": 18.0,
+   "z": -122.0,
    "yaw": 180.0,
    "w": 5.44,
    "d": 3.52
   },
   {
    "kind": "banner",
-   "name": "Square Banner 1",
-   "x": 5.0,
-   "z": 17.5,
-   "yaw": 0.0,
+   "name": "Courtyard Banner 1",
+   "x": -27.0,
+   "z": -100.0,
+   "yaw": 180.0,
    "w": 0.4,
    "d": 0.4
   },
   {
    "kind": "banner",
-   "name": "Square Banner 2",
-   "x": 39.0,
-   "z": 17.5,
-   "yaw": 0.0,
+   "name": "Courtyard Banner 2",
+   "x": 27.0,
+   "z": -100.0,
+   "yaw": 180.0,
    "w": 0.4,
    "d": 0.4
   },
   {
-   "kind": "market",
-   "name": "The Capital Market Hall",
-   "x": 17.0,
-   "z": 36.0,
+   "kind": "statue",
+   "name": "King Karl's Father",
+   "x": 0.0,
+   "z": -96.0,
    "yaw": 180.0,
-   "w": 14.0,
-   "d": 8.0,
+   "w": 2.0,
+   "d": 2.0,
+   "lines": [
+    "A bronze of old King Ethelred, the present king's father, not on a horse but on foot, bareheaded, his crown in his hand held out before him.",
+    "On the plinth: “Not unto us, O LORD, not unto us, but unto thy name give glory.” — Psalm 115:1"
+   ]
+  },
+  {
+   "kind": "market",
+   "name": "The Market Hall",
+   "x": 80.99,
+   "z": -96.52,
+   "yaw": 320.0,
+   "w": 16.0,
+   "d": 9.0,
    "resident": "A merchant",
    "lines": [
     "Wares from every corner of the realm!",
-    "Wool from Hearthvale, iron from Ironhold, herring from Saltmere, dates from Dusthaven. The capital eats the whole realm."
+    "Wool from Hearthvale, iron from Ironhold, herring from Saltmere, dates from Dusthaven. The capital eats the whole realm, and feeds it back."
    ]
-  },
-  {
-   "kind": "chapel",
-   "name": "Stormgate Cathedral",
-   "x": 60.0,
-   "z": -30.0,
-   "yaw": 315.0,
-   "w": 16.0,
-   "d": 24.0,
-   "style": "cathedral"
-  },
-  {
-   "kind": "platform",
-   "name": "The Castle Hill",
-   "x": 86.0,
-   "z": 100.0,
-   "yaw": 200.0,
-   "w": 34.0,
-   "d": 28.0
-  },
-  {
-   "kind": "keep",
-   "name": "Stormgate Keep",
-   "x": 86.0,
-   "z": 102.0,
-   "yaw": 200.0,
-   "w": 20.8,
-   "d": 16.0,
-   "storeys": 4,
-   "resident": "A royal guard",
-   "lines": [
-    "His Majesty King Karl keeps watch over the realm.",
-    "Stand tall before the throne, knight. (The throne room is built later.)"
-   ]
-  },
-  {
-   "kind": "gate",
-   "name": "The Castle Gate",
-   "x": 80.0,
-   "z": 84.0,
-   "yaw": 200.0,
-   "w": 5.0,
-   "d": 4.0,
-   "small": true
   },
   {
    "kind": "inn",
    "name": "The Gilded Gate Inn",
-   "x": 24.0,
-   "z": 64.0,
-   "yaw": 270.0,
+   "x": -83.64,
+   "z": -92.89,
+   "yaw": 42.0,
    "w": 16.0,
    "d": 11.2,
    "folk": [
@@ -184,7 +536,7 @@
      "look": "peasant",
      "at": "guest",
      "lines": [
-      "Here for the tourneys. And the gilded gate. Mostly the tourneys."
+      "Here for the parade. And the gilded gate. Mostly the parade."
      ]
     },
     {
@@ -201,25 +553,94 @@
   {
    "kind": "cottage",
    "name": "The Guard Barracks",
-   "x": 76.0,
-   "z": 14.0,
-   "yaw": 250.0,
-   "w": 18.72,
-   "d": 10.4,
+   "x": 122.27,
+   "z": -25.99,
+   "yaw": 282.0,
+   "w": 22.88,
+   "d": 12.48,
    "style": "stone",
    "storeys": 2,
    "resident": "The Captain",
    "lines": [
     "Keep your blade sharp, knight.",
-    "Barracks rule one: never wake the Captain. Rule two: see rule one. — That’s Sir Gareth’s joke. I’ve heard it four thousand times."
+    "Barracks rule one: never wake the Captain. Rule two: see rule one. — That's Sir Gareth's joke. I've heard it four thousand times."
+   ]
+  },
+  {
+   "kind": "yard",
+   "name": "The Training Yard",
+   "x": 93.97,
+   "z": -34.2,
+   "yaw": 300.0,
+   "w": 14.0,
+   "d": 10.0
+  },
+  {
+   "kind": "cottage",
+   "name": "The Guildhall",
+   "x": -117.46,
+   "z": -42.75,
+   "yaw": 70.0,
+   "w": 24.96,
+   "d": 16.64,
+   "style": "stone",
+   "storeys": 3,
+   "resident": "The Guildmaster",
+   "lines": [
+    "A city is its walls, its wells and its guilds, knight. In that order. And its prayers before all three, the Bishop says. He's right, curse him."
+   ]
+  },
+  {
+   "kind": "arch",
+   "name": "The Royal Arch",
+   "x": 91.19,
+   "z": 18.25,
+   "yaw": 168.7,
+   "w": 6.0,
+   "d": 2.0,
+   "lines": [
+    "A triumphal arch at the foot of the Royal Stair, carved with the realm's ten shields.",
+    "Over it, where another king might have cut his victories: “He hath shewed thee, O man, what is good… to do justly, and to love mercy, and to walk humbly with thy God.” — Micah 6:8"
    ]
   },
   {
    "kind": "cottage",
+   "name": "The Royal Stables",
+   "x": 43.09,
+   "z": 118.4,
+   "yaw": 200.0,
+   "w": 24.96,
+   "d": 12.48,
+   "style": "stone",
+   "resident": "The Stablemaster",
+   "lines": [
+    "The King's own horses, and they bite no less than any other."
+   ]
+  },
+  {
+   "kind": "gate",
+   "name": "The North Gate",
+   "x": 0.0,
+   "z": 140.0,
+   "yaw": 0.0,
+   "w": 7.0,
+   "d": 6.0
+  },
+  {
+   "kind": "gate",
+   "name": "The East Gate",
+   "x": 98.99,
+   "z": 98.99,
+   "yaw": 45.0,
+   "w": 7.0,
+   "d": 6.0
+  },
+  {
+   "kind": "cottage",
    "name": "The Scribe's House",
-   "x": 37.6,
-   "z": 41.9,
-   "yaw": 142.8,
+   "x": 86.6,
+   "z": 50.0,
+   "yaw": 57.6,
    "w": 11.44,
    "d": 9.57,
    "style": "town",
@@ -246,9 +667,9 @@
   {
    "kind": "cottage",
    "name": "The Baker's House",
-   "x": 51.8,
-   "z": 21.4,
-   "yaw": 324.4,
+   "x": 108.25,
+   "z": 62.5,
+   "yaw": 239.2,
    "w": 11.44,
    "d": 9.57,
    "style": "town",
@@ -275,9 +696,9 @@
   {
    "kind": "cottage",
    "name": "The Guildmaster's House",
-   "x": 50.7,
-   "z": 51.0,
-   "yaw": 143.6,
+   "x": 99.45,
+   "z": 10.45,
+   "yaw": 82.4,
    "w": 11.44,
    "d": 9.57,
    "style": "town",
@@ -304,9 +725,9 @@
   {
    "kind": "cottage",
    "name": "The Fishwife's House",
-   "x": 64.9,
-   "z": 30.5,
-   "yaw": 326.0,
+   "x": 124.32,
+   "z": 13.07,
+   "yaw": 264.8,
    "w": 11.44,
    "d": 9.57,
    "style": "town",
@@ -333,9 +754,9 @@
   {
    "kind": "cottage",
    "name": "The Mason's House",
-   "x": 12.0,
-   "z": -30.0,
-   "yaw": 90.0,
+   "x": -99.45,
+   "z": -10.45,
+   "yaw": 264.0,
    "w": 11.44,
    "d": 9.57,
    "style": "town",
@@ -362,9 +783,9 @@
   {
    "kind": "cottage",
    "name": "The Pilgrim's House",
-   "x": 12.0,
-   "z": -46.0,
-   "yaw": 88.4,
+   "x": -124.32,
+   "z": -13.07,
+   "yaw": 82.4,
    "w": 11.44,
    "d": 9.57,
    "style": "town",
@@ -391,9 +812,9 @@
   {
    "kind": "cottage",
    "name": "The Retired Guard's House",
-   "x": 12.0,
-   "z": -62.0,
-   "yaw": 90.8,
+   "x": -99.45,
+   "z": 10.45,
+   "yaw": 276.8,
    "w": 11.44,
    "d": 9.57,
    "style": "town",
@@ -420,9 +841,9 @@
   {
    "kind": "cottage",
    "name": "The Weaver's House",
-   "x": -62.0,
-   "z": 54.0,
-   "yaw": 92.4,
+   "x": -124.32,
+   "z": 13.07,
+   "yaw": 98.4,
    "w": 11.44,
    "d": 9.57,
    "style": "town",
@@ -449,9 +870,9 @@
   {
    "kind": "cottage",
    "name": "The Cooper's House",
-   "x": -40.0,
-   "z": 54.0,
-   "yaw": 266.0,
+   "x": -95.11,
+   "z": 30.9,
+   "yaw": 284.0,
    "w": 11.44,
    "d": 9.57,
    "style": "town",
@@ -478,9 +899,9 @@
   {
    "kind": "cottage",
    "name": "The Young Mother's House",
-   "x": -62.0,
-   "z": 36.0,
-   "yaw": 94.0,
+   "x": -118.88,
+   "z": 38.63,
+   "yaw": 112.0,
    "w": 11.44,
    "d": 9.57,
    "style": "town",
@@ -507,9 +928,9 @@
   {
    "kind": "cottage",
    "name": "The Clerk's House",
-   "x": -40.0,
-   "z": 36.0,
-   "yaw": 272.4,
+   "x": -86.6,
+   "z": 50.0,
+   "yaw": 302.4,
    "w": 11.44,
    "d": 9.57,
    "style": "town",
@@ -536,9 +957,9 @@
   {
    "kind": "cottage",
    "name": "The Grandfather's House",
-   "x": -62.0,
-   "z": 18.0,
-   "yaw": 90.0,
+   "x": -108.25,
+   "z": 62.5,
+   "yaw": 120.0,
    "w": 11.44,
    "d": 9.57,
    "style": "town",
@@ -565,9 +986,9 @@
   {
    "kind": "cottage",
    "name": "The Lamplighter's House",
-   "x": -40.0,
-   "z": 18.0,
-   "yaw": 269.2,
+   "x": -74.31,
+   "z": 66.91,
+   "yaw": 311.2,
    "w": 11.44,
    "d": 9.57,
    "style": "town",
@@ -594,9 +1015,9 @@
   {
    "kind": "cottage",
    "name": "The Herbalist's House",
-   "x": -62.0,
-   "z": -2.0,
-   "yaw": 92.4,
+   "x": -92.89,
+   "z": 83.64,
+   "yaw": 134.4,
    "w": 11.44,
    "d": 9.57,
    "style": "town",
@@ -623,9 +1044,9 @@
   {
    "kind": "cottage",
    "name": "The Fletcher's House",
-   "x": -40.0,
-   "z": -2.0,
-   "yaw": 271.6,
+   "x": -58.78,
+   "z": 80.9,
+   "yaw": 325.6,
    "w": 11.44,
    "d": 9.57,
    "style": "town",
@@ -652,9 +1073,9 @@
   {
    "kind": "cottage",
    "name": "The Tutor's House",
-   "x": -62.0,
-   "z": -22.0,
-   "yaw": 86.8,
+   "x": -73.47,
+   "z": 101.13,
+   "yaw": 140.8,
    "w": 11.44,
    "d": 9.57,
    "style": "town",
@@ -681,9 +1102,9 @@
   {
    "kind": "cottage",
    "name": "The Shipwright's House",
-   "x": -40.0,
-   "z": -22.0,
-   "yaw": 268.4,
+   "x": -40.67,
+   "z": 91.35,
+   "yaw": 334.4,
    "w": 11.44,
    "d": 9.57,
    "style": "town",
@@ -710,9 +1131,9 @@
   {
    "kind": "cottage",
    "name": "The Widow's House",
-   "x": -62.0,
-   "z": -42.0,
-   "yaw": 93.2,
+   "x": -50.84,
+   "z": 114.19,
+   "yaw": 159.2,
    "w": 11.44,
    "d": 9.57,
    "style": "town",
@@ -739,9 +1160,9 @@
   {
    "kind": "cottage",
    "name": "The Apprentice's House",
-   "x": -40.0,
-   "z": -42.0,
-   "yaw": 269.2,
+   "x": -20.79,
+   "z": 97.81,
+   "yaw": 347.2,
    "w": 11.44,
    "d": 9.57,
    "style": "town",
@@ -768,9 +1189,9 @@
   {
    "kind": "cottage",
    "name": "The Spice Merchant's House",
-   "x": 88.0,
-   "z": -10.0,
-   "yaw": 274.0,
+   "x": -25.99,
+   "z": 122.27,
+   "yaw": 172.0,
    "w": 11.44,
    "d": 9.57,
    "style": "town",
@@ -795,350 +1216,409 @@
    }
   },
   {
-   "kind": "cottage",
-   "name": "The Bell-ringer's House",
-   "x": 88.0,
-   "z": -30.0,
-   "yaw": 274.0,
-   "w": 11.44,
-   "d": 9.57,
-   "style": "town",
-   "storeys": 2,
-   "home": {
-    "id": "sg_home21",
-    "trade": "family",
-    "bedrooms": [
-     "double",
-     "single"
-    ],
-    "folk": [
-     {
-      "name": "The Bell-ringer",
-      "look": "peasant",
-      "at": "hearth",
-      "lines": [
-       "Seven bells in the cathedral tower. I know each by name."
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "kind": "cottage",
-   "name": "The Stablehand's House",
-   "x": 40.0,
-   "z": -62.0,
-   "yaw": 2.4,
-   "w": 11.44,
-   "d": 9.57,
-   "style": "town",
-   "storeys": 2,
-   "home": {
-    "id": "sg_home22",
-    "trade": "family",
-    "bedrooms": [
-     "double",
-     "single"
-    ],
-    "folk": [
-     {
-      "name": "The Stablehand",
-      "look": "peasant",
-      "at": "hearth",
-      "lines": [
-       "The King's own horses, and they bite no less than any other."
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "kind": "bridge",
-   "name": "The Kings' Bridge",
-   "x": -16.0,
-   "z": 26.0,
-   "yaw": 270.0,
-   "w": 3.4,
-   "d": 36.0
-  },
-  {
-   "kind": "bridge",
-   "name": "The Weavers' Bridge",
-   "x": -19.0,
-   "z": -31.0,
-   "yaw": 270.0,
-   "w": 3.0,
-   "d": 34.0
+   "kind": "stairs",
+   "name": "The Harbour Stair",
+   "x": 0.0,
+   "z": -153.0,
+   "yaw": 180.0,
+   "w": 6.0,
+   "d": 16.0,
+   "h0": -3.0,
+   "h1": -8.2
   },
   {
    "kind": "quay",
-   "name": "The Harbour Quay",
-   "x": 16.0,
-   "z": -104.0,
+   "name": "The Royal Quay",
+   "x": 0.0,
+   "z": -179.0,
    "yaw": 90.0,
-   "w": 7.0,
-   "d": 46.0,
+   "w": 8.0,
+   "d": 110.0,
    "side": -1.0
   },
   {
-   "kind": "ship",
-   "name": "The Royal Galley",
-   "x": 20.0,
-   "z": -120.0,
-   "yaw": 90.0,
-   "w": 7.0,
-   "d": 24.0,
-   "rig": "carrack"
+   "kind": "breakwater",
+   "name": "The West Mole",
+   "x": -56.0,
+   "z": -219.0,
+   "yaw": 180.0,
+   "w": 6.0,
+   "d": 66.0
   },
   {
-   "kind": "boat",
-   "name": "Harbour Boat 1",
-   "x": 2.0,
-   "z": -113.0,
-   "yaw": 120.0,
-   "w": 2.4,
-   "d": 6.5
+   "kind": "breakwater",
+   "name": "The East Mole",
+   "x": 66.0,
+   "z": -219.0,
+   "yaw": 180.0,
+   "w": 6.0,
+   "d": 66.0
   },
   {
-   "kind": "boat",
-   "name": "Harbour Boat 2",
-   "x": 32.0,
-   "z": -114.0,
-   "yaw": 60.0,
-   "w": 2.4,
-   "d": 6.5
+   "kind": "lighthouse",
+   "name": "The Harbour Light",
+   "x": 66.0,
+   "z": -255.0,
+   "yaw": 0.0,
+   "w": 6.0,
+   "d": 6.0
   },
   {
-   "kind": "gate",
-   "name": "The Harbour Stair",
-   "x": 24.0,
-   "z": -82.0,
+   "kind": "pier",
+   "name": "The Envoys' Pier",
+   "x": -28.0,
+   "z": -201.0,
    "yaw": 180.0,
    "w": 4.0,
-   "d": 5.0
+   "d": 30.0
   },
   {
-   "kind": "stairs",
-   "name": "The Harbour Steps",
-   "x": 24.0,
-   "z": -93.5,
-   "yaw": 180.0,
-   "w": 3.0,
-   "d": 18.0,
-   "h0": 0.0,
-   "h1": -14.940000000000001
-  },
-  {
-   "kind": "gate",
-   "name": "The North Gate",
-   "x": 5.0,
-   "z": 92.0,
-   "yaw": 0.0,
+   "kind": "ship",
+   "name": "The Seraph",
+   "x": 14.0,
+   "z": -193.0,
+   "yaw": 90.0,
    "w": 7.0,
-   "d": 6.0
+   "d": 26.0,
+   "rig": "carrack",
+   "gang": [
+    1.0,
+    3.0,
+    -8.2
+   ]
   },
   {
-   "kind": "gate",
-   "name": "The East Gate",
-   "x": 92.0,
-   "z": 50.0,
-   "yaw": 60.0,
+   "kind": "ship",
+   "name": "The Gull",
+   "x": 40.0,
+   "z": -193.0,
+   "yaw": 90.0,
+   "w": 6.0,
+   "d": 22.0,
+   "rig": "carrack",
+   "gang": [
+    1.0,
+    3.0,
+    -8.2
+   ]
+  },
+  {
+   "kind": "ship",
+   "name": "The Constance",
+   "x": 12.0,
+   "z": -209.0,
+   "yaw": 270.0,
    "w": 7.0,
-   "d": 6.0
+   "d": 24.0,
+   "rig": "longship"
   },
   {
-   "kind": "gate",
-   "name": "The River Gate",
-   "x": -20.0,
-   "z": 92.0,
-   "yaw": 0.0,
-   "w": 9.0,
-   "d": 5.0,
-   "water": true
+   "kind": "ship",
+   "name": "The Shield of Hearthvale",
+   "x": 42.0,
+   "z": -211.0,
+   "yaw": 270.0,
+   "w": 6.0,
+   "d": 20.0,
+   "rig": "longship"
   },
   {
-   "kind": "gate",
-   "name": "The Sea Gate",
-   "x": -21.0,
-   "z": -83.0,
+   "kind": "ship",
+   "name": "A Ship from Over the Sea",
+   "x": -36.0,
+   "z": -213.0,
    "yaw": 180.0,
-   "w": 9.0,
-   "d": 5.0,
-   "water": true
+   "w": 7.0,
+   "d": 24.0,
+   "rig": "carrack",
+   "envoy": true
+  },
+  {
+   "kind": "slip",
+   "name": "The Shipwrights' Slip",
+   "x": 52.0,
+   "z": -181.0,
+   "yaw": 180.0,
+   "w": 8.0,
+   "d": 22.0
+  },
+  {
+   "kind": "shed",
+   "name": "The Customs House",
+   "x": -26.0,
+   "z": -164.0,
+   "yaw": 0.0,
+   "w": 16.0,
+   "d": 9.6,
+   "resident": "The Collector of Customs",
+   "lines": [
+    "Harbour dues, market dues, gate dues. Somebody has to count it all — and the King says to count it fairly."
+   ]
+  },
+  {
+   "kind": "shed",
+   "name": "Warehouse 1",
+   "x": 22.0,
+   "z": -165.0,
+   "yaw": 0.0,
+   "w": 19.2,
+   "d": 11.2
+  },
+  {
+   "kind": "shed",
+   "name": "Warehouse 2",
+   "x": -50.0,
+   "z": -160.0,
+   "yaw": 20.0,
+   "w": 19.2,
+   "d": 11.2
+  },
+  {
+   "kind": "cottage",
+   "name": "The Harbourmaster's House",
+   "x": 40.0,
+   "z": -160.0,
+   "yaw": 340.0,
+   "w": 12.48,
+   "d": 10.4,
+   "style": "stone",
+   "storeys": 2,
+   "resident": "Harbourmaster Joanna",
+   "lines": [
+    "Every ship in and out of Stormgate passes under my window. The fleet, the fishing boats, and now and then a sail from over the sea — envoys, merchants, once a queen."
+   ]
   }
  ],
  "lanes": [
   {
    "points": [
-    22.0,
-    -10.0,
-    24.0,
-    -28.0,
-    24.0,
-    -66.0,
-    24.0,
-    -78.0
-   ]
-  },
-  {
-   "points": [
-    40.0,
-    -6.0,
-    50.0,
-    -16.0,
-    50.81,
-    -20.81
-   ]
-  },
-  {
-   "points": [
-    40.0,
-    4.0,
-    62.0,
-    6.0,
-    69.99,
-    11.81
-   ]
-  },
-  {
-   "points": [
-    4.0,
+    38.31,
+    -105.25,
+    52.85,
+    -98.74,
+    66.33,
+    -90.25,
+    78.47,
+    -79.92,
+    89.01,
+    -67.98,
+    97.76,
+    -54.66,
+    104.52,
+    -40.23,
+    109.18,
+    -24.99,
+    111.62,
+    -9.25,
+    111.8,
+    6.68,
+    109.72,
+    22.48,
+    105.42,
+    37.82,
+    98.99,
+    52.4,
+    90.55,
+    65.92,
+    80.28,
+    78.1,
+    68.39,
+    88.7,
+    55.11,
+    97.51,
+    40.71,
+    104.34,
+    25.5,
+    109.06,
+    9.76,
+    111.57,
+    -6.17,
+    111.83,
+    -21.98,
+    109.82,
+    -37.34,
+    105.59,
+    -51.94,
+    99.23,
+    -65.5,
+    90.85,
+    -77.73,
+    80.64,
+    -88.38,
+    68.79,
+    -97.25,
+    55.55,
+    -104.15,
+    41.19,
+    -108.94,
     26.0,
-    -34.0,
-    26.0,
-    -50.0,
-    28.0,
-    -51.0,
-    60.0,
-    -51.0,
-    -50.0
+    -111.53,
+    10.27,
+    -111.86,
+    -5.66,
+    -109.92,
+    -21.47,
+    -105.76,
+    -36.85,
+    -99.46,
+    -51.49,
+    -91.15,
+    -65.08,
+    -80.99,
+    -77.36,
+    -69.2,
+    -88.07,
+    -56.0,
+    -96.99
    ]
   },
   {
    "points": [
-    -51.0,
-    -31.0,
-    -2.0,
-    -31.0,
-    4.0,
+    38.31,
+    -105.25,
+    53.5,
+    -98.4,
+    67.5,
+    -89.37,
+    80.01,
+    -78.37,
+    90.75,
+    -65.63,
+    99.49,
+    -51.44,
+    106.02,
+    -36.11,
+    110.2,
+    -19.99,
+    111.95,
+    -3.42,
+    111.22,
+    13.23,
+    108.02,
+    29.58
+   ]
+  },
+  {
+   "points": [
+    0.0,
+    136.0,
+    0.0,
+    112.0
+   ]
+  },
+  {
+   "points": [
+    96.17,
+    96.17,
+    79.2,
+    79.2
+   ]
+  },
+  {
+   "points": [
+    0.0,
+    -136.0,
+    0.0,
+    -98.0
+   ]
+  },
+  {
+   "points": [
+    64.09,
+    37.0,
+    58.08,
+    45.86,
+    50.86,
+    53.75,
+    42.58,
+    60.53,
+    33.4,
+    66.03,
+    23.53,
+    70.16,
+    13.16,
+    72.82,
+    2.52,
+    73.96,
+    -8.17,
+    73.55,
+    -18.69,
+    71.6,
+    -28.82,
+    68.16,
+    -38.35,
+    63.29,
+    -47.08,
+    57.09,
+    -54.82,
+    49.71,
+    -61.41,
+    41.28,
+    -66.73,
+    31.99,
+    -70.64,
+    22.04,
+    -73.08,
+    11.62,
+    -73.99,
+    0.96
+   ]
+  },
+  {
+   "points": [
+    -73.99,
+    0.96,
+    -73.02,
+    -12.01,
+    -69.79,
+    -24.61,
+    -64.4,
+    -36.45,
+    -57.03,
+    -47.16,
+    -47.89,
+    -56.41,
+    -37.28,
+    -63.93,
+    -25.51,
+    -69.46,
+    -12.95,
+    -72.86,
+    0.0,
+    -74.0
+   ]
+  },
+  {
+   "points": [
+    0.0,
+    -74.0,
+    0.0,
+    -81.0
+   ]
+  },
+  {
+   "points": [
+    -25.98,
+    -15.0,
+    0.0,
     -20.0,
-    6.0,
-    -12.0
+    0.0,
+    -6.0
    ]
   },
   {
    "points": [
-    4.0,
-    64.0,
-    17.4,
-    64.0
-   ]
-  },
-  {
-   "points": [
-    40.0,
-    -10.0,
-    88.0,
-    -20.0
-   ]
-  },
-  {
-   "points": [
-    61.0,
-    43.0,
-    76.0,
-    50.0,
-    60.0,
-    60.0,
-    76.0,
-    68.0,
-    62.0,
-    74.0,
-    80.0,
-    82.0,
-    80.0,
-    88.0
+    0.0,
+    -146.0,
+    0.0,
+    -160.0,
+    0.0,
+    -177.0
    ]
   }
  ],
  "rails": [],
- "walls": [
-  {
-   "points": [
-    66,
-    88,
-    40,
-    92,
-    10,
-    92,
-    -30,
-    92,
-    -86,
-    90,
-    -90,
-    40,
-    -92,
-    -20,
-    -86,
-    -78,
-    -40,
-    -82,
-    -20,
-    -84,
-    24,
-    -82,
-    60,
-    -80,
-    98,
-    -76,
-    100,
-    -20,
-    98,
-    30,
-    90,
-    58,
-    74,
-    70
-   ],
-   "towers": [
-    1,
-    3,
-    4,
-    5,
-    6,
-    7,
-    9,
-    11,
-    12,
-    13,
-    14,
-    15
-   ],
-   "height": 9.0
-  },
-  {
-   "points": [
-    68,
-    84,
-    66,
-    116,
-    106,
-    120,
-    108,
-    86,
-    68,
-    84
-   ],
-   "towers": [
-    0,
-    1,
-    2,
-    3
-   ],
-   "height": 7.0,
-   "inner": true
-  }
- ],
+ "walls": [],
  "folk": [
   {
    "name": "Sir Wallace",
@@ -1149,24 +1629,10 @@
    ],
    "work": true,
    "offset": [
-    5.0,
-    -6.0
+    9.21,
+    -8.32
    ],
-   "face": 351.6
-  },
-  {
-   "name": "Squire Matthew",
-   "look": "child",
-   "at": "The Guard Barracks",
-   "lines": [
-    "Sir! I polished your… wait. You're not Sir Aldric. I polished SOMEONE'S boots.",
-    "One day I'll carry a sword THIS big! …Today it is mostly for pointing at things."
-   ],
-   "offset": [
-    -12.0,
-    -4.0
-   ],
-   "face": 71.6
+   "face": 352.3
   },
   {
    "name": "Sir Gareth",
@@ -1177,49 +1643,105 @@
    ],
    "work": true,
    "offset": [
-    -6.0,
-    -6.0
+    0.63,
+    -12.39
    ],
-   "face": 57.1
+   "face": 41.5
+  },
+  {
+   "name": "Squire Matthew",
+   "look": "child",
+   "at": "The Guard Barracks",
+   "lines": [
+    "Sir! I polished your… wait. You're not Sir Aldric. I polished SOMEONE'S boots.",
+    "One day I'll carry a sword THIS big! …Today it is mostly for pointing at things."
+   ],
+   "offset": [
+    -7.4,
+    9.85
+   ],
+   "face": 143.1
   },
   {
    "name": "A citizen",
    "look": "peasant",
-   "at": "The Great Fountain",
+   "at": "The Fountain of the Ten",
    "lines": [
     "We sleep safe behind the capital's walls."
    ],
    "offset": [
     -6.0,
-    -4.0
+    4.0
    ],
-   "face": 56.3
+   "face": 123.7
   },
   {
    "name": "A townswoman",
    "look": "peasantF",
-   "at": "The Great Fountain",
+   "at": "The Fountain of the Ten",
    "lines": [
-    "The cathedral bells haven’t rung since the dark came. Seven bells, silent. The city doesn’t sound like itself."
+    "The cathedral bells haven't rung since the dark came. Seven bells, silent. The city doesn't sound like itself."
    ],
    "offset": [
     6.0,
-    4.0
+    -4.0
    ],
-   "face": 236.3
+   "face": 303.7
+  },
+  {
+   "name": "A herald",
+   "look": "soldier",
+   "at": "The Fountain of the Ten",
+   "lines": [
+    "Hear ye! The King holds open court in his hall on the Royal Circle, and any subject may come and be heard. Any subject at all."
+   ],
+   "offset": [
+    0.0,
+    10.0
+   ],
+   "face": 180.0
   },
   {
    "name": "A monk on the steps",
    "look": "brother",
    "at": "Stormgate Cathedral",
    "lines": [
-    "The cathedral’s doors are barred from within, knight, and the whole capital prays outside them."
+    "The cathedral's barred. Ask the royal guard at the mausoleum on the Royal Circle — he hears things under there at night.",
+    "The cathedral's doors are barred from within, knight, and the whole capital prays outside them."
    ],
    "offset": [
-    -14.0,
-    16.0
+    0.0,
+    -30.0
    ],
-   "face": 138.8
+   "face": 0.0
+  },
+  {
+   "name": "A royal guard",
+   "look": "soldier",
+   "at": "The Royal Mausoleum",
+   "lines": [
+    "The kings of Stormgate lie under here, and their guard. I don't like what I hear down there at night, knight. Singing, and something under it like thunder."
+   ],
+   "work": true,
+   "offset": [
+    5.16,
+    -9.82
+   ],
+   "face": 332.3
+  },
+  {
+   "name": "Harbourmaster Joanna",
+   "look": "peasantF",
+   "at": "The Royal Quay",
+   "lines": [
+    "The Seraph and the Gull at the quay, the longships out on the moorings. Walk up a gangplank if you like, knight — the captains don't bite."
+   ],
+   "work": true,
+   "offset": [
+    -6.0,
+    -2.0
+   ],
+   "face": 164.7
   }
  ],
  "terrain": {
@@ -1229,155 +1751,386 @@
     "name": "The Town Square",
     "corners": [
      [
-      3.0,
-      -11.0
+      -30.0,
+      -129.0
      ],
      [
-      3.0,
-      19.0
+      -30.0,
+      -97.0
      ],
      [
-      41.0,
-      -11.0
+      30.0,
+      -129.0
      ],
      [
-      41.0,
-      19.0
+      30.0,
+      -97.0
      ]
     ],
     "blend": 6.0
    },
    {
-    "name": "The Capital Market Hall",
-    "corners": [
-     [
-      25.0,
-      41.0
-     ],
-     [
-      25.0,
-      31.0
-     ],
-     [
-      9.0,
-      41.0
-     ],
-     [
-      9.0,
-      31.0
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
     "name": "Stormgate Cathedral",
     "corners": [
      [
-      62.83,
-      -45.56
+      12.2,
+      34.2
      ],
      [
-      41.62,
-      -24.34
+      12.2,
+      -10.2
      ],
      [
-      75.56,
-      -32.83
+      -12.2,
+      34.2
      ],
      [
-      54.34,
-      -11.62
+      -12.2,
+      -10.2
+     ]
+    ],
+    "blend": 5.0,
+    "level": 30.0
+   },
+   {
+    "name": "The King's Hall",
+    "corners": [
+     [
+      -15.0,
+      53.5
+     ],
+     [
+      -15.0,
+      70.5
+     ],
+     [
+      15.0,
+      53.5
+     ],
+     [
+      15.0,
+      70.5
+     ]
+    ],
+    "blend": 5.0,
+    "level": 14.0
+   },
+   {
+    "name": "Lord Edmund's House",
+    "corners": [
+     [
+      14.29,
+      51.39
+     ],
+     [
+      18.04,
+      60.66
+     ],
+     [
+      25.42,
+      46.9
+     ],
+     [
+      29.17,
+      56.17
+     ]
+    ],
+    "blend": 5.0,
+    "level": 14.0
+   },
+   {
+    "name": "Lady Abigail's House",
+    "corners": [
+     [
+      -31.7,
+      42.9
+     ],
+     [
+      -36.7,
+      51.56
+     ],
+     [
+      -21.3,
+      48.9
+     ],
+     [
+      -26.3,
+      57.56
+     ]
+    ],
+    "blend": 5.0,
+    "level": 14.0
+   },
+   {
+    "name": "The Chancellor's House",
+    "corners": [
+     [
+      -48.9,
+      21.3
+     ],
+     [
+      -57.56,
+      26.3
+     ],
+     [
+      -42.9,
+      31.7
+     ],
+     [
+      -51.56,
+      36.7
+     ]
+    ],
+    "blend": 5.0,
+    "level": 14.0
+   },
+   {
+    "name": "Lord Hal's House",
+    "corners": [
+     [
+      53.24,
+      -3.29
+     ],
+     [
+      63.09,
+      -5.03
+     ],
+     [
+      51.15,
+      -15.11
+     ],
+     [
+      61.0,
+      -16.85
+     ]
+    ],
+    "blend": 5.0,
+    "level": 14.0
+   },
+   {
+    "name": "The Admiral's House",
+    "corners": [
+     [
+      46.86,
+      -25.49
+     ],
+     [
+      55.05,
+      -31.22
+     ],
+     [
+      39.97,
+      -35.32
+     ],
+     [
+      48.16,
+      -41.05
+     ]
+    ],
+    "blend": 5.0,
+    "level": 14.0
+   },
+   {
+    "name": "The Steward's House",
+    "corners": [
+     [
+      -53.0,
+      -6.0
+     ],
+     [
+      -63.0,
+      -6.0
+     ],
+     [
+      -53.0,
+      6.0
+     ],
+     [
+      -63.0,
+      6.0
+     ]
+    ],
+    "blend": 5.0,
+    "level": 14.0
+   },
+   {
+    "name": "The Royal Mausoleum",
+    "corners": [
+     [
+      -7.5,
+      -70.5
+     ],
+     [
+      -7.5,
+      -57.5
+     ],
+     [
+      7.5,
+      -70.5
+     ],
+     [
+      7.5,
+      -57.5
+     ]
+    ],
+    "blend": 5.0,
+    "level": 14.0
+   },
+   {
+    "name": "The Garden of Graves",
+    "corners": [
+     [
+      -25.77,
+      -71.84
+     ],
+     [
+      -38.46,
+      -65.92
+     ],
+     [
+      -17.32,
+      -53.72
+     ],
+     [
+      -30.01,
+      -47.8
+     ]
+    ],
+    "blend": 5.0,
+    "level": 14.0
+   },
+   {
+    "name": "The Garden of the Kings' Dead",
+    "corners": [
+     [
+      38.46,
+      -65.92
+     ],
+     [
+      25.77,
+      -71.84
+     ],
+     [
+      30.01,
+      -47.8
+     ],
+     [
+      17.32,
+      -53.72
+     ]
+    ],
+    "blend": 5.0,
+    "level": 14.0
+   },
+   {
+    "name": "The Royal Gardens",
+    "corners": [
+     [
+      -48.6,
+      -56.48
+     ],
+     [
+      -56.63,
+      -47.56
+     ],
+     [
+      -36.71,
+      -45.78
+     ],
+     [
+      -44.74,
+      -36.86
+     ]
+    ],
+    "blend": 5.0,
+    "level": 14.0
+   },
+   {
+    "name": "The Queen's Garden",
+    "corners": [
+     [
+      71.46,
+      16.11
+     ],
+     [
+      73.13,
+      4.22
+     ],
+     [
+      57.59,
+      14.16
+     ],
+     [
+      59.26,
+      2.27
+     ]
+    ],
+    "blend": 5.0,
+    "level": 14.0
+   },
+   {
+    "name": "The Royal Guardhouse",
+    "corners": [
+     [
+      32.24,
+      41.39
+     ],
+     [
+      42.77,
+      51.21
+     ],
+     [
+      43.53,
+      29.28
+     ],
+     [
+      54.06,
+      39.1
+     ]
+    ],
+    "blend": 5.0,
+    "level": 14.0
+   },
+   {
+    "name": "The Market Hall",
+    "corners": [
+     [
+      77.63,
+      -106.52
+     ],
+     [
+      70.56,
+      -98.09
+     ],
+     [
+      91.42,
+      -94.95
+     ],
+     [
+      84.35,
+      -86.52
      ]
     ],
     "blend": 5.0
-   },
-   {
-    "name": "The Castle Hill",
-    "corners": [
-     [
-      108.04,
-      107.94
-     ],
-     [
-      97.78,
-      79.75
-     ],
-     [
-      74.22,
-      120.25
-     ],
-     [
-      63.96,
-      92.06
-     ]
-    ],
-    "blend": 5.0,
-    "level": 14.0
-   },
-   {
-    "name": "Stormgate Keep",
-    "corners": [
-     [
-      99.79,
-      106.56
-     ],
-     [
-      92.78,
-      87.29
-     ],
-     [
-      78.37,
-      114.36
-     ],
-     [
-      71.35,
-      95.09
-     ]
-    ],
-    "blend": 5.0,
-    "level": 14.0
-   },
-   {
-    "name": "The Castle Gate",
-    "corners": [
-     [
-      84.31,
-      85.62
-     ],
-     [
-      82.26,
-      79.98
-     ],
-     [
-      77.74,
-      88.02
-     ],
-     [
-      75.69,
-      82.38
-     ]
-    ],
-    "blend": 5.0,
-    "level": 14.0
    },
    {
     "name": "The Gilded Gate Inn",
     "corners": [
      [
-      34.8,
-      55.0
+      -97.55,
+      -94.89
      ],
      [
-      15.8,
-      55.0
+      -84.84,
+      -80.77
      ],
      [
-      34.8,
-      73.0
+      -84.18,
+      -106.94
      ],
      [
-      15.8,
-      73.0
+      -71.46,
+      -92.82
      ]
     ],
     "blend": 5.0
@@ -1386,549 +2139,108 @@
     "name": "The Guard Barracks",
     "corners": [
      [
-      85.37,
-      6.39
+      126.77,
+      -39.66
      ],
      [
-      71.84,
-      1.46
+      110.65,
+      -36.24
      ],
      [
-      78.28,
-      25.86
+      131.94,
+      -15.33
      ],
      [
-      64.75,
-      20.93
+      115.82,
+      -11.9
      ]
     ],
     "blend": 5.0
    },
    {
-    "name": "The Scribe's House",
+    "name": "The Training Yard",
     "corners": [
      [
-      39.46,
-      50.57
+      95.17,
+      -44.13
      ],
      [
-      47.66,
-      39.76
+      84.77,
+      -38.13
      ],
      [
-      28.75,
-      42.45
+      103.17,
+      -30.27
      ],
      [
-      36.95,
-      31.64
+      92.77,
+      -24.27
      ]
     ],
     "blend": 5.0
    },
    {
-    "name": "The Baker's House",
+    "name": "The Guildhall",
     "corners": [
      [
-      49.7,
-      12.78
+      -130.83,
+      -33.27
      ],
      [
-      41.8,
-      23.82
+      -111.43,
+      -26.21
      ],
      [
-      60.63,
-      20.61
+      -121.61,
+      -58.6
      ],
      [
-      52.73,
-      31.64
+      -102.21,
+      -51.55
      ]
     ],
     "blend": 5.0
    },
    {
-    "name": "The Guildmaster's House",
+    "name": "The Royal Arch",
     "corners": [
      [
-      52.68,
-      59.64
+      94.72,
+      21.0
      ],
      [
-      60.73,
-      48.72
+      95.5,
+      17.07
      ],
      [
-      41.86,
-      51.67
+      86.88,
+      19.43
      ],
      [
-      49.91,
-      40.75
+      87.66,
+      15.5
      ]
     ],
     "blend": 5.0
    },
    {
-    "name": "The Fishwife's House",
+    "name": "The Royal Stables",
     "corners": [
      [
-      62.56,
-      21.95
+      58.23,
+      120.59
      ],
      [
-      54.98,
-      33.2
+      52.6,
+      105.11
      ],
      [
-      73.71,
-      29.46
+      32.9,
+      129.81
      ],
      [
-      66.12,
-      40.71
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "The Mason's House",
-    "corners": [
-     [
-      6.21,
-      -23.28
-     ],
-     [
-      19.79,
-      -23.28
-     ],
-     [
-      6.21,
-      -36.72
-     ],
-     [
-      19.79,
-      -36.72
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "The Pilgrim's House",
-    "corners": [
-     [
-      6.03,
-      -39.44
-     ],
-     [
-      19.59,
-      -39.07
-     ],
-     [
-      6.4,
-      -52.88
-     ],
-     [
-      19.97,
-      -52.5
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "The Retired Guard's House",
-    "corners": [
-     [
-      6.31,
-      -55.2
-     ],
-     [
-      19.88,
-      -55.39
-     ],
-     [
-      6.12,
-      -68.64
-     ],
-     [
-      19.69,
-      -68.83
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "The Weaver's House",
-    "corners": [
-     [
-      -67.5,
-      60.96
-     ],
-     [
-      -53.94,
-      60.39
-     ],
-     [
-      -68.06,
-      47.53
-     ],
-     [
-      -54.5,
-      46.96
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "The Cooper's House",
-    "corners": [
-     [
-      -33.76,
-      47.7
-     ],
-     [
-      -47.3,
-      46.75
-     ],
-     [
-      -34.7,
-      61.11
-     ],
-     [
-      -48.23,
-      60.16
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "The Young Mother's House",
-    "corners": [
-     [
-      -67.3,
-      43.11
-     ],
-     [
-      -53.77,
-      42.16
-     ],
-     [
-      -68.24,
-      29.7
-     ],
-     [
-      -54.7,
-      28.75
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "The Clerk's House",
-    "corners": [
-     [
-      -34.5,
-      29.04
-     ],
-     [
-      -48.06,
-      29.61
-     ],
-     [
-      -33.94,
-      42.47
-     ],
-     [
-      -47.5,
-      43.04
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "The Grandfather's House",
-    "corners": [
-     [
-      -67.78,
-      24.72
-     ],
-     [
-      -54.22,
-      24.72
-     ],
-     [
-      -67.78,
-      11.28
-     ],
-     [
-      -54.22,
-      11.28
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "The Lamplighter's House",
-    "corners": [
-     [
-      -34.12,
-      11.36
-     ],
-     [
-      -47.69,
-      11.17
-     ],
-     [
-      -34.31,
-      24.8
-     ],
-     [
-      -47.88,
-      24.61
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "The Herbalist's House",
-    "corners": [
-     [
-      -67.5,
-      4.96
-     ],
-     [
-      -53.94,
-      4.39
-     ],
-     [
-      -68.06,
-      -8.47
-     ],
-     [
-      -54.5,
-      -9.04
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "The Fletcher's House",
-    "corners": [
-     [
-      -34.4,
-      -8.88
-     ],
-     [
-      -47.97,
-      -8.5
-     ],
-     [
-      -34.03,
-      4.56
-     ],
-     [
-      -47.59,
-      4.93
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "The Tutor's House",
-    "corners": [
-     [
-      -68.15,
-      -15.61
-     ],
-     [
-      -54.6,
-      -14.86
-     ],
-     [
-      -67.4,
-      -29.03
-     ],
-     [
-      -53.85,
-      -28.27
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "The Shipwright's House",
-    "corners": [
-     [
-      -34.03,
-      -28.56
-     ],
-     [
-      -47.59,
-      -28.93
-     ],
-     [
-      -34.4,
-      -15.12
-     ],
-     [
-      -47.97,
-      -15.5
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "The Widow's House",
-    "corners": [
-     [
-      -67.4,
-      -34.97
-     ],
-     [
-      -53.85,
-      -35.73
-     ],
-     [
-      -68.15,
-      -48.39
-     ],
-     [
-      -54.6,
-      -49.14
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "The Apprentice's House",
-    "corners": [
-     [
-      -34.12,
-      -48.64
-     ],
-     [
-      -47.69,
-      -48.83
-     ],
-     [
-      -34.31,
-      -35.2
-     ],
-     [
-      -47.88,
-      -35.39
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "The Spice Merchant's House",
-    "corners": [
-     [
-      93.3,
-      -17.11
-     ],
-     [
-      79.77,
-      -16.16
-     ],
-     [
-      94.24,
-      -3.7
-     ],
-     [
-      80.7,
-      -2.75
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "The Bell-ringer's House",
-    "corners": [
-     [
-      93.3,
-      -37.11
-     ],
-     [
-      79.77,
-      -36.16
-     ],
-     [
-      94.24,
-      -23.7
-     ],
-     [
-      80.7,
-      -22.75
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "The Stablehand's House",
-    "corners": [
-     [
-      33.04,
-      -67.5
-     ],
-     [
-      33.61,
-      -53.94
-     ],
-     [
-      46.47,
-      -68.06
-     ],
-     [
-      47.04,
-      -54.5
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "The Harbour Quay",
-    "corners": [
-     [
-      -8.0,
-      -99.5
-     ],
-     [
-      40.0,
-      -99.5
-     ],
-     [
-      -8.0,
-      -108.5
-     ],
-     [
-      40.0,
-      -108.5
-     ]
-    ],
-    "blend": 5.0,
-    "level": -14.940000000000001
-   },
-   {
-    "name": "The Harbour Stair",
-    "corners": [
-     [
-      27.0,
-      -78.5
-     ],
-     [
-      27.0,
-      -85.5
-     ],
-     [
-      21.0,
-      -78.5
-     ],
-     [
-      21.0,
-      -85.5
+      27.26,
+      114.33
      ]
     ],
     "blend": 5.0
@@ -1937,20 +2249,20 @@
     "name": "The North Gate",
     "corners": [
      [
-      0.5,
-      88.0
+      -4.5,
+      136.0
      ],
      [
-      0.5,
-      96.0
+      -4.5,
+      144.0
      ],
      [
-      9.5,
-      88.0
+      4.5,
+      136.0
      ],
      [
-      9.5,
-      96.0
+      4.5,
+      144.0
      ]
     ],
     "blend": 5.0
@@ -1959,64 +2271,637 @@
     "name": "The East Gate",
     "corners": [
      [
-      86.29,
-      51.9
+      92.98,
+      99.34
      ],
      [
-      93.21,
-      55.9
+      98.64,
+      105.0
      ],
      [
-      90.79,
-      44.1
+      99.34,
+      92.98
      ],
      [
-      97.71,
-      48.1
+      105.0,
+      98.64
      ]
     ],
     "blend": 5.0
    },
    {
-    "name": "The River Gate",
+    "name": "The Scribe's House",
     "corners": [
      [
-      -25.5,
-      88.5
+      78.11,
+      52.57
      ],
      [
-      -25.5,
-      95.5
+      89.57,
+      59.85
      ],
      [
-      -14.5,
-      88.5
+      85.32,
+      41.23
      ],
      [
-      -14.5,
-      95.5
+      96.77,
+      48.5
      ]
     ],
     "blend": 5.0
    },
    {
-    "name": "The Sea Gate",
+    "name": "The Baker's House",
     "corners": [
      [
-      -15.5,
-      -79.5
+      116.66,
+      59.69
      ],
      [
-      -15.5,
-      -86.5
+      105.0,
+      52.74
      ],
      [
-      -26.5,
-      -79.5
+      109.78,
+      71.23
      ],
      [
-      -26.5,
-      -86.5
+      98.12,
+      64.29
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Guildmaster's House",
+    "corners": [
+     [
+      92.83,
+      16.35
+     ],
+     [
+      106.28,
+      18.14
+     ],
+     [
+      94.6,
+      3.02
+     ],
+     [
+      108.06,
+      4.82
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Fishwife's House",
+    "corners": [
+     [
+      130.69,
+      6.9
+     ],
+     [
+      117.18,
+      5.67
+     ],
+     [
+      129.47,
+      20.29
+     ],
+     [
+      115.96,
+      19.06
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Mason's House",
+    "corners": [
+     [
+      -92.99,
+      -16.53
+     ],
+     [
+      -106.49,
+      -17.95
+     ],
+     [
+      -94.4,
+      -3.16
+     ],
+     [
+      -107.89,
+      -4.58
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Pilgrim's House",
+    "corners": [
+     [
+      -130.94,
+      -7.17
+     ],
+     [
+      -117.49,
+      -5.38
+     ],
+     [
+      -129.17,
+      -20.5
+     ],
+     [
+      -115.71,
+      -18.7
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Retired Guard's House",
+    "corners": [
+     [
+      -94.5,
+      3.09
+     ],
+     [
+      -107.98,
+      4.7
+     ],
+     [
+      -92.91,
+      16.44
+     ],
+     [
+      -106.38,
+      18.04
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Weaver's House",
+    "corners": [
+     [
+      -129.06,
+      20.56
+     ],
+     [
+      -115.64,
+      18.58
+     ],
+     [
+      -131.02,
+      7.27
+     ],
+     [
+      -117.6,
+      5.28
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Cooper's House",
+    "corners": [
+     [
+      -91.12,
+      22.98
+     ],
+     [
+      -104.29,
+      26.26
+     ],
+     [
+      -87.87,
+      36.02
+     ],
+     [
+      -101.04,
+      39.3
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Young Mother's House",
+    "corners": [
+     [
+      -121.73,
+      47.03
+     ],
+     [
+      -109.14,
+      41.94
+     ],
+     [
+      -126.76,
+      34.57
+     ],
+     [
+      -114.18,
+      29.48
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Clerk's House",
+    "corners": [
+     [
+      -85.32,
+      41.23
+     ],
+     [
+      -96.77,
+      48.5
+     ],
+     [
+      -78.11,
+      52.57
+     ],
+     [
+      -89.57,
+      59.85
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Grandfather's House",
+    "corners": [
+     [
+      -109.9,
+      71.21
+     ],
+     [
+      -98.15,
+      64.43
+     ],
+     [
+      -116.62,
+      59.57
+     ],
+     [
+      -104.87,
+      52.79
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Lamplighter's House",
+    "corners": [
+     [
+      -74.38,
+      58.04
+     ],
+     [
+      -84.59,
+      66.98
+     ],
+     [
+      -65.53,
+      68.16
+     ],
+     [
+      -75.74,
+      77.09
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Herbalist's House",
+    "corners": [
+     [
+      -92.32,
+      92.49
+     ],
+     [
+      -82.63,
+      82.99
+     ],
+     [
+      -101.72,
+      82.89
+     ],
+     [
+      -92.03,
+      73.39
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Fletcher's House",
+    "corners": [
+     [
+      -61.06,
+      72.33
+     ],
+     [
+      -68.72,
+      83.53
+     ],
+     [
+      -49.97,
+      79.92
+     ],
+     [
+      -57.63,
+      91.12
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Tutor's House",
+    "corners": [
+     [
+      -71.92,
+      109.86
+     ],
+     [
+      -63.34,
+      99.34
+     ],
+     [
+      -82.33,
+      101.37
+     ],
+     [
+      -73.76,
+      90.85
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Shipwright's House",
+    "corners": [
+     [
+      -44.23,
+      83.23
+     ],
+     [
+      -50.09,
+      95.47
+     ],
+     [
+      -32.11,
+      89.04
+     ],
+     [
+      -37.97,
+      101.27
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Widow's House",
+    "corners": [
+     [
+      -46.61,
+      121.98
+     ],
+     [
+      -41.79,
+      109.3
+     ],
+     [
+      -59.18,
+      117.21
+     ],
+     [
+      -54.36,
+      104.53
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Apprentice's House",
+    "corners": [
+     [
+      -26.06,
+      90.68
+     ],
+     [
+      -29.07,
+      103.91
+     ],
+     [
+      -12.96,
+      93.66
+     ],
+     [
+      -15.96,
+      106.89
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Spice Merchant's House",
+    "corners": [
+     [
+      -20.14,
+      128.93
+     ],
+     [
+      -18.25,
+      115.5
+     ],
+     [
+      -33.45,
+      127.06
+     ],
+     [
+      -31.56,
+      113.63
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Royal Quay",
+    "corners": [
+     [
+      -56.0,
+      -174.0
+     ],
+     [
+      56.0,
+      -174.0
+     ],
+     [
+      -56.0,
+      -184.0
+     ],
+     [
+      56.0,
+      -184.0
+     ]
+    ],
+    "blend": 5.0,
+    "level": -8.2
+   },
+   {
+    "name": "The West Mole",
+    "corners": [
+     [
+      -52.0,
+      -185.0
+     ],
+     [
+      -52.0,
+      -253.0
+     ],
+     [
+      -60.0,
+      -185.0
+     ],
+     [
+      -60.0,
+      -253.0
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The East Mole",
+    "corners": [
+     [
+      70.0,
+      -185.0
+     ],
+     [
+      70.0,
+      -253.0
+     ],
+     [
+      62.0,
+      -185.0
+     ],
+     [
+      62.0,
+      -253.0
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Harbour Light",
+    "corners": [
+     [
+      62.0,
+      -259.0
+     ],
+     [
+      62.0,
+      -251.0
+     ],
+     [
+      70.0,
+      -259.0
+     ],
+     [
+      70.0,
+      -251.0
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Customs House",
+    "corners": [
+     [
+      -35.0,
+      -169.8
+     ],
+     [
+      -35.0,
+      -158.2
+     ],
+     [
+      -17.0,
+      -169.8
+     ],
+     [
+      -17.0,
+      -158.2
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Warehouse 1",
+    "corners": [
+     [
+      11.4,
+      -171.6
+     ],
+     [
+      11.4,
+      -158.4
+     ],
+     [
+      32.6,
+      -171.6
+     ],
+     [
+      32.6,
+      -158.4
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Warehouse 2",
+    "corners": [
+     [
+      -62.22,
+      -162.58
+     ],
+     [
+      -57.7,
+      -150.17
+     ],
+     [
+      -42.3,
+      -169.83
+     ],
+     [
+      -37.78,
+      -157.42
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Harbourmaster's House",
+    "corners": [
+     [
+      35.32,
+      -168.3
+     ],
+     [
+      30.39,
+      -154.77
+     ],
+     [
+      48.92,
+      -163.35
+     ],
+     [
+      44.0,
+      -149.82
      ]
     ],
     "blend": 5.0
@@ -2025,108 +2910,246 @@
   "grade": [
    {
     "points": [
-     22.0,
-     -10.0,
-     24.0,
-     -28.0,
-     24.0,
-     -66.0,
-     24.0,
-     -78.0
-    ],
-    "inner": 2.2,
-    "outer": 5.5
-   },
-   {
-    "points": [
-     40.0,
-     -6.0,
-     50.0,
-     -16.0,
-     50.81,
-     -20.81
-    ],
-    "inner": 2.2,
-    "outer": 5.5
-   },
-   {
-    "points": [
-     40.0,
-     4.0,
-     62.0,
-     6.0,
-     69.99,
-     11.81
-    ],
-    "inner": 2.2,
-    "outer": 5.5
-   },
-   {
-    "points": [
-     4.0,
+     38.31,
+     -105.25,
+     52.85,
+     -98.74,
+     66.33,
+     -90.25,
+     78.47,
+     -79.92,
+     89.01,
+     -67.98,
+     97.76,
+     -54.66,
+     104.52,
+     -40.23,
+     109.18,
+     -24.99,
+     111.62,
+     -9.25,
+     111.8,
+     6.68,
+     109.72,
+     22.48,
+     105.42,
+     37.82,
+     98.99,
+     52.4,
+     90.55,
+     65.92,
+     80.28,
+     78.1,
+     68.39,
+     88.7,
+     55.11,
+     97.51,
+     40.71,
+     104.34,
+     25.5,
+     109.06,
+     9.76,
+     111.57,
+     -6.17,
+     111.83,
+     -21.98,
+     109.82,
+     -37.34,
+     105.59,
+     -51.94,
+     99.23,
+     -65.5,
+     90.85,
+     -77.73,
+     80.64,
+     -88.38,
+     68.79,
+     -97.25,
+     55.55,
+     -104.15,
+     41.19,
+     -108.94,
      26.0,
-     -34.0,
-     26.0,
-     -50.0,
-     28.0,
-     -51.0,
-     60.0,
-     -51.0,
-     -50.0
+     -111.53,
+     10.27,
+     -111.86,
+     -5.66,
+     -109.92,
+     -21.47,
+     -105.76,
+     -36.85,
+     -99.46,
+     -51.49,
+     -91.15,
+     -65.08,
+     -80.99,
+     -77.36,
+     -69.2,
+     -88.07,
+     -56.0,
+     -96.99
     ],
     "inner": 2.2,
     "outer": 5.5
    },
    {
     "points": [
-     -51.0,
-     -31.0,
-     -2.0,
-     -31.0,
-     4.0,
+     38.31,
+     -105.25,
+     53.5,
+     -98.4,
+     67.5,
+     -89.37,
+     80.01,
+     -78.37,
+     90.75,
+     -65.63,
+     99.49,
+     -51.44,
+     106.02,
+     -36.11,
+     110.2,
+     -19.99,
+     111.95,
+     -3.42,
+     111.22,
+     13.23,
+     108.02,
+     29.58
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     0.0,
+     136.0,
+     0.0,
+     112.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     96.17,
+     96.17,
+     79.2,
+     79.2
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     0.0,
+     -136.0,
+     0.0,
+     -98.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     64.09,
+     37.0,
+     58.08,
+     45.86,
+     50.86,
+     53.75,
+     42.58,
+     60.53,
+     33.4,
+     66.03,
+     23.53,
+     70.16,
+     13.16,
+     72.82,
+     2.52,
+     73.96,
+     -8.17,
+     73.55,
+     -18.69,
+     71.6,
+     -28.82,
+     68.16,
+     -38.35,
+     63.29,
+     -47.08,
+     57.09,
+     -54.82,
+     49.71,
+     -61.41,
+     41.28,
+     -66.73,
+     31.99,
+     -70.64,
+     22.04,
+     -73.08,
+     11.62,
+     -73.99,
+     0.96
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -73.99,
+     0.96,
+     -73.02,
+     -12.01,
+     -69.79,
+     -24.61,
+     -64.4,
+     -36.45,
+     -57.03,
+     -47.16,
+     -47.89,
+     -56.41,
+     -37.28,
+     -63.93,
+     -25.51,
+     -69.46,
+     -12.95,
+     -72.86,
+     0.0,
+     -74.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     0.0,
+     -74.0,
+     0.0,
+     -81.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -25.98,
+     -15.0,
+     0.0,
      -20.0,
-     6.0,
-     -12.0
+     0.0,
+     -6.0
     ],
     "inner": 2.2,
     "outer": 5.5
    },
    {
     "points": [
-     4.0,
-     64.0,
-     17.4,
-     64.0
-    ],
-    "inner": 2.2,
-    "outer": 5.5
-   },
-   {
-    "points": [
-     40.0,
-     -10.0,
-     88.0,
-     -20.0
-    ],
-    "inner": 2.2,
-    "outer": 5.5
-   },
-   {
-    "points": [
-     61.0,
-     43.0,
-     76.0,
-     50.0,
-     60.0,
-     60.0,
-     76.0,
-     68.0,
-     62.0,
-     74.0,
-     80.0,
-     82.0,
-     80.0,
-     88.0
+     0.0,
+     -146.0,
+     0.0,
+     -160.0,
+     0.0,
+     -177.0
     ],
     "inner": 2.4,
     "outer": 6.0,
@@ -2135,406 +3158,454 @@
   ],
   "clear": [
    [
-    22.0,
-    4.0,
-    8.1
+    0.0,
+    -140.0,
+    8.6
    ],
    [
-    10.0,
+    74.5,
+    43.0,
+    8.6
+   ],
+   [
+    -39.8,
+    -23.0,
+    8.6
+   ],
+   [
+    0.0,
     -6.0,
+    50.8
+   ],
+   [
+    0.0,
+    14.0,
+    28.2
+   ],
+   [
+    0.0,
+    -41.0,
+    9.2
+   ],
+   [
+    0.0,
+    -26.0,
+    8.8
+   ],
+   [
+    29.0,
+    -29.0,
+    10.2
+   ],
+   [
+    -12.7,
+    -27.2,
+    6.7
+   ],
+   [
+    12.7,
+    -27.2,
+    6.7
+   ],
+   [
+    0.0,
+    62.0,
+    21.9
+   ],
+   [
+    21.7,
+    53.8,
+    12.4
+   ],
+   [
+    -29.0,
+    50.2,
+    12.4
+   ],
+   [
+    -50.2,
+    29.0,
+    12.4
+   ],
+   [
+    57.1,
+    -10.1,
+    12.4
+   ],
+   [
+    47.5,
+    -33.3,
+    12.4
+   ],
+   [
+    -58.0,
+    -0.0,
+    12.4
+   ],
+   [
+    0.0,
+    -64.0,
+    14.5
+   ],
+   [
+    0.0,
+    -87.0,
+    12.5
+   ],
+   [
+    -27.9,
+    -59.8,
+    16.8
+   ],
+   [
+    27.9,
+    -59.8,
+    16.8
+   ],
+   [
+    -46.7,
+    -46.7,
+    14.6
+   ],
+   [
+    65.4,
+    9.2,
+    13.8
+   ],
+   [
+    42.4,
+    39.6,
+    14.9
+   ],
+   [
+    0.0,
+    -112.0,
+    10.2
+   ],
+   [
+    -49.9,
+    -106.9,
+    9.2
+   ],
+   [
+    49.9,
+    -106.9,
+    9.2
+   ],
+   [
+    -18.0,
+    -104.0,
+    9.2
+   ],
+   [
+    -9.0,
+    -100.0,
+    9.2
+   ],
+   [
+    9.0,
+    -100.0,
     9.2
    ],
    [
     18.0,
-    -6.0,
+    -104.0,
     9.2
    ],
    [
-    26.0,
-    -6.0,
+    -18.0,
+    -122.0,
     9.2
    ],
    [
-    34.0,
-    -6.0,
+    18.0,
+    -122.0,
     9.2
    ],
    [
-    10.0,
-    14.0,
-    9.2
-   ],
-   [
-    34.0,
-    14.0,
-    9.2
-   ],
-   [
-    5.0,
-    17.5,
+    -27.0,
+    -100.0,
     6.3
    ],
    [
-    39.0,
-    17.5,
+    27.0,
+    -100.0,
     6.3
    ],
    [
-    17.0,
-    36.0,
-    14.1
+    0.0,
+    -96.0,
+    7.4
    ],
    [
-    60.0,
-    -30.0,
-    20.4
+    81.0,
+    -96.5,
+    15.2
    ],
    [
-    86.0,
-    100.0,
-    28.0
-   ],
-   [
-    86.0,
-    102.0,
-    19.1
-   ],
-   [
-    80.0,
-    84.0,
-    9.2
-   ],
-   [
-    24.0,
-    64.0,
+    -83.6,
+    -92.9,
     15.8
    ],
    [
-    76.0,
-    14.0,
-    16.7
+    122.3,
+    -26.0,
+    19.0
    ],
    [
-    37.6,
-    41.9,
-    13.5
+    94.0,
+    -34.2,
+    14.6
    ],
    [
-    51.8,
-    21.4,
-    13.5
+    -117.5,
+    -42.8,
+    21.0
    ],
    [
-    50.7,
-    51.0,
-    13.5
-   ],
-   [
-    64.9,
-    30.5,
-    13.5
-   ],
-   [
-    12.0,
-    -30.0,
-    13.5
-   ],
-   [
-    12.0,
-    -46.0,
-    13.5
-   ],
-   [
-    12.0,
-    -62.0,
-    13.5
-   ],
-   [
-    -62.0,
-    54.0,
-    13.5
-   ],
-   [
-    -40.0,
-    54.0,
-    13.5
-   ],
-   [
-    -62.0,
-    36.0,
-    13.5
-   ],
-   [
-    -40.0,
-    36.0,
-    13.5
-   ],
-   [
-    -62.0,
-    18.0,
-    13.5
-   ],
-   [
-    -40.0,
-    18.0,
-    13.5
-   ],
-   [
-    -62.0,
-    -2.0,
-    13.5
-   ],
-   [
-    -40.0,
-    -2.0,
-    13.5
-   ],
-   [
-    -62.0,
-    -22.0,
-    13.5
-   ],
-   [
-    -40.0,
-    -22.0,
-    13.5
-   ],
-   [
-    -62.0,
-    -42.0,
-    13.5
-   ],
-   [
-    -40.0,
-    -42.0,
-    13.5
-   ],
-   [
-    88.0,
-    -10.0,
-    13.5
-   ],
-   [
-    88.0,
-    -30.0,
-    13.5
-   ],
-   [
-    40.0,
-    -62.0,
-    13.5
-   ],
-   [
-    16.0,
-    -104.0,
-    29.3
-   ],
-   [
-    20.0,
-    -120.0,
-    18.5
-   ],
-   [
-    2.0,
-    -113.0,
-    9.5
-   ],
-   [
-    32.0,
-    -114.0,
-    9.5
-   ],
-   [
-    24.0,
-    -82.0,
+    91.2,
+    18.2,
     9.2
    ],
    [
-    24.0,
-    -93.5,
-    15.1
+    43.1,
+    118.4,
+    20.0
    ],
    [
-    5.0,
-    92.0,
+    0.0,
+    140.0,
     10.6
    ],
    [
-    92.0,
+    99.0,
+    99.0,
+    10.6
+   ],
+   [
+    86.6,
     50.0,
-    10.6
+    13.5
    ],
    [
-    -20.0,
-    92.0,
-    11.1
+    108.2,
+    62.5,
+    13.5
    ],
    [
-    -21.0,
-    -83.0,
-    11.1
+    99.5,
+    10.4,
+    13.5
+   ],
+   [
+    124.3,
+    13.1,
+    13.5
+   ],
+   [
+    -99.5,
+    -10.4,
+    13.5
+   ],
+   [
+    -124.3,
+    -13.1,
+    13.5
+   ],
+   [
+    -99.5,
+    10.4,
+    13.5
+   ],
+   [
+    -124.3,
+    13.1,
+    13.5
+   ],
+   [
+    -95.1,
+    30.9,
+    13.5
+   ],
+   [
+    -118.9,
+    38.6,
+    13.5
+   ],
+   [
+    -86.6,
+    50.0,
+    13.5
+   ],
+   [
+    -108.2,
+    62.5,
+    13.5
+   ],
+   [
+    -74.3,
+    66.9,
+    13.5
+   ],
+   [
+    -92.9,
+    83.6,
+    13.5
+   ],
+   [
+    -58.8,
+    80.9,
+    13.5
+   ],
+   [
+    -73.5,
+    101.1,
+    13.5
+   ],
+   [
+    -40.7,
+    91.3,
+    13.5
+   ],
+   [
+    -50.8,
+    114.2,
+    13.5
+   ],
+   [
+    -20.8,
+    97.8,
+    13.5
+   ],
+   [
+    -26.0,
+    122.3,
+    13.5
+   ],
+   [
+    0.0,
+    -153.0,
+    14.5
+   ],
+   [
+    0.0,
+    -179.0,
+    61.1
+   ],
+   [
+    -56.0,
+    -219.0,
+    39.1
    ],
    [
     66.0,
-    88.0,
-    8.0
-   ],
-   [
-    40.0,
-    92.0,
-    8.0
-   ],
-   [
-    10.0,
-    92.0,
-    8.0
-   ],
-   [
-    -30.0,
-    92.0,
-    8.0
-   ],
-   [
-    -86.0,
-    90.0,
-    8.0
-   ],
-   [
-    -90.0,
-    40.0,
-    8.0
-   ],
-   [
-    -92.0,
-    -20.0,
-    8.0
-   ],
-   [
-    -86.0,
-    -78.0,
-    8.0
-   ],
-   [
-    -40.0,
-    -82.0,
-    8.0
-   ],
-   [
-    -20.0,
-    -84.0,
-    8.0
-   ],
-   [
-    24.0,
-    -82.0,
-    8.0
-   ],
-   [
-    60.0,
-    -80.0,
-    8.0
-   ],
-   [
-    98.0,
-    -76.0,
-    8.0
-   ],
-   [
-    100.0,
-    -20.0,
-    8.0
-   ],
-   [
-    98.0,
-    30.0,
-    8.0
-   ],
-   [
-    90.0,
-    58.0,
-    8.0
-   ],
-   [
-    74.0,
-    70.0,
-    8.0
-   ],
-   [
-    68.0,
-    84.0,
-    8.0
+    -219.0,
+    39.1
    ],
    [
     66.0,
-    116.0,
-    8.0
+    -255.0,
+    10.2
    ],
    [
-    106.0,
-    120.0,
-    8.0
+    -28.0,
+    -201.0,
+    21.1
    ],
    [
-    108.0,
-    86.0,
-    8.0
+    14.0,
+    -193.0,
+    19.5
    ],
    [
-    68.0,
-    84.0,
-    8.0
+    40.0,
+    -193.0,
+    17.4
+   ],
+   [
+    12.0,
+    -209.0,
+    18.5
+   ],
+   [
+    42.0,
+    -211.0,
+    16.4
+   ],
+   [
+    -36.0,
+    -213.0,
+    18.5
+   ],
+   [
+    52.0,
+    -181.0,
+    17.7
+   ],
+   [
+    -26.0,
+    -164.0,
+    15.3
+   ],
+   [
+    22.0,
+    -165.0,
+    17.1
+   ],
+   [
+    -50.0,
+    -160.0,
+    17.1
+   ],
+   [
+    40.0,
+    -160.0,
+    14.1
    ]
-  ]
+  ],
+  "ridges": [],
+  "trenches": [],
+  "pits": []
  },
  "trees": [
   [
-   77.28,
-   -39.86,
+   144.08,
+   -74.32,
    "Oak"
   ],
   [
-   36.04,
-   82.79,
+   65.16,
+   149.71,
    "Oak"
   ],
   [
-   117.37,
-   -13.19,
+   -116.55,
+   -123.93,
    "Oak"
   ],
   [
-   -103.6,
-   40.62,
+   131.17,
+   88.09,
    "Oak"
   ],
   [
-   -98.26,
-   -11.86,
+   143.59,
+   91.98,
    "Oak"
   ],
   [
-   -100.4,
-   0.14,
+   173.09,
+   -19.45,
    "Oak"
   ],
   [
-   119.76,
-   -1.76,
+   -94.14,
+   -136.53,
    "Oak"
   ],
   [
-   55.44,
-   -87.1,
-   "Oak"
-  ],
-  [
-   107.71,
-   -29.07,
-   "Oak"
-  ],
-  [
-   65.45,
-   0.22,
+   82.58,
+   125.71,
    "Oak"
   ]
  ],
@@ -2546,8 +3617,8 @@
    "Someone in the capital may know another way in."
   ],
   "lines": [
-   "You came to me through the city’s own people, knight. I broke the assembly I was sworn to shield.",
-   "See — the Church rebuilt me among them."
+   "You came to me through the city's own people, knight. I kept the king's door ten years and never once asked after his soul.",
+   "Ye also, as lively stones, are built up a spiritual house. Not the walls, knight. The people."
   ]
  }
 }

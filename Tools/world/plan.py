@@ -31,6 +31,13 @@ RIDGES = [
 # and filled into the slope, stepping up toward the citadel cut into the cone. Metres from the village centre (x east,
 # z north); "bear" the way the circles face downhill (degrees from north); levels relative to "level" (the 4th circle's floor).
 TERRACED = {
+    # Stormgate (Zak, Dec 2026: "the Pinnacle of Luminar"): a round hill city on the coast, three circles on one centre,
+    # full round (half 180): the Lower City (its Grand Courtyard, the markets, the guilds), the Royal Circle (the King's Hall,
+    # the lords' houses, the Royal Mausoleum), and the Temple Mount on the summit (the cathedral and its court). Levels are
+    # metres above the Lower City's floor; outside the curtain the ground falls back to the land (and the sea keeps its own).
+    "Stormgate": dict(level=30.0, fx=0.0, fz=0.0, bear=180.0, half=180.0, fade=1.0, outer=144.0, blend=34.0, core=0.0, core_blend=0.0, step_in=1.5,
+                      radii=[140, 86, 46], levels=[-3, 0, 14, 30], keep_sea=True,
+                      dig=[[-52.0, -246.0, 62.0, -183.0, 4.0, 3.0]]),   # the Royal Harbour's basin, below the Great Gate
     "Hellgate": dict(level=230.0, fx=56.57, fz=56.57, bear=225.0, half=62.0, fade=14.0, outer=185.0, blend=30.0, core=30.0, core_blend=14.0, step_in=1.5,
                      radii=[185, 150, 128, 108, 90, 72, 54, 36], levels=[-50, -50, -38, -25, -12, 0, 12, 25, 42]),
 }
@@ -74,7 +81,7 @@ RIVERS = [
     dict(name="Ford Beck",     width=6,  pts=[(244,596),(200,590),(148,585),(100,586),(58,580)]),   # the forest's northern stream, west to the sea
     dict(name="Saltwood Brook",width=6,  pts=[(232,768),(200,770),(150,776),(110,778),(58,782)]),   # and its southern one
     dict(name="Iron Beck",     width=8,  pts=[(150,432),(212,452),(298,462)]),
-    dict(name="Great River",   width=20, pts=[(650,248),(660,340),(690,420),(680,520),(670,600),(660,700),(650,800),(645,900),(640,1015)], from_lake="Crystal Lake"),
+    dict(name="Great River",   width=20, pts=[(650,248),(660,340),(690,420),(680,520),(670,600),(660,700),(650,800),(630,868),(596,922),(584,975),(582,1015)], from_lake="Crystal Lake"),   # bends west round Stormgate's hill to the sea (Dec 2026)
     dict(name="Shadow Branch", width=11, pts=[(670,622),(742,652),(812,682),(840,690)]),
     dict(name="Mere Outflow",  width=11, pts=[(912,700),(990,700)]),
     dict(name="Thorn River",   width=13, pts=[(562,640),(522,702),(452,762),(412,842),(384,932),(372,1020)]),
@@ -85,7 +92,7 @@ DRY_WASHES = [[(360,282),(392,352),(414,404)], [(522,332),(462,400),(444,414)]]
 VILLAGES = [
     ("Hearthvale",195,230,1,98),("Ironhold",160,430,2,60),("Homestead",150,676,0,74),("Saltmere",150,925,3,65),
     ("Thornwood",440,790,4,65),("Dusthaven",470,470,5,60),("Crystalpeak",594,236,6,55),("Ashfield",760,470,7,65),
-    ("Stormgate",650,955,8,95),("Shadowmere",842,762,9,60),("Hellgate",808.52,210.16,10,60),
+    ("Stormgate",672,926,8,140),("Shadowmere",842,762,9,60),("Hellgate",808.52,210.16,10,60),
     ("Highmeadow",164,135,0,45),     # the Reach's hamlet: shepherds, beekeeper, the school's farm
 ]
 # Places that are not villages: (name, kind, x, y, flat radius m, facing degrees: 0 = arch spans east-west)
@@ -115,8 +122,8 @@ ROADS = [  # chapter path, then the Homestead link
     [(440,790),(452,700),(430,610),(470,470)],
     [(470,470),(518,385),(560,300),(594,236)],
     [(594,236),(640,262),(668,310),(705,398),(760,470)],
-    [(760,470),(692,560),(672,700),(656,850),(650,955)],
-    [(650,955),(748,882),(812,812),(842,762)],
+    [(760,470),(692,560),(672,700),(664,810),(671,860)],          # to Stormgate's North Gate
+    [(718,888),(752,870),(812,812),(842,762)],                     # from its East Gate to Shadowmere
     [(842,762),(900,600),(912,462),(892,300)],   # then the Ash Road (a trail) up the volcano to Hellgate's outer gate
 ]
 # Paths: narrower trails (the Scholar's Way switchbacks, the forest tracks)

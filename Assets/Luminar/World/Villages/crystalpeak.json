@@ -1181,7 +1181,7 @@
      ]
     ],
     "blend": 5.0,
-    "level": 9.8
+    "level": 9.0
    },
    {
     "name": "Brother Mark's Cell",
@@ -1204,7 +1204,7 @@
      ]
     ],
     "blend": 5.0,
-    "level": 12.8
+    "level": 12.0
    },
    {
     "name": "The Hermit's Cave",
@@ -1227,7 +1227,7 @@
      ]
     ],
     "blend": 5.0,
-    "level": 32.7
+    "level": 31.9
    },
    {
     "name": "The High Hermitage",
@@ -1250,7 +1250,7 @@
      ]
     ],
     "blend": 5.0,
-    "level": 41.1
+    "level": 40.3
    },
    {
     "name": "The Crystal Mine",

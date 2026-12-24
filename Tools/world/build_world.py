@@ -243,7 +243,13 @@ for name, x, y, ch, rad in P.VILLAGES:
         tgt_ = cv2.GaussianBlur(tgt_.astype(np.float32), (0, 0), 0.6).astype(h.dtype)
         w = smooth(TR_["half"] + TR_["fade"], TR_["half"], da_) * smooth(TR_["outer"] + TR_["blend"], TR_["outer"], rr_)
         w = np.maximum(w, smooth(TR_.get("core", 0) + TR_.get("core_blend", 0), TR_.get("core", 0), rr_)) * smooth(2, 8, river_edge)
+        if TR_.get("keep_sea"): w = w * smooth(P.SEA_LEVEL - 0.5, P.SEA_LEVEL + 1.5, h)   # a city on the coast: the sea keeps its own ground
         h = h * (1 - w) + tgt_ * w
+        for dg_ in TR_.get("dig", []):   # a harbour basin cut down into the shore (Stormgate's, below its Great Gate): the sea comes in
+            x0_, z0_, x1_, z1_, depth_, bl_ = dg_
+            ddx_ = np.maximum(np.maximum(x0_ - vx_, vx_ - x1_), 0); ddz_ = np.maximum(np.maximum(z0_ - vz_, vz_ - z1_), 0)
+            wd_ = smooth(bl_, 0, np.hypot(ddx_, ddz_))
+            h = np.minimum(h, h * (1 - wd_) + (P.SEA_LEVEL - depth_) * wd_)
         village_info.append(dict(name=name, chapter=ch, x=round(x * MPU, 1), z=round((P.MAP_H - y) * MPU, 1), y=round(level, 2), radius=rad))
         print(f"{name}: {len(R_)} circles terraced up the mountain, floors {level + min(L_):.0f}..{level + max(L_):.0f} m")
         continue
