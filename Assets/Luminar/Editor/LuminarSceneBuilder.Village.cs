@@ -2118,12 +2118,14 @@ public static partial class LuminarSceneBuilder
             if (desertWalls) { tStone = Matte("Jerusalem Stone", new Color(0.86f, 0.75f, 0.56f)); tStoneDark = Matte("Jerusalem Stone Shade", new Color(0.70f, 0.59f, 0.43f)); squareTowers = true; }
             if (lay.walls != null)
                 foreach (VWall w in lay.walls) { TownWall(root, w, gates, terrain); if (!w.inner && w.height > 0) wallH = w.height; }
+            if (lay.look == "capital") wallH = 9f;   // Stormgate's gatehouses stand as tall as its curtain's walk
             foreach (VBuilding g in gates)
             {
                 Vector3 gc = Centre(g.x, g.z); gc.y = GroundAt(terrain, gc);
                 Gatehouse(root, g, gc, terrain, wallH);
             }
             if (desertWalls) { tStone = keepS; tStoneDark = keepD; squareTowers = false; }
+            if (lay.look == "capital") CapitalDress(root, lay, terrain, points);   // Stormgate: one look for the whole city (StormgateDress.cs)
             if (lay.rails != null) foreach (VLane r in lay.rails) Rails(root, r, terrain);
             if (lay.ring != null && lay.ring.points != null && lay.ring.points.Length >= 6) HomesteadRing(root, lay.ring, points);
             if (lay.forest != null) ForestFinish(root, lay);

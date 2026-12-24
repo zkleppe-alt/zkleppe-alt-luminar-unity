@@ -60,6 +60,8 @@ public static partial class LuminarSceneBuilder
             case "lookout": Pinnacle(root, b, c, terrain, points); return true;
             case "arch": RoyalArch(root, b, c, terrain, wallLayer, points); return true;
             case "ship": if (b.envoy) { EnvoyShip(root, b, c, points); return true; } return false;
+            case "market": MarketHall(root, b, c, terrain, wallLayer, points); return true;
+            case "shed": Warehouse(root, b, c, terrain, wallLayer, points); return true;
         }
         return false;
     }

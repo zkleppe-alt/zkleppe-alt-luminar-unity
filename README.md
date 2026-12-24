@@ -887,6 +887,32 @@ Zak: "the Pinnacle of Luminar, the grandest feature of the kingdom in beauty and
 4. Go down the mausoleum's stair into the royal crypt (menu 23).
 5. Go up to the nave (menu 24).
 
+### The dressing pass (`StormgateDress.cs`, `CapitalDress`)
+
+This runs after the walls and gates, for a village with the "capital" look.
+
+**One palette:** every Stormgate renderer on a village, town or monastery material is moved onto Stormgate's own. That means pale limestone, lime-white plaster, royal-blue roofs and shutters, and oak. The shared materials are left alone, so the other towns keep their own looks.
+
+**The buildings:**
+- **Cathedral:** Crystalpeak's courses, hood-moulds, buttress pinnacles and rose window (MonasteryDress) in Stormgate stone, plus gilt crosses and a blue frieze.
+- **Gatehouses:** as tall as the curtain's walk (9 m). Blue caps, banners on their towers, and the royal arms over the arch.
+- **Townhouses and the city's own buildings:**
+  - quoins and a cornice;
+  - a door-case with a little pediment;
+  - window boxes in bloom;
+  - trade signs on the craftsmen's houses;
+  - banners on the Guildhall, the barracks, the stables, the Harbourmaster's house and the lords' houses.
+- **Gilded Gate Inn:** a gilt gate on a bracket, lanterns by the door, window boxes.
+- **Market Hall:** now a Roman market basilica. Columns all round, a blue roof, and six stalls of the realm's wares (Hearthvale wool, Ironhold iron, Saltmere herring, Dusthaven dates and spice, Crystalpeak glass, flowers), with the merchant inside.
+- **Warehouses and the Customs House:** stone, blue doors, crane beams with crates; the Customs House has the royal arms over its door, a customs table and the Collector at it.
+
+**The streets:**
+- Iron lamp-posts along the Ring Street and the Royal Way.
+- Blue-and-gold banner poles down the Processional Way.
+- Four tall flagpoles at the corners of the Grand Courtyard, for the parades.
+- A ring of bronze lamps round the Temple court.
+- Bollards, lamps, crates and coiled rope along the Royal Quay.
+
 ### The royal crypt (menu 23, `StormgateCrypt`)
 
 The Crypt of the Kings, under the Royal Circle. `Tools/dungeons/royalcrypt_plan.py` draws the plan, keeping the browser's puzzles and story (catacomb.js LV[7]); Ruth's tomb is the browser's own (`royal_browser.json`). `royalcrypt.py` turns it into boxes, and `draw_grid_plan.py` draws `royal-crypt-plan.png`.
