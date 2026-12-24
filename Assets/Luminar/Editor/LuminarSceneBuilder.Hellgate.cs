@@ -246,6 +246,7 @@ public static partial class LuminarSceneBuilder
     static void VaultStair(Transform parent, VBuilding b, Vector3 c, Terrain terrain, int wallLayer, List<LuminarUsePoint> points)
     {
         HellgateMaterials();
+        if (b.style == "ossuary") { PilgrimOssuary(parent, b, c, terrain, wallLayer, points); return; }
         Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w, b.d, terrain, wallLayer, 0.0f);
         float W = b.w, D = b.d;
         foreach (int s in new[] { -1, 1 })

@@ -687,9 +687,10 @@ Hellgate no longer sits in a flat disc in the volcano's crater. The city now cli
 - Builders: `LuminarSceneBuilder.Hellgate.cs`.
 
 **Still to build:**
-- The cathedral's nave (General Michael, the Void Champion) and its dungeon, with the three errands.
-- The two vaults' rooms.
+- The two vaults' rooms (the Undercroft of the Kings, the Deep Archive).
 - The throne hall (the finale).
+
+The chapter's dungeon and nave are built; see "Hellgate's ossuary" below.
 
 ## Crystalpeak's frost-crypts (menu 19) and the Mountain Cathedral's nave (menu 20)
 
@@ -989,3 +990,47 @@ The Dark Paladin is a knight in black plate in your shape (encounter style 8, `L
 - **Telling the real one:** only it casts a shadow, and every 9 s (7 s in phase 3) a light falls on it from the roof. You can't lock on to it (`NoFocus`).
 - **Its moves:** sword combos of 2 or 3 cuts (parry them), a lunge from range (roll), and now and then it flickers into a reflection's place.
 - **Afterwards:** General Samuel's trial asks what Scripture teaches about demons. Samuel's Bow is the reward, a new Bow row on the gear page (+5 attack, +10 health).
+
+## Hellgate's ossuary (chapter 10)
+
+**Getting there:**
+- Captain Joab at the Outer Gate sends you to Brother Jude at the hospice.
+- The pilgrims' ossuary stands just inside the Great Gate, in the First Circle. In `hellgate.py` it is a `vault` with `style="ossuary"`, and `PilgrimOssuary` builds it.
+- Its door is sealed with a great stone and an iron ring. Hook the Shepherd's Staff through the ring and the stone drags clear (tool gate `cata9:gate:ossuary-door`).
+
+### The ossuary (menu 27, `HellgateOssuary`)
+
+The Ossuary of the Pilgrims: ten thousand pilgrims, shelf over shelf.
+- **Files:** `Tools/dungeons/hellossuary_plan.py` draws the plan, keeping the browser's puzzles and story (catacomb.js LV[9], `hellgate_browser.json`). `hellossuary.py` turns it into boxes; the cistern's water may give its own low level (`lo`). `draw_grid_plan.py` draws `hell-ossuary-plan.png`.
+- **Every tool has a job:**
+  - **Pilgrims' Hall:** tombs with a shell and a staff on each. Eli of Saltmere is here (q9a). The bell-loft is under a pulley (rope). Clearing the hall opens the map alcove.
+    - A walled tomb (hammer).
+    - A reliquary sealed with a stone that wants anointing (Samuel's oil, gate 8).
+  - **Little Crypt:** behind roots (lantern), in the dark. The book of names is here (q9c).
+  - **Chasm of the Fire:** crossed on the crook rings (staff). Set the ossuary-stone on the plate to open the key's alcove.
+  - **Void Galleries:** three storm-columns (Ruth's shield).
+    - Sergeant Ira waits behind the first bolt (q9b).
+    - Three copper rods open the side room (gate 7).
+    - The Void Warden: clearing the galleries opens the light-shaft (gate 5).
+    - The sealed vault opens to Michael's trumpet (gate 4, tool `trumpet`).
+  - **Cistern:** a sunken basin. Ring the Tide Bell at the bell-post (`LuminarTide` "cistern"); at low water the compass on the floor can be reached, and a ladder climbs out.
+  - **Chamber of the Light-shaft:** a mirror, the empty bracket (Josiah's mirror) and the disc (gate 6). A drift of ash hides a niche (horn).
+  - **The way out:** the great door, then the Long Stair up through the mountain to the Brothers' Watch.
+- **Michael's tomb:** the lie is "There is nothing after"; 1 Thessalonians 4:16 answers it. He gives Michael's Trumpet.
+
+Checked here (not in Unity):
+- With every door open, the walk check reaches all 20 points.
+- The leak check found no leaks.
+
+### The nave (menu 28, `HellgateSanctum`)
+
+The Void Champion (encounter style 9, `LuminarChapelEncounter.Void.cs`).
+- **Hope:** while you haven't struck it for 3 s, your health drains slowly (never below 1). Every blow that lands gives 2.5% back.
+- **The voids:** pools in the floor. Standing in one stops the drain, but the Champion mends 1.5% a second.
+- **Its moves:** blade combos (parry them); the silence, a ring that rolls along the floor (jump it); a fan of slow dark orbs.
+- **Afterwards:** General Michael's trial asks what the Christian hope of resurrection is. Michael's Armour is the reward: the armour slot becomes +14 defence, +20 health in all.
+
+## Ideas for later
+
+- **Combat and weapons:** Zak wants to revamp the kinds of weapons. One way to do it in Unity: start with basic weapons, and let the player build and customise their own through a smithing skill on the skill tree.
+  - Samuel's Bow (chapter 9) is gear only for now; there is no ranged combat yet.

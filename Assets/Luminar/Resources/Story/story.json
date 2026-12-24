@@ -1874,6 +1874,57 @@
    "journal": "Shadowmere’s chapel is barred. The old knights were rowed out to their tomb on the islet past the jetty, and their barrow goes down under the mere to the chapel. Since the dark came, a bell rings out there in the mist, and a light walks on the islet.",
    "xp": 150,
    "gold": 65,
+   "next": "c10"
+  },
+  {
+   "id": "c10",
+   "chapter": 10,
+   "title": "The Trumpet at the Gate",
+   "start": "Hellgate’s cathedral on the Citadel is barred, and violet light stands in its windows where the glass was.",
+   "steps": [
+    {
+     "kind": "go",
+     "who": "Hellgate",
+     "skipIf": "chapel:9",
+     "text": "Take the Ash Road up the volcano’s south flank to Hellgate, the fallen fortress city."
+    },
+    {
+     "kind": "talk",
+     "who": "Captain Joab",
+     "skipIf": "chapel:9",
+     "text": "Find Captain Joab’s watch by the broken Outer Gate.",
+     "lines": [
+      "Abaddon sits up there under the crater. The cathedral is his too; the General’s in it, bound.",
+      "You’ll not get in by the front. The brothers always said the way to the cathedral was down first: through the pilgrims’ ossuary, just inside the Great Gate, and up through the mountain.",
+      "It’s sealed with a stone. Ask Brother Jude at the hospice; he keeps the pilgrims’ dead."
+     ]
+    },
+    {
+     "kind": "talk",
+     "who": "Brother Jude",
+     "skipIf": "chapel:9",
+     "text": "Ask Brother Jude at the pilgrims’ hospice about the ossuary.",
+     "lines": [
+      "Ten thousand pilgrims, knight, every one by name. We sealed the ossuary the year of the fire, with a great stone and an iron ring.",
+      "None of us could shift it since. A shepherd’s crook might: the ring was made for one.",
+      "Go carefully below. The lightning came down there, and the void with it."
+     ]
+    },
+    {
+     "kind": "go",
+     "who": "The Pilgrims' Ossuary",
+     "skipIf": "chapel:9",
+     "text": "Climb the Great Stair to the Great Gate; the pilgrims’ ossuary is just inside it, in the First Circle."
+    },
+    {
+     "kind": "chapel",
+     "chapel": 9,
+     "text": "Drag the seal-stone clear with the Shepherd’s Staff, go down through the ossuary and up through the mountain, and free General Michael in the cathedral."
+    }
+   ],
+   "journal": "Hellgate’s cathedral on the Citadel is barred. The way to it is down first: through the pilgrims’ ossuary just inside the Great Gate, sealed with a stone and an iron ring, and then up through the mountain.",
+   "xp": 170,
+   "gold": 75,
    "next": ""
   }
  ]

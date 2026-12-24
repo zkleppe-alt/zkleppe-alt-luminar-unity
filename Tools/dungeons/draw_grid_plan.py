@@ -23,7 +23,7 @@ for li, (D, ax) in enumerate(zip(L, axes)):
         for x in range(W):
             c = rows[y][x] if x < len(rows[y]) else "#"
             if c == "#": continue
-            hh = h_at(x, y); g = 0.32 + 0.06 * hh
+            hh = h_at(x, y); g = min(0.9, max(0.12, 0.32 + 0.06 * min(hh, 7.5)))
             col = (g * 0.9, g * 0.95, g * 1.05)
             if c == "_": col = (0.62, 0.82, 0.95)
             if c == "h": col = (0.78, 0.3, 0.12)

@@ -676,6 +676,20 @@
    "d": 5.5
   },
   {
+   "kind": "vault",
+   "name": "The Pilgrims' Ossuary",
+   "x": -55.88,
+   "z": -25.13,
+   "yaw": 234.0,
+   "w": 5.6,
+   "d": 6.0,
+   "style": "ossuary",
+   "lines": [
+    "A low vaulted house of grey stone just inside the Great Gate, a scallop shell cut over its door: the pilgrims' ossuary.",
+    "Its door is sealed with a great stone, an iron ring let into it. Ten thousand pilgrims are laid below, the brothers say, every one by name."
+   ]
+  },
+  {
    "kind": "ruin",
    "name": "The Hall of Records",
    "x": -59.75,
@@ -2356,6 +2370,11 @@
     -83.0,
     68.8,
     10.5
+   ],
+   [
+    -55.9,
+    -25.1,
+    10.1
    ],
    [
     -59.8,

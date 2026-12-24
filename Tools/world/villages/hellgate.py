@@ -109,6 +109,10 @@ def ruins(k, angles, size=(7.0, 5.5), tag="House"):
     for j, a in enumerate(angles):
         x, z = P(r, a); add("ruin", f"A {tag} of {CIRCLE[k].title()[4:]} {j + 1}", x, z, out_yaw(a) + jit(f'{k}{j}'), *size)
 ruins(1, (-52, -40, -28, -16, 26, 38, 50))
+# just inside the Great Gate: the pilgrims' ossuary, sealed with a stone and an iron ring (chapter 10's dungeon, menu 27)
+x, z = P(139.0, 9.0); add("vault", "The Pilgrims' Ossuary", x, z, out_yaw(9.0), 5.6, 6.0, style="ossuary", lines=[
+    "A low vaulted house of grey stone just inside the Great Gate, a scallop shell cut over its door: the pilgrims' ossuary.",
+    "Its door is sealed with a great stone, an iron ring let into it. Ten thousand pilgrims are laid below, the brothers say, every one by name."])
 # the Second Circle: the Hall of Records (west) and the Old Barracks (east), roofless
 x, z = P(118.5, 34.0); add("ruin", "The Hall of Records", x, z, out_yaw(34), 14.0, 9.0, style="library", lines=[
     "The Hall of Records. The roof fell in long ago; the shelves stand open to the sky, and the rain has had the books."])

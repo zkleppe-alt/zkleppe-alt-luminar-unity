@@ -4,7 +4,7 @@ using UnityEngine;
 // A chest: E opens it (once; the save remembers). Inside: a small key, the great key, the map, the compass, gold or a draught.
 public sealed class LuminarChest : MonoBehaviour
 {
-    public enum Contents { SmallKey, BossKey, Map, Compass, Gold, Potion, AidenBlade, MiriamArmour, CalebGauntlets, DeborahHelm, JosiahCloak, LydiaRing, GideonSword, RuthShield, SamuelBow }
+    public enum Contents { SmallKey, BossKey, Map, Compass, Gold, Potion, AidenBlade, MiriamArmour, CalebGauntlets, DeborahHelm, JosiahCloak, LydiaRing, GideonSword, RuthShield, SamuelBow, MichaelArmour }
     public string dungeon = "cata0";
     public string id;
     public Contents contents;
@@ -100,6 +100,12 @@ public sealed class LuminarChest : MonoBehaviour
                 if (knight != null) { LuminarProgress.Recalc(knight); gold = LuminarProgress.AddGold(knight, gold); }
                 title = "Samuel's Bow";
                 say = new[] { "His bow, unstrung, laid at the altar's foot: yew, dark with handling, a little lamp carved at the grip.", $"“Carry it, knight. The enemy is real; keep your distance from it, and never stop to admire its shape.” (+5 attack, +10 health, +{gold} gold)" };
+                break;
+            case Contents.MichaelArmour:
+                LuminarStory.SetFlag("gear:michael-armour");
+                if (knight != null) { LuminarProgress.Recalc(knight); gold = LuminarProgress.AddGold(knight, gold); }
+                title = "Michael's Armour";
+                say = new[] { "His armour, laid at the altar's foot: gate-plate, dented on every piece, a little gold trumpet worked over the heart.", $"“Wear it, knight, over Miriam's work. I wore it twenty years as if the end were mine to hold up. Wear it lighter than I did.” (Armour: +14 defence, +20 health in all, +{gold} gold)" };
                 break;
             case Contents.Potion:
                 if (knight != null) knight.potions++;
