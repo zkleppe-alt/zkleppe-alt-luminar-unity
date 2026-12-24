@@ -195,6 +195,7 @@ public static partial class LuminarSceneBuilder
             "I shouted for fifteen years and called it the Spirit. He was never in the shouting. “Not by might, nor by power, but by my spirit.” I am going to learn to be quiet, and listen.",
             "Kneel, knight, and receive the blessing. (E / Y)" };
         encounter.gate = gate;
+        chained.AddComponent<LuminarGeneralFall>();   // held on the wall; when the guardian falls, the binding breaks and he comes down (LuminarGeneralFall)
         encounter.chainedGeneral = chained; encounter.freedGeneral = freed;
         encounter.ring = ring.transform; encounter.lashLine = lash.transform; encounter.bolts = bolts.ToArray();
         encounter.shoots = spawn.ToArray();

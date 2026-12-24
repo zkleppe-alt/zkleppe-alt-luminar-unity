@@ -224,6 +224,7 @@ public static partial class LuminarSceneBuilder
             "I watched the wall for the rot, and it was under my own floor. It was in me. Only He could search me, and know me, and not throw me away.",
             "Kneel, knight, and receive the blessing. (E / Y)" };
         encounter.gate = gate;
+        chained.AddComponent<LuminarGeneralFall>();   // held on the wall; when the guardian falls, the binding breaks and he comes down (LuminarGeneralFall)
         encounter.chainedGeneral = chained; encounter.freedGeneral = freed;
         encounter.ring = ring.transform; encounter.lashLine = lash.transform;
         encounter.spikes = spikes.ToArray(); encounter.mound = mound.transform;

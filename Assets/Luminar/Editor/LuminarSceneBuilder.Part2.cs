@@ -71,8 +71,32 @@ public static partial class LuminarSceneBuilder
 
         // General Aiden at the altar, with his own floor-level use point.
         Vector3 altar = AltarPosition(source) * T;
+        var freedAiden = new GameObject("General Aiden (freed)");
         GameObject aiden = Npc("General Aiden", altar, Mat("General", new Color(0.95f, 0.85f, 0.45f)));
+        aiden.transform.SetParent(freedAiden.transform, true);
+        // held: over the altar, against the back of the sanctum, bound by the scroll-straps of his own books (the 2D game, Dec 2026)
+        var heldAiden = new GameObject("General Aiden (held by the scroll-straps)");
+        {
+            Vector3 gateAt = new Vector3(gateX, 0, -(gateY + 1)) * T, back = altar - gateAt; back.y = 0; back = back.sqrMagnitude > 0.01f ? back.normalized : Vector3.back;
+            Vector3 at = altar + back * 0.9f + Vector3.up * 3.2f;
+            GameObject held = Npc("General Aiden", at, Mat("General", new Color(0.95f, 0.85f, 0.45f)));
+            held.transform.SetParent(heldAiden.transform, true); held.transform.rotation = Quaternion.LookRotation(-back);
+            Material strap = Matte("Scroll-strap Vellum", new Color(0.82f, 0.74f, 0.56f));
+            Vector3 side = Vector3.Cross(Vector3.up, back);
+            foreach (var (sx, sy, ex, ey) in new[] { (-0.35f, 1.5f, -1.8f, 3.2f), (0.35f, 1.5f, 1.8f, 3.2f), (-0.2f, 0.4f, -1.1f, 1.0f), (0.2f, 0.4f, 1.1f, 1.0f) })
+            {
+                Vector3 from = at + side * sx + Vector3.up * sy, to = at + side * ex + Vector3.up * ey + back * 0.4f;
+                var st = GameObject.CreatePrimitive(PrimitiveType.Cube); st.name = "Scroll-strap"; Object.DestroyImmediate(st.GetComponent<Collider>());
+                st.transform.SetParent(heldAiden.transform, false); st.transform.position = (from + to) / 2; st.transform.rotation = Quaternion.FromToRotation(Vector3.up, to - from);
+                st.transform.localScale = new Vector3(0.16f, Vector3.Distance(from, to), 0.03f); st.GetComponent<Renderer>().sharedMaterial = strap;
+            }
+            var wrap = GameObject.CreatePrimitive(PrimitiveType.Cube); wrap.name = "Scroll-strap (wound about him)"; Object.DestroyImmediate(wrap.GetComponent<Collider>());
+            wrap.transform.SetParent(heldAiden.transform, false); wrap.transform.position = at + Vector3.up * 1.0f; wrap.transform.localScale = new Vector3(0.7f, 0.18f, 0.5f); wrap.GetComponent<Renderer>().sharedMaterial = strap;
+            heldAiden.AddComponent<LuminarGeneralFall>();
+        }
+        encounter.chainedGeneral = heldAiden; encounter.freedGeneral = freedAiden;
         var aidenUse = new GameObject("General Aiden Use");
+        aidenUse.transform.SetParent(freedAiden.transform, true);
         aidenUse.transform.position = altar + Vector3.back * (0.6f * T);
         var aidenPoint = aidenUse.AddComponent<LuminarUsePoint>();
         aidenPoint.action = LuminarUsePoint.ActionKind.General;

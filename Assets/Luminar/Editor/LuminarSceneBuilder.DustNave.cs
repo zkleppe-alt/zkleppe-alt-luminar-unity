@@ -231,6 +231,7 @@ public static partial class LuminarSceneBuilder
             "I preached half of Him, the half my people could carry home, and when the fire came, half a Christ could not save them. The whole of Him can. I will preach the whole of Him now.",
             "Kneel, knight, and receive the blessing. (E / Y)" };
         encounter.gate = gate;
+        chained.AddComponent<LuminarGeneralFall>();   // held on the wall; when the guardian falls, the binding breaks and he comes down (LuminarGeneralFall)
         encounter.chainedGeneral = chained; encounter.freedGeneral = freed;
         encounter.ring = ring.transform; encounter.lashLine = lash.transform;
         encounter.flames = flames.ToArray(); encounter.embers = embers.ToArray(); encounter.grain = grain.ToArray();

@@ -190,6 +190,7 @@ public static partial class LuminarSceneBuilder
             "I held the ending up by my own arm until I could not, and then I let the void take it. It was never mine to hold. He will bring it. I only have to keep the gate till He does, and I can sleep at night while I keep it.",
             "Kneel, knight, and receive the blessing. (E / Y)" };
         encounter.gate = gate;
+        chained.AddComponent<LuminarGeneralFall>();   // held on the wall; when the guardian falls, the binding breaks and he comes down (LuminarGeneralFall)
         encounter.chainedGeneral = chained; encounter.freedGeneral = freed;
         encounter.arenaMin = new Vector3(-VNW + 1.8f, 0f, 0.8f); encounter.arenaMax = new Vector3(VNW - 1.8f, 0f, VND - 4.5f);
         knight.chapel = encounter;

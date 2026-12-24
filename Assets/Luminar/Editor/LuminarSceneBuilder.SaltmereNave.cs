@@ -223,6 +223,7 @@ public static partial class LuminarSceneBuilder
             "We reason, we choose the right, we love, and we stand for Him in the world He made. Every one of those names in the caves bore that image. I counted them as numbers.",
             "Kneel, knight, and receive the blessing. (E / Y)" };
         encounter.gate = gate;
+        chained.AddComponent<LuminarGeneralFall>();   // held on the wall; when the guardian falls, the binding breaks and he comes down (LuminarGeneralFall)
         encounter.chainedGeneral = chained; encounter.freedGeneral = freed;
         encounter.ring = ring.transform; encounter.lashLine = lash.transform;
         encounter.stones = stones.ToArray();

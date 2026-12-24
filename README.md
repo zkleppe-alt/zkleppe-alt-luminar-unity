@@ -1056,6 +1056,37 @@ The bronze doors between the colossal kings open only once all ten chapels are f
 - **Afterwards:** he dissolves in a shaft of light. Sir Aldric, chained at the throne's foot, is free. His question ("Whose doing is this?" Psalm 118:23) gives the blessing (`chapel:10`).
 - **King Karl's grant:** back in Stormgate's King's Hall, King Karl gives the royal grant: the Homestead's key (`homestead:key`) and 500 gold. Story chapter 11 walks you through it.
 
+## The generals held on the walls (`LuminarGeneralFall`)
+
+From the 2D game (Dec 24): "the bodies of the generals on display, whether hanging up by chains or vines, frozen to the wall. When you beat the boss chains break, ice melts, vines wither and snap, dropping the lifeless body to the floor, which then illuminates and becomes alive again."
+
+- **Every nave:** the general hangs grey and still over the altar. Hearthvale's sanctum now does this too: Aiden is bound by the scroll-straps of his own books.
+- **When the guardian falls:** the binding strains and comes apart in two goes, then the body drops in front of the altar and lies still. The light comes down, the colour comes back, he kneels and stands, and the freed general takes his place. The timings are the 2D game's: 5.6 s in all.
+- **How each binding breaks, by its name:** ice and frost melt (Lydia is now frozen to the wall in a block of ice); roots, vines, nets and straps wither and drop; chains snap and fall.
+
+## Still to bring over from the 2D and 3D games
+
+Checked against both on Dec 24, 2026. The world, the ten towns, every dungeon, nave and general, the errands and the finale are in. Still to come:
+- **Gear and the economy:** shops and inns, the smith with the skill-tree and town armour sets, the stylist, and Reuben the wandering merchant.
+- **Companions:** the pet, its fights and command, its final form you can ride, and the pet tournament.
+- **Pastimes and mini-games:**
+  - the lyre and songbook; campfires, the hunt and cooking;
+  - Lumenfire (at the inns, and at Stormgate's pavilion with the Squire, the Knight, the Master and the Cup), Vanquish at Ironhold's war table, dice and draughts at the inns;
+  - the lists (joust), the steeplechase and Saltmere's surf.
+- **The Tower School:** Mario's lessons (Greek, Church History) and the Spear of Phineas; the full Bible reader, the library and codex.
+- **The after-game:**
+  - Sir Aldric at home; the Demon Hunt, the bounties and the Pretender King;
+  - the three portal worlds (Mistral, Mount Tabor, Sunfall); the Deep;
+  - the Armour of God quest (the Helmet of Salvation's hall of mirrors and the rest);
+  - the trade wagons and the King's Bridge.
+- **Places:**
+  - Stormgate's Garden of Ten Lamps, Rose Cloister, Lumenfire Pavilion, Harbour Market and pets' green;
+  - the Guard Barracks and the stables;
+  - Thornwood's treetop walks;
+  - the roadside rogues (Dylan, Ethan, Ranger Cody), the demon camps and the Pilgrim's Pass.
+- **Small things:** the minimap, the Wayfinder's compass, weather, the minstrels, the title screen and the storybook intro, and lost sheep that stay in their pens.
+- **The generals' spar at their tombs** (deferred).
+
 ## Ideas for later
 
 - **Combat and weapons:** Zak wants to revamp the kinds of weapons. One way to do it in Unity: start with basic weapons, and let the player build and customise their own through a smithing skill on the skill tree.

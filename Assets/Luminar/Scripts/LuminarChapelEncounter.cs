@@ -225,8 +225,14 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
         if (shoots != null) foreach (var sh in shoots) if (sh != null) sh.gameObject.SetActive(false);   // its shoots wither with it
         HideFire();
         PaladinHide(); VoidHide(); AbaddonHide();
-        if (chainedGeneral != null) chainedGeneral.SetActive(false);   // the chains break, and she comes down
-        if (freedGeneral != null) freedGeneral.SetActive(true);
+        // the binding breaks, and the general drops to the floor, lies still, takes the light and gets up (LuminarGeneralFall)
+        var fall = chainedGeneral != null ? chainedGeneral.GetComponent<LuminarGeneralFall>() : null;
+        if (fall != null) fall.Begin(freedGeneral);
+        else
+        {
+            if (chainedGeneral != null) chainedGeneral.SetActive(false);
+            if (freedGeneral != null) freedGeneral.SetActive(true);
+        }
         stage = Stage.Trial;
         Status = $"{BossName} defeated. Speak to {GeneralName}.";
         if (showOnDefeat != null) foreach (var g in showOnDefeat) if (g != null) g.SetActive(true);

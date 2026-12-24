@@ -193,6 +193,7 @@ public static partial class LuminarSceneBuilder
             "I kept the king's door ten years and let the Word go silent in his hall. The church is the body of Christ, and members in particular (1 Corinthians 12:27). I am going to learn their names.",
             "Kneel, knight, and receive the blessing. (E / Y)" };
         encounter.gate = gate;
+        chained.AddComponent<LuminarGeneralFall>();   // held on the wall; when the guardian falls, the binding breaks and he comes down (LuminarGeneralFall)
         encounter.chainedGeneral = chained; encounter.freedGeneral = freed; encounter.showOnDefeat = new[] { kingFree };
         encounter.ring = ring.transform; encounter.lashLine = lash.transform; encounter.bolts = bolts.ToArray();
         encounter.arenaMin = new Vector3(-SNW + 0.6f, 0f, 0.6f); encounter.arenaMax = new Vector3(SNW - 0.6f, 0f, SND - 4.5f);

@@ -194,6 +194,7 @@ public static partial class LuminarSceneBuilder
             "I studied them until I admired them, and I forgot to look at the One who holds their chain. I will keep my eyes on Him now, and know the enemy only as well as I need to beat it.",
             "Kneel, knight, and receive the blessing. (E / Y)" };
         encounter.gate = gate;
+        chained.AddComponent<LuminarGeneralFall>();   // held on the wall; when the guardian falls, the binding breaks and he comes down (LuminarGeneralFall)
         encounter.chainedGeneral = chained; encounter.freedGeneral = freed;
         encounter.arenaMin = new Vector3(-HNW + 1.8f, 0f, 0.8f); encounter.arenaMax = new Vector3(HNW - 1.8f, 0f, HND - 4.5f);
         knight.chapel = encounter;

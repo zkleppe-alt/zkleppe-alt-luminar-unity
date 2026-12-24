@@ -183,6 +183,7 @@ public static partial class LuminarSceneBuilder
             "Everything else exists because He wills it. I forged my armour as if I were the one holding myself up. I never was.",
             "Kneel, knight, and receive the blessing. (E / Y)" };
         encounter.gate = gate;
+        chained.AddComponent<LuminarGeneralFall>();   // held on the wall; when the guardian falls, the binding breaks and he comes down (LuminarGeneralFall)
         encounter.chainedGeneral = chained; encounter.freedGeneral = freed;
         encounter.ring = ring.transform; encounter.lashLine = lash.transform;
         knight.chapel = encounter;

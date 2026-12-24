@@ -99,6 +99,7 @@ public static partial class LuminarSceneBuilder
         var chained = new GameObject("General Lydia (in chains)"); chained.transform.SetParent(cata, false);
         GameObject lydHung = Npc("General Lydia", new Vector3(0, 4.8f, 19.3f), null, 1f, "soldier");
         lydHung.transform.SetParent(chained.transform, true); lydHung.transform.rotation = Quaternion.Euler(0, 180f, 0);
+        { var casing = Solid("Ice (frozen to the wall)", chained.transform, new Vector3(0, 5.6f, 19.45f), new Vector3(1.0f, 2.1f, 0.55f), Quaternion.identity, ice); Object.DestroyImmediate(casing.GetComponent<Collider>()); }
         foreach (var (dx, dy, ex) in new[] { (-0.35f, 1.5f, -2.6f), (0.35f, 1.5f, 2.6f), (-0.2f, 0.4f, -1.6f), (0.2f, 0.4f, 1.6f) })
         {
             Vector3 from = new Vector3(dx, 4.8f + dy, 19.3f), to = new Vector3(ex, CNH, 19.8f);
@@ -180,6 +181,7 @@ public static partial class LuminarSceneBuilder
             "I was pardoned, and I would not take it. I worked to pay what was paid, until the cold had all of me. “There is therefore now no condemnation to them which are in Christ Jesus.” (Romans 8:1) I am going to learn to rest.",
             "Kneel, knight, and receive the blessing. (E / Y)" };
         encounter.gate = gate;
+        chained.AddComponent<LuminarGeneralFall>();   // held on the wall; when the guardian falls, the binding breaks and he comes down (LuminarGeneralFall)
         encounter.chainedGeneral = chained; encounter.freedGeneral = freed;
         encounter.ring = ring.transform; encounter.lashLine = lash.transform; encounter.bolts = bolts.ToArray();
         encounter.arenaMin = new Vector3(-CNW + 0.6f, 0f, 0.6f); encounter.arenaMax = new Vector3(CNW - 0.6f, 0f, 17f);
