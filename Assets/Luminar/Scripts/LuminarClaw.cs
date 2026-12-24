@@ -136,6 +136,9 @@ public sealed class LuminarClaw : MonoBehaviour
         }
     }
 
+    // the companion's pounce (or its roar): it reels, as from a parry
+    public void Stagger() { if (Health != null && Health.Alive && !rooted) Enter(Phase.Stagger); }
+
     void Enter(Phase next)
     {
         phase = next;

@@ -605,6 +605,8 @@ public sealed partial class LuminarKnight
         PoseBody(Moves.Ride, 0f);
         steed.Carry(this);
         feedback = steed.boat ? $"Rowing {steed.steedName}. W A S D · V pull hard · Z or Ctrl to step out onto dry land"
+                 : steed.gait == LuminarSteed.Gait.Fly ? $"On the wing on {steed.steedName}. W A S D · V full speed · Space climb · Shift dive · Z or Ctrl to land"
+                 : steed.gait == LuminarSteed.Gait.Swim ? $"Riding {steed.steedName}: it swims. W A S D · V full speed · Z or Ctrl to get down (on solid ground)"
                               : $"Riding {steed.steedName}. W A S D · V gallop · Space jump · Z or Ctrl to get down";
     }
 
@@ -612,6 +614,8 @@ public sealed partial class LuminarKnight
     {
         if (Move != Moves.Ride || Steed == null) return;
         LuminarSteed s = Steed;
+        if (s.gait == LuminarSteed.Gait.Fly && s.Height > 0.6f) { if (!s.Landing) { s.Land(); feedback = "Coming down to land..."; } return; }   // a flyer comes down first
+        if (s.InDeepWater) { feedback = "Find solid ground before getting down!"; return; }
         if (s.boat)   // out of a boat: only onto dry land within a step of her
         {
             if (!s.FindLanding(out Vector3 land)) { feedback = "No dry land within reach. Row in to a quay, the steps, a beach or a landing."; return; }

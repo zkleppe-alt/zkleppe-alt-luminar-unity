@@ -1084,6 +1084,38 @@ The browser game's shop, smith and inn rules and prices (`systems.json`: EQUIP, 
   - Ash-Mary in Hellgate still sells her draughts through her talk.
 - **Not yet:** the gear doesn't change how the knight looks. KLK's light and heavy weapons and their specials (Holy Slash, Earthshaker…) are kept in the data for the combat revamp. The 3D game's town armour sets and skill-tree sets, the tonics, the stylist and Reuben are still to come.
 
+## The companion (`LuminarCompanion`, `LuminarCompanionBody`)
+
+The browser's pets.js, petfight.js and riding.js, with KLK's data (`Tools/story/export_pets.py` → `Resources/Story/pets.json`).
+
+- **Choosing:** the first time the knight is out in the world without one (a new game, or an older save), a window offers the three starters:
+  - **Faithful** (offence): Cub → Young Lion → Lion.
+  - **Grace** (support): Dove → Falcon → Great Dove.
+  - **Steadfast** (defence): Turtle → Tortoise → Sea Dragon.
+
+  It's saved as the flag `pet:<line>`.
+- **Growing:** it grows at levels 6 and 12, with a toast and a journal page (`petform:<n>`). Each form lends its bonuses to the knight (the Lion gives +16 attack and 6% crit; the Great Dove gives +50 health and +50% healing; the Sea Dragon gives +20 defence, +35 health and 8% damage turned aside).
+- **At your heels:** it follows you; the small birds fly at your shoulder. It's built in code from rounded parts and moves its own legs, wings, tail and the dragon's segments. Each scene builds a fresh one beside you, and if you get too far away it finds you again.
+- **In a fight:**
+  - The lion darts in and strikes the nearest demon every few seconds.
+  - The dove mends you a little.
+  - The turtle takes about one blow in eight ("Shell!").
+  - **G** (d-pad down) is its command:
+    - **Pounce:** three times the damage, and the foe reels.
+    - **Mend:** a quarter of your health.
+    - **Shell Wall:** four seconds in which blows land at 30%.
+  - It hurts a guardian too: no more than 2% of the guardian's health a blow, never while the guardian can't be struck, and never the king in Stormgate.
+- **Its skill tree:** eight skills on the Skills page (a fourth column), bought with the same points as the knight's. These include Roar, Guardbreaker, Dive, Cleansing, Long Wall, Deep Shell and Bastion. The knight's own companion skills (Pack Leader and the rest) work now too.
+- **Riding the final form** (**H**, d-pad up, in the open world; Z or Ctrl to get down):
+  - **The Lion:** gallops faster than any horse.
+  - **The Great Dove:** flies. Space climbs and Shift dives, and it comes down to land before you get off.
+  - **The Sea Dragon:** swims across lakes, rivers and the sea, and won't let you off in deep water.
+- **The Companion page** in the menu (tab 5) shows its forms, bonuses, command and keys.
+- **Not yet:**
+  - The Unicorn (the after-game's gift).
+  - Naming it, its ribbons and the pet tournament.
+  - The mount and dismount animations.
+
 ## The inn games: dice, draughts and Lumenfyre (`LuminarInnGames`, `Lumenfyre`)
 
 The patron at each inn's table ("Sit with A patron") plays three games, no coin on the table (the browser's innlife.js):
@@ -1105,7 +1137,7 @@ Three wins at one inn (any game; flags `inn:<village>:won1..3`) earn the regular
 
 Checked against both on Dec 24, 2026. The world, the ten towns, every dungeon, nave and general, the errands and the finale are in. Still to come:
 - **Gear and the economy:** the town armour sets and skill-tree sets, the tonics, the stylist, and Reuben the wandering merchant. (Shops, forges, inns and gear slots are in; see above.)
-- **Companions:** the pet, its fights and command, its final form you can ride, and the pet tournament.
+- **Companions:** the Unicorn, naming it, its ribbons, and the pet tournament. (The companion, its fights, command, tree and riding are in; see above.)
 - **Pastimes and mini-games:**
   - the lyre and songbook; campfires, the hunt and cooking;
   - Stormgate's Lumenfyre pavilion and the Lumenfyre Cup (the game itself is at every inn now), Vanquish at Ironhold's war table, the bard's hymns at the inns;

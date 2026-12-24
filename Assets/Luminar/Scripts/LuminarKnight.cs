@@ -255,6 +255,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
     }
 
     public DefenseResult ReceiveClaw(int damage) => ReceiveStrike(damage);
+    public void Shelter(float seconds) => safeUntil = Mathf.Max(safeUntil, Time.time + seconds);   // the dove's Cleansing: no blow can touch you
 
     public DefenseResult ReceiveStrike(int damage, bool unblockable = false)
     {
@@ -279,6 +280,14 @@ public sealed partial class LuminarKnight : MonoBehaviour
         bool blocked = (!unblockable && guarding) || holdsRed;
         if (blocked) damage = holdsRed ? Mathf.Max(1, damage / 2) : Mathf.Max(1, Mathf.CeilToInt(damage * Mathf.Max(0.02f, 0.1f - LuminarSkills.Sum(b => b.blockK))));
         damage = Mathf.Max(1, Mathf.RoundToInt(damage * (1f - Mathf.Min(0.6f, LuminarSkills.Sum(b => b.dmgReduce)))));   // Stand Firm, Iron Will...
+        // the companion: the turtle's shell takes a blow now and then; under the Shell Wall they land light
+        int soaked = LuminarCompanion.Soak(damage, unblockable, out string shell);
+        if (shell != null)
+        {
+            LuminarFx.Pop(gameObject, shell, LuminarFx.Heal, false);
+            if (soaked <= 0) { safeUntil = Time.time + 16f / 60f; feedback = shell; return DefenseResult.Block; }
+            damage = soaked;
+        }
         // Living Water: once a fight (once a scene here), a blow that would fell you leaves you standing
         float revive = LuminarSkills.Sum(b => b.revive);
         if (revive > 0f && !revivedHere && damage >= Health.HP)

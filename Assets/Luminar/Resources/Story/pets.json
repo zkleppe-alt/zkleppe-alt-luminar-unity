@@ -1,0 +1,536 @@
+{
+ "source": "3dlumi src/data/systems.json PETS, PET_TREE, PET_CMD",
+ "evolve": [
+  0,
+  6,
+  12
+ ],
+ "lines": [
+  {
+   "key": "faithful",
+   "name": "Faithful",
+   "focus": "offense",
+   "desc": "A loyal companion that lends you strength in battle.",
+   "starter": true,
+   "forms": [
+    {
+     "name": "Cub",
+     "bonus": {
+      "atk": 3
+     },
+     "ability": "",
+     "abilityName": "",
+     "abilityDesc": ""
+    },
+    {
+     "name": "Young Lion",
+     "bonus": {
+      "atk": 8,
+      "crit": 0.03
+     },
+     "ability": "",
+     "abilityName": "",
+     "abilityDesc": ""
+    },
+    {
+     "name": "Lion",
+     "bonus": {
+      "atk": 16,
+      "crit": 0.06
+     },
+     "ability": "ride",
+     "abilityName": "Ride",
+     "abilityDesc": "Mount up to gallop across the land at double speed."
+    }
+   ],
+   "cmd": {
+    "name": "Pounce",
+    "cd": 18
+   },
+   "tree": {
+    "key": "faithful",
+    "name": "The Lion's Fang",
+    "color": "#f5a623",
+    "style": "Strikes beside you. Command: POUNCE — a leap that staggers.",
+    "nodes": [
+     {
+      "id": "pf0",
+      "tier": 0,
+      "name": "Sharp Claws",
+      "cost": 1,
+      "desc": "Your companion strikes 20% harder",
+      "bonus": {
+       "petDmg": 0.2
+      }
+     },
+     {
+      "id": "pf1",
+      "tier": 1,
+      "name": "Pack Hunter",
+      "cost": 2,
+      "desc": "+3 Attack",
+      "bonus": {
+       "atk": 3
+      }
+     },
+     {
+      "id": "pf2",
+      "tier": 2,
+      "name": "Quick Pounce",
+      "cost": 2,
+      "desc": "Pounce is ready 15% sooner",
+      "bonus": {
+       "cmdCd": 0.15
+      }
+     },
+     {
+      "id": "pf3",
+      "tier": 3,
+      "name": "Rending",
+      "cost": 3,
+      "desc": "Your companion strikes 30% harder",
+      "bonus": {
+       "petDmg": 0.3
+      }
+     },
+     {
+      "id": "pf4",
+      "tier": 4,
+      "name": "Roar",
+      "cost": 3,
+      "desc": "Pounce ends in a roar: every foe near it reels",
+      "bonus": {
+       "roar": 1
+      }
+     },
+     {
+      "id": "pf5",
+      "tier": 5,
+      "name": "Lionheart",
+      "cost": 4,
+      "desc": "+5 Attack, +3% Crit",
+      "bonus": {
+       "atk": 5,
+       "crit": 0.03
+      }
+     },
+     {
+      "id": "pf6",
+      "tier": 6,
+      "name": "Guardbreaker",
+      "cost": 5,
+      "desc": "Pounce on a guardian breaks its guard: it stays open far longer",
+      "bonus": {
+       "gbreak": 1
+      }
+     },
+     {
+      "id": "pf7",
+      "tier": 7,
+      "name": "Lion of Judah",
+      "cost": 6,
+      "desc": "ULT: strikes 50% harder; Pounce 20% sooner",
+      "bonus": {
+       "petDmg": 0.5,
+       "cmdCd": 0.2
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "grace",
+   "name": "Grace",
+   "focus": "support",
+   "desc": "A gentle spirit that mends your wounds and lifts you skyward.",
+   "starter": true,
+   "forms": [
+    {
+     "name": "Dove",
+     "bonus": {
+      "maxHp": 15,
+      "healMult": 0.15
+     },
+     "ability": "",
+     "abilityName": "",
+     "abilityDesc": ""
+    },
+    {
+     "name": "Falcon",
+     "bonus": {
+      "maxHp": 30,
+      "healMult": 0.3
+     },
+     "ability": "",
+     "abilityName": "",
+     "abilityDesc": ""
+    },
+    {
+     "name": "Great Dove",
+     "bonus": {
+      "maxHp": 50,
+      "healMult": 0.5
+     },
+     "ability": "fly",
+     "abilityName": "Fly",
+     "abilityDesc": "Take wing to soar over trees, cliffs, and water."
+    }
+   ],
+   "cmd": {
+    "name": "Mend",
+    "cd": 24
+   },
+   "tree": {
+    "key": "grace",
+    "name": "The Dove's Wing",
+    "color": "#6fdf8a",
+    "style": "Mends you as you fight. Command: MEND — a great healing.",
+    "nodes": [
+     {
+      "id": "pg0",
+      "tier": 0,
+      "name": "Gentle Wings",
+      "cost": 1,
+      "desc": "Its mending in a fight is half again as strong",
+      "bonus": {
+       "petHeal": 0.5
+      }
+     },
+     {
+      "id": "pg1",
+      "tier": 1,
+      "name": "Warm Down",
+      "cost": 2,
+      "desc": "+20 Max HP",
+      "bonus": {
+       "maxHp": 20
+      }
+     },
+     {
+      "id": "pg2",
+      "tier": 2,
+      "name": "Swift Wings",
+      "cost": 2,
+      "desc": "Mend is ready 15% sooner",
+      "bonus": {
+       "cmdCd": 0.15
+      }
+     },
+     {
+      "id": "pg3",
+      "tier": 3,
+      "name": "Balm",
+      "cost": 3,
+      "desc": "Mend restores 10% more of your health",
+      "bonus": {
+       "cmdPow": 0.1
+      }
+     },
+     {
+      "id": "pg4",
+      "tier": 4,
+      "name": "Dive",
+      "cost": 3,
+      "desc": "Mend begins with a dive that breaks off the foe's attack",
+      "bonus": {
+       "dive": 1
+      }
+     },
+     {
+      "id": "pg5",
+      "tier": 5,
+      "name": "Shelter",
+      "cost": 4,
+      "desc": "+25 Max HP, +15% Healing",
+      "bonus": {
+       "maxHp": 25,
+       "healMult": 0.15
+      }
+     },
+     {
+      "id": "pg6",
+      "tier": 6,
+      "name": "Cleansing",
+      "cost": 5,
+      "desc": "Mend lifts a broken guard and no blow can touch you for two seconds",
+      "bonus": {
+       "cleanse": 1
+      }
+     },
+     {
+      "id": "pg7",
+      "tier": 7,
+      "name": "Holy Dove",
+      "cost": 6,
+      "desc": "ULT: its mending doubled; Mend 20% sooner",
+      "bonus": {
+       "petHeal": 1.0,
+       "cmdCd": 0.2
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "steadfast",
+   "name": "Steadfast",
+   "focus": "defense",
+   "desc": "A steady guardian that shields you and ferries you over water.",
+   "starter": true,
+   "forms": [
+    {
+     "name": "Turtle",
+     "bonus": {
+      "def": 4,
+      "maxHp": 10
+     },
+     "ability": "",
+     "abilityName": "",
+     "abilityDesc": ""
+    },
+    {
+     "name": "Tortoise",
+     "bonus": {
+      "def": 10,
+      "maxHp": 20,
+      "dmgReduce": 0.04
+     },
+     "ability": "",
+     "abilityName": "",
+     "abilityDesc": ""
+    },
+    {
+     "name": "Sea Dragon",
+     "bonus": {
+      "def": 20,
+      "maxHp": 35,
+      "dmgReduce": 0.08
+     },
+     "ability": "swim",
+     "abilityName": "Swim",
+     "abilityDesc": "Wade into ponds and rivers to swim across them."
+    }
+   ],
+   "cmd": {
+    "name": "Shell Wall",
+    "cd": 26
+   },
+   "tree": {
+    "key": "steadfast",
+    "name": "The Turtle's Shell",
+    "color": "#5a9ae0",
+    "style": "Takes blows meant for you. Command: SHELL WALL — a few seconds of shelter.",
+    "nodes": [
+     {
+      "id": "pt0",
+      "tier": 0,
+      "name": "Thick Shell",
+      "cost": 1,
+      "desc": "It takes blows for you more often (+6%)",
+      "bonus": {
+       "petGuard": 0.06
+      }
+     },
+     {
+      "id": "pt1",
+      "tier": 1,
+      "name": "Steady",
+      "cost": 2,
+      "desc": "+4 Defense",
+      "bonus": {
+       "def": 4
+      }
+     },
+     {
+      "id": "pt2",
+      "tier": 2,
+      "name": "Ready Shell",
+      "cost": 2,
+      "desc": "Shell Wall is ready 15% sooner",
+      "bonus": {
+       "cmdCd": 0.15
+      }
+     },
+     {
+      "id": "pt3",
+      "tier": 3,
+      "name": "Long Wall",
+      "cost": 3,
+      "desc": "Shell Wall lasts two seconds longer",
+      "bonus": {
+       "wallT": 2
+      }
+     },
+     {
+      "id": "pt4",
+      "tier": 4,
+      "name": "Deep Shell",
+      "cost": 3,
+      "desc": "Under the Shell Wall no shot or spell can reach you",
+      "bonus": {
+       "wallShots": 1
+      }
+     },
+     {
+      "id": "pt5",
+      "tier": 5,
+      "name": "Stonehide",
+      "cost": 4,
+      "desc": "+6 Defense, 4% damage reduction",
+      "bonus": {
+       "def": 6,
+       "dmgReduce": 0.04
+      }
+     },
+     {
+      "id": "pt6",
+      "tier": 6,
+      "name": "Bastion",
+      "cost": 5,
+      "desc": "Raising the Shell Wall restores 10% of your health",
+      "bonus": {
+       "wallHeal": 0.1
+      }
+     },
+     {
+      "id": "pt7",
+      "tier": 7,
+      "name": "Leviathan",
+      "cost": 6,
+      "desc": "ULT: takes blows more often still (+10%); the Wall stops more; ready 20% sooner",
+      "bonus": {
+       "petGuard": 0.1,
+       "wallK": 0.15,
+       "cmdCd": 0.2
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "unicorn",
+   "name": "The Unicorn",
+   "focus": "all",
+   "desc": "A holy thing out of the world beyond, given when the usurper falls.",
+   "starter": false,
+   "forms": [
+    {
+     "name": "Unicorn",
+     "bonus": {
+      "atk": 16,
+      "crit": 0.06,
+      "maxHp": 50,
+      "healMult": 0.5,
+      "def": 20,
+      "dmgReduce": 0.08
+     },
+     "ability": "fly",
+     "abilityName": "Fly",
+     "abilityDesc": "Take wing to soar over trees, cliffs, and water."
+    },
+    {
+     "name": "Unicorn",
+     "bonus": {
+      "atk": 16,
+      "crit": 0.06,
+      "maxHp": 50,
+      "healMult": 0.5,
+      "def": 20,
+      "dmgReduce": 0.08
+     },
+     "ability": "fly",
+     "abilityName": "Fly",
+     "abilityDesc": "Take wing to soar over trees, cliffs, and water."
+    },
+    {
+     "name": "Unicorn",
+     "bonus": {
+      "atk": 16,
+      "crit": 0.06,
+      "maxHp": 50,
+      "healMult": 0.5,
+      "def": 20,
+      "dmgReduce": 0.08
+     },
+     "ability": "fly",
+     "abilityName": "Fly",
+     "abilityDesc": "Take wing to soar over trees, cliffs, and water."
+    }
+   ],
+   "cmd": {
+    "name": "Radiance",
+    "cd": 22
+   },
+   "tree": {
+    "key": "unicorn",
+    "name": "The Unicorn's Horn",
+    "color": "#c8a0ff",
+    "style": "Strikes and mends. Command: RADIANCE — healing light that staggers.",
+    "nodes": [
+     {
+      "id": "pu0",
+      "tier": 0,
+      "name": "Bright Horn",
+      "cost": 2,
+      "desc": "Strikes 25% harder",
+      "bonus": {
+       "petDmg": 0.25
+      }
+     },
+     {
+      "id": "pu1",
+      "tier": 1,
+      "name": "Blessing",
+      "cost": 2,
+      "desc": "Its mending half again as strong",
+      "bonus": {
+       "petHeal": 0.5
+      }
+     },
+     {
+      "id": "pu2",
+      "tier": 2,
+      "name": "Swift",
+      "cost": 3,
+      "desc": "Radiance is ready 15% sooner",
+      "bonus": {
+       "cmdCd": 0.15
+      }
+     },
+     {
+      "id": "pu3",
+      "tier": 3,
+      "name": "Glory",
+      "cost": 4,
+      "desc": "+5 Attack, +25 Max HP",
+      "bonus": {
+       "atk": 5,
+       "maxHp": 25
+      }
+     },
+     {
+      "id": "pu4",
+      "tier": 4,
+      "name": "Dayspring",
+      "cost": 5,
+      "desc": "Radiance restores 10% more",
+      "bonus": {
+       "cmdPow": 0.1
+      }
+     },
+     {
+      "id": "pu5",
+      "tier": 5,
+      "name": "Holy One's Steed",
+      "cost": 6,
+      "desc": "ULT: strikes 40% harder; Radiance 20% sooner",
+      "bonus": {
+       "petDmg": 0.4,
+       "cmdCd": 0.2
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

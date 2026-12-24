@@ -253,6 +253,20 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
         return damage;
     }
 
+    // the companion's blow (LuminarCompanion): what can't be struck by the sword can't be struck by it either; a pounce
+    // catches it as it comes on and it reels. It never stops the knight's own blow coming (no sword cooldown).
+    public int PetStrike(int damage, float stagger)
+    {
+        if (!CanTarget || beat == Beat.Roar || style == 7 || Ghostly || (style == 10 && AbShielded)) return 0;
+        if (beat == Beat.Stagger) damage = Mathf.RoundToInt(damage * 1.5f);
+        if (style == 10) damage = AbaddonBite(damage);
+        if (!guardianHealth.Hurt(damage)) return 0;
+        if (style == 9) VoidStruck(damage);
+        if (stagger > 0f && guardianHealth.Alive && (beat == Beat.Approach || beat == Beat.Tell)) { Enter(Beat.Stagger, stagger); Status = "Your companion knocks it reeling. Strike!"; }
+        if (!guardianHealth.Alive) Defeated();
+        return damage;
+    }
+
     public void OpenTrial(LuminarInteractor actor)
     {
         if (Cleansed) { actor.Say(GeneralName, new[] { $"{townName} is cleansed." }); return; }

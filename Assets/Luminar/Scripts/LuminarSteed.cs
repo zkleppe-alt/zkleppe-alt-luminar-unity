@@ -17,6 +17,16 @@ public sealed class LuminarSteed : MonoBehaviour
     public bool boat;                        // a rowing boat, not a horse
     public float draft = 0.3f;               // boat: how deep her keel sits
     public float bayRadius = 700f;           // boat: how far from her mooring she'll go
+    // the companion (LuminarCompanion): its final form is ridden, and every form follows you about when you're on foot
+    public enum Gait { Land, Fly, Swim }
+    public Gait gait = Gait.Land;            // Fly: the Great Dove and the Unicorn; Swim: the Sea Dragon
+    public bool hasLead; public Vector3 lead; // riderless: walk (or fly) to here, keeping up
+    public float hover = 1.6f;               // Fly, riderless: how high it keeps over the ground
+    public float swimDepth = 0.75f;          // Swim: how deep the body rides below the surface
+    public Transform ignore;                 // the knight (left out when it looks for the ground under it)
+    bool landing; float altY;
+    public bool Landing => landing;
+    public void Land() { landing = true; }
     Vector3 home; Quaternion homeRot; float warnUntil;
 
     public LuminarKnight Rider { get; private set; }
@@ -83,7 +93,26 @@ public sealed class LuminarSteed : MonoBehaviour
         Quaternion planar = Rider != null && Rider.orbit != null ? Rider.orbit.Planar : Quaternion.identity;
         Vector3 wish = planar * new Vector3(axes.x, 0, axes.y);
         float target = 0f;
-        if (wish.sqrMagnitude > 0.04f)
+        bool climb = false, dive = false;
+        if (Rider != null && (Rider.interactions == null || !Rider.interactions.ControlsLocked))
+        {
+            Keyboard k2 = Keyboard.current; Gamepad g2 = Gamepad.current;
+            climb = (k2 != null && k2.spaceKey.isPressed) || (g2 != null && g2.buttonSouth.isPressed);
+            dive = (k2 != null && k2.leftShiftKey.isPressed) || (g2 != null && g2.leftShoulder.isPressed);
+        }
+        if (Rider == null && hasLead)
+        {
+            Vector3 to = lead - transform.position; to.y = 0f; float d = to.magnitude;
+            if (d > 1.4f)
+            {
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to / d), 420f * dt);
+                float want = d > 9f ? gallop : d > 4f ? trot : walk * Mathf.Clamp01((d - 1.4f) / 1.2f + 0.3f);
+                speed = Mathf.MoveTowards(speed, want * Mathf.Clamp01(0.2f + Vector3.Dot(transform.forward, to / d)), 14f * dt);
+            }
+            else speed = Mathf.MoveTowards(speed, 0f, 12f * dt);
+            wish = Vector3.zero;
+        }
+        else if (wish.sqrMagnitude > 0.04f)
         {
             float rate = turnRate * (galloping ? 0.6f : 1f);
             Quaternion want = Quaternion.LookRotation(wish.normalized);
@@ -92,13 +121,16 @@ public sealed class LuminarSteed : MonoBehaviour
             target = (galloping ? gallop : wish.magnitude > 0.7f ? trot : walk) * Mathf.Clamp01(0.25f + facing);
         }
         if (target <= 0f) galloping = false;
-        speed = Mathf.MoveTowards(speed, target, (target > speed ? 6f : 10f) * dt);
+        if (!(Rider == null && hasLead)) speed = Mathf.MoveTowards(speed, target, (target > speed ? 6f : 10f) * dt);
 
         if (boat) { RowUpdate(dt); return; }
+        if (gait == Gait.Fly) { FlyUpdate(dt, climb, dive); return; }
+        if (gait == Gait.Swim && LuminarWaterBody.SurfaceAt(transform.position + Vector3.up * 0.2f, out float sw) && sw - GroundY(transform.position) > swimDepth + 0.35f)
+        { SwimUpdate(dt, sw); return; }
 
         // it won't wade into water deeper than its chest
         Vector3 ahead = transform.position + transform.forward * 1.4f;
-        if (LuminarWaterBody.SurfaceAt(ahead, out float surface) && surface - transform.position.y > 1.1f && speed > 0f) speed = 0f;
+        if (gait == Gait.Land && LuminarWaterBody.SurfaceAt(ahead, out float surface) && surface - transform.position.y > 1.1f && speed > 0f) speed = 0f;
 
         if (motor.isGrounded && vy <= 0f) vy = jump ? Mathf.Sqrt(2f * Gravity * jumpHeight) : -2f;
         Vector3 move = transform.forward * (speed * dt);
@@ -126,6 +158,61 @@ public sealed class LuminarSteed : MonoBehaviour
         CollisionFlags hit = motor.Move(move);
         if ((hit & CollisionFlags.Sides) != 0) speed *= 0.3f;
         Bob = Mathf.Sin(Time.time * 1.7f) * 0.03f;
+    }
+
+    // the ground under a point (the terrain, a floor, a bridge), not this body or its rider
+    public float GroundY(Vector3 at)
+    {
+        float best = float.MinValue;
+        foreach (var h in Physics.RaycastAll(at + Vector3.up * 3f, Vector3.down, 80f, ~0, QueryTriggerInteraction.Ignore))
+        {
+            if (h.collider.transform.IsChildOf(transform) || (ignore != null && h.collider.transform.IsChildOf(ignore))) continue;
+            if (h.point.y > best) best = h.point.y;
+        }
+        if (best == float.MinValue) { Terrain t = Terrain.activeTerrain; best = t != null ? t.SampleHeight(at) + t.GetPosition().y : at.y - 1f; }
+        return best;
+    }
+    public float Height => transform.position.y - GroundY(transform.position);
+    public bool InDeepWater => gait == Gait.Swim && LuminarWaterBody.SurfaceAt(transform.position + Vector3.up * 0.2f, out float s) && s - GroundY(transform.position) > swimDepth + 0.35f;
+
+    // on the wing: ridden, Space (A) climbs and Shift (LB) dives; riderless it keeps a little over the ground (or your shoulder);
+    // landing comes straight down and sets you on your feet
+    void FlyUpdate(float dt, bool climb, bool dive)
+    {
+        float ground = GroundY(transform.position + transform.forward * 0.8f);
+        float y = transform.position.y, rate;
+        if (landing)
+        {
+            rate = -7f;
+            if (y - ground < 0.25f) { landing = false; var r = Rider; if (r != null) r.Dismount(); }
+        }
+        else if (Rider != null)
+        {
+            if (altY < ground + 0.3f) altY = Mathf.Max(y, ground + 0.3f);
+            altY += ((climb ? 7f : 0f) - (dive ? 9f : 0f)) * dt;
+            if (speed > walk && !dive) altY = Mathf.Max(altY, ground + 2.5f);   // on the wing it lifts clear of the ground
+            altY = Mathf.Clamp(altY, ground + 0.05f, ground + 45f);
+            rate = Mathf.Clamp((altY - y) * 3f, -9f, 9f);
+        }
+        else
+        {
+            float want = Mathf.Max(ground, hasLead ? lead.y : ground) + hover + Mathf.Sin(Time.time * 2.1f) * 0.12f;
+            rate = Mathf.Clamp((want - y) * 4f, -8f, 8f);
+            altY = y;
+        }
+        Vector3 move = transform.forward * (speed * dt); move.y = rate * dt;
+        motor.Move(move);
+        Bob = 0f;
+    }
+
+    // in deep water: it swims at the surface; ashore it walks as any beast does
+    void SwimUpdate(float dt, float surface)
+    {
+        float want = surface - swimDepth;
+        Vector3 move = transform.forward * (speed * dt); move.y = Mathf.Clamp((want - transform.position.y) * 4f, -4f, 4f) * dt;
+        motor.Move(move);
+        vy = 0f;
+        Bob = Mathf.Sin(Time.time * 1.6f) * 0.04f;
     }
 
     void Warn(string text) { if (Time.time < warnUntil) return; warnUntil = Time.time + 3f; LuminarJournal.Toast(text); }

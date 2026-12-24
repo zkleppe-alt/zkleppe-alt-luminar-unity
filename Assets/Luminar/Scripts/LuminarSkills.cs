@@ -11,7 +11,8 @@ public static class LuminarSkills
     [Serializable] public class Bonus
     {
         public float atk, def, maxHp, crit, critMult, openDmg, staggerK, parryMs, dmgReduce, counter, blockK, redBlock,
-                     healMult, goldMult, mend, burst, regen, revive, punish, heavyK, cmdCd, petDmg;
+                     healMult, goldMult, mend, burst, regen, revive, punish, heavyK, cmdCd, petDmg,
+                     petHeal, cmdPow, roar, gbreak, dive, cleanse, petGuard, wallT, wallShots, wallHeal, wallK;   // the companion's tree (pets.json)
     }
     [Serializable] public class Node { public string id, name, desc; public int tier, cost; public Bonus bonus; }
     [Serializable] public class Branch { public string key, name, color, style; public Node[] nodes; }
@@ -31,9 +32,20 @@ public static class LuminarSkills
         }
     }
 
+    // the knight's three ways, and the companion's tree once there is a companion (LuminarCompanion)
+    public static Branch[] All
+    {
+        get
+        {
+            var pet = LuminarCompanion.Current;
+            if (pet == null || pet.tree == null || pet.tree.nodes == null || pet.tree.nodes.Length == 0) return Tree;
+            var a = new Branch[Tree.Length + 1]; Tree.CopyTo(a, 0); a[Tree.Length] = pet.tree; return a;
+        }
+    }
+
     public static bool Has(string id) => LuminarStory.Flags.Contains("skill:" + id);
 
-    public static int Spent { get { int n = 0; foreach (var b in Tree) foreach (var x in b.nodes) if (Has(x.id)) n += x.cost; return n; } }
+    public static int Spent { get { int n = 0; foreach (var b in All) foreach (var x in b.nodes) if (Has(x.id)) n += x.cost; return n; } }
     public static int Points(LuminarKnight k) => k == null ? 0 : Mathf.Max(0, (k.level - 1) + BonusPoints - Spent);
     public static int BonusPoints => 0;
 
@@ -41,13 +53,13 @@ public static class LuminarSkills
     public static float Sum(Func<Bonus, float> f)
     {
         float s = 0f;
-        foreach (var b in Tree) foreach (var x in b.nodes) if (x.bonus != null && Has(x.id)) s += f(x.bonus);
-        return s;
+        foreach (var b in All) foreach (var x in b.nodes) if (x.bonus != null && Has(x.id)) s += f(x.bonus);
+        return s + LuminarCompanion.FormSum(f);   // and what the companion's form lends (a Lion: +16 attack, 6% crit)
     }
 
     public static Node Previous(Node n)
     {
-        foreach (var b in Tree) { int i = Array.IndexOf(b.nodes, n); if (i > 0) return b.nodes[i - 1]; }
+        foreach (var b in All) { int i = Array.IndexOf(b.nodes, n); if (i > 0) return b.nodes[i - 1]; }
         return null;
     }
 
@@ -84,7 +96,7 @@ public static class LuminarSkills
     public static string NotYet(Node n)
     {
         var b = n.bonus; if (b == null) return null;
-        if (b.cmdCd > 0 || b.petDmg > 0) return "with your companion (not in the Unity game yet)";
+        if ((b.cmdCd > 0 || b.petDmg > 0) && LuminarCompanion.Current == null) return "with your companion, once one walks with you";
         if (b.heavyK > 0) return "with charged blows (not in the Unity game yet)";
         return null;
     }

@@ -11,7 +11,7 @@ public sealed class LuminarMenu : MonoBehaviour
     public static float MouseSensitivity => PlayerPrefs.GetFloat("luminar.mouse", 1f);
     public static bool InvertY => PlayerPrefs.GetInt("luminar.invertY", 0) == 1;
 
-    static readonly string[] Tabs = { "Character", "Gear", "Items", "Skills", "Quests", "Map", "System" };
+    static readonly string[] Tabs = { "Character", "Gear", "Items", "Skills", "Companion", "Quests", "Map", "System" };
     int tab;
     string note = "", selected;
     Vector2 scrollJournal, scrollQuests;
@@ -103,12 +103,13 @@ public sealed class LuminarMenu : MonoBehaviour
             case "Gear": Gear(body); break;
             case "Items": Items(body); break;
             case "Skills": Skills(body); break;
+            case "Companion": Companion(body); break;
             case "Quests": Quests(body); break;
             case "Map": Map(body); break;
             default: SystemPage(body); break;
         }
         if (!string.IsNullOrEmpty(note)) GUI.Label(new Rect(p.x + 30, p.yMax - 66, p.width - 360, 40), note, label);
-        GUI.Label(new Rect(p.x + 30, p.yMax - 34, p.width - 60, 30), "I / Start to close  ·  1–7, ← →, LB / RB for the tabs", small);
+        GUI.Label(new Rect(p.x + 30, p.yMax - 34, p.width - 60, 30), "I / Start to close  ·  1–8, ← →, LB / RB for the tabs", small);
         if (GUI.Button(new Rect(p.xMax - 220, p.yMax - 70, 190, 46), "Resume", button)) Close();
         GUI.matrix = keep;
     }
@@ -235,7 +236,7 @@ public sealed class LuminarMenu : MonoBehaviour
 
     void Skills(Rect b)
     {
-        var tree = LuminarSkills.Tree;
+        var tree = LuminarSkills.All;   // the knight's three ways, and the companion's tree
         int pts = LuminarSkills.Points(knight);
         GUI.Label(new Rect(b.x, b.y, 1100, 34), $"<color=#DDAA4C>{pts}</color> skill point{(pts == 1 ? "" : "s")} to spend  ·  {LuminarSkills.Spent} spent  ·  one point every level; learn each way in order", label);
         int rc = LuminarSkills.RespecCost(knight);
@@ -279,6 +280,38 @@ public sealed class LuminarMenu : MonoBehaviour
         GUI.enabled = LuminarSkills.CanLearn(sel, knight);
         if (GUI.Button(new Rect(d.xMax - 380, d.y + 24, 360, 56), why, button) && LuminarSkills.Learn(sel, knight)) note = $"Learned {sel.name}.";
         GUI.enabled = true;
+    }
+
+    void Companion(Rect b)
+    {
+        var line = LuminarCompanion.Current;
+        if (line == null) { GUI.Label(new Rect(b.x, b.y, b.width, 80), "No companion walks with you yet. One will find you when you're out in the world.", label); return; }
+        int f = LuminarCompanion.FormNow; var fm = line.forms[f];
+        GUI.Label(new Rect(b.x, b.y, b.width, 40), $"{fm.name}  <color=#9C9480>· {line.name}, {line.focus}</color>", head);
+        GUI.Label(new Rect(b.x, b.y + 40, b.width, 60), line.desc, label);
+        float y = b.y + 110;
+        for (int i = 0; i < line.forms.Length; i++)
+        {
+            var x = line.forms[i]; Rect r = new Rect(b.x + i * (b.width / 3f), y, b.width / 3f - 14, 200);
+            Fill(r, i == f ? new Color(0.24f, 0.21f, 0.16f) : Box);
+            if (i == f) Fill(new Rect(r.x, r.y, r.width, 4), Gold);
+            int at = i == 0 ? 1 : i == 1 ? 6 : 12;
+            GUI.Label(new Rect(r.x + 14, r.y + 10, r.width - 28, 34), x.name + (i == f ? "  (now)" : i > f ? $"  (level {at})" : ""), head);
+            var bn = x.bonus; var parts = new System.Collections.Generic.List<string>();
+            if (bn != null)
+            {
+                if (bn.atk > 0) parts.Add($"+{bn.atk:0} attack"); if (bn.def > 0) parts.Add($"+{bn.def:0} defence"); if (bn.maxHp > 0) parts.Add($"+{bn.maxHp:0} health");
+                if (bn.crit > 0) parts.Add($"+{bn.crit * 100f:0}% crit"); if (bn.healMult > 0) parts.Add($"+{bn.healMult * 100f:0}% healing"); if (bn.dmgReduce > 0) parts.Add($"{bn.dmgReduce * 100f:0}% damage turned aside");
+            }
+            GUI.Label(new Rect(r.x + 14, r.y + 50, r.width - 28, 60), string.Join(", ", parts), label);
+            if (!string.IsNullOrEmpty(x.ability)) GUI.Label(new Rect(r.x + 14, r.y + 112, r.width - 28, 84), $"<color=#DDAA4C>{x.abilityName}</color>: {x.abilityDesc}", small);
+        }
+        y += 220;
+        GUI.Label(new Rect(b.x, y, b.width, 34), $"Command: <color=#DDAA4C>{line.cmd.name}</color>  ·  {line.tree.style}", label); y += 44;
+        GUI.Label(new Rect(b.x, y, b.width, 130),
+            "G (d-pad down): its command, in a fight.   H (d-pad up): ride its final form, in the open world; Z or Ctrl to get down.\n" +
+            "Riding the Great Dove: Space climbs, Shift dives; it comes down to land before you get off. The Sea Dragon swims; get down on solid ground.\n" +
+            $"Its own skills are on the Skills page ({line.tree.name}), bought with the same points as yours.", small);
     }
 
     void Quests(Rect b)
