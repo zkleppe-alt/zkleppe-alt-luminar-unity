@@ -293,14 +293,25 @@ public static partial class LuminarSceneBuilder
         float chX = 2.8f, chZ0 = front - 11f, cX = 6.5f, cZ0 = -5f;
         bool InHollow(float x, float z, float hx, float hz) => x + hx > -cX - 1.5f && x - hx < cX + 1.5f && z + hz > cZ0 - 1.5f && z - hz < front + 1f;
         var rnd = new System.Random(17);
-        for (int k = 0; k < 44; k++)
+        // the fist of rock: great blocks all round the hollow (none in it), and more piled on its roof to the crown
+        for (int k = 0; k < 30; k++)
         {
-            float x = (float)(rnd.NextDouble() - 0.5) * W * 1.25f, z = (float)(rnd.NextDouble() - 0.5) * D * 1.15f, h = 8f + (float)rnd.NextDouble() * 12f;
-            float sx = 6f + (float)rnd.NextDouble() * 5f, sz = 6f + (float)rnd.NextDouble() * 5f;
-            if (InHollow(x, z, Mathf.Max(sx, sz) * 0.75f, Mathf.Max(sx, sz) * 0.75f)) continue;   // the grotto's hollow stays clear: its own walls are below
+            float a = k * 12f * Mathf.Deg2Rad;
+            float x = Mathf.Sin(a) * W * 0.5f, z = -1.5f + Mathf.Cos(a) * D * 0.5f;
+            if (Mathf.Abs(x) < 6.5f && z > front - 4f) continue;   // the arch's face stays open
+            float h = 10f + (float)rnd.NextDouble() * 12f, sx = 6f + (float)rnd.NextDouble() * 5f, sz = 6f + (float)rnd.NextDouble() * 5f;
+            float m = Mathf.Max(sx, sz) * 0.75f;
+            for (int tries = 0; tries < 6 && InHollow(x, z, m, m); tries++) { x *= 1.15f; z = -1.5f + (z + 1.5f) * 1.15f; }   // pushed out until clear of the hollow
             f.Put("Rock", new Vector3(x, h / 2 - 4.5f, z), new Vector3(sx, h + 3f, sz), k % 3 == 0 ? hRockDark : hRock,
                 new Vector3((float)rnd.NextDouble() * 8f, (float)rnd.NextDouble() * 90f, (float)rnd.NextDouble() * 8f));
             if (k % 2 == 0) f.Put("Guano", new Vector3(x, h - 3f + 0.05f, z), new Vector3(3f, 0.1f, 3f), vPillow, default, false);
+        }
+        for (int k = 0; k < 7; k++)
+        {
+            float x = (float)(rnd.NextDouble() - 0.5) * W * 0.6f, z = (float)(rnd.NextDouble() - 0.5) * D * 0.55f - 1f, h = 4f + (float)rnd.NextDouble() * 7f;
+            f.Put("Crown Rock", new Vector3(x, 9.4f + h / 2 - 0.5f, z), new Vector3(6f + (float)rnd.NextDouble() * 4f, h, 6f + (float)rnd.NextDouble() * 4f), k % 2 == 0 ? hRock : hRockDark,
+                new Vector3((float)rnd.NextDouble() * 10f, (float)rnd.NextDouble() * 90f, (float)rnd.NextDouble() * 10f));
+            f.Put("Guano", new Vector3(x, 9.4f + h - 0.45f, z), new Vector3(3f, 0.1f, 3f), vPillow, default, false);
         }
         // the hollow's walls and roof (the camera stays in), the arch on the harbour side
         float wallTop = 9f, wallBot = -6f, wh = wallTop - wallBot, wy = (wallTop + wallBot) / 2;
