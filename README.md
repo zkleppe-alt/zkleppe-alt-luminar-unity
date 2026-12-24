@@ -648,8 +648,21 @@ Crystalpeak is now a quiet monastic village, not a mining town. It is lightly wa
 - **The cloister** (`cloister`) wraps around the cathedral. Three two-storey ranges of cells with a striped arcade, a timber gallery you can walk on (stair in the west range), slate roofs under snow, and a low front wall with the gate arch.
 - **The Refuge Tower** (`refugetower`): plain and square, about 21 m. The door is a storey up a ladder, with the belfry at the top.
 - **Hermitages** (`hermitage`): cells cut into the cliff on the slopes above. Each has a hung balcony, and a ladder down where there's a drop.
-- **The Crystal Mine** (`adit`): the brothers' small mine in the cliff side. It has a timber portal, rails, a cart of crystal and blue light inside. Entering loads scene `CrystalpeakMine` at "Mine Adit Foot"; you come back out at "Crystal Mine Mouth". *The mine scene itself is the next piece.*
+- **The Crystal Mine** (`adit`): the brothers' small mine in the cliff side. It has a timber portal, rails, a cart of crystal and blue light inside. Entering loads scene `CrystalpeakMine` at "Mine Adit Foot"; you come back out at "Crystal Mine Mouth".
 - **Way of the cross:** seven wayside stations (`wayside`, `row` 1–7, each with its verse) along the path to the Lookout over the Lake (`lookout`).
 - **The rest:** herb garden, orchard, the brothers' hives (`hives`), and the Brothers' Crystal Stall.
 
 Builders are in `LuminarSceneBuilder.Mountain.cs`. Layout is in `Tools/world/villages/crystalpeak.py`, with plan `crystalpeak-layout.png`.
+
+## The Crystal Mine (menu 18, scene `CrystalpeakMine`)
+
+This is the Crystalpeak brothers' small mine: granite, blue crystal in the walls, larch timber and rails. Since they broke into the geode at the bottom, something has come up out of it, and Brother Cyprian no longer goes past the Cutting. The builder is `LuminarSceneBuilder.CrystalMine.cs`; the plan is `Tools/dungeons/crystal-mine-plan.png`.
+
+- **The Adit Foot:** daylight. This is the way back out to Crystalpeak.
+- **The Brothers' Drift** leads down to **the Cutting**, where the brothers work. It has the crystal face, sacks waiting for the Stair, the tally slate, a Job 28 prayer niche, and the brothers' fire (rest). There are two demons.
+  - **The Collapsed Seam:** behind a black crack (needs the lantern) is the brothers' savings tin.
+  - **West, the Old Stope:** a ladder leads to the scaffold (potion). From there a crook vault reaches the high ledge under the crystal roof (gold).
+  - **East, the Flooded Gallery:** a spring broke in. The brothers' tithe-box lies on the bottom; swim down for it.
+  - **North, the Deep Vein:** this leads down to **the Geode**, a cave of great crystals with two demons and a Crystal-eater. Clearing them lowers the slab into **the Heart of the Vein**: the one crystal the brothers won't cut (Matthew 6:19–20), with a potion.
+
+Flags use the dungeon id `mine6`. Brother Cyprian (in Crystalpeak) now warns about the geode.

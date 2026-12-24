@@ -797,7 +797,8 @@
    "at": "The Crystal Mine",
    "lines": [
     "We cut a little crystal, enough for bread and lamp-oil. I carry it down the Stair myself; the traders in Dusthaven pay well for it.",
-    "“Surely there is a vein for the silver… But where shall wisdom be found?” (Job 28:1, 12) Not in the vein, knight. I look up from it now and then."
+    "“Surely there is a vein for the silver… But where shall wisdom be found?” (Job 28:1, 12) Not in the vein, knight. I look up from it now and then.",
+    "But we broke into a geode at the bottom, and something came up out of it. I've stopped going past the Cutting. If you go down, rest at our fire first."
    ],
    "work": true,
    "offset": [
@@ -1152,7 +1153,7 @@
      ]
     ],
     "blend": 5.0,
-    "level": 12.2
+    "level": 11.4
    },
    {
     "name": "Brother Mark's Cell",
@@ -1175,7 +1176,7 @@
      ]
     ],
     "blend": 5.0,
-    "level": 15.2
+    "level": 14.4
    },
    {
     "name": "The Hermit's Cave",
@@ -1198,7 +1199,7 @@
      ]
     ],
     "blend": 5.0,
-    "level": 35.1
+    "level": 34.3
    },
    {
     "name": "The High Hermitage",
@@ -1221,7 +1222,7 @@
      ]
     ],
     "blend": 5.0,
-    "level": 43.5
+    "level": 42.7
    },
    {
     "name": "The Crystal Mine",

@@ -127,7 +127,8 @@ v.folk("Brother Porter", "brother", "The Pilgrims' Gate", near=(-11.0, -24.0), f
     "We have no soldiers. We have the cliff, and the door, and the Lord. It has been enough for three hundred years."])
 v.folk("Brother Cyprian", "brother", "The Crystal Mine", near=(-64.0, -2.0), face_to=(-72, -6), work=True, lines=[
     "We cut a little crystal, enough for bread and lamp-oil. I carry it down the Stair myself; the traders in Dusthaven pay well for it.",
-    "“Surely there is a vein for the silver… But where shall wisdom be found?” (Job 28:1, 12) Not in the vein, knight. I look up from it now and then."])
+    "“Surely there is a vein for the silver… But where shall wisdom be found?” (Job 28:1, 12) Not in the vein, knight. I look up from it now and then.",
+    "But we broke into a geode at the bottom, and something came up out of it. I've stopped going past the Cutting. If you go down, rest at our fire first."])
 v.folk("Sister Agnes", "peasantF", "Beehives 2", near=(3.0, -53.0), face_to=(6, -49), work=True, lines=["The bees don't mind the cold if you don't. Thyme honey, from the high meadows. Taste."])
 v.folk("Brother Simeon at the stall", "brother", "The Brothers' Crystal Stall", near=(22.0, 5.0), face_to=(22, 8), lines=["Lamp-crystal for your lantern, knight; it takes the light and gives it back threefold. The proceeds keep the pilgrims' beds."])
 v.folk("The hermit", "elder", "The Hermit's Cave", near=v.local(v.get("The Hermit's Cave"), 0.0, 2.6), face_to=v.local(v.get("The Hermit's Cave"), 0.0, 8.0), lines=[
