@@ -16,7 +16,7 @@ public static partial class LuminarSceneBuilder
     [Serializable] class VRing { public float[] points, gate; public string flag; }   // the Homestead meadow's ring of trees, and its one gate
     [Serializable] class VForest { public float[] poly, clear; }                     // the forest round it: its edge (for the fog), and clear places (x, z, r)
     [Serializable] class VSquare { public float x, z, w, d, yaw; }
-    [Serializable] class VBuilding { public string kind, name, resident; public float x, z, yaw, w, d; public int storeys, sheep, row; public bool balcony, @sealed, water, small, yours, head, smoke, dry, hot, stilt, punt; public float side, deck, deckH, deckR, h0, h1; public string town, style, label, rig, flag, hi, h3; public float[] wheel, gang; public bool wc, rugs, roofTent; public string[] lines, signs; public VHome home; public VFolk[] folk; }
+    [Serializable] class VBuilding { public string kind, name, resident; public float x, z, yaw, w, d; public int storeys, sheep, row; public bool balcony, @sealed, water, small, yours, head, smoke, dry, hot, stilt, punt; public float side, deck, deckH, deckR, h0, h1; public string town, style, label, rig, flag, hi, h3; public float[] wheel, gang; public bool wc, rugs, roofTent, porch; public float[] cuts; public string[] lines, signs; public VHome home; public VFolk[] folk; }
     [Serializable] class VHome { public string id, trade; public string[] bedrooms; public VHomeFolk[] folk; public VHomeFind find; }
     [Serializable] class VHomeFolk { public string name, look, at; public string[] lines; }
     [Serializable] class VHomeFind { public string kind, who, give, journal, at; public string[] lines; }
@@ -1253,6 +1253,13 @@ public static partial class LuminarSceneBuilder
             for (float x = -W / 2 + 0.3f; x <= W / 2 - 0.2f; x += 0.9f) f.Put("Merlon", new Vector3(x, H + 1.45f, -D / 2 + 0.2f), new Vector3(0.45f, 0.5f, 0.4f), vStone, default, false);
             f.Put("Tile Band", new Vector3(0, H - 0.6f, -D / 2 - 0.03f), new Vector3(W - 0.4f, 0.4f, 0.05f), Matte("Blue Tile", new Color(0.18f, 0.40f, 0.52f)), default, false);
             for (int k = 0; k < 5; k++) f.Put("Viga", new Vector3(-W / 2 + W * (k + 0.5f) / 5, H - 0.4f, -D / 2 - 0.22f), new Vector3(0.22f, 0.22f, 0.45f), vLogDark, default, false);
+            // the great dome on its drum, ringed with little windows (Hagia Sophia's, the Holy Sepulchre's), the cross on it
+            float dd = Mathf.Min(W, D) * 0.78f;
+            Column(f.root, "Dome Drum", f.World(new Vector3(0, H + 0.3f, -D * 0.05f)), dd, 1.8f, vStone);
+            for (int k = 0; k < 12; k++) { Quaternion q = Quaternion.Euler(0, k * 30f, 0); var wdw = Solid("Drum Window", f.root, f.World(new Vector3(0, H + 1.3f, -D * 0.05f)) + f.root.rotation * (q * new Vector3(0, 0, dd / 2)), new Vector3(0.4f, 0.8f, 0.06f), f.root.rotation * q, vGlass); Object.DestroyImmediate(wdw.GetComponent<Collider>()); }
+            Dome(f.root, "Great Dome", f.World(new Vector3(0, H + 2.1f, -D * 0.05f)), dd, dd * 0.5f, Matte("Dome Lead", new Color(0.55f, 0.58f, 0.60f)));
+            f.Put("Dome Cross Upright", new Vector3(0, H + 2.1f + dd * 0.5f + 0.8f, -D * 0.05f), new Vector3(0.14f, 1.4f, 0.14f), gold, default, false);
+            f.Put("Dome Cross Arm", new Vector3(0, H + 2.1f + dd * 0.5f + 1.0f, -D * 0.05f), new Vector3(0.8f, 0.14f, 0.14f), gold, default, false);
         }
         else
         {
@@ -2065,6 +2072,11 @@ public static partial class LuminarSceneBuilder
                     case "arch": TownArch(root, b, c, terrain, wallLayer); break;
                     case "cactus": Cactus(root, b, c, terrain); break;
                     case "jugs": Jugs(root, b, c, terrain); break;
+                    case "cardo": Cardo(root, b, c, terrain, wallLayer); break;
+                    case "arcade": Arcade(root, b, c, terrain, wallLayer); break;
+                    case "citadel": Citadel(root, b, c, terrain, wallLayer, points); break;
+                    case "spices": Spices(root, b, c, terrain); break;
+                    case "rugrack": RugRack(root, b, c, terrain); break;
                     case "platform": Platform(root, b, c, terrain); break;
                     case "terrace": Terrace(root, b, c, terrain); break;
                     case "falls": Falls(root, b, c, terrain, points); break;
@@ -2081,6 +2093,11 @@ public static partial class LuminarSceneBuilder
             // the town walls (the gates stand in them), and the rails
             float wallH = 7f;
             walkTops.Clear();
+            // Dusthaven's walls are golden limestone with square towers (Jerusalem's, Constantinople's)
+            bool desertWalls = lay.look == "desert" && lay.walls != null && lay.walls.Length > 0;
+            if (tStone == null) TownMaterials();
+            Material keepS = tStone, keepD = tStoneDark;
+            if (desertWalls) { tStone = Matte("Jerusalem Stone", new Color(0.86f, 0.75f, 0.56f)); tStoneDark = Matte("Jerusalem Stone Shade", new Color(0.70f, 0.59f, 0.43f)); squareTowers = true; }
             if (lay.walls != null)
                 foreach (VWall w in lay.walls) { TownWall(root, w, gates, terrain); if (!w.inner && w.height > 0) wallH = w.height; }
             foreach (VBuilding g in gates)
@@ -2088,6 +2105,7 @@ public static partial class LuminarSceneBuilder
                 Vector3 gc = Centre(g.x, g.z); gc.y = GroundAt(terrain, gc);
                 Gatehouse(root, g, gc, terrain, wallH);
             }
+            if (desertWalls) { tStone = keepS; tStoneDark = keepD; squareTowers = false; }
             if (lay.rails != null) foreach (VLane r in lay.rails) Rails(root, r, terrain);
             if (lay.ring != null && lay.ring.points != null && lay.ring.points.Length >= 6) HomesteadRing(root, lay.ring, points);
             if (lay.forest != null) ForestFinish(root, lay);

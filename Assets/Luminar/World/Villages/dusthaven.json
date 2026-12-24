@@ -16,6 +16,34 @@
  },
  "buildings": [
   {
+   "kind": "gate",
+   "name": "The Spice Gate",
+   "x": 35.0,
+   "z": 60.55,
+   "yaw": 8.3,
+   "w": 6.0,
+   "d": 5.0
+  },
+  {
+   "kind": "gate",
+   "name": "The Caravan Gate",
+   "x": -20.5,
+   "z": -60.85,
+   "yaw": 196.7,
+   "w": 6.0,
+   "d": 5.0
+  },
+  {
+   "kind": "gate",
+   "name": "The Oasis Gate",
+   "x": -84.0,
+   "z": 20.0,
+   "yaw": 270.0,
+   "w": 2.6,
+   "d": 3.0,
+   "small": true
+  },
+  {
    "kind": "well",
    "name": "The Old Town Well",
    "x": 6.0,
@@ -111,46 +139,247 @@
    "d": 0.4
   },
   {
+   "kind": "spices",
+   "name": "The Spice Table",
+   "x": 26.0,
+   "z": -4.0,
+   "yaw": 270.0,
+   "w": 2.6,
+   "d": 1.0
+  },
+  {
+   "kind": "rugrack",
+   "name": "The Rug Rack",
+   "x": -14.0,
+   "z": 8.0,
+   "yaw": 90.0,
+   "w": 3.6,
+   "d": 0.6
+  },
+  {
    "kind": "bazaar",
    "name": "The Caravan Bazaar",
    "x": 38.0,
-   "z": 10.0,
+   "z": 8.0,
    "yaw": 270.0,
    "w": 14.0,
    "d": 11.0,
    "resident": "The caravan master",
    "lines": [
-    "Goods from across the dunes!",
-    "Silks, spices, secrets — the bazaar has all. The secrets cost extra."
+    "Goods from across the dunes, and from over the sea beyond them!",
+    "Silks, spices, secrets: the bazaar has all. The secrets cost extra."
+   ]
+  },
+  {
+   "kind": "cardo",
+   "name": "The Cardo",
+   "x": 19.0,
+   "z": 32.91,
+   "yaw": 30.0,
+   "w": 16.0,
+   "d": 34.0,
+   "cuts": [
+    0.0
    ]
   },
   {
    "kind": "souk",
-   "name": "The Souk",
-   "x": 40.0,
+   "name": "The Street of the Caravans",
+   "x": -11.5,
+   "z": -38.0,
+   "yaw": 199.0,
+   "w": 6.0,
+   "d": 30.0
+  },
+  {
+   "kind": "arcade",
+   "name": "The Covered Bazaar",
+   "x": 41.0,
    "z": -12.0,
    "yaw": 90.0,
-   "w": 5.0,
-   "d": 28.0
+   "w": 9.0,
+   "d": 32.0,
+   "cuts": [
+    0.0
+   ]
   },
   {
    "kind": "chapel",
    "name": "Dusthaven Chapel",
-   "x": 104.0,
-   "z": -6.0,
+   "x": 88.0,
+   "z": -8.0,
    "yaw": 270.0,
-   "w": 11.2,
-   "d": 17.6,
+   "w": 12.8,
+   "d": 19.2,
    "style": "adobe"
+  },
+  {
+   "kind": "citadel",
+   "name": "The Citadel",
+   "x": -68.0,
+   "z": 42.0,
+   "yaw": 120.0,
+   "w": 14.0,
+   "d": 14.0,
+   "resident": "The Captain of the Citadel",
+   "lines": [
+    "The Citadel holds the west gate and the water. Forty men, and the walls were built by better men than us.",
+    "Since the chapel was barred the caravans come in fewer and later. Something on the road frightens the camels at night."
+   ]
+  },
+  {
+   "kind": "pool",
+   "name": "The Spring Pool",
+   "x": -48.0,
+   "z": 16.0,
+   "yaw": 0.0,
+   "w": 18.0,
+   "d": 12.0,
+   "porch": true
+  },
+  {
+   "kind": "palm",
+   "name": "Date Palm 1",
+   "x": -27.3,
+   "z": 18.38,
+   "yaw": 0.0,
+   "w": 0.8,
+   "d": 0.8
+  },
+  {
+   "kind": "palm",
+   "name": "Date Palm 2",
+   "x": -31.86,
+   "z": 28.75,
+   "yaw": 37.0,
+   "w": 0.8,
+   "d": 0.8
+  },
+  {
+   "kind": "palm",
+   "name": "Date Palm 3",
+   "x": -43.84,
+   "z": 35.32,
+   "yaw": 74.0,
+   "w": 0.8,
+   "d": 0.8
+  },
+  {
+   "kind": "palm",
+   "name": "Date Palm 4",
+   "x": -57.16,
+   "z": 31.37,
+   "yaw": 111.0,
+   "w": 0.8,
+   "d": 0.8
+  },
+  {
+   "kind": "palm",
+   "name": "Date Palm 5",
+   "x": -67.81,
+   "z": 24.62,
+   "yaw": 148.0,
+   "w": 0.8,
+   "d": 0.8
+  },
+  {
+   "kind": "palm",
+   "name": "Date Palm 6",
+   "x": -71.75,
+   "z": 13.27,
+   "yaw": 185.0,
+   "w": 0.8,
+   "d": 0.8
+  },
+  {
+   "kind": "palm",
+   "name": "Date Palm 7",
+   "x": -63.03,
+   "z": 4.12,
+   "yaw": 222.0,
+   "w": 0.8,
+   "d": 0.8
+  },
+  {
+   "kind": "palm",
+   "name": "Date Palm 8",
+   "x": -51.9,
+   "z": -2.08,
+   "yaw": 259.0,
+   "w": 0.8,
+   "d": 0.8
+  },
+  {
+   "kind": "palm",
+   "name": "Date Palm 9",
+   "x": -37.49,
+   "z": -1.63,
+   "yaw": 296.0,
+   "w": 0.8,
+   "d": 0.8
+  },
+  {
+   "kind": "palm",
+   "name": "Date Palm 10",
+   "x": -29.55,
+   "z": 7.97,
+   "yaw": 333.0,
+   "w": 0.8,
+   "d": 0.8
+  },
+  {
+   "kind": "inn",
+   "name": "The Oasis Rest",
+   "x": -22.0,
+   "z": 44.0,
+   "yaw": 180.0,
+   "w": 12.8,
+   "d": 10.24,
+   "style": "adobe",
+   "folk": [
+    {
+     "name": "The innkeeper",
+     "look": "peasant",
+     "at": "bar",
+     "lines": [
+      "Cool shade and cooler water. Rest, traveller."
+     ]
+    },
+    {
+     "name": "A patron",
+     "look": "peasant",
+     "at": "table",
+     "lines": [
+      "Shade, water, and a good story: the desert's three treasures."
+     ]
+    },
+    {
+     "name": "A guest off the caravan",
+     "look": "peasant",
+     "at": "guest",
+     "lines": [
+      "Crossed the dunes with the caravan. Never again. ...Until next season."
+     ]
+    },
+    {
+     "name": "A hooded stranger",
+     "look": "elder",
+     "at": "corner",
+     "lines": [
+      "...",
+      "Work for a blade like yours, if you have the stomach. Not tonight."
+     ]
+    }
+   ]
   },
   {
    "kind": "cottage",
    "name": "The Spice-Merchant's House",
-   "x": 64.0,
-   "z": 6.0,
-   "yaw": 200.0,
-   "w": 12.48,
-   "d": 9.57,
+   "x": 52.0,
+   "z": 24.0,
+   "yaw": 229.1,
+   "w": 10.4,
+   "d": 8.32,
    "style": "adobe",
    "storeys": 3,
    "hi": "back",
@@ -187,12 +416,56 @@
   },
   {
    "kind": "cottage",
-   "name": "The Potter's House",
-   "x": 66.0,
-   "z": -32.0,
+   "name": "The Elders' House",
+   "x": 60.0,
+   "z": 42.0,
+   "yaw": 233.1,
+   "w": 10.4,
+   "d": 8.32,
+   "style": "adobe",
+   "storeys": 2,
+   "hi": "back",
+   "roofTent": true,
+   "wc": true
+  },
+  {
+   "kind": "cottage",
+   "name": "The Weaver's House",
+   "x": 38.0,
+   "z": -26.0,
    "yaw": 0.0,
-   "w": 12.48,
-   "d": 10.4,
+   "w": 10.4,
+   "d": 8.32,
+   "style": "adobe",
+   "storeys": 1,
+   "rugs": true,
+   "home": {
+    "id": "dh_home5",
+    "trade": "weaver",
+    "bedrooms": [
+     "double",
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "Weaver Tamar",
+      "look": "peasantF",
+      "at": "trade",
+      "lines": [
+       "Camel-hair for the tent-cloth, goat-hair for the ropes. Feel how the weave keeps the sand out."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "The Potter's House",
+   "x": 58.0,
+   "z": -26.0,
+   "yaw": 0.0,
+   "w": 10.4,
+   "d": 8.32,
    "style": "adobe",
    "storeys": 2,
    "hi": "right",
@@ -228,42 +501,12 @@
   },
   {
    "kind": "cottage",
-   "name": "The Weaver's House",
-   "x": 84.0,
-   "z": 18.0,
-   "yaw": 230.0,
-   "w": 12.48,
-   "d": 9.57,
-   "style": "adobe",
-   "storeys": 1,
-   "rugs": true,
-   "home": {
-    "id": "dh_home5",
-    "trade": "weaver",
-    "bedrooms": [
-     "double",
-     "single"
-    ],
-    "folk": [
-     {
-      "name": "Weaver Tamar",
-      "look": "peasantF",
-      "at": "trade",
-      "lines": [
-       "Camel-hair for the tent-cloth, goat-hair for the ropes. Feel how the weave keeps the sand out."
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "kind": "cottage",
    "name": "The Water-Seller's House",
-   "x": 88.0,
-   "z": -34.0,
-   "yaw": 300.0,
-   "w": 10.4,
-   "d": 9.57,
+   "x": 76.0,
+   "z": -26.0,
+   "yaw": 353.3,
+   "w": 9.15,
+   "d": 8.32,
    "style": "adobe",
    "storeys": 3,
    "hi": "back",
@@ -301,11 +544,11 @@
   {
    "kind": "cottage",
    "name": "The Adobe Dwelling",
-   "x": -14.0,
-   "z": 26.0,
-   "yaw": 160.0,
-   "w": 10.4,
-   "d": 9.57,
+   "x": -2.0,
+   "z": 30.0,
+   "yaw": 344.5,
+   "w": 9.15,
+   "d": 8.32,
    "style": "adobe",
    "storeys": 2,
    "hi": "left",
@@ -332,11 +575,11 @@
   {
    "kind": "cottage",
    "name": "The Date-Grower's House",
-   "x": -52.0,
-   "z": -14.0,
-   "yaw": 70.0,
-   "w": 11.44,
-   "d": 9.57,
+   "x": -28.0,
+   "z": -12.0,
+   "yaw": 352.9,
+   "w": 9.57,
+   "d": 8.32,
    "style": "adobe",
    "storeys": 1,
    "roofTent": true,
@@ -372,11 +615,11 @@
   {
    "kind": "cottage",
    "name": "The Camel-Driver's House",
-   "x": 0.0,
-   "z": -46.0,
-   "yaw": 20.0,
-   "w": 12.48,
-   "d": 9.57,
+   "x": -32.0,
+   "z": -32.0,
+   "yaw": 84.3,
+   "w": 10.4,
+   "d": 8.32,
    "style": "adobe",
    "storeys": 2,
    "hi": "back",
@@ -401,266 +644,76 @@
    }
   },
   {
-   "kind": "cottage",
-   "name": "The Elders' House",
-   "x": 48.0,
-   "z": 32.0,
-   "yaw": 200.0,
-   "w": 12.48,
-   "d": 9.57,
-   "style": "adobe",
-   "storeys": 2,
-   "hi": "back",
-   "roofTent": true,
-   "wc": true
-  },
-  {
    "kind": "court",
    "name": "The Water-Seller's Court",
-   "x": 82.97,
-   "z": -42.7,
-   "yaw": 300.0,
+   "x": 85.36,
+   "z": -24.9,
+   "yaw": 353.3,
    "w": 6.5,
    "d": 6.0
   },
   {
    "kind": "court",
    "name": "The Weaver's Court",
-   "x": 76.87,
-   "z": 26.5,
-   "yaw": 230.0,
+   "x": 27.95,
+   "z": -26.0,
+   "yaw": 0.0,
    "w": 6.5,
    "d": 6.0
   },
   {
    "kind": "court",
    "name": "The Date-Grower's Court",
-   "x": -55.53,
-   "z": -4.3,
-   "yaw": 70.0,
+   "x": -18.69,
+   "z": -10.84,
+   "yaw": 352.9,
    "w": 6.0,
    "d": 5.5
   },
   {
-   "kind": "tent",
-   "name": "Nomad's Tent-Home",
-   "x": -12.0,
-   "z": -60.0,
-   "yaw": 60.0,
-   "w": 6.0,
-   "d": 4.0,
-   "resident": "A nomad",
-   "lines": [
-    "Home is wherever the tent stands.",
-    "We stay till the caravan goes, then we go with it. The tent folds in an hour."
-   ]
+   "kind": "spices",
+   "name": "Spices on the Cardo 1",
+   "x": 7.63,
+   "z": 25.62,
+   "yaw": 300.0,
+   "w": 2.4,
+   "d": 1.0
   },
   {
-   "kind": "pool",
-   "name": "The Spring Pool",
-   "x": -52.0,
-   "z": 20.0,
-   "yaw": 0.0,
-   "w": 22.0,
-   "d": 16.0
+   "kind": "spices",
+   "name": "Spices on the Cardo 2",
+   "x": 27.37,
+   "z": 35.01,
+   "yaw": 120.0,
+   "w": 2.4,
+   "d": 1.0
   },
   {
-   "kind": "palm",
-   "name": "Date Palm 1",
-   "x": -34.35,
-   "z": 21.83,
-   "yaw": 0.0,
-   "w": 0.8,
-   "d": 0.8
+   "kind": "spices",
+   "name": "Spices on the Cardo 3",
+   "x": 20.63,
+   "z": 48.13,
+   "yaw": 300.0,
+   "w": 2.4,
+   "d": 1.0
   },
   {
-   "kind": "palm",
-   "name": "Date Palm 2",
-   "x": -36.5,
-   "z": 28.95,
-   "yaw": 37.0,
-   "w": 0.8,
-   "d": 0.8
-  },
-  {
-   "kind": "palm",
-   "name": "Date Palm 3",
-   "x": -43.94,
-   "z": 34.74,
-   "yaw": 74.0,
-   "w": 0.8,
-   "d": 0.8
-  },
-  {
-   "kind": "palm",
-   "name": "Date Palm 4",
-   "x": -54.48,
-   "z": 33.05,
-   "yaw": 111.0,
-   "w": 0.8,
-   "d": 0.8
-  },
-  {
-   "kind": "palm",
-   "name": "Date Palm 5",
-   "x": -64.11,
-   "z": 31.45,
-   "yaw": 148.0,
-   "w": 0.8,
-   "d": 0.8
-  },
-  {
-   "kind": "palm",
-   "name": "Date Palm 6",
-   "x": -71.94,
-   "z": 25.95,
-   "yaw": 185.0,
-   "w": 0.8,
-   "d": 0.8
-  },
-  {
-   "kind": "palm",
-   "name": "Date Palm 7",
-   "x": -69.65,
-   "z": 18.17,
-   "yaw": 222.0,
-   "w": 0.8,
-   "d": 0.8
-  },
-  {
-   "kind": "palm",
-   "name": "Date Palm 8",
-   "x": -67.5,
-   "z": 11.05,
-   "yaw": 259.0,
-   "w": 0.8,
-   "d": 0.8
-  },
-  {
-   "kind": "palm",
-   "name": "Date Palm 9",
-   "x": -60.06,
-   "z": 5.26,
-   "yaw": 296.0,
-   "w": 0.8,
-   "d": 0.8
-  },
-  {
-   "kind": "palm",
-   "name": "Date Palm 10",
-   "x": -49.52,
-   "z": 6.95,
-   "yaw": 333.0,
-   "w": 0.8,
-   "d": 0.8
-  },
-  {
-   "kind": "palm",
-   "name": "Date Palm 11",
-   "x": -39.89,
-   "z": 8.55,
-   "yaw": 10.0,
-   "w": 0.8,
-   "d": 0.8
-  },
-  {
-   "kind": "palm",
-   "name": "Date Palm 12",
-   "x": -32.06,
-   "z": 14.05,
-   "yaw": 47.0,
-   "w": 0.8,
-   "d": 0.8
-  },
-  {
-   "kind": "inn",
-   "name": "The Oasis Rest",
-   "x": -24.0,
-   "z": 50.0,
-   "yaw": 200.0,
-   "w": 12.8,
-   "d": 10.24,
-   "style": "adobe",
-   "folk": [
-    {
-     "name": "The innkeeper",
-     "look": "peasant",
-     "at": "bar",
-     "lines": [
-      "Cool shade and cooler water. Rest, traveller."
-     ]
-    },
-    {
-     "name": "A patron",
-     "look": "peasant",
-     "at": "table",
-     "lines": [
-      "Shade, water, and a good story — the desert's three treasures."
-     ]
-    },
-    {
-     "name": "A guest off the caravan",
-     "look": "peasant",
-     "at": "guest",
-     "lines": [
-      "Crossed the dunes with the caravan. Never again. …Until next season."
-     ]
-    },
-    {
-     "name": "A hooded stranger",
-     "look": "elder",
-     "at": "corner",
-     "lines": [
-      "…",
-      "Work for a blade like yours, if you have the stomach. Not tonight."
-     ]
-    }
-   ]
-  },
-  {
-   "kind": "serai",
-   "name": "The Caravanserai",
-   "x": -54.0,
-   "z": -70.0,
-   "yaw": 20.0,
-   "w": 26.0,
-   "d": 20.0
-  },
-  {
-   "kind": "camel",
-   "name": "Camel 1",
-   "x": -60.0,
-   "z": -66.0,
-   "yaw": 20.0,
-   "w": 1.0,
-   "d": 2.6
-  },
-  {
-   "kind": "camel",
-   "name": "Camel 2",
-   "x": -52.0,
-   "z": -74.0,
-   "yaw": 200.0,
-   "w": 1.0,
-   "d": 2.6
-  },
-  {
-   "kind": "camel",
-   "name": "Camel 3",
-   "x": -46.0,
-   "z": -64.0,
+   "kind": "rugrack",
+   "name": "Rugs on the Caravan Street 1",
+   "x": -17.0,
+   "z": -30.0,
    "yaw": 110.0,
-   "w": 1.0,
-   "d": 2.6
+   "w": 3.4,
+   "d": 0.6
   },
   {
-   "kind": "arch",
-   "name": "The Souk Arch",
-   "x": 22.0,
-   "z": -12.0,
-   "yaw": 90.0,
-   "w": 7.5,
-   "d": 2.0
+   "kind": "rugrack",
+   "name": "Rugs on the Caravan Street 2",
+   "x": -3.0,
+   "z": -46.0,
+   "yaw": 290.0,
+   "w": 3.4,
+   "d": 0.6
   },
   {
    "kind": "jugs",
@@ -675,7 +728,7 @@
    "kind": "jugs",
    "name": "Water Jugs 2",
    "x": 19.5,
-   "z": 6.0,
+   "z": 4.0,
    "yaw": 70.0,
    "w": 1.2,
    "d": 1.2
@@ -683,8 +736,8 @@
   {
    "kind": "jugs",
    "name": "Water Jugs 3",
-   "x": 24.0,
-   "z": 0.0,
+   "x": -62.0,
+   "z": 30.0,
    "yaw": 140.0,
    "w": 1.2,
    "d": 1.2
@@ -692,8 +745,8 @@
   {
    "kind": "jugs",
    "name": "Water Jugs 4",
-   "x": -22.0,
-   "z": 16.0,
+   "x": 60.0,
+   "z": -5.5,
    "yaw": 210.0,
    "w": 1.2,
    "d": 1.2
@@ -701,205 +754,624 @@
   {
    "kind": "jugs",
    "name": "Water Jugs 5",
-   "x": -40.0,
-   "z": 8.0,
+   "x": -34.0,
+   "z": 22.0,
    "yaw": 280.0,
    "w": 1.2,
    "d": 1.2
   },
   {
-   "kind": "cactus",
-   "name": "Cactus 2",
-   "x": 94.32,
-   "z": 24.92,
-   "yaw": 53.0,
-   "w": 1.0,
-   "d": 1.0
+   "kind": "cottage",
+   "name": "A House in the Spice Quarter 1",
+   "x": 35.48,
+   "z": -42.85,
+   "yaw": 6.5,
+   "w": 7.9,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 2,
+   "hi": "back",
+   "h3": "E",
+   "wc": true,
+   "rugs": false,
+   "roofTent": false
   },
   {
-   "kind": "cactus",
-   "name": "Cactus 3",
-   "x": 80.42,
-   "z": 46.52,
-   "yaw": 106.0,
-   "w": 1.0,
-   "d": 1.0
+   "kind": "cottage",
+   "name": "A House in the Spice Quarter 2",
+   "x": 63.27,
+   "z": 29.91,
+   "yaw": 319.6,
+   "w": 8.74,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 2,
+   "hi": "left",
+   "h3": "W",
+   "wc": false,
+   "rugs": true,
+   "roofTent": false
   },
   {
-   "kind": "cactus",
-   "name": "Cactus 4",
-   "x": 60.84,
-   "z": 63.19,
-   "yaw": 159.0,
-   "w": 1.0,
-   "d": 1.0
+   "kind": "cottage",
+   "name": "A House in the Caravan Quarter 3",
+   "x": 11.29,
+   "z": -54.68,
+   "yaw": 288.6,
+   "w": 9.57,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 3,
+   "hi": "right",
+   "h3": "E",
+   "wc": false,
+   "rugs": false,
+   "roofTent": false
   },
   {
-   "kind": "cactus",
-   "name": "Cactus 5",
-   "x": 41.21,
-   "z": 81.21,
-   "yaw": 212.0,
-   "w": 1.0,
-   "d": 1.0
+   "kind": "cottage",
+   "name": "A House in the Oasis Quarter 4",
+   "x": -56.09,
+   "z": -6.82,
+   "yaw": 82.8,
+   "w": 7.9,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 1,
+   "hi": "back",
+   "h3": "W",
+   "wc": true,
+   "rugs": false,
+   "roofTent": true
   },
   {
-   "kind": "cactus",
-   "name": "Cactus 6",
-   "x": 13.73,
-   "z": 85.97,
-   "yaw": 265.0,
-   "w": 1.0,
-   "d": 1.0
+   "kind": "cottage",
+   "name": "A House in the Spice Quarter 5",
+   "x": 70.68,
+   "z": 16.5,
+   "yaw": 279.9,
+   "w": 8.74,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 2,
+   "hi": "left",
+   "h3": "E",
+   "wc": false,
+   "rugs": false,
+   "roofTent": false
   },
   {
-   "kind": "cactus",
-   "name": "Cactus 7",
-   "x": -13.35,
-   "z": 83.56,
-   "yaw": 318.0,
-   "w": 1.0,
-   "d": 1.0
+   "kind": "cottage",
+   "name": "A House in the Oasis Quarter 6",
+   "x": -44.05,
+   "z": 49.24,
+   "yaw": 195.9,
+   "w": 9.57,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 2,
+   "hi": "right",
+   "h3": "W",
+   "wc": false,
+   "rugs": true,
+   "roofTent": false
   },
   {
-   "kind": "cactus",
-   "name": "Cactus 8",
-   "x": -41.58,
-   "z": 81.95,
-   "yaw": 11.0,
-   "w": 1.0,
-   "d": 1.0
+   "kind": "cottage",
+   "name": "A House in the Spice Quarter 7",
+   "x": 76.8,
+   "z": 40.82,
+   "yaw": 264.5,
+   "w": 7.9,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 1,
+   "hi": "back",
+   "h3": "E",
+   "wc": true,
+   "rugs": false,
+   "roofTent": false
   },
   {
-   "kind": "cactus",
-   "name": "Cactus 9",
-   "x": -63.78,
-   "z": 66.25,
-   "yaw": 64.0,
-   "w": 1.0,
-   "d": 1.0
+   "kind": "cottage",
+   "name": "A House in the Weavers Quarter 8",
+   "x": 4.54,
+   "z": 54.07,
+   "yaw": 210.0,
+   "w": 8.74,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 2,
+   "hi": "left",
+   "h3": "W",
+   "wc": false,
+   "rugs": false,
+   "roofTent": false
   },
   {
-   "kind": "cactus",
-   "name": "Cactus 10",
-   "x": -79.67,
-   "z": 46.08,
-   "yaw": 117.0,
-   "w": 1.0,
-   "d": 1.0
+   "kind": "cottage",
+   "name": "A House in the Caravan Quarter 9",
+   "x": 17.21,
+   "z": -42.59,
+   "yaw": 288.6,
+   "w": 9.57,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 3,
+   "hi": "right",
+   "h3": "E",
+   "wc": false,
+   "rugs": false,
+   "roofTent": false
   },
   {
-   "kind": "cactus",
-   "name": "Cactus 11",
-   "x": -88.27,
-   "z": 23.33,
+   "kind": "cottage",
+   "name": "A House in the Caravan Quarter 10",
+   "x": -43.9,
+   "z": -12.49,
+   "yaw": 69.1,
+   "w": 7.9,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 1,
+   "hi": "back",
+   "h3": "W",
+   "wc": true,
+   "rugs": true,
+   "roofTent": false
+  },
+  {
+   "kind": "cottage",
+   "name": "A House in the Weavers Quarter 11",
+   "x": -9.11,
+   "z": 53.57,
+   "yaw": 159.4,
+   "w": 8.74,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 2,
+   "hi": "left",
+   "h3": "E",
+   "wc": false,
+   "rugs": false,
+   "roofTent": true
+  },
+  {
+   "kind": "cottage",
+   "name": "A House in the Spice Quarter 12",
+   "x": 81.71,
+   "z": 11.85,
+   "yaw": 192.2,
+   "w": 9.57,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 3,
+   "hi": "right",
+   "h3": "W",
+   "wc": false,
+   "rugs": false,
+   "roofTent": false
+  },
+  {
+   "kind": "cottage",
+   "name": "A House in the Caravan Quarter 13",
+   "x": -43.27,
+   "z": -25.15,
+   "yaw": 110.9,
+   "w": 7.9,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 1,
+   "hi": "back",
+   "h3": "E",
+   "wc": true,
+   "rugs": false,
+   "roofTent": false
+  },
+  {
+   "kind": "cottage",
+   "name": "A House in the Caravan Quarter 14",
+   "x": -26.79,
+   "z": -48.5,
+   "yaw": 108.6,
+   "w": 8.74,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 2,
+   "hi": "left",
+   "h3": "W",
+   "wc": false,
+   "rugs": true,
+   "roofTent": false
+  },
+  {
+   "kind": "cottage",
+   "name": "A House in the Spice Quarter 15",
+   "x": 53.03,
+   "z": -43.14,
+   "yaw": 12.5,
+   "w": 9.57,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 3,
+   "hi": "right",
+   "h3": "E",
+   "wc": false,
+   "rugs": false,
+   "roofTent": false
+  },
+  {
+   "kind": "cottage",
+   "name": "A House in the Caravan Quarter 16",
+   "x": 2.8,
+   "z": -41.35,
+   "yaw": 288.6,
+   "w": 7.9,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 2,
+   "hi": "back",
+   "h3": "W",
+   "wc": true,
+   "rugs": false,
+   "roofTent": false
+  },
+  {
+   "kind": "cottage",
+   "name": "A House in the Oasis Quarter 17",
+   "x": -67.61,
+   "z": 6.86,
+   "yaw": 323.7,
+   "w": 8.74,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 2,
+   "hi": "left",
+   "h3": "E",
+   "wc": false,
+   "rugs": false,
+   "roofTent": false
+  },
+  {
+   "kind": "cottage",
+   "name": "A House in the Oasis Quarter 18",
+   "x": -26.09,
+   "z": 25.17,
+   "yaw": 262.9,
+   "w": 9.57,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 3,
+   "hi": "right",
+   "h3": "W",
+   "wc": false,
+   "rugs": true,
+   "roofTent": true
+  },
+  {
+   "kind": "cottage",
+   "name": "A House in the Spice Quarter 19",
+   "x": 77.02,
+   "z": 28.94,
+   "yaw": 294.8,
+   "w": 7.9,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 1,
+   "hi": "back",
+   "h3": "E",
+   "wc": true,
+   "rugs": false,
+   "roofTent": false
+  },
+  {
+   "kind": "cottage",
+   "name": "A House in the Oasis Quarter 20",
+   "x": -44.11,
+   "z": -0.42,
+   "yaw": 82.8,
+   "w": 8.74,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 2,
+   "hi": "left",
+   "h3": "W",
+   "wc": false,
+   "rugs": false,
+   "roofTent": false
+  },
+  {
+   "kind": "cottage",
+   "name": "A House in the Caravan Quarter 21",
+   "x": 4.89,
+   "z": -30.53,
+   "yaw": 287.7,
+   "w": 9.57,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 2,
+   "hi": "right",
+   "h3": "E",
+   "wc": false,
+   "rugs": false,
+   "roofTent": false
+  },
+  {
+   "kind": "cottage",
+   "name": "A House in the Spice Quarter 22",
+   "x": 58.65,
+   "z": 11.73,
+   "yaw": 309.3,
+   "w": 7.9,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 1,
+   "hi": "back",
+   "h3": "W",
+   "wc": true,
+   "rugs": true,
+   "roofTent": false
+  },
+  {
+   "kind": "cottage",
+   "name": "A House in the Spice Quarter 23",
+   "x": 77.42,
+   "z": -40.94,
+   "yaw": 354.2,
+   "w": 8.74,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 2,
+   "hi": "left",
+   "h3": "E",
+   "wc": false,
+   "rugs": false,
+   "roofTent": false
+  },
+  {
+   "kind": "cottage",
+   "name": "A House in the Spice Quarter 24",
+   "x": 51.12,
+   "z": -1.24,
+   "yaw": 180.0,
+   "w": 9.57,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 3,
+   "hi": "right",
+   "h3": "W",
+   "wc": false,
+   "rugs": false,
+   "roofTent": false
+  },
+  {
+   "kind": "cottage",
+   "name": "A House in the Weavers Quarter 25",
+   "x": -14.37,
+   "z": 24.38,
+   "yaw": 0.0,
+   "w": 7.9,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 1,
+   "hi": "back",
+   "h3": "E",
+   "wc": true,
+   "rugs": false,
+   "roofTent": true
+  },
+  {
+   "kind": "cottage",
+   "name": "A House in the Spice Quarter 26",
+   "x": 41.3,
+   "z": 40.73,
+   "yaw": 143.1,
+   "w": 8.74,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 2,
+   "hi": "left",
+   "h3": "W",
+   "wc": false,
+   "rugs": true,
+   "roofTent": false
+  },
+  {
+   "kind": "cottage",
+   "name": "A House in the Caravan Quarter 27",
+   "x": -42.53,
+   "z": -42.62,
+   "yaw": 54.9,
+   "w": 9.57,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 3,
+   "hi": "right",
+   "h3": "E",
+   "wc": false,
+   "rugs": false,
+   "roofTent": false
+  },
+  {
+   "kind": "cottage",
+   "name": "A House in the Weavers Quarter 28",
+   "x": -19.3,
+   "z": 12.65,
+   "yaw": 180.0,
+   "w": 7.9,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 1,
+   "hi": "back",
+   "h3": "W",
+   "wc": true,
+   "rugs": false,
+   "roofTent": false
+  },
+  {
+   "kind": "cottage",
+   "name": "A House in the Spice Quarter 29",
+   "x": 65.46,
+   "z": -47.87,
+   "yaw": 344.7,
+   "w": 8.74,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 2,
+   "hi": "left",
+   "h3": "E",
+   "wc": false,
+   "rugs": false,
+   "roofTent": false
+  },
+  {
+   "kind": "cottage",
+   "name": "A House in the Caravan Quarter 30",
+   "x": 17.4,
+   "z": -30.94,
+   "yaw": 13.7,
+   "w": 9.57,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 3,
+   "hi": "right",
+   "h3": "W",
+   "wc": false,
+   "rugs": true,
+   "roofTent": false
+  },
+  {
+   "kind": "cottage",
+   "name": "A House in the Caravan Quarter 31",
+   "x": -1.75,
+   "z": -53.02,
+   "yaw": 288.6,
+   "w": 7.9,
+   "d": 7.28,
+   "style": "adobe",
+   "storeys": 2,
+   "hi": "back",
+   "h3": "E",
+   "wc": true,
+   "rugs": false,
+   "roofTent": false
+  },
+  {
+   "kind": "serai",
+   "name": "The Caravanserai",
+   "x": -50.0,
+   "z": -96.0,
+   "yaw": 20.0,
+   "w": 26.0,
+   "d": 20.0
+  },
+  {
+   "kind": "camel",
+   "name": "Camel 1",
+   "x": -54.0,
+   "z": -92.0,
+   "yaw": 20.0,
+   "w": 1.0,
+   "d": 2.6
+  },
+  {
+   "kind": "camel",
+   "name": "Camel 2",
+   "x": -46.0,
+   "z": -100.0,
+   "yaw": 200.0,
+   "w": 1.0,
+   "d": 2.6
+  },
+  {
+   "kind": "camel",
+   "name": "Camel 3",
+   "x": -42.0,
+   "z": -90.0,
+   "yaw": 110.0,
+   "w": 1.0,
+   "d": 2.6
+  },
+  {
+   "kind": "camel",
+   "name": "Camel 4",
+   "x": -14.0,
+   "z": -80.0,
    "yaw": 170.0,
    "w": 1.0,
-   "d": 1.0
+   "d": 2.6
   },
   {
-   "kind": "cactus",
-   "name": "Cactus 12",
-   "x": -98.3,
-   "z": 0.0,
-   "yaw": 223.0,
+   "kind": "camel",
+   "name": "Camel 5",
+   "x": -12.0,
+   "z": -86.0,
+   "yaw": 160.0,
    "w": 1.0,
-   "d": 1.0
+   "d": 2.6
   },
   {
-   "kind": "cactus",
-   "name": "Cactus 13",
-   "x": -91.73,
-   "z": -24.24,
-   "yaw": 276.0,
-   "w": 1.0,
-   "d": 1.0
-  },
-  {
-   "kind": "cactus",
-   "name": "Cactus 14",
-   "x": -78.15,
-   "z": -45.2,
-   "yaw": 329.0,
-   "w": 1.0,
-   "d": 1.0
-  },
-  {
-   "kind": "cactus",
-   "name": "Cactus 17",
-   "x": -13.35,
-   "z": -83.56,
-   "yaw": 128.0,
-   "w": 1.0,
-   "d": 1.0
-  },
-  {
-   "kind": "cactus",
-   "name": "Cactus 18",
-   "x": 14.25,
-   "z": -89.17,
-   "yaw": 181.0,
-   "w": 1.0,
-   "d": 1.0
-  },
-  {
-   "kind": "cactus",
-   "name": "Cactus 19",
-   "x": 40.46,
-   "z": -79.74,
-   "yaw": 234.0,
-   "w": 1.0,
-   "d": 1.0
-  },
-  {
-   "kind": "cactus",
-   "name": "Cactus 20",
-   "x": 62.02,
-   "z": -64.41,
-   "yaw": 287.0,
-   "w": 1.0,
-   "d": 1.0
+   "kind": "tent",
+   "name": "Nomad's Tent-Home",
+   "x": -4.0,
+   "z": -86.0,
+   "yaw": 300.0,
+   "w": 6.0,
+   "d": 4.0,
+   "resident": "A nomad",
+   "lines": [
+    "Home is wherever the tent stands.",
+    "We stay till the caravan goes, then we go with it. The tent folds in an hour."
+   ]
   }
  ],
  "lanes": [
   {
    "points": [
-    54.0,
-    -12.0,
-    61.95,
-    0.38
+    -6.98,
+    47.91,
+    19.0,
+    32.91,
+    44.98,
+    17.91
    ]
   },
   {
    "points": [
-    54.0,
-    -12.0,
-    66.0,
-    -25.6
+    44.98,
+    17.91,
+    47.95,
+    20.49
    ]
   },
   {
    "points": [
-    70.0,
-    -8.0,
-    79.42,
-    14.15
+    44.98,
+    17.91,
+    44.0,
+    30.0,
+    55.71,
+    38.78
    ]
   },
   {
    "points": [
-    70.0,
-    -8.0,
-    82.82,
-    -31.01
+    -6.98,
+    47.91,
+    -3.43,
+    35.17
    ]
   },
   {
    "points": [
-    -10.0,
-    12.0,
-    -11.95,
-    20.38
+    -6.98,
+    47.91,
+    -14.0,
+    37.0,
+    -22.0,
+    37.0,
+    -22.0,
+    37.88
    ]
   },
   {
@@ -907,76 +1379,158 @@
     -10.0,
     4.0,
     -30.0,
-    8.0,
-    -40.0,
-    12.0
-   ]
-  },
-  {
-   "points": [
-    -30.0,
-    8.0,
-    -28.0,
-    30.0,
-    -26.09,
-    44.25
-   ]
-  },
-  {
-   "points": [
-    -30.0,
-    8.0,
-    -46.38,
-    -11.95
-   ]
-  },
-  {
-   "points": [
-    -4.0,
-    -16.0,
-    2.05,
-    -40.38
-   ]
-  },
-  {
-   "points": [
-    -16.0,
-    -24.0,
+    4.0,
     -34.0,
-    -46.0,
-    -46.0,
-    -56.0
+    14.0
+   ]
+  },
+  {
+   "points": [
+    -30.0,
+    4.0,
+    -28.66,
+    -6.68
+   ]
+  },
+  {
+   "points": [
+    -34.0,
+    14.0,
+    -36.0,
+    30.0,
+    -50.0,
+    34.0,
+    -60.55,
+    37.7
+   ]
+  },
+  {
+   "points": [
+    -50.0,
+    34.0,
+    -66.0,
+    30.0,
+    -74.0,
+    26.0,
+    -78.0,
+    21.0
    ]
   },
   {
    "points": [
     22.0,
-    10.0,
-    36.0,
-    24.0,
-    45.95,
-    26.38
+    -12.0,
+    41.0,
+    -12.0,
+    60.0,
+    -12.0,
+    74.0,
+    -9.0,
+    77.4,
+    -8.0
    ]
   },
   {
    "points": [
-    22.0,
+    41.0,
     -12.0,
-    40.0,
+    38.0,
+    -20.64
+   ]
+  },
+  {
+   "points": [
+    60.0,
     -12.0,
-    54.0,
+    58.0,
+    -20.64
+   ]
+  },
+  {
+   "points": [
+    74.0,
+    -9.0,
+    75.37,
+    -20.68
+   ]
+  },
+  {
+   "points": [
     -12.0,
-    70.0,
-    -8.0,
-    86.0,
-    -6.0,
-    94.2,
-    -6.0
+    -30.0,
+    -26.67,
+    -31.47
+   ]
+  },
+  {
+   "points": [
+    -24.0,
+    -72.0,
+    -36.0,
+    -84.0
    ]
   }
  ],
  "rails": [],
- "walls": [],
+ "walls": [
+  {
+   "points": [
+    -84,
+    52,
+    -57.0,
+    61.0,
+    -30.0,
+    70.0,
+    6.67,
+    64.67,
+    43.33,
+    59.33,
+    80.0,
+    54.0,
+    100.0,
+    28.0,
+    101.0,
+    -4.0,
+    102.0,
+    -36.0,
+    76.0,
+    -62.0,
+    43.0,
+    -66.0,
+    10.0,
+    -70.0,
+    -20.0,
+    -61.0,
+    -50.0,
+    -52.0,
+    -84.0,
+    -24.0,
+    -84.0,
+    14.0,
+    -84.0,
+    52.0
+   ],
+   "towers": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "height": 9.0
+  }
+ ],
  "folk": [
   {
    "name": "Miriam the Water-Carrier",
@@ -1007,10 +1561,10 @@
     "Noon in the market, and the glint’s still down the well — but the singing’s right again. The words are the old words."
    ],
    "offset": [
-    14.0,
-    16.0
+    20.0,
+    14.0
    ],
-   "face": 221.2
+   "face": 225.0
   },
   {
    "name": "Little Nadab",
@@ -1038,7 +1592,7 @@
    ],
    "work": true,
    "offset": [
-    -4.0,
+    2.0,
     8.0
    ],
    "face": 206.6
@@ -1052,9 +1606,9 @@
    ],
    "offset": [
     14.0,
-    -6.0
+    -2.0
    ],
-   "face": 293.2
+   "face": 278.1
   },
   {
    "name": "Brother Shem",
@@ -1065,25 +1619,25 @@
     "I sweep the chapel steps each morning. The sand comes back each night — from under the door."
    ],
    "offset": [
-    -14.0,
+    -12.0,
     4.0
    ],
-   "face": 105.9
+   "face": 108.4
   },
   {
    "name": "A silk-seller",
    "look": "peasant",
-   "at": "The Souk",
+   "at": "The Covered Bazaar",
    "lines": [
     "Silks, spices, secrets — the bazaar has all.",
     "Demons fear the deep desert. So should you."
    ],
    "work": true,
    "offset": [
-    4.0,
-    4.5
+    -7.0,
+    -2.5
    ],
-   "face": 221.6
+   "face": 180.0
   },
   {
    "name": "A nomad woman",
@@ -1093,10 +1647,93 @@
     "The sun is cruel, but the oasis is kind."
    ],
    "offset": [
-    -10.0,
-    -14.0
+    -14.0,
+    -12.0
    ],
-   "face": 35.5
+   "face": 49.4
+  },
+  {
+   "name": "The gate-sergeant",
+   "look": "soldier",
+   "at": "The Caravan Gate",
+   "lines": [
+    "Every bale through this gate pays its tithe to the chapel. Or did, when the chapel had a priest who'd come out.",
+    "Caravans want in before dark, now. Before dark, knight. They never used to care."
+   ],
+   "offset": [
+    4.5,
+    4.85
+   ],
+   "face": 218.7
+  },
+  {
+   "name": "A guard on the Spice Gate",
+   "look": "soldier",
+   "at": "The Spice Gate",
+   "lines": [
+    "Spice in, silver out. Mind the camels: they bite."
+   ],
+   "offset": [
+    -5.0,
+    -6.55
+   ],
+   "face": 33.7
+  },
+  {
+   "name": "A spice-seller",
+   "look": "peasantF",
+   "at": "The Cardo",
+   "lines": [
+    "Saffron from the east, pepper from the south, cinnamon from God alone knows where. Smell, knight. Smelling is free.",
+    "“Thy name is as ointment poured forth.” (Song of Solomon 1:3) My mother sang that over her spices."
+   ],
+   "work": true,
+   "offset": [
+    -9.46,
+    -8.39
+   ],
+   "face": 299.9
+  },
+  {
+   "name": "A rug-seller",
+   "look": "peasant",
+   "at": "The Street of the Caravans",
+   "lines": [
+    "Every knot tied by hand. A thousand to the span. Sit on one and tell me you don't feel it."
+   ],
+   "work": true,
+   "offset": [
+    -6.5,
+    11.0
+   ],
+   "face": 296.6
+  },
+  {
+   "name": "A money-changer",
+   "look": "elder",
+   "at": "The Caravan Bazaar",
+   "lines": [
+    "Silver from the coast, gold from the mountains, copper from the dunes. I weigh it all honestly. The scale is God's, the Book says."
+   ],
+   "offset": [
+    -8.0,
+    -6.0
+   ],
+   "face": 53.1
+  },
+  {
+   "name": "A pilgrim",
+   "look": "brother",
+   "at": "The Cardo",
+   "lines": [
+    "I walked from the sea to pray at Dusthaven's chapel, and found it barred. So I pray at its door.",
+    "“I was glad when they said unto me, Let us go into the house of the LORD.” (Psalm 122:1)"
+   ],
+   "offset": [
+    -1.27,
+    -6.2
+   ],
+   "face": 25.9
   }
  ],
  "terrain": {
@@ -1107,51 +1744,44 @@
     "z": 0.0,
     "nx": 1.0,
     "nz": 0.0,
-    "d0": 50.0,
-    "d1": 110.0,
-    "rise": 6.0
+    "d0": 40.0,
+    "d1": 100.0,
+    "rise": 7.0
    },
    {
     "kind": "hill",
-    "x": 104.0,
-    "z": -6.0,
-    "r": 24.0,
-    "h": 2.4
+    "x": 88.0,
+    "z": -8.0,
+    "r": 18.0,
+    "h": 1.0
    },
    {
     "kind": "hill",
-    "x": -52.0,
-    "z": 20.0,
-    "r": 26.0,
-    "h": -1.2
+    "x": -48.0,
+    "z": 16.0,
+    "r": 20.0,
+    "h": -0.8
    },
    {
     "kind": "hill",
-    "x": -86.0,
+    "x": -110.0,
     "z": -30.0,
     "r": 16.0,
     "h": 2.2
    },
    {
     "kind": "hill",
-    "x": 24.0,
-    "z": -88.0,
+    "x": 30.0,
+    "z": -110.0,
     "r": 18.0,
     "h": 2.0
    },
    {
     "kind": "hill",
-    "x": -84.0,
-    "z": 46.0,
+    "x": -104.0,
+    "z": 70.0,
     "r": 14.0,
     "h": 1.8
-   },
-   {
-    "kind": "hill",
-    "x": 74.0,
-    "z": 58.0,
-    "r": 16.0,
-    "h": 2.4
    }
   ],
   "pads": [
@@ -1178,45 +1808,155 @@
     "blend": 6.0
    },
    {
-    "name": "The Caravan Bazaar",
+    "name": "The Spice Gate",
     "corners": [
      [
-      44.5,
-      2.0
+      30.54,
+      57.66
      ],
      [
-      31.5,
-      2.0
+      31.55,
+      64.59
      ],
      [
-      44.5,
-      18.0
+      38.45,
+      56.51
      ],
      [
-      31.5,
-      18.0
+      39.46,
+      63.44
      ]
     ],
     "blend": 5.0
    },
    {
-    "name": "The Souk",
+    "name": "The Caravan Gate",
     "corners": [
      [
-      25.0,
-      -8.5
+      -15.66,
+      -58.65
      ],
      [
-      55.0,
-      -8.5
+      -17.67,
+      -65.35
      ],
      [
-      25.0,
-      -15.5
+      -23.33,
+      -56.35
      ],
      [
-      55.0,
-      -15.5
+      -25.34,
+      -63.05
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Oasis Gate",
+    "corners": [
+     [
+      -81.5,
+      17.7
+     ],
+     [
+      -86.5,
+      17.7
+     ],
+     [
+      -81.5,
+      22.3
+     ],
+     [
+      -86.5,
+      22.3
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Caravan Bazaar",
+    "corners": [
+     [
+      44.5,
+      0.0
+     ],
+     [
+      31.5,
+      -0.0
+     ],
+     [
+      44.5,
+      16.0
+     ],
+     [
+      31.5,
+      16.0
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Cardo",
+    "corners": [
+     [
+      2.21,
+      21.82
+     ],
+     [
+      20.21,
+      53.0
+     ],
+     [
+      17.79,
+      12.82
+     ],
+     [
+      35.79,
+      44.0
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Street of the Caravans",
+    "corners": [
+     [
+      -2.51,
+      -24.17
+     ],
+     [
+      -12.93,
+      -54.43
+     ],
+     [
+      -10.07,
+      -21.57
+     ],
+     [
+      -20.49,
+      -51.83
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Covered Bazaar",
+    "corners": [
+     [
+      24.0,
+      -6.5
+     ],
+     [
+      58.0,
+      -6.5
+     ],
+     [
+      24.0,
+      -17.5
+     ],
+     [
+      58.0,
+      -17.5
      ]
     ],
     "blend": 5.0
@@ -1225,285 +1965,43 @@
     "name": "Dusthaven Chapel",
     "corners": [
      [
-      113.8,
-      -12.6
+      98.6,
+      -15.4
      ],
      [
-      90.2,
-      -12.6
+      73.4,
+      -15.4
      ],
      [
-      113.8,
-      0.6
+      98.6,
+      -0.6
      ],
      [
-      90.2,
-      0.6
+      73.4,
+      -0.6
      ]
     ],
     "blend": 5.0,
-    "level": 9.0
+    "level": 8.0
    },
    {
-    "name": "The Spice-Merchant's House",
+    "name": "The Citadel",
     "corners": [
      [
-      72.78,
-      8.96
+      -70.93,
+      52.93
      ],
      [
-      68.14,
-      -3.79
+      -57.07,
+      44.93
      ],
      [
-      59.18,
-      13.91
+      -78.93,
+      39.07
      ],
      [
-      54.53,
-      1.16
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "The Potter's House",
-    "corners": [
-     [
-      58.76,
-      -38.2
-     ],
-     [
-      58.76,
-      -23.8
-     ],
-     [
-      73.24,
-      -38.2
-     ],
-     [
-      73.24,
-      -23.8
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "The Weaver's House",
-    "corners": [
-     [
-      93.09,
-      16.17
-     ],
-     [
-      82.69,
-      7.45
-     ],
-     [
-      83.78,
-      27.26
-     ],
-     [
-      73.38,
-      18.54
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "The Water-Seller's House",
-    "corners": [
-     [
-      89.91,
-      -42.26
-     ],
-     [
-      78.16,
-      -35.48
-     ],
-     [
-      96.11,
-      -31.52
-     ],
-     [
-      84.36,
-      -24.74
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "The Adobe Dwelling",
-    "corners": [
-     [
-      -10.15,
-      33.56
-     ],
-     [
-      -5.51,
-      20.81
-     ],
-     [
-      -21.8,
-      29.32
-     ],
-     [
-      -17.16,
-      16.56
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "The Date-Grower's House",
-    "corners": [
-     [
-      -59.73,
-      -9.66
-     ],
-     [
-      -46.98,
-      -5.02
-     ],
-     [
-      -55.14,
-      -22.29
-     ],
-     [
-      -42.39,
-      -17.65
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "The Camel-Driver's House",
-    "corners": [
-     [
-      -8.78,
-      -48.96
-     ],
-     [
-      -4.14,
-      -36.21
-     ],
-     [
-      4.82,
-      -53.91
-     ],
-     [
-      9.47,
-      -41.16
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "The Elders' House",
-    "corners": [
-     [
-      56.78,
-      34.96
-     ],
-     [
-      52.14,
-      22.21
-     ],
-     [
-      43.18,
-      39.91
-     ],
-     [
-      38.53,
-      27.16
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "The Water-Seller's Court",
-    "corners": [
-     [
-      84.31,
-      -48.38
-     ],
-     [
-      77.38,
-      -44.38
-     ],
-     [
-      88.56,
-      -41.02
-     ],
-     [
-      81.63,
-      -37.02
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "The Weaver's Court",
-    "corners": [
-     [
-      82.67,
-      25.82
-     ],
-     [
-      76.54,
-      20.67
-     ],
-     [
-      77.2,
-      32.33
-     ],
-     [
-      71.07,
-      27.18
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "The Date-Grower's Court",
-    "corners": [
-     [
-      -60.42,
-      -1.82
-     ],
-     [
-      -53.37,
-      0.74
-     ],
-     [
-      -57.69,
-      -9.34
-     ],
-     [
-      -50.64,
-      -6.78
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "Nomad's Tent-Home",
-    "corners": [
-     [
-      -16.6,
-      -58.04
-     ],
-     [
-      -11.4,
-      -55.04
-     ],
-     [
-      -12.6,
-      -64.96
-     ],
-     [
-      -7.4,
-      -61.96
+      -65.07,
+      31.07
      ]
     ],
     "blend": 5.0
@@ -1512,20 +2010,20 @@
     "name": "The Spring Pool",
     "corners": [
      [
-      -64.0,
-      11.0
+      -58.0,
+      9.0
      ],
      [
-      -64.0,
-      29.0
+      -58.0,
+      23.0
      ],
      [
-      -40.0,
-      11.0
+      -38.0,
+      9.0
      ],
      [
-      -40.0,
-      29.0
+      -38.0,
+      23.0
      ]
     ],
     "blend": 5.0
@@ -1534,20 +2032,20 @@
     "name": "Date Palm 1",
     "corners": [
      [
-      -35.75,
-      20.43
+      -28.7,
+      16.98
      ],
      [
-      -35.75,
-      23.23
+      -28.7,
+      19.78
      ],
      [
-      -32.95,
-      20.43
+      -25.9,
+      16.98
      ],
      [
-      -32.95,
-      23.23
+      -25.9,
+      19.78
      ]
     ],
     "blend": 5.0
@@ -1556,20 +2054,20 @@
     "name": "Date Palm 2",
     "corners": [
      [
-      -38.46,
-      28.67
+      -33.82,
+      28.47
      ],
      [
-      -36.78,
-      30.91
+      -32.14,
+      30.71
      ],
      [
-      -36.22,
-      26.99
+      -31.58,
+      26.79
      ],
      [
-      -34.54,
-      29.23
+      -29.9,
+      29.03
      ]
     ],
     "blend": 5.0
@@ -1578,20 +2076,20 @@
     "name": "Date Palm 3",
     "corners": [
      [
-      -45.67,
-      35.7
+      -45.57,
+      36.28
      ],
      [
-      -42.98,
-      36.47
+      -42.88,
+      37.05
      ],
      [
-      -44.9,
-      33.01
+      -44.8,
+      33.59
      ],
      [
-      -42.21,
-      33.78
+      -42.11,
+      34.36
      ]
     ],
     "blend": 5.0
@@ -1600,20 +2098,20 @@
     "name": "Date Palm 4",
     "corners": [
      [
-      -55.29,
-      34.86
+      -57.97,
+      33.18
      ],
      [
-      -52.67,
-      33.86
+      -55.35,
+      32.18
      ],
      [
-      -56.29,
-      32.24
+      -58.97,
+      30.56
      ],
      [
-      -53.67,
-      31.24
+      -56.35,
+      29.56
      ]
     ],
     "blend": 5.0
@@ -1622,20 +2120,20 @@
     "name": "Date Palm 5",
     "corners": [
      [
-      -63.66,
-      33.38
+      -67.36,
+      26.55
      ],
      [
-      -62.18,
-      31.0
+      -65.88,
+      24.17
      ],
      [
-      -66.04,
-      31.9
+      -69.74,
+      25.07
      ],
      [
-      -64.56,
-      29.52
+      -68.26,
+      22.69
      ]
     ],
     "blend": 5.0
@@ -1644,20 +2142,20 @@
     "name": "Date Palm 6",
     "corners": [
      [
-      -70.42,
-      27.22
+      -70.23,
+      14.54
      ],
      [
-      -70.67,
-      24.43
+      -70.48,
+      11.75
      ],
      [
-      -73.21,
-      27.47
+      -73.02,
+      14.79
      ],
      [
-      -73.46,
-      24.68
+      -73.27,
+      12.0
      ]
     ],
     "blend": 5.0
@@ -1666,20 +2164,20 @@
     "name": "Date Palm 7",
     "corners": [
      [
-      -67.67,
-      18.27
+      -61.05,
+      4.22
      ],
      [
-      -69.55,
-      16.19
+      -62.93,
+      2.14
      ],
      [
-      -69.75,
-      20.15
+      -63.13,
+      6.1
      ],
      [
-      -71.63,
-      18.07
+      -65.01,
+      4.02
      ]
     ],
     "blend": 5.0
@@ -1688,20 +2186,20 @@
     "name": "Date Palm 8",
     "corners": [
      [
-      -65.86,
-      9.94
+      -50.26,
+      -3.19
      ],
      [
-      -68.61,
-      9.41
+      -53.01,
+      -3.72
      ],
      [
-      -66.39,
-      12.69
+      -50.79,
+      -0.44
      ],
      [
-      -69.14,
-      12.16
+      -53.54,
+      -0.97
      ]
     ],
     "blend": 5.0
@@ -1710,20 +2208,20 @@
     "name": "Date Palm 9",
     "corners": [
      [
-      -59.42,
-      3.39
+      -36.85,
+      -3.5
      ],
      [
-      -61.93,
-      4.62
+      -39.36,
+      -2.27
      ],
      [
-      -58.19,
-      5.9
+      -35.62,
+      -0.99
      ],
      [
-      -60.7,
-      7.13
+      -38.13,
+      0.24
      ]
     ],
     "blend": 5.0
@@ -1732,64 +2230,20 @@
     "name": "Date Palm 10",
     "corners": [
      [
-      -50.13,
-      5.07
+      -30.16,
+      6.09
      ],
      [
-      -51.4,
-      7.56
+      -31.43,
+      8.58
      ],
      [
-      -47.64,
-      6.34
+      -27.67,
+      7.36
      ],
      [
-      -48.91,
-      8.83
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "Date Palm 11",
-    "corners": [
-     [
-      -41.51,
-      7.41
-     ],
-     [
-      -41.03,
-      10.17
-     ],
-     [
-      -38.75,
-      6.93
-     ],
-     [
-      -38.27,
-      9.69
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "Date Palm 12",
-    "corners": [
-     [
-      -34.04,
-      14.12
-     ],
-     [
-      -31.99,
-      16.03
-     ],
-     [
-      -32.13,
-      12.07
-     ],
-     [
-      -30.08,
-      13.98
+      -28.94,
+      9.85
      ]
     ],
     "blend": 5.0
@@ -1798,20 +2252,944 @@
     "name": "The Oasis Rest",
     "corners": [
      [
-      -13.52,
-      57.17
+      -14.6,
+      54.32
      ],
      [
-      -19.69,
-      40.21
+      -14.6,
+      36.28
      ],
      [
-      -27.42,
-      62.23
+      -29.4,
+      54.32
      ],
      [
-      -33.59,
-      45.28
+      -29.4,
+      36.28
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Spice-Merchant's House",
+    "corners": [
+     [
+      59.96,
+      22.69
+     ],
+     [
+      50.65,
+      14.63
+     ],
+     [
+      51.84,
+      32.06
+     ],
+     [
+      42.53,
+      24.0
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Elders' House",
+    "corners": [
+     [
+      67.85,
+      40.14
+     ],
+     [
+      58.0,
+      32.74
+     ],
+     [
+      60.4,
+      50.06
+     ],
+     [
+      50.55,
+      42.66
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Weaver's House",
+    "corners": [
+     [
+      31.8,
+      -31.16
+     ],
+     [
+      31.8,
+      -18.84
+     ],
+     [
+      44.2,
+      -31.16
+     ],
+     [
+      44.2,
+      -18.84
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Potter's House",
+    "corners": [
+     [
+      51.8,
+      -31.16
+     ],
+     [
+      51.8,
+      -18.84
+     ],
+     [
+      64.2,
+      -31.16
+     ],
+     [
+      64.2,
+      -18.84
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Water-Seller's House",
+    "corners": [
+     [
+      71.07,
+      -31.78
+     ],
+     [
+      69.63,
+      -19.54
+     ],
+     [
+      82.14,
+      -30.47
+     ],
+     [
+      80.7,
+      -18.24
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Adobe Dwelling",
+    "corners": [
+     [
+      -5.99,
+      23.54
+     ],
+     [
+      -9.29,
+      35.41
+     ],
+     [
+      4.75,
+      26.52
+     ],
+     [
+      1.46,
+      38.39
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Date-Grower's House",
+    "corners": [
+     [
+      -33.1,
+      -17.84
+     ],
+     [
+      -34.63,
+      -5.61
+     ],
+     [
+      -21.62,
+      -16.41
+     ],
+     [
+      -23.14,
+      -4.18
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Camel-Driver's House",
+    "corners": [
+     [
+      -37.75,
+      -26.34
+     ],
+     [
+      -25.49,
+      -25.12
+     ],
+     [
+      -36.52,
+      -38.68
+     ],
+     [
+      -24.26,
+      -37.46
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Water-Seller's Court",
+    "corners": [
+     [
+      81.61,
+      -29.37
+     ],
+     [
+      80.67,
+      -21.42
+     ],
+     [
+      90.05,
+      -28.38
+     ],
+     [
+      89.11,
+      -20.43
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Weaver's Court",
+    "corners": [
+     [
+      23.7,
+      -30.0
+     ],
+     [
+      23.7,
+      -22.0
+     ],
+     [
+      32.2,
+      -30.0
+     ],
+     [
+      32.2,
+      -22.0
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Date-Grower's Court",
+    "corners": [
+     [
+      -22.2,
+      -15.06
+     ],
+     [
+      -23.12,
+      -7.61
+     ],
+     [
+      -14.26,
+      -14.07
+     ],
+     [
+      -15.18,
+      -6.62
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Spice Quarter 1",
+    "corners": [
+     [
+      30.04,
+      -46.9
+     ],
+     [
+      31.31,
+      -35.69
+     ],
+     [
+      39.87,
+      -48.02
+     ],
+     [
+      41.15,
+      -36.81
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Spice Quarter 2",
+    "corners": [
+     [
+      62.19,
+      22.9
+     ],
+     [
+      54.88,
+      31.49
+     ],
+     [
+      70.37,
+      29.86
+     ],
+     [
+      63.06,
+      38.45
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Caravan Quarter 3",
+    "corners": [
+     [
+      13.84,
+      -61.64
+     ],
+     [
+      3.15,
+      -58.04
+     ],
+     [
+      17.53,
+      -50.68
+     ],
+     [
+      6.84,
+      -47.08
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Oasis Quarter 4",
+    "corners": [
+     [
+      -61.31,
+      -2.49
+     ],
+     [
+      -50.12,
+      -1.08
+     ],
+     [
+      -60.07,
+      -12.31
+     ],
+     [
+      -48.88,
+      -10.9
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Spice Quarter 5",
+    "corners": [
+     [
+      74.33,
+      10.41
+     ],
+     [
+      63.22,
+      12.35
+     ],
+     [
+      76.17,
+      20.99
+     ],
+     [
+      65.06,
+      22.93
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Oasis Quarter 6",
+    "corners": [
+     [
+      -37.22,
+      52.12
+     ],
+     [
+      -40.31,
+      41.27
+     ],
+     [
+      -48.34,
+      55.29
+     ],
+     [
+      -51.43,
+      44.44
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Spice Quarter 7",
+    "corners": [
+     [
+      81.89,
+      36.34
+     ],
+     [
+      70.67,
+      35.26
+     ],
+     [
+      80.94,
+      46.19
+     ],
+     [
+      69.72,
+      45.11
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Weavers Quarter 8",
+    "corners": [
+     [
+      11.51,
+      55.4
+     ],
+     [
+      5.87,
+      45.63
+     ],
+     [
+      2.21,
+      60.77
+     ],
+     [
+      -3.43,
+      51.0
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Caravan Quarter 9",
+    "corners": [
+     [
+      19.76,
+      -49.55
+     ],
+     [
+      9.07,
+      -45.95
+     ],
+     [
+      23.45,
+      -38.59
+     ],
+     [
+      12.76,
+      -34.99
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Caravan Quarter 10",
+    "corners": [
+     [
+      -50.0,
+      -9.52
+     ],
+     [
+      -39.46,
+      -5.5
+     ],
+     [
+      -46.47,
+      -18.77
+     ],
+     [
+      -35.93,
+      -14.75
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Weavers Quarter 11",
+    "corners": [
+     [
+      -5.72,
+      59.8
+     ],
+     [
+      -1.75,
+      49.24
+     ],
+     [
+      -15.77,
+      56.02
+     ],
+     [
+      -11.8,
+      45.47
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Spice Quarter 12",
+    "corners": [
+     [
+      88.34,
+      15.16
+     ],
+     [
+      85.96,
+      4.14
+     ],
+     [
+      77.04,
+      17.61
+     ],
+     [
+      74.65,
+      6.58
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Caravan Quarter 13",
+    "corners": [
+     [
+      -45.84,
+      -18.87
+     ],
+     [
+      -35.3,
+      -22.89
+     ],
+     [
+      -49.37,
+      -28.12
+     ],
+     [
+      -38.83,
+      -32.14
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Caravan Quarter 14",
+    "corners": [
+     [
+      -29.47,
+      -41.93
+     ],
+     [
+      -18.78,
+      -45.53
+     ],
+     [
+      -32.9,
+      -52.11
+     ],
+     [
+      -22.21,
+      -55.71
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Spice Quarter 15",
+    "corners": [
+     [
+      46.38,
+      -46.42
+     ],
+     [
+      48.82,
+      -35.41
+     ],
+     [
+      57.67,
+      -48.92
+     ],
+     [
+      60.12,
+      -37.91
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Caravan Quarter 16",
+    "corners": [
+     [
+      5.62,
+      -47.52
+     ],
+     [
+      -5.07,
+      -43.92
+     ],
+     [
+      8.78,
+      -38.14
+     ],
+     [
+      -1.91,
+      -34.54
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Oasis Quarter 17",
+    "corners": [
+     [
+      -69.19,
+      -0.06
+     ],
+     [
+      -75.87,
+      9.03
+     ],
+     [
+      -60.54,
+      6.3
+     ],
+     [
+      -67.21,
+      15.39
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Oasis Quarter 18",
+    "corners": [
+     [
+      -20.77,
+      20.0
+     ],
+     [
+      -31.96,
+      18.61
+     ],
+     [
+      -22.2,
+      31.48
+     ],
+     [
+      -33.39,
+      30.09
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Spice Quarter 19",
+    "corners": [
+     [
+      79.16,
+      22.5
+     ],
+     [
+      68.92,
+      27.23
+     ],
+     [
+      83.31,
+      31.49
+     ],
+     [
+      73.07,
+      36.22
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Oasis Quarter 20",
+    "corners": [
+     [
+      -49.39,
+      4.33
+     ],
+     [
+      -38.2,
+      5.74
+     ],
+     [
+      -48.04,
+      -6.33
+     ],
+     [
+      -36.85,
+      -4.92
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Caravan Quarter 21",
+    "corners": [
+     [
+      7.55,
+      -37.45
+     ],
+     [
+      -3.19,
+      -34.02
+     ],
+     [
+      11.07,
+      -26.43
+     ],
+     [
+      0.32,
+      -23.0
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Spice Quarter 22",
+    "corners": [
+     [
+      59.11,
+      4.96
+     ],
+     [
+      50.38,
+      12.11
+     ],
+     [
+      65.38,
+      12.62
+     ],
+     [
+      56.65,
+      19.77
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Spice Quarter 23",
+    "corners": [
+     [
+      72.55,
+      -46.1
+     ],
+     [
+      71.41,
+      -34.88
+     ],
+     [
+      83.23,
+      -45.01
+     ],
+     [
+      82.09,
+      -33.79
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Spice Quarter 24",
+    "corners": [
+     [
+      56.91,
+      3.4
+     ],
+     [
+      56.91,
+      -7.88
+     ],
+     [
+      45.33,
+      3.4
+     ],
+     [
+      45.33,
+      -7.88
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Weavers Quarter 25",
+    "corners": [
+     [
+      -19.32,
+      19.74
+     ],
+     [
+      -19.32,
+      31.02
+     ],
+     [
+      -9.42,
+      19.74
+     ],
+     [
+      -9.42,
+      31.02
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Spice Quarter 26",
+    "corners": [
+     [
+      42.81,
+      47.66
+     ],
+     [
+      49.58,
+      38.64
+     ],
+     [
+      34.22,
+      41.22
+     ],
+     [
+      40.99,
+      32.2
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Caravan Quarter 27",
+    "corners": [
+     [
+      -49.65,
+      -40.56
+     ],
+     [
+      -40.42,
+      -34.07
+     ],
+     [
+      -43.0,
+      -50.02
+     ],
+     [
+      -33.77,
+      -43.53
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Weavers Quarter 28",
+    "corners": [
+     [
+      -14.35,
+      17.29
+     ],
+     [
+      -14.35,
+      6.01
+     ],
+     [
+      -24.25,
+      17.29
+     ],
+     [
+      -24.25,
+      6.01
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Spice Quarter 29",
+    "corners": [
+     [
+      61.5,
+      -53.76
+     ],
+     [
+      58.53,
+      -42.88
+     ],
+     [
+      71.86,
+      -50.93
+     ],
+     [
+      68.89,
+      -40.05
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Caravan Quarter 30",
+    "corners": [
+     [
+      10.68,
+      -34.08
+     ],
+     [
+      13.35,
+      -23.12
+     ],
+     [
+      21.92,
+      -36.82
+     ],
+     [
+      24.59,
+      -25.86
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "A House in the Caravan Quarter 31",
+    "corners": [
+     [
+      1.07,
+      -59.19
+     ],
+     [
+      -9.62,
+      -55.59
+     ],
+     [
+      4.23,
+      -49.81
+     ],
+     [
+      -6.46,
+      -46.21
      ]
     ],
     "blend": 5.0
@@ -1820,20 +3198,20 @@
     "name": "The Caravanserai",
     "corners": [
      [
-      -70.92,
-      -75.55
+      -66.92,
+      -101.55
      ],
      [
-      -63.39,
-      -54.88
+      -59.39,
+      -80.88
      ],
      [
-      -44.61,
-      -85.12
+      -40.61,
+      -111.12
      ],
      [
-      -37.08,
-      -64.45
+      -33.08,
+      -90.45
      ]
     ],
     "blend": 5.0
@@ -1842,20 +3220,20 @@
     "name": "Camel 1",
     "corners": [
      [
-      -62.2,
-      -67.65
+      -56.2,
+      -93.65
      ],
      [
-      -60.62,
-      -63.33
+      -54.62,
+      -89.33
      ],
      [
-      -59.38,
-      -68.67
+      -53.38,
+      -94.67
      ],
      [
-      -57.8,
-      -64.35
+      -51.8,
+      -90.35
      ]
     ],
     "blend": 5.0
@@ -1864,20 +3242,20 @@
     "name": "Camel 2",
     "corners": [
      [
-      -49.8,
-      -72.35
+      -43.8,
+      -98.35
      ],
      [
-      -51.38,
-      -76.67
+      -45.38,
+      -102.67
      ],
      [
-      -52.62,
-      -71.33
+      -46.62,
+      -97.33
      ],
      [
-      -54.2,
-      -75.65
+      -48.2,
+      -101.65
      ]
     ],
     "blend": 5.0
@@ -1886,42 +3264,86 @@
     "name": "Camel 3",
     "corners": [
      [
-      -47.65,
-      -61.8
+      -43.65,
+      -87.8
      ],
      [
-      -43.33,
-      -63.38
+      -39.33,
+      -89.38
      ],
      [
-      -48.67,
-      -64.62
+      -44.67,
+      -90.62
      ],
      [
-      -44.35,
-      -66.2
+      -40.35,
+      -92.2
      ]
     ],
     "blend": 5.0
    },
    {
-    "name": "The Souk Arch",
+    "name": "Camel 4",
     "corners": [
      [
-      20.0,
-      -7.25
+      -12.92,
+      -77.47
      ],
      [
-      24.0,
-      -7.25
+      -12.12,
+      -82.0
      ],
      [
-      20.0,
-      -16.75
+      -15.88,
+      -78.0
      ],
      [
-      24.0,
-      -16.75
+      -15.08,
+      -82.53
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Camel 5",
+    "corners": [
+     [
+      -11.38,
+      -83.33
+     ],
+     [
+      -9.8,
+      -87.65
+     ],
+     [
+      -14.2,
+      -84.35
+     ],
+     [
+      -12.62,
+      -88.67
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Nomad's Tent-Home",
+    "corners": [
+     [
+      -3.4,
+      -90.96
+     ],
+     [
+      -8.6,
+      -87.96
+     ],
+     [
+      0.6,
+      -84.04
+     ],
+     [
+      -4.6,
+      -81.04
      ]
     ],
     "blend": 5.0
@@ -1930,50 +3352,58 @@
   "grade": [
    {
     "points": [
-     54.0,
-     -12.0,
-     61.95,
-     0.38
+     -6.98,
+     47.91,
+     19.0,
+     32.91,
+     44.98,
+     17.91
     ],
     "inner": 2.2,
     "outer": 5.5
    },
    {
     "points": [
-     54.0,
-     -12.0,
-     66.0,
-     -25.6
+     44.98,
+     17.91,
+     47.95,
+     20.49
     ],
     "inner": 2.2,
     "outer": 5.5
    },
    {
     "points": [
-     70.0,
-     -8.0,
-     79.42,
-     14.15
+     44.98,
+     17.91,
+     44.0,
+     30.0,
+     55.71,
+     38.78
     ],
     "inner": 2.2,
     "outer": 5.5
    },
    {
     "points": [
-     70.0,
-     -8.0,
-     82.82,
-     -31.01
+     -6.98,
+     47.91,
+     -3.43,
+     35.17
     ],
     "inner": 2.2,
     "outer": 5.5
    },
    {
     "points": [
-     -10.0,
-     12.0,
-     -11.95,
-     20.38
+     -6.98,
+     47.91,
+     -14.0,
+     37.0,
+     -22.0,
+     37.0,
+     -22.0,
+     37.88
     ],
     "inner": 2.2,
     "outer": 5.5
@@ -1983,53 +3413,47 @@
      -10.0,
      4.0,
      -30.0,
-     8.0,
-     -40.0,
-     12.0
-    ],
-    "inner": 2.2,
-    "outer": 5.5
-   },
-   {
-    "points": [
-     -30.0,
-     8.0,
-     -28.0,
-     30.0,
-     -26.09,
-     44.25
-    ],
-    "inner": 2.2,
-    "outer": 5.5
-   },
-   {
-    "points": [
-     -30.0,
-     8.0,
-     -46.38,
-     -11.95
-    ],
-    "inner": 2.2,
-    "outer": 5.5
-   },
-   {
-    "points": [
-     -4.0,
-     -16.0,
-     2.05,
-     -40.38
-    ],
-    "inner": 2.2,
-    "outer": 5.5
-   },
-   {
-    "points": [
-     -16.0,
-     -24.0,
+     4.0,
      -34.0,
-     -46.0,
-     -46.0,
-     -56.0
+     14.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -30.0,
+     4.0,
+     -28.66,
+     -6.68
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -34.0,
+     14.0,
+     -36.0,
+     30.0,
+     -50.0,
+     34.0,
+     -60.55,
+     37.7
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -50.0,
+     34.0,
+     -66.0,
+     30.0,
+     -74.0,
+     26.0,
+     -78.0,
+     21.0
     ],
     "inner": 2.2,
     "outer": 5.5
@@ -2037,35 +3461,86 @@
    {
     "points": [
      22.0,
-     10.0,
-     36.0,
-     24.0,
-     45.95,
-     26.38
+     -12.0,
+     41.0,
+     -12.0,
+     60.0,
+     -12.0,
+     74.0,
+     -9.0,
+     77.4,
+     -8.0
     ],
     "inner": 2.2,
     "outer": 5.5
    },
    {
     "points": [
-     22.0,
+     41.0,
      -12.0,
-     40.0,
+     38.0,
+     -20.64
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     60.0,
      -12.0,
-     54.0,
+     58.0,
+     -20.64
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     74.0,
+     -9.0,
+     75.37,
+     -20.68
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
      -12.0,
-     70.0,
-     -8.0,
-     86.0,
-     -6.0,
-     94.2,
-     -6.0
+     -30.0,
+     -26.67,
+     -31.47
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -24.0,
+     -72.0,
+     -36.0,
+     -84.0
     ],
     "inner": 2.2,
     "outer": 5.5
    }
   ],
   "clear": [
+   [
+    35.0,
+    60.5,
+    9.9
+   ],
+   [
+    -20.5,
+    -60.9,
+    9.9
+   ],
+   [
+    -84.0,
+    20.0,
+    8.0
+   ],
    [
     6.0,
     -2.0,
@@ -2117,174 +3592,184 @@
     6.3
    ],
    [
+    26.0,
+    -4.0,
+    7.4
+   ],
+   [
+    -14.0,
+    8.0,
+    7.8
+   ],
+   [
     38.0,
-    10.0,
+    8.0,
     14.9
    ],
    [
-    40.0,
+    19.0,
+    32.9,
+    24.8
+   ],
+   [
+    -11.5,
+    -38.0,
+    21.3
+   ],
+   [
+    41.0,
     -12.0,
-    20.2
-   ],
-   [
-    104.0,
-    -6.0,
-    16.4
-   ],
-   [
-    64.0,
-    6.0,
-    13.9
-   ],
-   [
-    66.0,
-    -32.0,
-    14.1
-   ],
-   [
-    84.0,
-    18.0,
-    13.9
+    22.6
    ],
    [
     88.0,
-    -34.0,
-    13.1
+    -8.0,
+    17.5
    ],
    [
-    -14.0,
-    26.0,
-    13.1
+    -68.0,
+    42.0,
+    15.9
    ],
    [
-    -52.0,
-    -14.0,
-    13.5
+    -48.0,
+    16.0,
+    16.8
    ],
    [
-    0.0,
-    -46.0,
-    13.9
-   ],
-   [
-    48.0,
-    32.0,
-    13.9
-   ],
-   [
-    83.0,
-    -42.7,
-    10.4
-   ],
-   [
-    76.9,
-    26.5,
-    10.4
-   ],
-   [
-    -55.5,
-    -4.3,
-    10.1
-   ],
-   [
-    -12.0,
-    -60.0,
-    9.6
-   ],
-   [
-    -52.0,
-    20.0,
-    19.6
-   ],
-   [
-    -34.4,
-    21.8,
+    -27.3,
+    18.4,
     6.6
    ],
    [
-    -36.5,
-    28.9,
+    -31.9,
+    28.8,
     6.6
    ],
    [
-    -43.9,
-    34.7,
+    -43.8,
+    35.3,
     6.6
    ],
    [
-    -54.5,
-    33.0,
-    6.6
-   ],
-   [
-    -64.1,
+    -57.2,
     31.4,
     6.6
    ],
    [
-    -71.9,
-    25.9,
+    -67.8,
+    24.6,
     6.6
    ],
    [
-    -69.7,
-    18.2,
+    -71.8,
+    13.3,
     6.6
    ],
    [
-    -67.5,
-    11.1,
+    -63.0,
+    4.1,
     6.6
    ],
    [
-    -60.1,
-    5.3,
+    -51.9,
+    -2.1,
     6.6
    ],
    [
-    -49.5,
-    7.0,
+    -37.5,
+    -1.6,
     6.6
    ],
    [
-    -39.9,
-    8.6,
+    -29.6,
+    8.0,
     6.6
    ],
    [
-    -32.1,
-    14.1,
-    6.6
-   ],
-   [
-    -24.0,
-    50.0,
+    -22.0,
+    44.0,
     14.2
    ],
    [
-    -54.0,
-    -70.0,
-    22.4
+    52.0,
+    24.0,
+    12.7
    ],
    [
-    -60.0,
-    -66.0,
-    7.4
+    60.0,
+    42.0,
+    12.7
    ],
    [
-    -52.0,
-    -74.0,
-    7.4
+    38.0,
+    -26.0,
+    12.7
    ],
    [
-    -46.0,
-    -64.0,
-    7.4
+    58.0,
+    -26.0,
+    12.7
    ],
    [
-    22.0,
+    76.0,
+    -26.0,
+    12.2
+   ],
+   [
+    -2.0,
+    30.0,
+    12.2
+   ],
+   [
+    -28.0,
     -12.0,
-    9.9
+    12.3
+   ],
+   [
+    -32.0,
+    -32.0,
+    12.7
+   ],
+   [
+    85.4,
+    -24.9,
+    10.4
+   ],
+   [
+    27.9,
+    -26.0,
+    10.4
+   ],
+   [
+    -18.7,
+    -10.8,
+    10.1
+   ],
+   [
+    7.6,
+    25.6,
+    7.3
+   ],
+   [
+    27.4,
+    35.0,
+    7.3
+   ],
+   [
+    20.6,
+    48.1,
+    7.3
+   ],
+   [
+    -17.0,
+    -30.0,
+    7.7
+   ],
+   [
+    -3.0,
+    -46.0,
+    7.7
    ],
    [
     -7.0,
@@ -2293,108 +3778,383 @@
    ],
    [
     19.5,
-    6.0,
+    4.0,
     6.8
    ],
    [
-    24.0,
-    0.0,
+    -62.0,
+    30.0,
     6.8
    ],
    [
-    -22.0,
-    16.0,
+    60.0,
+    -5.5,
     6.8
    ],
    [
-    -40.0,
-    8.0,
+    -34.0,
+    22.0,
     6.8
    ],
    [
-    94.3,
-    24.9,
-    6.7
+    35.5,
+    -42.9,
+    11.4
    ],
    [
-    80.4,
-    46.5,
-    6.7
+    63.3,
+    29.9,
+    11.7
    ],
    [
-    60.8,
-    63.2,
-    6.7
+    11.3,
+    -54.7,
+    12.0
    ],
    [
-    41.2,
-    81.2,
-    6.7
+    -56.1,
+    -6.8,
+    11.4
    ],
    [
-    13.7,
-    86.0,
-    6.7
+    70.7,
+    16.5,
+    11.7
    ],
    [
-    -13.3,
-    83.6,
-    6.7
+    -44.0,
+    49.2,
+    12.0
    ],
    [
-    -41.6,
-    82.0,
-    6.7
+    76.8,
+    40.8,
+    11.4
    ],
    [
-    -63.8,
-    66.2,
-    6.7
+    4.5,
+    54.1,
+    11.7
    ],
    [
-    -79.7,
-    46.1,
-    6.7
+    17.2,
+    -42.6,
+    12.0
    ],
    [
-    -88.3,
-    23.3,
-    6.7
+    -43.9,
+    -12.5,
+    11.4
    ],
    [
-    -98.3,
-    0.0,
-    6.7
+    -9.1,
+    53.6,
+    11.7
    ],
    [
-    -91.7,
-    -24.2,
-    6.7
+    81.7,
+    11.8,
+    12.0
    ],
    [
-    -78.2,
-    -45.2,
-    6.7
+    -43.3,
+    -25.1,
+    11.4
    ],
    [
-    -13.3,
-    -83.6,
-    6.7
+    -26.8,
+    -48.5,
+    11.7
    ],
    [
-    14.2,
-    -89.2,
-    6.7
+    53.0,
+    -43.1,
+    12.0
    ],
    [
-    40.5,
-    -79.7,
-    6.7
+    2.8,
+    -41.4,
+    11.4
    ],
    [
-    62.0,
-    -64.4,
-    6.7
+    -67.6,
+    6.9,
+    11.7
+   ],
+   [
+    -26.1,
+    25.2,
+    12.0
+   ],
+   [
+    77.0,
+    28.9,
+    11.4
+   ],
+   [
+    -44.1,
+    -0.4,
+    11.7
+   ],
+   [
+    4.9,
+    -30.5,
+    12.0
+   ],
+   [
+    58.6,
+    11.7,
+    11.4
+   ],
+   [
+    77.4,
+    -40.9,
+    11.7
+   ],
+   [
+    51.1,
+    -1.2,
+    12.0
+   ],
+   [
+    -14.4,
+    24.4,
+    11.4
+   ],
+   [
+    41.3,
+    40.7,
+    11.7
+   ],
+   [
+    -42.5,
+    -42.6,
+    12.0
+   ],
+   [
+    -19.3,
+    12.7,
+    11.4
+   ],
+   [
+    65.5,
+    -47.9,
+    11.7
+   ],
+   [
+    17.4,
+    -30.9,
+    12.0
+   ],
+   [
+    -1.8,
+    -53.0,
+    11.4
+   ],
+   [
+    -50.0,
+    -96.0,
+    22.4
+   ],
+   [
+    -54.0,
+    -92.0,
+    7.4
+   ],
+   [
+    -46.0,
+    -100.0,
+    7.4
+   ],
+   [
+    -42.0,
+    -90.0,
+    7.4
+   ],
+   [
+    -14.0,
+    -80.0,
+    7.4
+   ],
+   [
+    -12.0,
+    -86.0,
+    7.4
+   ],
+   [
+    -4.0,
+    -86.0,
+    9.6
+   ],
+   [
+    -84.0,
+    52.0,
+    6.0
+   ],
+   [
+    -57.0,
+    61.0,
+    6.0
+   ],
+   [
+    -30.0,
+    70.0,
+    6.0
+   ],
+   [
+    6.67,
+    64.67,
+    6.0
+   ],
+   [
+    43.33,
+    59.33,
+    6.0
+   ],
+   [
+    80.0,
+    54.0,
+    6.0
+   ],
+   [
+    100.0,
+    28.0,
+    6.0
+   ],
+   [
+    101.0,
+    -4.0,
+    6.0
+   ],
+   [
+    102.0,
+    -36.0,
+    6.0
+   ],
+   [
+    76.0,
+    -62.0,
+    6.0
+   ],
+   [
+    43.0,
+    -66.0,
+    6.0
+   ],
+   [
+    10.0,
+    -70.0,
+    6.0
+   ],
+   [
+    -20.0,
+    -61.0,
+    6.0
+   ],
+   [
+    -50.0,
+    -52.0,
+    6.0
+   ],
+   [
+    -84.0,
+    -24.0,
+    6.0
+   ],
+   [
+    -84.0,
+    14.0,
+    6.0
+   ],
+   [
+    -84.0,
+    52.0,
+    6.0
+   ],
+   [
+    -84.0,
+    52.0,
+    8.0
+   ],
+   [
+    -57.0,
+    61.0,
+    8.0
+   ],
+   [
+    -30.0,
+    70.0,
+    8.0
+   ],
+   [
+    6.7,
+    64.7,
+    8.0
+   ],
+   [
+    43.3,
+    59.3,
+    8.0
+   ],
+   [
+    80.0,
+    54.0,
+    8.0
+   ],
+   [
+    100.0,
+    28.0,
+    8.0
+   ],
+   [
+    101.0,
+    -4.0,
+    8.0
+   ],
+   [
+    102.0,
+    -36.0,
+    8.0
+   ],
+   [
+    76.0,
+    -62.0,
+    8.0
+   ],
+   [
+    43.0,
+    -66.0,
+    8.0
+   ],
+   [
+    10.0,
+    -70.0,
+    8.0
+   ],
+   [
+    -20.0,
+    -61.0,
+    8.0
+   ],
+   [
+    -50.0,
+    -52.0,
+    8.0
+   ],
+   [
+    -84.0,
+    -24.0,
+    8.0
+   ],
+   [
+    -84.0,
+    14.0,
+    8.0
+   ],
+   [
+    -84.0,
+    52.0,
+    8.0
    ]
   ],
   "ridges": [],
@@ -2403,73 +4163,53 @@
  },
  "trees": [
   [
-   -80.91,
-   24.96,
+   -121.99,
+   37.63,
    "Shrub"
   ],
   [
-   -86.37,
-   -4.26,
+   110.98,
+   -57.24,
    "Shrub"
   ],
   [
-   32.51,
-   74.68,
+   -128.32,
+   -6.33,
    "Shrub"
   ],
   [
-   84.07,
-   53.85,
+   50.39,
+   115.76,
    "Shrub"
   ],
   [
-   22.04,
-   55.89,
+   -92.03,
+   -97.86,
    "Shrub"
   ],
   [
-   -94.65,
-   37.11,
+   99.53,
+   66.85,
    "Shrub"
   ],
   [
-   -89.19,
-   -10.77,
+   113.51,
+   72.71,
    "Shrub"
   ],
   [
-   -91.21,
-   0.13,
+   138.18,
+   -15.53,
    "Shrub"
   ],
   [
-   50.45,
-   -79.26,
+   -73.4,
+   -106.44,
    "Shrub"
   ],
   [
-   -9.97,
-   39.84,
-   "Shrub"
-  ],
-  [
-   7.5,
-   -73.0,
-   "Shrub"
-  ],
-  [
-   41.24,
-   -59.4,
-   "Shrub"
-  ],
-  [
-   98.41,
-   -26.56,
-   "Shrub"
-  ],
-  [
-   79.94,
-   39.5,
+   60.68,
+   92.36,
    "Shrub"
   ]
  ],

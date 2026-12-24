@@ -530,19 +530,31 @@ Menu 6 builds them all. The art is simple on purpose: every piece is the right s
   - On the ground are the fire-ring, the Hollow Log Inn, the Woodcutter's Trade, the Hunter's Lodge, the Forester's Hut and the saw-pit.
   - Over the brook bridge and west into the deep wood stand the Old Stones, a ring round a sunken well with a stair going down.
   - Chapter 4 runs: go to Thornwood, climb to the Chapel Oak, ask Hunter Esau, then reach the Old Stones. The root-crypts come next.
-- **Dusthaven (chapter 5):** the caravan town at the edge of the sand.
-  - The houses are the browser's V369 desert houses (`AdobeHouse` in Desert.cs): mud plaster in three shades, one to three
-    storeys each stepped back so the roof below is a terrace you can walk, a ladder up the side wall from the street and
-    another up to the next roof (gaps in the parapets where they come up), wind-catchers, rugs airing on a line, a canvas
-    over a roof, a cloth awning over the turquoise door, a mud bench along the front. Three of them have a walled
-    courtyard beside them with a palm and a little well (`court`).
-  - The chapel and the Oasis Rest are in the same mud plaster (flat roofs and parapets; the chapel's tower has a little
-    dome with the cross on it and a band of blue tile; the inn a wind-catcher and a canvas over its roof). An arch spans the
-    souk where it leaves the square; water jugs stand about the square; a ring of cactus marks the edge of town. The land:
-    the chapel on its own low crown at the top of the ridge, the oasis in a shallow hollow, low dunes round the outskirts.
-  - The market square has the old town well in the middle, dry since the night the chapel was barred, with a rope ladder down it. Beside it stands the Caravan Bazaar, a domed hall.
-  - The souk runs under its awnings up the ridge to the chapel at the top. The flat-roofed adobe houses (style `adobe`) step up the slope.
-  - On the west, the spring pool sits in its ring of date palms, with the Oasis Rest beside it. By the south road, the camels kneel in the caravanserai.
+- **Dusthaven (chapter 5):** the caravan city at the edge of the sand, walled (Zak: "a walled bazaar market city, the desert
+  fortress filled with trade and goods", after the browser's V369 town and Jerusalem and Constantinople under Christian rule).
+  - The walls are golden limestone with square towers (a little domed cupola on the corner ones), crenellated, a walk all the
+    way round with stairs up from the streets. The great road comes in at the Spice Gate on the north and goes out at the
+    Caravan Gate on the south (the caravanserai, the camels and a nomad's tent outside it); the little Oasis Gate is on the west.
+  - The Citadel by the Oasis Gate (the Tower of David's): a square keep, a belfry tower with a dome and the cross on it, the
+    Captain of the Citadel at its door.
+  - The Cardo: a street of marble columns from the Spice Gate down to the market square, a portico roof each side and the
+    shops behind it, spice tables under the columns. The Street of the Caravans runs from the square down to the Caravan
+    Gate under its awnings, the rug-sellers on it.
+  - The market square with the dry town well (the rope ladder down to the cisterns), its stalls, a spice table, a rug rack;
+    the domed Caravan Bazaar on its east side; and from its east corner the Covered Bazaar (the Grand Bazaar's): a vaulted
+    street under a row of little domes, shops in niches down both sides, light through each dome, lamps on chains, running
+    up to the chapel.
+  - The chapel on the ridge at the east: mud plaster, a flat roof and crenels, a great lead-grey dome on a drum of little
+    windows over the nave, its tower domed.
+  - The spring pool in its colonnade (Bethesda's five porches) on the west, palms round it; the Oasis Rest by it.
+  - The quarters (the Spice, Weavers', Oasis and Caravan Quarters) packed with desert houses (`AdobeHouse`): mud plaster in
+    three shades, one to three storeys each stepped back so the roof below is a terrace you can walk, a ladder up the side
+    wall and another to the next roof, wind-catchers, rugs airing, canvas shades, cloth awnings over turquoise doors. Three
+    of the eight homes have a walled courtyard beside them with a palm and a little well. `dusthaven.py` packs the quarters
+    house by house, each facing its street, shoulder to shoulder.
+  - The folk: the browser's (Miriam the water-carrier at the well, Hosea the caravan-master and Driver Joab at the
+    caravanserai, Little Nadab, Abigail at the pool, Brother Shem at the chapel), and the city's: the gate-sergeant, a guard
+    on the Spice Gate, a spice-seller, a rug-seller, a money-changer, a pilgrim praying at the barred chapel door.
   - Chapter 5 runs: go to Dusthaven, climb to the chapel, ask Miriam the water-carrier, then reach the dry well. The cisterns come next.
 - **Crystalpeak (chapter 6):** the mountain hold on its saddle.
   - The plaza has a fountain. The Mountain Cathedral (taller tower) stands on a raised platform against the rock, with steps up from the plaza.

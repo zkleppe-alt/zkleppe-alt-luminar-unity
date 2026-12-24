@@ -101,6 +101,26 @@ public static partial class LuminarSceneBuilder
             f.Put("Pool Stone", p, new Vector3(1.4f, 0.3f, 0.8f), dAdobeDark, new Vector3(0, -a * Mathf.Rad2Deg + 90, 0), false);
             if (k % 3 == 0 && !b.hot) f.Put("Reeds", p * 0.92f + Vector3.up * 0.5f, new Vector3(0.6f, 1.0f, 0.6f), vGreen, default, false);
         }
+        if (b.porch)   // a colonnade round the pool (Bethesda's porches): marble columns, a shaded walk under a stone roof
+        {
+            CityMaterials();
+            float PW = 3.2f, H = 4.2f;
+            foreach (int s in new[] { -1, 1 })
+            {
+                for (float x = -b.w / 2 - PW; x <= b.w / 2 + PW + 0.01f; x += 3.0f)
+                {
+                    f.Put("Portico Column", new Vector3(x, H / 2, s * (b.d / 2 + 1.0f)), new Vector3(0.5f, H, 0.5f), dMarble);
+                }
+                for (float z = -b.d / 2 + 1.0f; z <= b.d / 2 - 0.9f; z += 3.0f)
+                    f.Put("Portico Column", new Vector3(s * (b.w / 2 + 1.0f), H / 2, z), new Vector3(0.5f, H, 0.5f), dMarble);
+                f.Put("Portico Roof", new Vector3(0, H + 0.15f, s * (b.d / 2 + 1.0f + PW / 2)), new Vector3(b.w + 2 * PW + 2.0f, 0.3f, PW + 0.6f), dLimeDark, default, true, true);
+                f.Put("Portico Roof", new Vector3(s * (b.w / 2 + 1.0f + PW / 2), H + 0.15f, 0), new Vector3(PW + 0.6f, 0.3f, b.d + 2.0f), dLimeDark, default, true, true);
+                f.Put("Portico Walk", new Vector3(0, 0.03f, s * (b.d / 2 + 1.0f + PW / 2)), new Vector3(b.w + 2 * PW + 2.0f, 0.06f, PW), dLimeDark, default, false);
+            }
+            f.Put("Middle Porch", new Vector3(0, H + 0.15f, 0), new Vector3(1.2f, 0.3f, b.d + 2.0f), dLimeDark, default, false);   // the fifth porch, across the middle
+            for (float z = -b.d / 2 + 1.0f; z <= b.d / 2 - 0.9f; z += 3.0f) f.Put("Middle Column", new Vector3(0, H / 2, z), new Vector3(0.45f, H, 0.45f), dMarble);
+            var place = f.root.gameObject.AddComponent<LuminarPlace>(); place.placeName = b.name; place.radius = Mathf.Max(b.w, b.d);
+        }
         if (b.hot)   // the hot spring: steam over the water, a granite arcade along one side
         {
             for (int k = 0; k < 5; k++)
@@ -382,5 +402,183 @@ public static partial class LuminarSceneBuilder
             f.Put("Water Jug", p + Vector3.up * h / 2, new Vector3(0.42f, h, 0.42f), dClay, default, k == 0);
             f.Put("Jug Neck", p + Vector3.up * (h + 0.07f), new Vector3(0.18f, 0.14f, 0.18f), dClay, default, false);
         }
+    }
+
+    // ---------- the walled city (Zak, Dec 2026: "a walled bazaar market city, the desert fortress filled with trade and goods",
+    // after Jerusalem and Constantinople under Christian rule) ----------
+    static Material dLime, dLimeDark, dMarble, dSpice;
+    static void CityMaterials()
+    {
+        if (dAdobe == null) DesertMaterials();
+        if (dClay == null) { dTurqDark = Matte("Desert Turquoise Dark", new Color(0.10f, 0.45f, 0.46f)); dClay = Matte("Desert Clay Pot", new Color(0.70f, 0.40f, 0.24f)); dVent = Matte("Wind Vent Dark", new Color(0.18f, 0.13f, 0.09f)); }
+        if (dLime != null) return;
+        dLime = Matte("Jerusalem Stone", new Color(0.86f, 0.75f, 0.56f));
+        dLimeDark = Matte("Jerusalem Stone Shade", new Color(0.70f, 0.59f, 0.43f));
+        dMarble = Matte("Column Marble", new Color(0.90f, 0.88f, 0.82f));
+    }
+    static bool InCut(VBuilding b, float z, float half = 3.2f)
+    {
+        if (b.cuts == null) return false;
+        foreach (float c in b.cuts) if (Mathf.Abs(z - c) < half) return true;
+        return false;
+    }
+
+    // a shopfront in a wall: a dark opening, a shutter propped up over it, goods out in front on a mat
+    static void Shopfront(Frame f, Vector3 at, float yaw, int seed)
+    {
+        Quaternion q = Quaternion.Euler(0, yaw, 0);
+        f.Put("Shop Opening", at + q * new Vector3(0, 1.3f, 0.02f), new Vector3(2.0f, 2.4f, 0.06f), dVent, new Vector3(0, yaw, 0), false);
+        f.Put("Shop Shutter", at + q * new Vector3(0, 2.75f, 0.45f), new Vector3(2.2f, 0.06f, 1.0f), seed % 3 == 0 ? dTurq : seed % 3 == 1 ? dAwnA : dAwnB, new Vector3(-20, yaw, 0), false);
+        f.Put("Shop Mat", at + q * new Vector3(0, 0.02f, 1.0f), new Vector3(2.0f, 0.03f, 1.2f), vRugA, new Vector3(0, yaw, 0), false);
+        switch (seed % 4)
+        {
+            case 0: for (int k = 0; k < 3; k++) f.Put("Sack of Grain", at + q * new Vector3(-0.6f + k * 0.6f, 0.28f, 1.0f), new Vector3(0.5f, 0.55f, 0.45f), vCloth, new Vector3(0, yaw + k * 20, 0), false); break;
+            case 1: for (int k = 0; k < 3; k++) f.Put("Jar", at + q * new Vector3(-0.6f + k * 0.6f, 0.35f, 1.0f), new Vector3(0.4f, 0.7f, 0.4f), dClay, new Vector3(0, yaw, 0), false); break;
+            case 2: f.Put("Bolts of Cloth", at + q * new Vector3(0, 0.3f, 1.0f), new Vector3(1.6f, 0.6f, 0.6f), seed % 2 == 0 ? dAwnB : dTurq, new Vector3(0, yaw, 0), false); break;
+            default: f.Put("Copper Pots", at + q * new Vector3(0, 0.25f, 1.0f), new Vector3(1.2f, 0.5f, 0.6f), Matte("Copper", new Color(0.72f, 0.42f, 0.24f)), new Vector3(0, yaw, 0), false); break;
+        }
+    }
+
+    // the Cardo: a colonnaded street (Jerusalem's, Constantinople's Mese): marble columns down both sides carrying a
+    // portico roof, and behind it the shops, a door to every bay; gaps where the cross-streets come in
+    static void Cardo(Transform parent, VBuilding b, Vector3 c, Terrain terrain, int wallLayer)
+    {
+        CityMaterials();
+        Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w, b.d, terrain, wallLayer, 0.02f);
+        float W = b.w, L = b.d, P = 3.2f, H = 4.6f, bay = 3.4f;
+        int n = Mathf.Max(2, Mathf.RoundToInt(L / bay)); bay = L / n;
+        foreach (int s in new[] { -1, 1 })
+        {
+            float xc = s * (W / 2 - P), xw = s * (W / 2 - 0.3f);
+            for (int k = 0; k <= n; k++)
+            {
+                float z = -L / 2 + k * bay;
+                if (InCut(b, z, 2.6f)) continue;
+                f.Put("Column", new Vector3(xc, H / 2, z), new Vector3(0.55f, H, 0.55f), dMarble);
+                f.Put("Column Base", new Vector3(xc, 0.15f, z), new Vector3(0.8f, 0.3f, 0.8f), dLimeDark, default, false);
+                f.Put("Capital", new Vector3(xc, H - 0.15f, z), new Vector3(0.8f, 0.3f, 0.8f), dLimeDark, default, false);
+            }
+            for (int k = 0; k < n; k++)
+            {
+                float z = -L / 2 + (k + 0.5f) * bay;
+                if (InCut(b, z)) continue;
+                f.Put("Portico Roof", new Vector3(s * (W / 2 - P / 2), H + 0.15f, z), new Vector3(P + 0.6f, 0.3f, bay + 0.02f), dLimeDark, default, true, true);
+                f.Put("Architrave", new Vector3(xc, H + 0.45f, z), new Vector3(0.7f, 0.5f, bay + 0.02f), dLime, default, false);
+                f.Put("Shop Wall", new Vector3(xw, (H + 1.4f) / 2, z), new Vector3(0.6f, H + 1.4f, bay + 0.02f), dLime, default, true, true);
+                Shopfront(f, new Vector3(xw - s * 0.31f, 0, z), s > 0 ? -90f : 90f, k + (s > 0 ? 7 : 0) + b.name.Length);
+                f.Put("Portico Floor", new Vector3(s * (W / 2 - P / 2), 0.02f, z), new Vector3(P, 0.04f, bay), dLimeDark, default, false);
+            }
+        }
+        for (float z = -L / 2 + 4f; z < L / 2; z += 9f) Lantern(f, new Vector3(-(W / 2 - P) + 0.35f, H - 0.9f, z));
+        var place = f.root.gameObject.AddComponent<LuminarPlace>(); place.placeName = b.name; place.radius = Mathf.Max(W, L) / 2;
+    }
+
+    // the covered bazaar (Constantinople's Grand Bazaar): a vaulted street under a row of little domes, shops in niches down
+    // both sides, light falling through the crown of each dome, lamps on chains; open at both ends and where streets cross
+    static void Arcade(Transform parent, VBuilding b, Vector3 c, Terrain terrain, int wallLayer)
+    {
+        CityMaterials();
+        Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w, b.d, terrain, wallLayer, 0.04f);
+        float W = b.w, L = b.d, H = 6.2f, bay = W;
+        int n = Mathf.Max(1, Mathf.RoundToInt(L / bay)); bay = L / n;
+        for (int k = 0; k < n; k++)
+        {
+            float z = -L / 2 + (k + 0.5f) * bay;
+            bool cut = InCut(b, z, bay / 2);
+            foreach (int s in new[] { -1, 1 })
+            {
+                if (!cut)
+                {
+                    f.Put("Bazaar Wall", new Vector3(s * (W / 2 - 0.35f), H / 2, z), new Vector3(0.7f, H, bay + 0.02f), dLime, default, true, true);
+                    Shopfront(f, new Vector3(s * (W / 2 - 0.71f), 0, z), s > 0 ? -90f : 90f, k * 2 + (s > 0 ? 1 : 0));
+                }
+                f.Put("Arch Pier", new Vector3(s * (W / 2 - 0.45f), H / 2, z - bay / 2), new Vector3(0.9f, H, 0.9f), dLimeDark);
+            }
+            f.Put("Transverse Arch", new Vector3(0, H - 0.3f, z - bay / 2), new Vector3(W, 0.6f, 0.9f), dLimeDark, default, false);
+            f.Put("Vault", new Vector3(0, H + 0.15f, z), new Vector3(W, 0.3f, bay + 0.02f), dLime, default, true, true);
+            Dome(f.root, "Bazaar Dome", f.World(new Vector3(0, H + 0.25f, z)), W * 0.72f, W * 0.3f, dLime);
+            var eye = f.Put("Light from the Dome", new Vector3(0, H + 0.2f, z), new Vector3(0.8f, 0.05f, 0.8f), Glow("Window Sun", new Color(1f, 0.86f, 0.55f), 1.4f), default, false);
+            f.Put("Lamp Chain", new Vector3(0, H - 1.0f, z), new Vector3(0.04f, 2.0f, 0.04f), vIron, default, false);
+            var lamp = Flame(f.root, Vector3.zero, 0.12f, 9f); lamp.transform.position = f.World(new Vector3(0, H - 2.1f, z));
+        }
+        f.Put("End Arch", new Vector3(0, H - 0.3f, L / 2), new Vector3(W, 0.6f, 0.9f), dLimeDark, default, false);
+        foreach (int s in new[] { -1, 1 }) f.Put("Arch Pier", new Vector3(s * (W / 2 - 0.45f), H / 2, L / 2), new Vector3(0.9f, H, 0.9f), dLimeDark);
+        f.Put("Bazaar Floor", new Vector3(0, 0.02f, 0), new Vector3(W - 1.4f, 0.04f, L), dLimeDark, default, false);
+        var place = f.root.gameObject.AddComponent<LuminarPlace>(); place.placeName = b.name; place.radius = Mathf.Max(W, L) / 2;
+    }
+
+    // the citadel by the west gate (Jerusalem's Tower of David): a square keep of great blocks, a batter at its foot, arrow
+    // slits, crenels, a smaller tower on top with a bell and the cross; the captain at its door
+    static void Citadel(Transform parent, VBuilding b, Vector3 c, Terrain terrain, int wallLayer, List<LuminarUsePoint> points)
+    {
+        CityMaterials();
+        Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w, b.d, terrain, wallLayer, 0.1f);
+        float W = b.w, D = b.d, H = 17f;
+        f.Put("Citadel", new Vector3(0, H / 2, 0), new Vector3(W, H, D), dLime, default, true, true);
+        f.Put("Batter", new Vector3(0, 1.2f, 0), new Vector3(W + 1.2f, 2.4f, D + 1.2f), dLimeDark, new Vector3(0, 0, 0), true, true);
+        f.Put("Citadel Band", new Vector3(0, H - 1.0f, 0), new Vector3(W + 0.3f, 0.35f, D + 0.3f), dLimeDark, default, false);
+        foreach (int s in new[] { -1, 1 })
+        {
+            for (float x = -W / 2 + 0.6f; x < W / 2 - 0.3f; x += 1.6f)
+            {
+                f.Put("Merlon", new Vector3(x, H + 0.6f, s * (D / 2 - 0.25f)), new Vector3(0.8f, 1.2f, 0.5f), dLime, default, false);
+                f.Put("Merlon", new Vector3(s * (W / 2 - 0.25f), H + 0.6f, x * D / W), new Vector3(0.5f, 1.2f, 0.8f), dLime, default, false);
+            }
+            for (float y = 5f; y < H - 2f; y += 4f)
+            {
+                f.Put("Arrow Slit", new Vector3(s * W * 0.25f, y, D / 2 + 0.02f), new Vector3(0.2f, 1.4f, 0.06f), dVent, default, false);
+                f.Put("Arrow Slit", new Vector3(s * (W / 2 + 0.02f), y, 0), new Vector3(0.06f, 1.4f, 0.2f), dVent, default, false);
+            }
+        }
+        float w2 = W * 0.42f;
+        f.Put("Upper Tower", new Vector3(W * 0.18f, H + 3.5f, -D * 0.18f), new Vector3(w2, 7f, w2), dLime, default, true, true);
+        foreach (var (dx, dz) in new[] { (0f, 1f), (1f, 0f), (0f, -1f), (-1f, 0f) })
+            f.Put("Belfry", new Vector3(W * 0.18f + dx * (w2 / 2 + 0.02f), H + 5.4f, -D * 0.18f + dz * (w2 / 2 + 0.02f)), new Vector3(dz != 0 ? 1.2f : 0.06f, 1.8f, dx != 0 ? 1.2f : 0.06f), dVent, default, false);
+        Dome(f.root, "Tower Dome", f.World(new Vector3(W * 0.18f, H + 7f, -D * 0.18f)), w2 * 0.9f, w2 * 0.45f, dLime);
+        Material gold = Matte("Look Gold", new Color(0.85f, 0.68f, 0.30f));
+        f.Put("Cross Upright", new Vector3(W * 0.18f, H + 7f + w2 * 0.45f + 0.8f, -D * 0.18f), new Vector3(0.16f, 1.6f, 0.16f), gold, default, false);
+        f.Put("Cross Arm", new Vector3(W * 0.18f, H + 7f + w2 * 0.45f + 1.0f, -D * 0.18f), new Vector3(0.9f, 0.16f, 0.16f), gold, default, false);
+        f.Put("Citadel Door", new Vector3(0, 1.8f, D / 2 + 0.62f), new Vector3(2.4f, 3.6f, 0.1f), vDoor, default, false);
+        f.Put("Door Arch", new Vector3(0, 3.8f, D / 2 + 0.66f), new Vector3(3.0f, 0.4f, 0.14f), dLimeDark, default, false);
+        ArmsCloth(f.root, new Vector3(0, 8f, D / 2 + 0.7f), Quaternion.identity, 2.2f, 3.2f, villageNow, 6f);
+        var dp = DoorPoint(f, new Vector3(0, 0, D / 2 + 1.8f), b.resident, b.lines);
+        if (dp != null) { dp.verb = "Knock at"; points.Add(dp); }
+        var place = f.root.gameObject.AddComponent<LuminarPlace>(); place.placeName = b.name; place.radius = Mathf.Max(W, D);
+    }
+
+    // a spice-seller's table: cones of spice heaped up, saffron and paprika and cumin and turmeric, sacks behind
+    static void Spices(Transform parent, VBuilding b, Vector3 c, Terrain terrain)
+    {
+        CityMaterials();
+        Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w, b.d, terrain, -1, 0.04f);
+        f.Put("Spice Table", new Vector3(0, 0.4f, 0), new Vector3(b.w, 0.8f, b.d), vPlank);
+        Color[] cols = { new Color(0.93f, 0.62f, 0.12f), new Color(0.72f, 0.18f, 0.10f), new Color(0.55f, 0.36f, 0.18f), new Color(0.95f, 0.80f, 0.18f), new Color(0.38f, 0.50f, 0.22f), new Color(0.40f, 0.20f, 0.30f) };
+        int n = Mathf.Max(3, Mathf.RoundToInt(b.w / 0.55f));
+        for (int k = 0; k < n; k++)
+        {
+            Material m = Matte("Spice " + (k % cols.Length), cols[(k + b.name.Length) % cols.Length]);
+            Dome(f.root, "Spice Heap", f.World(new Vector3(-b.w / 2 + (k + 0.5f) * b.w / n, 0.8f, 0.1f)), 0.45f, 0.35f, m);
+        }
+        for (int k = 0; k < 3; k++) f.Put("Spice Sack", new Vector3(-b.w / 3 + k * b.w / 3, 0.3f, -b.d / 2 - 0.4f), new Vector3(0.5f, 0.6f, 0.45f), vCloth, new Vector3(0, k * 25, 0), false);
+        foreach (int s in new[] { -1, 1 }) f.Put("Shade Pole", new Vector3(s * b.w / 2, 1.3f, -b.d / 2 - 0.2f), new Vector3(0.08f, 2.6f, 0.08f), vTimber, default, false);
+        f.Put("Shade", new Vector3(0, 2.55f, 0.1f), new Vector3(b.w + 0.6f, 0.05f, b.d + 1.2f), b.name.Length % 2 == 0 ? dAwnA : dAwnB, new Vector3(-10, 0, 0), false);
+    }
+
+    // a rug-seller's rack: rugs hung over a bar, more in a stack
+    static void RugRack(Transform parent, VBuilding b, Vector3 c, Terrain terrain)
+    {
+        CityMaterials();
+        Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w, b.d, terrain, -1, 0.04f);
+        foreach (int s in new[] { -1, 1 }) f.Put("Rack Post", new Vector3(s * b.w / 2, 1.3f, 0), new Vector3(0.12f, 2.6f, 0.12f), vTimber);
+        f.Put("Rack Bar", new Vector3(0, 2.5f, 0), new Vector3(b.w + 0.2f, 0.1f, 0.1f), vTimber, default, false);
+        Material[] rugs = { vRugA, dAwnB, dTurq, dAwnA };
+        int n = Mathf.Max(2, Mathf.RoundToInt(b.w / 1.3f));
+        for (int k = 0; k < n; k++)
+        {
+            float x = -b.w / 2 + (k + 0.5f) * b.w / n;
+            f.Put("Hanging Rug", new Vector3(x, 1.5f, 0.05f), new Vector3(b.w / n - 0.12f, 1.9f, 0.04f), rugs[(k + b.name.Length) % rugs.Length], default, false);
+            f.Put("Rug Border", new Vector3(x, 1.5f, 0.08f), new Vector3(b.w / n - 0.5f, 1.4f, 0.02f), rugs[(k + b.name.Length + 2) % rugs.Length], default, false);
+        }
+        for (int k = 0; k < 4; k++) f.Put("Rolled Rug", new Vector3(-b.w / 4, 0.15f + k * 0.18f, 0.9f), new Vector3(b.w * 0.45f, 0.16f, 1.6f - k * 0.2f), rugs[k % rugs.Length], default, false);
     }
 }

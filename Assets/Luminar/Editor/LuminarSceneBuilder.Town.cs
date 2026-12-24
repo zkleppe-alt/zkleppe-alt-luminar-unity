@@ -236,9 +236,11 @@ public static partial class LuminarSceneBuilder
 
     // A wall tower: a drum of stone up to the wall-walk, its top a platform the walk crosses, crenellated round its rim
     // except where the walls come in; corner towers have a conical roof on posts over the platform, the others a brazier
+    static bool squareTowers;   // Dusthaven's: square towers, a little stone cupola on the corner ones
     static void WallTower(Transform parent, Vector3 baseAt, float top, float d, bool roof, List<float> wallYaws)
     {
         float h = top - baseAt.y;
+        if (squareTowers) { SquareTower(parent, baseAt, top, d * 1.05f, roof, wallYaws); return; }
         Column(parent, "Wall Tower", baseAt, d, h, tStone);
         var body = Solid("Wall Tower Body", parent, new Vector3(baseAt.x, baseAt.y + h / 2 - 0.1f, baseAt.z), new Vector3(d * 0.86f, h - 0.2f, d * 0.86f), Quaternion.identity, tStone);
         Object.DestroyImmediate(body.GetComponent<Renderer>()); Object.DestroyImmediate(body.GetComponent<MeshFilter>());
@@ -274,6 +276,43 @@ public static partial class LuminarSceneBuilder
         }
     }
 
+    static void SquareTower(Transform parent, Vector3 baseAt, float top, float d, bool roof, List<float> wallYaws)
+    {
+        float h = top - baseAt.y, yaw0 = wallYaws.Count > 0 ? wallYaws[0] : 0f;
+        Quaternion r = Quaternion.Euler(0, yaw0, 0);
+        Solid("Wall Tower", parent, new Vector3(baseAt.x, baseAt.y + h / 2 - 0.1f, baseAt.z), new Vector3(d, h - 0.2f, d), r, tStone);
+        var bat = Solid("Batter", parent, new Vector3(baseAt.x, baseAt.y + 0.5f, baseAt.z), new Vector3(d * 1.12f, 2.0f, d * 1.12f), r, tStoneDark); Object.DestroyImmediate(bat.GetComponent<Collider>());
+        Solid("Tower Platform", parent, new Vector3(baseAt.x, top - 0.15f, baseAt.z), new Vector3(d, 0.3f, d), r, tStoneDark);
+        Solid("Tower Band", parent, new Vector3(baseAt.x, top - 0.9f, baseAt.z), new Vector3(d + 0.2f, 0.25f, d + 0.2f), r, tStoneDark);
+        for (int side = 0; side < 4; side++)
+        {
+            float a = yaw0 + side * 90f;
+            bool doorway = false;
+            foreach (float wy in wallYaws) if (Mathf.Abs(Mathf.DeltaAngle(a, wy)) < 40f) doorway = true;
+            if (doorway) continue;
+            Quaternion q = Quaternion.Euler(0, a, 0);
+            Solid("Tower Parapet", parent, new Vector3(baseAt.x, top + ParapetH / 2, baseAt.z) + q * new Vector3(0, 0, d / 2 - 0.25f), new Vector3(d, ParapetH, 0.5f), q, tStone);
+            for (float x = -d / 2 + 0.5f; x < d / 2 - 0.2f; x += 1.6f)
+                Solid("Merlon", parent, new Vector3(baseAt.x, top + ParapetH + MerlonH / 2, baseAt.z) + q * new Vector3(x, 0, d / 2 - 0.25f), new Vector3(0.8f, MerlonH, 0.5f), q, tStone);
+            var slit = Solid("Arrow Slit", parent, new Vector3(baseAt.x, top - 2.6f, baseAt.z) + q * new Vector3(0, 0, d / 2 + 0.02f), new Vector3(0.18f, 1.2f, 0.06f), q, tDark ?? tStoneDark); Object.DestroyImmediate(slit.GetComponent<Collider>());
+        }
+        if (roof)   // a little stone cupola on four posts over the corner towers, a cross on it
+        {
+            foreach (int sx in new[] { -1, 1 }) foreach (int sz in new[] { -1, 1 })
+                Solid("Cupola Post", parent, new Vector3(baseAt.x, top + 1.3f, baseAt.z) + r * new Vector3(sx * (d / 2 - 1.0f), 0, sz * (d / 2 - 1.0f)), new Vector3(0.45f, 2.6f, 0.45f), r, tStone);
+            var slab = Solid("Cupola Base", parent, new Vector3(baseAt.x, top + 2.7f, baseAt.z), new Vector3(d - 1.4f, 0.3f, d - 1.4f), r, tStoneDark); Object.DestroyImmediate(slab.GetComponent<Collider>());
+            Dome(parent, "Cupola", new Vector3(baseAt.x, top + 2.85f, baseAt.z), d - 1.8f, (d - 1.8f) * 0.5f, tStone);
+            var cu = Solid("Cupola Cross", parent, new Vector3(baseAt.x, top + 2.85f + (d - 1.8f) * 0.5f + 0.5f, baseAt.z), new Vector3(0.12f, 1.0f, 0.12f), r, Matte("Look Gold", new Color(0.85f, 0.68f, 0.30f))); Object.DestroyImmediate(cu.GetComponent<Collider>());
+        }
+        else
+        {
+            Vector3 b = new Vector3(baseAt.x, top + 0.25f, baseAt.z);
+            Solid("Brazier", parent, b, new Vector3(0.7f, 0.5f, 0.7f), Quaternion.identity, vIron);
+            var fire = Solid("Brazier Fire", parent, b + Vector3.up * 0.35f, new Vector3(0.5f, 0.3f, 0.5f), Quaternion.identity, tGlow);
+            Object.DestroyImmediate(fire.GetComponent<Collider>());
+        }
+    }
+
     // ---------- the gatehouse: flat-topped at the wall-walk, so the walk carries on over the gate ----------
     static void Gatehouse(Transform parent, VBuilding b, Vector3 c, Terrain terrain, float wallH)
     {
@@ -296,8 +335,13 @@ public static partial class LuminarSceneBuilder
         if (!b.small)
         {
             f.Put("Gate Parapet (inner)", new Vector3(0, top + 0.5f, -od + 0.2f), new Vector3(G, 1.0f, 0.4f), tStone, default, true);
-            foreach (int s in new[] { -1, 1 })   // turrets on the outer corners, clear of the walk
-                RoundTower(f.root, "Gate Turret", f.World(new Vector3(s * (WW / 2 + 0.4f), top - 1.5f, od + 0.4f)), 2.4f, 3.6f, true);
+            foreach (int s in new[] { -1, 1 })   // turrets on the outer corners, clear of the walk (Dusthaven's square, domed)
+                if (!squareTowers) RoundTower(f.root, "Gate Turret", f.World(new Vector3(s * (WW / 2 + 0.4f), top - 1.5f, od + 0.4f)), 2.4f, 3.6f, true);
+                else
+                {
+                    f.Put("Gate Turret", new Vector3(s * (WW / 2 + 0.4f), top + 0.3f, od + 0.4f), new Vector3(2.4f, 3.6f, 2.4f), tStone);
+                    Dome(f.root, "Turret Dome", f.World(new Vector3(s * (WW / 2 + 0.4f), top + 2.1f, od + 0.4f)), 2.2f, 1.1f, tStone);
+                }
         }
         if (b.water)
         {

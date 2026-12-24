@@ -22,7 +22,7 @@ HOMES = {"log", "cottage"}
 # how far in front of a building its porch, steps or door yard reach (kept clear of everything else)
 FRONT = {"log": 3.4, "cottage": 2.0, "chapel": 4.0, "inn": 1.6, "keep": 2.5, "forge": 3.0, "hall": 2.0, "mine": 4.0, "tomb": 2.0}
 # what may stand on the square, cross a lane, or go without a level pad of its own
-SMALL = {"well", "stall", "stage", "tree", "board", "bridge", "banner", "anvil", "brazier", "cart", "rack", "barrels", "cactus", "jugs"}
+SMALL = {"well", "stall", "stage", "tree", "board", "bridge", "banner", "anvil", "brazier", "cart", "rack", "barrels", "cactus", "jugs", "spices", "rugrack"}
 NO_PAD = SMALL | {"pasture", "mill", "sawmill", "slag", "mine", "headframe", "smelter", "ship", "boat", "pier", "slip", "grotto", "boardwalk", "racks", "crane", "ropebridge", "stones", "firering", "stairs"}
 
 
@@ -167,7 +167,7 @@ class Village:
         dx, dz = x - s["x"], z - s["z"]
         return abs(dx * r_[0] + dz * r_[1]) < s["w"] / 2 + pad and abs(dx * f_[0] + dz * f_[1]) < s["d"] / 2 + pad
 
-    def check(self, plot, far=(), wet_ok=("bridge", "mill", "sawmill", "smelter", "quay", "boat", "gate", "pier", "ship", "lighthouse", "breakwater", "slip", "grotto", "boardwalk", "crane", "barrels", "racks", "barrow"), road_ok=SMALL | {"bridge", "gate", "arch"}):
+    def check(self, plot, far=(), wet_ok=("bridge", "mill", "sawmill", "smelter", "quay", "boat", "gate", "pier", "ship", "lighthouse", "breakwater", "slip", "grotto", "boardwalk", "crane", "barrels", "racks", "barrow"), road_ok=SMALL | {"bridge", "gate", "arch", "souk", "cardo", "arcade", "camel"}):
         P = self.problems
         for b in self.B:
             cs = self.corners(b)
@@ -190,7 +190,8 @@ class Village:
                 if a["kind"] in WATER and b["kind"] in WATER: continue   # moored alongside, built onto each other
                 if a.get("deck", 0) != b.get("deck", 0) or "ropebridge" in (a["kind"], b["kind"]): continue   # up in the trees, over the ground
                 if (a["kind"] == "boardwalk") != (b["kind"] == "boardwalk") and {a["kind"], b["kind"]} & HOMES: continue   # the Strand runs past their porches
-                if self.overlap(a, b): P.append(f"{a['name']} overlaps {b['name']}")
+                if {a["kind"], b["kind"]} & {"cardo", "arcade", "souk"} and {a["kind"], b["kind"]} & SMALL: continue   # goods under the porticoes
+                if self.overlap(a, b, getattr(self, "house_gap", 1.0)): P.append(f"{a['name']} overlaps {b['name']}")
         for li, L in enumerate(self.LANES + self.RAILS + self.RAMPS):
             hit = set()
             for (ax, az), (bx, bz) in zip(L[:-1], L[1:]):
@@ -198,7 +199,7 @@ class Village:
                     x, z = ax + (bx - ax) * t, az + (bz - az) * t
                     for b in self.B:
                         if b.get("deck", 0) > 0: continue
-                        if b["kind"] not in SMALL | {"pasture", "garden", "yard", "shed", "mine", "headframe", "gate", "yard", "apron", "platform", "quay", "boardwalk", "breakwater", "pier", "market", "souk", "palm", "camel", "terrace", "stairs", "arch"} and self.in_core(b, x, z, 0.6): hit.add(b["name"])
+                        if b["kind"] not in SMALL | {"pasture", "garden", "yard", "shed", "mine", "headframe", "gate", "yard", "apron", "platform", "quay", "boardwalk", "breakwater", "pier", "market", "souk", "palm", "camel", "terrace", "stairs", "arch", "cardo", "arcade"} and self.in_core(b, x, z, 0.6): hit.add(b["name"])
             if hit: P.append(f"lane {li} runs through {sorted(hit)}")
         for w in self.WALLS:
             pts = [tuple(p) for p in np.array(w["points"]).reshape(-1, 2)]

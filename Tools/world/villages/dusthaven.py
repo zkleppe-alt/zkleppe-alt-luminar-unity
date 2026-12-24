@@ -1,19 +1,47 @@
-"""Dusthaven for the new world: the browser's caravan town at the edge of the sand (villages.py DUSTHAVEN, engine/dusthaven.js
-V369) in its new plot, where the two roads meet below a low ridge, the salt pan to the north-east.
+"""Dusthaven for the new world: the caravan city at the edge of the sand, walled (Zak, Dec 2026: "a walled bazaar market
+city, the desert fortress filled with trade and goods", after the browser's V369 town and Jerusalem and Constantinople
+under Christian rule).
 
-The plan (chapter 5):
-  the market square where the roads come in, the old town well in the middle of it, dry since the night the chapel was
-  barred; the Caravan Bazaar beside it, a domed hall; the bazaar street (the souk) under its awnings running up toward
-  the ridge; flat-roofed adobe houses of one and two storeys stepping up the ridge to the chapel at its top; the spring
-  pool in its ring of date palms on the west with the Oasis Rest beside it; the caravanserai by the south road, where
-  the camels kneel.
+  - the walls of golden limestone, square towers, a walk all the way round; the Spice Gate where the great road comes in
+    from the north, the Caravan Gate where it goes out south to the caravanserai, the little Oasis Gate on the west;
+  - the Citadel by the Oasis Gate (the Tower of David's), the captain at its door;
+  - the Cardo, a street of columns from the Spice Gate down to the market square, shops behind the porticoes;
+  - the market square with the dry town well in it (the way down to the cisterns), the domed Caravan Bazaar beside it;
+  - the covered bazaar (the Grand Bazaar's): a vaulted street under little domes, running east up toward the chapel;
+  - the Street of the Caravans under its awnings, down to the Caravan Gate;
+  - the spring pool in its colonnade (Bethesda's porches) on the west; the Oasis Rest;
+  - the chapel on the ridge at the east, domed (the Holy Sepulchre's, Hagia Sophia's);
+  - the quarters packed with flat-roofed houses, spice tables, rug racks, jars and carts everywhere.
 Run it, then build_world.py, then draw_plan.py dusthaven.
 """
 import math
-from vkit import Village, face, jit
+from vkit import Village, face, jit, poly_d
 
 v = Village("Dusthaven", look="desert")
+v.house_gap = 0.5   # a medina: the houses shoulder to shoulder
 add, local = v.add, v.local
+B30 = math.radians(30.0)
+def road(r, side=0.0): return round(math.sin(B30) * r + math.cos(B30) * side, 2), round(math.cos(B30) * r - math.sin(B30) * side, 2)
+X0, Z0 = road(38.0, -30.0); X1, Z1 = road(38.0, 30.0)
+# --- the walls: golden limestone, square towers at every corner and between, the walk all the way round ---
+CORNERS = [(-84, 52), (-30, 70), (80, 54), (100, 28), (102, -36), (76, -62), (10, -70), (-50, -52), (-84, -24), (-84, 52)]
+WALL = [CORNERS[0]]
+for (x0, z0), (x1, z1) in zip(CORNERS[:-1], CORNERS[1:]):
+    n = max(1, round(math.hypot(x1 - x0, z1 - z0) / 34))
+    for k in range(1, n + 1): WALL.append((round(x0 + (x1 - x0) * k / n, 2), round(z0 + (z1 - z0) * k / n, 2)))
+v.WALLS.append(dict(points=[c for p in WALL for c in p], towers=list(range(len(WALL) - 1)), height=9.0))
+def on_wall(i, t):   # a point on wall stretch i (between corners i and i+1), t of the way along, and the yaw out of the town
+    (x0, z0), (x1, z1) = CORNERS[i], CORNERS[i + 1]
+    x, z = x0 + (x1 - x0) * t, z0 + (z1 - z0) * t
+    dx, dz = x1 - x0, z1 - z0; L = math.hypot(dx, dz); nx, nz = dz / L, -dx / L   # the right-hand normal; outward if it points away from the middle
+    if nx * x + nz * z < 0: nx, nz = -nx, -nz
+    return round(x, 2), round(z, 2), round(math.degrees(math.atan2(nx, nz)) % 360, 1)
+gx, gz, gy = on_wall(1, (35 + 30) / 110)
+add("gate", "The Spice Gate", gx, gz, gy, 6.0, 5.0)
+gx, gz, gy = on_wall(6, (10 + 20.5) / 60)
+add("gate", "The Caravan Gate", gx, gz, gy, 6.0, 5.0)
+gx, gz, gy = on_wall(8, (20 + 24) / 76)
+add("gate", "The Oasis Gate", gx, gz, gy, 2.6, 3.0, small=True)
 
 # --- the market square and the dry well (the way down into the cisterns) ---
 v.square = dict(x=6.0, z=-2.0, w=30.0, d=26.0, yaw=90.0)
@@ -26,96 +54,160 @@ for i, (x_, z_) in enumerate([(-8, 9), (0, 9), (14, 9), (-8, -13), (0, -13), (14
 add("board", "The Notice Board", -6.0, 3.0, 90, 1.8, 0.3)
 for i, z_ in enumerate((-13.5, 9.5)):
     add("banner", f"Square Banner {i + 1}", 21.0, z_, 270, 0.4, 0.4)
+add("spices", "The Spice Table", 26.0, -4.0, 270, 2.6, 1.0)
+add("rugrack", "The Rug Rack", -14.0, 8.0, 90, 3.6, 0.6)
 
 # --- the Caravan Bazaar, a domed hall on the square's east side ---
-add("bazaar", "The Caravan Bazaar", 38.0, 10.0, 270, 14.0, 11.0, resident="The caravan master",
-    lines=["Goods from across the dunes!", "Silks, spices, secrets — the bazaar has all. The secrets cost extra."])
+add("bazaar", "The Caravan Bazaar", 38.0, 8.0, 270, 14.0, 11.0, resident="The caravan master",
+    lines=["Goods from across the dunes, and from over the sea beyond them!", "Silks, spices, secrets: the bazaar has all. The secrets cost extra."])
 
-# --- the souk: the bazaar street under its awnings, east from the square toward the ridge ---
-add("souk", "The Souk", 40.0, -12.0, 90, 5.0, 28.0)
+# --- the Cardo: a street of columns from the Spice Gate down to the square, along the great road ---
+cx_, cz_ = road(38.0)
+add("cardo", "The Cardo", cx_, cz_, 30.0, 16.0, 34.0, cuts=[0.0])
+# --- the Street of the Caravans: awnings down the road to the Caravan Gate ---
+add("souk", "The Street of the Caravans", -11.5, -38.0, 199.0, 6.0, 30.0)
+# --- the covered bazaar: a vaulted street under little domes, east from the square up toward the chapel ---
+add("arcade", "The Covered Bazaar", 41.0, -12.0, 90, 9.0, 32.0, cuts=[0.0])
 
-# --- the chapel at the top of the ridge, its door looking down over the town ---
-add("chapel", "Dusthaven Chapel", 104.0, -6.0, 270, 7.0, 11.0, style="adobe", level=9.0)
+# --- the chapel on the ridge, domed, its door looking down the bazaar street ---
+add("chapel", "Dusthaven Chapel", 88.0, -8.0, 270, 8.0, 12.0, style="adobe", level=8.0)
 
-# --- adobe houses stepping up the ridge (one and two storeys), and round the square ---
-HOUSES = [("The Spice-Merchant's House", 64.0, 6.0, 200, 6.0, 4.6, 2), ("The Potter's House", 66.0, -32.0, 0, 6.0, 5.0, 1),
-          ("The Weaver's House", 84.0, 18.0, 230, 6.0, 4.6, 2), ("The Water-Seller's House", 88.0, -34.0, 300, 5.0, 4.6, 1),
-          ("The Adobe Dwelling", -14.0, 26.0, 160, 5.0, 4.6, 2), ("The Date-Grower's House", -52.0, -14.0, 70, 5.5, 4.6, 1),
-          ("The Camel-Driver's House", 0.0, -46.0, 20, 6.0, 4.6, 1), ("The Elders' House", 48.0, 32.0, 200, 6.0, 4.6, 2)]
-# the browser's V369 houses: storeys stepping back into roof terraces (hi: which part the upper storey stands on; h3: which
-# half of that the third), ladders up from the street, wind-catchers (wc), rugs airing, a canvas over a roof
+# --- the Citadel by the Oasis Gate ---
+add("citadel", "The Citadel", -68.0, 42.0, 120, 14.0, 14.0, resident="The Captain of the Citadel", lines=[
+    "The Citadel holds the west gate and the water. Forty men, and the walls were built by better men than us.",
+    "Since the chapel was barred the caravans come in fewer and later. Something on the road frightens the camels at night."])
+
+# --- the spring pool in its colonnade, the palms round it, the Oasis Rest beside it ---
+add("pool", "The Spring Pool", -48.0, 16.0, 0, 18.0, 12.0, porch=True)
+for k in range(10):
+    a_ = math.radians(k * 36 + 8); r_ = 19.0 + (k % 3) * 1.4
+    add("palm", f"Date Palm {k + 1}", -48.0 + math.cos(a_) * r_ * 1.1, 16.0 + math.sin(a_) * r_ * 0.9, k * 37 % 360, 0.8, 0.8)
+add("inn", "The Oasis Rest", -22.0, 44.0, 180, 8.0, 6.4, style="adobe", folk=[
+    dict(name="The innkeeper", look="peasant", at="bar", lines=["Cool shade and cooler water. Rest, traveller."]),
+    dict(name="A patron", look="peasant", at="table", lines=["Shade, water, and a good story: the desert's three treasures."]),
+    dict(name="A guest off the caravan", look="peasant", at="guest", lines=["Crossed the dunes with the caravan. Never again. ...Until next season."]),
+    dict(name="A hooded stranger", look="elder", at="corner", lines=["...", "Work for a blade like yours, if you have the stomach. Not tonight."]),
+])
+
+# --- the houses with rooms (the browser's eight), each in its quarter ---
 LOOK = {"The Water-Seller's House": dict(storeys=3, hi="back", h3="E", wc=True), "The Potter's House": dict(storeys=2, hi="right", wc=True),
         "The Weaver's House": dict(storeys=1, rugs=True), "The Spice-Merchant's House": dict(storeys=3, hi="back", h3="W"),
         "The Camel-Driver's House": dict(storeys=2, hi="back", wc=True), "The Date-Grower's House": dict(storeys=1, roofTent=True),
         "The Adobe Dwelling": dict(storeys=2, hi="left", rugs=True), "The Elders' House": dict(storeys=2, hi="back", roofTent=True, wc=True)}
-for nm, x_, z_, y_, w_, d_, st in HOUSES:
-    add("cottage", nm, x_, z_, y_, w_, d_, style="adobe", **LOOK[nm])
-# courtyard houses: a walled yard beside the house, a palm and a little well in it
+HOUSES = [("The Spice-Merchant's House", 52.0, 24.0, (X1, Z1), 5.0, 4.0), ("The Elders' House", 60.0, 42.0, (44.0, 30.0), 5.0, 4.0),
+          ("The Weaver's House", 38.0, -26.0, (38.0, -12.0), 5.0, 4.0), ("The Potter's House", 58.0, -26.0, (58.0, -12.0), 5.0, 4.0),
+          ("The Water-Seller's House", 76.0, -26.0, (74.0, -9.0), 4.4, 4.0), ("The Adobe Dwelling", -2.0, 30.0, (X0, Z0), 4.4, 4.0),
+          ("The Date-Grower's House", -28.0, -12.0, (-30.0, 4.0), 4.6, 4.0), ("The Camel-Driver's House", -32.0, -32.0, (-12.0, -30.0), 5.0, 4.0)]
+for nm, x_, z_, ft, w_, d_ in HOUSES:
+    add("cottage", nm, x_, z_, math.degrees(math.atan2(ft[0] - x_, ft[1] - z_)) % 360, w_, d_, style="adobe", **LOOK[nm])
 def court(house, side, cw, cd):
-    b = v.get(house); x_, z_ = v.local(b, side * (b["w"] / 2 + cw / 2 + 1.6), (cd - b["d"]) / 2 * 0)
+    b = v.get(house); x_, z_ = v.local(b, side * (b["w"] / 2 + cw / 2 + 1.6), 0)
     add("court", house.replace("House", "Court"), x_, z_, b["yaw"], cw, cd)
-court("The Water-Seller's House", -1, 6.5, 6.0)
-court("The Weaver's House", 1, 6.5, 6.0)
-court("The Date-Grower's House", -1, 6.0, 5.5)
-add("tent", "Nomad's Tent-Home", -12.0, -60.0, 60, 6.0, 4.0, resident="A nomad", lines=["Home is wherever the tent stands.", "We stay till the caravan goes, then we go with it. The tent folds in an hour."])
-
-# --- the spring pool in its ring of date palms, and the Oasis Rest beside it ---
-add("pool", "The Spring Pool", -52.0, 20.0, 0, 22.0, 16.0)
-for k in range(12):
-    a_ = math.radians(k * 30 + 8); r_ = 15.5 + (k % 3) * 1.6
-    add("palm", f"Date Palm {k + 1}", -52.0 + math.cos(a_) * r_ * 1.15, 20.0 + math.sin(a_) * r_ * 0.85, k * 37 % 360, 0.8, 0.8)
-add("inn", "The Oasis Rest", -24.0, 50.0, 200, 8.0, 6.4, style="adobe", folk=[
-    dict(name="The innkeeper", look="peasant", at="bar", lines=["Cool shade and cooler water. Rest, traveller."]),
-    dict(name="A patron", look="peasant", at="table", lines=["Shade, water, and a good story — the desert's three treasures."]),
-    dict(name="A guest off the caravan", look="peasant", at="guest", lines=["Crossed the dunes with the caravan. Never again. …Until next season."]),
-    dict(name="A hooded stranger", look="elder", at="corner", lines=["…", "Work for a blade like yours, if you have the stomach. Not tonight."]),
-])
-
-# --- the caravanserai by the south road: a walled yard, troughs, the camels kneeling ---
-add("serai", "The Caravanserai", -54.0, -70.0, 20, 26.0, 20.0)
-for i, (x_, z_, y_) in enumerate([(-60, -66, 20), (-52, -74, 200), (-46, -64, 110)]):
-    add("camel", f"Camel {i + 1}", x_, z_, y_, 1.0, 2.6)
-
-# --- an arch over the souk where it leaves the square and starts up the ridge (the browser's arch over the road) ---
-add("arch", "The Souk Arch", 22.0, -12.0, 90, 7.5, 2.0)
-# --- water jugs about the square and the bazaar, cactus round the edge of town (the browser has a ring of them) ---
-for i, (x_, z_) in enumerate([(-7.0, -4.0), (19.5, 6.0), (24.0, 0.0), (-22.0, 16.0), (-40.0, 8.0)]):
-    add("jugs", f"Water Jugs {i + 1}", x_, z_, i * 70, 1.2, 1.2)
-
+court("The Water-Seller's House", 1, 6.5, 6.0)
+court("The Weaver's House", -1, 6.5, 6.0)
+court("The Date-Grower's House", 1, 6.0, 5.5)
 # --- lanes ---
 DOOR = lambda n, o=None: v.door(n, o)
 v.LANES = [
-    [(54, -12), DOOR("The Spice-Merchant's House", 1.2)],
-    [(54, -12), DOOR("The Potter's House", 1.2)],
-    [(70, -8), DOOR("The Weaver's House", 1.2)],
-    [(70, -8), DOOR("The Water-Seller's House", 1.2)],
-    [(-10, 12), DOOR("The Adobe Dwelling", 1.2)],
-    [(-10, 4), (-30, 8), (-40, 12)],                                     # to the pool
-    [(-30, 8), (-28, 30), DOOR("The Oasis Rest", 1.0)],
-    [(-30, 8), DOOR("The Date-Grower's House", 1.2)],
-    [(-4, -16), DOOR("The Camel-Driver's House", 1.2)],
-    [(-16, -24), (-34, -46), (-46, -56)],                                # down to the caravanserai
-    [(22, 10), (36, 24), DOOR("The Elders' House", 1.2)],
-    [(22, -12), (40, -12), (54, -12), (70, -8), (86, -6), DOOR("Dusthaven Chapel", 1.0)],      # the souk, up the ridge to the chapel (graded last)
+    [(X0, Z0), road(38.0, 0.0), (X1, Z1)],                                                   # the cross-street through the Cardo
+    [(X1, Z1), DOOR("The Spice-Merchant's House", 1.2)],
+    [(X1, Z1), (44.0, 30.0), DOOR("The Elders' House", 1.2)],
+    [(X0, Z0), DOOR("The Adobe Dwelling", 1.2)],
+    [(X0, Z0), (-14.0, 37.0), (-22.0, 37.0), DOOR("The Oasis Rest", 1.0)],
+    [(-10.0, 4.0), (-30.0, 4.0), (-34.0, 14.0)],                                             # the square to the pool
+    [(-30.0, 4.0), DOOR("The Date-Grower's House", 1.2)],
+    [(-34.0, 14.0), (-36.0, 30.0), (-50.0, 34.0), DOOR("The Citadel", 1.6)],
+    [(-50.0, 34.0), (-66.0, 30.0), (-74.0, 26.0), (-78.0, 21.0)],                           # out to the Oasis Gate
+    [(22.0, -12.0), (41.0, -12.0), (60.0, -12.0), (74.0, -9.0), DOOR("Dusthaven Chapel", 1.0)],    # the covered bazaar, up to the chapel
+    [(41.0, -12.0), DOOR("The Weaver's House", 1.2)],
+    [(60.0, -12.0), DOOR("The Potter's House", 1.2)],
+    [(74.0, -9.0), DOOR("The Water-Seller's House", 1.2)],
+    [(-12.0, -30.0), DOOR("The Camel-Driver's House", 1.2)],
+    [(-24.0, -72.0), (-36.0, -84.0)],                                                        # out of the Caravan Gate to the caravanserai
 ]
+
+# --- goods everywhere: spice tables and rug racks down the streets, jars, carts at the gates ---
+for i, (r_, side_, yw) in enumerate([(26.0, -6.2, 300), (44.0, 6.2, 120), (52.0, -6.2, 300)]):
+    x_, z_ = road(r_, side_); add("spices", f"Spices on the Cardo {i + 1}", x_, z_, (yw + 0) % 360, 2.4, 1.0)
+for i, (x_, z_, yw) in enumerate([(-17.0, -30.0, 110), (-3.0, -46.0, 290)]):
+    add("rugrack", f"Rugs on the Caravan Street {i + 1}", x_, z_, yw, 3.4, 0.6)
+for i, (x_, z_) in enumerate([(-7.0, -4.0), (19.5, 4.0), (-62.0, 30.0), (60.0, -12.0 + 6.5), (-34.0, 22.0)]):
+    add("jugs", f"Water Jugs {i + 1}", x_, z_, i * 70, 1.2, 1.2)
+
+# --- the quarters: packed with flat-roofed houses of one, two and three storeys, facing the streets ---
+STREETS = [L for L in v.LANES]
+def free(b, pad=0.5):
+    cs = v.corners(b)
+    if any(v.overlap(b, o, pad) for o in v.B if o["kind"] not in ("palm", "camel", "banner", "cactus")): return False
+    pts = cs + [(b["x"], b["z"])]
+    if v.roads and min(poly_d(x, z, R) for x, z in pts for R in v.roads) < 4.0: return False
+    if min(poly_d(x, z, L) for x, z in pts for L in STREETS) < 2.6: return False
+    if min(poly_d(x, z, WALL) for x, z in pts) < 5.0: return False
+    if v.square and any(v.in_square(x, z) for x, z in pts): return False
+    inside = sum(1 for (x0, z0), (x1, z1) in zip(WALL[:-1], WALL[1:]) if (z0 > b["z"]) != (z1 > b["z"]) and b["x"] < x0 + (b["z"] - z0) * (x1 - x0) / (z1 - z0)) % 2 == 1
+    return inside
+import random
+rnd = random.Random(5); n_ = 0
+SPOTS = []
+for gx_ in range(-80, 100, 6):
+    for gz_ in range(-66, 68, 6): SPOTS.append((gx_ + rnd.uniform(-1.5, 1.5), gz_ + rnd.uniform(-1.5, 1.5)))
+rnd.shuffle(SPOTS)
+for x_, z_ in SPOTS:
+    # face the nearest street
+    best = None
+    for L in STREETS + v.roads:
+        for (ax, az), (bx, bz) in zip(L[:-1], L[1:]):
+            dx, dz = bx - ax, bz - az; LL = dx * dx + dz * dz or 1; t = max(0, min(1, ((x_ - ax) * dx + (z_ - az) * dz) / LL))
+            px, pz = ax + dx * t, az + dz * t; d2 = (px - x_) ** 2 + (pz - z_) ** 2
+            if best is None or d2 < best[0]: best = (d2, px, pz)
+    if best is None or best[0] > 30 ** 2: continue
+    yaw = math.degrees(math.atan2(best[1] - x_, best[2] - z_)) % 360
+    st = 1 + (n_ % 3 if n_ % 5 else 1)
+    w_, d_ = (3.8 + (n_ % 3) * 0.4), 3.5
+    b = dict(kind="cottage", name=f"House {n_ + 1}", x=round(x_, 2), z=round(z_, 2), yaw=round(yaw, 1), w=round(w_ * 1.6 * 1.3, 2), d=round(d_ * 1.6 * 1.3, 2))
+    if not free(b): continue
+    look = dict(storeys=st, hi=["back", "left", "right"][n_ % 3] if st > 1 else "back", h3="EW"[n_ % 2], wc=(n_ % 3 == 0), rugs=(n_ % 4 == 1), roofTent=(n_ % 7 == 3))
+    add("cottage", f"A House in the {'Spice' if x_ > 30 else 'Caravan' if z_ < -10 else 'Oasis' if x_ < -20 else 'Weavers'} Quarter {n_ + 1}", x_, z_, yaw, w_, d_, style="adobe", **look)
+    n_ += 1
+    if n_ >= 60: break
+print("houses packed:", n_)
+
+
+# --- outside the Caravan Gate: the caravanserai, the camels, the nomads' tent ---
+add("serai", "The Caravanserai", -50.0, -96.0, 20, 26.0, 20.0)
+for i, (x_, z_, y_) in enumerate([(-54, -92, 20), (-46, -100, 200), (-42, -90, 110), (-14, -80, 170), (-12, -86, 160)]):
+    add("camel", f"Camel {i + 1}", x_, z_, y_, 1.0, 2.6)
+add("tent", "Nomad's Tent-Home", -4.0, -86.0, 300, 6.0, 4.0, resident="A nomad", lines=["Home is wherever the tent stands.", "We stay till the caravan goes, then we go with it. The tent folds in an hour."])
 
 # --- folk ---
 v.folk("Miriam the Water-Carrier", "peasantF", "The Old Town Well", near=(9.0, 1.5), face_to=(6, -2), lines=[
     "Drop a pebble down the old well and you don’t hear it land, knight. You hear it come back up — rolled, all the way, up the stones, and out at your feet.",
     "I’ve done it three times. I won’t do it a fourth."], after=["The well’s sweet again! I let my jar down this morning and it came up full and cold."])
-v.folk("Hosea the Caravan-Master", "elder", "The Caravanserai", near=(-40.0, -54.0), face_to=(-54, -70), lines=[
+v.folk("Hosea the Caravan-Master", "elder", "The Caravanserai", near=(-30.0, -82.0), face_to=(-44, -96), lines=[
     "Thirty years I’ve brought caravans in to Dusthaven. The well went dry the night the chapel was barred — the very night.",
     "Now at noon, with the sun straight down the shaft, there’s a glint at the bottom, like a mirror turning. And under it, singing. Hymns, knight — but the words are wrong."],
     after=["Noon in the market, and the glint’s still down the well — but the singing’s right again. The words are the old words."])
 v.folk("Little Nadab", "child", "The Old Town Well", near=(3.0, -5.5), face_to=(6, -2), lines=[
     "I let our bucket down the old well on Papa’s longest rope. Something at the bottom tugged it — twice! — and let go.",
     "Papa says it was the rope catching. Ropes don’t tug."], after=["Papa let me drop the bucket down the well and it came up with WATER. Did you do that?"])
-v.folk("Driver Joab", "peasant", "The Caravanserai", near=(-58.0, -62.0), face_to=(-60, -66), work=True, lines=["Kneel, Sheba. Kneel. — There. She kneels for nobody but me and the Lord’s own sunset."])
-v.folk("Abigail at the Pool", "peasantF", "The Spring Pool", near=(-38.0, 14.0), face_to=(-52, 20), lines=["The spring has never failed, not in the worst summer. My grandmother said God set it here for the caravans, the way He set the rock for Moses."])
-v.folk("Brother Shem", "brother", "Dusthaven Chapel", near=(90.0, -2.0), face_to=(104, -6), lines=["I sweep the chapel steps each morning. The sand comes back each night — from under the door."])
-v.folk("A silk-seller", "peasant", "The Souk", near=(44.0, -7.5), face_to=(40, -12), work=True, lines=["Silks, spices, secrets — the bazaar has all.", "Demons fear the deep desert. So should you."])
-v.folk("A nomad woman", "peasantF", "The Spring Pool", near=(-62.0, 6.0), face_to=(-52, 20), lines=["The sun is cruel, but the oasis is kind."])
+v.folk("Driver Joab", "peasant", "The Caravanserai", near=(-48.0, -88.0), face_to=(-50, -92), work=True, lines=["Kneel, Sheba. Kneel. — There. She kneels for nobody but me and the Lord’s own sunset."])
+v.folk("Abigail at the Pool", "peasantF", "The Spring Pool", near=(-34.0, 14.0), face_to=(-48, 16), lines=["The spring has never failed, not in the worst summer. My grandmother said God set it here for the caravans, the way He set the rock for Moses."])
+v.folk("Brother Shem", "brother", "Dusthaven Chapel", near=(76.0, -4.0), face_to=(88, -8), lines=["I sweep the chapel steps each morning. The sand comes back each night — from under the door."])
+v.folk("A silk-seller", "peasant", "The Covered Bazaar", near=(34.0, -14.5), face_to=(34, -18), work=True, lines=["Silks, spices, secrets — the bazaar has all.", "Demons fear the deep desert. So should you."])
+v.folk("A nomad woman", "peasantF", "The Spring Pool", near=(-62.0, 4.0), face_to=(-48, 16), lines=["The sun is cruel, but the oasis is kind."])
 
+v.folk("The gate-sergeant", "soldier", "The Caravan Gate", near=(-16.0, -56.0), face_to=(-20, -61), lines=[
+    "Every bale through this gate pays its tithe to the chapel. Or did, when the chapel had a priest who'd come out.",
+    "Caravans want in before dark, now. Before dark, knight. They never used to care."])
+v.folk("A guard on the Spice Gate", "soldier", "The Spice Gate", near=(30.0, 54.0), face_to=(34, 60), lines=["Spice in, silver out. Mind the camels: they bite."])
+v.folk("A spice-seller", "peasantF", "The Cardo", near=road(26.0, -4.0), face_to=road(26.0, -6.2), work=True, lines=[
+    "Saffron from the east, pepper from the south, cinnamon from God alone knows where. Smell, knight. Smelling is free.",
+    "“Thy name is as ointment poured forth.” (Song of Solomon 1:3) My mother sang that over her spices."])
+v.folk("A rug-seller", "peasant", "The Street of the Caravans", near=(-18.0, -27.0), face_to=(-20, -26), work=True, lines=["Every knot tied by hand. A thousand to the span. Sit on one and tell me you don't feel it."])
+v.folk("A money-changer", "elder", "The Caravan Bazaar", near=(30.0, 2.0), face_to=(38, 8), lines=["Silver from the coast, gold from the mountains, copper from the dunes. I weigh it all honestly. The scale is God's, the Book says."])
+v.folk("A pilgrim", "brother", "The Cardo", near=road(32.0, 2.0), face_to=road(60.0, 0.0), lines=[
+    "I walked from the sea to pray at Dusthaven's chapel, and found it barred. So I pray at its door.",
+    "“I was glad when they said unto me, Let us go into the house of the LORD.” (Psalm 122:1)"])
 # --- inside the homes ---
 def home(name, id_, trade, bedrooms, folk, find_at=None, kind=None, who=None, lines=None, journal=None, give=""):
     b = v.get(name); b["home"] = dict(id=id_, trade=trade, bedrooms=bedrooms, folk=folk)
@@ -154,17 +246,12 @@ HINT = {"Brother Shem": "The chapel’s barred and the sand comes from under the
 for f_ in v.FOLK:
     if f_["name"] in HINT: f_["lines"] = [HINT[f_["name"]]] + f_["lines"]
 
-# the land: the ridge rising east to the chapel (on its own low crown, the browser's hill), the oasis lying a little low in
-# its hollow, and the edge of the sand: low dunes round the outskirts
-v.relief = [dict(kind="slope", x=0.0, z=0.0, nx=1.0, nz=0.0, d0=50.0, d1=110.0, rise=6.0),
-            dict(kind="hill", x=104.0, z=-6.0, r=24.0, h=2.4), dict(kind="hill", x=-52.0, z=20.0, r=26.0, h=-1.2),
-            dict(kind="hill", x=-86.0, z=-30.0, r=16.0, h=2.2), dict(kind="hill", x=24.0, z=-88.0, r=18.0, h=2.0),
-            dict(kind="hill", x=-84.0, z=46.0, r=14.0, h=1.8), dict(kind="hill", x=74.0, z=58.0, r=16.0, h=2.4)]
-for k in range(22):   # the ring of cactus round the town
-    a_ = k / 22 * 2 * math.pi; r_ = 92 + 9 * ((k * 37) % 10) / 10
-    x_, z_ = math.cos(a_) * r_, math.sin(a_) * r_ * 0.9
-    if math.hypot(x_ - 104, z_ + 6) < 22 or math.hypot(x_ + 54, z_ + 70) < 22 or any(math.hypot(x_ - b["x"], z_ - b["z"]) < 9 for b in v.B if b["kind"] != "cactus"): continue
-    add("cactus", f"Cactus {k + 1}", x_, z_, k * 53 % 360, 1.0, 1.0)
-v.plant("Shrub", 14, 30, 110)
-v.check(plot=110, far={"serai": 125, "camel": 125, "chapel": 130, "cactus": 125})
+# the land: the ridge rising east to the chapel, the pool a little low in its hollow; outside the walls, low dunes
+v.relief = [dict(kind="slope", x=0.0, z=0.0, nx=1.0, nz=0.0, d0=40.0, d1=100.0, rise=7.0),
+            dict(kind="hill", x=88.0, z=-8.0, r=18.0, h=1.0), dict(kind="hill", x=-48.0, z=16.0, r=20.0, h=-0.8),
+            dict(kind="hill", x=-110.0, z=-30.0, r=16.0, h=2.2), dict(kind="hill", x=30.0, z=-110.0, r=18.0, h=2.0),
+            dict(kind="hill", x=-104.0, z=70.0, r=14.0, h=1.8)]
+v.plant("Shrub", 10, 110, 140)
+v.clear += [[float(x), float(z), 6.0] for x, z in WALL]
+v.check(plot=110, far={"serai": 125, "camel": 125, "tent": 125, "gate": 125})
 v.write()
