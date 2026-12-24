@@ -39,6 +39,8 @@ public sealed class LuminarUsePoint : MonoBehaviour
     public string setFlag;                 // Talk: once said, set this story flag (a test rack hands out tools this way)
     public bool underwater;                // Find: only reachable by diving down to it (the bottom of a pond, a river, a lake)
     public bool blessingRequired;          // Use on a separate exit / next-chapter door.
+    public LuminarFlagTalk flagTalk;       // Talk: what they say depends on the story (the woodcutters, the hermit)
+    public Transform warpTo;               // Enter: step through to this spot in the same scene (a cave mouth, the falls)
     bool opened;
 
     public bool Visible => isActiveAndEnabled && !opened
@@ -94,6 +96,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
             if (folk != null) folk.Talk(5f);   // they talk with their hands while they answer
             if (LuminarStory.TryTalk(who, actor)) return;   // the quest has something for them to say
             if (!string.IsNullOrEmpty(errand) && LuminarErrands.TryTalk(errand, actor)) return;   // their errand
+            if (flagTalk != null && flagTalk.TryTalk(who, actor)) return;   // it depends what has happened
             bool after = !string.IsNullOrEmpty(afterFlag) && LuminarStory.Flags.Contains(afterFlag) && linesAfter != null && linesAfter.Length > 0;
             actor.Say(who, after ? linesAfter : lines);
             if (!string.IsNullOrEmpty(setFlag)) LuminarStory.SetFlag(setFlag);
@@ -101,6 +104,13 @@ public sealed class LuminarUsePoint : MonoBehaviour
         }
         if (action == ActionKind.Enter)
         {
+            if (warpTo != null)   // a way in or out within this scene: a cave mouth, the curtain of the falls
+            {
+                var walker = actor.GetComponent<LuminarKnight>();
+                if (walker != null) LuminarGame.Place(walker, warpTo.position, warpTo.eulerAngles.y);
+                if (lines != null && lines.Length > 0) LuminarJournal.Toast(lines[0]);
+                return;
+            }
             if (!string.IsNullOrEmpty(afterFlag) && LuminarStory.Flags.Contains(afterFlag))
             {
                 // the chapel is free: walk straight in (the door swings open too, but this never leaves you outside)
@@ -166,6 +176,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
             if (night) clock.SkipToMorning();
             actor.Say(label, lines != null && lines.Length > 0 ? lines : new[] { night ? "You sleep through the night and wake to the river and the bread from Martha's." : "You rest a while by the window over the river." });
             LuminarJournal.Toast("Rested: health restored.");
+            if (!string.IsNullOrEmpty(setFlag)) LuminarStory.SetFlag(setFlag);
             if (LuminarGame.Current != null) LuminarGame.Current.Save();
             return;
         }

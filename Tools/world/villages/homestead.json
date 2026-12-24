@@ -1,0 +1,3685 @@
+{
+ "village": "Homestead",
+ "centre": [
+  342.0,
+  50.19,
+  1650.7
+ ],
+ "look": "valley",
+ "sea": 0.0,
+ "buildings": [
+  {
+   "kind": "gorge",
+   "name": "The Hammock Grove",
+   "x": -116.28,
+   "z": 296.42,
+   "yaw": 154,
+   "w": 15.0,
+   "d": 3.4,
+   "h0": 5.0,
+   "style": "crook"
+  },
+  {
+   "kind": "gorge",
+   "name": "The Mossy Span",
+   "x": 45.6,
+   "z": 230.3,
+   "yaw": 330,
+   "w": 12.0,
+   "d": 3.0,
+   "h0": 6.0,
+   "style": "log"
+  },
+  {
+   "kind": "gorge",
+   "name": "The Stepping Rocks",
+   "x": -54.72,
+   "z": -259.9,
+   "yaw": 90,
+   "w": 12.0,
+   "d": 4.0,
+   "h0": 7.0,
+   "style": "stacks2"
+  },
+  {
+   "kind": "gorge",
+   "name": "The Sword Glade",
+   "x": 63.84,
+   "z": 141.38,
+   "yaw": 294,
+   "w": 24.0,
+   "d": 3.0,
+   "h0": 6.0,
+   "style": "log"
+  },
+  {
+   "kind": "gorge",
+   "name": "The Sword Glade (inner)",
+   "x": 63.84,
+   "z": 141.38,
+   "yaw": 294,
+   "w": 13.0,
+   "d": 3.3,
+   "h0": 6.0,
+   "style": "stack1"
+  },
+  {
+   "kind": "gorge",
+   "name": "The Glow-worm Knoll",
+   "x": 82.08,
+   "z": -132.22,
+   "yaw": 60,
+   "w": 13.0,
+   "d": 3.4,
+   "h0": 7.0,
+   "style": "crook"
+  },
+  {
+   "kind": "timberbridge",
+   "name": "The Woodcutters' Bridge",
+   "x": -4.56,
+   "z": 207.5,
+   "yaw": 180.0,
+   "w": 2.6,
+   "d": 16.0,
+   "lines": [
+    "Good oak, pegged, not nailed. Someone has cut a little axe into the rail post, and the letters B, W and T."
+   ]
+  },
+  {
+   "kind": "ford",
+   "name": "The Ford",
+   "x": -111.72,
+   "z": 205.22,
+   "yaw": 180.0,
+   "w": 1.2,
+   "d": 13.0
+  },
+  {
+   "kind": "felled",
+   "name": "The Fallen Log (east)",
+   "x": 160.74,
+   "z": 189.26,
+   "yaw": 180.0,
+   "w": 1.0,
+   "d": 14.0,
+   "style": "river",
+   "lines": [
+    "A great trunk that came down across the beck in a storm. The woodcutters trimmed its branches and left it where it fell."
+   ]
+  },
+  {
+   "kind": "stonebridge",
+   "name": "The Saltwood Bridge",
+   "x": 0.0,
+   "z": -227.98,
+   "yaw": 180.0,
+   "w": 3.2,
+   "d": 16.0
+  },
+  {
+   "kind": "felled",
+   "name": "The Fallen Log (Saltwood)",
+   "x": -103.74,
+   "z": -233.91,
+   "yaw": 180.0,
+   "w": 0.9,
+   "d": 14.0,
+   "style": "river"
+  },
+  {
+   "kind": "ladderbluff",
+   "name": "Abiel's Bluff",
+   "x": -145.92,
+   "z": 136.82,
+   "yaw": 63.4,
+   "w": 6.0,
+   "d": 7.0,
+   "h0": 7.0
+  },
+  {
+   "kind": "chest",
+   "name": "The Bluff Chest",
+   "x": -157.32,
+   "z": 131.12,
+   "yaw": 200.0,
+   "w": 70,
+   "d": 4.0,
+   "style": "gold",
+   "lines": [
+    "An old tin box under the moss on top of the bluff: seventy gold, and a fishing fly tied with red thread."
+   ]
+  },
+  {
+   "kind": "homegate",
+   "name": "The Homestead Gate",
+   "x": -52.33,
+   "z": -52.33,
+   "yaw": 45.0,
+   "w": 4.0,
+   "d": 2.0,
+   "label": "homestead:key"
+  },
+  {
+   "kind": "aldricfalls",
+   "name": "Aldric's Falls",
+   "x": 0.0,
+   "z": 67.51,
+   "yaw": 180.0,
+   "w": 5.0,
+   "d": 4.0
+  },
+  {
+   "kind": "camp",
+   "name": "The Woodcutters' Camp",
+   "x": 91.2,
+   "z": 275.9,
+   "yaw": 225.0,
+   "w": 14.0,
+   "d": 12.0
+  },
+  {
+   "kind": "cave",
+   "name": "The Rockfall Cave",
+   "x": 145.92,
+   "z": 314.66,
+   "yaw": 225.0,
+   "w": 12.0,
+   "d": 10.0,
+   "style": "A",
+   "label": "rockfall",
+   "lines": [
+    "A fall of rock, big as a cart, square across the track. It came down in some storm and no one has had the strength to move it.",
+    "(A smith's hammer, swung hard, would break it.)"
+   ]
+  },
+  {
+   "kind": "logpile",
+   "name": "The East Cleft",
+   "x": 157.32,
+   "z": 80.28,
+   "yaw": 0.0,
+   "w": 10.0,
+   "d": 3.0,
+   "lines": [
+    "Trunks, fallen across the cleft and jammed together, too heavy to lift and too green to burn.",
+    "(A heavy hammer could split them apart.)"
+   ]
+  },
+  {
+   "kind": "cave",
+   "name": "The Glow-worm Cave",
+   "x": 80.35,
+   "z": -133.22,
+   "yaw": 60.0,
+   "w": 8.0,
+   "d": 6.0,
+   "style": "B"
+  },
+  {
+   "kind": "cave",
+   "name": "The Fox Hole",
+   "x": 59.28,
+   "z": -337.42,
+   "yaw": 270.0,
+   "w": 10.0,
+   "d": 9.0,
+   "style": "C"
+  },
+  {
+   "kind": "hammock",
+   "name": "The Hammock",
+   "x": -118.28,
+   "z": 297.42,
+   "yaw": 90.0,
+   "w": 4.6,
+   "d": 1.4
+  },
+  {
+   "kind": "verse",
+   "name": "The Mossy Span Stone",
+   "x": 42.6,
+   "z": 233.8,
+   "yaw": 160.0,
+   "w": 4.0,
+   "d": 4.0,
+   "lines": [
+    "“He maketh me to lie down in green pastures: he leadeth me beside the still waters. He restoreth my soul.”",
+    "— Psalm 23:2–3, cut deep, the letters soft with moss."
+   ]
+  },
+  {
+   "kind": "seat",
+   "name": "The Mossy Span Seat",
+   "x": 49.1,
+   "z": 231.8,
+   "yaw": 250.0,
+   "w": 4.0,
+   "d": 4.0,
+   "lines": [
+    "Light comes down through the leaves and lies on the moss. Nothing is asked of you here.",
+    "(Rested: your strength is full.)"
+   ]
+  },
+  {
+   "kind": "chest",
+   "name": "The Mossy Span Chest",
+   "x": 44.6,
+   "z": 226.3,
+   "yaw": 10.0,
+   "w": 140,
+   "d": 4.0,
+   "style": "gold",
+   "lines": [
+    "140 gold.",
+    "And under the coins, a pressed flower between two squares of bark — someone's keepsake, left for whoever came next."
+   ]
+  },
+  {
+   "kind": "verse",
+   "name": "The Stepping Rocks Stone",
+   "x": -57.72,
+   "z": -256.4,
+   "yaw": 160.0,
+   "w": 4.0,
+   "d": 4.0,
+   "lines": [
+    "“Thy word is a lamp unto my feet, and a light unto my path.”",
+    "— Psalm 119:105, cut by someone who had just crossed the same rocks you did."
+   ]
+  },
+  {
+   "kind": "seat",
+   "name": "The Stepping Rocks Seat",
+   "x": -51.22,
+   "z": -258.4,
+   "yaw": 250.0,
+   "w": 4.0,
+   "d": 4.0,
+   "lines": [
+    "Light comes down through the leaves and lies on the moss. Nothing is asked of you here.",
+    "(Rested: your strength is full.)"
+   ]
+  },
+  {
+   "kind": "chest",
+   "name": "The Stepping Rocks Chest",
+   "x": -55.72,
+   "z": -263.9,
+   "yaw": 10.0,
+   "w": 180,
+   "d": 4.0,
+   "style": "gold",
+   "lines": [
+    "180 gold.",
+    "And under the coins, a child's wooden whistle. It still sounds."
+   ]
+  },
+  {
+   "kind": "swordstone",
+   "name": "The Sword in the Stone",
+   "x": 65.84,
+   "z": 143.88,
+   "yaw": 225.0,
+   "w": 4.0,
+   "d": 4.0
+  },
+  {
+   "kind": "verse",
+   "name": "The Sword Glade Stone",
+   "x": 59.34,
+   "z": 145.38,
+   "yaw": 120.0,
+   "w": 4.0,
+   "d": 4.0,
+   "lines": [
+    "“For the word of God is quick, and powerful, and sharper than any twoedged sword, piercing even to the dividing asunder of soul and spirit.”",
+    "— Hebrews 4:12, cut deep, the letters soft with moss."
+   ]
+  },
+  {
+   "kind": "seat",
+   "name": "The Sword Glade Seat",
+   "x": 60.34,
+   "z": 136.88,
+   "yaw": 40.0,
+   "w": 4.0,
+   "d": 4.0,
+   "lines": [
+    "The water is so still it holds the sky. Across it the blade glows blue in the stone.",
+    "(Rested: your strength is full.)"
+   ]
+  },
+  {
+   "kind": "stillpool",
+   "name": "The Still Pool",
+   "x": 58.84,
+   "z": 140.88,
+   "yaw": 0.0,
+   "w": 4.0,
+   "d": 3.0
+  },
+  {
+   "kind": "seat",
+   "name": "A Flat Stone by the Water",
+   "x": -157.78,
+   "z": 100.34,
+   "yaw": 100.0,
+   "w": 4.0,
+   "d": 7.0,
+   "label": "forest:sat",
+   "lines": [
+    "The water is still. A fish rises somewhere and the rings go out and out. For a while you think about nothing at all — and then about everything, quietly.",
+    "“Be still, and know that I am God.” — Psalm 46:10",
+    "(Rested: your strength is full.)"
+   ]
+  },
+  {
+   "kind": "standing",
+   "name": "A Standing Stone",
+   "x": -54.72,
+   "z": 134.54,
+   "yaw": 40.0,
+   "w": 4.0,
+   "d": 4.0,
+   "lines": [
+    "“Trust in the LORD with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths.”",
+    "— Proverbs 3:5–6, cut by the trail where the fog is thickest."
+   ]
+  },
+  {
+   "kind": "seat",
+   "name": "A Resting Stone",
+   "x": -49.02,
+   "z": 127.7,
+   "yaw": 210.0,
+   "w": 4.0,
+   "d": 4.0,
+   "lines": [
+    "You sit by the old stone and get your breath back. The fog is thinner here, or you are calmer.",
+    "(Rested: your strength is full.)"
+   ]
+  },
+  {
+   "kind": "axe",
+   "name": "Wynn's Axe",
+   "x": -110.35,
+   "z": 206.59,
+   "yaw": 40.0,
+   "w": 4.0,
+   "d": 4.0
+  },
+  {
+   "kind": "robbytree",
+   "name": "Robby's Tree",
+   "x": -114.0,
+   "z": -312.34,
+   "yaw": 90.0,
+   "w": 4.4,
+   "d": 4.4,
+   "lines": [
+    "You knock. Somewhere inside, a chair scrapes and somebody says “Don't touch the poker table.”",
+    "(Robby's place under the tree is built next.)"
+   ]
+  },
+  {
+   "kind": "card",
+   "name": "A Playing Card 1",
+   "x": -22.8,
+   "z": -313.48,
+   "yaw": 0,
+   "w": 0.5,
+   "d": 0.7
+  },
+  {
+   "kind": "card",
+   "name": "A Playing Card 2",
+   "x": -43.32,
+   "z": -318.04,
+   "yaw": 47,
+   "w": 0.5,
+   "d": 0.7
+  },
+  {
+   "kind": "card",
+   "name": "A Playing Card 3",
+   "x": -59.28,
+   "z": -319.18,
+   "yaw": 94,
+   "w": 0.5,
+   "d": 0.7
+  },
+  {
+   "kind": "card",
+   "name": "A Playing Card 4",
+   "x": -75.24,
+   "z": -318.72,
+   "yaw": 141,
+   "w": 0.5,
+   "d": 0.7
+  },
+  {
+   "kind": "card",
+   "name": "A Playing Card 5",
+   "x": -86.64,
+   "z": -317.36,
+   "yaw": 188,
+   "w": 0.5,
+   "d": 0.7
+  },
+  {
+   "kind": "card",
+   "name": "A Playing Card 6",
+   "x": -93.48,
+   "z": -316.9,
+   "yaw": 235,
+   "w": 0.5,
+   "d": 0.7
+  },
+  {
+   "kind": "card",
+   "name": "A Playing Card 7",
+   "x": -98.04,
+   "z": -315.99,
+   "yaw": 282,
+   "w": 0.5,
+   "d": 0.7
+  },
+  {
+   "kind": "card",
+   "name": "A Playing Card 8",
+   "x": -100.78,
+   "z": -315.08,
+   "yaw": 329,
+   "w": 0.5,
+   "d": 0.7
+  },
+  {
+   "kind": "eldan",
+   "name": "Eldan's Glade",
+   "x": 68.4,
+   "z": -278.14,
+   "yaw": 270.0,
+   "w": 15.0,
+   "d": 15.0
+  },
+  {
+   "kind": "pilgrims",
+   "name": "The Lost Pilgrims",
+   "x": -155.04,
+   "z": -82.06,
+   "yaw": 60.0,
+   "w": 4.0,
+   "d": 3.0,
+   "wheel": [
+    0.0,
+    -378.46
+   ]
+  },
+  {
+   "kind": "marker",
+   "name": "Mario's Door",
+   "x": 150.48,
+   "z": -43.3,
+   "yaw": 0.0,
+   "w": 4.0,
+   "d": 4.0
+  },
+  {
+   "kind": "demon",
+   "name": "A Fog Demon",
+   "x": -141.36,
+   "z": -68.38,
+   "yaw": 0.0,
+   "w": 40,
+   "d": 2
+  },
+  {
+   "kind": "demon",
+   "name": "A Fog Demon",
+   "x": 31.92,
+   "z": 157.34,
+   "yaw": 0.0,
+   "w": 40,
+   "d": 2
+  }
+ ],
+ "lanes": [
+  {
+   "points": [
+    0.0,
+    339.74,
+    0.0,
+    298.7,
+    -2.28,
+    259.94,
+    -4.56,
+    221.18,
+    -4.56,
+    193.82,
+    -15.96,
+    166.46,
+    -41.04,
+    141.38,
+    -72.96,
+    114.02,
+    -100.32,
+    84.38,
+    -114.0,
+    68.42
+   ]
+  },
+  {
+   "points": [
+    -4.56,
+    250.82,
+    -36.48,
+    246.26,
+    -68.4,
+    237.14,
+    -95.76,
+    223.46,
+    -111.72,
+    215.48,
+    -111.72,
+    194.96,
+    -118.56,
+    166.46,
+    -120.84,
+    136.82,
+    -117.42,
+    104.9,
+    -114.0,
+    68.42
+   ]
+  },
+  {
+   "points": [
+    -114.0,
+    68.42,
+    -118.56,
+    18.26,
+    -116.28,
+    -41.02,
+    -100.32,
+    -104.86,
+    -72.96,
+    -159.58,
+    -36.48,
+    -196.06,
+    -4.56,
+    -216.58,
+    0.0,
+    -239.38,
+    0.0,
+    -282.7,
+    0.0,
+    -332.86,
+    0.0,
+    -378.46
+   ]
+  },
+  {
+   "points": [
+    -2.28,
+    257.66,
+    25.08,
+    259.94,
+    59.28,
+    266.78,
+    84.36,
+    271.34,
+    104.88,
+    285.02,
+    120.84,
+    296.42
+   ]
+  },
+  {
+   "points": [
+    59.28,
+    266.78,
+    100.32,
+    246.26,
+    136.8,
+    225.74,
+    160.74,
+    199.29,
+    160.74,
+    179.68,
+    159.6,
+    141.38,
+    157.32,
+    104.9,
+    157.32,
+    79.82,
+    157.32,
+    54.74,
+    150.48,
+    13.7,
+    134.52,
+    -27.34,
+    134.52,
+    -77.5,
+    141.36,
+    -118.54,
+    127.68,
+    -168.7,
+    82.08,
+    -198.34,
+    36.48,
+    -212.02,
+    0.0,
+    -216.58
+   ]
+  },
+  {
+   "points": [
+    0.0,
+    -216.58,
+    -9.12,
+    -177.82,
+    -22.8,
+    -136.78,
+    -38.76,
+    -91.18,
+    -52.44,
+    -68.38,
+    -56.54,
+    -56.52
+   ]
+  },
+  {
+   "points": [
+    -48.11,
+    -48.09,
+    -36.48,
+    -34.18,
+    -20.52,
+    -18.22,
+    -6.84,
+    -4.54
+   ]
+  },
+  {
+   "points": [
+    -84.36,
+    230.3,
+    -98.04,
+    253.1,
+    -105.79,
+    274.76
+   ]
+  },
+  {
+   "points": [
+    -9.12,
+    177.86,
+    13.68,
+    166.46,
+    33.74,
+    154.83
+   ]
+  },
+  {
+   "points": [
+    0.0,
+    -264.46,
+    -18.24,
+    -262.18,
+    -32.6,
+    -259.9
+   ]
+  },
+  {
+   "points": [
+    0.0,
+    -280.42,
+    22.8,
+    -280.42,
+    41.04,
+    -279.28
+   ]
+  },
+  {
+   "points": [
+    0.0,
+    -337.42,
+    27.36,
+    -339.7,
+    47.88,
+    -339.7
+   ]
+  },
+  {
+   "points": [
+    0.0,
+    -307.78,
+    -27.36,
+    -316.9,
+    -59.28,
+    -319.18,
+    -91.2,
+    -316.9,
+    -103.74,
+    -314.62
+   ]
+  },
+  {
+   "points": [
+    -72.96,
+    -159.58,
+    -91.2,
+    -189.22,
+    -102.6,
+    -212.02,
+    -103.51,
+    -222.51
+   ]
+  },
+  {
+   "points": [
+    -103.97,
+    -245.31,
+    -107.16,
+    -273.58,
+    -110.58,
+    -298.66
+   ]
+  },
+  {
+   "points": [
+    141.36,
+    -109.42,
+    120.84,
+    -116.26,
+    101.23,
+    -121.28
+   ]
+  },
+  {
+   "points": [
+    34.2,
+    261.08,
+    39.9,
+    251.96
+   ]
+  }
+ ],
+ "rails": [],
+ "walls": [],
+ "folk": [
+  {
+   "name": "Foreman Bram",
+   "look": "peasant",
+   "at": "The Woodcutters' Camp",
+   "offset": [
+    0.0,
+    -2.7
+   ],
+   "face": 0.0,
+   "lines": [
+    "Fire's always lit. Come and sit when you like."
+   ],
+   "talk": [
+    {
+     "need": [
+      "forest:axe:found",
+      "!forest:axe:paid"
+     ],
+     "lines": [
+      "That's Wynn's axe! He dropped it off the ford in the spring flood and swore he'd never see it again.",
+      "Here — sixty gold and a flask for your trouble. And a bed by our fire, any night you want it.",
+      "(“Whatsoever thy hand findeth to do, do it with thy might.” — Ecclesiastes 9:10)"
+     ],
+     "set": "forest:axe:paid",
+     "gold": 60,
+     "potions": 1,
+     "toast": "Wynn's axe returned.  +60 gold  +1 flask",
+     "journal": "In the Forest of Disillusionment I found the woodcutters' lost axe at the ford and brought it back to their camp. Foreman Bram gave me a place by their fire."
+    },
+    {
+     "need": [
+      "forest:gate:rockfall",
+      "!forest:rockfall:paid"
+     ],
+     "lines": [
+      "You broke the rockfall? With a hammer? We've been hauling round it for two winters!",
+      "The cart track's open again — and the old cave beyond it, the one the rock shut. Take this: a hundred and twenty gold and two flasks. You've saved our backs."
+     ],
+     "set": "forest:rockfall:paid",
+     "gold": 120,
+     "potions": 2,
+     "toast": "The cart track is open.  +120 gold  +2 flasks"
+    },
+    {
+     "need": [
+      "!forest:axe:asked"
+     ],
+     "lines": [
+      "A knight! Out here in the fog? Sit, sit, warm your hands.",
+      "We cut timber for the bridges — the big one on the trail is ours, and the log over the river to the east fell on its own and we just trimmed it.",
+      "If you're going down by the ford to the west, keep an eye out: Wynn dropped his axe there in the spring flood. He's been sulking since.",
+      "And the cart track east is shut by a rockfall. Can't shift it. Not without a hammer worth the name."
+     ],
+     "set": "forest:axe:asked"
+    },
+    {
+     "need": [
+      "!forest:axe:paid"
+     ],
+     "lines": [
+      "The axe went in off the ford stones, west of here. If the water's low you might see it."
+     ]
+    },
+    {
+     "need": [
+      "!forest:gate:rockfall"
+     ],
+     "lines": [
+      "That rockfall on the cart track, east — if you ever come by a hammer heavy enough, we'd be glad of you."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Wynn the woodcutter",
+   "look": "farmer",
+   "at": "The Woodcutters' Camp",
+   "offset": [
+    -2.7,
+    0.0
+   ],
+   "face": 90.0,
+   "lines": [
+    "Lost my axe off the ford in the flood. Best axe I ever had. Don't laugh."
+   ],
+   "talk": [
+    {
+     "need": [
+      "forest:axe:paid"
+     ],
+     "lines": [
+      "My axe! I'd know that nick in the haft anywhere. Bless you."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Tam the sawyer",
+   "look": "peasant",
+   "at": "The Woodcutters' Camp",
+   "offset": [
+    5.7,
+    -1.0
+   ],
+   "face": 90.0,
+   "lines": [
+    "Fog never lifts in here, you know. Folk get turned round in it and walk in circles for days.",
+    "A family came through last week going to Saltmere for a wedding. Went south-west off the trail, I think. Hope they found their way."
+   ],
+   "work": true
+  },
+  {
+   "name": "Old Abiel",
+   "look": "elder",
+   "at": "A Flat Stone by the Water",
+   "offset": [
+    35.5,
+    2.5
+   ],
+   "face": 270.0,
+   "lines": [
+    "Shh — you'll frighten the fish. Not that there are any. I've been coming here forty years and I've caught three.",
+    "I don't come for the fish. I come because it's quiet. Sit on that stone across the water a while, knight. “Be still, and know that I am God.”",
+    "And if you're the sort who goes looking for things: my brother strung a hammock in a grove across the ravine, north-west, years ago. You'd need a shepherd's crook to cross. Best sleep of my life."
+   ],
+   "sit": false,
+   "talk": [
+    {
+     "need": [
+      "forest:sat"
+     ],
+     "lines": [
+      "You sat. Good. Most people never do.",
+      "My brother's hammock is still in that grove across the north-west ravine, I expect. A shepherd's crook will get you over."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Old Man Mario",
+   "look": "elder",
+   "at": "Mario's Door",
+   "offset": [
+    0.0,
+    0.0
+   ],
+   "face": 180.0,
+   "lines": [
+    "Ah — a reader, or one who will be. Come in out of the fog.",
+    "Twenty-four letters, and you know some already: our own alphabet came from these. Say the name, then the sound, then draw it with your finger on the table. Three times each.",
+    "(Mario's Greek lessons come with his hut, later.)"
+   ]
+  },
+  {
+   "name": "Eldan the Sage",
+   "look": "elder",
+   "at": "Eldan's Glade",
+   "offset": [
+    3.0,
+    0.0
+   ],
+   "face": 270.0,
+   "lines": [
+    "Ah... a knight walks the old wood. Few find my glade — fewer still by accident. Sit; the trees are patient.",
+    "In time I can teach you to raise more than one companion — when a steed has grown to its fullness, send it home to the barn with honor and raise another at your side.",
+    "(Eldan's trials come later.)"
+   ]
+  }
+ ],
+ "terrain": {
+  "relief": [],
+  "pads": [],
+  "grade": [
+   {
+    "points": [
+     0.0,
+     339.74,
+     0.0,
+     298.7,
+     -2.28,
+     259.94,
+     -4.56,
+     221.18,
+     -4.56,
+     193.82,
+     -15.96,
+     166.46,
+     -41.04,
+     141.38,
+     -72.96,
+     114.02,
+     -100.32,
+     84.38,
+     -114.0,
+     68.42
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -4.56,
+     250.82,
+     -36.48,
+     246.26,
+     -68.4,
+     237.14,
+     -95.76,
+     223.46,
+     -111.72,
+     215.48,
+     -111.72,
+     194.96,
+     -118.56,
+     166.46,
+     -120.84,
+     136.82,
+     -117.42,
+     104.9,
+     -114.0,
+     68.42
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -114.0,
+     68.42,
+     -118.56,
+     18.26,
+     -116.28,
+     -41.02,
+     -100.32,
+     -104.86,
+     -72.96,
+     -159.58,
+     -36.48,
+     -196.06,
+     -4.56,
+     -216.58,
+     0.0,
+     -239.38,
+     0.0,
+     -282.7,
+     0.0,
+     -332.86,
+     0.0,
+     -378.46
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -2.28,
+     257.66,
+     25.08,
+     259.94,
+     59.28,
+     266.78,
+     84.36,
+     271.34,
+     104.88,
+     285.02,
+     120.84,
+     296.42
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     59.28,
+     266.78,
+     100.32,
+     246.26,
+     136.8,
+     225.74,
+     160.74,
+     199.29,
+     160.74,
+     179.68,
+     159.6,
+     141.38,
+     157.32,
+     104.9,
+     157.32,
+     79.82,
+     157.32,
+     54.74,
+     150.48,
+     13.7,
+     134.52,
+     -27.34,
+     134.52,
+     -77.5,
+     141.36,
+     -118.54,
+     127.68,
+     -168.7,
+     82.08,
+     -198.34,
+     36.48,
+     -212.02,
+     0.0,
+     -216.58
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     0.0,
+     -216.58,
+     -9.12,
+     -177.82,
+     -22.8,
+     -136.78,
+     -38.76,
+     -91.18,
+     -52.44,
+     -68.38,
+     -56.54,
+     -56.52
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -48.11,
+     -48.09,
+     -36.48,
+     -34.18,
+     -20.52,
+     -18.22,
+     -6.84,
+     -4.54
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -84.36,
+     230.3,
+     -98.04,
+     253.1,
+     -105.79,
+     274.76
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -9.12,
+     177.86,
+     13.68,
+     166.46,
+     33.74,
+     154.83
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     0.0,
+     -264.46,
+     -18.24,
+     -262.18,
+     -32.6,
+     -259.9
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     0.0,
+     -280.42,
+     22.8,
+     -280.42,
+     41.04,
+     -279.28
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     0.0,
+     -337.42,
+     27.36,
+     -339.7,
+     47.88,
+     -339.7
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     0.0,
+     -307.78,
+     -27.36,
+     -316.9,
+     -59.28,
+     -319.18,
+     -91.2,
+     -316.9,
+     -103.74,
+     -314.62
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -72.96,
+     -159.58,
+     -91.2,
+     -189.22,
+     -102.6,
+     -212.02,
+     -103.51,
+     -222.51
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -103.97,
+     -245.31,
+     -107.16,
+     -273.58,
+     -110.58,
+     -298.66
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     141.36,
+     -109.42,
+     120.84,
+     -116.26,
+     101.23,
+     -121.28
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     34.2,
+     261.08,
+     39.9,
+     251.96
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   }
+  ],
+  "clear": [
+   [
+    -116.28,
+    296.42,
+    20.4
+   ],
+   [
+    45.6,
+    230.3,
+    17.0
+   ],
+   [
+    -54.72,
+    -259.9,
+    18.0
+   ],
+   [
+    63.84,
+    141.38,
+    29.0
+   ],
+   [
+    82.08,
+    -132.22,
+    18.4
+   ],
+   [
+    91.2,
+    275.9,
+    16.0
+   ],
+   [
+    68.4,
+    -278.14,
+    19.0
+   ],
+   [
+    -114.0,
+    -312.34,
+    9.0
+   ],
+   [
+    -155.04,
+    -82.06,
+    7.0
+   ],
+   [
+    -54.72,
+    134.54,
+    5.0
+   ],
+   [
+    -157.78,
+    100.34,
+    4.0
+   ]
+  ],
+  "ridges": [
+   {
+    "name": "Aldric's Bluff",
+    "points": [
+     -59.28,
+     86.66,
+     0.0,
+     88.94,
+     59.28,
+     86.66
+    ],
+    "height": 12.0,
+    "half": 17.0
+   },
+   {
+    "name": "The Long Ridge W",
+    "points": [
+     63.84,
+     54.74,
+     114.0,
+     72.98,
+     146.83,
+     79.36
+    ],
+    "height": 9.0,
+    "half": 9.0
+   },
+   {
+    "name": "The Long Ridge E",
+    "points": [
+     167.81,
+     81.19,
+     186.96,
+     82.1,
+     232.56,
+     79.82
+    ],
+    "height": 9.0,
+    "half": 9.0
+   },
+   {
+    "name": "Abiel's Bluff",
+    "points": [
+     -164.16,
+     127.7,
+     -145.92,
+     136.82
+    ],
+    "height": 7.0,
+    "half": 9.0
+   }
+  ],
+  "trenches": [
+   {
+    "name": "The Hammock Grove",
+    "points": [
+     -116.28,
+     311.42,
+     -113.68,
+     311.19,
+     -111.15,
+     310.52,
+     -108.78,
+     309.41,
+     -106.64,
+     307.91,
+     -104.79,
+     306.06,
+     -103.29,
+     303.92,
+     -102.18,
+     301.55,
+     -101.51,
+     299.02,
+     -101.28,
+     296.42,
+     -101.51,
+     293.82,
+     -102.18,
+     291.29,
+     -103.29,
+     288.92,
+     -104.79,
+     286.78,
+     -106.64,
+     284.93,
+     -108.78,
+     283.43,
+     -111.15,
+     282.32,
+     -113.68,
+     281.65,
+     -116.28,
+     281.42,
+     -118.88,
+     281.65,
+     -121.41,
+     282.32,
+     -123.78,
+     283.43,
+     -125.92,
+     284.93,
+     -127.77,
+     286.78,
+     -129.27,
+     288.92,
+     -130.38,
+     291.29,
+     -131.05,
+     293.82,
+     -131.28,
+     296.42,
+     -131.05,
+     299.02,
+     -130.38,
+     301.55,
+     -129.27,
+     303.92,
+     -127.77,
+     306.06,
+     -125.92,
+     307.91,
+     -123.78,
+     309.41,
+     -121.41,
+     310.52,
+     -118.88,
+     311.19,
+     -116.28,
+     311.42
+    ],
+    "depth": 5.0,
+    "half": 3.4
+   },
+   {
+    "name": "The Mossy Span",
+    "points": [
+     45.6,
+     242.3,
+     47.68,
+     242.12,
+     49.7,
+     241.58,
+     51.6,
+     240.69,
+     53.31,
+     239.49,
+     54.79,
+     238.01,
+     55.99,
+     236.3,
+     56.88,
+     234.4,
+     57.42,
+     232.38,
+     57.6,
+     230.3,
+     57.42,
+     228.22,
+     56.88,
+     226.2,
+     55.99,
+     224.3,
+     54.79,
+     222.59,
+     53.31,
+     221.11,
+     51.6,
+     219.91,
+     49.7,
+     219.02,
+     47.68,
+     218.48,
+     45.6,
+     218.3,
+     43.52,
+     218.48,
+     41.5,
+     219.02,
+     39.6,
+     219.91,
+     37.89,
+     221.11,
+     36.41,
+     222.59,
+     35.21,
+     224.3,
+     34.32,
+     226.2,
+     33.78,
+     228.22,
+     33.6,
+     230.3,
+     33.78,
+     232.38,
+     34.32,
+     234.4,
+     35.21,
+     236.3,
+     36.41,
+     238.01,
+     37.89,
+     239.49,
+     39.6,
+     240.69,
+     41.5,
+     241.58,
+     43.52,
+     242.12,
+     45.6,
+     242.3
+    ],
+    "depth": 6.0,
+    "half": 3.0
+   },
+   {
+    "name": "The Stepping Rocks",
+    "points": [
+     -54.72,
+     -247.9,
+     -52.64,
+     -248.08,
+     -50.62,
+     -248.62,
+     -48.72,
+     -249.51,
+     -47.01,
+     -250.71,
+     -45.53,
+     -252.19,
+     -44.33,
+     -253.9,
+     -43.44,
+     -255.8,
+     -42.9,
+     -257.82,
+     -42.72,
+     -259.9,
+     -42.9,
+     -261.98,
+     -43.44,
+     -264.0,
+     -44.33,
+     -265.9,
+     -45.53,
+     -267.61,
+     -47.01,
+     -269.09,
+     -48.72,
+     -270.29,
+     -50.62,
+     -271.18,
+     -52.64,
+     -271.72,
+     -54.72,
+     -271.9,
+     -56.8,
+     -271.72,
+     -58.82,
+     -271.18,
+     -60.72,
+     -270.29,
+     -62.43,
+     -269.09,
+     -63.91,
+     -267.61,
+     -65.11,
+     -265.9,
+     -66.0,
+     -264.0,
+     -66.54,
+     -261.98,
+     -66.72,
+     -259.9,
+     -66.54,
+     -257.82,
+     -66.0,
+     -255.8,
+     -65.11,
+     -253.9,
+     -63.91,
+     -252.19,
+     -62.43,
+     -250.71,
+     -60.72,
+     -249.51,
+     -58.82,
+     -248.62,
+     -56.8,
+     -248.08,
+     -54.72,
+     -247.9
+    ],
+    "depth": 7.0,
+    "half": 4.0
+   },
+   {
+    "name": "The Sword Glade",
+    "points": [
+     63.84,
+     165.38,
+     68.01,
+     165.02,
+     72.05,
+     163.93,
+     75.84,
+     162.16,
+     79.27,
+     159.77,
+     82.23,
+     156.81,
+     84.62,
+     153.38,
+     86.39,
+     149.59,
+     87.48,
+     145.55,
+     87.84,
+     141.38,
+     87.48,
+     137.21,
+     86.39,
+     133.17,
+     84.62,
+     129.38,
+     82.23,
+     125.95,
+     79.27,
+     122.99,
+     75.84,
+     120.6,
+     72.05,
+     118.83,
+     68.01,
+     117.74,
+     63.84,
+     117.38,
+     59.67,
+     117.74,
+     55.63,
+     118.83,
+     51.84,
+     120.6,
+     48.41,
+     122.99,
+     45.45,
+     125.95,
+     43.06,
+     129.38,
+     41.29,
+     133.17,
+     40.2,
+     137.21,
+     39.84,
+     141.38,
+     40.2,
+     145.55,
+     41.29,
+     149.59,
+     43.06,
+     153.38,
+     45.45,
+     156.81,
+     48.41,
+     159.77,
+     51.84,
+     162.16,
+     55.63,
+     163.93,
+     59.67,
+     165.02,
+     63.84,
+     165.38
+    ],
+    "depth": 6.0,
+    "half": 3.0
+   },
+   {
+    "name": "The Sword Glade (inner)",
+    "points": [
+     63.84,
+     154.38,
+     66.1,
+     154.18,
+     68.29,
+     153.6,
+     70.34,
+     152.64,
+     72.2,
+     151.34,
+     73.8,
+     149.74,
+     75.1,
+     147.88,
+     76.06,
+     145.83,
+     76.64,
+     143.64,
+     76.84,
+     141.38,
+     76.64,
+     139.12,
+     76.06,
+     136.93,
+     75.1,
+     134.88,
+     73.8,
+     133.02,
+     72.2,
+     131.42,
+     70.34,
+     130.12,
+     68.29,
+     129.16,
+     66.1,
+     128.58,
+     63.84,
+     128.38,
+     61.58,
+     128.58,
+     59.39,
+     129.16,
+     57.34,
+     130.12,
+     55.48,
+     131.42,
+     53.88,
+     133.02,
+     52.58,
+     134.88,
+     51.62,
+     136.93,
+     51.04,
+     139.12,
+     50.84,
+     141.38,
+     51.04,
+     143.64,
+     51.62,
+     145.83,
+     52.58,
+     147.88,
+     53.88,
+     149.74,
+     55.48,
+     151.34,
+     57.34,
+     152.64,
+     59.39,
+     153.6,
+     61.58,
+     154.18,
+     63.84,
+     154.38
+    ],
+    "depth": 6.0,
+    "half": 3.3
+   },
+   {
+    "name": "The Glow-worm Knoll",
+    "points": [
+     82.08,
+     -119.22,
+     84.34,
+     -119.42,
+     86.53,
+     -120.0,
+     88.58,
+     -120.96,
+     90.44,
+     -122.26,
+     92.04,
+     -123.86,
+     93.34,
+     -125.72,
+     94.3,
+     -127.77,
+     94.88,
+     -129.96,
+     95.08,
+     -132.22,
+     94.88,
+     -134.48,
+     94.3,
+     -136.67,
+     93.34,
+     -138.72,
+     92.04,
+     -140.58,
+     90.44,
+     -142.18,
+     88.58,
+     -143.48,
+     86.53,
+     -144.44,
+     84.34,
+     -145.02,
+     82.08,
+     -145.22,
+     79.82,
+     -145.02,
+     77.63,
+     -144.44,
+     75.58,
+     -143.48,
+     73.72,
+     -142.18,
+     72.12,
+     -140.58,
+     70.82,
+     -138.72,
+     69.86,
+     -136.67,
+     69.28,
+     -134.48,
+     69.08,
+     -132.22,
+     69.28,
+     -129.96,
+     69.86,
+     -127.77,
+     70.82,
+     -125.72,
+     72.12,
+     -123.86,
+     73.72,
+     -122.26,
+     75.58,
+     -120.96,
+     77.63,
+     -120.0,
+     79.82,
+     -119.42,
+     82.08,
+     -119.22
+    ],
+    "depth": 7.0,
+    "half": 3.4
+   }
+  ]
+ },
+ "trees": [
+  [
+   0.0,
+   89.0,
+   "Pine"
+  ],
+  [
+   4.67,
+   88.8,
+   "Oak"
+  ],
+  [
+   9.3,
+   88.22,
+   "Oak"
+  ],
+  [
+   13.86,
+   87.25,
+   "Pine"
+  ],
+  [
+   18.31,
+   85.91,
+   "Oak"
+  ],
+  [
+   22.63,
+   84.23,
+   "Oak"
+  ],
+  [
+   26.79,
+   82.22,
+   "Pine"
+  ],
+  [
+   30.77,
+   79.91,
+   "Oak"
+  ],
+  [
+   34.54,
+   77.34,
+   "Oak"
+  ],
+  [
+   38.1,
+   74.54,
+   "Pine"
+  ],
+  [
+   41.43,
+   71.53,
+   "Oak"
+  ],
+  [
+   44.54,
+   68.36,
+   "Oak"
+  ],
+  [
+   47.42,
+   65.04,
+   "Pine"
+  ],
+  [
+   50.09,
+   61.62,
+   "Oak"
+  ],
+  [
+   52.54,
+   58.12,
+   "Oak"
+  ],
+  [
+   54.79,
+   54.56,
+   "Pine"
+  ],
+  [
+   56.86,
+   50.96,
+   "Oak"
+  ],
+  [
+   58.75,
+   47.34,
+   "Oak"
+  ],
+  [
+   60.48,
+   43.71,
+   "Pine"
+  ],
+  [
+   62.06,
+   40.07,
+   "Oak"
+  ],
+  [
+   63.51,
+   36.43,
+   "Oak"
+  ],
+  [
+   64.83,
+   32.79,
+   "Pine"
+  ],
+  [
+   66.04,
+   29.16,
+   "Oak"
+  ],
+  [
+   67.12,
+   25.52,
+   "Oak"
+  ],
+  [
+   68.09,
+   21.87,
+   "Pine"
+  ],
+  [
+   68.93,
+   18.21,
+   "Oak"
+  ],
+  [
+   69.65,
+   14.54,
+   "Oak"
+  ],
+  [
+   70.23,
+   10.85,
+   "Pine"
+  ],
+  [
+   70.66,
+   7.15,
+   "Oak"
+  ],
+  [
+   70.92,
+   3.43,
+   "Oak"
+  ],
+  [
+   71.0,
+   -0.3,
+   "Pine"
+  ],
+  [
+   70.89,
+   -4.02,
+   "Oak"
+  ],
+  [
+   70.58,
+   -7.74,
+   "Oak"
+  ],
+  [
+   70.07,
+   -11.43,
+   "Pine"
+  ],
+  [
+   69.38,
+   -15.09,
+   "Oak"
+  ],
+  [
+   68.49,
+   -18.71,
+   "Oak"
+  ],
+  [
+   67.41,
+   -22.28,
+   "Pine"
+  ],
+  [
+   66.15,
+   -25.79,
+   "Oak"
+  ],
+  [
+   64.71,
+   -29.22,
+   "Oak"
+  ],
+  [
+   63.08,
+   -32.58,
+   "Pine"
+  ],
+  [
+   61.29,
+   -35.84,
+   "Oak"
+  ],
+  [
+   59.32,
+   -39.01,
+   "Oak"
+  ],
+  [
+   57.19,
+   -42.07,
+   "Pine"
+  ],
+  [
+   54.91,
+   -45.01,
+   "Oak"
+  ],
+  [
+   52.47,
+   -47.83,
+   "Oak"
+  ],
+  [
+   49.89,
+   -50.52,
+   "Pine"
+  ],
+  [
+   47.17,
+   -53.07,
+   "Oak"
+  ],
+  [
+   44.32,
+   -55.47,
+   "Oak"
+  ],
+  [
+   41.35,
+   -57.72,
+   "Pine"
+  ],
+  [
+   38.26,
+   -59.81,
+   "Oak"
+  ],
+  [
+   35.07,
+   -61.74,
+   "Oak"
+  ],
+  [
+   31.78,
+   -63.49,
+   "Pine"
+  ],
+  [
+   28.4,
+   -65.07,
+   "Oak"
+  ],
+  [
+   24.95,
+   -66.47,
+   "Oak"
+  ],
+  [
+   21.43,
+   -67.69,
+   "Pine"
+  ],
+  [
+   17.85,
+   -68.72,
+   "Oak"
+  ],
+  [
+   14.22,
+   -69.56,
+   "Oak"
+  ],
+  [
+   10.55,
+   -70.21,
+   "Pine"
+  ],
+  [
+   6.85,
+   -70.67,
+   "Oak"
+  ],
+  [
+   3.13,
+   -70.93,
+   "Oak"
+  ],
+  [
+   -0.6,
+   -71.0,
+   "Pine"
+  ],
+  [
+   -4.32,
+   -70.87,
+   "Oak"
+  ],
+  [
+   -8.03,
+   -70.54,
+   "Oak"
+  ],
+  [
+   -11.73,
+   -70.03,
+   "Pine"
+  ],
+  [
+   -15.38,
+   -69.31,
+   "Oak"
+  ],
+  [
+   -19.0,
+   -68.41,
+   "Oak"
+  ],
+  [
+   -22.56,
+   -67.32,
+   "Pine"
+  ],
+  [
+   -26.07,
+   -66.04,
+   "Oak"
+  ],
+  [
+   -29.5,
+   -64.58,
+   "Oak"
+  ],
+  [
+   -32.84,
+   -62.95,
+   "Pine"
+  ],
+  [
+   -36.1,
+   -61.14,
+   "Oak"
+  ],
+  [
+   -39.26,
+   -59.16,
+   "Oak"
+  ],
+  [
+   -57.89,
+   -41.1,
+   "Pine"
+  ],
+  [
+   -59.97,
+   -38.01,
+   "Oak"
+  ],
+  [
+   -61.88,
+   -34.81,
+   "Oak"
+  ],
+  [
+   -63.62,
+   -31.51,
+   "Pine"
+  ],
+  [
+   -65.19,
+   -28.13,
+   "Oak"
+  ],
+  [
+   -66.58,
+   -24.67,
+   "Oak"
+  ],
+  [
+   -67.78,
+   -21.14,
+   "Pine"
+  ],
+  [
+   -68.79,
+   -17.56,
+   "Oak"
+  ],
+  [
+   -69.62,
+   -13.92,
+   "Oak"
+  ],
+  [
+   -70.26,
+   -10.25,
+   "Pine"
+  ],
+  [
+   -70.7,
+   -6.55,
+   "Oak"
+  ],
+  [
+   -70.94,
+   -2.83,
+   "Oak"
+  ],
+  [
+   -70.99,
+   0.9,
+   "Pine"
+  ],
+  [
+   -70.85,
+   4.62,
+   "Oak"
+  ],
+  [
+   -70.54,
+   8.33,
+   "Oak"
+  ],
+  [
+   -70.06,
+   12.03,
+   "Pine"
+  ],
+  [
+   -69.44,
+   15.72,
+   "Oak"
+  ],
+  [
+   -68.68,
+   19.39,
+   "Oak"
+  ],
+  [
+   -67.79,
+   23.04,
+   "Pine"
+  ],
+  [
+   -66.79,
+   26.68,
+   "Oak"
+  ],
+  [
+   -65.66,
+   30.32,
+   "Oak"
+  ],
+  [
+   -64.42,
+   33.96,
+   "Pine"
+  ],
+  [
+   -63.06,
+   37.6,
+   "Oak"
+  ],
+  [
+   -61.57,
+   41.23,
+   "Oak"
+  ],
+  [
+   -59.94,
+   44.87,
+   "Pine"
+  ],
+  [
+   -58.16,
+   48.5,
+   "Oak"
+  ],
+  [
+   -56.21,
+   52.12,
+   "Oak"
+  ],
+  [
+   -54.09,
+   55.71,
+   "Pine"
+  ],
+  [
+   -51.78,
+   59.25,
+   "Oak"
+  ],
+  [
+   -49.26,
+   62.73,
+   "Oak"
+  ],
+  [
+   -46.52,
+   66.12,
+   "Pine"
+  ],
+  [
+   -43.57,
+   69.39,
+   "Oak"
+  ],
+  [
+   -40.39,
+   72.51,
+   "Oak"
+  ],
+  [
+   -36.98,
+   75.46,
+   "Pine"
+  ],
+  [
+   -33.35,
+   78.19,
+   "Oak"
+  ],
+  [
+   -29.51,
+   80.68,
+   "Oak"
+  ],
+  [
+   -25.48,
+   82.89,
+   "Pine"
+  ],
+  [
+   -21.26,
+   84.8,
+   "Oak"
+  ],
+  [
+   -16.9,
+   86.38,
+   "Oak"
+  ],
+  [
+   -12.41,
+   87.6,
+   "Pine"
+  ],
+  [
+   -7.82,
+   88.45,
+   "Oak"
+  ],
+  [
+   1.97,
+   92.47,
+   "Oak"
+  ],
+  [
+   7.27,
+   92.05,
+   "Oak"
+  ],
+  [
+   12.5,
+   91.15,
+   "Pine"
+  ],
+  [
+   17.62,
+   89.8,
+   "Oak"
+  ],
+  [
+   22.59,
+   88.0,
+   "Oak"
+  ],
+  [
+   27.37,
+   85.81,
+   "Pine"
+  ],
+  [
+   31.93,
+   83.24,
+   "Oak"
+  ],
+  [
+   36.24,
+   80.34,
+   "Oak"
+  ],
+  [
+   40.29,
+   77.15,
+   "Pine"
+  ],
+  [
+   44.07,
+   73.72,
+   "Oak"
+  ],
+  [
+   47.56,
+   70.08,
+   "Oak"
+  ],
+  [
+   50.79,
+   66.28,
+   "Pine"
+  ],
+  [
+   53.74,
+   62.36,
+   "Oak"
+  ],
+  [
+   56.44,
+   58.35,
+   "Oak"
+  ],
+  [
+   58.91,
+   54.28,
+   "Pine"
+  ],
+  [
+   61.15,
+   50.16,
+   "Oak"
+  ],
+  [
+   63.19,
+   46.03,
+   "Oak"
+  ],
+  [
+   65.04,
+   41.88,
+   "Pine"
+  ],
+  [
+   66.72,
+   37.72,
+   "Oak"
+  ],
+  [
+   68.24,
+   33.56,
+   "Oak"
+  ],
+  [
+   69.61,
+   29.39,
+   "Pine"
+  ],
+  [
+   70.82,
+   25.21,
+   "Oak"
+  ],
+  [
+   71.89,
+   21.02,
+   "Oak"
+  ],
+  [
+   72.79,
+   16.81,
+   "Pine"
+  ],
+  [
+   73.52,
+   12.58,
+   "Oak"
+  ],
+  [
+   74.06,
+   8.33,
+   "Oak"
+  ],
+  [
+   74.39,
+   4.06,
+   "Pine"
+  ],
+  [
+   74.5,
+   -0.22,
+   "Oak"
+  ],
+  [
+   74.36,
+   -4.5,
+   "Oak"
+  ],
+  [
+   73.98,
+   -8.77,
+   "Pine"
+  ],
+  [
+   73.36,
+   -13.01,
+   "Oak"
+  ],
+  [
+   72.49,
+   -17.2,
+   "Oak"
+  ],
+  [
+   71.38,
+   -21.34,
+   "Pine"
+  ],
+  [
+   70.03,
+   -25.4,
+   "Oak"
+  ],
+  [
+   68.46,
+   -29.39,
+   "Oak"
+  ],
+  [
+   66.66,
+   -33.27,
+   "Pine"
+  ],
+  [
+   64.63,
+   -37.05,
+   "Oak"
+  ],
+  [
+   62.4,
+   -40.7,
+   "Oak"
+  ],
+  [
+   59.96,
+   -44.22,
+   "Pine"
+  ],
+  [
+   57.32,
+   -47.59,
+   "Oak"
+  ],
+  [
+   54.49,
+   -50.81,
+   "Oak"
+  ],
+  [
+   51.48,
+   -53.86,
+   "Pine"
+  ],
+  [
+   48.3,
+   -56.72,
+   "Oak"
+  ],
+  [
+   44.96,
+   -59.41,
+   "Oak"
+  ],
+  [
+   41.47,
+   -61.89,
+   "Pine"
+  ],
+  [
+   37.84,
+   -64.17,
+   "Oak"
+  ],
+  [
+   34.09,
+   -66.24,
+   "Oak"
+  ],
+  [
+   30.23,
+   -68.09,
+   "Pine"
+  ],
+  [
+   26.27,
+   -69.72,
+   "Oak"
+  ],
+  [
+   22.22,
+   -71.11,
+   "Oak"
+  ],
+  [
+   18.09,
+   -72.27,
+   "Pine"
+  ],
+  [
+   13.91,
+   -73.19,
+   "Oak"
+  ],
+  [
+   9.68,
+   -73.87,
+   "Oak"
+  ],
+  [
+   5.42,
+   -74.3,
+   "Pine"
+  ],
+  [
+   1.14,
+   -74.49,
+   "Oak"
+  ],
+  [
+   -3.14,
+   -74.43,
+   "Oak"
+  ],
+  [
+   -7.41,
+   -74.13,
+   "Pine"
+  ],
+  [
+   -11.66,
+   -73.58,
+   "Oak"
+  ],
+  [
+   -15.87,
+   -72.79,
+   "Oak"
+  ],
+  [
+   -20.03,
+   -71.76,
+   "Pine"
+  ],
+  [
+   -24.12,
+   -70.49,
+   "Oak"
+  ],
+  [
+   -28.13,
+   -68.99,
+   "Oak"
+  ],
+  [
+   -32.05,
+   -67.25,
+   "Pine"
+  ],
+  [
+   -35.86,
+   -65.3,
+   "Oak"
+  ],
+  [
+   -39.55,
+   -63.13,
+   "Oak"
+  ],
+  [
+   -43.12,
+   -60.76,
+   "Pine"
+  ],
+  [
+   -61.12,
+   -42.59,
+   "Pine"
+  ],
+  [
+   -63.47,
+   -39.01,
+   "Oak"
+  ],
+  [
+   -65.61,
+   -35.3,
+   "Oak"
+  ],
+  [
+   -67.53,
+   -31.47,
+   "Pine"
+  ],
+  [
+   -69.22,
+   -27.54,
+   "Oak"
+  ],
+  [
+   -70.69,
+   -23.51,
+   "Oak"
+  ],
+  [
+   -71.93,
+   -19.41,
+   "Pine"
+  ],
+  [
+   -72.92,
+   -15.25,
+   "Oak"
+  ],
+  [
+   -73.68,
+   -11.03,
+   "Oak"
+  ],
+  [
+   -74.19,
+   -6.78,
+   "Pine"
+  ],
+  [
+   -74.46,
+   -2.5,
+   "Oak"
+  ],
+  [
+   -74.48,
+   1.78,
+   "Oak"
+  ],
+  [
+   -74.26,
+   6.06,
+   "Pine"
+  ],
+  [
+   -73.83,
+   10.32,
+   "Oak"
+  ],
+  [
+   -73.2,
+   14.56,
+   "Oak"
+  ],
+  [
+   -72.39,
+   18.78,
+   "Pine"
+  ],
+  [
+   -71.41,
+   22.98,
+   "Oak"
+  ],
+  [
+   -70.28,
+   27.17,
+   "Oak"
+  ],
+  [
+   -68.99,
+   31.34,
+   "Pine"
+  ],
+  [
+   -67.55,
+   35.5,
+   "Oak"
+  ],
+  [
+   -65.96,
+   39.66,
+   "Oak"
+  ],
+  [
+   -64.2,
+   43.82,
+   "Pine"
+  ],
+  [
+   -62.26,
+   47.96,
+   "Oak"
+  ],
+  [
+   -60.13,
+   52.09,
+   "Oak"
+  ],
+  [
+   -57.78,
+   56.19,
+   "Pine"
+  ],
+  [
+   -55.21,
+   60.24,
+   "Oak"
+  ],
+  [
+   -52.39,
+   64.21,
+   "Oak"
+  ],
+  [
+   -49.31,
+   68.08,
+   "Pine"
+  ],
+  [
+   -45.96,
+   71.8,
+   "Oak"
+  ],
+  [
+   -42.34,
+   75.35,
+   "Oak"
+  ],
+  [
+   -38.43,
+   78.67,
+   "Pine"
+  ],
+  [
+   -34.26,
+   81.73,
+   "Oak"
+  ],
+  [
+   -29.83,
+   84.48,
+   "Oak"
+  ],
+  [
+   -25.16,
+   86.88,
+   "Pine"
+  ],
+  [
+   -20.29,
+   88.89,
+   "Oak"
+  ],
+  [
+   -15.24,
+   90.48,
+   "Oak"
+  ],
+  [
+   -10.07,
+   91.63,
+   "Pine"
+  ],
+  [
+   -4.8,
+   92.3,
+   "Oak"
+  ],
+  [
+   4.46,
+   96.34,
+   "Oak"
+  ],
+  [
+   10.44,
+   95.61,
+   "Pine"
+  ],
+  [
+   16.31,
+   94.32,
+   "Oak"
+  ],
+  [
+   22.02,
+   92.49,
+   "Oak"
+  ],
+  [
+   27.51,
+   90.14,
+   "Pine"
+  ],
+  [
+   32.75,
+   87.34,
+   "Oak"
+  ],
+  [
+   37.69,
+   84.12,
+   "Oak"
+  ],
+  [
+   42.32,
+   80.55,
+   "Pine"
+  ],
+  [
+   46.61,
+   76.67,
+   "Oak"
+  ],
+  [
+   50.57,
+   72.55,
+   "Oak"
+  ],
+  [
+   54.2,
+   68.24,
+   "Pine"
+  ],
+  [
+   57.51,
+   63.78,
+   "Oak"
+  ],
+  [
+   60.51,
+   59.21,
+   "Oak"
+  ],
+  [
+   63.23,
+   54.57,
+   "Pine"
+  ],
+  [
+   65.69,
+   49.89,
+   "Oak"
+  ],
+  [
+   67.9,
+   45.18,
+   "Oak"
+  ],
+  [
+   69.9,
+   40.45,
+   "Pine"
+  ],
+  [
+   71.7,
+   35.7,
+   "Oak"
+  ],
+  [
+   73.29,
+   30.95,
+   "Oak"
+  ],
+  [
+   74.7,
+   26.18,
+   "Pine"
+  ],
+  [
+   75.91,
+   21.38,
+   "Oak"
+  ],
+  [
+   76.91,
+   16.56,
+   "Oak"
+  ],
+  [
+   77.68,
+   11.7,
+   "Pine"
+  ],
+  [
+   78.21,
+   6.83,
+   "Oak"
+  ],
+  [
+   78.48,
+   1.93,
+   "Oak"
+  ],
+  [
+   78.44,
+   -2.98,
+   "Pine"
+  ],
+  [
+   78.1,
+   -7.87,
+   "Oak"
+  ],
+  [
+   77.46,
+   -12.74,
+   "Oak"
+  ],
+  [
+   76.51,
+   -17.55,
+   "Pine"
+  ],
+  [
+   75.27,
+   -22.29,
+   "Oak"
+  ],
+  [
+   73.73,
+   -26.95,
+   "Oak"
+  ],
+  [
+   71.9,
+   -31.5,
+   "Pine"
+  ],
+  [
+   69.79,
+   -35.93,
+   "Oak"
+  ],
+  [
+   67.41,
+   -40.22,
+   "Oak"
+  ],
+  [
+   64.77,
+   -44.35,
+   "Pine"
+  ],
+  [
+   61.87,
+   -48.31,
+   "Oak"
+  ],
+  [
+   58.73,
+   -52.08,
+   "Oak"
+  ],
+  [
+   55.37,
+   -55.65,
+   "Pine"
+  ],
+  [
+   51.78,
+   -59.0,
+   "Oak"
+  ],
+  [
+   48.0,
+   -62.12,
+   "Oak"
+  ],
+  [
+   44.02,
+   -64.99,
+   "Pine"
+  ],
+  [
+   39.88,
+   -67.62,
+   "Oak"
+  ],
+  [
+   35.58,
+   -69.98,
+   "Oak"
+  ],
+  [
+   31.14,
+   -72.06,
+   "Pine"
+  ],
+  [
+   26.57,
+   -73.87,
+   "Oak"
+  ],
+  [
+   21.91,
+   -75.38,
+   "Oak"
+  ],
+  [
+   17.16,
+   -76.6,
+   "Pine"
+  ],
+  [
+   12.34,
+   -77.52,
+   "Oak"
+  ],
+  [
+   7.47,
+   -78.14,
+   "Oak"
+  ],
+  [
+   2.58,
+   -78.46,
+   "Pine"
+  ],
+  [
+   -2.33,
+   -78.47,
+   "Oak"
+  ],
+  [
+   -7.22,
+   -78.17,
+   "Oak"
+  ],
+  [
+   -12.09,
+   -77.56,
+   "Pine"
+  ],
+  [
+   -16.91,
+   -76.66,
+   "Oak"
+  ],
+  [
+   -21.67,
+   -75.45,
+   "Oak"
+  ],
+  [
+   -26.34,
+   -73.95,
+   "Pine"
+  ],
+  [
+   -30.91,
+   -72.16,
+   "Oak"
+  ],
+  [
+   -35.35,
+   -70.09,
+   "Oak"
+  ],
+  [
+   -39.66,
+   -67.74,
+   "Pine"
+  ],
+  [
+   -43.81,
+   -65.13,
+   "Oak"
+  ],
+  [
+   -64.63,
+   -44.56,
+   "Oak"
+  ],
+  [
+   -67.28,
+   -40.44,
+   "Oak"
+  ],
+  [
+   -69.68,
+   -36.15,
+   "Pine"
+  ],
+  [
+   -71.8,
+   -31.73,
+   "Oak"
+  ],
+  [
+   -73.64,
+   -27.19,
+   "Oak"
+  ],
+  [
+   -75.2,
+   -22.53,
+   "Pine"
+  ],
+  [
+   -76.46,
+   -17.79,
+   "Oak"
+  ],
+  [
+   -77.42,
+   -12.98,
+   "Oak"
+  ],
+  [
+   -78.08,
+   -8.12,
+   "Pine"
+  ],
+  [
+   -78.43,
+   -3.23,
+   "Oak"
+  ],
+  [
+   -78.48,
+   1.68,
+   "Oak"
+  ],
+  [
+   -78.23,
+   6.58,
+   "Pine"
+  ],
+  [
+   -77.72,
+   11.46,
+   "Oak"
+  ],
+  [
+   -76.95,
+   16.31,
+   "Oak"
+  ],
+  [
+   -75.96,
+   21.13,
+   "Pine"
+  ],
+  [
+   -74.76,
+   25.93,
+   "Oak"
+  ],
+  [
+   -73.37,
+   30.71,
+   "Oak"
+  ],
+  [
+   -71.78,
+   35.46,
+   "Pine"
+  ],
+  [
+   -70.0,
+   40.21,
+   "Oak"
+  ],
+  [
+   -68.01,
+   44.94,
+   "Oak"
+  ],
+  [
+   -65.8,
+   49.65,
+   "Pine"
+  ],
+  [
+   -63.36,
+   54.33,
+   "Oak"
+  ],
+  [
+   -60.65,
+   58.97,
+   "Oak"
+  ],
+  [
+   -57.67,
+   63.54,
+   "Pine"
+  ],
+  [
+   -54.38,
+   68.01,
+   "Oak"
+  ],
+  [
+   -50.77,
+   72.34,
+   "Oak"
+  ],
+  [
+   -46.82,
+   76.47,
+   "Pine"
+  ],
+  [
+   -42.55,
+   80.36,
+   "Oak"
+  ],
+  [
+   -37.94,
+   83.95,
+   "Oak"
+  ],
+  [
+   -33.01,
+   87.18,
+   "Pine"
+  ],
+  [
+   -27.79,
+   90.01,
+   "Oak"
+  ],
+  [
+   -22.31,
+   92.38,
+   "Oak"
+  ],
+  [
+   -16.61,
+   94.24,
+   "Pine"
+  ],
+  [
+   -10.74,
+   95.56,
+   "Oak"
+  ],
+  [
+   -4.77,
+   96.32,
+   "Oak"
+  ]
+ ],
+ "ring": {
+  "points": [
+   0.0,
+   92.0,
+   6.01,
+   91.69,
+   11.95,
+   90.76,
+   17.75,
+   89.23,
+   23.35,
+   87.15,
+   28.7,
+   84.55,
+   33.75,
+   81.48,
+   38.47,
+   78.02,
+   42.85,
+   74.21,
+   46.86,
+   70.13,
+   50.52,
+   65.84,
+   53.84,
+   61.39,
+   56.83,
+   56.83,
+   59.52,
+   52.19,
+   61.93,
+   47.52,
+   64.1,
+   42.83,
+   66.03,
+   38.13,
+   67.77,
+   33.42,
+   69.3,
+   28.7,
+   70.64,
+   23.98,
+   71.78,
+   19.23,
+   72.71,
+   14.46,
+   73.41,
+   9.66,
+   73.85,
+   4.84,
+   74.0,
+   0.0,
+   73.84,
+   -4.84,
+   73.37,
+   -9.66,
+   72.58,
+   -14.44,
+   71.48,
+   -19.15,
+   70.07,
+   -23.79,
+   68.37,
+   -28.32,
+   66.37,
+   -32.73,
+   64.09,
+   -37.0,
+   61.53,
+   -41.11,
+   58.71,
+   -45.05,
+   55.64,
+   -48.79,
+   52.33,
+   -52.33,
+   48.79,
+   -55.64,
+   45.05,
+   -58.71,
+   41.11,
+   -61.53,
+   37.0,
+   -64.09,
+   32.73,
+   -66.37,
+   28.32,
+   -68.37,
+   23.79,
+   -70.07,
+   19.15,
+   -71.48,
+   14.44,
+   -72.58,
+   9.66,
+   -73.37,
+   4.84,
+   -73.84,
+   0.0,
+   -74.0,
+   -4.84,
+   -73.84,
+   -9.66,
+   -73.37,
+   -14.44,
+   -72.58,
+   -19.15,
+   -71.48,
+   -23.79,
+   -70.07,
+   -28.32,
+   -68.37,
+   -32.73,
+   -66.37,
+   -37.0,
+   -64.09,
+   -41.11,
+   -61.53,
+   -45.05,
+   -58.71,
+   -48.79,
+   -55.64,
+   -55.64,
+   -48.79,
+   -58.71,
+   -45.05,
+   -61.53,
+   -41.11,
+   -64.09,
+   -37.0,
+   -66.37,
+   -32.73,
+   -68.37,
+   -28.32,
+   -70.07,
+   -23.79,
+   -71.48,
+   -19.15,
+   -72.58,
+   -14.44,
+   -73.37,
+   -9.66,
+   -73.84,
+   -4.84,
+   -74.0,
+   -0.0,
+   -73.85,
+   4.84,
+   -73.41,
+   9.66,
+   -72.71,
+   14.46,
+   -71.78,
+   19.23,
+   -70.64,
+   23.98,
+   -69.3,
+   28.7,
+   -67.77,
+   33.42,
+   -66.03,
+   38.13,
+   -64.1,
+   42.83,
+   -61.93,
+   47.52,
+   -59.52,
+   52.19,
+   -56.83,
+   56.83,
+   -53.84,
+   61.39,
+   -50.52,
+   65.84,
+   -46.86,
+   70.13,
+   -42.85,
+   74.21,
+   -38.47,
+   78.02,
+   -33.75,
+   81.48,
+   -28.7,
+   84.55,
+   -23.35,
+   87.15,
+   -17.75,
+   89.23,
+   -11.95,
+   90.76,
+   -6.01,
+   91.69
+  ],
+  "gate": [
+   -52.33,
+   -52.33
+  ],
+  "flag": "homestead:key"
+ },
+ "forest": {
+  "poly": [
+   -200.64,
+   355.7,
+   136.8,
+   360.26,
+   218.88,
+   173.3,
+   186.96,
+   -100.3,
+   114.0,
+   -351.1,
+   -114.0,
+   -387.58,
+   -216.6,
+   -191.5,
+   -214.32,
+   127.7
+  ],
+  "clear": [
+   0,
+   0,
+   95.0,
+   -116.28,
+   296.42,
+   11.6,
+   45.6,
+   230.3,
+   9.0,
+   -54.72,
+   -259.9,
+   8.0,
+   63.84,
+   141.38,
+   21.0,
+   82.08,
+   -132.22,
+   9.6,
+   68.4,
+   -278.14,
+   15.0,
+   91.2,
+   275.9,
+   9.0
+  ]
+ }
+}

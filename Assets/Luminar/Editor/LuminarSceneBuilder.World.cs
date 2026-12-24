@@ -103,7 +103,12 @@ public static partial class LuminarSceneBuilder
             if (sunGo != null) clock.sun = sunGo.GetComponent<Light>();
             var usePoints = new System.Collections.Generic.List<LuminarUsePoint>(liftStops);
             EditorUtility.DisplayProgressBar("Luminar world", "Villages", 0.95f);
+            worldNow = meta;
             BuildVillages(terrain, wallLayer, clock, usePoints);
+            {   // the demons the villages and the forest put about (its caves, its fog): they know the knight
+                var claws = Object.FindObjectsByType<LuminarClaw>(FindObjectsSortMode.None);
+                foreach (LuminarClaw c in claws) { c.player = knight; c.walls = 1 << wallLayer; }
+            }
             foreach (GameObject v in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects())
                 if (v.name.EndsWith("(village)")) AddSeats(v.transform, usePoints);
             {   // a horse to ride, a little way from where the knight starts

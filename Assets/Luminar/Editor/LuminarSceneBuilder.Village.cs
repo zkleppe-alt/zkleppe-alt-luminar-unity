@@ -12,7 +12,9 @@ using Object = UnityEngine.Object;
 // 2.8 m doors and 1.45 m windows; footprints from the layout are already x1.6 the browser's.
 public static partial class LuminarSceneBuilder
 {
-    [Serializable] class VillageLayout { public string village, look; public float[] centre; public VSquare square; public VMarket market; public VBuilding[] buildings; public VLane[] lanes, rails; public VWall[] walls; public VPalisade palisade; public VFolk[] folk; public VChapel chapel; public float sea; }
+    [Serializable] class VillageLayout { public string village, look; public float[] centre; public VSquare square; public VMarket market; public VBuilding[] buildings; public VLane[] lanes, rails; public VWall[] walls; public VPalisade palisade; public VFolk[] folk; public VChapel chapel; public float sea; public VRing ring; public VForest forest; }
+    [Serializable] class VRing { public float[] points, gate; public string flag; }   // the Homestead meadow's ring of trees, and its one gate
+    [Serializable] class VForest { public float[] poly, clear; }                     // the forest round it: its edge (for the fog), and clear places (x, z, r)
     [Serializable] class VSquare { public float x, z, w, d, yaw; }
     [Serializable] class VBuilding { public string kind, name, resident; public float x, z, yaw, w, d; public int storeys, sheep, row; public bool balcony, @sealed, water, small, yours, head, smoke, dry, hot, stilt, punt; public float side, deck, deckH, deckR, h0, h1; public string town, style, label, rig; public float[] wheel; public string[] lines, signs; public VHome home; public VFolk[] folk; }
     [Serializable] class VHome { public string id, trade; public string[] bedrooms; public VHomeFolk[] folk; public VHomeFind find; }
@@ -25,7 +27,7 @@ public static partial class LuminarSceneBuilder
     [Serializable] class VMarketGame { public string kind, name; public float x, z; }
     [Serializable] class VMarketFolk { public string name, look; public float x, z; public string[] lines; }
     [Serializable] class VPalisade { public float radius, from_deg, to_deg, gate_deg, gate_width; }
-    [Serializable] class VFolk { public string name, look, at; public bool sit, work, top, night; public string[] lines, after; public float[] offset; public float face = -1f; public float deck; public string flag; public bool wall; }
+    [Serializable] class VFolk { public string name, look, at; public bool sit, work, top, night; public string[] lines, after; public float[] offset; public float face = -1f; public float deck; public string flag; public bool wall; public LuminarTalkStage[] talk; }
 
     // the look of Hearthvale: warm timber, terracotta and plaster in the valley, dark logs and shingles on the hill
     static Material vLog, vLogDark, vShingle, vPlaster, vTimber, vTerracotta, vStone, vDarkStone, vShutter, vFlowers, vGlass, vDoor,
@@ -1934,6 +1936,7 @@ public static partial class LuminarSceneBuilder
             villageNow = lay.village; layNow = lay;
             TownMaterials(); HarbourMaterials(); DesertMaterials(); AshMaterials();
             Transform root = new GameObject(lay.village + " (village)").transform;
+            if (lay.forest != null) ForestBegin(root, terrain, wallLayer, points);
             var seats = new Dictionary<string, Vector3>();
             var doors = new Dictionary<string, Vector3>();
             var places = new Dictionary<string, Vector3>();
@@ -1949,6 +1952,7 @@ public static partial class LuminarSceneBuilder
                 places[b.name] = c;
                 deckLift = b.deck;
                 stiltFloor = b.stilt && b.kind != "boardwalk" ? SeaY + 1.8f : float.NaN;
+                if (lay.forest != null && ForestPiece(root, b, c, terrain, wallLayer, points)) continue;   // the Forest of Disillusionment's own pieces
                 switch (b.kind)
                 {
                     case "log": { LogHouse(root, b, c, terrain, wallLayer, points, out Vector3 seat, out Vector3 door); seats[b.name] = seat; doors[b.name] = door; break; }
@@ -2025,6 +2029,8 @@ public static partial class LuminarSceneBuilder
                 Gatehouse(root, g, gc, terrain, wallH);
             }
             if (lay.rails != null) foreach (VLane r in lay.rails) Rails(root, r, terrain);
+            if (lay.ring != null && lay.ring.points != null && lay.ring.points.Length >= 6) HomesteadRing(root, lay.ring, points);
+            if (lay.forest != null) ForestFinish(root, lay);
             deckLift = 0f; stiltFloor = float.NaN;
             if (lay.palisade != null && lay.palisade.radius > 0) Palisade(root, lay.palisade, terrain, out gateInside);
             if (lay.market != null && lay.market.stalls != null)
@@ -2050,6 +2056,11 @@ public static partial class LuminarSceneBuilder
                     else continue;
                     LuminarUsePoint talk = Person(root, who, at, yaw, who.sit);
                     points.Add(talk);
+                    if (who.talk != null && who.talk.Length > 0)   // what they say depends on what has happened
+                    {
+                        var ft = talk.gameObject.AddComponent<LuminarFlagTalk>(); ft.stages = who.talk; ft.place = lay.village == "Homestead" ? "Forest of Disillusionment" : lay.village;
+                        talk.flagTalk = ft;
+                    }
                     if (!string.IsNullOrEmpty(who.flag))   // only there once the story says so (Brother Tubal, out of his cage)
                     {
                         var holder = new GameObject(who.name + " (once " + who.flag + ")").transform;

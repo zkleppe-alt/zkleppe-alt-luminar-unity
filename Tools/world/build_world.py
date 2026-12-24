@@ -149,17 +149,21 @@ h = np.where(land > 0.5, P.SEA_LEVEL - 0.5 + (h - P.SEA_LEVEL + 0.5) * coast_ble
 lake_info = []
 wet = np.zeros((GH, GW), bool)            # lake water, for planting
 river_edge = np.full((GH, GW), np.inf, np.float32)   # metres from the nearest river's water edge
-for L in P.LAKES:
+def carve_lake(L):
+    global h, wet
     cx, cy = px((L["x"], L["y"])); rx, ry = L["rx"] * MPU / CELL, L["ry"] * MPU / CELL
     e = ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2
     rim = (e > 1.0) & (e < 1.6)
-    level = L["level"] if L["level"] is not None else float(np.percentile(h[rim], 10)) - 1.5
+    level = L["level"] if L["level"] is not None else float(np.percentile(h[rim], 10)) - (0.9 if L.get("in_plot") else 1.5)
     inside = smooth(1.35, 0.85, e)                      # 1 inside, 0 outside
     bed = level - 3 - 2 * smooth(1, 0, e)
     h = h * (1 - inside) + np.minimum(h, bed) * inside
     shore = (e >= 0.85) & (e < 1.6)
     h = np.where(shore, np.maximum(h, level + 0.4 + (e - 0.85) * 4), h)   # a clean shore just above the water
     wet |= e < 1.05
+    return level
+for L in P.LAKES:
+    level = carve_lake(L)
     lake_info.append(dict(name=L["name"], x=L["x"] * MPU, z=(P.MAP_H - L["y"]) * MPU, rx=L["rx"] * MPU, rz=L["ry"] * MPU, level=round(level, 2)))
 print("lakes", [(l["name"], l["level"]) for l in lake_info])
 
@@ -231,6 +235,9 @@ for name, x, y, ch, rad in P.VILLAGES:
                 target += r_["h"] * smooth(r_["r"], 0, np.hypot(vx_ - r_["x"], vz_ - r_["z"]))
     h = h * (1 - w) + target * w
     village_info.append(dict(name=name, chapter=ch, x=round(x * MPU, 1), z=round((P.MAP_H - y) * MPU, 1), y=round(level, 2), radius=rad))
+for L in P.LAKES:   # a pond inside a village's levelled plot (the Homestead's) is dug again, after the levelling
+    if L.get("in_plot"):
+        next(l_ for l_ in lake_info if l_["name"] == L["name"])["level"] = round(carve_lake(L), 2)
 print("villages", [(v["name"], round(v["y"])) for v in village_info])
 landmark_info = []
 for name, kind, x, y, rad, face in P.LANDMARKS:
@@ -482,6 +489,21 @@ def grade_lane(pts_m, inner, outer, vname, linear=False):
     after = np.array([h[int(np.clip(px(p)[1], 0, GH - 1)), int(np.clip(px(p)[0], 0, GW - 1))] for p in curve])
     st = max(1, int(round(4 / seglen)))
     return float(np.degrees(np.arctan(np.abs(after[st:] - after[:-st]) / (seglen * st))).max()) if len(after) > st else 0.0
+def shape_line(r_, vname):
+    """raise a ridge (r_["height"]) or cut a trench (r_["depth"]) along a line in a village's metres; r_["half"] its half-width"""
+    v_ = next(p_ for p_ in P.VILLAGES if p_[0] == vname)
+    pts_ = [px(((v_[1] * MPU + x_) / MPU, P.MAP_H - ((P.MAP_H - v_[2]) * MPU + z_) / MPU)) for x_, z_ in np.array(r_["points"]).reshape(-1, 2)]
+    half = r_["half"]; m_ = int(half / CELL) + 4
+    xs_ = [q[0] for q in pts_]; ys_ = [q[1] for q in pts_]
+    x0, x1 = max(0, int(min(xs_)) - m_), min(GW, int(max(xs_)) + m_ + 1); y0, y1 = max(0, int(min(ys_)) - m_), min(GH, int(max(ys_)) + m_ + 1)
+    img = np.full((y1 - y0, x1 - x0), 255, np.uint8)
+    for a_, b_ in zip(pts_[:-1], pts_[1:]):
+        cv2.line(img, (int(round(a_[0])) - x0, int(round(a_[1])) - y0), (int(round(b_[0])) - x0, int(round(b_[1])) - y0), 0, 1)
+    d_ = cv2.distanceTransform(img, cv2.DIST_L2, cv2.DIST_MASK_PRECISE) * CELL
+    if "height" in r_:
+        h[y0:y1, x0:x1] += r_["height"] * smooth(half, half * 0.35, d_)
+    else:
+        h[y0:y1, x0:x1] -= r_["depth"] * smooth(half, half * 0.55, d_)
 def level_pad(corners_m, blend, vname, level=None):
     v_ = next(p_ for p_ in P.VILLAGES if p_[0] == vname)
     poly = np.array([px(((v_[1] * MPU + x_) / MPU, P.MAP_H - ((P.MAP_H - v_[2]) * MPU + z_) / MPU)) for x_, z_ in corners_m])
@@ -502,8 +524,11 @@ for vname, lay_ in LAYOUTS.items():
     if not T_: continue
     cut = [(p_["name"], level_pad(p_["corners"], p_["blend"], vname, p_.get("level"))) for p_ in T_.get("pads", [])]
     steep = [grade_lane(np.array(g_["points"]).reshape(-1, 2).tolist(), g_["inner"], g_["outer"], vname, g_.get("linear", False)) for g_ in T_.get("grade", [])]   # lanes last: they ramp into the pads
-    print(f"{vname}: lanes graded (steepest {max(steep):.0f} deg), {len(cut)} pads levelled (most cut or filled: "
-          + ", ".join(f"{n_} {r_:.1f} m" for n_, r_ in sorted(cut, key=lambda c: -c[1])[:3]) + ")")
+    for r_ in T_.get("ridges", []) + T_.get("trenches", []):   # last, so no lane's grading softens them: a bluff, a gorge
+        shape_line(r_, vname)
+    print(f"{vname}: lanes graded (steepest {max(steep):.0f} deg), {len(cut)} pads levelled"
+          + ((" (most cut or filled: " + ", ".join(f"{n_} {r_:.1f} m" for n_, r_ in sorted(cut, key=lambda c: -c[1])[:3]) + ")") if cut else "")
+          + (f", {len(T_.get('ridges', []))} ridges and {len(T_.get('trenches', []))} gorges shaped" if T_.get("ridges") or T_.get("trenches") else ""))
 
 # Where to stand in each place: the nearest dry, level spot to its centre (a river may run through a village)
 for p_ in village_info + landmark_info:
@@ -586,6 +611,7 @@ for lay in LAYOUTS.values():   # a village's own places no wild tree may grow (i
     vc = next(v for v in village_info if v["name"] == lay["village"])
     for x_, z_, r_ in lay.get("terrain", {}).get("clear", []):
         plot_clear |= np.hypot(cx_ - (vc["x"] + x_) / CELL, cy_ - (WORLD_Z - vc["z"] - z_) / CELL) * CELL < r_
+ok &= ~plot_clear   # (the landmarks' and the layouts' clear places too: these came after ok was first worked out)
 copse = at(smooth(0.58, 0.68, fbm(420, 3, 11)), cx_, cy_)        # clumps of woodland in open country
 lowland = smooth(160, 110, hh)
 dry = np.maximum(basin, 0.6 * scrub)

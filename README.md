@@ -227,6 +227,43 @@ from the vault, Ironhold's blue banners, anvils, spear racks, chain piles and a 
   so menu 3 is unchanged); style 1 is the Iron Wraith. General Miriam's tomb in the Deepcut now asks the verse that
   answers the shadow's lie (Acts 17:25), so the trial in the nave is the only aseity question.
 
+## The Forest of Disillusionment and the Homestead meadow (menu 6)
+
+Laid out by `Tools/world/villages/homestead.py` (run it, then `build_world.py`); built by
+`LuminarSceneBuilder.Disillusion.cs`. North arch from the Ironhold road, south arch onto the Saltmere road, fog that
+closes in under the trees and lifts in the meadow and the hidden places (`LuminarFogZone`).
+
+- **The Homestead meadow** is ringed by old trees with a wall behind them you can't see, and Aldric's bluff along its
+  north side. The only way in is one lane off the south trail, under two old oaks grown into an arch, through a gate
+  of silvered oak. It stays locked (nothing gets over it, not a climb, not a vault) until the story sets
+  `homestead:key`: King Karl gives it when you bring Madison home (Stormgate, not built yet). Inside: Aldric's pool and
+  falls, and his cave behind them (desk, straw man, sword rack, scrolls, his cedar chest with the wooden practice sword,
+  the scripture stone, the little shrine and the flat stone by the still pool: both rest you). The meadow pond.
+- **Streams:** the Ford Beck in the north (the woodcutters' timber bridge on the trail, the ford of stepping stones to
+  the west, a fallen log in the east), the Saltwood Brook in the south (a stone bridge, a fallen log to the west).
+- **Miriam's hammer:** the rockfall over the cart track (behind it, the Rockfall Cave), and the log-pile in the east
+  cleft, the short way south through the Long Ridge past Old Man Mario's hut.
+- **The shepherd's crook (vault):** the gorges round the hammock grove and the Glow-worm knoll. A crook cut in the lip
+  marks where to run from; iron rings on posts mark the other side.
+- **The hidden places:** the Mossy Span (walk the fallen log over its gorge), the Stepping Rocks (jump two rock
+  stacks), the Sword Glade (a log over the first gorge, one stack in the second; the sword in the stone won't move
+  until Stormgate is cleansed). Each has a verse on a standing stone, a mossy seat that rests you, and a chest. Miss a
+  jump and you drop into the gorge, lose a little health (never all of it) and scramble back up where you last stood
+  (`LuminarFallZone`).
+- **People:** Foreman Bram, Wynn and Tam at the camp (Wynn's axe is between the ford's stones: bring it back for 60
+  gold and a flask; break the rockfall for 120 gold and two flasks), Old Abiel fishing at his pond (sit on the flat stone
+  across the water and he notices), the lost pilgrims Joel, Hannah and Little Pip (ask, and they follow you; bring them
+  to the south arch for 80 gold), Eldan the Sage in his glade behind the old temple porch, Old Man Mario at his hut.
+  What they say follows the story (`LuminarFlagTalk`: stages of flags, first match speaks, rewards as the talk ends).
+- **Caves:** the Rockfall Cave, the Glow-worm Cave and the Fox Hole are built from the browser's own cave plans,
+  under the ground below their mouths (walk in: you step through). Five demons and six chests between them, crystals in
+  the walls, a pool in the Glow-worm Cave. Two more demons wander the fog.
+- **Robby's tree:** follow the playing cards to the tree with the ace of spades nailed to it, and knock (his place
+  under it, the card table and the armour, come next). The Hermit's bluff by the pond: a ladder up, a chest on top.
+- Generator changes: lakes inside a levelled plot are dug again after the levelling (`in_plot`), a layout's `ridges` and
+  `trenches` shape the ground after its lanes are graded, and a layout's or landmark's clear places now really keep wild
+  trees off (they were worked out too late before).
+
 ## Chores: a knight serves
 
 Hearthvale has daily chores (`LuminarChore`), done for the people who live there; the notice board on the square lists

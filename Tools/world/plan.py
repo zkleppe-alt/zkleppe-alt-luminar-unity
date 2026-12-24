@@ -24,7 +24,7 @@ RIDGES = [
     ("Dust Rim SW",    [(318,520),(352,566),(408,588)],              55, 140, False),   # gap at x 410-480: the Thorn Gap
     ("Dust Rim SE",    [(486,588),(536,566),(560,520)],              60, 140, False),
     ("Stormgate Heights",[(700,902),(780,912),(852,912)],            75, 140, False),
-    ("Aldric's Bluff",  [(126,644),(172,636)],                         30,  55, False),   # the waterfall cave
+    ("Aldric's Bluff",  [(122,640),(150,634),(178,640)],               32,  50, False),   # the waterfall cave: the Homestead's north wall
 ]
 VOLCANO = dict(x=875, y=168, height=390, radius_m=260, crater_m=42)
 
@@ -52,7 +52,9 @@ LAKES = [
     dict(name="Crystal Lake", x=650, y=226, rx=46, ry=22, level=None),
     dict(name="The Tarn", x=232, y=89, rx=9, ry=6.5, level=None),          # Northern Reach mountain lake (fishing)
     dict(name="Glade Pool", x=238, y=128, rx=4, ry=3.5, level=None),        # below the waterfall
-    dict(name="Aldric's Pool", x=150, y=652, rx=6, ry=4, level=None),       # under the falls by Sir Aldric's cave
+    dict(name="Aldric's Pool", x=150, y=650, rx=5, ry=3, level=None, in_plot=True),       # under the falls by Sir Aldric's cave, inside the meadow
+    dict(name="Homestead Pond", x=166, y=688, rx=6, ry=4, level=None, in_plot=True),      # the meadow's pond, where the rill ends
+    dict(name="Hermit's Pond", x=88, y=630, rx=7, ry=5, level=None),        # Old Abiel's pond in the west of the forest
     dict(name="Shadow Mere",  x=862, y=692, rx=52, ry=30, level=21.2),
     dict(name="Saltmere Lagoon", x=212, y=936, rx=62, ry=28, level=SEA_LEVEL),
 ]
@@ -60,7 +62,9 @@ LAKES = [
 RIVERS = [
     dict(name="Hearth River",  width=13, pts=[(128,150),(160,182),(192,222),(250,282),(306,342),(300,452),(286,532),(266,622),(240,722),(214,822),(196,900),(205,930)]),
     dict(name="Tarn Beck",     width=6,  pts=[(236,96),(240,126),(232,160),(212,186),(186,204)], from_lake="The Tarn"),
-    dict(name="Aldric's Run",  width=5,  pts=[(156,655),(200,674),(240,700)], from_lake="Aldric's Pool"),
+    # (Aldric's Run, the rill from his pool to the meadow pond, is built with the meadow: a river here would cut a ditch through the levelled plot)
+    dict(name="Ford Beck",     width=6,  pts=[(244,596),(200,590),(148,585),(100,586),(58,580)]),   # the forest's northern stream, west to the sea
+    dict(name="Saltwood Brook",width=6,  pts=[(232,768),(200,770),(150,776),(110,778),(58,782)]),   # and its southern one
     dict(name="Iron Beck",     width=8,  pts=[(150,432),(212,452),(298,462)]),
     dict(name="Great River",   width=20, pts=[(650,248),(660,340),(690,420),(680,520),(670,600),(660,700),(650,800),(645,900),(640,1015)], from_lake="Crystal Lake"),
     dict(name="Shadow Branch", width=11, pts=[(670,622),(742,652),(812,682),(840,690)]),
@@ -71,7 +75,7 @@ DRY_WASHES = [[(360,282),(392,352),(414,404)], [(522,332),(462,400),(444,414)]]
 
 # Villages in chapter order (0 = not a chapter). Plot radius in metres.
 VILLAGES = [
-    ("Hearthvale",195,230,1,98),("Ironhold",160,430,2,60),("Homestead",150,690,0,85),("Saltmere",150,925,3,65),
+    ("Hearthvale",195,230,1,98),("Ironhold",160,430,2,60),("Homestead",150,676,0,74),("Saltmere",150,925,3,65),
     ("Thornwood",440,790,4,65),("Dusthaven",470,470,5,60),("Crystalpeak",594,236,6,55),("Ashfield",760,470,7,65),
     ("Stormgate",650,955,8,95),("Shadowmere",842,762,9,60),("Hellgate",875,170,10,50),
     ("Highmeadow",164,135,0,45),     # the Reach's hamlet: shepherds, beekeeper, the school's farm
@@ -84,8 +88,7 @@ LANDMARKS = [
     ("Hermit's Cell", "cell", 161, 68, 8, 0),
     ("Forest of Disillusionment", "arch", 150, 528, 12, 0),          # north hollow, from the Ironhold road
     ("Forest of Disillusionment ", "arch", 150, 840, 12, 0),         # south hollow, from the Saltmere road
-    ("Old Man Mario's Hut", "hut", 214, 690, 10, 0),                 # wood's edge east of the Homestead
-    ("Aldric's Falls", "cave", 150, 640, 10, 0),                     # Sir Aldric's retreat behind the waterfall
+    ("Old Man Mario's Hut", "hut", 216, 692, 10, 0),                 # on the forest's east loop, outside the Homestead's ring
     ("Crystal Lookout", "lookout", 620, 94, 7, 0),                   # the summit dais at the top of the Crystal Stair
     ("Mistral Isle", "isle", 156, 1284, 10, 0),
     ("Mount Tabor", "isle", 444, 1304, 12, 0),
@@ -118,9 +121,8 @@ TRAILS = [
 ]
 PATHS = TRAILS + [
     [(176,150),(164,135)],                                   # to Highmeadow
-    [(255,470),(204,502),(150,528),(140,585),(150,650)],     # north hollow to the Homestead
-    [(206,870),(150,840),(146,770),(150,730)],               # south hollow to the Homestead
-    [(150,690),(214,690)],                                   # to Mario's hut
+    [(255,470),(204,502),(150,528)],                         # the Ironhold road to the forest's north arch (its trails: villages/homestead.py)
+    [(206,870),(150,840)],                                   # the Saltmere road to its south arch
 ]
 
 # Ground paint, in Unity layer order. Colours are the art bible's starting palette.
@@ -136,7 +138,7 @@ LAYERS = [
 TREE_KINDS = ["Oak", "Thornwood giant", "Pine", "Orchard", "Willow", "Dead tree", "Shrub"]
 TREE_CELL = 5.0            # metres between candidate spots; lower = denser everywhere
 # Orchard blocks in map units: (x0, y0, x1, y1) laid out in rows near the farming villages
-ORCHARDS = [(150, 245, 176, 268), (100, 662, 118, 690), (182, 668, 196, 692)]   # Hearthvale, and the Homestead meadow
+ORCHARDS = [(150, 245, 176, 268)]   # Hearthvale (the Homestead's orchard comes with its own layout, later)
 OASIS = ("Dusthaven", 30, 60)   # trees in a ring this many map units from the village: an oasis
 
 
