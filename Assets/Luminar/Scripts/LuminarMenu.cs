@@ -30,7 +30,7 @@ public sealed class LuminarMenu : MonoBehaviour
     void Update()
     {
         var kb = Keyboard.current; var pad = Gamepad.current;
-        if (LuminarShop.IsOpen) return;   // a shop's window is open over the game
+        if (LuminarShop.IsOpen || LuminarInnGames.IsOpen) return;   // a shop or an inn game is open over the game
         bool toggle = (kb != null && kb.iKey.wasPressedThisFrame) || (pad != null && pad.startButton.wasPressedThisFrame) || (IsOpen && kb != null && kb.escapeKey.wasPressedThisFrame);
         if (toggle) { if (IsOpen) Close(); else Open(); }
         if (!IsOpen) return;

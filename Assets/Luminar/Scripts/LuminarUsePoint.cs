@@ -41,6 +41,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
     public bool underwater;                // Find: only reachable by diving down to it (the bottom of a pond, a river, a lake)
     public bool blessingRequired;          // Use on a separate exit / next-chapter door.
     public LuminarShop shop;                 // a keeper: speak, and the shop opens (LuminarShop)
+    public LuminarInnGames games;            // an inn's patron: dice, draughts and Lumenfyre at his table (LuminarInnGames)
     public LuminarFlagTalk flagTalk;       // Talk: what they say depends on the story (the woodcutters, the hermit)
     public LuminarTide tide;               // Talk: a bell-post: ring the Tide Bell here and the tide turns
     public LuminarSteed recall;            // Talk: once said, this boat is rowed back round to her mooring
@@ -103,6 +104,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
             if (LuminarStory.TryTalk(who, actor)) return;   // the quest has something for them to say
             if (!string.IsNullOrEmpty(errand) && LuminarErrands.TryTalk(errand, actor)) return;   // their errand
             if (shop != null && !LuminarShop.IsOpen) { var sh = shop; actor.Say(who, sh.greet, () => sh.Open(actor)); return; }   // a shop, a smithy, an inn's counter
+            if (games != null && !LuminarInnGames.IsOpen && !LuminarShop.IsOpen) { games.Open(actor); return; }   // a game at the inn's table
             if (tide != null) { tide.Ring(actor); return; }
             if (recall != null) recall.ReturnHome();
             if (flagTalk != null && flagTalk.TryTalk(who, actor)) return;   // it depends what has happened

@@ -1984,6 +1984,8 @@ public static partial class LuminarSceneBuilder
         if (who.after != null && who.after.Length > 0) { point.afterFlag = ChapelFlag; point.linesAfter = who.after; }   // once the village's chapel is free
         point.errand = ErrandFor(who.name);
         ShopFor(point, who.name);
+        GamesFor(point, who.name, who.lines);
+        if (point.games != null) point.verb = "Sit with";
         return point;
     }
 
@@ -2013,6 +2015,17 @@ public static partial class LuminarSceneBuilder
             point.shop = shop;
             return;
         }
+    }
+
+    // the patron at each inn's table plays dice, draughts and Lumenfyre (LuminarInnGames)
+    static void GamesFor(LuminarUsePoint point, string who, string[] lines)
+    {
+        if (who != "A patron") return;
+        string inn = "the inn";
+        foreach (var k in Keepers) if (k.village == villageNow && k.kind == "inn") { inn = k.title; break; }
+        var g = point.gameObject.AddComponent<LuminarInnGames>();
+        g.village = villageNow; g.inn = inn; g.who = who; g.lines = lines;
+        point.games = g;
     }
 
     // ---------- the whole village ----------

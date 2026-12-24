@@ -1084,6 +1084,23 @@ The browser game's shop, smith and inn rules and prices (`systems.json`: EQUIP, 
   - Ash-Mary in Hellgate still sells her draughts through her talk.
 - **Not yet:** the gear doesn't change how the knight looks. KLK's light and heavy weapons and their specials (Holy Slash, Earthshaker…) are kept in the data for the combat revamp. The 3D game's town armour sets and skill-tree sets, the tonics, the stylist and Reuben are still to come.
 
+## The inn games: dice, draughts and Lumenfyre (`LuminarInnGames`, `Lumenfyre`)
+
+The patron at each inn's table ("Sit with A patron") plays three games, no coin on the table (the browser's innlife.js):
+
+- **Dice**: three dice, best of three hands. Click dice to keep them, roll the rest once, then stand. Three of a kind beats a run beats a pair beats nothing; higher pips break ties.
+- **Draughts**: English draughts on 8×8. You are light and move first. Captures are forced and carry on, and the far row crowns. He looks one move ahead and expects your worst reply.
+- **Lumenfyre**: Zak's board game. The 2D game's rules and its three opponents are ported as they are in `Scripts/LuminarLumenfyre.cs`:
+  - **Board and hosts:** five rings by twelve spokes, and seven men a side.
+  - **Turns:** move one man or strike with one. A Valor Knight may move and then strike, and you must stop beside a foe (the Templar needn't).
+  - **Combat:** strikes and guards are dice, and a 5 or 6 counts. Flanks add up to two dice, a Guard Knight gives friends +1 guard, and a Faith Knight lets you re-roll one die.
+  - **The Torchbearer:** he can't be struck until he's pinned.
+  - **Winning:** carry your flame to his gate, wait a turn, and light his castle.
+  - **Opponents:** the Squire, the Knight or the Master (who plays his best moves out in his head). The first win against each pays 50, 150 or 400 gold (`lumenfyre:beat:0..2`).
+  - **Rules pages:** "How it's played".
+
+Three wins at one inn (any game; flags `inn:<village>:won1..3`) earn the regulars' respect: a toast, a journal entry and 60 XP, and after that the patron greets you as one of their own. Rebuild the world (menu 6) so the patrons get their tables.
+
 ## Still to bring over from the 2D and 3D games
 
 Checked against both on Dec 24, 2026. The world, the ten towns, every dungeon, nave and general, the errands and the finale are in. Still to come:
@@ -1091,7 +1108,7 @@ Checked against both on Dec 24, 2026. The world, the ten towns, every dungeon, n
 - **Companions:** the pet, its fights and command, its final form you can ride, and the pet tournament.
 - **Pastimes and mini-games:**
   - the lyre and songbook; campfires, the hunt and cooking;
-  - Lumenfire (at the inns, and at Stormgate's pavilion with the Squire, the Knight, the Master and the Cup), Vanquish at Ironhold's war table, dice and draughts at the inns;
+  - Stormgate's Lumenfyre pavilion and the Lumenfyre Cup (the game itself is at every inn now), Vanquish at Ironhold's war table, the bard's hymns at the inns;
   - the lists (joust), the steeplechase and Saltmere's surf.
 - **The Tower School:** Mario's lessons (Greek, Church History) and the Spear of Phineas; the full Bible reader, the library and codex.
 - **The after-game:**
@@ -1100,7 +1117,7 @@ Checked against both on Dec 24, 2026. The world, the ten towns, every dungeon, n
   - the Armour of God quest (the Helmet of Salvation's hall of mirrors and the rest);
   - the trade wagons and the King's Bridge.
 - **Places:**
-  - Stormgate's Garden of Ten Lamps, Rose Cloister, Lumenfire Pavilion, Harbour Market and pets' green;
+  - Stormgate's Garden of Ten Lamps, Rose Cloister, Lumenfyre Pavilion, Harbour Market and pets' green;
   - the Guard Barracks and the stables;
   - Thornwood's treetop walks;
   - the roadside rogues (Dylan, Ethan, Ranger Cody), the demon camps and the Pilgrim's Pass.
