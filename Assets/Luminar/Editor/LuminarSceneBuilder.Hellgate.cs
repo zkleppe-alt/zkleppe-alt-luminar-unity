@@ -259,8 +259,18 @@ public static partial class LuminarSceneBuilder
             f.Put("Step Down", new Vector3(0, -0.2f - i * 0.4f, D / 2 - 0.6f - i * 0.45f), new Vector3(W - 1.2f, 0.12f, 0.45f), hgAshlarDark, default, false);
         f.Put("The Dark Below", new Vector3(0, -1.2f, 0), new Vector3(W - 1.2f, 0.05f, D - 1.2f), Matte("Cata Pitch Dark", new Color(0.005f, 0.005f, 0.005f)), default, false);
         f.Put("Iron Door (far down)", new Vector3(0, -1.0f, -D / 2 + 0.65f), new Vector3(W - 1.6f, 1.8f, 0.1f), vIron, default, false);
-        var dp = DoorPoint(f, new Vector3(0, 0, D / 2 + 0.9f), b.name, b.lines);
+        var dp = DoorPoint(f, new Vector3(-1.2f, 0, D / 2 + 0.9f), b.name, b.lines);
         if (dp != null) { dp.verb = "Look down"; points.Add(dp); }
+        string scene = b.name == "The Undercroft of the Kings" ? HellUndercroftScene : b.name == "The Deep Archive" ? HellArchiveScene : null;
+        if (scene != null)   // its own little scene (menu 29)
+        {
+            var down = new GameObject("Down the Stair").AddComponent<LuminarUsePoint>(); down.transform.SetParent(f.root, false);
+            down.transform.position = f.World(new Vector3(0, 0, D / 2 + 0.4f));
+            down.action = LuminarUsePoint.ActionKind.Enter; down.label = b.name + " (down the stair)"; down.scene = scene; down.arriveAt = b.name + " Stair Foot"; down.reach = 2.0f;
+            points.Add(down);
+            var outside = new GameObject(b.name + " (outside)"); outside.transform.SetParent(f.root, false);
+            outside.transform.localPosition = new Vector3(0, 0.1f, D / 2 + 2.2f); outside.transform.localRotation = Quaternion.identity;
+        }
     }
 
     // ---------- a broken bastion: two towers, ladders up, a plank walk between their tops ----------

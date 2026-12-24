@@ -686,9 +686,17 @@ Hellgate no longer sits in a flat disc in the volcano's crater. The city now cli
 - Layout: `Tools/world/villages/hellgate.py`, with its plan `hellgate-layout.png`.
 - Builders: `LuminarSceneBuilder.Hellgate.cs`.
 
-**Still to build:**
-- The two vaults' rooms (the Undercroft of the Kings, the Deep Archive).
-- The throne hall (the finale).
+**The two vaults (menu 29, `HellgateUndercroft` and `HellgateArchive`):** each is its own little scene, down the stairs under the Third Circle (`LuminarSceneBuilder.HellVaults.cs`).
+- **The Undercroft of the Kings:** ten tombs, every crown laid at the foot of a carved cross; the tenth lid was never carved. Tabitha's locket lies in the dust (Rook's errand), and a king's coffer sits under a fallen slab: "For the poor of the city".
+- **The Deep Archive:** stone shelves and the chronicle's last tablet ("I will exalt my throne above the stars", Isaiah 14:12; it writes a journal entry), plus a scribe's chests.
+
+**The city's own errands** (talk stages in `hellgate.py`, as in the browser):
+- Wren's water from the cistern by the Great Gate (`CisternPoint`).
+- Rook's locket.
+- Tam's false toll, which he pays back fourfold once the cathedral is free.
+- Ash-Mary's healing draughts: 15 gold, 8 after.
+
+**Still to build:** the throne hall (the finale).
 
 The chapter's dungeon and nave are built; see "Hellgate's ossuary" below.
 

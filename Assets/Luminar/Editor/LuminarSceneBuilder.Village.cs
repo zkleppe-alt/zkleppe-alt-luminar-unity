@@ -2029,7 +2029,7 @@ public static partial class LuminarSceneBuilder
                     case "barn": Barn(root, b, c, terrain, wallLayer); break;
                     case "pen": Pen(root, b, c, terrain); break;
                     case "watchtower": Watchtower(root, b, c, terrain, out towerTop); break;
-                    case "well": Well(root, b, c, terrain); points.AddRange(wellPoints); wellPoints.Clear(); break;
+                    case "well": Well(root, b, c, terrain); if (b.name == "The Cistern by the Great Gate") wellPoints.Add(CisternPoint(root, c)); points.AddRange(wellPoints); wellPoints.Clear(); break;
                     case "stall": stallFrames.Add(Stall(root, b, c, terrain, stalls++)); break;
                     case "stage": Stage(root, b, c, terrain); break;
                     case "garden": Garden(root, b, c, terrain); break;

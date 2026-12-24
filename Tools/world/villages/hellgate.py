@@ -155,23 +155,48 @@ v.folk("Tam the Toll", "peasant", "The Second Wall", near=P(131.5, FLIGHTS[2][0]
     "Stair's three coin, knight. Toll of the Second Circle.",
     "…It isn't a real toll. But you could pay it anyway."],
     after=["Here, I owe you something. Not the coin. An apology.",
-           "“Zacchaeus stood, and said… if I have taken any thing from any man by false accusation, I restore him fourfold.” I can't do fourfold. I can do what's right."])
+           "“Zacchaeus stood, and said… if I have taken any thing from any man by false accusation, I restore him fourfold.” I can't do fourfold. I can do what's right."],
+    talk=[dict(need=["chapel:9", "hg:toll", "!hg:tollback"], set="hg:tollback", gold=12, toast="Thomas, who was Tam, pays back your toll fourfold: 12 gold.",
+               lines=["You paid my false toll once. Here's four times it back; I counted.", "“If I have taken any thing from any man by false accusation, I restore him fourfold.” My name's Thomas, by the way. Tam was the toll's name."]),
+          dict(need=["!chapel:9", "!hg:toll"], set="hg:toll", cost=3, lines=["Stair's three coin, knight. Toll of the Second Circle.", "…Pleasure doing business.", "(He doesn't meet your eye.)"]),
+          dict(need=["!chapel:9", "hg:toll"], lines=["You've paid. Go on up.", "(He still won't look at you.)"])])
 v.folk("Ash-Mary", "peasantF", "Ash-Mary's Rag-Market 2", near=P(155.5, 16.5), face_to=P(165, 16.5), work=True, lines=[
     "Rag-market. Everything for sale, nothing for free, no questions.",
     "Where'd it come from? The dead don't ask either."],
     after=["Same stall, honest prices. I give back what I can't prove is mine.",
-           "I used to sell the dead's things. Now I sell bread and needles. It's a better trade."])
+           "I used to sell the dead's things. Now I sell bread and needles. It's a better trade."],
+    talk=[dict(need=["chapel:9"], cost=8, potions=1, toast="A healing draught, 8 gold.", lines=["Fair price, eight coin. God bless it to you."]),
+          dict(need=["!chapel:9"], cost=15, potions=1, toast="A healing draught, 15 gold.", lines=["Rag-market. Everything for sale, nothing for free, no questions.", "A healer's draught, fifteen coin. Don't ask where it came from."])])
 v.folk("Wren", "child", "The East Camp", near=P(173.5, -27.0), face_to=P(167, -24), lines=[
     "Don't touch anything. That's ours.",
     "My father's sick. The water here's bad, but the cistern by the Great Gate is clean. If you've a skin… please."],
-    after=["We've got a real door now! With a latch!"])
+    after=["We've got a real door now! With a latch!", "Father says the light chased the cold out of the stones. I think so too."],
+    talk=[dict(need=["hg:water:got", "!hg:water:done"], set="hg:water:done", gold=0, toast="Errand done: water for Old Corvin.",
+               lines=["You brought it! …Father. Father, drink.", "(Old Corvin drinks, and for the first time opens his eyes and looks at you.)",
+                      "Here. I found it in the rubble. It's the only thing I have that isn't broken.", "(She presses a little tin cross into your hand.)"],
+               journal="At Hellgate a girl called Wren asked me for clean water for her sick father, Old Corvin, in the outcasts' camp. She gave me a tin cross from the rubble, the only thing she had that wasn't broken. “Whosoever shall give to drink unto one of these little ones a cup of cold water… shall in no wise lose his reward.” (Matthew 10:42)"),
+          dict(need=["hg:water:asked", "!hg:water:got"], lines=["The cistern's by the Great Gate, down on the First Circle. Please hurry."]),
+          dict(need=["!hg:water:asked", "!chapel:9"], set="hg:water:asked", toast="Fetch clean water from the cistern by the Great Gate, for Wren's father.",
+               lines=["Don't touch anything. That's ours.", "My father's sick. The water here's bad, but the cistern by the Great Gate is clean. If you've a skin… please."]),
+          dict(need=["hg:water:done", "!chapel:9"], lines=["Father's sleeping. The fever's lower. Thank you."])])
 v.folk("Old Corvin", "elder", "The East Camp", near=P(166.0, -30.5), face_to=P(167, -24), sit=True, lines=[
     "(He's shivering under a pile of rags, burning with fever. He doesn't look up.)"],
     after=["The fever broke the very morning the bell rang in the cathedral. I don't think that's a coincidence."])
 v.folk("Rook", "peasant", "The West Camp", near=P(174.0, 20.0), face_to=P(168, 22), lines=[
     "Keep walking, tin-man. Nothing here for the likes of you.",
     "We pick the bones of this city. Dead men don't mind.",
-    "…You're still here. Fine. My sister went down into the Undercroft of the Kings for salvage, a month back. Didn't come up."])
+    "…You're still here. Fine. My sister went down into the Undercroft of the Kings for salvage, a month back. Didn't come up."],
+    after=["I saw it, knight. The night the light came down off the citadel. Every one of us did.", "We're mending the walls now: not to keep anyone out. So there's somewhere to come home to.",
+           "My name's Rook because that's what I was: a crow on a dead city. I think I'll go back to the one my mother gave me. Tobiah. “The Lord is good.”"],
+    talk=[dict(need=["hg:locket:found", "!hg:locket:done"], set="hg:locket:done", gold=30, toast="Errand done: Tabitha's locket. +30 gold.",
+               lines=["…That's hers. “Tabitha.” And on the back: “Arise.” She had it from our mother.", "(He turns it over a long time.)",
+                      "Here. It's all I've got. No: take it. You went down there for a stranger. Nobody does that.", "(30 gold.)"],
+               journal="I brought Rook his sister Tabitha's locket up from the Undercroft of the Kings. On the back: “Arise.” (Acts 9:40) He couldn't speak for a while."),
+          dict(need=["hg:locket:asked", "!hg:locket:found"], lines=["The Undercroft of the Kings. Under the Third Circle, west. Down the stair between the carved crowns."]),
+          dict(need=["!hg:locket:asked", "!chapel:9"], set="hg:locket:asked", toast="Find Rook's sister's locket in the Undercroft of the Kings.",
+               lines=["Keep walking, tin-man. Nothing here for the likes of you.", "We pick the bones of this city. Dead men don't mind.",
+                      "…You're still here. Fine. My sister went down into the Undercroft of the Kings for salvage, a month back. Didn't come up. If you're fool enough to go down there… her locket. Bring it."]),
+          dict(need=["hg:locket:done", "!chapel:9"], lines=["I keep it on me now. Go on: there's other people in this city need a knight more than I do."])])
 v.folk("Silent Jael", "peasantF", "The Far West Camp", near=P(165.0, 43.0), face_to=P(170, 40), lines=[
     "…", "(She watches you, hood pulled low, and says nothing.)"],
     after=["I didn't speak for nine years. Not a word. The night the bell rang I sang.",
