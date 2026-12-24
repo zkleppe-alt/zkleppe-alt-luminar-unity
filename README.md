@@ -193,6 +193,31 @@ ornamental. Build order: menus 10 and 11 (either order), then menu 6 (the world 
   `LuminarFlagShow.invert`, and the village folk's `flag` (someone who's only there once the story says so).
 - Kept in the save under `cata1:*`. The Smith's Hammer also opens the cracked wall in Hearthvale's Ossuary.
 
+## Dusthaven's cisterns (menu 16)
+
+**The way in** is the dry town well in Dusthaven's market square: a rope ladder is pegged to its lip, and "Enter the rope
+ladder" climbs you down (you come back up beside the well, at `Dry Well Lip`). Run menu 16 once (scene `DusthavenCisterns`),
+then menu 6.
+
+**The cisterns** are the browser's own plan (catacomb.js, the Cisterns of the Caravan-folk and Josiah's Tomb), turned into
+boxes by `Tools/dungeons/cisterns.py` (writes `Assets/Luminar/Editor/Plans/cisterns.json`):
+- From the well foot a broad stair goes down into **the great cistern**, three storeys of dry pillared dark with sand drifted
+  in it; its demons (clear them and the map alcove opens). **The caravan-master's perch** stands high over it (an iron
+  pulley: a later chapel's rope); a ladder climbs to the water-keepers' walk.
+- North up the ramp, **the hall of bronze stands**: noon light comes down a shaft into a bronze bowl and is thrown along the
+  floor. Turn the two mirrors (`LuminarSunMirror`; Use turns it to the other slant) until the light finds the sun-disc, and
+  the key alcove opens. A cracked pier (the hammer) hides the room at the foot of the well-shaft.
+- East through the locked door, **the crumbling ledge** over the long passage: the middle flags hold you a moment, then drop
+  (keep moving; `LuminarCrumbleBridge`). Fall and you land on the passage floor; the ladders climb back. The compass is at
+  the far end.
+- **The Hall of the Teacher**: ten gilded images of a kindly man with a lamp and no wounds in his hands, the Gilded Warden
+  among them. Beat him and his demons and the tomb-stair opens: **General Josiah's tomb**, under its dome and oculus: the
+  vision, his question (John 1:14 answers the lie that Christ was only a good teacher), and **the Sun Mirror** (`tool:mirror`).
+- Set the mirror in the hall's **empty bracket** and turn the sun on the images (`LuminarSunBeam` runs the light on the
+  plan's own grid, like the browser; an image that holds the light for a moment blisters and falls). All ten down and the
+  vault opens: the great key, the great door, the brothers' rest, and the stair to the nave (the next piece to build). The
+  dark store behind the cistern has no lamp (`LuminarDarkZone`; the lantern helps).
+
 ## Thornwood's nave (menu 15)
 
 Up the stair from the brothers' rest in the root-crypts, through a gate of roots, into the chapel in the Chapel Oak: the

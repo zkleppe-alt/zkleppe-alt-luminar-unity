@@ -159,6 +159,7 @@ public sealed class LuminarMenu : MonoBehaviour
                             { "hammer", "The Smith's Hammer", "Breaks a cracked wall. (Ironhold's.)" },
                             { "bell", "The Tide Bell", "Rung at a bell-post, turns the tide in the sea-caves. (Saltmere's.)" },
                             { "lantern", "Deborah's Lantern", "Lights the dark where no torch will burn, and burns the roots. (Thornwood's.)" },
+                            { "mirror", "Josiah's Sun Mirror", "Set it in an empty mirror-bracket and turn it to send the sun where you will. (Dusthaven's.)" },
                             { "rope", "Lydia's Rope", "Through a ring high up, and climb. (A later chapel's.)" } };
         for (int i = 0; i < tools.GetLength(0); i++)
         {

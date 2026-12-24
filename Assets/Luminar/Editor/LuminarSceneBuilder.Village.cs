@@ -1613,10 +1613,17 @@ public static partial class LuminarSceneBuilder
             f.Put("Well Dark", new Vector3(0, 0.2f, 0), new Vector3(1.7f, 0.05f, 1.7f), tDark != null ? tDark : vGlass, default, false);
             f.Put("Rope Ladder", new Vector3(0, 0.2f, 0.75f), new Vector3(0.5f, 1.6f, 0.04f), vStraw, new Vector3(-15, 0, 0), false);
             var u = new GameObject("The Well").AddComponent<LuminarUsePoint>();
-            u.transform.SetParent(f.root, false); u.transform.localPosition = new Vector3(0, 0, 1.8f);
+            u.transform.SetParent(f.root, false); u.transform.localPosition = new Vector3(0, 0, -1.9f);
             u.action = LuminarUsePoint.ActionKind.Talk; u.label = b.name; u.verb = "Look down"; u.speaker = b.name; u.reach = 2.4f;
             u.lines = b.lines != null && b.lines.Length > 0 ? b.lines : new[] { "The well is dry." };
             wellPoints.Add(u);
+            // and the way down: the rope ladder into the cisterns (menu 16 builds them); you come back up here
+            var down = new GameObject("Down the Rope Ladder").AddComponent<LuminarUsePoint>();
+            down.transform.SetParent(f.root, false); down.transform.localPosition = new Vector3(0, 0, 1.5f);
+            down.action = LuminarUsePoint.ActionKind.Enter; down.label = "the rope ladder (down into the cisterns)"; down.scene = CisternsScene; down.arriveAt = "Well Ladder Foot"; down.reach = 1.8f;
+            down.lines = new[] { "You swing over the lip and climb down the rope ladder, a long way, into dry cool air." };
+            wellPoints.Add(down);
+            var lip = new GameObject("Dry Well Lip"); lip.transform.SetParent(f.root, false); lip.transform.localPosition = new Vector3(0, 0.1f, 2.6f); lip.transform.localRotation = Quaternion.identity;
             var place = f.root.gameObject.AddComponent<LuminarPlace>(); place.placeName = b.name; place.radius = 6f;
         }
         else f.Put("Well Water", new Vector3(0, 0.2f, 0), new Vector3(1.7f, 0.05f, 1.7f), vWater, default, false);
