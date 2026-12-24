@@ -196,7 +196,9 @@ public sealed class LuminarMenu : MonoBehaviour
         if (LuminarErrands.Done("q0a")) keeps.Add("A little lamb carved out of olive wood, worn smooth by a thumb. Old Ezra's, from Widow Hannah.");
         if (LuminarErrands.Done("q0b")) keeps.Add("A loaf from Martha's oven, every morning, for as long as she's an oven.");
         if (LuminarErrands.Done("q0c")) keeps.Add("Brother Silas reads matins from the old psalter you brought home.");
-        if (keeps.Count == 0) keeps.Add("Nothing yet. The folk of Hearthvale may give you something to keep.");
+        if (LuminarErrands.Done("q3a")) keeps.Add("The old stump Elah felled the year Gideon was born, with the axe-head set on it.");
+        if (LuminarErrands.Done("q4a")) keeps.Add("Keturah's water-jar, still full. Old Hagar says: never cross the sand with an empty jar.");
+        if (keeps.Count == 0) keeps.Add("Nothing yet. The folk of the towns may give you something to keep.");
         foreach (var k in keeps) { GUI.Label(new Rect(b.x + 16, y, b.width - 32, 34), "· " + k, label); y += 38; }
         y += 16;
         GUI.Label(new Rect(b.x, y, 600, 40), "The Ossuary of the Shepherds", head); y += 44;

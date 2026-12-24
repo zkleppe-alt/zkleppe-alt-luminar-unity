@@ -149,6 +149,17 @@ for f_ in v.FOLK:
 
 v.folk("A woodcutter", "peasant", "The Forester's Tree", ["Timber's the lifeblood of Thornwood."], near=ON("The Forester's Tree", 110, 6.5), face_to=ON("The Forester's Tree", 110, 12), deck=T["The Forester's Tree"][2])
 v.folk("A woodcutter", "peasant", "The Woodcutter's Trade", ["Need arrows? The trade post has the finest."], near=(58.0, 33.0), face_to=(64, 40))
+# the givers of the root-crypts' errands (the browser's side quests): old Gideon by the saw-pit, Tirzah the forager under
+# the Trapper's Ash, Brother Ash at the foot of the Chapel Oak's stair
+v.folk("Old Gideon the woodsman", "elder", "The Saw-Pit", near=(29.0, -70.0), face_to=(35, -80), lines=[
+    "My grandfather planted half the trees you can see from here. I've only felled them. That's how it goes, he'd say: one plants, another reaps."],
+    after=["New haft on the old head. It swings like it remembers him."])
+v.folk("Tirzah the forager", "peasantF", "The Trapper's Ash", near=(30.0, 38.0), face_to=(38, 44), lines=[
+    "Mushrooms, roots, honey from the hollow oaks. The wood feeds you if you know where to look."],
+    after=["Abel's grubbing turnips now. Up here. In the daylight. Where I can see him."])
+v.folk("Brother Ash", "brother", "The Chapel Oak", near=STAIR("The Chapel Oak", 215, 3.2), face_to=(18, 4), lines=[
+    "The roots came in under the chapel and we went up into the branches. The brothers are good at going up. It's going down we never learned."],
+    after=["We use the old cup on the Lord's day. Plain wood. It holds just as much."])
 v.clear += [[-98.0, 34.0, 16.0]]
 # the land: no longer the flat plot every village gets. It rises gently east from the river; the Chapel Oak stands on a
 # low knoll at the heart of the village, the Lookout Fir on the rise to the east; the lumber yard lies in a hollow south.

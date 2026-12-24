@@ -164,6 +164,14 @@ v.folk("Surfer Zeb", "peasant", "The Long Pier", near=SP(272, 6), face_to=SP(272
 v.folk("Old Peter", "elder", "Old Peter's Cottage", near=SP(284, 10), face_to=SP(284, -20), lines=[
     "The Lord walked on water, son. I just try to stand on it a little longer each day.",
     "Forty years I wore the armour. Now the tide does my sparring.", "Every wave ends on the shore, lad. Ride it anyway — that is faith."])
+# the givers of the sea-caves' other two errands (the browser's side quests): Rhoda on the Strand by her house, Brother
+# Andrew at the chapel door
+v.folk("Rhoda", "peasantF", "Rhoda and Jonah's House", near=SP(299, 9), face_to=SP(299, -20), lines=[
+    "Jonah will climb anything. I tell him the sea doesn't care how good a climber you are."],
+    after=["Jonah's grounded till spring. He's carving you something. It's meant to be a boat."])
+v.folk("Brother Andrew", "brother", "Saltmere Chapel", near=(37.0, 13.0), face_to=(50, 22), lines=[
+    "I keep the founder's ledgers now, what's left of them. Every page has a gap where his seal should be."],
+    after=["The seal's back on the ledger-desk. I stamp nothing with it. I only like to see it there."])
 v.folk("An old sailor", "elder", "The Salty Anchor", near=C(-14, 22), face_to=C(-14, 0), lines=["Sailed these waters thirty years, I have.", "Lighthouse keeper lights her at dusk. Forty steps up and round. My knees did it once."])
 v.folk("A boy with a board", "child", "The Surf Shack", near=SP(274, 8), face_to=SP(274, -20), lines=["One day I’ll surf the big swells out there!"])
 # --- the lighthouse: dark since the autumn storms; the keeper's errand (oil, a wick, a flint) lights it, and then the ships

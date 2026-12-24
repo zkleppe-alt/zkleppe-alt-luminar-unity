@@ -1619,10 +1619,10 @@
     "I sweep the chapel steps each morning. The sand comes back each night — from under the door."
    ],
    "offset": [
-    -12.0,
-    4.0
+    -17.0,
+    5.0
    ],
-   "face": 108.4
+   "face": 106.4
   },
   {
    "name": "A silk-seller",
@@ -1734,6 +1734,55 @@
     -6.2
    ],
    "face": 25.9
+  },
+  {
+   "name": "Old Hagar",
+   "look": "elder",
+   "at": "The Caravan Gate",
+   "lines": [
+    "My mother read the sand the way the brothers read the Book. She never lost a camel, and she never lost a man."
+   ],
+   "after": [
+    "The jar stands by my door, full. I fill it every morning. She'd want it so."
+   ],
+   "offset": [
+    3.5,
+    10.85
+   ],
+   "face": 196.7
+  },
+  {
+   "name": "Jethro the trader",
+   "look": "peasant",
+   "at": "The Covered Bazaar",
+   "lines": [
+    "Brass, copper, a little silver. Honest weights, knight. My daughter keeps the tally; she's sharper than I am."
+   ],
+   "work": true,
+   "after": [
+    "Zipporah's at the brothers' door every morning now. She says she's learning to read the Book for herself."
+   ],
+   "offset": [
+    -18.5,
+    -4.5
+   ],
+   "face": 37.9
+  },
+  {
+   "name": "Brother Elam",
+   "look": "brother",
+   "at": "Dusthaven Chapel",
+   "lines": [
+    "Before the images, the hall under the chapel was plain. A cross, a lamp, the water. We liked it plain."
+   ],
+   "after": [
+    "The old cross stands where the images stood. Plain wood. It's enough."
+   ],
+   "offset": [
+    -14.0,
+    -4.5
+   ],
+   "face": 72.2
   }
  ],
  "terrain": {

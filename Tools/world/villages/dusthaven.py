@@ -192,7 +192,7 @@ v.folk("Little Nadab", "child", "The Old Town Well", near=(3.0, -5.5), face_to=(
     "Papa says it was the rope catching. Ropes don’t tug."], after=["Papa let me drop the bucket down the well and it came up with WATER. Did you do that?"])
 v.folk("Driver Joab", "peasant", "The Caravanserai", near=(-48.0, -88.0), face_to=(-50, -92), work=True, lines=["Kneel, Sheba. Kneel. — There. She kneels for nobody but me and the Lord’s own sunset."])
 v.folk("Abigail at the Pool", "peasantF", "The Spring Pool", near=(-34.0, 14.0), face_to=(-48, 16), lines=["The spring has never failed, not in the worst summer. My grandmother said God set it here for the caravans, the way He set the rock for Moses."])
-v.folk("Brother Shem", "brother", "Dusthaven Chapel", near=(76.0, -4.0), face_to=(88, -8), lines=["I sweep the chapel steps each morning. The sand comes back each night — from under the door."])
+v.folk("Brother Shem", "brother", "Dusthaven Chapel", near=(71.0, -3.0), face_to=(88, -8), lines=["I sweep the chapel steps each morning. The sand comes back each night — from under the door."])
 v.folk("A silk-seller", "peasant", "The Covered Bazaar", near=(34.0, -14.5), face_to=(34, -18), work=True, lines=["Silks, spices, secrets — the bazaar has all.", "Demons fear the deep desert. So should you."])
 v.folk("A nomad woman", "peasantF", "The Spring Pool", near=(-62.0, 4.0), face_to=(-48, 16), lines=["The sun is cruel, but the oasis is kind."])
 
@@ -208,6 +208,17 @@ v.folk("A money-changer", "elder", "The Caravan Bazaar", near=(30.0, 2.0), face_
 v.folk("A pilgrim", "brother", "The Cardo", near=road(32.0, 2.0), face_to=road(60.0, 0.0), lines=[
     "I walked from the sea to pray at Dusthaven's chapel, and found it barred. So I pray at its door.",
     "“I was glad when they said unto me, Let us go into the house of the LORD.” (Psalm 122:1)"])
+# the givers of the cisterns' errands (the browser's side quests): Old Hagar by the Caravan Gate, Jethro the trader at the
+# mouth of the covered bazaar, Brother Elam at the chapel
+v.folk("Old Hagar", "elder", "The Caravan Gate", near=(-17.0, -50.0), face_to=(-20, -60), lines=[
+    "My mother read the sand the way the brothers read the Book. She never lost a camel, and she never lost a man."],
+    after=["The jar stands by my door, full. I fill it every morning. She'd want it so."])
+v.folk("Jethro the trader", "peasant", "The Covered Bazaar", near=(22.5, -16.5), face_to=(26, -12), work=True, lines=[
+    "Brass, copper, a little silver. Honest weights, knight. My daughter keeps the tally; she's sharper than I am."],
+    after=["Zipporah's at the brothers' door every morning now. She says she's learning to read the Book for herself."])
+v.folk("Brother Elam", "brother", "Dusthaven Chapel", near=(74.0, -12.5), face_to=(88, -8), lines=[
+    "Before the images, the hall under the chapel was plain. A cross, a lamp, the water. We liked it plain."],
+    after=["The old cross stands where the images stood. Plain wood. It's enough."])
 # --- inside the homes ---
 def home(name, id_, trade, bedrooms, folk, find_at=None, kind=None, who=None, lines=None, journal=None, give=""):
     b = v.get(name); b["home"] = dict(id=id_, trade=trade, bedrooms=bedrooms, folk=folk)

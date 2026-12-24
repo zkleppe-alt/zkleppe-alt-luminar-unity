@@ -754,6 +754,54 @@
     -7.0
    ],
    "face": 40.6
+  },
+  {
+   "name": "Old Gideon the woodsman",
+   "look": "elder",
+   "at": "The Saw-Pit",
+   "lines": [
+    "My grandfather planted half the trees you can see from here. I've only felled them. That's how it goes, he'd say: one plants, another reaps."
+   ],
+   "after": [
+    "New haft on the old head. It swings like it remembers him."
+   ],
+   "offset": [
+    -1.0,
+    8.0
+   ],
+   "face": 149.0
+  },
+  {
+   "name": "Tirzah the forager",
+   "look": "peasantF",
+   "at": "The Trapper's Ash",
+   "lines": [
+    "Mushrooms, roots, honey from the hollow oaks. The wood feeds you if you know where to look."
+   ],
+   "after": [
+    "Abel's grubbing turnips now. Up here. In the daylight. Where I can see him."
+   ],
+   "offset": [
+    -8.0,
+    -6.0
+   ],
+   "face": 53.1
+  },
+  {
+   "name": "Brother Ash",
+   "look": "brother",
+   "at": "The Chapel Oak",
+   "lines": [
+    "The roots came in under the chapel and we went up into the branches. The brothers are good at going up. It's going down we never learned."
+   ],
+   "after": [
+    "We use the old cup on the Lord's day. Plain wood. It holds just as much."
+   ],
+   "offset": [
+    -3.21,
+    -4.59
+   ],
+   "face": 305.1
   }
  ],
  "terrain": {

@@ -320,6 +320,57 @@ public static partial class LuminarSceneBuilder
         foreach (var sp in downPoints) sp.warpTo = tombArrive;
         foreach (var sp in upPoints) sp.warpTo = tombBack;
 
+        // ---------- the errands (the browser's side quests for Thornwood) ----------
+        // Old Gideon's: Elah's tomb in the woodsmen's hall, an oak leaf at its head, his axe-head tangled in the roots
+        var elahT = plan.things.FirstOrDefault(t => t.t == "sarcophagus" && t.lvl == 0 && hallRect.Contains(new Vector2(t.x, t.z)))
+                    ?? plan.things.First(t => t.t == "sarcophagus" && t.lvl == 0);
+        {
+            Vector3 at = new Vector3(elahT.x, elahT.y, elahT.z);
+            var axe = new GameObject("Elah's Axe-head (in the roots)").transform; axe.SetParent(cata, false);
+            var head = Solid("Axe-head", axe, at + new Vector3(0.55f, 0.35f, 0.9f), new Vector3(0.08f, 0.22f, 0.3f), Quaternion.Euler(10, 30, 70), cIron); Object.DestroyImmediate(head.GetComponent<Collider>());
+            for (int k = 0; k < 3; k++) { var rt = Solid("Root round it", axe, at + new Vector3(0.5f + k * 0.08f, 0.3f, 0.75f + k * 0.12f), new Vector3(0.1f, 0.1f, 0.7f), Quaternion.Euler(0, k * 50f, 20), rRoot); Object.DestroyImmediate(rt.GetComponent<Collider>()); }
+            var go = new GameObject("Errand: Elah's tomb"); go.transform.SetParent(cata, false); go.transform.position = at + new Vector3(0, 0, 1.6f);
+            var ep = go.AddComponent<LuminarUsePoint>(); ep.action = LuminarUsePoint.ActionKind.Errand; ep.errand = "q3a"; ep.verb = "Kneel at"; ep.label = "the tomb with the oak leaf at its head"; ep.reach = 1.9f;
+            cPoints.Add(ep);
+            var spot = go.AddComponent<LuminarErrandSpot>(); spot.errand = "q3a"; spot.hideWhenFound = new[] { axe.gameObject };
+        }
+        // Tirzah's: her husband Abel, sitting still in the dark galleries by the glowing fungus, waiting for a light
+        var darkBox = plan.things.FirstOrDefault(t => t.t == "dark");
+        var abelAt = plan.things.Where(t => t.t == "fungus" && darkBox != null && t.x > darkBox.x && t.x < darkBox.x1 && t.z > darkBox.z && t.z < darkBox.z1)
+                                .OrderBy(t => Mathf.Abs(t.x - (darkBox.x + darkBox.x1) * 0.3f) + Mathf.Abs(t.z - (darkBox.z + darkBox.z1) / 2)).FirstOrDefault();
+        if (abelAt != null)
+        {
+            GameObject abel = Npc("Abel the forager", new Vector3(abelAt.x + 0.8f, abelAt.y, abelAt.z + 0.4f), null, 1f, "peasant");
+            abel.transform.SetParent(cata, true); abel.transform.rotation = Quaternion.Euler(0, 200f, 0);
+            abel.GetComponent<LuminarRig>().pose = LuminarRig.Pose.SitGround;
+            var bag = Solid("Forager's Bag (fungus)", abel.transform, abel.transform.position + new Vector3(0.5f, 0.15f, 0.3f), new Vector3(0.4f, 0.3f, 0.3f), Quaternion.identity, rIvy); Object.DestroyImmediate(bag.GetComponent<Collider>());
+            var go = new GameObject("Errand: Abel"); go.transform.SetParent(abel.transform, false);
+            var ap = go.AddComponent<LuminarUsePoint>(); ap.action = LuminarUsePoint.ActionKind.Errand; ap.errand = "q3b"; ap.verb = "Talk to"; ap.label = "a man sitting still in the dark"; ap.reach = 2.2f;
+            ap.lines = new[] {
+                "(A thin man sits with his back to the rock and his knees drawn up, a sack of glowing fungus beside him. He doesn't look up.)",
+                "“The light went out. I thought if I sat still by the fungus it would show me the way. It only shows you where you are.”",
+                "“…You've a lamp. Tirzah sent you? Then I'll walk behind your light, and I'll not come down here again for any price.”",
+                "He gets up stiffly and goes off toward the stair, one hand on the wall, the sack left behind him." };
+            cPoints.Add(ap);
+            var aspot = new GameObject("Abel (errand)").AddComponent<LuminarErrandSpot>(); aspot.transform.SetParent(cata, false); aspot.errand = "q3b"; aspot.hideWhenFound = new[] { abel };
+        }
+        // Brother Ash's: the chapel's communion cup, in the heart-chamber, under the ash once the heart has burned
+        var heartT = plan.things.FirstOrDefault(t => t.t == "heart");
+        if (heartT != null)
+        {
+            var cupShow = new GameObject("The Communion Cup (after the heart burns)").AddComponent<LuminarFlagShow>(); cupShow.transform.SetParent(cata, false);
+            cupShow.flag = Cata + ":gate:heart";
+            Vector3 at = new Vector3(heartT.x + 2.2f, heartT.y, heartT.z + 1.6f);
+            var cup = new GameObject("The Cup (in the ash)").transform; cup.SetParent(cupShow.transform, false);
+            var bowl = Solid("Wooden Cup", cup, at + Vector3.up * 0.22f, new Vector3(0.18f, 0.16f, 0.18f), Quaternion.identity, rRoot); Object.DestroyImmediate(bowl.GetComponent<Collider>());
+            var stem = Solid("Cup Stem", cup, at + Vector3.up * 0.08f, new Vector3(0.06f, 0.14f, 0.06f), Quaternion.identity, rRoot); Object.DestroyImmediate(stem.GetComponent<Collider>());
+            var ash = Solid("Root Ash", cup, at + Vector3.up * 0.02f, new Vector3(1.0f, 0.04f, 0.8f), Quaternion.Euler(0, 20, 0), Matte("Ash", new Color(0.16f, 0.14f, 0.13f))); Object.DestroyImmediate(ash.GetComponent<Collider>());
+            var go = new GameObject("Errand: the cup"); go.transform.SetParent(cupShow.transform, false); go.transform.position = at;
+            var cp = go.AddComponent<LuminarUsePoint>(); cp.action = LuminarUsePoint.ActionKind.Errand; cp.errand = "q3c"; cp.verb = "Look at"; cp.label = "something in the ash"; cp.reach = 1.8f;
+            cPoints.Add(cp);
+            var cspot = go.AddComponent<LuminarErrandSpot>(); cspot.errand = "q3c"; cspot.hideWhenFound = new[] { cup.gameObject };
+        }
+
         // ---------- the hall's demons, the warden's fight, and the gates they open ----------
         var hallClear = new GameObject("Hall Demons (clear)").AddComponent<LuminarRoomClear>(); hallClear.transform.SetParent(cata, false);
         hallClear.dungeon = Cata; hallClear.id = "hall"; hallClear.claws = hallDemons.ToArray();

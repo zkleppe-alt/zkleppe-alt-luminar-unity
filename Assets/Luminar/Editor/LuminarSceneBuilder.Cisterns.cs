@@ -353,6 +353,53 @@ public static partial class LuminarSceneBuilder
         }
         foreach (var sp in downPoints) sp.warpTo = tombArrive;
         foreach (var sp in upPoints) sp.warpTo = tombBack;
+
+        // ---------- the errands (the browser's side quests for Dusthaven) ----------
+        Vector3 Gd(float gx, float gy, float h) => plan.beam == null ? Vector3.zero : new Vector3((gx + plan.beam.ox) * 1.5f, plan.beam.oy + h * 1.5f, (plan.beam.zy - gy) * 1.5f);
+        Material jarClay = Matte("Water-jar Clay", new Color(0.70f, 0.42f, 0.26f)), wax = Matte("Jar Wax", new Color(0.85f, 0.70f, 0.40f));
+        // Old Hagar's: Keturah's tomb in the catacombs, a rayed sun at its head, her water-jar beside it, still sealed
+        var ketT = plan.things.Where(t => t.t == "sarcophagus" && t.lvl == 0).OrderBy(t => (new Vector3(t.x, t.y, t.z) - Gd(29, 72, 2)).sqrMagnitude).FirstOrDefault();
+        if (ketT != null)
+        {
+            Vector3 at = new Vector3(ketT.x, ketT.y, ketT.z);
+            var sunC = Solid("Rayed Sun (carved)", cata, at + new Vector3(0, 0.95f, 0.9f), new Vector3(0.5f, 0.04f, 0.5f), Quaternion.Euler(0, 45, 0), cGold); Object.DestroyImmediate(sunC.GetComponent<Collider>());
+            var jar = new GameObject("Keturah's Water-jar").transform; jar.SetParent(cata, false);
+            Column(jar, "Water-jar", at + new Vector3(0.95f, 0, 1.0f), 0.5f, 0.9f, jarClay);
+            var seal = Solid("Wax Seal", jar, at + new Vector3(0.95f, 0.98f, 1.0f), new Vector3(0.2f, 0.06f, 0.2f), Quaternion.identity, wax); Object.DestroyImmediate(seal.GetComponent<Collider>());
+            var go = new GameObject("Errand: Keturah's tomb"); go.transform.SetParent(cata, false); go.transform.position = at + new Vector3(0, 0, 1.7f);
+            var ep = go.AddComponent<LuminarUsePoint>(); ep.action = LuminarUsePoint.ActionKind.Errand; ep.errand = "q4a"; ep.verb = "Kneel at"; ep.label = "the tomb with the rayed sun at its head"; ep.reach = 1.9f;
+            cPoints.Add(ep);
+            var spot = go.AddComponent<LuminarErrandSpot>(); spot.errand = "q4a"; spot.hideWhenFound = new[] { jar.gameObject };
+        }
+        // Jethro's: his daughter Zipporah, on the floor of the reservoir by the way down to the Hall of the Teacher
+        {
+            Vector3 at = Gd(66.5f, 51f, 2f);
+            GameObject zip = Npc("Zipporah", at, null, 0.85f, "child");
+            zip.transform.SetParent(cata, true); zip.transform.rotation = Quaternion.Euler(0, 160f, 0);
+            zip.GetComponent<LuminarRig>().pose = LuminarRig.Pose.SitGround;
+            var go = new GameObject("Errand: Zipporah"); go.transform.SetParent(zip.transform, false);
+            var zp = go.AddComponent<LuminarUsePoint>(); zp.action = LuminarUsePoint.ActionKind.Errand; zp.errand = "q4b"; zp.verb = "Talk to"; zp.label = "a girl sitting by the way down"; zp.reach = 2.2f;
+            zp.lines = new[] {
+                "(A girl of twelve or so sits hugging her knees on the reservoir floor, looking down the passage toward the hall.)",
+                "“I went down to see the images. Everyone says how beautiful he is, the Teacher, with his lamp.”",
+                "“There's gilt flaking off one of them, and underneath it's only plaster, and it's hollow. They're all hollow. I didn't want to see any more.”",
+                "“…Will you walk me to the ladder? I want to ask Brother Elam something. Lots of things.”",
+                "She goes off up the ledge ladder ahead of you, quick and sure." };
+            cPoints.Add(zp);
+            var zspot = new GameObject("Zipporah (errand)").AddComponent<LuminarErrandSpot>(); zspot.transform.SetParent(cata, false); zspot.errand = "q4b"; zspot.hideWhenFound = new[] { zip };
+        }
+        // Brother Elam's: the plain wooden cross put away at the back of the vault behind the images
+        {
+            Vector3 at = Gd(85.9f, 66.6f, 0f);
+            var cross = new GameObject("The Plain Cross (in the vault)").transform; cross.SetParent(cata, false);
+            var up = Solid("Cross Upright", cross, at + new Vector3(0, 1.0f, 0), new Vector3(0.14f, 2.0f, 0.1f), Quaternion.Euler(0, 0, 8), cWood); Object.DestroyImmediate(up.GetComponent<Collider>());
+            var arm = Solid("Cross Arm", cross, at + new Vector3(0.1f, 1.45f, 0), new Vector3(0.9f, 0.12f, 0.1f), Quaternion.Euler(0, 0, 8), cWood); Object.DestroyImmediate(arm.GetComponent<Collider>());
+            var wrap = Solid("Moth-eaten Cloth", cross, at + new Vector3(0, 0.3f, 0.1f), new Vector3(0.6f, 0.6f, 0.08f), Quaternion.identity, cloth); Object.DestroyImmediate(wrap.GetComponent<Collider>());
+            var go = new GameObject("Errand: the cross"); go.transform.SetParent(cata, false); go.transform.position = at + new Vector3(-0.6f, 0, 0.4f);
+            var xp = go.AddComponent<LuminarUsePoint>(); xp.action = LuminarUsePoint.ActionKind.Errand; xp.errand = "q4c"; xp.verb = "Look at"; xp.label = "something wrapped in a cloth"; xp.reach = 1.8f;
+            cPoints.Add(xp);
+            var xspot = go.AddComponent<LuminarErrandSpot>(); xspot.errand = "q4c"; xspot.hideWhenFound = new[] { cross.gameObject };
+        }
         beam.suns = suns.ToArray(); beam.mirrors = mirrors.ToArray(); beam.idols = idols.ToArray(); beam.discs = discs.ToArray();
 
         // ---------- the crumbling ledge: each flag bears you a moment, then drops; it is back a while later ----------

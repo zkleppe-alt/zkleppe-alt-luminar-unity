@@ -193,6 +193,23 @@ ornamental. Build order: menus 10 and 11 (either order), then menu 6 (the world 
   `LuminarFlagShow.invert`, and the village folk's `flag` (someone who's only there once the story says so).
 - Kept in the save under `cata1:*`. The Smith's Hammer also opens the cracked wall in Hearthvale's Ossuary.
 
+## The errands (the browser's side quests), all five chapel towns
+
+Each chapel town has three errands, given by someone in the town and finished in its dungeon: a tomb to visit, someone
+lost below, and a relic to bring up (`LuminarErrands`, `LuminarErrandSpot`; the giver is the villager with the quest's
+giver name).
+- Hearthvale: Widow Hannah (Old Ezra's tomb), Martha (her boy Asa), Brother Silas (the psalter across the chasm).
+- Ironhold: Old Jabal (Tubalcain's grave), Zillah (Enoch at the cart siding), Brother Tubal (the wick-cutter).
+- Saltmere: Old Peter on the Strand (Dorcas's tomb), Rhoda by her house (Jonah, up on the high ground in the flooded
+  galleries), Brother Andrew at the chapel door (the founder's seal, on the gallery floor at low water).
+- Thornwood: Old Gideon the woodsman by the saw-pit (Elah's tomb in the woodsmen's hall, his axe-head in the roots), Tirzah
+  the forager under the Trapper's Ash (her husband Abel, sitting in the dark galleries by the fungus), Brother Ash at the
+  foot of the Chapel Oak (the communion cup, in the heart-chamber once the heart has burned).
+- Dusthaven: Old Hagar by the Caravan Gate (Keturah's tomb in the catacombs, a rayed sun on it, her water-jar still
+  sealed), Jethro the trader at the mouth of the covered bazaar (his daughter Zipporah, on the reservoir floor by the way
+  down to the Hall of the Teacher), Brother Elam at the chapel (the plain wooden cross at the back of the vault behind the
+  images).
+
 ## Dusthaven's nave (menu 17)
 
 Up the stair from the brothers' rest in the cisterns, through the sanctum gate, into the chapel at the top of the souk:

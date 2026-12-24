@@ -57,7 +57,7 @@ public static class LuminarErrands
         LuminarJournal.Toast($"Errand done: {Short(q)}  +40 XP  +15 gold{(q.kind == "lost" ? "  +1 loaf (a healing draught)" : "")}");
     }
 
-    static string Title(LuminarStory.SideQuest q) => q.id == "q0a" ? "A shepherd's tomb" : q.id == "q2c" ? "In the silt" : q.id == "q2a" ? "A net-mender's tomb" : q.kind == "tomb" ? "A grave"
+    static string Title(LuminarStory.SideQuest q) => q.id == "q0a" ? "A shepherd's tomb" : q.id == "q2c" ? "In the silt" : q.id == "q2a" ? "A net-mender's tomb" : q.id == "q3a" ? "A woodsman's tomb" : q.id == "q4a" ? "A caravan-mistress's tomb" : q.id == "q3c" ? "In the ash" : q.id == "q4c" ? "Wrapped in a cloth" : q.kind == "tomb" ? "A grave"
         : q.kind == "lost" ? (q.id == "q0b" ? "Someone hiding" : "Someone in the dark") : "Behind a loose stone";
     public static string Short(LuminarStory.SideQuest q) => q.id switch
     {
@@ -70,6 +70,12 @@ public static class LuminarErrands
         "q2a" => "read Dorcas's name in the net-menders' crypt",
         "q2b" => "find Rhoda's brother Jonah in the flooded galleries",
         "q2c" => "find the founder's seal on the gallery floor at low water",
+        "q3a" => "find Elah's tomb in the root-crypts and bring up his axe-head",
+        "q3b" => "find Tirzah's husband Abel in the dark galleries",
+        "q3c" => "bring the communion cup out of the heart of the roots",
+        "q4a" => "visit Keturah's tomb in the cisterns and bring up her water-jar",
+        "q4b" => "find Jethro's daughter Zipporah by the Hall of the Teacher",
+        "q4c" => "bring the plain cross out of the vault behind the images",
         _ => q.id,
     };
 
