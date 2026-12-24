@@ -285,10 +285,10 @@ public static partial class LuminarSceneBuilder
         CRoom("The Chasm", -46f, 30f, -32.5f, 40f, -4f, 12f, skip: "E");
         CB("Pit Face", -32.5f, -4f, 29.5f, -32f, 0f, 40.5f, cStone);
         CB("The Nook (ledge)", -46f, -4.4f, 30f, -39f, 0f, 40f, cFloor);
-        SeaLadder(new Vector3(-32.65f, -4f, 31.2f), 90f, 4.2f);
+        SeaLadder(new Vector3(-32.65f, -4f, 36.5f), 90f, 4.2f);   // in the doorway, beside the run-up line
         CrookMark(new Vector3(-31.4f, 0f, 35f), 270f);
-        Column(cata, "Ring Post", new Vector3(-40.2f, 0f, 35f), 0.18f, 2.3f, cWood);
-        { var ring = Solid("Iron Ring", cata, new Vector3(-40.2f, 2.1f, 35f), new Vector3(0.05f, 0.34f, 0.34f), Quaternion.identity, cIron); Object.DestroyImmediate(ring.GetComponent<Collider>()); }
+        Column(cata, "Ring Post", new Vector3(-40.2f, 0f, 38.8f), 0.18f, 2.3f, cWood);   // off to the side: the run-up back across is clear
+        { var ring = Solid("Iron Ring", cata, new Vector3(-40.2f, 2.1f, 38.8f), new Vector3(0.05f, 0.34f, 0.34f), Quaternion.identity, cIron); Object.DestroyImmediate(ring.GetComponent<Collider>()); }
         Tablet(new Vector3(-45.5f, 0f, 38.5f), 90f, "scratched by the nook, across the chasm",
             "They cut the chasm to keep the thieves out of the lofts. The old men crossed it on a crook and a ring.");
         MakeChest("k2", LuminarChest.Contents.SmallKey, new Vector3(-44.4f, 0f, 36f), 90f);
@@ -331,7 +331,7 @@ public static partial class LuminarSceneBuilder
             "The brothers' resting-room is here, and above it the nave, where the shadow hangs the General in chains, his ledger at his feet.");
         var nave = new GameObject("Up to the Nave"); nave.transform.SetParent(cata, false); nave.transform.position = new Vector3(27.2f, 6f, 37.4f);
         var navePoint = nave.AddComponent<LuminarUsePoint>(); navePoint.action = LuminarUsePoint.ActionKind.Enter; navePoint.label = "the stair to the nave"; navePoint.reach = 2f;
-        navePoint.scene = "SaltmereSanctum";   // the nave is built next
+        navePoint.scene = "SaltmereSanctum";   // menu 13 builds it
         navePoint.lines = new[] { "The stair goes up into the cold. Somewhere above, water drips on stone, slow, like a clock." };
         cPoints.Add(navePoint);
         var naveFoot = new GameObject("Nave Stair Foot"); naveFoot.transform.SetParent(cata, false); naveFoot.transform.SetPositionAndRotation(new Vector3(27.2f, 6.05f, 35.6f), Quaternion.Euler(0, 180f, 0));
@@ -430,6 +430,7 @@ public static partial class LuminarSceneBuilder
         var sTide = new GameObject("The Sluice Tide").AddComponent<LuminarTide>(); sTide.transform.SetParent(cata, false);
         sTide.dungeon = Cata; sTide.id = "sluice"; sTide.startLow = true; sTide.low = -3.4f; sTide.high = 2.4f; sTide.water = sSurface; sTide.body = sBody; sTide.crates = sCrates.ToArray();
         BellPost(new Vector3(-25.6f, 0f, 64.2f), sTide);
+        BellPost(new Vector3(-21.4f, 0f, 60.9f), sTide);   // and one in the dry passage, so the tide can be turned back from outside the water
         MakeChest("compass", LuminarChest.Contents.Compass, new Vector3(-38.6f, 2.9f, 62f), 90f);
         Tablet(new Vector3(-24.9f, 0f, 60f), -90f, "cut over the sluice",
             "The brothers let the sea into this crypt to wash it, and let it out again. What they kept up high, the tide keeps for them.");

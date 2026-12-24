@@ -13,7 +13,7 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
 
     // which chapel this is (the defaults are Hearthvale's, so the old sanctum scene needs nothing new)
     public int chapelIndex = 0;
-    public int style = 0;                                // 0 the Shadow Imp, 1 the Iron Wraith
+    public int style = 0;                                // 0 the Shadow Imp, 1 the Iron Wraith, 2 the Tide Specter
     public string bossName = "Shadow Imp";
     public string generalName = "General Aiden";
     public string townName = "Hearthvale";
@@ -35,11 +35,13 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
     public GameObject chainedGeneral, freedGeneral;      // the general hung in chains over the altar, and set down
     public Transform ring;                               // the Iron Wraith's slam ring (a flat disc, scaled)
     public Transform lashLine;                           // its chain lash (a long thin box)
+    public Transform[] stones;                           // the Tide Specter's nave: the counting-stones (stand on one when it strikes)
+    public Transform fin, wave, pool;                    // its fin cutting the water, the tidal wall, the whirlpool
     public string BossName => bossName;
     public string GeneralName => generalName;
     public string EarnedRewardId => Cleansed ? rewardId : ""; // Session flag, not an inventory entry.
-    public string MissWord => style == 1 && Ghostly ? "passes through" : "braced";
-    public bool Ghostly => style == 1 && InFight && (beat == Beat.Approach || beat == Beat.Roar);
+    public string MissWord => style == 1 && Ghostly ? "passes through" : style == 2 && Ghostly ? "cuts only water" : "braced";
+    public bool Ghostly => (style == 1 && InFight && (beat == Beat.Approach || beat == Beat.Roar)) || (style == 2 && InFight && sunk);
 
     public Transform Guardian => guardianHealth == null ? null : guardianHealth.transform;
     public bool InFight => stage == Stage.Fight;
@@ -81,6 +83,7 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
         guardianHealth.gameObject.SetActive(false);
         if (ring != null) ring.gameObject.SetActive(false);
         if (lashLine != null) lashLine.gameObject.SetActive(false);
+        foreach (var fx in new[] { fin, wave, pool }) if (fx != null) fx.gameObject.SetActive(false);
         bool free = LuminarStory.Flags.Contains("chapel:" + chapelIndex);   // back again, after: the chapel is already free
         if (chainedGeneral != null) chainedGeneral.SetActive(!free);
         if (freedGeneral != null) freedGeneral.SetActive(free);
@@ -119,6 +122,7 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
         }
         if (interaction.ControlsLocked) return;
         if (style == 1) { WraithUpdate(Time.deltaTime); return; }
+        if (style == 2) { TideUpdate(Time.deltaTime); return; }
 
         float dt = Time.deltaTime;
         timer -= dt;
@@ -188,7 +192,7 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
     public int ReceiveSword(int damage)
     {
         if (!CanTarget || beat == Beat.Roar || Time.time < nextSword) return 0;
-        if (Ghostly) { Status = "The blade passes through it. It's only solid while it acts: strike as it swings, or as it recovers."; return 0; }
+        if (Ghostly) { Status = style == 2 ? "Your blade cuts only water. Wait for it to rise." : "The blade passes through it. It's only solid while it acts: strike as it swings, or as it recovers."; return 0; }
         if (beat == Beat.Stagger) damage = Mathf.RoundToInt(damage * 1.5f);
         if (!guardianHealth.Hurt(damage)) return 0;
         nextSword = Time.time + (beat == Beat.Approach || beat == Beat.Tell ? 0.65f : 0.20f);
@@ -198,6 +202,7 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
             guardianHealth.gameObject.SetActive(false);
             if (ring != null) ring.gameObject.SetActive(false);
             if (lashLine != null) lashLine.gameObject.SetActive(false);
+            foreach (var fx in new[] { fin, wave, pool }) if (fx != null) fx.gameObject.SetActive(false);
             if (chainedGeneral != null) chainedGeneral.SetActive(false);   // the chains break, and she comes down
             if (freedGeneral != null) freedGeneral.SetActive(true);
             stage = Stage.Trial;
@@ -425,4 +430,243 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
 
     void Hit(float mul, bool unblockable) => player.ReceiveStrike(Damage(mul), unblockable: unblockable);
     int Damage(float mul) => Mathf.Max(1, Mathf.RoundToInt((6f + guardianLevel * 0.9f) * mul * (enraged ? 1.4f : 1f) * tune - player.defense * 0.5f));
+
+    // ---------- the Tide Specter (Saltmere, bossfight.js chapel 2, bossmove.js and guardians.js) ----------
+    // A drowned thing in weed and sea-green fire, with a trident. Its moves: the trident (thrusts down a line, then a
+    // spin you can't block); it sinks into the flood (your blade cuts only water), circles you as a fin, marks where you
+    // stand and lunges up out of it (be up on a counting-stone and it strikes the rock and is stunned); the tidal wall
+    // it raises at the far wall and sends down the nave (only a stone breaks it); and from phase 2 the whirlpool that
+    // drags you to its eye. As it loses, the water takes the stones, one by one, until one is left.
+    enum TMove { None, Trident, Sink, Wave, Pool }
+    TMove tmove; bool sunk; int lungesLeft; Vector3 mark, swimTo; float swimAng, waveRun, waveLen, poolTick, hidY; string tstate = "";
+    float tideStart = -1f; bool[] stoneSunk; float[] stoneY;
+
+    bool OnStone()
+    {
+        if (stones == null) return false;
+        Vector3 p = player.transform.position;
+        for (int i = 0; i < stones.Length; i++)
+        {
+            if (stones[i] == null || (stoneSunk != null && stoneSunk[i])) continue;
+            Vector3 l = Quaternion.Inverse(stones[i].rotation) * (p - stones[i].position);
+            Vector3 h = stones[i].localScale * 0.5f;
+            if (Mathf.Abs(l.x) <= h.x + 0.15f && Mathf.Abs(l.z) <= h.z + 0.15f && l.y >= h.y - 0.25f) return true;
+        }
+        return false;
+    }
+
+    void SinkStones(float hp)
+    {
+        if (stones == null || stones.Length == 0) return;
+        if (stoneSunk == null) { stoneSunk = new bool[stones.Length]; stoneY = new float[stones.Length]; for (int i = 0; i < stones.Length; i++) stoneY[i] = stones[i].position.y; }
+        if (tideStart < 0f) tideStart = Time.time;
+        float el = Time.time - tideStart;
+        int sinkable = stones.Length - 1, byHp = Mathf.FloorToInt((1f - Mathf.Max(0f, hp)) * sinkable), byTime = el <= 45f ? 0 : Mathf.FloorToInt((el - 45f) / 12f);
+        int want = Mathf.Min(sinkable, Mathf.Max(byHp, byTime));
+        for (int i = 0; i < stones.Length; i++)
+        {
+            if (i < want && !stoneSunk[i]) { stoneSunk[i] = true; LuminarJournal.Toast("The water takes another stone."); }
+            float target = stoneSunk[i] ? stoneY[i] - 0.45f : stoneY[i];
+            var p = stones[i].position; p.y = Mathf.MoveTowards(p.y, target, 0.4f * Time.deltaTime); stones[i].position = p;
+        }
+    }
+
+    void Hide(bool down)
+    {
+        sunk = down;
+        foreach (var r in Guardian.GetComponentsInChildren<Renderer>()) r.enabled = !down;
+        if (fin != null) fin.gameObject.SetActive(down);
+    }
+
+    void TideUpdate(float dt)
+    {
+        timer -= dt;
+        Vector3 delta = player.transform.position - Guardian.position;
+        float height = Mathf.Abs(delta.y); delta.y = 0f;
+        float gap = delta.magnitude;
+        float hp = (float)guardianHealth.HP / guardianHealth.maxHP;
+        SinkStones(hp);
+        if (hp < 0.35f) enraged = true;
+        if (Phase < 3 && hp < (Phase == 1 ? 0.66f : 0.33f) && beat != Beat.Tell && beat != Beat.Roar && !sunk && tstate == "")
+        {
+            Phase++; tmove = TMove.None; Enter(Beat.Roar, 84f / 60f);
+            Status = Phase == 2 ? "Phase 2: The sea comes in: waves from the deep!" : "Phase 3: The flood rises: the tide comes from both sides!";
+        }
+        float quick = Phase == 3 ? 0.85f : 1f;
+        Vector3 step = Vector3.zero;
+        if (fin != null && sunk) fin.position = new Vector3(Guardian.position.x, fin.position.y, Guardian.position.z);
+
+        switch (beat)
+        {
+            case Beat.Approach:
+                if (gap > 0.001f) Guardian.rotation = Quaternion.Slerp(Guardian.rotation, Quaternion.LookRotation(delta), dt * 6f);
+                if (gap > 2.2f * T_) step = delta.normalized * Mathf.Min(0.045f * 60f * T_ * dt, gap - 2.2f * T_);
+                if (timer > 0f) break;
+                float r = Random.value;
+                tmove = gap > 4.4f * T_ ? (r < 0.5f ? TMove.Sink : TMove.Wave)
+                      : Phase >= 2 && r < 0.22f ? TMove.Pool : r < 0.62f ? TMove.Trident : r < 0.85f ? TMove.Sink : TMove.Wave;
+                stepIndex = 0;
+                if (tmove == TMove.Trident) TridentStep(quick, delta);
+                else if (tmove == TMove.Pool) { tstate = "pool"; Enter(Beat.Tell, 40f / 60f * quick); Status = "It raises its trident: the water starts to turn (get away from the middle)"; }
+                else { tstate = "sink"; Enter(Beat.Tell, 28f / 60f); Status = "It sinks into the flood!"; lungesLeft = Phase; }
+                break;
+
+            case Beat.Tell:
+                if (timer > 0f) break;
+                if (tmove == TMove.Trident) { TridentResolve(gap, height, delta, quick); break; }
+                if (tmove == TMove.Pool)   // the whirlpool: it stands in the eye and the water drags you in
+                {
+                    if (pool != null) { pool.gameObject.SetActive(true); pool.position = new Vector3(Guardian.position.x, pool.position.y, Guardian.position.z); }
+                    poolTick = 0f; Enter(Beat.Recover, 3.6f); tstate = "pool"; Status = "The whirlpool drags at you: wade out of it, and strike it in the eye";
+                    break;
+                }
+                // under the water: a fin, circling you (or making for the far wall to raise the tidal wall)
+                Hide(true);
+                hidY = Guardian.position.y;
+                if (tmove == TMove.Wave)
+                {
+                    Vector3 c = Guardian.position; Vector3 away = (Guardian.position - player.transform.position); away.y = 0;
+                    swimTo = player.transform.position + (away.sqrMagnitude > 0.01f ? away.normalized : Vector3.forward) * 9f * T_;
+                    tstate = "swimTo";
+                }
+                else { tstate = "swim"; swimAng = Mathf.Atan2(-delta.x, -delta.z); timer = 2.4f + Random.value * 1.2f; }
+                beat = Beat.Recover;
+                break;
+
+            case Beat.Stagger:
+            case Beat.Recover:
+                if (tstate == "swim")
+                {
+                    swimAng += dt * 1.3f;
+                    Vector3 p = player.transform.position, want = p + new Vector3(Mathf.Sin(swimAng), 0, Mathf.Cos(swimAng)) * 3.4f * T_ - Guardian.position; want.y = 0;
+                    step = want.sqrMagnitude > 0.01f ? want.normalized * Mathf.Min(want.magnitude, 6f * dt) : Vector3.zero;
+                    if (timer <= 0f) { tstate = "mark"; timer = 40f / 60f * quick; mark = player.transform.position; if (ring != null) { ring.gameObject.SetActive(true); ring.localScale = new Vector3(1.3f * T_ * 2f, 0.02f, 1.3f * T_ * 2f); } Status = "The water bulges under you: get up on a stone!"; }
+                    break;
+                }
+                if (tstate == "mark")
+                {
+                    if (timer > 0.3f * 40f / 60f) mark = player.transform.position;   // it follows you until the last moment
+                    if (ring != null) ring.position = new Vector3(mark.x, mark.y + 0.06f, mark.z);
+                    Vector3 to = mark - Guardian.position; to.y = 0; step = to.sqrMagnitude > 0.01f ? to.normalized * Mathf.Min(to.magnitude, 5.4f * dt) : Vector3.zero;
+                    if (timer > 0f) break;
+                    // the lunge: up out of the water where it marked
+                    if (ring != null) ring.gameObject.SetActive(false);
+                    motor.enabled = false; Guardian.position = new Vector3(mark.x, hidY, mark.z); motor.enabled = true;
+                    Hide(false);
+                    Vector3 rel = player.transform.position - mark; rel.y = 0;
+                    if (rel.magnitude < 1.4f * T_)
+                    {
+                        if (OnStone()) { tmove = TMove.None; tstate = ""; Enter(Beat.Stagger, 2.2f); Status = "It strikes the stone! Stunned: strike now!"; break; }
+                        Hit(1.3f, true); Status = "Dragged under!";
+                    }
+                    lungesLeft--;
+                    if (lungesLeft > 0) { Hide(true); tstate = "swim"; timer = 1.2f; swimAng = Mathf.Atan2(-rel.x, -rel.z); break; }
+                    tstate = ""; tmove = TMove.None; Enter(Beat.Recover, 46f / 60f); Status = "It surfaces, spent. Strike!";
+                    break;
+                }
+                if (tstate == "swimTo")
+                {
+                    Vector3 to = swimTo - Guardian.position; to.y = 0;
+                    step = to.sqrMagnitude > 0.01f ? to.normalized * Mathf.Min(to.magnitude, 6.6f * dt) : Vector3.zero;
+                    if (to.magnitude < 0.5f || (motor.collisionFlags & CollisionFlags.Sides) != 0 || timer < -4f)
+                    {
+                        Hide(false); tstate = "rise"; timer = 50f / 60f * quick;
+                        Vector3 dir = player.transform.position - Guardian.position; dir.y = 0; lockDir = dir.sqrMagnitude > 0.01f ? dir.normalized : Guardian.forward;
+                        Guardian.rotation = Quaternion.LookRotation(lockDir);
+                        if (wave != null) { wave.gameObject.SetActive(true); wave.rotation = Guardian.rotation; wave.position = Guardian.position + lockDir * 1.2f; wave.localScale = new Vector3(4.2f, 0.4f, 0.8f); }
+                        Status = "It raises the tidal wall! Get up on a stone: only a stone breaks it.";
+                    }
+                    break;
+                }
+                if (tstate == "rise")
+                {
+                    if (wave != null) wave.localScale = new Vector3(4.2f, Mathf.Lerp(0.4f, 2.6f, 1f - Mathf.Max(0f, timer) / (50f / 60f)), 0.8f);
+                    if (timer > 0f) break;
+                    tstate = "wave"; waveRun = 0f; chargeHit = false;
+                    waveLen = Physics.Raycast(Guardian.position + Vector3.up * 0.6f, lockDir, out RaycastHit wallHit, 30f, walls, QueryTriggerInteraction.Ignore) ? Mathf.Max(2f, wallHit.distance - 1.6f) : 18f;
+                    break;
+                }
+                if (tstate == "wave")
+                {
+                    float d = 9f * dt; waveRun += d;
+                    if (wave != null) wave.position = Guardian.position + lockDir * (1.2f + waveRun) + Vector3.up * 0f;
+                    if (wave != null && !chargeHit)
+                    {
+                        Vector3 rel = player.transform.position - wave.position; Vector3 loc = Quaternion.Inverse(wave.rotation) * rel;
+                        if (Mathf.Abs(loc.z) < 0.9f && Mathf.Abs(loc.x) < 2.2f && loc.y < 2.2f)
+                        {
+                            chargeHit = true;
+                            if (OnStone()) Status = "The wave breaks on your stone!"; else { Hit(1.4f, true); Status = "The wave knocks you down!"; }
+                        }
+                    }
+                    if (waveRun >= waveLen)
+                    {
+                        if (wave != null) wave.gameObject.SetActive(false);
+                        tstate = ""; tmove = TMove.None; Enter(Beat.Recover, 70f / 60f); Status = "It stands in the spent water, solid. Strike!";
+                    }
+                    break;
+                }
+                if (tstate == "pool")
+                {
+                    Vector3 toEye = Guardian.position - player.transform.position; toEye.y = 0;
+                    float dEye = toEye.magnitude;
+                    if (dEye < 6f * T_ && dEye > 0.2f)
+                    {
+                        var cc = player.GetComponent<CharacterController>();
+                        if (cc != null && cc.enabled && player.Move == LuminarKnight.Moves.Free) cc.Move(toEye.normalized * 2.0f * dt);
+                    }
+                    poolTick -= dt;
+                    if (dEye < 1.2f * T_ && poolTick <= 0f) { poolTick = 0.8f; Hit(0.6f, true); Status = "The eye of the whirlpool!"; }
+                    if (timer <= 0f) { if (pool != null) pool.gameObject.SetActive(false); tstate = ""; tmove = TMove.None; Enter(Beat.Recover, 46f / 60f); Status = "The water slows. Strike!"; }
+                    break;
+                }
+                if (timer <= 0f)
+                {
+                    tmove = TMove.None;
+                    Enter(Beat.Approach, (Phase == 1 ? 38f : Phase == 2 ? 28f : 22f) / 60f);
+                    Status = "It wades toward you, trident low.";
+                }
+                break;
+
+            case Beat.Roar:
+                if (timer <= 0f) { Enter(Beat.Approach, 20f / 60f); Status = "It wades toward you, trident low."; }
+                break;
+        }
+
+        if (motor.isGrounded && verticalSpeed < 0f) verticalSpeed = -2f;
+        verticalSpeed -= 17f * T_ * dt;
+        step.y = verticalSpeed * dt;
+        motor.Move(step);
+    }
+
+    void TridentStep(float quick, Vector3 delta)
+    {
+        int n = Phase == 1 ? 3 : 4;
+        bool spin = stepIndex == n - 1;
+        float tel = spin ? (Phase == 1 ? 34f : 30f) : stepIndex == 0 ? 30f : 18f;
+        if (!spin && delta.sqrMagnitude > 0.01f) Guardian.rotation = Quaternion.LookRotation(delta);
+        if (!spin && lashLine != null)
+        {
+            lashLine.gameObject.SetActive(true);
+            lashLine.position = Guardian.position + Guardian.forward * (1.6f * T_) + Vector3.up * 0.06f;
+            lashLine.rotation = Guardian.rotation; lashLine.localScale = new Vector3(0.9f * T_, 0.02f, 3.2f * T_);
+        }
+        if (spin && ring != null) { ring.gameObject.SetActive(true); ring.position = Guardian.position + Vector3.up * 0.06f; ring.localScale = new Vector3(2.5f * T_ * 2f, 0.02f, 2.5f * T_ * 2f); }
+        Enter(Beat.Tell, tel / 60f * quick);
+        Status = spin ? "The trident spins (you can't block it: roll away)" : "Trident thrust (step out of the line)";
+    }
+
+    void TridentResolve(float gap, float height, Vector3 delta, float quick)
+    {
+        int n = Phase == 1 ? 3 : 4;
+        bool spin = stepIndex == n - 1;
+        if (lashLine != null) lashLine.gameObject.SetActive(false);
+        if (ring != null) ring.gameObject.SetActive(false);
+        Vector3 local = Quaternion.Inverse(Guardian.rotation) * delta;
+        bool hitIt = spin ? gap <= 2.5f * T_ : (local.z > 0 && local.z <= 3.2f * T_ && Mathf.Abs(local.x) <= 0.45f * T_ + 0.35f);
+        if (hitIt && height <= 1.1f * T_ && Land(spin ? 1.4f : 1f, spin)) return;
+        stepIndex++;
+        if (stepIndex < n) { TridentStep(quick, delta); return; }
+        tmove = TMove.None; Enter(Beat.Recover, 46f / 60f); Status = "It drags the trident back. Strike!";
+    }
 }

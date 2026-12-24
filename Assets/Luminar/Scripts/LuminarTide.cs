@@ -42,7 +42,8 @@ public sealed class LuminarTide : MonoBehaviour
             for (int i = 0; i < crates.Length; i++)
             {
                 if (crates[i] == null) continue;
-                var p = crates[i].position; p.y = Mathf.Max(restY[i], level);   // (a crate's middle: its top rides 0.25 over the water) crates[i].position = p;
+                var p = crates[i].position; p.y = Mathf.Max(restY[i], level);   // a crate's middle rides at the water: its top 0.25 over it
+                crates[i].position = p;
             }
     }
 

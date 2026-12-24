@@ -212,12 +212,29 @@ answer the Tide Bell). Run menu 12 once (scene `SaltmereSeaCaves`), then menu 6,
 - **The Sluice Crypt** has its own tide, low at first: its floor door leads to the stranger's plaque (a name). With the
   bell, high water floats its crates up to the niche (the compass).
 - **The Ledger-vault** opens to five names read, every one, and nothing else: the great key, for the great door off the
-  hall, the Brothers' Stair and rest, and the stair to the nave (built next).
+  hall, the Brothers' Stair and rest, and the stair to the nave (menu 13).
 - **The Drowned Warden** (behind the second small key): beat it and a lever lifts the smugglers' bar (a short way back to
   the boat), and a stair goes down to **General Caleb's tomb**: the vision, his question (Genesis 1:27 answers the lie
   that only some men bear God's image), and the Tide Bell.
 - New pieces: `LuminarTide` (a room's water and crates; the state keeps as `cata2:low:<room>` / `cata2:high:<room>`),
   `LuminarFlagSwitch` and `LuminarFlagCount` (a lock that opens on a flag, or on enough of them).
+
+## Saltmere's nave (menu 13)
+
+Up the stair from the brothers' rest in the sea-caves, through the gate, into the nave: the browser's chapel-2 sanctum.
+The sea is over the whole floor, ankle-deep, and nine counting-stones stand out of it in three rows of three (each
+4.5 x 3 m, a step up). Nets hang from the vault, sea-fire lamps, Saltmere's gull banners, the bell-rope cut short over
+the altar, and General Caleb wrapped in the old bell-nets above it. Run menu 13 once (scene `SaltmereSanctum`), then menu 6.
+
+- **The Tide Specter** (480 HP, level 8; `LuminarChapelEncounter` style 2). Trident thrusts down a line (step out of
+  it) ending in a spin you can't block (roll). It **sinks into the flood**: your blade cuts only water, a fin circles you,
+  the water bulges where you stand, and it lunges up there. **Be up on a stone** and it strikes the rock and is stunned
+  (strike!). It swims to the far wall and raises **the tidal wall**, which runs the length of the nave: only a stone
+  breaks it. From phase 2, **the whirlpool** drags you toward its eye. As it loses (or as the fight drags on past 45
+  seconds), the water takes the stones one by one, outside in, until only the middle one is left.
+- Then General Caleb comes down: his question (the Imago Dei: rational, moral, relational beings who reflect God's
+  character and represent Him), the blessing (`chapel:2`), and his gauntlets by the altar (+4 attack, +4 defence, a new
+  Hands row on the Gear page). The west door goes out to Saltmere's churchyard (`Chapel Arrival 2`).
 
 ## Ironhold's people, all of them
 

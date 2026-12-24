@@ -150,6 +150,8 @@ public sealed class LuminarMenu : MonoBehaviour
             ("Shield", "The knight's shield", "Blue, with the gold cross. Guard (K / LB); a guard just as a blow lands is a parry."),
             LuminarStory.Flags.Contains("gear:miriam-armour") ? ("Armour", "Miriam's Breastplate", "+8 defence, +8 health. Forged by the General of Ironhold; given, not earned.")
                 : ("Armour", "Knight's plate over mail", "The cape, the plume, the crosses front and back."),
+            LuminarStory.Flags.Contains("gear:caleb-gauntlets") ? ("Hands", "Caleb's Gauntlets", "+4 attack, +4 defence. Worn bright from twenty years of ledgers; given back to hold people.")
+                : ("Hands", "Mailed gloves", "Plain, and cold in the mornings."),
         };
         string[,] tools = { { "staff", "The Shepherd's Staff", "General Aiden's crook. Sprint and jump to vault the chasms." },
                             { "hammer", "The Smith's Hammer", "Breaks a cracked wall. (Ironhold's.)" },

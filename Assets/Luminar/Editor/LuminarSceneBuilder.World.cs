@@ -153,6 +153,13 @@ public static partial class LuminarSceneBuilder
                 EditorBuildSettings.scenes = list.ToArray();
             }
             else Debug.LogWarning("Luminar: run menu 11 (Ironhold's sanctum) once, so the Deepcut's stair has a nave to climb into.");
+            if (System.IO.File.Exists($"{Root}/Scenes/SaltmereSanctum.unity"))
+            {
+                var list = new System.Collections.Generic.List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+                if (!list.Exists(s => s.path == $"{Root}/Scenes/SaltmereSanctum.unity")) list.Add(new EditorBuildSettingsScene($"{Root}/Scenes/SaltmereSanctum.unity", true));
+                EditorBuildSettings.scenes = list.ToArray();
+            }
+            else Debug.LogWarning("Luminar: run menu 13 (Saltmere's sanctum) once, so the sea-caves' stair has a nave to climb into.");
             interactor.points = usePoints.ToArray();
             knight.gameObject.AddComponent<LuminarFallGuard>();   // if you ever drop out of the world, back to solid ground
             var travel = knight.gameObject.AddComponent<LuminarTravelKeys>();
