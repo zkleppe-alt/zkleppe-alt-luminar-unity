@@ -6,7 +6,9 @@ using UnityEngine.SceneManagement;
 
 // The companion (the browser's pets.js, petfight.js and riding.js; KLK's PETS, PET_TREE and PET_CMD in
 // Resources/Story/pets.json from Tools/story/export_pets.py). "A faithful creature will walk with you. As it grows, it will
-// carry you across the land. Choose well." The first time the knight stands in the world without one, you choose:
+// carry you across the land. Choose well." A new knight, stepping out of Tobias the miller's door in Hearthvale, is met by
+// a hooded stranger who offers him his pick and vanishes (LuminarCompanionMeet; the other lines come later, from Eldan).
+// A knight already on the road without one (an older save) gets the same choice wherever he is:
 //  - Faithful (offence): Cub → Young Lion → Lion. It darts in and strikes beside you; command Pounce (a great leap that
 //    staggers). The Lion carries you at a gallop, faster than any horse.
 //  - Grace (support): Dove → Falcon → Great Dove. It mends you as you fight; command Mend (a quarter of your health).
@@ -97,7 +99,14 @@ public sealed class LuminarCompanion : MonoBehaviour
         float dt = Time.deltaTime;
         if (cd > 0f) cd -= dt; if (wall > 0f) wall -= dt; if (dart > 0f) dart -= dt;
         var line = Current;
-        if (line == null) { if (!choosing && Time.time - sceneSince > 2.5f && Ready()) OpenChoice(); return; }
+        if (line == null)
+        {
+            // a new knight meets the stranger outside Tobias's door (LuminarCompanionMeet); a knight already on the road (an
+            // older save) is caught up with wherever he is
+            bool onTheRoad = !LuminarStory.Flags.Contains("start:mill") && (knight.level > 1 || LuminarStory.Chapels > 0 || LuminarCompanionMeet.Here == null);
+            if (onTheRoad && !choosing && Time.time - sceneSince > 2.5f && Ready()) OfferChoice(null);
+            return;
+        }
         if (Time.time >= nextGrow) { nextGrow = Time.time + 1f; Grow(line); }
         if (steed == null || builtKey != line.key || builtForm != FormNow) { if (!(steed != null && steed.Rider != null)) Rebuild(); }
         if (steed == null) return;
@@ -269,8 +278,13 @@ public sealed class LuminarCompanion : MonoBehaviour
     }
 
     // ---------- choosing ----------
-    void OpenChoice()
+    Action chosen;
+    public bool Choosing => choosing;
+    public void OfferChoice(Action then)
     {
+        if (choosing || Current != null) { then?.Invoke(); return; }
+        knight = LuminarKnight.Main; if (knight == null) return;
+        chosen = then;
         choosing = true; pick = 0;
         if (knight.interactions != null) knight.interactions.ExternalLock = true;
         cursorBefore = Cursor.lockState; Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
@@ -283,10 +297,11 @@ public sealed class LuminarCompanion : MonoBehaviour
         LuminarStory.SetFlag("pet:" + l.key);
         int f = FormNow; LuminarStory.SetFlag("petform:" + f);
         var fm = l.forms[f];
-        LuminarJournal.Write("pet:chosen", "Luminar", $"A {fm.name} has taken up with me, and won't be shooed off. {l.desc}");
+        if (chosen == null) LuminarJournal.Write("pet:chosen", "Luminar", $"A {fm.name} has taken up with me on the road, and won't be shooed off. {l.desc}");
         LuminarJournal.Toast($"Your {fm.name} walks with you.  G: {l.cmd.name} in a fight.  It grows at levels 6 and 12.");
         LuminarProgress.Recalc(knight);
         if (LuminarGame.Current != null) LuminarGame.Current.Save();
+        var then = chosen; chosen = null; then?.Invoke();
     }
 
     static Texture2D white; GUIStyle titleS, label, small, head, button;
@@ -325,7 +340,7 @@ public sealed class LuminarCompanion : MonoBehaviour
         Rect p = new Rect(260, 110, 1400, 860);
         Fill(p, new Color(0.08f, 0.07f, 0.06f, 0.97f)); Fill(new Rect(p.x, p.y, p.width, 4), new Color(0.86f, 0.68f, 0.30f));
         GUI.Label(new Rect(p.x + 30, p.y + 18, 900, 50), "Choose your companion", titleS);
-        GUI.Label(new Rect(p.x + 30, p.y + 76, p.width - 60, 60), "A faithful creature will walk with you. As it grows, it will carry you across the land. Choose well.", label);
+        GUI.Label(new Rect(p.x + 30, p.y + 76, p.width - 60, 60), chosen != null ? "“The road can be a lonely one. Take your pick: as it grows, it will carry you across the land. Choose well.”" : "A faithful creature will walk with you. As it grows, it will carry you across the land. Choose well.", label);
         var starters = Array.FindAll(Lines, l => l.starter);
         for (int i = 0; i < starters.Length; i++)
         {

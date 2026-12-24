@@ -31,6 +31,7 @@ public sealed class LuminarGame : MonoBehaviour
     }
 
     public static LuminarGame Current { get; private set; }
+    public const string NewGameStart = "New Game Start (Tobias's)";
     public int slot = 1;
     public string firstQuest = "c1";
     public float autosaveSeconds = 60f;
@@ -74,7 +75,13 @@ public sealed class LuminarGame : MonoBehaviour
         if (first)
         {
             if (HasSave) Apply(Read(slot), knight, true);
-            else { LuminarStory.Reset(); LuminarJournal.Restore(null); LuminarStory.Begin(firstQuest); }   // a new game
+            else
+            {
+                LuminarStory.Reset(); LuminarJournal.Restore(null); LuminarStory.Begin(firstQuest);   // a new game
+                // he wakes at Tobias the miller's, in Hearthvale (as in the browser game); out of the door, someone is waiting
+                var bed = GameObject.Find(NewGameStart);
+                if (bed != null && knight != null) { Place(knight, bed.transform.position, bed.transform.eulerAngles.y); LuminarStory.SetFlag("start:mill"); LuminarJournal.Toast("You wake at Tobias the miller's house in Hearthvale."); }
+            }
         }
         else if (pending != null) Apply(pending, knight, false);
         pending = null;

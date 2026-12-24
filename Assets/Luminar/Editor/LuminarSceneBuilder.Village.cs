@@ -2017,6 +2017,38 @@ public static partial class LuminarSceneBuilder
         }
     }
 
+    // Tobias the miller's house: where a new knight wakes (LuminarGame finds the start by name), and outside its door the
+    // hooded stranger who offers him a companion (LuminarCompanionMeet)
+    static void TobiasDoor(Transform root, Dictionary<string, Vector3> places, Dictionary<string, Vector3> doors)
+    {
+        const string house = "The Miller's House";
+        if (!places.TryGetValue(house, out Vector3 c) || !doors.TryGetValue(house, out Vector3 d)) return;
+        Vector3 o = d - c; o.y = 0f; if (o.sqrMagnitude < 0.01f) return; o.Normalize();
+        float yaw = Quaternion.LookRotation(o).eulerAngles.y;
+        var start = new GameObject(LuminarGame.NewGameStart);
+        start.transform.SetParent(root, true);
+        start.transform.SetPositionAndRotation(d - o * 2.4f + Vector3.up * 1.0f, Quaternion.Euler(0, yaw, 0));   // in the hall, facing the door
+        var mark = new GameObject("Tobias's Door (the stranger)");
+        mark.transform.SetParent(root, true);
+        mark.transform.position = d;
+        var meet = mark.AddComponent<LuminarCompanionMeet>();
+        meet.door = mark.transform; meet.outward = o;
+        var who = MakeFolk("elder", "A hooded stranger", mark.transform, 7);
+        if (who != null)
+        {
+            who.transform.position = d + o * 4f;
+            // a long travelling cloak and its hood, in a deep forest green
+            Material cloak = Matte("Stranger Cloak", new Color(0.16f, 0.30f, 0.18f));
+            var hood = GameObject.CreatePrimitive(PrimitiveType.Sphere); hood.name = "Hood"; Object.DestroyImmediate(hood.GetComponent<Collider>());
+            hood.transform.SetParent(who.transform, false); hood.transform.localPosition = new Vector3(0, 1.68f, -0.07f); hood.transform.localScale = new Vector3(0.3f, 0.32f, 0.32f);
+            hood.GetComponent<Renderer>().sharedMaterial = cloak;
+            var robe = GameObject.CreatePrimitive(PrimitiveType.Cylinder); robe.name = "Cloak"; Object.DestroyImmediate(robe.GetComponent<Collider>());
+            robe.transform.SetParent(who.transform, false); robe.transform.localPosition = new Vector3(0, 0.95f, -0.08f); robe.transform.localScale = new Vector3(0.52f, 0.6f, 0.36f);
+            robe.GetComponent<Renderer>().sharedMaterial = cloak;
+            meet.stranger = who;
+        }
+    }
+
     // the patron at each inn's table plays dice, draughts and Lumenfyre (LuminarInnGames)
     static void GamesFor(LuminarUsePoint point, string who, string[] lines)
     {
@@ -2150,6 +2182,7 @@ public static partial class LuminarSceneBuilder
                     default: Yard(root, b, c, terrain); break;
                 }
             }
+            if (lay.village == "Hearthvale") TobiasDoor(root, places, doors);   // a new game wakes here; out of the door, the stranger with the companions
             // the town walls (the gates stand in them), and the rails
             float wallH = 7f;
             walkTops.Clear();

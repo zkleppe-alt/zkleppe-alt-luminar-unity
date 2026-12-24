@@ -1088,12 +1088,16 @@ The browser game's shop, smith and inn rules and prices (`systems.json`: EQUIP, 
 
 The browser's pets.js, petfight.js and riding.js, with KLK's data (`Tools/story/export_pets.py` → `Resources/Story/pets.json`).
 
-- **Choosing:** the first time the knight is out in the world without one (a new game, or an older save), a window offers the three starters:
-  - **Faithful** (offence): Cub → Young Lion → Lion.
-  - **Grace** (support): Dove → Falcon → Great Dove.
-  - **Steadfast** (defence): Turtle → Tortoise → Sea Dragon.
-
-  It's saved as the flag `pet:<line>`.
+- **Choosing (Zak's opening):**
+  - **Waking:** a new game wakes at Tobias the miller's house in Hearthvale (the marker `New Game Start (Tobias's)`, sets `start:mill`).
+  - **The stranger:** step out of his door and a hooded stranger in a forest-green cloak comes running up the lane and takes you aside (`LuminarCompanionMeet`, built at the door by menu 6). The road can be a lonely one, he says, and it helps to have a companion.
+  - **The choice:** he offers the three starters:
+    - **Faithful** (offence): Cub → Young Lion → Lion.
+    - **Grace** (support): Dove → Falcon → Great Dove.
+    - **Steadfast** (defence): Turtle → Tortoise → Sea Dragon.
+  - **His farewell:** once you pick, he says "Good luck, hero", hints that "the others will find their way to you, in time", and vanishes. There's a journal page, and the flags `pet:<line>` and `pet:met`.
+  - **Later:** the other two lines are meant to come from Eldan's quests (to come).
+  - **Older saves:** a knight already on the road with no companion is offered the choice wherever he is.
 - **Growing:** it grows at levels 6 and 12, with a toast and a journal page (`petform:<n>`). Each form lends its bonuses to the knight (the Lion gives +16 attack and 6% crit; the Great Dove gives +50 health and +50% healing; the Sea Dragon gives +20 defence, +35 health and 8% damage turned aside).
 - **At your heels:** it follows you; the small birds fly at your shoulder. It's built in code from rounded parts and moves its own legs, wings, tail and the dragon's segments. Each scene builds a fresh one beside you, and if you get too far away it finds you again.
 - **In a fight:**
