@@ -22,7 +22,7 @@ HOMES = {"log", "cottage"}
 # how far in front of a building its porch, steps or door yard reach (kept clear of everything else)
 FRONT = {"log": 3.4, "cottage": 2.0, "chapel": 4.0, "inn": 1.6, "keep": 2.5, "forge": 3.0, "hall": 2.0, "mine": 4.0, "tomb": 2.0}
 # what may stand on the square, cross a lane, or go without a level pad of its own
-SMALL = {"well", "stall", "stage", "tree", "board", "bridge", "banner", "anvil", "brazier", "cart", "rack", "barrels", "cactus", "jugs", "spices", "rugrack"}
+SMALL = {"well", "stall", "stage", "tree", "board", "bridge", "banner", "anvil", "brazier", "cart", "rack", "barrels", "cactus", "jugs", "spices", "rugrack", "wayside", "hives"}
 NO_PAD = SMALL | {"pasture", "mill", "sawmill", "slag", "mine", "headframe", "smelter", "ship", "boat", "pier", "slip", "grotto", "boardwalk", "racks", "crane", "ropebridge", "stones", "firering", "stairs"}
 
 
@@ -167,7 +167,7 @@ class Village:
         dx, dz = x - s["x"], z - s["z"]
         return abs(dx * r_[0] + dz * r_[1]) < s["w"] / 2 + pad and abs(dx * f_[0] + dz * f_[1]) < s["d"] / 2 + pad
 
-    def check(self, plot, far=(), wet_ok=("bridge", "mill", "sawmill", "smelter", "quay", "boat", "gate", "pier", "ship", "lighthouse", "breakwater", "slip", "grotto", "boardwalk", "crane", "barrels", "racks", "barrow"), road_ok=SMALL | {"bridge", "gate", "arch", "souk", "cardo", "arcade", "camel"}):
+    def check(self, plot, far=(), wet_ok=("bridge", "mill", "sawmill", "smelter", "quay", "boat", "gate", "pier", "ship", "lighthouse", "breakwater", "slip", "grotto", "boardwalk", "crane", "barrels", "racks", "barrow"), road_ok=SMALL | {"bridge", "gate", "arch", "souk", "cardo", "arcade", "camel", "pgate"}):
         P = self.problems
         for b in self.B:
             cs = self.corners(b)
@@ -183,7 +183,7 @@ class Village:
             if max(math.hypot(*p) for p in cs) > lim: P.append(f"{b['name']} reaches past the plot")
             if self.square and b["kind"] not in SMALL | {"yard", "apron", "platform"}:
                 if any(self.in_square(*p) for p in cs): P.append(f"{b['name']} intrudes on the square")
-        solid = [b for b in self.B if b["kind"] not in ("bridge", "banner", "yard", "apron", "camel", "palm", "platform", "arch")]
+        solid = [b for b in self.B if b["kind"] not in ("bridge", "banner", "yard", "apron", "camel", "palm", "platform", "arch", "cloister")]
         WATER = {"quay", "breakwater", "lighthouse", "boat", "ship", "pier", "boardwalk", "slip", "crane", "barrels", "racks", "stairs", "gate"}
         for i, a in enumerate(solid):
             for b in solid[i + 1:]:
@@ -199,7 +199,7 @@ class Village:
                     x, z = ax + (bx - ax) * t, az + (bz - az) * t
                     for b in self.B:
                         if b.get("deck", 0) > 0: continue
-                        if b["kind"] not in SMALL | {"pasture", "garden", "yard", "shed", "mine", "headframe", "gate", "yard", "apron", "platform", "quay", "boardwalk", "breakwater", "pier", "market", "souk", "palm", "camel", "terrace", "stairs", "arch", "cardo", "arcade"} and self.in_core(b, x, z, 0.6): hit.add(b["name"])
+                        if b["kind"] not in SMALL | {"pasture", "garden", "yard", "shed", "mine", "headframe", "gate", "yard", "apron", "platform", "quay", "boardwalk", "breakwater", "pier", "market", "souk", "palm", "camel", "terrace", "stairs", "arch", "cardo", "arcade", "pgate", "cloister"} and self.in_core(b, x, z, 0.6): hit.add(b["name"])
             if hit: P.append(f"lane {li} runs through {sorted(hit)}")
         for w in self.WALLS:
             pts = [tuple(p) for p in np.array(w["points"]).reshape(-1, 2)]

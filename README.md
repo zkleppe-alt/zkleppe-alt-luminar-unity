@@ -639,3 +639,17 @@ Menu 6 builds them all. The art is simple on purpose: every piece is the right s
 - Towers are open platforms at the walk's height that the walk runs across. Corner towers have a conical roof on posts, and the others have a brazier.
 - Gatehouses have flat tops at the walk's height with a crenellated outer parapet, so the walk carries on over every gate.
 
+
+## Crystalpeak (chapter 6): the monastery on the mountain
+
+Crystalpeak is now a quiet monastic village, not a mining town. It is lightly walled, unlike Hellgate's fortress across the valley.
+
+- **Gates:** the Pilgrims' Gate and the Lake Gate (kind `pgate`). Each is a single arch in a low granite wall, with a bell-cote and a bell-rope. Talking at the gate rings the bell for Brother Porter.
+- **The cloister** (`cloister`) wraps around the cathedral. Three two-storey ranges of cells with a striped arcade, a timber gallery you can walk on (stair in the west range), slate roofs under snow, and a low front wall with the gate arch.
+- **The Refuge Tower** (`refugetower`): plain and square, about 21 m. The door is a storey up a ladder, with the belfry at the top.
+- **Hermitages** (`hermitage`): cells cut into the cliff on the slopes above. Each has a hung balcony, and a ladder down where there's a drop.
+- **The Crystal Mine** (`adit`): the brothers' small mine in the cliff side. It has a timber portal, rails, a cart of crystal and blue light inside. Entering loads scene `CrystalpeakMine` at "Mine Adit Foot"; you come back out at "Crystal Mine Mouth". *The mine scene itself is the next piece.*
+- **Way of the cross:** seven wayside stations (`wayside`, `row` 1–7, each with its verse) along the path to the Lookout over the Lake (`lookout`).
+- **The rest:** herb garden, orchard, the brothers' hives (`hives`), and the Brothers' Crystal Stall.
+
+Builders are in `LuminarSceneBuilder.Mountain.cs`. Layout is in `Tools/world/villages/crystalpeak.py`, with plan `crystalpeak-layout.png`.

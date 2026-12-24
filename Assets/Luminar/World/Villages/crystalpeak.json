@@ -52,23 +52,67 @@
    "d": 0.4
   },
   {
+   "kind": "cloister",
+   "name": "The Cloister",
+   "x": 0.0,
+   "z": 34.0,
+   "yaw": 180.0,
+   "w": 48.0,
+   "d": 46.0
+  },
+  {
    "kind": "platform",
    "name": "The Cathedral Platform",
    "x": 2.0,
-   "z": 38.0,
+   "z": 36.0,
    "yaw": 180.0,
    "w": 22.0,
-   "d": 34.0
+   "d": 26.0
   },
   {
    "kind": "chapel",
    "name": "The Mountain Cathedral",
    "x": 2.0,
-   "z": 38.0,
+   "z": 36.0,
    "yaw": 180.0,
    "w": 15.2,
    "d": 22.4,
    "style": "cathedral"
+  },
+  {
+   "kind": "refugetower",
+   "name": "The Refuge Tower",
+   "x": -13.0,
+   "z": 47.0,
+   "yaw": 180.0,
+   "w": 6.5,
+   "d": 6.5,
+   "resident": "The bell-ringer",
+   "lines": [
+    "Seven storeys and one door, and that one up a ladder. The brothers built it for the raids, long ago. Now it holds the bell.",
+    "I ring the hours. Lauds at first light, vespers when the sun goes behind the peak. You'll hear it all the way down the Stair."
+   ]
+  },
+  {
+   "kind": "pgate",
+   "name": "The Pilgrims' Gate",
+   "x": -15.0,
+   "z": -28.5,
+   "yaw": 208.0,
+   "w": 5.0,
+   "d": 3.0,
+   "lines": [
+    "The Pilgrims' Gate. A bell-rope hangs by the arch: ring, and a brother comes."
+   ]
+  },
+  {
+   "kind": "pgate",
+   "name": "The Lake Gate",
+   "x": 38.0,
+   "z": -18.2,
+   "yaw": 115.6,
+   "w": 5.0,
+   "d": 3.0
   },
   {
    "kind": "cottage",
@@ -189,9 +233,9 @@
   {
    "kind": "cottage",
    "name": "The Abbot's Quarters",
-   "x": 32.0,
-   "z": 38.0,
-   "yaw": 220.0,
+   "x": 35.0,
+   "z": 42.0,
+   "yaw": 270.0,
    "w": 11.44,
    "d": 9.57,
    "style": "granite",
@@ -217,9 +261,9 @@
   {
    "kind": "cottage",
    "name": "The Pilgrim's Supply",
-   "x": 40.0,
-   "z": 4.0,
-   "yaw": 270.0,
+   "x": 42.0,
+   "z": 22.0,
+   "yaw": 220.0,
    "w": 11.44,
    "d": 9.57,
    "style": "granite",
@@ -228,6 +272,187 @@
     "Warm cloaks, climbing gear, blessed oil.",
     "Going up the Crystal Stair? Take the cloak. Don’t argue. Everyone argues and then comes back for the cloak."
    ]
+  },
+  {
+   "kind": "hermitage",
+   "name": "Brother Anselm's Cell",
+   "x": -56.0,
+   "z": 54.0,
+   "yaw": 115.0,
+   "w": 4.0,
+   "d": 3.6,
+   "small": false
+  },
+  {
+   "kind": "hermitage",
+   "name": "Brother Mark's Cell",
+   "x": -66.0,
+   "z": 38.0,
+   "yaw": 100.0,
+   "w": 4.0,
+   "d": 3.6,
+   "small": false
+  },
+  {
+   "kind": "hermitage",
+   "name": "The Hermit's Cave",
+   "x": -78.0,
+   "z": 62.0,
+   "yaw": 110.0,
+   "w": 4.0,
+   "d": 3.6,
+   "small": true
+  },
+  {
+   "kind": "hermitage",
+   "name": "The High Hermitage",
+   "x": -74.0,
+   "z": 80.0,
+   "yaw": 130.0,
+   "w": 4.0,
+   "d": 3.6,
+   "small": true
+  },
+  {
+   "kind": "adit",
+   "name": "The Crystal Mine",
+   "x": -72.0,
+   "z": -6.0,
+   "yaw": 90.0,
+   "w": 5.0,
+   "d": 4.0,
+   "lines": [
+    "A timbered adit into the cliff, a lantern on a nail, a rail running in. Blue light far down it.",
+    "The brothers' crystal mine. They carry the crystal down the Stair to sell in the markets of the plain."
+   ]
+  },
+  {
+   "kind": "wayside",
+   "name": "Station 1",
+   "x": 32.2,
+   "z": -0.5,
+   "yaw": 0.0,
+   "w": 1.0,
+   "d": 1.0,
+   "row": 1
+  },
+  {
+   "kind": "wayside",
+   "name": "Station 2",
+   "x": 39.2,
+   "z": 4.47,
+   "yaw": 0.0,
+   "w": 1.0,
+   "d": 1.0,
+   "row": 2
+  },
+  {
+   "kind": "wayside",
+   "name": "Station 3",
+   "x": 46.2,
+   "z": 8.8,
+   "yaw": 0.0,
+   "w": 1.0,
+   "d": 1.0,
+   "row": 3
+  },
+  {
+   "kind": "wayside",
+   "name": "Station 4",
+   "x": 53.2,
+   "z": 12.0,
+   "yaw": 0.0,
+   "w": 1.0,
+   "d": 1.0,
+   "row": 4
+  },
+  {
+   "kind": "wayside",
+   "name": "Station 5",
+   "x": 60.2,
+   "z": 13.9,
+   "yaw": 0.0,
+   "w": 1.0,
+   "d": 1.0,
+   "row": 5
+  },
+  {
+   "kind": "wayside",
+   "name": "Station 6",
+   "x": 67.2,
+   "z": 14.65,
+   "yaw": 0.0,
+   "w": 1.0,
+   "d": 1.0,
+   "row": 6
+  },
+  {
+   "kind": "wayside",
+   "name": "Station 7",
+   "x": 74.2,
+   "z": 14.71,
+   "yaw": 0.0,
+   "w": 1.0,
+   "d": 1.0,
+   "row": 7
+  },
+  {
+   "kind": "lookout",
+   "name": "The Lookout over the Lake",
+   "x": 78.0,
+   "z": 15.0,
+   "yaw": 90.0,
+   "w": 6.0,
+   "d": 4.0,
+   "lines": [
+    "A stone bench and a great plain cross at the edge, where the mountain falls away to the lake. Across the valley, black on the far peak: Hellgate.",
+    "“I will lift up mine eyes unto the hills, from whence cometh my help.” (Psalm 121:1)"
+   ]
+  },
+  {
+   "kind": "garden",
+   "name": "The Herb Garden",
+   "x": -26.0,
+   "z": -6.0,
+   "yaw": 90.0,
+   "w": 9.0,
+   "d": 7.0
+  },
+  {
+   "kind": "hives",
+   "name": "Beehives 1",
+   "x": 2.0,
+   "z": -46.0,
+   "yaw": 135.0,
+   "w": 2.4,
+   "d": 1.2
+  },
+  {
+   "kind": "hives",
+   "name": "Beehives 2",
+   "x": 6.0,
+   "z": -49.0,
+   "yaw": 135.0,
+   "w": 2.4,
+   "d": 1.2
+  },
+  {
+   "kind": "hives",
+   "name": "Beehives 3",
+   "x": 10.0,
+   "z": -52.0,
+   "yaw": 135.0,
+   "w": 2.4,
+   "d": 1.2
+  },
+  {
+   "kind": "stall",
+   "name": "The Brothers' Crystal Stall",
+   "x": 22.0,
+   "z": 8.0,
+   "yaw": 180.0,
+   "w": 5.44,
+   "d": 3.52
   },
   {
    "kind": "cottage",
@@ -399,16 +624,58 @@
    "points": [
     26.0,
     10.0,
-    28.15,
-    33.42
+    28.0,
+    30.0,
+    29.02,
+    42.0
+   ]
+  },
+  {
+   "points": [
+    12.0,
+    -10.0,
+    2.0,
+    6.0,
+    2.0,
+    16.0
+   ]
+  },
+  {
+   "points": [
+    28.0,
+    -2.0,
+    44.0,
+    4.0,
+    58.0,
+    12.0,
+    72.0,
+    13.0
+   ]
+  },
+  {
+   "points": [
+    -2.0,
+    -6.0,
+    -30.0,
+    -15.0,
+    -62.0,
+    -6.0
+   ]
+  },
+  {
+   "points": [
+    -6.0,
+    -12.0,
+    -15.0,
+    -28.0
    ]
   },
   {
    "points": [
     26.0,
-    -6.0,
-    34.22,
-    4.0
+    10.0,
+    38.28,
+    17.57
    ]
   },
   {
@@ -491,10 +758,10 @@
     "I keep the cathedral steps clear of snow, though its doors are barred. Somebody must be ready for when they open."
    ],
    "offset": [
-    4.0,
-    -23.0
+    5.0,
+    -21.0
    ],
-   "face": 350.1
+   "face": 346.6
   },
   {
    "name": "A brother",
@@ -509,6 +776,76 @@
     4.0
    ],
    "face": 236.3
+  },
+  {
+   "name": "Brother Porter",
+   "look": "brother",
+   "at": "The Pilgrims' Gate",
+   "lines": [
+    "Peace, knight. You came up the Stair? Then you've earned the gate. Ring as you leave, and I'll know to pray you down.",
+    "We have no soldiers. We have the cliff, and the door, and the Lord. It has been enough for three hundred years."
+   ],
+   "offset": [
+    4.0,
+    4.5
+   ],
+   "face": 218.7
+  },
+  {
+   "name": "Brother Cyprian",
+   "look": "brother",
+   "at": "The Crystal Mine",
+   "lines": [
+    "We cut a little crystal, enough for bread and lamp-oil. I carry it down the Stair myself; the traders in Dusthaven pay well for it.",
+    "“Surely there is a vein for the silver… But where shall wisdom be found?” (Job 28:1, 12) Not in the vein, knight. I look up from it now and then."
+   ],
+   "work": true,
+   "offset": [
+    8.0,
+    4.0
+   ],
+   "face": 243.4
+  },
+  {
+   "name": "Sister Agnes",
+   "look": "peasantF",
+   "at": "Beehives 2",
+   "lines": [
+    "The bees don't mind the cold if you don't. Thyme honey, from the high meadows. Taste."
+   ],
+   "work": true,
+   "offset": [
+    -3.0,
+    -4.0
+   ],
+   "face": 36.9
+  },
+  {
+   "name": "Brother Simeon at the stall",
+   "look": "brother",
+   "at": "The Brothers' Crystal Stall",
+   "lines": [
+    "Lamp-crystal for your lantern, knight; it takes the light and gives it back threefold. The proceeds keep the pilgrims' beds."
+   ],
+   "offset": [
+    0.0,
+    -3.0
+   ],
+   "face": 0.0
+  },
+  {
+   "name": "The hermit",
+   "look": "elder",
+   "at": "The Hermit's Cave",
+   "lines": [
+    "Forty years on this rock. People think I came up here to get away from them. I came up to pray for them without being interrupted.",
+    "Go down, knight. Your work is down there."
+   ],
+   "offset": [
+    2.44,
+    -0.89
+   ],
+   "face": 110.0
   },
   {
    "name": "A sister",
@@ -550,23 +887,46 @@
     "blend": 6.0
    },
    {
+    "name": "The Cloister",
+    "corners": [
+     [
+      25.0,
+      58.0
+     ],
+     [
+      25.0,
+      10.0
+     ],
+     [
+      -25.0,
+      58.0
+     ],
+     [
+      -25.0,
+      10.0
+     ]
+    ],
+    "blend": 5.0,
+    "level": 1.0
+   },
+   {
     "name": "The Cathedral Platform",
     "corners": [
      [
       14.0,
-      56.0
+      50.0
      ],
      [
       14.0,
-      20.0
+      22.0
      ],
      [
       -10.0,
-      56.0
+      50.0
      ],
      [
       -10.0,
-      20.0
+      22.0
      ]
     ],
     "blend": 5.0,
@@ -577,19 +937,86 @@
     "corners": [
      [
       10.6,
-      50.2
+      48.2
      ],
      [
       10.6,
-      21.8
+      19.8
      ],
      [
       -6.6,
-      50.2
+      48.2
      ],
      [
       -6.6,
-      21.8
+      19.8
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Refuge Tower",
+    "corners": [
+     [
+      -8.75,
+      51.25
+     ],
+     [
+      -8.75,
+      42.75
+     ],
+     [
+      -17.25,
+      51.25
+     ],
+     [
+      -17.25,
+      42.75
+     ]
+    ],
+    "blend": 5.0,
+    "level": 1.0
+   },
+   {
+    "name": "The Pilgrims' Gate",
+    "corners": [
+     [
+      -10.74,
+      -27.94
+     ],
+     [
+      -13.08,
+      -32.35
+     ],
+     [
+      -16.92,
+      -24.65
+     ],
+     [
+      -19.26,
+      -29.06
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Lake Gate",
+    "corners": [
+     [
+      37.26,
+      -13.96
+     ],
+     [
+      41.77,
+      -16.12
+     ],
+     [
+      34.23,
+      -20.28
+     ],
+     [
+      38.74,
+      -22.44
      ]
     ],
     "blend": 5.0
@@ -664,20 +1091,20 @@
     "name": "The Abbot's Quarters",
     "corners": [
      [
-      40.87,
-      38.11
+      40.78,
+      35.28
      ],
      [
-      32.14,
-      27.72
+      27.21,
+      35.28
      ],
      [
-      30.57,
-      46.75
+      40.78,
+      48.72
      ],
      [
-      21.85,
-      36.36
+      27.21,
+      48.72
      ]
     ],
     "blend": 5.0
@@ -686,20 +1113,178 @@
     "name": "The Pilgrim's Supply",
     "corners": [
      [
-      45.78,
-      -2.72
+      50.87,
+      22.11
      ],
      [
-      32.22,
-      -2.72
+      42.14,
+      11.72
      ],
      [
-      45.78,
-      10.72
+      40.57,
+      30.75
      ],
      [
-      32.22,
-      10.72
+      31.85,
+      20.36
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "Brother Anselm's Cell",
+    "corners": [
+     [
+      -57.27,
+      57.9
+     ],
+     [
+      -52.19,
+      55.54
+     ],
+     [
+      -59.81,
+      52.46
+     ],
+     [
+      -54.73,
+      50.1
+     ]
+    ],
+    "blend": 5.0,
+    "level": 12.2
+   },
+   {
+    "name": "Brother Mark's Cell",
+    "corners": [
+     [
+      -68.24,
+      41.44
+     ],
+     [
+      -62.72,
+      40.47
+     ],
+     [
+      -69.28,
+      35.53
+     ],
+     [
+      -63.76,
+      34.56
+     ]
+    ],
+    "blend": 5.0,
+    "level": 15.2
+   },
+   {
+    "name": "The Hermit's Cave",
+    "corners": [
+     [
+      -79.61,
+      65.78
+     ],
+     [
+      -74.34,
+      63.86
+     ],
+     [
+      -81.66,
+      60.14
+     ],
+     [
+      -76.39,
+      58.22
+     ]
+    ],
+    "blend": 5.0,
+    "level": 35.1
+   },
+   {
+    "name": "The High Hermitage",
+    "corners": [
+     [
+      -74.22,
+      84.1
+     ],
+     [
+      -69.93,
+      80.5
+     ],
+     [
+      -78.07,
+      79.5
+     ],
+     [
+      -73.78,
+      75.9
+     ]
+    ],
+    "blend": 5.0,
+    "level": 43.5
+   },
+   {
+    "name": "The Crystal Mine",
+    "corners": [
+     [
+      -75.0,
+      -2.5
+     ],
+     [
+      -69.0,
+      -2.5
+     ],
+     [
+      -75.0,
+      -9.5
+     ],
+     [
+      -69.0,
+      -9.5
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Lookout over the Lake",
+    "corners": [
+     [
+      75.0,
+      19.0
+     ],
+     [
+      81.0,
+      19.0
+     ],
+     [
+      75.0,
+      11.0
+     ],
+     [
+      81.0,
+      11.0
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Herb Garden",
+    "corners": [
+     [
+      -30.5,
+      -0.5
+     ],
+     [
+      -21.5,
+      -0.5
+     ],
+     [
+      -30.5,
+      -11.5
+     ],
+     [
+      -21.5,
+      -11.5
      ]
     ],
     "blend": 5.0
@@ -928,8 +1513,58 @@
     "points": [
      26.0,
      10.0,
-     28.15,
-     33.42
+     28.0,
+     30.0,
+     29.02,
+     42.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     12.0,
+     -10.0,
+     2.0,
+     6.0,
+     2.0,
+     16.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     28.0,
+     -2.0,
+     44.0,
+     4.0,
+     58.0,
+     12.0,
+     72.0,
+     13.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -2.0,
+     -6.0,
+     -30.0,
+     -15.0,
+     -62.0,
+     -6.0
+    ],
+    "inner": 2.2,
+    "outer": 5.5
+   },
+   {
+    "points": [
+     -6.0,
+     -12.0,
+     -15.0,
+     -28.0
     ],
     "inner": 2.2,
     "outer": 5.5
@@ -937,9 +1572,9 @@
    {
     "points": [
      26.0,
-     -6.0,
-     34.22,
-     4.0
+     10.0,
+     38.28,
+     17.57
     ],
     "inner": 2.2,
     "outer": 5.5
@@ -1007,14 +1642,34 @@
     6.3
    ],
    [
-    2.0,
-    38.0,
-    26.2
+    0.0,
+    34.0,
+    39.2
    ],
    [
     2.0,
-    38.0,
+    36.0,
+    23.0
+   ],
+   [
+    2.0,
+    36.0,
     19.5
+   ],
+   [
+    -13.0,
+    47.0,
+    10.6
+   ],
+   [
+    -15.0,
+    -28.5,
+    8.9
+   ],
+   [
+    38.0,
+    -18.2,
+    8.9
    ],
    [
     -40.0,
@@ -1032,14 +1687,104 @@
     11.5
    ],
    [
-    32.0,
-    38.0,
+    35.0,
+    42.0,
     13.5
    ],
    [
-    40.0,
-    4.0,
+    42.0,
+    22.0,
     13.5
+   ],
+   [
+    -56.0,
+    54.0,
+    8.7
+   ],
+   [
+    -66.0,
+    38.0,
+    8.7
+   ],
+   [
+    -78.0,
+    62.0,
+    8.7
+   ],
+   [
+    -74.0,
+    80.0,
+    8.7
+   ],
+   [
+    -72.0,
+    -6.0,
+    9.2
+   ],
+   [
+    32.2,
+    -0.5,
+    6.7
+   ],
+   [
+    39.2,
+    4.5,
+    6.7
+   ],
+   [
+    46.2,
+    8.8,
+    6.7
+   ],
+   [
+    53.2,
+    12.0,
+    6.7
+   ],
+   [
+    60.2,
+    13.9,
+    6.7
+   ],
+   [
+    67.2,
+    14.7,
+    6.7
+   ],
+   [
+    74.2,
+    14.7,
+    6.7
+   ],
+   [
+    78.0,
+    15.0,
+    9.6
+   ],
+   [
+    -26.0,
+    -6.0,
+    11.7
+   ],
+   [
+    2.0,
+    -46.0,
+    7.3
+   ],
+   [
+    6.0,
+    -49.0,
+    7.3
+   ],
+   [
+    10.0,
+    -52.0,
+    7.3
+   ],
+   [
+    22.0,
+    8.0,
+    9.2
    ],
    [
     8.0,
@@ -1086,7 +1831,10 @@
     58.6,
     8.0
    ]
-  ]
+  ],
+  "ridges": [],
+  "trenches": [],
+  "pits": []
  },
  "trees": [
   [
@@ -1115,18 +1863,8 @@
    "Pine"
   ],
   [
-   -54.54,
-   -9.83,
-   "Pine"
-  ],
-  [
    25.48,
    64.6,
-   "Pine"
-  ],
-  [
-   81.9,
-   15.67,
    "Pine"
   ],
   [
@@ -1158,6 +1896,66 @@
    78.86,
    -9.78,
    "Pine"
+  ],
+  [
+   82.86,
+   40.94,
+   "Pine"
+  ],
+  [
+   51.45,
+   47.1,
+   "Pine"
+  ],
+  [
+   -4.7,
+   -58.15,
+   "Orchard"
+  ],
+  [
+   -3.85,
+   -50.54,
+   "Orchard"
+  ],
+  [
+   -22.33,
+   -56.49,
+   "Orchard"
+  ],
+  [
+   -17.28,
+   -51.41,
+   "Orchard"
+  ],
+  [
+   -10.92,
+   -60.23,
+   "Orchard"
+  ],
+  [
+   -11.14,
+   -53.77,
+   "Orchard"
+  ],
+  [
+   -13.44,
+   -46.5,
+   "Orchard"
+  ],
+  [
+   -7.69,
+   -44.34,
+   "Orchard"
+  ],
+  [
+   -17.89,
+   -61.55,
+   "Orchard"
+  ],
+  [
+   -26.26,
+   -61.87,
+   "Orchard"
   ]
  ],
  "chapel": {

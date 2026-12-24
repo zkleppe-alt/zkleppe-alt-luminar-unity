@@ -1,4 +1,6 @@
-"""Crystalpeak for the new world: the browser's mountain hold (villages.py CRYSTALPEAK, engine/crystalpeak.js V378) on its
+"""Crystalpeak for the new world: the monastery on the mountain (Zak, Dec 2026: "lightly fortified, but more monastic and
+quiet, a serene mountaintop village", against Hellgate's fortress across the valley; after Sinai, Athos, Rila, Meteora).
+Over the browser's mountain hold (villages.py CRYSTALPEAK, engine/crystalpeak.js V378) on its
 saddle high on the mountain, the Crystal Lake below it to the east, the cliff behind it to the north and west.
 
 The plan (chapter 6):
@@ -7,6 +9,12 @@ The plan (chapter 6):
   terraces stepping down the mountain to the south-east, and the Terrace-Farmer's house over them; at the town's western
   end the snowmelt falls off the cliff into a pool, and behind the falling water a cave goes down into the crypts.
   Up the lift (world: the Crystalpeak Lift) on the ledge under the summit, the hot spring steams beside the Warm Hearth.
+Monastic, not fortified: the Pilgrims' Gate where the Crystal Stair comes up (one arch, a bell-rope, a porter; the
+cliffs are the walls), the Lake Gate on the east road; the cloister round the cathedral (Rila's: two storeys of cells
+behind arcades and a wooden gallery), the refuge tower in its corner with the bell; cells cut into the cliff with
+timber balconies over the drop (Athos), hermits' caves high on the rock up their ladders (Meteora); herb gardens,
+beehives and the orchard on the terraces; the stations of the cross along the path out to the lookout over the lake;
+and in the west cliff the brothers' little crystal mine, whose crystal they carry down to sell in the markets.
 Run it, then build_world.py, then draw_plan.py crystalpeak.
 """
 import math
@@ -23,17 +31,48 @@ add("board", "The Notice Board", 24.0, -8.0, 0, 1.8, 0.3)
 for i, x_ in enumerate((-1.0, 25.0)):
     add("banner", f"Plaza Banner {i + 1}", x_, 9.5, 180, 0.4, 0.4)
 
-# --- the Mountain Cathedral on its platform against the rock ---
-add("platform", "The Cathedral Platform", 2.0, 38.0, 180, 22.0, 34.0, level=2.0)
-add("chapel", "The Mountain Cathedral", 2.0, 38.0, 180, 9.5, 14.0, style="cathedral")
+# --- the Mountain Cathedral on its platform, in the cloister (Rila's): cells round three sides, the refuge tower ---
+add("cloister", "The Cloister", 0.0, 34.0, 180, 48.0, 46.0, level=1.0)
+add("platform", "The Cathedral Platform", 2.0, 36.0, 180, 22.0, 26.0, level=2.0)
+add("chapel", "The Mountain Cathedral", 2.0, 36.0, 180, 9.5, 14.0, style="cathedral")
+add("refugetower", "The Refuge Tower", -13.0, 47.0, 180, 6.5, 6.5, level=1.0, resident="The bell-ringer", lines=[
+    "Seven storeys and one door, and that one up a ladder. The brothers built it for the raids, long ago. Now it holds the bell.",
+    "I ring the hours. Lauds at first light, vespers when the sun goes behind the peak. You'll hear it all the way down the Stair."])
+
+# --- the gates: the Pilgrims' Gate at the head of the Crystal Stair, the Lake Gate on the east road (one arch each; the
+# cliffs and the drop are the walls) ---
+add("pgate", "The Pilgrims' Gate", -15.0, -28.5, 208.0, 5.0, 3.0, lines=["The Pilgrims' Gate. A bell-rope hangs by the arch: ring, and a brother comes."])
+add("pgate", "The Lake Gate", 38.0, -18.2, 115.6, 5.0, 3.0)
 
 # --- houses cut into the rock on the west, and the Abbot's beside the cathedral ---
 add("cottage", "The Guide's Cave-House", -40.0, 28.0, 100, 5.5, 4.0, style="granite")
 add("cottage", "The Herbalist's Cave-House", -42.0, 6.0, 90, 5.5, 4.0, style="granite")
 add("cottage", "The Monk's Cell", -32.0, 48.0, 140, 4.0, 3.4, style="granite")
-add("cottage", "The Abbot's Quarters", 32.0, 38.0, 220, 5.5, 4.6, style="granite")
-add("cottage", "The Pilgrim's Supply", 40.0, 4.0, 270, 5.5, 4.6, style="granite", resident="The quartermaster",
+add("cottage", "The Abbot's Quarters", 35.0, 42.0, 270, 5.5, 4.6, style="granite")
+add("cottage", "The Pilgrim's Supply", 42.0, 22.0, 220, 5.5, 4.6, style="granite", resident="The quartermaster",
     lines=["Warm cloaks, climbing gear, blessed oil.", "Going up the Crystal Stair? Take the cloak. Don’t argue. Everyone argues and then comes back for the cloak."])
+
+# --- the brothers' cells cut into the west cliff, timber balconies hanging over the drop (Athos), and the hermits' caves
+# high on the rock up their ladders (Meteora) ---
+for i, (x_, z_, y_, nm) in enumerate([(-56.0, 54.0, 115, "Brother Anselm's Cell"), (-66.0, 38.0, 100, "Brother Mark's Cell"),
+                                      (-78.0, 62.0, 110, "The Hermit's Cave"), (-74.0, 80.0, 130, "The High Hermitage")]):
+    add("hermitage", nm, x_, z_, y_, 4.0, 3.6, level=round(v.ground(x_, z_) - 0.8, 1), small=(i >= 2))
+# --- the brothers' crystal mine: a timbered adit into the west cliff (the crystal goes down the Stair to the markets) ---
+add("adit", "The Crystal Mine", -72.0, -6.0, 90, 5.0, 4.0, lines=[
+    "A timbered adit into the cliff, a lantern on a nail, a rail running in. Blue light far down it.",
+    "The brothers' crystal mine. They carry the crystal down the Stair to sell in the markets of the plain."])
+# --- the stations of the cross along the path out to the lookout over the lake ---
+for i in range(7):
+    t = i / 6.0; x_, z_ = 30.0 + 42.0 * t, -2.0 + 15.0 * t + math.sin(t * 3.1) * 5.0
+    add("wayside", f"Station {i + 1}", x_ + 2.2, z_ + 1.5, 0, 1.0, 1.0, row=i + 1)
+add("lookout", "The Lookout over the Lake", 78.0, 15.0, 90, 6.0, 4.0, lines=[
+    "A stone bench and a great plain cross at the edge, where the mountain falls away to the lake. Across the valley, black on the far peak: Hellgate.",
+    "“I will lift up mine eyes unto the hills, from whence cometh my help.” (Psalm 121:1)"])
+# --- the herb garden by the herbalist's, and beehives on the terraces ---
+add("garden", "The Herb Garden", -26.0, -6.0, 90, 9.0, 7.0)
+for i, (x_, z_) in enumerate([(2.0, -46.0), (6.0, -49.0), (10.0, -52.0)]):
+    add("hives", f"Beehives {i + 1}", x_, z_, 135, 2.4, 1.2)
+add("stall", "The Brothers' Crystal Stall", 22.0, 8.0, 180, 3.4, 2.2)
 
 # --- the terraces stepping down to the south-east, the farmer's house over them ---
 add("cottage", "The Terrace-Farmer's House", 8.0, -34.0, 330, 5.0, 4.6, style="granite")
@@ -62,8 +101,12 @@ v.LANES = [
     [(-2, 8), (-20, 14), DOOR("The Herbalist's Cave-House", 1.2)],
     [(-20, 14), (-28, 28), DOOR("The Guide's Cave-House", 1.2)],
     [(-28, 28), (-22, 44), DOOR("The Monk's Cell", 1.2)],
-    [(26, 10), DOOR("The Abbot's Quarters", 1.2)],
-    [(26, -6), DOOR("The Pilgrim's Supply", 1.0)],
+    [(26, 10), (28, 30), DOOR("The Abbot's Quarters", 1.2)],
+    [(12, -10), (2, 6), (2, 16)],                                                                     # through the cloister gate to the cathedral steps
+    [(28, -2), (44, 4), (58, 12), (72, 13)],                                                          # the stations, out to the lookout
+    [(-2, -6), (-30, -15), (-62, -6)],                                                                 # out to the mine
+    [(-6, -12), (-15, -28)],                                                                          # down to the Pilgrims' Gate
+    [(26, 10), DOOR("The Pilgrim's Supply", 1.0)],
     [(6, -10), DOOR("The Terrace-Farmer's House", 1.2)],
     [(22, -10), (26, -34), (38, -56), (48, -66), (58, -78)],                                          # down to the terraces
     [(-20, 14), (-40, 18), (-56, 22), (-62, 22)],                                                     # to the falls
@@ -77,8 +120,19 @@ v.folk("Pilgrim Silas", "elder", "The Plaza Fountain", near=(-4.0, 4.0), face_to
 v.folk("Little Jesse", "child", "Behind the Falls", near=(-54.0, 18.0), face_to=(-70, 22), lines=[
     "I threw a snowball through the waterfall and it didn’t splash — it went THUNK! Like it hit a door! There’s a cave back there, I know it."],
     after=["I went behind the waterfall with Brother Ammon! There’s a cave, and steps, and it’s FREEZING."])
-v.folk("Brother Ezekiel", "brother", "The Mountain Cathedral", near=(6.0, 15.0), face_to=(2, 38), lines=["I keep the cathedral steps clear of snow, though its doors are barred. Somebody must be ready for when they open."])
+v.folk("Brother Ezekiel", "brother", "The Mountain Cathedral", near=(7.0, 15.0), face_to=(2, 36), lines=["I keep the cathedral steps clear of snow, though its doors are barred. Somebody must be ready for when they open."])
 v.folk("A brother", "brother", "The Plaza Fountain", near=(18.0, 4.0), face_to=(12, 0), lines=["Peace be upon your journey, knight.", "Soak in the spring up the lift — it will mend your wounds."])
+v.folk("Brother Porter", "brother", "The Pilgrims' Gate", near=(-11.0, -24.0), face_to=(-15, -29), lines=[
+    "Peace, knight. You came up the Stair? Then you've earned the gate. Ring as you leave, and I'll know to pray you down.",
+    "We have no soldiers. We have the cliff, and the door, and the Lord. It has been enough for three hundred years."])
+v.folk("Brother Cyprian", "brother", "The Crystal Mine", near=(-64.0, -2.0), face_to=(-72, -6), work=True, lines=[
+    "We cut a little crystal, enough for bread and lamp-oil. I carry it down the Stair myself; the traders in Dusthaven pay well for it.",
+    "“Surely there is a vein for the silver… But where shall wisdom be found?” (Job 28:1, 12) Not in the vein, knight. I look up from it now and then."])
+v.folk("Sister Agnes", "peasantF", "Beehives 2", near=(3.0, -53.0), face_to=(6, -49), work=True, lines=["The bees don't mind the cold if you don't. Thyme honey, from the high meadows. Taste."])
+v.folk("Brother Simeon at the stall", "brother", "The Brothers' Crystal Stall", near=(22.0, 5.0), face_to=(22, 8), lines=["Lamp-crystal for your lantern, knight; it takes the light and gives it back threefold. The proceeds keep the pilgrims' beds."])
+v.folk("The hermit", "elder", "The Hermit's Cave", near=v.local(v.get("The Hermit's Cave"), 0.0, 2.6), face_to=v.local(v.get("The Hermit's Cave"), 0.0, 8.0), lines=[
+    "Forty years on this rock. People think I came up here to get away from them. I came up to pray for them without being interrupted.",
+    "Go down, knight. Your work is down there."])
 v.folk("A sister", "peasantF", "The Plaza Fountain", near=(16.0, -5.0), face_to=(12, 0), lines=["The cold teaches patience. The spring teaches mercy."])
 
 # --- inside the homes ---
@@ -115,5 +169,6 @@ for f_ in v.FOLK:
 
 v.clear += [[round(LIFT[0], 1), round(LIFT[1], 1), 8.0]]
 v.plant("Pine", 14, 50, 110, test=lambda x, z: z > -10 and math.hypot(x - LIFT[0], z - LIFT[1]) > 10)
-v.check(plot=100, far={"pool": 130, "inn": 130, "terrace": 120, "falls": 110})
+v.plant("Orchard", 10, 0, 100, spot=lambda r: (r.uniform(-30, 0), r.uniform(-62, -44)))
+v.check(plot=100, far={"pool": 130, "inn": 130, "terrace": 120, "falls": 110, "hermitage": 125})
 v.write()

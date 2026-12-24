@@ -2073,6 +2073,14 @@ public static partial class LuminarSceneBuilder
                     case "cactus": Cactus(root, b, c, terrain); break;
                     case "jugs": Jugs(root, b, c, terrain); break;
                     case "cardo": Cardo(root, b, c, terrain, wallLayer); break;
+                    case "pgate": PilgrimGate(root, b, c, terrain, wallLayer, points); break;
+                    case "cloister": Cloister(root, b, c, terrain, wallLayer); break;
+                    case "refugetower": RefugeTower(root, b, c, terrain, wallLayer, points); break;
+                    case "hermitage": Hermitage(root, b, c, terrain, wallLayer, points); break;
+                    case "adit": Adit(root, b, c, terrain, wallLayer, points); break;
+                    case "wayside": Wayside(root, b, c, terrain, points); break;
+                    case "lookout": Lookout(root, b, c, terrain, points); break;
+                    case "hives": Hives(root, b, c, terrain); break;
                     case "arcade": Arcade(root, b, c, terrain, wallLayer); break;
                     case "citadel": Citadel(root, b, c, terrain, wallLayer, points); break;
                     case "spices": Spices(root, b, c, terrain); break;
