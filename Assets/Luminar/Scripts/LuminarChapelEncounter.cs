@@ -13,7 +13,7 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
 
     // which chapel this is (the defaults are Hearthvale's, so the old sanctum scene needs nothing new)
     public int chapelIndex = 0;
-    public int style = 0;                                // 0 the Shadow Imp, 1 the Iron Wraith, 2 the Tide Specter, 3 the Root Fiend
+    public int style = 0;                                // 0 the Shadow Imp, 1 the Iron Wraith, 2 the Tide Specter, 3 the Root Fiend, 4 the Ember Hollow
     public string bossName = "Shadow Imp";
     public string generalName = "General Aiden";
     public string townName = "Hearthvale";
@@ -41,11 +41,15 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
     public Transform mound;                              // the earth heaving where it tunnels
     public LuminarClaw[] shoots;                         // its shoots (put up behind you; each one alive feeds it)
     public Vector3[] shootSpots;                         // where a shoot can come up
+    public Transform[] flames;                           // the Ember Hollow's nave: fire left on the floor (a pool, reused)
+    public Transform[] embers;                           // where the embers will fall (glowing marks)
+    public Transform[] grain;                            // the stacks of grain-sacks: cover from its breath, until they burn ("Sacks", "Fire", "Ash" under each)
+    public Vector3 arenaMin, arenaMax;                   // the nave's floor (it circles over it; y is the floor)
     public string BossName => bossName;
     public string GeneralName => generalName;
     public string EarnedRewardId => Cleansed ? rewardId : ""; // Session flag, not an inventory entry.
-    public string MissWord => style == 1 && Ghostly ? "passes through" : style == 2 && Ghostly ? "cuts only water" : style == 3 && Ghostly ? "bites earth" : "braced";
-    public bool Ghostly => (style == 1 && InFight && (beat == Beat.Approach || beat == Beat.Roar)) || ((style == 2 || style == 3) && InFight && sunk);
+    public string MissWord => style == 1 && Ghostly ? "passes through" : style == 2 && Ghostly ? "cuts only water" : style == 3 && Ghostly ? "bites earth" : style == 4 && Ghostly ? "can't reach it" : "braced";
+    public bool Ghostly => (style == 1 && InFight && (beat == Beat.Approach || beat == Beat.Roar)) || ((style == 2 || style == 3) && InFight && sunk) || (style == 4 && InFight && airborne);
 
     public Transform Guardian => guardianHealth == null ? null : guardianHealth.transform;
     public bool InFight => stage == Stage.Fight;
@@ -90,6 +94,7 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
         foreach (var fx in new[] { fin, wave, pool, mound }) if (fx != null) fx.gameObject.SetActive(false);
         if (spikes != null) foreach (var sp in spikes) if (sp != null) sp.gameObject.SetActive(false);
         if (shoots != null) foreach (var sh in shoots) if (sh != null) sh.gameObject.SetActive(false);
+        HideFire();
         bool free = LuminarStory.Flags.Contains("chapel:" + chapelIndex);   // back again, after: the chapel is already free
         if (chainedGeneral != null) chainedGeneral.SetActive(!free);
         if (freedGeneral != null) freedGeneral.SetActive(free);
@@ -130,6 +135,7 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
         if (style == 1) { WraithUpdate(Time.deltaTime); return; }
         if (style == 2) { TideUpdate(Time.deltaTime); return; }
         if (style == 3) { RootUpdate(Time.deltaTime); return; }
+        if (style == 4) { FireUpdate(Time.deltaTime); return; }
 
         float dt = Time.deltaTime;
         timer -= dt;
@@ -199,7 +205,7 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
     public int ReceiveSword(int damage)
     {
         if (!CanTarget || beat == Beat.Roar || Time.time < nextSword) return 0;
-        if (Ghostly) { Status = style == 3 ? "Your blade bites only earth. Wait for it to come up." : style == 2 ? "Your blade cuts only water. Wait for it to rise." : "The blade passes through it. It's only solid while it acts: strike as it swings, or as it recovers."; return 0; }
+        if (Ghostly) { Status = style == 4 ? "It's high over the hall, out of reach. Watch for the burning line." : style == 3 ? "Your blade bites only earth. Wait for it to come up." : style == 2 ? "Your blade cuts only water. Wait for it to rise." : "The blade passes through it. It's only solid while it acts: strike as it swings, or as it recovers."; return 0; }
         if (beat == Beat.Stagger) damage = Mathf.RoundToInt(damage * 1.5f);
         if (!guardianHealth.Hurt(damage)) return 0;
         nextSword = Time.time + (beat == Beat.Approach || beat == Beat.Tell ? 0.65f : 0.20f);
@@ -212,6 +218,7 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
             foreach (var fx in new[] { fin, wave, pool, mound }) if (fx != null) fx.gameObject.SetActive(false);
             if (spikes != null) foreach (var sp in spikes) if (sp != null) sp.gameObject.SetActive(false);
             if (shoots != null) foreach (var sh in shoots) if (sh != null) sh.gameObject.SetActive(false);   // its shoots wither with it
+            HideFire();
             if (chainedGeneral != null) chainedGeneral.SetActive(false);   // the chains break, and she comes down
             if (freedGeneral != null) freedGeneral.SetActive(true);
             stage = Stage.Trial;
@@ -890,5 +897,359 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
         stepIndex++;
         if (stepIndex < FistCount) { FistStep(quick, delta); return; }
         rmove = RMove.None; Enter(Beat.Recover, 56f / 60f); Status = "It drags its fists back. Strike!";
+    }
+
+    // ---------- the Ember Hollow (Dusthaven, bossfight.js chapel 4, bossmove.js V317 and guardians.js) ----------
+    // A burning, winged husk: an obsidian shell with a furnace where the heart should be. On the ground, its claws (two
+    // rakes and a slam you can't block; then three and a breath; then a breath and a spin) and the flame breath, a cone you
+    // can't block: get behind it, or put a stack of grain between you (the grain takes the fire for you, and burns).
+    // Then it beats up into the air and circles high over the hall, out of reach. A burning line is drawn across the floor
+    // through where you stand; it swoops down it low, a sheet of fire under it, leaving flames behind and setting any grain
+    // it passes alight. One run, then two, then three; after the last its furnace overheats and it comes down at the end
+    // of the run, steaming, open: strike it then. From phase 2 the embers fall where you stand. As the grain burns there
+    // is less and less to stand behind.
+    enum FMove { None, Claws, Breath, Rain }
+    FMove fmove; string fstate = ""; bool airborne; int runsLeft; float fAlt, flyAng, flameDrop, flameHurtAt, swoopCool = 6f;
+    Vector3 runDir, runEnd, runTarget, aimAt, groundAt; bool runHit;
+    float[] flameLife; int flameNext; int[] grainState; float[] grainT; bool grainTold;
+
+    void HideFire()
+    {
+        if (flames != null) foreach (var f in flames) if (f != null) f.gameObject.SetActive(false);
+        if (embers != null) foreach (var e in embers) if (e != null) e.gameObject.SetActive(false);
+    }
+
+    Vector3 Centre => (arenaMin + arenaMax) * 0.5f;
+    Vector3 Clamp(Vector3 p) => new Vector3(Mathf.Clamp(p.x, arenaMin.x + 1f, arenaMax.x - 1f), p.y, Mathf.Clamp(p.z, arenaMin.z + 1f, arenaMax.z - 1f));
+    static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0, v.z);
+
+    void FlameAt(Vector3 p)
+    {
+        if (flames == null || flames.Length == 0) return;
+        if (flameLife == null) flameLife = new float[flames.Length];
+        int i = flameNext++ % flames.Length;
+        flames[i].gameObject.SetActive(true); flames[i].position = new Vector3(p.x, arenaMin.y, p.z); flameLife[i] = 4.5f;
+        GrainIgnite(p, 1.0f);
+    }
+
+    void FlameTick(float dt)
+    {
+        if (flames == null || flameLife == null) return;
+        Vector3 k = player.transform.position;
+        for (int i = 0; i < flames.Length; i++)
+        {
+            if (flames[i] == null || !flames[i].gameObject.activeSelf) continue;
+            flameLife[i] -= dt;
+            float s = Mathf.Clamp01(flameLife[i] / 4.5f);
+            flames[i].localScale = new Vector3(0.7f + s * 0.5f, (0.5f + s * 0.7f) * (1f + Mathf.Sin(Time.time * 11f + i) * 0.2f), 0.7f + s * 0.5f);
+            if (flameLife[i] <= 0f) { flames[i].gameObject.SetActive(false); continue; }
+            if (Time.time > flameHurtAt && Flat(k - flames[i].position).magnitude < 0.75f && Mathf.Abs(k.y - arenaMin.y) < 1f)
+            { flameHurtAt = Time.time + 0.75f; Hit(0.45f, true); Status = "Burning! Get off the fire."; }
+        }
+    }
+
+    void GrainInit()
+    {
+        if (grainState != null || grain == null) return;
+        grainState = new int[grain.Length]; grainT = new float[grain.Length];
+    }
+
+    void GrainIgnite(Vector3 p, float r)
+    {
+        GrainInit(); if (grain == null) return;
+        for (int i = 0; i < grain.Length; i++)
+        {
+            if (grain[i] == null || grainState[i] != 0 || Flat(grain[i].position - p).magnitude > r) continue;
+            grainState[i] = 1; grainT[i] = 1.6f;
+            var f = grain[i].Find("Fire"); if (f != null) f.gameObject.SetActive(true);
+        }
+    }
+
+    void GrainTick(float dt)
+    {
+        GrainInit(); if (grain == null) return;
+        bool any = false, changed = false;
+        for (int i = 0; i < grain.Length; i++)
+        {
+            if (grain[i] == null) continue;
+            if (grainState[i] == 1)
+            {
+                grainT[i] -= dt;
+                var sacks = grain[i].Find("Sacks"); if (sacks != null) sacks.localScale = Vector3.one * Mathf.Max(0.2f, grainT[i] / 1.6f);
+                if (grainT[i] <= 0f)
+                {
+                    grainState[i] = 2; changed = true;
+                    if (sacks != null) sacks.gameObject.SetActive(false);
+                    var f = grain[i].Find("Fire"); if (f != null) f.gameObject.SetActive(false);
+                    var a = grain[i].Find("Ash"); if (a != null) a.gameObject.SetActive(true);
+                }
+            }
+            if (grainState[i] == 0) any = true;
+        }
+        if (changed && !any && !grainTold) { grainTold = true; LuminarJournal.Toast("There is nothing left to stand behind. Only the stone at the head of the hall."); }
+    }
+
+    int GrainBetween(Vector3 a, Vector3 b)   // a stack of grain standing between the two, on the floor
+    {
+        GrainInit(); if (grain == null) return -1;
+        Vector3 ab = Flat(b - a); float L = ab.magnitude; if (L < 0.01f) return -1; ab /= L;
+        for (int i = 0; i < grain.Length; i++)
+        {
+            if (grain[i] == null || grainState[i] != 0) continue;
+            Vector3 r = Flat(grain[i].position - a); float t = Vector3.Dot(r, ab);
+            if (t > 0.4f && t < L - 0.2f && (r - ab * t).magnitude < 0.75f) return i;
+        }
+        return -1;
+    }
+
+    // the breath: a cone in front of it; behind a stack of grain you're spared, and the grain burns
+    void Breath(float reach)
+    {
+        if (lashLine != null) lashLine.gameObject.SetActive(false);
+        Vector3 d = Flat(player.transform.position - Guardian.position);
+        Vector3 local = Quaternion.Inverse(Guardian.rotation) * d;
+        for (int k = 1; k <= 4; k++) FlameAt(Guardian.position + Guardian.forward * (reach * k / 4.5f) + Guardian.right * ((k % 2 == 0 ? 0.6f : -0.6f) * k / 4f));
+        bool inCone = local.z > 0.2f && local.z <= reach && Vector3.Angle(Guardian.forward, d) <= 28f;
+        int g = inCone ? GrainBetween(Guardian.position, player.transform.position) : -1;
+        if (g >= 0) { GrainIgnite(grain[g].position, 0.3f); Status = "The grain takes the fire for you, and burns."; }
+        else if (inCone) { Hit(1.3f, true); Status = "The breath catches you!"; }
+        else Status = "The fire rolls past you. Strike!";
+    }
+
+    void FireUpdate(float dt)
+    {
+        timer -= dt; swoopCool -= dt;
+        GrainTick(dt); FlameTick(dt);
+        float hp = (float)guardianHealth.HP / guardianHealth.maxHP;
+        if (hp < 0.35f) enraged = true;
+        if (Phase < 3 && hp < (Phase == 1 ? 0.66f : 0.33f) && beat != Beat.Tell && beat != Beat.Roar && !airborne && fstate == "")
+        {
+            Phase++; fmove = FMove.None; Enter(Beat.Roar, 84f / 60f);
+            Status = Phase == 2 ? "Phase 2: Embers fall. The grain will burn!" : "Phase 3: It is all fire now!";
+        }
+        if (airborne) { AirUpdate(dt); return; }
+        Vector3 delta = player.transform.position - Guardian.position;
+        float height = Mathf.Abs(delta.y); delta.y = 0f;
+        float gap = delta.magnitude;
+        float quick = Phase == 3 ? 0.85f : 1f;
+        Vector3 step = Vector3.zero;
+
+        switch (beat)
+        {
+            case Beat.Approach:
+                if (gap > 0.001f) Guardian.rotation = Quaternion.Slerp(Guardian.rotation, Quaternion.LookRotation(delta), dt * 6f);
+                if (gap > 1.9f * T_) step = delta.normalized * Mathf.Min(0.045f * 60f * T_ * dt, gap - 1.9f * T_);
+                if (timer > 0f) break;
+                float r = Random.value; bool canFly = swoopCool <= 0f;
+                if (gap > 4.5f * T_) fmove = canFly && r < 0.55f ? FMove.None : Phase >= 2 && r < 0.8f ? FMove.Rain : gap < 6f * T_ ? FMove.Breath : FMove.None;
+                else fmove = r < 0.5f ? FMove.Claws : r < 0.72f ? FMove.Breath : canFly && r < 0.88f ? FMove.None : Phase >= 2 ? FMove.Rain : FMove.Claws;
+                if (fmove == FMove.None && canFly) { TakeOff(); break; }
+                if (fmove == FMove.None) { timer = 0.4f; break; }
+                stepIndex = 0;
+                if (fmove == FMove.Claws) ClawStep(quick, delta);
+                else if (fmove == FMove.Breath)
+                {
+                    if (delta.sqrMagnitude > 0.01f) Guardian.rotation = Quaternion.LookRotation(delta);
+                    ShowCone(4.2f * T_); Enter(Beat.Tell, 36f / 60f * quick);
+                    Status = "It draws a breath of fire (get behind it, or behind the grain)";
+                }
+                else
+                {
+                    int n = Phase == 3 ? 5 : 3;
+                    for (int i = 0; embers != null && i < embers.Length; i++)
+                    {
+                        bool on = i < n; embers[i].gameObject.SetActive(on); if (!on) continue;
+                        Vector3 at = i == 0 ? player.transform.position : player.transform.position + Quaternion.Euler(0, i * 360f / (n - 1) + Random.value * 40f, 0) * Vector3.forward * (1.2f + Random.value * 2.2f) * T_;
+                        at = Clamp(at); embers[i].position = new Vector3(at.x, arenaMin.y + 0.05f, at.z); embers[i].localScale = new Vector3(2f * T_, 0.02f, 2f * T_);
+                    }
+                    Enter(Beat.Tell, 54f / 60f * quick); Status = "Embers fall from the roof (get out from under the glow)";
+                }
+                break;
+
+            case Beat.Tell:
+                if (timer > 0f) break;
+                if (fmove == FMove.Claws) { ClawResolve(gap, height, delta, quick); break; }
+                if (fmove == FMove.Breath) { Breath(4.2f * T_); fmove = FMove.None; Enter(Beat.Recover, 50f / 60f); break; }
+                // the embers come down
+                bool burnt = false;
+                for (int i = 0; embers != null && i < embers.Length; i++)
+                {
+                    if (!embers[i].gameObject.activeSelf) continue;
+                    Vector3 at = embers[i].position; embers[i].gameObject.SetActive(false);
+                    FlameAt(at); GrainIgnite(at, 1.2f * T_);
+                    if (!burnt && Flat(player.transform.position - at).magnitude < 1.0f * T_) { burnt = true; Hit(1.1f, true); }
+                }
+                Status = burnt ? "The embers come down on you!" : "The embers come down round you. Strike!";
+                fmove = FMove.None; Enter(Beat.Recover, 44f / 60f);
+                break;
+
+            case Beat.Stagger:
+            case Beat.Recover:
+                if (timer <= 0f)
+                {
+                    fmove = FMove.None;
+                    Enter(Beat.Approach, (Phase == 1 ? 38f : Phase == 2 ? 28f : 22f) / 60f);
+                    Status = "It stalks toward you, the furnace in its chest roaring.";
+                }
+                break;
+
+            case Beat.Roar:
+                if (timer <= 0f) { Enter(Beat.Approach, 20f / 60f); Status = "It stalks toward you, the furnace in its chest roaring."; }
+                break;
+        }
+
+        if (motor.isGrounded && verticalSpeed < 0f) verticalSpeed = -2f;
+        verticalSpeed -= 17f * T_ * dt;
+        step.y = verticalSpeed * dt;
+        motor.Move(step);
+    }
+
+    void ShowCone(float reach)
+    {
+        if (lashLine == null) return;
+        lashLine.gameObject.SetActive(true);
+        lashLine.rotation = Guardian.rotation;
+        lashLine.position = new Vector3(Guardian.position.x, arenaMin.y + 0.06f, Guardian.position.z) + Guardian.forward * (reach / 2f);
+        lashLine.localScale = new Vector3(reach * 0.9f, 0.02f, reach);
+    }
+
+    void TakeOff()
+    {
+        airborne = true; fstate = "launch"; fAlt = 0f; timer = 0.55f; runsLeft = Phase;
+        groundAt = Guardian.position; motor.enabled = false;
+        beat = Beat.Recover; Paint(false);
+        Status = "It takes wing! When it swoops, get out of the burning line. After its last run it overheats and lands, its heart open.";
+    }
+
+    void PlaceAir(Vector3 xz, float alt)
+    {
+        xz = Clamp(xz);
+        Guardian.position = new Vector3(xz.x, arenaMin.y + alt, xz.z);
+    }
+
+    void AirUpdate(float dt)
+    {
+        Vector3 c = Centre; float rad = Mathf.Min(arenaMax.x - arenaMin.x, arenaMax.z - arenaMin.z) * 0.3f;
+        const float FlyH = 6.0f, RunH = 1.1f;
+        float quick = Phase == 3 ? 0.85f : 1f;
+        switch (fstate)
+        {
+            case "launch":
+            {
+                float k = 1f - Mathf.Clamp01(timer / 0.55f);
+                PlaceAir(groundAt, FlyH * k * k);
+                if (timer <= 0f) { fstate = "circle"; timer = Phase == 1 ? 2.4f : Phase == 2 ? 2.0f : 1.6f; flyAng = Mathf.Atan2(Guardian.position.x - c.x, Guardian.position.z - c.z); groundAt = Guardian.position; }
+                break;
+            }
+            case "circle":
+            {
+                flyAng += 1.1f * dt;
+                Vector3 to = c + new Vector3(Mathf.Sin(flyAng), 0, Mathf.Cos(flyAng)) * rad;
+                Vector3 now = Vector3.MoveTowards(Flat(Guardian.position), Flat(to), 9f * dt);
+                PlaceAir(now, FlyH + Mathf.Sin(Time.time * 4.8f) * 0.2f);
+                Guardian.rotation = Quaternion.LookRotation(new Vector3(Mathf.Cos(flyAng), 0, -Mathf.Sin(flyAng)));
+                if (timer <= 0f) { fstate = "aim"; timer = 0.85f * (Phase >= 2 ? 0.85f : 1f); }
+                break;
+            }
+            case "aim":
+            {
+                float tel = 0.85f * (Phase >= 2 ? 0.85f : 1f);
+                if (timer > tel * 0.3f) aimAt = player.transform.position;
+                Vector3 from = Flat(Guardian.position), dir = Flat(aimAt) - from;
+                if (dir.sqrMagnitude < 0.01f) dir = Guardian.forward;
+                dir = Flat(dir).normalized; Guardian.rotation = Quaternion.LookRotation(dir);
+                Vector3 o = new Vector3(from.x, arenaMin.y + 1f, from.z); float L = 30f;
+                if (Physics.Raycast(o, dir, out RaycastHit hit, 40f, walls, QueryTriggerInteraction.Ignore)) L = Mathf.Max(2f, hit.distance - 0.8f);
+                else L = Mathf.Max(2f, Mathf.Min(L, DistToEdge(from, dir)));
+                if (lashLine != null)
+                {
+                    lashLine.gameObject.SetActive(true); lashLine.rotation = Guardian.rotation;
+                    lashLine.position = new Vector3(from.x, arenaMin.y + 0.06f, from.z) + dir * (L / 2f); lashLine.localScale = new Vector3(1.6f * T_, 0.02f, L);
+                }
+                if (timer <= 0f)
+                {
+                    if (lashLine != null) lashLine.gameObject.SetActive(false);
+                    runDir = dir; runEnd = from + dir * L; runTarget = Flat(aimAt); runHit = false; fstate = "run"; timer = 0f; fAlt = Guardian.position.y - arenaMin.y; flameDrop = 0f;
+                    Status = "It swoops down the line, a sheet of fire under it!";
+                }
+                break;
+            }
+            case "run":
+            {
+                float k = Mathf.Clamp01(-timer / 0.3f);
+                Vector3 pos = Flat(Guardian.position) + runDir * 12f * dt;
+                bool end = Vector3.Dot(Flat(runEnd) - pos, runDir) < 0.3f || -timer > 4f || (runsLeft == 1 && Vector3.Dot(pos - runTarget, runDir) > 2.6f * T_);
+                if (!end) PlaceAir(pos, Mathf.Lerp(fAlt, RunH, k));
+                flameDrop -= dt; if (flameDrop <= 0f) { flameDrop = 0.1f; FlameAt(Guardian.position + new Vector3(Random.value - 0.5f, 0, Random.value - 0.5f) * 0.6f); }
+                Vector3 rel = Flat(player.transform.position - Guardian.position);
+                float along = Vector3.Dot(rel, runDir), side = Vector3.Cross(runDir, rel).magnitude;
+                if (!runHit && along < 0.4f && along > -0.6f && side < 0.8f * T_ && player.transform.position.y < arenaMin.y + 2.5f) { runHit = true; Hit(1.2f, true); Status = "Scorched!"; }
+                if (end)
+                {
+                    runsLeft--; fAlt = Guardian.position.y - arenaMin.y;
+                    if (runsLeft > 0) { fstate = "climb"; timer = 0.55f; }
+                    else { fstate = "land"; timer = 0.35f; }
+                }
+                break;
+            }
+            case "climb":
+            {
+                float k = 1f - Mathf.Clamp01(timer / 0.55f);
+                PlaceAir(Flat(Guardian.position) - runDir * 1.5f * dt, Mathf.Lerp(fAlt, FlyH, k));
+                if (timer <= 0f) { fstate = "aim"; timer = 0.85f * (Phase >= 2 ? 0.85f : 1f) * quick; }
+                break;
+            }
+            case "land":
+            {
+                float k = 1f - Mathf.Clamp01(timer / 0.35f);
+                PlaceAir(Flat(Guardian.position), fAlt * (1f - k));
+                if (timer > 0f) break;
+                airborne = false; fstate = ""; PlaceAir(Flat(Guardian.position), 0.05f); motor.enabled = true; verticalSpeed = -2f;
+                swoopCool = 9f;
+                Enter(Beat.Stagger, Phase == 1 ? 3.0f : Phase == 2 ? 2.6f : 2.2f);
+                Status = "Its furnace is spent: it comes down steaming and can't guard. Strike the heart!";
+                break;
+            }
+        }
+    }
+
+    float DistToEdge(Vector3 from, Vector3 dir)
+    {
+        float best = 40f;
+        if (Mathf.Abs(dir.x) > 0.001f) best = Mathf.Min(best, ((dir.x > 0 ? arenaMax.x : arenaMin.x) - from.x) / dir.x);
+        if (Mathf.Abs(dir.z) > 0.001f) best = Mathf.Min(best, ((dir.z > 0 ? arenaMax.z : arenaMin.z) - from.z) / dir.z);
+        return Mathf.Max(0f, best - 0.8f);
+    }
+
+    // the claws: rake, rake, a slam you can't block; then rake x3 and a breath; then rake x2, a breath and a spin
+    int ClawCount => Phase == 1 ? 3 : 4;
+    char ClawKind(int i) => Phase == 1 ? (i < 2 ? 'c' : 's') : Phase == 2 ? (i < 3 ? 'c' : 'b') : (i < 2 ? 'c' : i == 2 ? 'b' : 'p');
+    void ClawStep(float quick, Vector3 delta)
+    {
+        char kind = ClawKind(stepIndex);
+        float tel = kind == 's' ? 34f : kind == 'b' ? 30f : kind == 'p' ? 26f : stepIndex == 0 ? 28f : 16f;
+        if (kind != 's' && kind != 'p' && delta.sqrMagnitude > 0.01f) Guardian.rotation = Quaternion.LookRotation(delta);
+        if (kind == 'b') ShowCone(4.3f * T_);
+        if ((kind == 's' || kind == 'p') && ring != null)
+        { float rr = kind == 's' ? 2.1f : 2.6f; ring.gameObject.SetActive(true); ring.position = Guardian.position + Vector3.up * 0.06f; ring.localScale = new Vector3(rr * T_ * 2f, 0.02f, rr * T_ * 2f); }
+        Enter(Beat.Tell, tel / 60f * quick);
+        Status = kind == 's' ? "It rears up to slam (you can't block it: roll away)" : kind == 'b' ? "It draws a breath of fire (get behind it, or behind the grain)"
+               : kind == 'p' ? "It spins, wings of fire out (roll away)" : "A burning claw rakes (step back, or guard as it lands)";
+    }
+
+    void ClawResolve(float gap, float height, Vector3 delta, float quick)
+    {
+        char kind = ClawKind(stepIndex);
+        if (ring != null) ring.gameObject.SetActive(false);
+        if (kind == 'b') Breath(4.3f * T_);
+        else
+        {
+            bool hitIt = kind == 's' ? gap <= 2.1f * T_ : kind == 'p' ? gap <= 2.6f * T_ : (gap <= 2.3f * T_ && Vector3.Angle(Guardian.forward, delta) <= 57f);
+            if (kind == 's' || kind == 'p') { FlameAt(Guardian.position + Guardian.right * 1.2f); FlameAt(Guardian.position - Guardian.right * 1.2f); }
+            if (hitIt && height <= 1.1f * T_ && Land(kind == 's' ? 1.5f : kind == 'p' ? 1.4f : 1f, kind == 's' || kind == 'p')) { fmove = FMove.None; return; }
+        }
+        stepIndex++;
+        if (stepIndex < ClawCount) { ClawStep(quick, delta); return; }
+        fmove = FMove.None; Enter(Beat.Recover, 48f / 60f); Status = "It folds its burning wings. Strike!";
     }
 }

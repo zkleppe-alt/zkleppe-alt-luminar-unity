@@ -193,6 +193,26 @@ ornamental. Build order: menus 10 and 11 (either order), then menu 6 (the world 
   `LuminarFlagShow.invert`, and the village folk's `flag` (someone who's only there once the story says so).
 - Kept in the save under `cata1:*`. The Smith's Hammer also opens the cracked wall in Hearthvale's Ossuary.
 
+## Dusthaven's nave (menu 17)
+
+Up the stair from the brothers' rest in the cisterns, through the sanctum gate, into the chapel at the top of the souk:
+the browser's chapel-4 sanctum as a desert church (ochre plaster over sandstone, a dado of blue tile, cedar beams across
+the roof, pointed windows high up with the sun slanting through their lattices, brass lamps on chains), and the twelve
+stacks of grain-sacks the town stored there in the dry years, where the browser has them. Run menu 17 once (scene
+`DusthavenSanctum`), then menu 6.
+
+- **The Ember Hollow** (660 HP, level 13; `LuminarChapelEncounter` style 4), from bossfight.js, bossmove.js and
+  guardians.js: its burning claws (two rakes and a slam you can't block; then three and a breath; then a breath and a
+  spin); **the breath**, a cone of fire you can't block: get behind it, or put a stack of grain between you (the grain
+  takes the fire for you, and burns away). **It takes wing** and circles high over the hall, out of reach; a burning line
+  is drawn across the floor through you and it swoops down it, leaving the floor burning behind it and setting any grain it
+  passes alight. One run, then two, then three; after the last its furnace is spent and it comes down at the end of the run,
+  steaming and open (strike: it takes half again). From phase 2 **the embers** fall round you (get out from under the
+  glow). The fire it leaves burns you while you stand in it. As the grain burns there is less to hide behind.
+- Then General Josiah comes down out of his gilt chains: his question (the hypostatic union: truly God and truly man in one
+  Person; John 1:14), the blessing (`chapel:4`), and **his cloak** by the altar (+6 defence, +12 health; a Cloak row on the
+  Gear page). The west door goes out to the churchyard (`Chapel Arrival 4`).
+
 ## Dusthaven's cisterns (menu 16)
 
 **The way in** is the dry town well in Dusthaven's market square: a rope ladder is pegged to its lip, and "Enter the rope

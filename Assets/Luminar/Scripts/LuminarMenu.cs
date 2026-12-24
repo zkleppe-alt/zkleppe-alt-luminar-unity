@@ -154,6 +154,8 @@ public sealed class LuminarMenu : MonoBehaviour
                 : ("Head", "The knight's helm", "Plumed, and dented once or twice."),
             LuminarStory.Flags.Contains("gear:caleb-gauntlets") ? ("Hands", "Caleb's Gauntlets", "+4 attack, +4 defence. Worn bright from twenty years of ledgers; given back to hold people.")
                 : ("Hands", "Mailed gloves", "Plain, and cold in the mornings."),
+            LuminarStory.Flags.Contains("gear:josiah-cloak") ? ("Cloak", "Josiah's Cloak", "+6 defence, +12 health. Caravan wool over your plate; a little bronze mirror at the clasp.")
+                : ("Cloak", "The knight's cape", "Blue, with the gold cross."),
         };
         string[,] tools = { { "staff", "The Shepherd's Staff", "General Aiden's crook. Sprint and jump to vault the chasms." },
                             { "hammer", "The Smith's Hammer", "Breaks a cracked wall. (Ironhold's.)" },
