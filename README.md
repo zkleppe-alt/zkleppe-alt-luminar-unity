@@ -696,7 +696,7 @@ Hellgate no longer sits in a flat disc in the volcano's crater. The city now cli
 - Tam's false toll, which he pays back fourfold once the cathedral is free.
 - Ash-Mary's healing draughts: 15 gold, 8 after.
 
-**Still to build:** the throne hall (the finale).
+**The throne hall:** this is the finale; see "The finale" below.
 
 The chapter's dungeon and nave are built; see "Hellgate's ossuary" below.
 
@@ -1037,6 +1037,24 @@ The Void Champion (encounter style 9, `LuminarChapelEncounter.Void.cs`).
 - **The voids:** pools in the floor. Standing in one stops the drain, but the Champion mends 1.5% a second.
 - **Its moves:** blade combos (parry them); the silence, a ring that rolls along the floor (jump it); a fan of slow dark orbs.
 - **Afterwards:** General Michael's trial asks what the Christian hope of resurrection is. Michael's Armour is the reward: the armour slot becomes +14 defence, +20 health in all.
+
+## The finale: Abaddon in Hellgate's throne hall (menu 30, `HellgateThroneHall`)
+
+The bronze doors between the colossal kings open only once all ten chapels are free. `LuminarAllChapels` sets `chapels:all`, and the world's `ThroneHall` swaps the shut doors for open ones with the way in. The plan image is `Tools/dungeons/throne-hall-plan.png`.
+
+- **The Hall of the Ten:** a lamp burns for every general you freed, each with a plaque of their doctrine, their verse, and the tool they gave you. Two colossal kings stand at its head.
+- **The throne room:** the browser's finale arena (`pastimes.json` finale: 27 × 21 tiles at 1.5 m), with the dais and throne, eight broken pillars and veins of old fire. The chasm lies under the floor.
+  - The floor gives way at each phase: the browser's break tiles, each widened to a small cross of tiles.
+  - A fall costs health and puts you back on solid ground.
+- **Abaddon** (encounter style 10, `LuminarChapelEncounter.Abaddon.cs`) fights in three phases, each with its own look: the Deceiver (crowned), the Destroyer (horns), and the Desperate (wings torn wide).
+  - **His moves:** volley, spread, charge, slam (jump its ring), and SHIELD (three shades; nothing touches him until they are destroyed).
+  - **The browser's rules, kept:**
+    - Crowding him through a wind-up costs you a piercing nova.
+    - No blow takes more than 8% of him, and only a third of that while he winds up; landed blows are at least 0.3 s apart.
+    - From phase 2 the shadow creeps in from the walls, and it hurts to stand in.
+    - He rages under 15%.
+- **Afterwards:** he dissolves in a shaft of light. Sir Aldric, chained at the throne's foot, is free. His question ("Whose doing is this?" Psalm 118:23) gives the blessing (`chapel:10`).
+- **King Karl's grant:** back in Stormgate's King's Hall, King Karl gives the royal grant: the Homestead's key (`homestead:key`) and 500 gold. Story chapter 11 walks you through it.
 
 ## Ideas for later
 

@@ -214,7 +214,16 @@ QUESTS = [
              dict(kind="chapel", chapel=9, text="Drag the seal-stone clear with the Shepherd’s Staff, go down through the ossuary and up through the mountain, and free General Michael in the cathedral."),
          ],
          journal="Hellgate’s cathedral on the Citadel is barred. The way to it is down first: through the pilgrims’ ossuary just inside the Great Gate, sealed with a stone and an iron ring, and then up through the mountain.",
-         xp=170, gold=75, next=""),
+         xp=170, gold=75, next="c11"),
+    dict(id="c11", chapter=11, title="The Throne of the Old Kings",
+         start="Every chapel in Luminar stands free, and the bronze doors under Hellgate’s crater stand open.",
+         steps=[
+             dict(kind="go", who="The Throne Hall", skipIf="chapel:10", text="Climb Hellgate to the Citadel, where the throne hall’s bronze doors are cut into the mountain under the crater."),
+             dict(kind="chapel", chapel=10, text="Go down the Hall of the Ten to the throne room, cast down Abaddon, and free Sir Aldric."),
+             dict(kind="go", who="The King's Hall", skipIf="homestead:key", text="Go to King Karl in his hall at Stormgate."),
+         ],
+         journal="All ten generals are raised up, and every chapel in Luminar stands free. Only the throne of the old kings is left, under Hellgate’s crater, where Abaddon sits, and where my father has been his prisoner fifteen years.",
+         xp=300, gold=200, next=""),
 ]
 
 out = dict(source="3dlumi src/data/built/head.js", stages=dialogue.get("stages", []), chapels=chapels, sideQuests=side, quests=QUESTS)

@@ -199,6 +199,7 @@ public static partial class LuminarSceneBuilder
         // low down where the cliff is (the frame stands on the forecourt; the carved face is let into the rock behind)
         float g = GroundAt(terrain, c); f.root.position = new Vector3(c.x, Mathf.Min(g, VY(42f)) + 0.05f, c.z); f.floor = f.root.position.y;
         float W = 30f, H = 34f;
+        var shutParts = new List<GameObject>();
         f.Put("Cut Face", new Vector3(0, H / 2 - 2f, -4.0f), new Vector3(W, H, 8f), hgRock, default, true, true);
         f.Put("Steps 1", new Vector3(0, 0.2f, 3.2f), new Vector3(14f, 0.4f, 3.0f), hgAshlarDark);
         f.Put("Steps 2", new Vector3(0, 0.6f, 2.1f), new Vector3(12f, 0.4f, 2.2f), hgAshlarDark);
@@ -208,10 +209,28 @@ public static partial class LuminarSceneBuilder
         foreach (int s in new[] { -1, 1 })
         {
             f.Put("Pilaster", new Vector3(s * 4.4f, 7.0f, -0.2f), new Vector3(1.4f, 12f, 0.8f), hgAshlar);
-            f.Put("Door Leaf", new Vector3(s * 1.55f, 5.7f, -0.55f), new Vector3(3.0f, 9.4f, 0.3f), hgBronze, default, true, true);
-            for (int i = 0; i < 4; i++) f.Put("Door Boss", new Vector3(s * 1.55f, 2.6f + i * 2.2f, -0.35f), new Vector3(1.6f, 0.18f, 0.12f), hgBronze, default, false);
+            var leaf = f.Put("Door Leaf", new Vector3(s * 1.55f, 5.7f, -0.55f), new Vector3(3.0f, 9.4f, 0.3f), hgBronze, default, true, true);
+            shutParts.Add(leaf);
+            for (int i = 0; i < 4; i++) shutParts.Add(f.Put("Door Boss", new Vector3(s * 1.55f, 2.6f + i * 2.2f, -0.35f), new Vector3(1.6f, 0.18f, 0.12f), hgBronze, default, false));
         }
-        f.Put("The Seam", new Vector3(0, 5.7f, -0.5f), new Vector3(0.12f, 9.4f, 0.32f), hgViolet, default, false);
+        shutParts.Add(f.Put("The Seam", new Vector3(0, 5.7f, -0.5f), new Vector3(0.12f, 9.4f, 0.32f), hgViolet, default, false));
+        // the doors open once all ten chapels are free (LuminarAllChapels): then the way in to the finale (menu 30)
+        var shut = new GameObject("The Bronze Doors (shut, until all ten chapels are free)"); shut.transform.SetParent(f.root, false);
+        foreach (var sp in shutParts) sp.transform.SetParent(shut.transform, true);
+        var shutShow = shut.AddComponent<LuminarFlagShow>(); shutShow.flag = LuminarAllChapels.Flag; shutShow.invert = true;
+        var open = new GameObject("The Bronze Doors (open)"); open.transform.SetParent(f.root, false);
+        open.AddComponent<LuminarFlagShow>().flag = LuminarAllChapels.Flag;
+        var openHolder = new GameObject("Open"); openHolder.transform.SetParent(open.transform, false);
+        foreach (int s2 in new[] { -1, 1 }) f.Put("Door Leaf (swung in)", new Vector3(s2 * 2.9f, 5.7f, -2.0f), new Vector3(0.3f, 9.4f, 3.0f), hgBronze).transform.SetParent(openHolder.transform, true);
+        f.Put("The Dark Within (violet)", new Vector3(0, 5.7f, -1.2f), new Vector3(5.6f, 9.4f, 0.1f), Matte("Throne Hall Dark", new Color(0.05f, 0.02f, 0.07f)), default, false).transform.SetParent(openHolder.transform, true);
+        var inside = new GameObject("Into the Throne Hall").AddComponent<LuminarUsePoint>(); inside.transform.SetParent(openHolder.transform, false);
+        inside.transform.position = f.World(new Vector3(0, 1.2f, 0.6f));
+        inside.action = LuminarUsePoint.ActionKind.Enter; inside.label = "the throne hall"; inside.scene = HellThroneScene; inside.arriveAt = "Throne Hall Doors (inside)"; inside.reach = 2.6f;
+        inside.lines = new[] { "The bronze doors stand open. Beyond them a long dark hall goes into the mountain, and far down it ten lamps are burning." };
+        points.Add(inside);
+        var outsideM = new GameObject("The Throne Hall (outside)"); outsideM.transform.SetParent(f.root, false);
+        outsideM.transform.localPosition = new Vector3(0, 1.3f, 3.0f); outsideM.transform.localRotation = Quaternion.identity;
+        f.root.gameObject.AddComponent<LuminarAllChapels>();
         f.Put("Lintel", new Vector3(0, 13.4f, -0.1f), new Vector3(11f, 1.2f, 1.0f), hgAshlar, default, false);
         for (int k = 0; k < 6; k++)
         {

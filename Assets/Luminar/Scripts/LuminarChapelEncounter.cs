@@ -97,7 +97,7 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
         if (shoots != null) foreach (var sh in shoots) if (sh != null) sh.gameObject.SetActive(false);
         HideFire();
         if (bolts != null) foreach (var b in bolts) if (b != null) b.gameObject.SetActive(false);
-        PaladinHide(); VoidHide();
+        PaladinHide(); VoidHide(); AbaddonHide();
         bool free = LuminarStory.Flags.Contains("chapel:" + chapelIndex);   // back again, after: the chapel is already free
         if (chainedGeneral != null) chainedGeneral.SetActive(!free);
         if (freedGeneral != null) freedGeneral.SetActive(free);
@@ -145,6 +145,7 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
         if (style == 7) { ThunderUpdate(Time.deltaTime); return; }
         if (style == 8) { PaladinUpdate(Time.deltaTime); return; }
         if (style == 9) { VoidUpdate(Time.deltaTime); return; }
+        if (style == 10) { AbaddonUpdate(Time.deltaTime); return; }
 
         float dt = Time.deltaTime;
         timer -= dt;
@@ -223,7 +224,7 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
         if (spikes != null) foreach (var sp in spikes) if (sp != null) sp.gameObject.SetActive(false);
         if (shoots != null) foreach (var sh in shoots) if (sh != null) sh.gameObject.SetActive(false);   // its shoots wither with it
         HideFire();
-        PaladinHide(); VoidHide();
+        PaladinHide(); VoidHide(); AbaddonHide();
         if (chainedGeneral != null) chainedGeneral.SetActive(false);   // the chains break, and she comes down
         if (freedGeneral != null) freedGeneral.SetActive(true);
         stage = Stage.Trial;
@@ -236,10 +237,12 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
         if (!CanTarget || beat == Beat.Roar || Time.time < nextSword) return 0;
         if (style == 7) { Status = "You will not strike your king. Turn his blows: guard as they land, and the storm comes out of him."; return 0; }
         if (Ghostly) { Status = style == 4 ? "It's high over the hall, out of reach. Watch for the burning line." : style == 3 ? "Your blade bites only earth. Wait for it to come up." : style == 2 ? "Your blade cuts only water. Wait for it to rise." : "The blade passes through it. It's only solid while it acts: strike as it swings, or as it recovers."; return 0; }
+        if (style == 10 && AbShielded) { Status = "Your blade turns on the dark round him. Destroy his shades first."; return 0; }
         if (beat == Beat.Stagger) damage = Mathf.RoundToInt(damage * 1.5f);
+        if (style == 10) damage = AbaddonBite(damage);   // no more than 8% of him a blow; a third of that while he winds up
         if (!guardianHealth.Hurt(damage)) return 0;
         if (style == 9) VoidStruck(damage);   // the Void Champion: every blow that lands gives hope back
-        nextSword = Time.time + (beat == Beat.Approach || beat == Beat.Tell ? 0.65f : 0.20f);
+        nextSword = Time.time + (style == 10 ? 0.30f : beat == Beat.Approach || beat == Beat.Tell ? 0.65f : 0.20f);
         if (!guardianHealth.Alive) Defeated();
         return damage;
     }
@@ -1302,7 +1305,7 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
             {
                 bolts[i].gameObject.SetActive(false);
                 Hit(0.75f, false);
-                Status = style == 9 ? "A dark orb takes you!" : style == 7 ? "The bolt takes you!" : "The ice takes you!";
+                Status = style == 10 ? "A violet bolt takes you!" : style == 9 ? "A dark orb takes you!" : style == 7 ? "The bolt takes you!" : "The ice takes you!";
             }
         }
     }

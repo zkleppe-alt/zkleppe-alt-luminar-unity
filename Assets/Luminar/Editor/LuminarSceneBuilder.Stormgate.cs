@@ -275,6 +275,19 @@ public static partial class LuminarSceneBuilder
             "This hall is open to any subject who wants to be heard. That was my father's rule; it is mine again. And the balcony over the courtyard: I speak from it once a month now, and I do not shout.",
             "Go with God, knight. The realm is in your debt, and so am I." } },
             f.World(new Vector3(0f, P + 0.9f, bz + 1.0f)), f.root.eulerAngles.y, true));
+        {   // after the finale: the royal grant (the Homestead's key), as the browser's pastimes.json finale.king
+            var karlPoint = points[points.Count - 1];
+            var ft = karlPoint.gameObject.AddComponent<LuminarFlagTalk>(); ft.place = "Stormgate"; karlPoint.flagTalk = ft;
+            ft.stages = new[] { new LuminarTalkStage { need = new[] { "chapel:10", "!homestead:key" }, set = "homestead:key", gold = 500,
+                toast = "By royal grant: the Homestead, its fields and its farmhouse, are yours and your father's. (+500 gold)",
+                journal = "King Karl received me in his hall at Stormgate after Abaddon fell, and gave me by royal grant the old family homestead, its fields and its farmhouse, mine and my father's. “Blessed be the LORD my strength, which teacheth my hands to war.” (Psalm 144:1)",
+                lines = new[] {
+                    "Rise, knight of Luminar. You have done what no other could: Abaddon is cast down, and the long night is broken.",
+                    "As the psalm sings: “Blessed be the LORD my strength, which teacheth my hands to war, and my fingers to fight.” (Psalm 144:1) It was His strength in your arm that day.",
+                    "The realm owes you a debt beyond repaying. Take this by royal grant: the old family homestead, its fields, its farmhouse, is yours, and your father's.",
+                    "Yet the work is not finished. Though their king has fallen, his demons still scatter across the roads. “The LORD is my light and my salvation; whom shall I fear?” (Psalm 27:1) Go now, and fear nothing.",
+                    "Go home with your father to the Homestead. He will tell you what must be done." } } };
+        }
         foreach (int s in new[] { -1, 1 })
             points.Add(Person(f.root, new VFolk { name = "A royal guard", look = "soldier", lines = new[] { "The King's Hall is open to every subject, knight. Mind your sword in the nave." } },
                 f.World(new Vector3(s * 3.0f, P + 0.05f, D / 2 + 1.0f)), f.root.eulerAngles.y, false));
