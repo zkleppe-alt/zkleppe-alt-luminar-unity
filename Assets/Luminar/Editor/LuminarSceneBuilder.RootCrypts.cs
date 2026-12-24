@@ -305,7 +305,7 @@ public static partial class LuminarSceneBuilder
                     sp.label = t.t == "down" ? "the stair down to the tomb" : "the stair up to the galleries";
                     cPoints.Add(sp); (t.t == "down" ? downPoints : upPoints).Add(sp);
                     var arrive = new GameObject(t.t == "down" ? "Tomb Stair Head (back up)" : "Tomb Arrival").transform; arrive.SetParent(cata, false);
-                    if (t.t == "down") { arrive.SetPositionAndRotation(p + Vector3.left * 1.5f + Vector3.up * 0.05f, Quaternion.Euler(0, 270f, 0)); tombBack = arrive; }
+                    if (t.t == "down") { arrive.SetPositionAndRotation(p + Vector3.left * 3.2f + Vector3.up * 0.05f, Quaternion.Euler(0, 270f, 0)); tombBack = arrive; }
                     else { arrive.SetPositionAndRotation(p + Vector3.back * 3.0f + Vector3.up * 0.05f, Quaternion.Euler(0, 180f, 0)); tombArrive = arrive; }
                     break;
                 }
