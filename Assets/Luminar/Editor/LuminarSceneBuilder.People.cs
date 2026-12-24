@@ -204,7 +204,9 @@ public static partial class LuminarSceneBuilder
             case "elder":
                 return woman ? new FolkLook { body = "female", parts = P(Gown, new[] { "Hair_Buns" }), hairShade = "grey", clothes = "elder" }
                              : new FolkLook { body = "male", parts = P(Peasant, new[] { "Hair_Buzzed", "Hair_Beard" }), hairShade = "grey", clothes = "elder" };
-            case "soldier": return new FolkLook { body = "male", parts = P(Ranger, new[] { "Hair_Buzzed" }), clothes = "soldier" };
+            case "soldier":   // (a woman soldier, General Miriam: the gown's body in the watch's blue-grey, her hair up)
+                if (woman || n.Contains("general miriam")) return new FolkLook { body = "female", parts = P(Gown, new[] { "Hair_Buns" }), clothes = "soldier" };
+                return new FolkLook { body = "male", parts = P(Ranger, new[] { "Hair_Buzzed" }), clothes = "soldier" };
             case "brother": case "monk": return new FolkLook { body = "male", parts = P(Gown, new[] { "Hair_Buzzed" }), clothes = "habit" };
             case "knight":   // the browser's BODY3.hero: his own body in mail where the plates part, steel plate edged in gold on the
                              // limbs and feet, the knee and elbow cops (head, hands, chest and belly are the helm's, gauntlets' and breastplate's)
@@ -221,7 +223,7 @@ public static partial class LuminarSceneBuilder
     static bool WomanName(string name)
     {
         string first = (name ?? "").Split(' ', ',')[0];
-        foreach (string w in new[] { "Martha", "Hannah", "Bess", "Ellie", "Mercy", "Keturah", "Lois", "Dinah", "Leah", "Phoebe", "Ada", "Hester", "Ruth", "Dorcas", "Lydia", "Tamsin", "Naomi", "Abigail", "Mira", "Joan", "Nell" })
+        foreach (string w in new[] { "Martha", "Hannah", "Bess", "Ellie", "Mercy", "Keturah", "Lois", "Dinah", "Leah", "Phoebe", "Ada", "Hester", "Ruth", "Dorcas", "Lydia", "Tamsin", "Naomi", "Abigail", "Mira", "Joan", "Nell", "Miriam", "Zillah", "Keziah", "Shua", "Deborah", "Sparks" })
             if (first == w) return true;
         return false;
     }

@@ -193,6 +193,19 @@ ornamental. Build order: menus 10 and 11 (either order), then menu 6 (the world 
   `LuminarFlagShow.invert`, and the village folk's `flag` (someone who's only there once the story says so).
 - Kept in the save under `cata1:*`. The Smith's Hammer also opens the cracked wall in Hearthvale's Ossuary.
 
+## Ironhold's people, all of them
+
+- **Ironhold Keep** is three storeys you can go into: the great hall (the Warden at the high table on its dais, Sir
+  Joshua by the hearth, the Armorer behind his counter among the racks), stone stairs up the back wall to the barracks
+  (bunks, Sir Brannoc on the lumpy third one), stairs up the left wall to the armoury store (spear racks, crates, the
+  valley map), and a ladder through a hatch to the roof, where the watch captain stands behind a solid parapet.
+- **The Master Smith** stands at his anvil in the Great Forge (he used to be only a voice at the door).
+- **A sentry** walks the north wall-walk (village folk with `wall: true` stand on the nearest point of a wall-walk).
+- Already there: the Anvil Rest Inn's innkeeper, patron, travelling smith and hooded stranger; the eight homes and
+  their people; Old Dov, Keziah, Micah, Gate-warden Ezer, Sir Alden, Sparks and the smith at the Great Anvil; Old
+  Jabal, Zillah and (once freed) Brother Tubal. General Miriam is drawn as a woman now (and Zillah, Keziah, Shua,
+  Sparks), and the inn's rest line no longer mentions Hearthvale's river.
+
 ## Ironhold's nave (menu 11)
 
 Up the stair from the brothers' rest in the Deepcut, through the gate, into the nave: the browser's chapel-1 sanctum

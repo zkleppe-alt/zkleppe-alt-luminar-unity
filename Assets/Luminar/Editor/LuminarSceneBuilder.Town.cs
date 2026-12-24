@@ -65,46 +65,150 @@ public static partial class LuminarSceneBuilder
     }
 
     // ---------- the keep ----------
+    // Three storeys you can go into (Zak, Dec 2026: Ironhold's missing people): the great hall on the ground floor (the
+    // Warden at the high table, Sir Joshua by the hearth, the Armorer among his racks), the barracks above (bunks, Sir
+    // Brannoc on the lumpy third one), the armoury store above that, and a ladder through a hatch to the roof, where
+    // the watch captain looks out over the valley behind a parapet you can't fall off. Stone stairs between the floors.
     static void Keep(Transform parent, VBuilding b, Vector3 c, Terrain terrain, int wallLayer, List<LuminarUsePoint> points)
     {
         Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w, b.d, terrain, wallLayer, 0.2f);
-        int storeys = Mathf.Max(2, b.storeys);
-        float W = b.w, D = b.d, H = storeys * 5.0f;
-        f.Put("Keep Body", new Vector3(0, H / 2, 0), new Vector3(W, H, D), tStone, default, true, true);
-        f.Put("Plinth", new Vector3(0, 0.6f, 0), new Vector3(W + 1.0f, 1.6f, D + 1.0f), tStoneDark);
-        foreach (int sx in new[] { -1, 1 })   // pilaster buttresses at the corners
+        int storeys = Mathf.Max(3, b.storeys);
+        const float S = 5.0f, t = 1.0f, slab = 0.3f, doorW = 2.2f, doorH = 3.4f;
+        float W = b.w, D = b.d, H = storeys * S;
+        float xL = -W / 2 + t, xR = W / 2 - t, zB = -D / 2 + t, zF = D / 2 - t, wi = xR - xL, di = zF - zB;
+        f.innerPane = t + 0.02f;
+        // the walls (the front with the door in it)
+        foreach (int sx in new[] { -1, 1 }) f.Put("Keep Wall Side", new Vector3(sx * (W / 2 - t / 2), H / 2, 0), new Vector3(t, H, D), tStone, default, true, true);
+        f.Put("Keep Wall Back", new Vector3(0, H / 2, -D / 2 + t / 2), new Vector3(W - 2 * t, H, t), tStone, default, true, true);
+        float side = (W - 2 * t - doorW) / 2;
+        foreach (int sx in new[] { -1, 1 }) f.Put("Keep Wall Front", new Vector3(sx * (doorW / 2 + side / 2), H / 2, D / 2 - t / 2), new Vector3(side, H, t), tStone, default, true, true);
+        f.Put("Keep Wall Over Door", new Vector3(0, (doorH + H) / 2, D / 2 - t / 2), new Vector3(doorW, H - doorH, t), tStone, default, true, true);
+        SwingDoor(f, new Vector3(0, 0, D / 2 - t / 2), doorW, doorH, t);
+        // outside: the plinth as a skirt, buttresses, string courses, battlements, turrets, the flag
+        foreach (int sz in new[] { -1, 1 }) f.Put("Plinth", new Vector3(0, 0.6f, sz * (D / 2 + 0.25f)), new Vector3(W + 1.0f, 1.6f, 0.5f), tStoneDark);
+        foreach (int sx in new[] { -1, 1 }) f.Put("Plinth", new Vector3(sx * (W / 2 + 0.25f), 0.6f, 0), new Vector3(0.5f, 1.6f, D), tStoneDark);
+        foreach (int sx in new[] { -1, 1 })
             foreach (int sz in new[] { -1, 1 })
                 f.Put("Buttress", new Vector3(sx * (W / 2 + 0.2f), H / 2, sz * (D / 2 + 0.2f)), new Vector3(1.4f, H, 1.4f), tStone);
-        for (int s = 1; s < storeys; s++)   // string courses between the storeys
-            f.Put("String Course", new Vector3(0, s * 5.0f, 0), new Vector3(W + 0.3f, 0.3f, D + 0.3f), tStoneDark, default, false);
-        // battlements, corner turrets, the flag
+        for (int k = 1; k < storeys; k++)
+        {
+            foreach (int sz in new[] { -1, 1 }) f.Put("String Course", new Vector3(0, k * S, sz * (D / 2 + 0.08f)), new Vector3(W + 0.3f, 0.3f, 0.16f), tStoneDark, default, false);
+            foreach (int sx in new[] { -1, 1 }) f.Put("String Course", new Vector3(sx * (W / 2 + 0.08f), k * S, 0), new Vector3(0.16f, 0.3f, D), tStoneDark, default, false);
+        }
+        // the roof: a walkable lead roof, a hatch, a parapet all round with merlons (all solid: nobody walks off it)
+        float hx0 = xR - 1.3f, hx1 = xR, hz0 = zB, hz1 = zB + 1.1f;
+        f.Put("Roof", new Vector3((xL + hx0) / 2, H - slab / 2, 0), new Vector3(hx0 - xL, slab, di), tSlate, default, true, true);
+        f.Put("Roof", new Vector3((hx0 + hx1) / 2, H - slab / 2, (hz1 + zF) / 2), new Vector3(hx1 - hx0, slab, zF - hz1), tSlate, default, true, true);
+        f.Put("Hatch Rim", new Vector3((hx0 + hx1) / 2, H + 0.05f, hz1 + 0.05f), new Vector3(hx1 - hx0, 0.1f, 0.1f), vLogDark, default, false);
+        foreach (int sz in new[] { -1, 1 }) f.Put("Parapet", new Vector3(0, H + 0.5f, sz * (D / 2 - 0.3f)), new Vector3(W, 1.0f, 0.6f), tStone, default, true, true);
+        foreach (int sx in new[] { -1, 1 }) f.Put("Parapet", new Vector3(sx * (W / 2 - 0.3f), H + 0.5f, 0), new Vector3(0.6f, 1.0f, D), tStone, default, true, true);
         for (float x = -W / 2 + 0.5f; x <= W / 2 - 0.4f; x += 1.4f)
-            foreach (int sz in new[] { -1, 1 }) f.Put("Merlon", new Vector3(x, H + 0.5f, sz * (D / 2 - 0.3f)), new Vector3(0.8f, 1.0f, 0.6f), tStone, default, false);
+            foreach (int sz in new[] { -1, 1 }) f.Put("Merlon", new Vector3(x, H + 1.45f, sz * (D / 2 - 0.3f)), new Vector3(0.8f, 0.9f, 0.6f), tStone, default, true);
         for (float z = -D / 2 + 1.2f; z <= D / 2 - 1.1f; z += 1.4f)
-            foreach (int sx in new[] { -1, 1 }) f.Put("Merlon", new Vector3(sx * (W / 2 - 0.3f), H + 0.5f, z), new Vector3(0.6f, 1.0f, 0.8f), tStone, default, false);
+            foreach (int sx in new[] { -1, 1 }) f.Put("Merlon", new Vector3(sx * (W / 2 - 0.3f), H + 1.45f, z), new Vector3(0.6f, 0.9f, 0.8f), tStone, default, true);
         foreach (int sx in new[] { -1, 1 })
             foreach (int sz in new[] { -1, 1 })
                 RoundTower(f.root, "Turret", f.World(new Vector3(sx * W / 2, H - 2.5f, sz * D / 2)), 2.6f, 4.0f, true);
         f.Put("Flag Staff", new Vector3(0, H + 3.0f, 0), new Vector3(0.14f, 6.0f, 0.14f), vTimber);
         f.Put("Flag Arm", new Vector3(0.8f, H + 5.8f, 0), new Vector3(1.6f, 0.08f, 0.08f), vTimber, default, false);
         ArmsCloth(f.root, new Vector3(0.8f, H + 5.78f, 0), Quaternion.Euler(0, 90f, 0), 1.5f, 2.0f, villageNow, 12f);
-        // the door: a round arch in a deep surround, studded, the arms over it; arrow slits low, lit windows high
-        f.Put("Door Surround", new Vector3(0, 2.2f, D / 2 + 0.35f), new Vector3(3.6f, 4.4f, 0.7f), tStoneDark);
-        f.Put("Keep Door", new Vector3(0, 1.7f, D / 2 + 0.72f), new Vector3(2.2f, 3.4f, 0.1f), vDoor, default, false);
-        for (int k = 0; k < 6; k++) f.Put("Stud", new Vector3(-0.8f + (k % 3) * 0.8f, 1.0f + (k / 3) * 1.6f, D / 2 + 0.79f), new Vector3(0.1f, 0.1f, 0.05f), vIron, default, false);
+        // the door's deep surround (jambs and a lintel), studs, the arms over it; arrow slits low, lit windows high
+        foreach (int sx in new[] { -1, 1 }) f.Put("Door Jamb", new Vector3(sx * (doorW / 2 + 0.35f), 2.2f, D / 2 + 0.35f), new Vector3(0.7f, 4.4f, 0.7f), tStoneDark);
+        f.Put("Door Lintel", new Vector3(0, doorH + 0.5f, D / 2 + 0.35f), new Vector3(doorW + 1.4f, 1.0f, 0.7f), tStoneDark);
         ArmsCloth(f.root, new Vector3(0, 6.3f, D / 2 + 0.05f), Quaternion.identity, 1.4f, 1.8f, villageNow, 0f);
-        for (int s = 0; s < storeys; s++)
-            for (int k = -1; k <= 1; k++)
+        for (int k = 0; k < storeys; k++)
+            for (int j = -1; j <= 1; j++)
             {
-                if (s == 0 && k == 0) continue;
-                f.Put(s == 0 ? "Arrow Slit" : "Window", new Vector3(k * W * 0.3f, 2.6f + s * 5.0f, D / 2 + 0.02f), s == 0 ? new Vector3(0.25f, 1.5f, 0.05f) : new Vector3(0.9f, 1.6f, 0.05f), s == 0 ? vGlass : vLampLit, default, false);
+                if (k == 0 && j == 0) continue;
+                f.Put(k == 0 ? "Arrow Slit" : "Window", new Vector3(j * W * 0.3f, 2.6f + k * S, D / 2 + 0.02f), k == 0 ? new Vector3(0.25f, 1.5f, 0.05f) : new Vector3(0.9f, 1.6f, 0.05f), k == 0 ? vGlass : vLampLit, default, false);
                 foreach (int sx in new[] { -1, 1 })
-                    f.Put(s == 0 ? "Arrow Slit" : "Window", new Vector3(sx * (W / 2 + 0.02f), 2.6f + s * 5.0f, k * D * 0.3f), s == 0 ? new Vector3(0.05f, 1.5f, 0.25f) : new Vector3(0.05f, 1.6f, 0.9f), s == 0 ? vGlass : vLampLit, default, false);
+                    f.Put(k == 0 ? "Arrow Slit" : "Window", new Vector3(sx * (W / 2 + 0.02f), 2.6f + k * S, j * D * 0.3f), k == 0 ? new Vector3(0.05f, 1.5f, 0.25f) : new Vector3(0.05f, 1.6f, 0.9f), k == 0 ? vGlass : vLampLit, default, false);
             }
         f.Put("Steps", new Vector3(0, -0.05f, D / 2 + 1.6f), new Vector3(4.4f, 0.3f, 2.0f), tStoneDark);
         Lantern(f, new Vector3(-2.2f, 3.2f, D / 2 + 0.9f)); Lantern(f, new Vector3(2.2f, 3.2f, D / 2 + 0.9f));
-        var dp = DoorPoint(f, new Vector3(0, 0, D / 2 + 1.8f), b.resident, b.lines);
-        if (dp != null) points.Add(dp);
+
+        // ---- inside ----
+        f.Put("Hall Floor", new Vector3(0, -0.05f, 0), new Vector3(wi, 0.12f, di), tStoneDark, default, true, true);
+        const int steps = 25; const float rise = S / steps, tread = 0.28f, stW = 1.3f;
+        float run = steps * tread;
+        // stair A, ground to the barracks: up the back wall, right to left; its well in the floor above
+        float aX0 = xR - 0.1f, aZ = zB + stW / 2;
+        for (int i = 0; i < steps; i++) { float top = (i + 1) * rise; f.Put("Stair", new Vector3(aX0 - (i + 0.5f) * tread, top / 2, aZ), new Vector3(tread + 0.02f, top, stW), tStoneDark, default, true, true); }
+        float aX1 = aX0 - run;   // its top end (about x = 0.7)
+        // stair B, barracks to the store: up the left wall, front to back; its well in the floor above
+        float bX = xL + stW / 2, bZ0 = zF - 0.1f;
+        for (int i = 0; i < steps; i++) { float top = (i + 1) * rise; f.Put("Stair", new Vector3(bX, S + top / 2, bZ0 - (i + 0.5f) * tread), new Vector3(stW, top, tread + 0.02f), tStoneDark, default, true, true); }
+        float bZ1 = bZ0 - run;
+        // the floors: the barracks (a well over stair A), the store (a well over stair B)
+        float wellA0 = aX1 + 0.05f;   // the floor meets the top step
+        f.Put("Barracks Floor", new Vector3((xL + wellA0) / 2, S - slab / 2, 0), new Vector3(wellA0 - xL, slab, di), vFloorboard, default, true, true);
+        f.Put("Barracks Floor", new Vector3((wellA0 + xR) / 2, S - slab / 2, (zB + stW + 0.1f + zF) / 2), new Vector3(xR - wellA0, slab, zF - zB - stW - 0.1f), vFloorboard, default, true, true);
+        f.Put("Stairwell Rail", new Vector3((wellA0 + xR) / 2, S + 0.5f, zB + stW + 0.15f), new Vector3(xR - wellA0 - 0.2f, 1.0f, 0.1f), vLogDark);
+        float wellB1 = bZ1 + 0.05f;
+        f.Put("Store Floor", new Vector3((xL + stW + 0.1f + xR) / 2, 2 * S - slab / 2, 0), new Vector3(xR - xL - stW - 0.1f, slab, di), vFloorboard, default, true, true);
+        f.Put("Store Floor", new Vector3(xL + (stW + 0.1f) / 2, 2 * S - slab / 2, (zB + wellB1) / 2), new Vector3(stW + 0.1f, slab, wellB1 - zB), vFloorboard, default, true, true);
+        f.Put("Stairwell Rail", new Vector3(xL + stW + 0.15f, 2 * S + 0.5f, (wellB1 + zF) / 2), new Vector3(0.1f, 1.0f, zF - wellB1 - 0.2f), vLogDark);
+        f.Put("Store Ceiling", new Vector3(0, H - slab - 0.06f, 0), new Vector3(wi, 0.04f, di), vCeiling, default, false);
+        // the ladder to the roof hatch (back right corner of the store)
+        var ladder = f.Put("Roof Ladder", new Vector3((hx0 + hx1) / 2, 2 * S + S / 2, zB + 0.08f), new Vector3(0.8f, S, 0.12f), vLogDark, default, true, true);
+        ladder.AddComponent<LuminarClimbable>().ladder = true;
+        for (float y = 2 * S + 0.3f; y < H; y += 0.35f) f.Put("Rung", new Vector3((hx0 + hx1) / 2, y, zB + 0.2f), new Vector3(0.8f, 0.05f, 0.05f), vTimber, default, false);
+
+        // the great hall: the high table on its dais at the left, the hearth on the right wall, the Armorer's racks by the door
+        f.Put("Dais", new Vector3(xL + 1.4f, 0.15f, 0.4f), new Vector3(2.8f, 0.3f, 6.0f), tStoneDark);
+        f.Put("High Table", new Vector3(xL + 1.9f, 1.1f, 0.4f), new Vector3(0.9f, 0.1f, 3.6f), vTimber);
+        foreach (int sz in new[] { -1, 1 }) f.Put("High Table Trestle", new Vector3(xL + 1.9f, 0.7f, 0.4f + sz * 1.4f), new Vector3(0.7f, 0.8f, 0.1f), vLogDark, default, false);
+        ArmsCloth(f.root, new Vector3(xL + 0.05f, 3.1f, 0.4f), Quaternion.Euler(0, 90f, 0), 1.4f, 2.2f, villageNow, 0f);
+        f.Put("Hearth", new Vector3(xR - 0.4f, 1.2f, 2.0f), new Vector3(0.8f, 2.4f, 2.6f), vHearthStone);
+        f.Put("Hearth Fire", new Vector3(xR - 0.75f, 0.35f, 2.0f), new Vector3(0.5f, 0.5f, 1.2f), vFire, default, false);
+        var fire = new GameObject("Hall Fire").AddComponent<Light>();
+        fire.transform.SetParent(f.root, false); fire.transform.localPosition = new Vector3(xR - 1.5f, 1.2f, 2.0f);
+        fire.type = LightType.Point; fire.range = 9f; fire.intensity = 2.0f; fire.color = new Color(1f, 0.58f, 0.28f); fire.shadows = LightShadows.None;
+        f.Put("Long Table", new Vector3(-0.8f, 0.8f, 0.6f), new Vector3(4.6f, 0.09f, 1.0f), vTimber);
+        foreach (int sz in new[] { -1, 1 }) Bench(f, new Vector3(-0.8f, 0, 0.6f + sz * 0.85f), sz > 0 ? 180 : 0, 4.2f);
+        for (int k = 0; k < 3; k++)   // the Armorer's racks along the front wall, right of the door, and his counter
+        {
+            float rx = 2.6f + k * 1.5f;
+            f.Put("Armour Rack", new Vector3(rx, 1.0f, zF - 0.3f), new Vector3(1.2f, 2.0f, 0.3f), vLogDark);
+            for (int j = 0; j < 3; j++) f.Put("Racked Blade", new Vector3(rx - 0.4f + j * 0.4f, 1.3f, zF - 0.5f), new Vector3(0.06f, 1.4f, 0.04f), vIron, default, false);
+        }
+        f.Put("Armour Stand", new Vector3(xR - 0.8f, 0.9f, zF - 1.0f), new Vector3(0.6f, 1.8f, 0.4f), vIron);
+        f.Put("Counter", new Vector3(4.1f, 0.5f, zF - 1.7f), new Vector3(3.2f, 1.0f, 0.6f), vTimber);
+        RoomLight(f, new Vector3(0, S - 1.0f, 0), 12f, 1.1f);
+        // the barracks: bunks along the right, a chest at each foot, a table; pegs with cloaks
+        for (int k = 0; k < 3; k++)
+        {
+            float bz = -2.4f + k * 2.4f;
+            foreach (float y in new[] { S + 0.45f, S + 1.75f }) f.Put("Bunk", new Vector3(xR - 0.5f, y, bz), new Vector3(0.95f, 0.18f, 2.0f), vTimber);
+            foreach (float y in new[] { S + 0.6f, S + 1.9f }) f.Put("Blanket", new Vector3(xR - 0.5f, y, bz), new Vector3(0.9f, 0.12f, 1.8f), vCloth, default, false);
+            foreach (int sz in new[] { -1, 1 }) f.Put("Bunk Post", new Vector3(xR - 0.95f, S + 1.1f, bz + sz * 0.95f), new Vector3(0.1f, 2.2f, 0.1f), vLogDark, default, false);
+            f.Put("Foot Chest", new Vector3(xR - 1.6f, S + 0.3f, bz), new Vector3(0.5f, 0.6f, 0.9f), vDoor);
+        }
+        f.Put("Barracks Table", new Vector3(-1.5f, S + 0.8f, 0.8f), new Vector3(1.6f, 0.08f, 1.0f), vTimber);
+        RoomLight(f, new Vector3(0, 2 * S - 1.0f, 0), 11f, 0.9f);
+        // the store: racks of spears, crates, the map table
+        for (int k = 0; k < 4; k++) f.Put("Spear Rack", new Vector3(-3f + k * 2.2f, 2 * S + 1.0f, zF - 0.3f), new Vector3(1.6f, 2.0f, 0.3f), vLogDark);
+        foreach (var (x, z) in new[] { (2.5f, -3.5f), (3.5f, -3.5f), (2.5f, -2.5f) }) f.Put("Store Crate", new Vector3(x, 2 * S + 0.45f, z), new Vector3(0.9f, 0.9f, 0.9f), vPlank);
+        f.Put("Map Table", new Vector3(0f, 2 * S + 0.85f, 0.4f), new Vector3(2.4f, 0.08f, 1.5f), vTimber);
+        f.Put("The Valley Map", new Vector3(0f, 2 * S + 0.9f, 0.4f), new Vector3(2.1f, 0.02f, 1.3f), vCloth, default, false);
+        RoomLight(f, new Vector3(0, H - 1.3f, 0), 11f, 0.9f);
+
+        // the people of the keep (the layout's folk, by where they stand)
+        var spots = new Dictionary<string, (Vector3 p, float yaw)>
+        {
+            ["high table"] = (new Vector3(xL + 1.0f, 0.3f, 0.4f), 90f),
+            ["hearth"] = (new Vector3(xR - 1.8f, 0f, 3.4f), 225f),
+            ["armoury"] = (new Vector3(4.1f, 0f, zF - 1.0f), 180f),
+            ["bunk"] = (new Vector3(xR - 1.8f, S, 3.8f), 270f),
+            ["store"] = (new Vector3(0.8f, 2 * S, -1.2f), 0f),
+            ["roof"] = (new Vector3(xR - 2.5f, H, zF - 1.6f), 0f),
+        };
+        if (b.folk != null)
+            foreach (VFolk who in b.folk)
+            {
+                if (!spots.TryGetValue(who.at ?? "hearth", out var sp)) sp = spots["hearth"];
+                points.Add(Person(f.root, who, f.World(sp.p), f.root.eulerAngles.y + sp.yaw, false));
+            }
         var place = f.root.gameObject.AddComponent<LuminarPlace>(); place.placeName = b.name; place.radius = 18f;
     }
 
@@ -115,6 +219,13 @@ public static partial class LuminarSceneBuilder
     // so the walk carries on over every gate. Nothing on the walk is higher than a step (0.3 m), and its slopes are ramps.
     const float WalkT = 3.4f, BaileyT = 2.8f, ParapetH = 1.1f, MerlonH = 0.9f;
     static readonly List<Vector4> walkTops = new List<Vector4>();   // (x, z, top, 0) along every wall: what height the walk is at, where
+
+    static Vector3 WalkSpotNear(Vector3 p)   // the nearest point on a wall-walk (a sentry's post)
+    {
+        float best = 1e9f; Vector3 at = p;
+        foreach (Vector4 s in walkTops) { float d = (s.x - p.x) * (s.x - p.x) + (s.y - p.z) * (s.y - p.z); if (d < best) { best = d; at = new Vector3(s.x, s.z, s.y); } }
+        return at;
+    }
 
     static float WalkTopNear(Vector3 p, float fallback)
     {
@@ -358,8 +469,8 @@ public static partial class LuminarSceneBuilder
         for (int k = 0; k < 5; k++) f.Put("Tongs", new Vector3(-W / 2 + 0.5f, 2.0f, -1.4f + k * 0.4f), new Vector3(0.06f, 1.0f, 0.06f), vIron, default, false);
         for (int k = 0; k < 4; k++) f.Put("Bar Stock", new Vector3(W / 2 - 1.0f, 0.15f + k * 0.12f, -D / 2 + 1.5f), new Vector3(1.4f, 0.1f, 0.1f), tRust, new Vector3(0, k * 8, 0), false);
         Barrel(f, new Vector3(W / 2 - 0.8f, 0, D / 2 + 0.6f)); Barrel(f, new Vector3(-W / 2 + 0.8f, 0, D / 2 + 0.8f));
-        var dp = DoorPoint(f, new Vector3(0, 0, D / 2 + 0.8f), b.resident, b.lines);
-        if (dp != null) { dp.verb = "Talk to"; points.Add(dp); }
+        if (!string.IsNullOrEmpty(b.resident) && b.lines != null && b.lines.Length > 0)   // the Master Smith himself, at his anvil
+            points.Add(Person(f.root, new VFolk { name = b.resident, look = "peasant", lines = b.lines }, f.World(new Vector3(-1.0f, 0, -0.3f)), f.root.eulerAngles.y, false));
         var place = f.root.gameObject.AddComponent<LuminarPlace>(); place.placeName = b.name; place.radius = 12f;
     }
 

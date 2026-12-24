@@ -105,10 +105,56 @@
    "w": 17.6,
    "d": 12.8,
    "storeys": 3,
-   "resident": "The Warden of Ironhold",
-   "lines": [
-    "This keep has never fallen.",
-    "Prove your steel, knight."
+   "folk": [
+    {
+     "name": "The Warden of Ironhold",
+     "look": "knight",
+     "at": "high table",
+     "lines": [
+      "This keep has never fallen.",
+      "Prove your steel, knight."
+     ],
+     "after": [
+      "This keep has never fallen. The chapel did, and we let it, and called ourselves strong.",
+      "Never again. Ironhold keeps both now: the gate, and the altar."
+     ]
+    },
+    {
+     "name": "Sir Joshua",
+     "look": "knight",
+     "at": "hearth",
+     "lines": [
+      "Scripture is like an onion, friend. LAYERS. You weep a bit; that is how you know it is working.",
+      "Some knights hide in a swamp of doubt. Better out here, I say. Dragons and all.",
+      "Even a big fellow needs a noble steed. And perhaps… a talkative companion. Heh."
+     ]
+    },
+    {
+     "name": "The Armorer",
+     "look": "peasant",
+     "at": "armoury",
+     "lines": [
+      "Every blade in these racks has a name and a debt. Treat them kindly.",
+      "The Master Smith forges; I fit. Come back when you've something worth fitting."
+     ]
+    },
+    {
+     "name": "Sir Brannoc",
+     "look": "soldier",
+     "at": "bunk",
+     "lines": [
+      "Third bunk's mine. The lumpy one. Builds character."
+     ]
+    },
+    {
+     "name": "The watch captain",
+     "look": "soldier",
+     "at": "roof",
+     "lines": [
+      "From the keep you can see the whole valley: the forest road, the highway, the smoke of the smelter.",
+      "The miners dig the iron; we keep the gate. Each to his calling."
+     ]
+    }
    ]
   },
   {
@@ -1176,6 +1222,21 @@
     -16.0
    ],
    "face": 330.5
+  },
+  {
+   "name": "A sentry on the wall",
+   "look": "soldier",
+   "at": "Ironhold Keep",
+   "lines": [
+    "All quiet on the north wall. The cliff's a better wall than any we could build.",
+    "“Except the LORD keep the city, the watchman waketh but in vain.” (Psalm 127:1)"
+   ],
+   "wall": true,
+   "offset": [
+    61.0,
+    13.5
+   ],
+   "face": 10.9
   },
   {
    "name": "Old Jabal",

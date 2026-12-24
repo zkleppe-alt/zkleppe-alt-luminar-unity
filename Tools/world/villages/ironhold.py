@@ -28,8 +28,17 @@ add("well", "The Square Well", -14.0, 8.0, 0, 2.4, 2.4)
 add("board", "The Notice Board", -2.0, 1.5, 200, 1.8, 0.3)
 
 # --- the keep in its bailey on the rise (three storeys, battlements, the banner); the Soldiers' Quarters inside ---
-KEEP = add("keep", "Ironhold Keep", -6.0, 80.0, 180, 11.0, 8.0, storeys=3, level=6.5, resident="The Warden of Ironhold",
-           lines=["This keep has never fallen.", "Prove your steel, knight."])
+KEEP = add("keep", "Ironhold Keep", -6.0, 80.0, 180, 11.0, 8.0, storeys=3, level=6.5, folk=[   # three storeys you can go into
+    dict(name="The Warden of Ironhold", look="knight", at="high table", lines=["This keep has never fallen.", "Prove your steel, knight."],
+         after=["This keep has never fallen. The chapel did, and we let it, and called ourselves strong.", "Never again. Ironhold keeps both now: the gate, and the altar."]),
+    dict(name="Sir Joshua", look="knight", at="hearth", lines=["Scripture is like an onion, friend. LAYERS. You weep a bit; that is how you know it is working.",
+         "Some knights hide in a swamp of doubt. Better out here, I say. Dragons and all.", "Even a big fellow needs a noble steed. And perhaps… a talkative companion. Heh."]),
+    dict(name="The Armorer", look="peasant", at="armoury", lines=["Every blade in these racks has a name and a debt. Treat them kindly.",
+         "The Master Smith forges; I fit. Come back when you've something worth fitting."]),
+    dict(name="Sir Brannoc", look="soldier", at="bunk", lines=["Third bunk's mine. The lumpy one. Builds character."]),
+    dict(name="The watch captain", look="soldier", at="roof", lines=["From the keep you can see the whole valley: the forest road, the highway, the smoke of the smelter.",
+         "The miners dig the iron; we keep the gate. Each to his calling."]),
+])
 BAILEY = [(-30, 54), (-30, 98), (22, 98), (22, 54)]
 add("yard", "The Bailey", -4.0, 76.0, 180, 50.0, 42.0, level=6.5)   # one level terrace inside the bailey walls
 add("gate", "The Bailey Gate", -6.0, 54.0, 180, 5.0, 4.0, small=True, level=6.5)
@@ -145,6 +154,9 @@ v.folk("A smith at the anvil", "peasant", "The Great Anvil", near=(-3.0, 12.0), 
 v.folk("A guard of the keep", "soldier", "The Bailey Gate", near=(-2.5, 53.5), face_to=(-6, 40), lines=["We hold the heart of the realm here.", "The Warden sees no one before the bell. After the bell — still no one, mostly."], work=True)
 v.folk("Sparks the smith's girl", "peasantF", "The Great Forge", near=(44.0, 3.5), face_to=(52, -3), lines=["Mind the sparks, traveller!", "I pump the bellows when Joab’s arms give out. Which is never. So I mostly sweep."], work=True)
 v.folk("Sir Alden", "soldier", "Ironhold Keep", near=(2.5, 64.0), face_to=(-6, 79), lines=["Ironhold steel never sleeps. We just lie down while holding it."], work=True)
+v.folk("A sentry on the wall", "soldier", "Ironhold Keep", near=(55.0, 93.5), face_to=(62.0, 130.0), wall=True, lines=[   # up on the north wall-walk
+    "All quiet on the north wall. The cliff's a better wall than any we could build.",
+    "“Except the LORD keep the city, the watchman waketh but in vain.” (Psalm 127:1)"])
 # the errand-givers (the browser's side quests for Ironhold): Old Jabal at the forge, Zillah by her door; and Brother
 # Tubal, out by the chapel once you've broken him out of the cage in the Deepcut (shown only after: flag cata1:helper)
 v.folk("Old Jabal", "elder", "The Great Forge", near=(45.5, -7.5), face_to=(52, -4), lines=[
