@@ -99,8 +99,8 @@ public static partial class LuminarSceneBuilder
         for (int i = 0; i < 36; i++)
         {
             float a = (i + 0.5f) * 10f;
-            float back = Mathf.DeltaAngle(a, aTop);   // the hatch: the 110 degrees of stair just below the floor
-            bool hatch = back > -5f && back < 115f;
+            float back = Mathf.DeltaAngle(a, aTop);   // the hatch: the last 150 degrees of stair (2.25 m of rise) under the floor, for headroom
+            bool hatch = back > -5f && back < 150f;
             Vector3 dir = Quaternion.Euler(0, a, 0) * Vector3.forward;
             if (hatch) f.Put("Gallery Floor", dir * ((R + 1.2f + Rin) / 2f) + Vector3.up * (H - 0.1f), new Vector3(2f * Mathf.PI * (R + 1.2f) / 36f + 0.1f, 0.2f, R + 1.2f - Rin), tStoneDark, new Vector3(0, a, 0));
             else f.Put("Lamp Floor", dir * ((R + 1.2f) / 2f) + Vector3.up * (H - 0.1f), new Vector3(2f * Mathf.PI * (R + 1.2f) / 36f + 0.1f, 0.2f, R + 1.2f), tStoneDark, new Vector3(0, a, 0));
