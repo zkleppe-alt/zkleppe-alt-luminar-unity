@@ -220,4 +220,6 @@ v.relief = [dict(kind="hill", x=50.0, z=22.0, r=20.0, h=1.5)]
 v.plant("Pine", 10, 40, 100, test=lambda x, z: x < -40 and z > 10)
 v.plant("Shrub", 12, 30, 100, test=lambda x, z: v.ground(x, z) > SEA + 2)
 v.check(plot=125, far={k: 260 for k in ("grotto", "lighthouse", "breakwater", "ship", "boat", "pier", "slip", "boardwalk", "quay", "racks", "watchtower", "crane", "barrels", "cottage", "market", "inn")})
+# deep water round the Gull Head, so it is a boat's place, not a wade (the generator digs it after the lanes)
+v.trenches = [dict(name="Deep water round the Gull Head", points=[gh[0], gh[1], gh[0] + 1.0, gh[1]], depth=4.0, half=30.0)]
 v.write()

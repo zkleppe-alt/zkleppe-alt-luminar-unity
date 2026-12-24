@@ -9,6 +9,7 @@ using Object = UnityEngine.Object;
 public static partial class LuminarSceneBuilder
 {
     static Material hTar, hBeach, hSail, hRock, hRockDark, hHull, hFish, hRope;
+    const string SeaCavesScene = "SaltmereSeaCaves";   // menu 12 builds it; until then the sea-stair only says where it goes
     static float SeaY => villageCentre.y + (layNow != null ? layNow.sea : -1f);
 
     static void HarbourMaterials()
@@ -82,6 +83,7 @@ public static partial class LuminarSceneBuilder
     // A hull: a box amidships, the bow drawn in to a point, a raised stern; masts and sails by rig
     static void Ship(Transform parent, VBuilding b, Vector3 c)
     {
+        if (b.kind == "boat" && b.yours) { RowingBoat(parent, b, c); return; }
         Frame f = SeaFrame(parent, b, c);
         float W = b.w, L = b.d, Hh = b.kind == "boat" ? 0.9f : 3.2f, draft = b.kind == "boat" ? 0.3f : 1.6f;
         f.Put("Hull", new Vector3(0, Hh / 2 - draft, -L * 0.08f), new Vector3(W, Hh, L * 0.72f), hHull);
@@ -101,14 +103,6 @@ public static partial class LuminarSceneBuilder
         {
             for (int k = -1; k <= 1; k++) f.Put("Thwart", new Vector3(0, Hh - draft - 0.1f, k * L * 0.2f), new Vector3(W - 0.2f, 0.08f, 0.3f), vPlank, default, false);
             foreach (int s in new[] { -1, 1 }) f.Put("Oar", new Vector3(s * (W / 2 + 0.2f), Hh - draft, 0), new Vector3(0.08f, 0.06f, 3.0f), vTimber, new Vector3(0, s * 8, 0), false);
-            if (b.yours)
-            {
-                f.Put("Blue Thwart", new Vector3(0, Hh - draft - 0.04f, 0), new Vector3(W - 0.2f, 0.09f, 0.32f), vAwningB, default, false);
-                var u = new GameObject("Your Boat").AddComponent<LuminarUsePoint>();
-                u.transform.SetParent(f.root, false); u.transform.localPosition = new Vector3(0, Hh - draft, 0);
-                u.action = LuminarUsePoint.ActionKind.Talk; u.label = "your boat"; u.verb = "Look at"; u.speaker = "Your boat"; u.reach = 4f;
-                u.lines = new[] { "Your boat, the little one with the blue thwart, rocking at the foot of the water steps.", "(Rowing her comes with the Gull Head: Saltmere's sea-stair is built next.)" };
-            }
             return;
         }
         f.Put("Stern Castle", new Vector3(0, Hh - draft + 1.1f, -L * 0.36f), new Vector3(W - 0.4f, 2.2f, L * 0.18f), hHull);
@@ -236,29 +230,113 @@ public static partial class LuminarSceneBuilder
         }
     }
 
+    // Your boat (the blue thwart): a rowing boat you get into at the water steps and row anywhere in the bay (LuminarSteed, boat)
+    static readonly List<LuminarUsePoint> boatPoints = new List<LuminarUsePoint>();
+    static void RowingBoat(Transform parent, VBuilding b, Vector3 c)
+    {
+        float W = b.w, L = b.d, Hh = 0.9f, draft = 0.3f;
+        Terrain ground = Terrain.activeTerrain;
+        if (ground != null && GroundAt(ground, c) > SeaY - 0.35f)   // moored where there's water under her: the nearest such spot to the steps
+        {
+            Vector3 best = c; float bestD = float.MaxValue;
+            for (float r = 1f; r <= 14f; r += 1f)
+                for (int k = 0; k < 24; k++)
+                {
+                    Vector3 p = c + Quaternion.Euler(0, k * 15f, 0) * Vector3.forward * r;
+                    if (GroundAt(ground, p) < SeaY - 0.45f && r < bestD) { bestD = r; best = p; }
+                }
+            c = best;
+        }
+        var root = new GameObject("Your Boat (rowable)").transform;
+        root.SetParent(parent, false);
+        root.SetPositionAndRotation(new Vector3(c.x, SeaY - draft, c.z), Quaternion.Euler(0, b.yaw, 0));
+        var f = new Frame { root = root, floor = SeaY - draft };
+        f.Put("Hull", new Vector3(0, Hh / 2, -L * 0.08f), new Vector3(W, Hh, L * 0.72f), hHull, default, false);
+        foreach (int s in new[] { -1, 1 })
+            f.Put("Bow", new Vector3(s * W * 0.2f, Hh / 2, L * 0.34f), new Vector3(W * 0.62f, Hh, L * 0.3f), hHull, new Vector3(0, -s * 22, 0), false);
+        f.Put("Waterline", new Vector3(0, draft + 0.04f, -L * 0.08f), new Vector3(W + 0.05f, 0.12f, L * 0.72f), hTar, default, false);
+        f.Put("Bottom Boards", new Vector3(0, 0.35f, -L * 0.08f), new Vector3(W - 0.3f, 0.05f, L * 0.68f), vPlank, default, false);
+        for (int k = -1; k <= 1; k += 2) f.Put("Thwart", new Vector3(0, Hh - 0.1f, k * L * 0.25f), new Vector3(W - 0.2f, 0.08f, 0.3f), vPlank, default, false);
+        f.Put("Blue Thwart", new Vector3(0, Hh - 0.06f, 0), new Vector3(W - 0.2f, 0.09f, 0.34f), vAwningB, default, false);
+        foreach (int s in new[] { -1, 1 })
+        {
+            f.Put("Oar", new Vector3(s * (W / 2 + 0.9f), Hh - 0.05f, 0.1f), new Vector3(2.4f, 0.06f, 0.08f), vTimber, new Vector3(0, 0, s * -12), false);
+            f.Put("Oar Blade", new Vector3(s * (W / 2 + 2.0f), Hh - 0.3f, 0.1f), new Vector3(0.5f, 0.03f, 0.18f), vTimber, new Vector3(0, 0, s * -12), false);
+            f.Put("Rowlock", new Vector3(s * (W / 2 - 0.05f), Hh + 0.05f, 0.1f), new Vector3(0.08f, 0.12f, 0.08f), vIron, default, false);
+        }
+        var cc = root.gameObject.AddComponent<CharacterController>();
+        cc.radius = Mathf.Min(W, L) * 0.45f; cc.height = Mathf.Max(cc.radius * 2f + 0.1f, 1.4f); cc.center = new Vector3(0, cc.height / 2f + draft + 0.05f, 0); cc.stepOffset = 0.05f; cc.slopeLimit = 10f;   // (her bottom rides at the waterline: shoals stop her, not the CC)
+        var seat = new GameObject("Seat (the blue thwart)").transform; seat.SetParent(root, false); seat.localPosition = new Vector3(0, Hh - 0.55f, -0.15f);
+        var boat = root.gameObject.AddComponent<LuminarSteed>();
+        boat.steedName = "your boat"; boat.boat = true; boat.draft = draft; boat.saddle = seat;
+        boat.walk = 1.6f; boat.trot = 2.6f; boat.gallop = 4.2f; boat.turnRate = 70f; boat.jumpHeight = 0f;
+        var get = new GameObject("Get In").AddComponent<LuminarUsePoint>();
+        get.transform.SetParent(root, false); get.transform.localPosition = new Vector3(0, Hh, 0);
+        get.action = LuminarUsePoint.ActionKind.Mount; get.label = "your boat"; get.steed = boat; get.reach = 3.4f;
+        boatPoints.Add(get);
+        // the harbour lads: they row her back round to the steps if you've left her somewhere you can't walk to
+        var lads = new GameObject("The Harbour Lads").AddComponent<LuminarUsePoint>();
+        lads.transform.SetParent(parent, false); lads.transform.position = new Vector3(c.x, SeaY + 0.5f, c.z);
+        lads.action = LuminarUsePoint.ActionKind.Talk; lads.label = "the harbour lads"; lads.verb = "Call"; lads.speaker = "A harbour lad"; lads.reach = 5f;
+        lads.recall = boat;
+        lads.lines = new[] { "Your boat, sir knight? Leave it to us.", "(If she isn't here at the steps already, the lads row her round from wherever you left her.)" };
+        boatPoints.Add(lads);
+    }
+
     // The Gull Head: a fist of black rock out in the sea, white with birds, the arch into the grotto under it
     static void Headland(Transform parent, VBuilding b, Vector3 c, List<LuminarUsePoint> points)
     {
         Frame f = SeaFrame(parent, b, c);
-        float W = b.w, D = b.d;
+        f.wallLayer = EnsureLayer(WallLayerName);
+        float W = b.w, D = b.d, front = D / 2;
+        // the hollow inside: a channel in from the arch, opening into a sea-pool chamber with a landing (local +z is the arch)
+        float chX = 2.8f, chZ0 = front - 11f, cX = 6.5f, cZ0 = -5f;
+        bool InHollow(float x, float z, float hx, float hz) => x + hx > -cX - 1.5f && x - hx < cX + 1.5f && z + hz > cZ0 - 1.5f && z - hz < front + 1f;
         var rnd = new System.Random(17);
-        for (int k = 0; k < 14; k++)
+        for (int k = 0; k < 44; k++)
         {
-            float x = (float)(rnd.NextDouble() - 0.5) * W, z = (float)(rnd.NextDouble() - 0.5) * D, h = 8f + (float)rnd.NextDouble() * 12f;
-            if (Mathf.Abs(x) < 4f && z > D * 0.1f) x += Mathf.Sign(x + 0.01f) * 5f;   // keep the arch's way clear
-            f.Put("Rock", new Vector3(x, h / 2 - 3f, z), new Vector3(6f + (float)rnd.NextDouble() * 5f, h, 6f + (float)rnd.NextDouble() * 5f), k % 3 == 0 ? hRockDark : hRock,
-                new Vector3((float)rnd.NextDouble() * 10f, (float)rnd.NextDouble() * 90f, (float)rnd.NextDouble() * 10f));
+            float x = (float)(rnd.NextDouble() - 0.5) * W * 1.25f, z = (float)(rnd.NextDouble() - 0.5) * D * 1.15f, h = 8f + (float)rnd.NextDouble() * 12f;
+            float sx = 6f + (float)rnd.NextDouble() * 5f, sz = 6f + (float)rnd.NextDouble() * 5f;
+            if (InHollow(x, z, Mathf.Max(sx, sz) * 0.75f, Mathf.Max(sx, sz) * 0.75f)) continue;   // the grotto's hollow stays clear: its own walls are below
+            f.Put("Rock", new Vector3(x, h / 2 - 4.5f, z), new Vector3(sx, h + 3f, sz), k % 3 == 0 ? hRockDark : hRock,
+                new Vector3((float)rnd.NextDouble() * 8f, (float)rnd.NextDouble() * 90f, (float)rnd.NextDouble() * 8f));
             if (k % 2 == 0) f.Put("Guano", new Vector3(x, h - 3f + 0.05f, z), new Vector3(3f, 0.1f, 3f), vPillow, default, false);
         }
-        // the arch on the harbour side: two legs, the lintel of rock, the dark grotto behind, the landing and its stair
-        foreach (int s in new[] { -1, 1 }) f.Put("Arch Leg", new Vector3(s * 3.2f, 3f, D / 2 - 2f), new Vector3(2.4f, 9f, 4f), hRockDark);
-        f.Put("Arch Lintel", new Vector3(0, 7.5f, D / 2 - 2f), new Vector3(9f, 3f, 4f), hRockDark);
-        f.Put("Grotto Dark", new Vector3(0, 3f, D / 2 - 8f), new Vector3(4.4f, 6f, 8f), tDark, default, false);
-        f.Put("Landing", new Vector3(0, 0.5f, D / 2 - 9f), new Vector3(4f, 0.4f, 3f), tStoneDark, default, false);
-        for (int k = 0; k < 5; k++) f.Put("Sea-stair", new Vector3(0, 0.8f + k * 0.3f, D / 2 - 10.5f - k * 0.35f), new Vector3(2f, 0.3f, 0.35f), tStoneDark, default, false);
+        // the hollow's walls and roof (the camera stays in), the arch on the harbour side
+        float wallTop = 9f, wallBot = -6f, wh = wallTop - wallBot, wy = (wallTop + wallBot) / 2;
+        foreach (int s in new[] { -1, 1 })
+        {
+            f.Put("Channel Wall", new Vector3(s * (chX + 1.5f), wy, (chZ0 + front - 1f) / 2), new Vector3(3f, wh, front - 1f - chZ0), hRockDark, default, true, true);
+            f.Put("Chamber Wall", new Vector3(s * (cX + 1.5f), wy, (cZ0 + chZ0) / 2), new Vector3(3f, wh, chZ0 - cZ0 + 3f), hRock, default, true, true);
+            f.Put("Chamber Front", new Vector3(s * (chX + cX + 3f) / 2, wy, chZ0 + 1.5f), new Vector3(cX + 3f - chX, wh, 3f), hRock, default, true, true);
+            f.Put("Arch Leg", new Vector3(s * 3.4f, 3f, front - 2f), new Vector3(2.4f, 9f, 4f), hRockDark);
+        }
+        f.Put("Chamber Back", new Vector3(0, wy, cZ0 - 1.5f), new Vector3(2f * cX + 6f, wh, 3f), hRock, default, true, true);
+        f.Put("Grotto Roof", new Vector3(0, wallTop - 0.8f, (cZ0 + front) / 2 - 0.5f), new Vector3(2f * cX + 6f, 2.4f, front - cZ0 + 2f), hRockDark, default, true, true);
+        f.Put("Arch Lintel", new Vector3(0, 7.5f, front - 2f), new Vector3(9.2f, 3f, 4f), hRockDark);
+        // the landing on the chamber's east side, and the sea-stair going down into the rock from its back corner
+        f.Put("Landing", new Vector3(cX - 2.2f, -1.15f, (cZ0 + chZ0) / 2 - 0.5f), new Vector3(4.4f, 3.7f, chZ0 - cZ0 - 1f), tStoneDark);
+        f.Put("Landing Weed", new Vector3(cX - 4.3f, 0.72f, (cZ0 + chZ0) / 2 - 0.5f), new Vector3(0.3f, 0.04f, chZ0 - cZ0 - 1.4f), Matte("Weed", new Color(0.22f, 0.34f, 0.20f)), default, false);
+        f.Put("Mooring Post", new Vector3(cX - 4.1f, 1.2f, chZ0 - 1.2f), new Vector3(0.25f, 1.6f, 0.25f), vLogDark);
+        f.Put("Sea-stair Mouth", new Vector3(cX - 1.6f, 1.9f, cZ0 + 0.05f), new Vector3(1.8f, 2.6f, 0.1f), tDark, default, false);
+        for (int k = 0; k < 3; k++) f.Put("Sea-stair Step", new Vector3(cX - 1.6f, 0.65f - k * 0.0f + 0.12f * k, cZ0 + 0.5f + k * 0.4f), new Vector3(1.8f, 0.12f, 0.4f), tStoneDark, default, false);
         var lamp = new GameObject("Grotto Glimmer").AddComponent<Light>();
-        lamp.transform.SetParent(f.root, false); lamp.transform.localPosition = new Vector3(0, 2f, D / 2 - 9f);
-        lamp.type = LightType.Point; lamp.range = 6f; lamp.intensity = 0.8f; lamp.color = new Color(0.6f, 0.8f, 1f); lamp.shadows = LightShadows.None;
+        lamp.transform.SetParent(f.root, false); lamp.transform.localPosition = new Vector3(0, 3f, (cZ0 + chZ0) / 2);
+        lamp.type = LightType.Point; lamp.range = 14f; lamp.intensity = 1.1f; lamp.color = new Color(0.55f, 0.8f, 1f); lamp.shadows = LightShadows.None;
+        var torch = new GameObject("Brothers' Lamp").AddComponent<Light>();
+        torch.transform.SetParent(f.root, false); torch.transform.localPosition = new Vector3(cX - 1.6f, 2.8f, cZ0 + 1.2f);
+        torch.type = LightType.Point; torch.range = 6f; torch.intensity = 1.2f; torch.color = new Color(1f, 0.78f, 0.45f); torch.shadows = LightShadows.None;
+        f.Put("Brothers' Lamp", new Vector3(cX - 0.6f, 2.6f, cZ0 + 0.3f), new Vector3(0.22f, 0.32f, 0.22f), vLampLit, default, false);
+        var stair = new GameObject("The Sea-stair").AddComponent<LuminarUsePoint>();
+        stair.transform.SetParent(f.root, false); stair.transform.localPosition = new Vector3(cX - 1.6f, 0.75f, cZ0 + 1.4f);
+        stair.action = LuminarUsePoint.ActionKind.Enter; stair.label = "the sea-stair"; stair.reach = 2.2f;
+        stair.scene = SeaCavesScene; stair.arriveAt = "Sea-stair Foot";
+        stair.lines = new[] { "Steps go down into the rock, wet and green, and the sound of the sea comes up them." };
+        points.Add(stair);
+        var arrive = new GameObject("Grotto Landing").transform;   // where you come back up from the sea-caves
+        arrive.SetParent(f.root, false); arrive.localPosition = new Vector3(cX - 2.2f, 0.8f, cZ0 + 3f); arrive.localRotation = Quaternion.Euler(0, 0, 0);
+        var swell = new GameObject("The Swell (no swimming here)").AddComponent<LuminarNoSwimZone>();
+        swell.transform.SetParent(f.root, false); swell.radius = Mathf.Max(W, D) + 2f;
         var place = f.root.gameObject.AddComponent<LuminarPlace>(); place.placeName = b.name; place.radius = 28f;
     }
 }

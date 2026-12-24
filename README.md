@@ -358,7 +358,15 @@ Menu 6 builds them all. The art is simple on purpose: every piece is the right s
   - South-east along the shore are the smokehouse and racks, the net lofts and the boatyard slip, then the beach, the long pier and the Strand of beach houses.
   - The chapel stands on its bluff over the lagoon. Out west, the Gull Head and its grotto can only be reached by boat.
   - `shores.json` keeps the sea's edge as the land lay before the harbour was built, so the layout doesn't drift when the quays change the shore.
-  - Chapter 3 runs: go to Saltmere, find the chapel, ask Fisherman Abner, then ask Bart for your boat. The grotto and the sea-stair come next.
+  - Chapter 3 runs: go to Saltmere, find the chapel, ask Fisherman Abner, then ask Bart for your boat. The sea-caves come next.
+  - **Your boat rows** (the blue thwart, by the water steps): E to get in, W A S D to row (camera-relative, like the horse), V
+    to pull hard, Z or Ctrl to step out, but only onto dry land within a step of her (a quay, the steps, a beach, the
+    grotto landing). She goes anywhere in the bay with water under her and grounds on the shallows; past about 700 m the
+    swell turns her back. Left her somewhere you can't walk to? Call the harbour lads at the steps and they row her round.
+    (`LuminarSteed` with `boat`; the knight's mount and dismount know the difference.)
+  - **The Gull Head grotto:** in under the arch, a channel opens into a sea-pool chamber with a stone landing, a mooring
+    post, the brothers' lamp and the sea-stair going down into the rock (it opens the sea-caves scene once that's built).
+    The water round the Head is dug deep and too rough to swim (`LuminarNoSwimZone`): you go by boat, or you don't go.
 - **Thornwood (chapter 4):** the village up in the trees, on the east bank of the Thorn River.
   - Five giant trees each have a deck of planks round the trunk and a stair winding up to it. The houses stand on the decks (layout `deck`), and rope bridges sag from deck to deck.
   - The Chapel Oak carries the chapel. Brother Hollis sweeps its deck.

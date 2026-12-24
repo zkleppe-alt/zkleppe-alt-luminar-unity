@@ -147,6 +147,8 @@ public sealed partial class LuminarKnight
         return !BlockedSphere(face - n * 0.1f + Vector3.up * 0.3f, 0.15f);
     }
 
+    static Vector3 Flat(Vector3 v) { v.y = 0f; return v.sqrMagnitude < 1e-4f ? Vector3.forward : v; }
+
     static bool RoomToStand(Vector3 feet) =>
         !Blocked(feet + Vector3.up * (R + 0.08f), feet + Vector3.up * (LuminarScale.KnightHeight - R), R * 0.95f);
 
@@ -602,13 +604,26 @@ public sealed partial class LuminarKnight
         transform.localPosition = Vector3.zero; transform.localRotation = Quaternion.identity;
         PoseBody(Moves.Ride, 0f);
         steed.Carry(this);
-        feedback = $"Riding {steed.steedName}. W A S D · V gallop · Space jump · Z or Ctrl to get down";
+        feedback = steed.boat ? $"Rowing {steed.steedName}. W A S D · V pull hard · Z or Ctrl to step out onto dry land"
+                              : $"Riding {steed.steedName}. W A S D · V gallop · Space jump · Z or Ctrl to get down";
     }
 
     public void Dismount()
     {
         if (Move != Moves.Ride || Steed == null) return;
         LuminarSteed s = Steed;
+        if (s.boat)   // out of a boat: only onto dry land within a step of her
+        {
+            if (!s.FindLanding(out Vector3 land)) { feedback = "No dry land within reach. Row in to a quay, the steps, a beach or a landing."; return; }
+            transform.SetParent(null, true);
+            transform.SetPositionAndRotation(land + Vector3.up * 0.05f, Quaternion.Euler(0, Quaternion.LookRotation(Flat(land - s.transform.position)).eulerAngles.y, 0));
+            PoseBody(Moves.Free, 0f);
+            s.Carry(null);
+            Steed = null;
+            motor.enabled = true;
+            Move = Moves.Free; vy = -2f; noGrabUntil = Time.time + 0.3f; feedback = "";
+            return;
+        }
         transform.SetParent(null, true);
         Transform h = s.transform;
         // down on the left if there's room, else the right, else behind

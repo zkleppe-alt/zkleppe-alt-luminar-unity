@@ -2193,6 +2193,20 @@
     22.9,
     25.8
    ]
+  ],
+  "ridges": [],
+  "trenches": [
+   {
+    "name": "Deep water round the Gull Head",
+    "points": [
+     -163.35,
+     22.91,
+     -162.35,
+     22.91
+    ],
+    "depth": 4.0,
+    "half": 30.0
+   }
   ]
  },
  "trees": [

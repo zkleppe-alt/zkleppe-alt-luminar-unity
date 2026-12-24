@@ -1985,7 +1985,7 @@ public static partial class LuminarSceneBuilder
                     case "quay": Quay(root, b, c, terrain); break;
                     case "breakwater": Breakwater(root, b, c, terrain); break;
                     case "lighthouse": Lighthouse(root, b, c, terrain); break;
-                    case "ship": case "boat": Ship(root, b, c); break;
+                    case "ship": case "boat": Ship(root, b, c); points.AddRange(boatPoints); boatPoints.Clear(); break;
                     case "crane": Crane(root, b, c, terrain); break;
                     case "market": FishMarket(root, b, c, terrain, points); break;
                     case "racks": Racks(root, b, c, terrain); break;

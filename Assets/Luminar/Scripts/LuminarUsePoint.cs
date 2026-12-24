@@ -40,6 +40,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
     public bool underwater;                // Find: only reachable by diving down to it (the bottom of a pond, a river, a lake)
     public bool blessingRequired;          // Use on a separate exit / next-chapter door.
     public LuminarFlagTalk flagTalk;       // Talk: what they say depends on the story (the woodcutters, the hermit)
+    public LuminarSteed recall;            // Talk: once said, this boat is rowed back round to her mooring
     public Transform warpTo;               // Enter: step through to this spot in the same scene (a cave mouth, the falls)
     bool opened;
 
@@ -68,7 +69,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
         : action == ActionKind.Game ? "Play " + label
         : action == ActionKind.Sit ? "Sit on " + label
         : action == ActionKind.Lie ? "Lie on " + label
-        : action == ActionKind.Mount ? "Mount " + label
+        : action == ActionKind.Mount ? (steed != null && steed.boat ? "Get into " : "Mount ") + label
         : action == ActionKind.PickUp ? "Pick up " + label
         : action == ActionKind.Open ? "Open " + label
         : action == ActionKind.Unlock ? (keyDoor != null && keyDoor.boss ? "Unlock the great door" : "Unlock " + label)
@@ -96,6 +97,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
             if (folk != null) folk.Talk(5f);   // they talk with their hands while they answer
             if (LuminarStory.TryTalk(who, actor)) return;   // the quest has something for them to say
             if (!string.IsNullOrEmpty(errand) && LuminarErrands.TryTalk(errand, actor)) return;   // their errand
+            if (recall != null) recall.ReturnHome();
             if (flagTalk != null && flagTalk.TryTalk(who, actor)) return;   // it depends what has happened
             bool after = !string.IsNullOrEmpty(afterFlag) && LuminarStory.Flags.Contains(afterFlag) && linesAfter != null && linesAfter.Length > 0;
             actor.Say(who, after ? linesAfter : lines);
@@ -121,6 +123,11 @@ public sealed class LuminarUsePoint : MonoBehaviour
             }
             if (blessingRequired && (chapel == null || !chapel.Cleansed)) { actor.Say(label, new[] { "Receive the general's blessing first." }); return; }
             if (string.IsNullOrEmpty(scene)) { actor.Say(label, lines); return; }   // a door that won't open (yet): just what it says
+            if (!Application.CanStreamedLevelBeLoaded(scene))   // its scene isn't built (or added to the build) yet
+            {
+                var say = new System.Collections.Generic.List<string>(lines ?? new string[0]) { "(That part isn't built yet: run its menu once, so the way through has a scene to open.)" };
+                actor.Say(label, say.ToArray()); return;
+            }
             if (LuminarGame.Current != null) LuminarGame.Current.Travel(scene, arriveAt);
             else UnityEngine.SceneManagement.SceneManager.LoadScene(scene);
             return;

@@ -219,7 +219,7 @@ class Village:
         clear = [[round(b["x"], 1), round(b["z"], 1), round(math.hypot(b["w"], b["d"]) / 2 + 6, 1)] for b in self.B if b["kind"] not in ("bridge",)] + self.clear
         for w in self.WALLS:
             for p in np.array(w["points"]).reshape(-1, 2): clear.append([round(float(p[0]), 1), round(float(p[1]), 1), 8.0])
-        return dict(relief=self.relief, pads=pads, grade=grade, clear=clear)
+        return dict(relief=self.relief, pads=pads, grade=grade, clear=clear, ridges=getattr(self, "ridges", []), trenches=getattr(self, "trenches", []))
     @classmethod
     def fp(cls, b, pad): return [[round(float(v), 2) for v in q] for q in cls.corners(b, pad)]
 
