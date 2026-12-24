@@ -193,6 +193,32 @@ ornamental. Build order: menus 10 and 11 (either order), then menu 6 (the world 
   `LuminarFlagShow.invert`, and the village folk's `flag` (someone who's only there once the story says so).
 - Kept in the save under `cata1:*`. The Smith's Hammer also opens the cracked wall in Hearthvale's Ossuary.
 
+## Saltmere's sea-caves (menu 12)
+
+Down the sea-stair from the grotto landing under the Gull Head: a deep sea cave the fisherfolk turned into their
+catacombs (Zak: "deep sea cave turned into fisherman's catacombs"; one great flooded gallery, and smaller rooms that also
+answer the Tide Bell). Run menu 12 once (scene `SaltmereSeaCaves`), then menu 6, so the sea-stair has caves to open.
+
+- **The Drowned Cave**: the sea's own cave, tide pools and weed; in its east wall the barred mouth of the smugglers' tunnel.
+- **The Net-menders' Hall**: tombs with anchors carved on the lids, nets drying on frames. Dorcas's tomb (Old Peter's
+  errand). Four demons: clear them and the alcove bars lift (a small key). A lit brazier and torches by the way to
+  **the Dark Cave**, where no lamp has burned since the shadow: carry a torch in for the map.
+- **The Nets-loft**: timber lofts under the roof (jump the boys' gap to the far loft's chest), and **the Chasm**: vault it
+  with the crook to the nook (a small key, the first lost name). Fall in and a ladder brings you back up.
+- **The Great Gallery**, flooded. At high water the roped crates float into a bridge between the ledges. Once you have the
+  Tide Bell, ring it at a bell-post and the water goes out: the floor is yours (two names; Brother Andrew's seal in the
+  silt), the rope up to the harbour-watch's ledge (Rhoda's brother Jonah, and a chest), and the floor door to **the Grotto
+  of Names** (dry only at low water; the last name behind mortared stone: the hammer).
+- **The Sluice Crypt** has its own tide, low at first: its floor door leads to the stranger's plaque (a name). With the
+  bell, high water floats its crates up to the niche (the compass).
+- **The Ledger-vault** opens to five names read, every one, and nothing else: the great key, for the great door off the
+  hall, the Brothers' Stair and rest, and the stair to the nave (built next).
+- **The Drowned Warden** (behind the second small key): beat it and a lever lifts the smugglers' bar (a short way back to
+  the boat), and a stair goes down to **General Caleb's tomb**: the vision, his question (Genesis 1:27 answers the lie
+  that only some men bear God's image), and the Tide Bell.
+- New pieces: `LuminarTide` (a room's water and crates; the state keeps as `cata2:low:<room>` / `cata2:high:<room>`),
+  `LuminarFlagSwitch` and `LuminarFlagCount` (a lock that opens on a flag, or on enough of them).
+
 ## Ironhold's people, all of them
 
 - **Ironhold Keep** is three storeys you can go into: the great hall (the Warden at the high table on its dais, Sir

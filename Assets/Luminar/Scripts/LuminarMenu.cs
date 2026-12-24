@@ -153,6 +153,7 @@ public sealed class LuminarMenu : MonoBehaviour
         };
         string[,] tools = { { "staff", "The Shepherd's Staff", "General Aiden's crook. Sprint and jump to vault the chasms." },
                             { "hammer", "The Smith's Hammer", "Breaks a cracked wall. (Ironhold's.)" },
+                            { "bell", "The Tide Bell", "Rung at a bell-post, turns the tide in the sea-caves. (Saltmere's.)" },
                             { "lantern", "Deborah's Lantern", "Pushes into a dark no torch can. (A later chapel's.)" },
                             { "rope", "Lydia's Rope", "Through a ring high up, and climb. (A later chapel's.)" } };
         for (int i = 0; i < tools.GetLength(0); i++)

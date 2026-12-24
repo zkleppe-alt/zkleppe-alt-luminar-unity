@@ -139,6 +139,13 @@ public static partial class LuminarSceneBuilder
                 EditorBuildSettings.scenes = list.ToArray();
             }
             else Debug.LogWarning("Luminar: run menu 10 (the Deepcut) once, so Ironhold's old mine has a scene to go down into.");
+            if (System.IO.File.Exists($"{Root}/Scenes/SaltmereSeaCaves.unity"))
+            {
+                var list = new System.Collections.Generic.List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+                if (!list.Exists(s => s.path == $"{Root}/Scenes/SaltmereSeaCaves.unity")) list.Add(new EditorBuildSettingsScene($"{Root}/Scenes/SaltmereSeaCaves.unity", true));
+                EditorBuildSettings.scenes = list.ToArray();
+            }
+            else Debug.LogWarning("Luminar: run menu 12 (Saltmere's sea-caves) once, so the sea-stair under the Gull Head has caves to go down into.");
             if (System.IO.File.Exists($"{Root}/Scenes/IronholdSanctum.unity"))
             {
                 var list = new System.Collections.Generic.List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);

@@ -57,7 +57,7 @@ public static class LuminarErrands
         LuminarJournal.Toast($"Errand done: {Short(q)}  +40 XP  +15 gold{(q.kind == "lost" ? "  +1 loaf (a healing draught)" : "")}");
     }
 
-    static string Title(LuminarStory.SideQuest q) => q.id == "q0a" ? "A shepherd's tomb" : q.kind == "tomb" ? "A grave"
+    static string Title(LuminarStory.SideQuest q) => q.id == "q0a" ? "A shepherd's tomb" : q.id == "q2c" ? "In the silt" : q.id == "q2a" ? "A net-mender's tomb" : q.kind == "tomb" ? "A grave"
         : q.kind == "lost" ? (q.id == "q0b" ? "Someone hiding" : "Someone in the dark") : "Behind a loose stone";
     public static string Short(LuminarStory.SideQuest q) => q.id switch
     {
@@ -67,6 +67,9 @@ public static class LuminarErrands
         "q1a" => "visit Tubalcain's grave by the old rails in the Deepcut",
         "q1b" => "find Zillah's husband Enoch in the Deepcut",
         "q1c" => "bring up the forge-lamp's wick-cutter from Tubal's cage",
+        "q2a" => "read Dorcas's name in the net-menders' crypt",
+        "q2b" => "find Rhoda's brother Jonah in the flooded galleries",
+        "q2c" => "find the founder's seal on the gallery floor at low water",
         _ => q.id,
     };
 
