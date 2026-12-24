@@ -18,7 +18,8 @@ add, local = v.add, v.local
 
 # --- the giant trees: (name, x, z, deck height, deck radius) ---
 TREES = [("The Chapel Oak", 42.0, -6.0, 14.0, 17.0), ("The Stair Pine", 12.0, -42.0, 10.0, 8.0), ("The Burner's Beech", 58.0, -56.0, 11.0, 9.0),
-         ("The Lookout Fir", 84.0, 10.0, 16.0, 7.5), ("The Trapper's Ash", 38.0, 44.0, 12.0, 9.0)]
+         ("The Lookout Fir", 84.0, 10.0, 16.0, 7.5), ("The Trapper's Ash", 38.0, 44.0, 12.0, 9.0),
+         ("The Lodge Tree", 70.0, -26.0, 12.0, 9.0), ("The Forester's Tree", 88.0, -42.0, 13.0, 9.0)]   # the browser's: the hunters and the forester live up the trees too
 for nm, x, z, h, r in TREES:
     add("bigtree", nm, x, z, 0, 5.0 if "Oak" in nm else 3.8, 3.8, deck=0, deckH=h, deckR=r, label=nm.replace("The ", ""))
 T = {nm: (x, z, h, r) for nm, x, z, h, r in TREES}
@@ -33,6 +34,8 @@ add("chapel", "Thornwood Chapel", *ON("The Chapel Oak", 250, 8.5), 160, 5.5, 8.0
 add("cottage", "The Trapper's Treehouse", *ON("The Trapper's Ash", 90, 3.5), 270, 4.0, 3.4, style="tree", deck=T["The Trapper's Ash"][2])
 add("cottage", "The Charcoal-Burner's Treehouse", *ON("The Burner's Beech", 300, 3.6), 120, 4.0, 3.4, style="tree", deck=T["The Burner's Beech"][2])
 add("cottage", "The Lookout", *ON("The Lookout Fir", 0, 2.6), 180, 3.0, 2.6, style="tree", deck=T["The Lookout Fir"][2])
+add("cottage", "The Hunter's Lodge", *ON("The Lodge Tree", 60, 3.6), 240, 4.0, 3.4, style="tree", deck=T["The Lodge Tree"][2])
+add("cottage", "The Forester's Hut", *ON("The Forester's Tree", 200, 3.6), 20, 4.0, 3.4, style="tree", deck=T["The Forester's Tree"][2])
 
 # --- the rope bridges, deck to deck ---
 def rope(a, b):
@@ -41,7 +44,8 @@ def rope(a, b):
     p0 = (xa + ux * (ra - 0.6), za + uz * (ra - 0.6)); p1 = (xb - ux * (rb - 0.6), zb - uz * (rb - 0.6))
     add("ropebridge", f"Rope Bridge ({a.replace('The ', '')} – {b.replace('The ', '')})", (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, face(*p0, *p1),
         1.6, math.hypot(p1[0] - p0[0], p1[1] - p0[1]), deck=(ha + hb) / 2, h0=ha, h1=hb)
-for a, b in [("The Stair Pine", "The Chapel Oak"), ("The Chapel Oak", "The Burner's Beech"), ("The Chapel Oak", "The Lookout Fir"), ("The Chapel Oak", "The Trapper's Ash")]:
+for a, b in [("The Stair Pine", "The Chapel Oak"), ("The Chapel Oak", "The Burner's Beech"), ("The Chapel Oak", "The Lookout Fir"), ("The Chapel Oak", "The Trapper's Ash"),
+             ("The Chapel Oak", "The Lodge Tree"), ("The Lodge Tree", "The Forester's Tree")]:
     rope(a, b)
 
 # --- on the ground ---
@@ -54,8 +58,8 @@ add("inn", "The Hollow Log Inn", 30.0, 24.0, 200, 8.0, 6.0, style="log", folk=[
 ])
 add("log", "The Woodcutter's Trade", 64.0, 40.0, 240, 6.0, 5.0, storeys=1, balcony=False, resident="The trader",
     lines=["Bows, axes, arrows — all forest-forged.", "Need arrows? Best in the realm, fletched with goose from the brook."])
-add("log", "The Hunter's Lodge", 70.0, -24.0, 290, 6.6, 6.6, storeys=1, balcony=False)
-add("log", "The Forester's Hut", 92.0, -42.0, 300, 5.4, 5.4, storeys=1, balcony=False)
+add("well", "The Well", 24.0, 2.0, 0, 2.4, 2.4)
+add("tent", "A Hunter's Tent", 48.0, 20.0, 200, 3.0, 3.0)
 add("sawpit", "The Saw-Pit", 30.0, -78.0, 30, 6.0, 3.0)
 add("woodpile", "Timber Stack", 44.0, -84.0, 30, 3.0, 1.2)
 add("woodpile", "Timber Stack", 20.0, -90.0, 120, 3.0, 1.2)
@@ -76,9 +80,9 @@ v.LANES = [
     [(4, 4), (18, 4), (32, -4), STAIR("The Chapel Oak", 250)],
     [(18, 4), STAIR("The Stair Pine", 0)],
     [(-1, -20), (8, -30), STAIR("The Stair Pine", 270)],
-    [(32, -4), (52, -24), DOOR("The Hunter's Lodge", 1.2)],
+    [(32, -4), (52, -24), STAIR("The Lodge Tree", 250)],
     [(52, -24), STAIR("The Burner's Beech", 330), (40, -66), (30, -72)],
-    [(52, -24), (76, -40), DOOR("The Forester's Hut", 1.2)],
+    [(52, -24), (74, -44), STAIR("The Forester's Tree", 250)],
     [(28, 0), DOOR("The Hollow Log Inn", 1.0)],
     [(6, 16), (16, 34), STAIR("The Trapper's Ash", 250), (36, 52), (48, 52), DOOR("The Woodcutter's Trade", 1.2)],
     [(32, -4), (64, 2), STAIR("The Lookout Fir", 240)],
@@ -99,7 +103,7 @@ v.folk("Sawyer Hannah", "peasantF", "The Saw-Pit", near=(36.0, -74.0), face_to=(
     "Like something down there is knocking back.", "The lads won’t cut west of the brook now. I don’t blame them."],
     after=["We’re cutting west of the brook again. The axe-strokes only come back off the trees now, the way they should."])
 v.folk("Woodcutter Gideon", "peasant", "The Saw-Pit", near=(24.0, -82.0), face_to=(30, -78), work=True, lines=["Fell one, plant two. That’s the Thornwood law, and the wood’s still here, isn’t it."])
-v.folk("A hunter", "peasant", "The Hunter's Lodge", near=(62.0, -18.0), face_to=(52, -24), lines=["The old trees remember everything, they say.", "Keep to the trail — the deep woods aren't safe."])
+v.folk("A hunter", "peasant", "The Fire-Ring", near=(22.0, 9.0), face_to=(18, 12), lines=["The old trees remember everything, they say.", "Keep to the trail — the deep woods aren't safe."])
 v.folk("A huntress", "peasantF", "The Fire-Ring", near=(14.0, 16.0), face_to=(18, 12), lines=["Saw a demon prowling the treeline. Be careful."])
 
 # --- inside the homes ---
@@ -143,7 +147,14 @@ HINT = {"Ladder-keeper Mags": "The chapel up in the Oak’s been barred since th
 for f_ in v.FOLK:
     if f_["name"] in HINT: f_["lines"] = [HINT[f_["name"]]] + f_["lines"]
 
+v.folk("A woodcutter", "peasant", "The Forester's Tree", ["Timber's the lifeblood of Thornwood."], near=ON("The Forester's Tree", 110, 6.5), face_to=ON("The Forester's Tree", 110, 12), deck=T["The Forester's Tree"][2])
+v.folk("A woodcutter", "peasant", "The Woodcutter's Trade", ["Need arrows? The trade post has the finest."], near=(58.0, 33.0), face_to=(64, 40))
 v.clear += [[-98.0, 34.0, 16.0]]
+# the land: no longer the flat plot every village gets. It rises gently east from the river; the Chapel Oak stands on a
+# low knoll at the heart of the village, the Lookout Fir on the rise to the east; the lumber yard lies in a hollow south.
+v.relief = [dict(kind="slope", x=0.0, z=0.0, nx=0.88, nz=-0.48, d0=-5.0, d1=120.0, rise=5.0),
+            dict(kind="hill", x=42.0, z=-6.0, r=30.0, h=2.2), dict(kind="hill", x=86.0, z=10.0, r=26.0, h=2.8),
+            dict(kind="hill", x=38.0, z=44.0, r=18.0, h=1.0), dict(kind="hill", x=34.0, z=-80.0, r=24.0, h=-1.4)]
 v.plant("Oak", 16, 30, 110, test=lambda x, z: v.river_d(x, z) > 6)
 v.plant("Pine", 20, 40, 120, test=lambda x, z: v.river_d(x, z) > 6)
 v.plant("Thornwood giant", 6, 80, 130, test=lambda x, z: v.river_d(x, z) > 10)

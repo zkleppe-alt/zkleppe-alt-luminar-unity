@@ -74,6 +74,32 @@
    "label": "Trapper's Ash"
   },
   {
+   "kind": "bigtree",
+   "name": "The Lodge Tree",
+   "x": 70.0,
+   "z": -26.0,
+   "yaw": 0.0,
+   "w": 3.8,
+   "d": 3.8,
+   "deck": 0,
+   "deckH": 12.0,
+   "deckR": 9.0,
+   "label": "Lodge Tree"
+  },
+  {
+   "kind": "bigtree",
+   "name": "The Forester's Tree",
+   "x": 88.0,
+   "z": -42.0,
+   "yaw": 0.0,
+   "w": 3.8,
+   "d": 3.8,
+   "deck": 0,
+   "deckH": 13.0,
+   "deckR": 9.0,
+   "label": "Forester's Tree"
+  },
+  {
    "kind": "chapel",
    "name": "Thornwood Chapel",
    "x": 34.01,
@@ -179,6 +205,86 @@
    ]
   },
   {
+   "kind": "cottage",
+   "name": "The Hunter's Lodge",
+   "x": 73.12,
+   "z": -24.2,
+   "yaw": 240.0,
+   "w": 8.32,
+   "d": 7.07,
+   "style": "tree",
+   "deck": 12.0,
+   "home": {
+    "id": "tw_home1",
+    "trade": "trapper",
+    "bedrooms": [
+     "double",
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "The huntmaster",
+      "look": "peasant",
+      "at": "hearth",
+      "lines": [
+       "A true hunter walks silent. Learn it."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "horn",
+     "who": "A hunting horn",
+     "lines": [
+      "A ram’s-horn hunting horn on the mantel, its mouthpiece worn smooth.",
+      "Scratched round its bell: “As the hart panteth after the water brooks, so panteth my soul after thee, O God.” — Psalm 42:1"
+     ],
+     "journal": "The huntmaster of Thornwood blows a ram’s horn scratched with Psalm 42:1: “As the hart panteth after the water brooks.”",
+     "give": "",
+     "at": "shelf"
+    }
+   }
+  },
+  {
+   "kind": "cottage",
+   "name": "The Forester's Hut",
+   "x": 86.77,
+   "z": -45.38,
+   "yaw": 20.0,
+   "w": 8.32,
+   "d": 7.07,
+   "style": "tree",
+   "deck": 13.0,
+   "home": {
+    "id": "tw_home2",
+    "trade": "builder",
+    "bedrooms": [
+     "single"
+    ],
+    "folk": [
+     {
+      "name": "The forester",
+      "look": "peasant",
+      "at": "hearth",
+      "lines": [
+       "The woods provide for those who respect them.",
+       "Fell one, plant two. I’ve planted four thousand. I keep a tally on the doorpost."
+      ]
+     }
+    ],
+    "find": {
+     "kind": "seed",
+     "who": "A bag of acorns",
+     "lines": [
+      "A bag of acorns gathered for planting, a tally-stick beside it notched to the end.",
+      "Burned into the stick: “He shall be like a tree planted by the rivers of water.” — Psalm 1:3"
+     ],
+     "journal": "Thornwood’s forester keeps his planting tally on a stick burned with Psalm 1:3: “like a tree planted by the rivers of water.”",
+     "give": "",
+     "at": "trade"
+    }
+   }
+  },
+  {
    "kind": "ropebridge",
    "name": "Rope Bridge (Stair Pine – Chapel Oak)",
    "x": 24.12,
@@ -225,6 +331,30 @@
    "deck": 13.0,
    "h0": 14.0,
    "h1": 12.0
+  },
+  {
+   "kind": "ropebridge",
+   "name": "Rope Bridge (Chapel Oak – Lodge Tree)",
+   "x": 59.25,
+   "z": -18.32,
+   "yaw": 125.5,
+   "w": 1.6,
+   "d": 9.609301068170504,
+   "deck": 13.0,
+   "h0": 14.0,
+   "h1": 12.0
+  },
+  {
+   "kind": "ropebridge",
+   "name": "Rope Bridge (Lodge Tree – Forester's Tree)",
+   "x": 79.0,
+   "z": -34.0,
+   "yaw": 131.6,
+   "w": 1.6,
+   "d": 7.283189157584584,
+   "deck": 12.5,
+   "h0": 12.0,
+   "h1": 13.0
   },
   {
    "kind": "firering",
@@ -297,84 +427,22 @@
    ]
   },
   {
-   "kind": "log",
-   "name": "The Hunter's Lodge",
-   "x": 70.0,
-   "z": -24.0,
-   "yaw": 290.0,
-   "w": 13.73,
-   "d": 13.73,
-   "storeys": 1,
-   "balcony": false,
-   "home": {
-    "id": "tw_home1",
-    "trade": "trapper",
-    "bedrooms": [
-     "double",
-     "single"
-    ],
-    "folk": [
-     {
-      "name": "The huntmaster",
-      "look": "peasant",
-      "at": "hearth",
-      "lines": [
-       "A true hunter walks silent. Learn it."
-      ]
-     }
-    ],
-    "find": {
-     "kind": "horn",
-     "who": "A hunting horn",
-     "lines": [
-      "A ram’s-horn hunting horn on the mantel, its mouthpiece worn smooth.",
-      "Scratched round its bell: “As the hart panteth after the water brooks, so panteth my soul after thee, O God.” — Psalm 42:1"
-     ],
-     "journal": "The huntmaster of Thornwood blows a ram’s horn scratched with Psalm 42:1: “As the hart panteth after the water brooks.”",
-     "give": "",
-     "at": "shelf"
-    }
-   }
+   "kind": "well",
+   "name": "The Well",
+   "x": 24.0,
+   "z": 2.0,
+   "yaw": 0.0,
+   "w": 2.4,
+   "d": 2.4
   },
   {
-   "kind": "log",
-   "name": "The Forester's Hut",
-   "x": 92.0,
-   "z": -42.0,
-   "yaw": 300.0,
-   "w": 11.23,
-   "d": 11.23,
-   "storeys": 1,
-   "balcony": false,
-   "home": {
-    "id": "tw_home2",
-    "trade": "builder",
-    "bedrooms": [
-     "single"
-    ],
-    "folk": [
-     {
-      "name": "The forester",
-      "look": "peasant",
-      "at": "hearth",
-      "lines": [
-       "The woods provide for those who respect them.",
-       "Fell one, plant two. I’ve planted four thousand. I keep a tally on the doorpost."
-      ]
-     }
-    ],
-    "find": {
-     "kind": "seed",
-     "who": "A bag of acorns",
-     "lines": [
-      "A bag of acorns gathered for planting, a tally-stick beside it notched to the end.",
-      "Burned into the stick: “He shall be like a tree planted by the rivers of water.” — Psalm 1:3"
-     ],
-     "journal": "Thornwood’s forester keeps his planting tally on a stick burned with Psalm 1:3: “like a tree planted by the rivers of water.”",
-     "give": "",
-     "at": "trade"
-    }
-   }
+   "kind": "tent",
+   "name": "A Hunter's Tent",
+   "x": 48.0,
+   "z": 20.0,
+   "yaw": 200.0,
+   "w": 3.0,
+   "d": 3.0
   },
   {
    "kind": "sawpit",
@@ -474,8 +542,8 @@
     -4.0,
     52.0,
     -24.0,
-    62.42,
-    -21.24
+    65.87,
+    -27.5
    ]
   },
   {
@@ -494,10 +562,10 @@
    "points": [
     52.0,
     -24.0,
-    76.0,
-    -40.0,
-    86.1,
-    -38.59
+    74.0,
+    -44.0,
+    83.87,
+    -43.5
    ]
   },
   {
@@ -622,16 +690,16 @@
   {
    "name": "A hunter",
    "look": "peasant",
-   "at": "The Hunter's Lodge",
+   "at": "The Fire-Ring",
    "lines": [
     "The old trees remember everything, they say.",
     "Keep to the trail — the deep woods aren't safe."
    ],
    "offset": [
-    -8.0,
-    6.0
+    4.0,
+    -3.0
    ],
-   "face": 239.0
+   "face": 306.9
   },
   {
    "name": "A huntress",
@@ -659,10 +727,76 @@
     -6.89
    ],
    "face": 286.1
+  },
+  {
+   "name": "A woodcutter",
+   "look": "peasant",
+   "at": "The Forester's Tree",
+   "lines": [
+    "Timber's the lifeblood of Thornwood."
+   ],
+   "deck": 13.0,
+   "offset": [
+    6.11,
+    -2.22
+   ],
+   "face": 110.0
+  },
+  {
+   "name": "A woodcutter",
+   "look": "peasant",
+   "at": "The Woodcutter's Trade",
+   "lines": [
+    "Need arrows? The trade post has the finest."
+   ],
+   "offset": [
+    -6.0,
+    -7.0
+   ],
+   "face": 40.6
   }
  ],
  "terrain": {
-  "relief": [],
+  "relief": [
+   {
+    "kind": "slope",
+    "x": 0.0,
+    "z": 0.0,
+    "nx": 0.88,
+    "nz": -0.48,
+    "d0": -5.0,
+    "d1": 120.0,
+    "rise": 5.0
+   },
+   {
+    "kind": "hill",
+    "x": 42.0,
+    "z": -6.0,
+    "r": 30.0,
+    "h": 2.2
+   },
+   {
+    "kind": "hill",
+    "x": 86.0,
+    "z": 10.0,
+    "r": 26.0,
+    "h": 2.8
+   },
+   {
+    "kind": "hill",
+    "x": 38.0,
+    "z": 44.0,
+    "r": 18.0,
+    "h": 1.0
+   },
+   {
+    "kind": "hill",
+    "x": 34.0,
+    "z": -80.0,
+    "r": 24.0,
+    "h": -1.4
+   }
+  ],
   "pads": [
    {
     "name": "The Chapel Oak",
@@ -775,6 +909,50 @@
     "blend": 5.0
    },
    {
+    "name": "The Lodge Tree",
+    "corners": [
+     [
+      67.1,
+      -28.9
+     ],
+     [
+      67.1,
+      -23.1
+     ],
+     [
+      72.9,
+      -28.9
+     ],
+     [
+      72.9,
+      -23.1
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
+    "name": "The Forester's Tree",
+    "corners": [
+     [
+      85.1,
+      -44.9
+     ],
+     [
+      85.1,
+      -39.1
+     ],
+     [
+      90.9,
+      -44.9
+     ],
+     [
+      90.9,
+      -39.1
+     ]
+    ],
+    "blend": 5.0
+   },
+   {
     "name": "The Hollow Log Inn",
     "corners": [
      [
@@ -819,45 +997,23 @@
     "blend": 5.0
    },
    {
-    "name": "The Hunter's Lodge",
+    "name": "A Hunter's Tent",
     "corners": [
      [
-      74.7,
-      -34.08
+      51.2,
+      21.49
      ],
      [
-      56.72,
-      -27.54
+      49.49,
+      16.8
      ],
      [
-      80.08,
-      -19.3
+      46.51,
+      23.2
      ],
      [
-      62.1,
-      -12.76
-     ]
-    ],
-    "blend": 5.0
-   },
-   {
-    "name": "The Forester's Hut",
-    "corners": [
-     [
-      94.42,
-      -51.04
-     ],
-     [
-      80.02,
-      -42.72
-     ],
-     [
-      101.04,
-      -39.58
-     ],
-     [
-      86.63,
-      -31.26
+      44.8,
+      18.51
      ]
     ],
     "blend": 5.0
@@ -994,8 +1150,8 @@
      -4.0,
      52.0,
      -24.0,
-     62.42,
-     -21.24
+     65.87,
+     -27.5
     ],
     "inner": 2.2,
     "outer": 5.5
@@ -1018,10 +1174,10 @@
     "points": [
      52.0,
      -24.0,
-     76.0,
-     -40.0,
-     86.1,
-     -38.59
+     74.0,
+     -44.0,
+     83.87,
+     -43.5
     ],
     "inner": 2.2,
     "outer": 5.5
@@ -1110,6 +1266,16 @@
     8.7
    ],
    [
+    70.0,
+    -26.0,
+    8.7
+   ],
+   [
+    88.0,
+    -42.0,
+    8.7
+   ],
+   [
     34.0,
     -8.9,
     13.8
@@ -1128,6 +1294,16 @@
     84.0,
     12.6,
     10.1
+   ],
+   [
+    73.1,
+    -24.2,
+    11.5
+   ],
+   [
+    86.8,
+    -45.4,
+    11.5
    ],
    [
     24.1,
@@ -1150,6 +1326,16 @@
     18.7
    ],
    [
+    59.2,
+    -18.3,
+    10.9
+   ],
+   [
+    79.0,
+    -34.0,
+    9.7
+   ],
+   [
     18.0,
     12.0,
     10.9
@@ -1165,14 +1351,14 @@
     14.1
    ],
    [
-    70.0,
-    -24.0,
-    15.7
+    24.0,
+    2.0,
+    7.7
    ],
    [
-    92.0,
-    -42.0,
-    13.9
+    48.0,
+    20.0,
+    8.1
    ],
    [
     30.0,
@@ -1221,6 +1407,11 @@
   [
    -80.91,
    24.96,
+   "Oak"
+  ],
+  [
+   69.5,
+   -35.85,
    "Oak"
   ],
   [
@@ -1294,9 +1485,9 @@
    "Oak"
   ],
   [
-   41.24,
-   -59.4,
-   "Oak"
+   61.82,
+   -17.1,
+   "Pine"
   ],
   [
    101.06,
@@ -1364,6 +1555,11 @@
    "Pine"
   ],
   [
+   97.5,
+   -44.97,
+   "Pine"
+  ],
+  [
    -60.34,
    -11.7,
    "Pine"
@@ -1386,16 +1582,6 @@
   [
    -30.21,
    79.31,
-   "Pine"
-  ],
-  [
-   -69.15,
-   82.59,
-   "Pine"
-  ],
-  [
-   -52.51,
-   3.59,
    "Pine"
   ],
   [

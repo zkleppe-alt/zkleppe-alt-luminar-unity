@@ -9,6 +9,25 @@ public static partial class LuminarSceneBuilder
 {
     static float deckLift;   // > 0 while building something up on a tree's deck
 
+    // does a rope bridge land on this tree's deck within the 45 degrees of rail centred on this bearing?
+    static bool BridgeLandsAt(Vector3 trunk, float R, float bearing)
+    {
+        if (layNow == null || layNow.buildings == null) return false;
+        foreach (var rb in layNow.buildings)
+        {
+            if (rb.kind != "ropebridge") continue;
+            Vector3 mid = villageCentre + new Vector3(rb.x, 0, rb.z), along = Quaternion.Euler(0, rb.yaw, 0) * Vector3.forward;
+            foreach (int s in new[] { -1, 1 })
+            {
+                Vector3 end = mid + along * (s * rb.d / 2f); Vector3 d = end - trunk; d.y = 0;
+                if (d.magnitude > R + 2.5f) continue;
+                float a = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+                if (Mathf.Abs(Mathf.DeltaAngle(a, bearing)) <= 30f) return true;
+            }
+        }
+        return false;
+    }
+
     static void BigTree(Transform parent, VBuilding b, Vector3 c, Terrain terrain)
     {
         float g = GroundAt(terrain, c), D = Mathf.Max(2f, b.w), H = b.deckH > 0 ? b.deckH : 10f, R = b.deckR > 0 ? b.deckR : 6f;
@@ -41,7 +60,7 @@ public static partial class LuminarSceneBuilder
             var brace = Solid("Brace", t, t.position + Vector3.up * (H - 2.0f) + q * new Vector3(0, 0, inner + wd * 0.35f), new Vector3(0.24f, 0.24f, wd * 0.9f), q * Quaternion.Euler(-35, 0, 0), vLogDark);
             Object.DestroyImmediate(brace.GetComponent<Collider>());
             var rail = Solid("Deck Rail", t, t.position + Vector3.up * (H + 0.55f) + q * new Vector3(0, 0, R - 0.1f), new Vector3(2f * R * Mathf.Tan(22.5f * Mathf.Deg2Rad), 0.9f, 0.08f), q, vTimber);
-            Object.DestroyImmediate(rail.GetComponent<Collider>());
+            if (BridgeLandsAt(t.position, R, k * 45f)) Object.DestroyImmediate(rail.GetComponent<Collider>());   // open where a bridge comes in; solid elsewhere, so no one walks off the deck
             Lantern(new Frame { root = t, floor = g }, Vector3.up * (H + 1.2f) + q * new Vector3(0, 0, R - 0.2f), 6f);
         }
         // the stair winding up the trunk: one step every 0.3 m of rise, 0.9 m out from the bark
