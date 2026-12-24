@@ -1278,6 +1278,38 @@
    "face": 166.0
   },
   {
+   "name": "Rhoda",
+   "look": "peasantF",
+   "at": "Rhoda and Jonah's House",
+   "lines": [
+    "Jonah will climb anything. I tell him the sea doesn't care how good a climber you are."
+   ],
+   "after": [
+    "Jonah's grounded till spring. He's carving you something. It's meant to be a boat."
+   ],
+   "offset": [
+    -3.67,
+    -7.92
+   ],
+   "face": 151.0
+  },
+  {
+   "name": "Brother Andrew",
+   "look": "brother",
+   "at": "Saltmere Chapel",
+   "lines": [
+    "I keep the founder's ledgers now, what's left of them. Every page has a gap where his seal should be."
+   ],
+   "after": [
+    "The seal's back on the ledger-desk. I stamp nothing with it. I only like to see it there."
+   ],
+   "offset": [
+    -13.0,
+    -9.0
+   ],
+   "face": 55.3
+  },
+  {
    "name": "An old sailor",
    "look": "elder",
    "at": "The Salty Anchor",
@@ -2776,6 +2808,7 @@
     "half": 14.0
    }
   ],
+  "pits": [],
   "coast": {
    "sea_point": [
     -160.0,
