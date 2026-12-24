@@ -9,6 +9,7 @@ public sealed class LuminarClaw : MonoBehaviour
     public LayerMask walls;
     public Renderer tellMesh;               // Optional. Material turns red during wind-up.
     [Min(1)] public int demonLevel = 3;     // head.js, CHAPELS[0].floors[0]: maze demon (35 HP)
+    public bool rooted;                     // a shoot (the Root Fiend's): it stands where it grew and only takes blows
 
     public LuminarHealth Health { get; private set; }
     public bool Staggered => phase == Phase.Stagger;
@@ -51,6 +52,7 @@ public sealed class LuminarClaw : MonoBehaviour
     void Update()
     {
         if (!Health.Alive || player == null || !player.Health.Alive) return;
+        if (rooted) return;
         float dt = Time.deltaTime, previous = elapsed;
         elapsed += dt;
 

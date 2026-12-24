@@ -13,7 +13,7 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
 
     // which chapel this is (the defaults are Hearthvale's, so the old sanctum scene needs nothing new)
     public int chapelIndex = 0;
-    public int style = 0;                                // 0 the Shadow Imp, 1 the Iron Wraith, 2 the Tide Specter
+    public int style = 0;                                // 0 the Shadow Imp, 1 the Iron Wraith, 2 the Tide Specter, 3 the Root Fiend
     public string bossName = "Shadow Imp";
     public string generalName = "General Aiden";
     public string townName = "Hearthvale";
@@ -37,11 +37,15 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
     public Transform lashLine;                           // its chain lash (a long thin box)
     public Transform[] stones;                           // the Tide Specter's nave: the counting-stones (stand on one when it strikes)
     public Transform fin, wave, pool;                    // its fin cutting the water, the tidal wall, the whirlpool
+    public Transform[] spikes;                           // the Root Fiend's lines of root from the floor (thin marks)
+    public Transform mound;                              // the earth heaving where it tunnels
+    public LuminarClaw[] shoots;                         // its shoots (put up behind you; each one alive feeds it)
+    public Vector3[] shootSpots;                         // where a shoot can come up
     public string BossName => bossName;
     public string GeneralName => generalName;
     public string EarnedRewardId => Cleansed ? rewardId : ""; // Session flag, not an inventory entry.
-    public string MissWord => style == 1 && Ghostly ? "passes through" : style == 2 && Ghostly ? "cuts only water" : "braced";
-    public bool Ghostly => (style == 1 && InFight && (beat == Beat.Approach || beat == Beat.Roar)) || (style == 2 && InFight && sunk);
+    public string MissWord => style == 1 && Ghostly ? "passes through" : style == 2 && Ghostly ? "cuts only water" : style == 3 && Ghostly ? "bites earth" : "braced";
+    public bool Ghostly => (style == 1 && InFight && (beat == Beat.Approach || beat == Beat.Roar)) || ((style == 2 || style == 3) && InFight && sunk);
 
     public Transform Guardian => guardianHealth == null ? null : guardianHealth.transform;
     public bool InFight => stage == Stage.Fight;
@@ -83,7 +87,9 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
         guardianHealth.gameObject.SetActive(false);
         if (ring != null) ring.gameObject.SetActive(false);
         if (lashLine != null) lashLine.gameObject.SetActive(false);
-        foreach (var fx in new[] { fin, wave, pool }) if (fx != null) fx.gameObject.SetActive(false);
+        foreach (var fx in new[] { fin, wave, pool, mound }) if (fx != null) fx.gameObject.SetActive(false);
+        if (spikes != null) foreach (var sp in spikes) if (sp != null) sp.gameObject.SetActive(false);
+        if (shoots != null) foreach (var sh in shoots) if (sh != null) sh.gameObject.SetActive(false);
         bool free = LuminarStory.Flags.Contains("chapel:" + chapelIndex);   // back again, after: the chapel is already free
         if (chainedGeneral != null) chainedGeneral.SetActive(!free);
         if (freedGeneral != null) freedGeneral.SetActive(free);
@@ -123,6 +129,7 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
         if (interaction.ControlsLocked) return;
         if (style == 1) { WraithUpdate(Time.deltaTime); return; }
         if (style == 2) { TideUpdate(Time.deltaTime); return; }
+        if (style == 3) { RootUpdate(Time.deltaTime); return; }
 
         float dt = Time.deltaTime;
         timer -= dt;
@@ -192,7 +199,7 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
     public int ReceiveSword(int damage)
     {
         if (!CanTarget || beat == Beat.Roar || Time.time < nextSword) return 0;
-        if (Ghostly) { Status = style == 2 ? "Your blade cuts only water. Wait for it to rise." : "The blade passes through it. It's only solid while it acts: strike as it swings, or as it recovers."; return 0; }
+        if (Ghostly) { Status = style == 3 ? "Your blade bites only earth. Wait for it to come up." : style == 2 ? "Your blade cuts only water. Wait for it to rise." : "The blade passes through it. It's only solid while it acts: strike as it swings, or as it recovers."; return 0; }
         if (beat == Beat.Stagger) damage = Mathf.RoundToInt(damage * 1.5f);
         if (!guardianHealth.Hurt(damage)) return 0;
         nextSword = Time.time + (beat == Beat.Approach || beat == Beat.Tell ? 0.65f : 0.20f);
@@ -202,7 +209,9 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
             guardianHealth.gameObject.SetActive(false);
             if (ring != null) ring.gameObject.SetActive(false);
             if (lashLine != null) lashLine.gameObject.SetActive(false);
-            foreach (var fx in new[] { fin, wave, pool }) if (fx != null) fx.gameObject.SetActive(false);
+            foreach (var fx in new[] { fin, wave, pool, mound }) if (fx != null) fx.gameObject.SetActive(false);
+            if (spikes != null) foreach (var sp in spikes) if (sp != null) sp.gameObject.SetActive(false);
+            if (shoots != null) foreach (var sh in shoots) if (sh != null) sh.gameObject.SetActive(false);   // its shoots wither with it
             if (chainedGeneral != null) chainedGeneral.SetActive(false);   // the chains break, and she comes down
             if (freedGeneral != null) freedGeneral.SetActive(true);
             stage = Stage.Trial;
@@ -668,5 +677,218 @@ public sealed class LuminarChapelEncounter : MonoBehaviour
         stepIndex++;
         if (stepIndex < n) { TridentStep(quick, delta); return; }
         tmove = TMove.None; Enter(Beat.Recover, 46f / 60f); Status = "It drags the trident back. Strike!";
+    }
+
+    // ---------- the Root Fiend (Thornwood, bossfight.js chapel 3, guardians.js) ----------
+    // A hulk of root and bark with fists like stumps. Its fists (two swipes and a pound you can't block; a thrust from phase
+    // 2, a second pound in phase 3); it burrows (your blade bites only earth), the earth heaves toward you, and it bursts up
+    // where you stand; lines of root that run out from it along the floor; a charge. And all the while something under the
+    // floor puts up shoots behind you, as far from you as it can: every one alive feeds it. Cut them down.
+    enum RMove { None, Fists, Burrow, Spikes, Charge }
+    RMove rmove; string rstate = ""; int burrowsLeft; float shootTimer = 4f, healCarry; Vector3 rmark;
+
+    void RootShoots(float dt)
+    {
+        if (shoots == null || shoots.Length == 0) return;
+        int alive = 0;
+        foreach (var sh in shoots) if (sh != null && sh.gameObject.activeSelf && sh.Health != null && sh.Health.Alive) alive++;
+        if (alive > 0 && guardianHealth.Alive)   // each living shoot knits it back together
+        {
+            healCarry += alive * guardianHealth.maxHP * 0.018f * dt;
+            int heal = Mathf.FloorToInt(healCarry);
+            if (heal > 0) { healCarry -= heal; guardianHealth.Heal(heal); if (Random.value < 0.01f) Status = "It knits itself back together. Something under the floor is still feeding it."; }
+        }
+        shootTimer -= dt;
+        if (shootTimer > 0f || alive >= 3 || shootSpots == null || shootSpots.Length == 0) return;
+        shootTimer = Phase == 3 ? 4.5f : 6f;
+        LuminarClaw free = null;
+        foreach (var sh in shoots) if (sh != null && (!sh.gameObject.activeSelf || !sh.Health.Alive)) { free = sh; break; }
+        if (free == null) return;
+        Vector3 best = shootSpots[0]; float far = -1f;   // as far from the knight as the floor allows
+        foreach (var p in shootSpots)
+        {
+            float d = (p - player.transform.position).sqrMagnitude;
+            bool taken = false; foreach (var sh in shoots) if (sh != null && sh.gameObject.activeSelf && sh.Health.Alive && (sh.transform.position - p).sqrMagnitude < 1f) taken = true;
+            if (!taken && d > far) { far = d; best = p; }
+        }
+        var cc = free.GetComponent<CharacterController>(); if (cc != null) cc.enabled = false;
+        free.transform.position = best; if (cc != null) cc.enabled = true;
+        free.gameObject.SetActive(true); free.Health.SetHP(free.Health.maxHP);
+        LuminarJournal.Toast("Something puts up a shoot behind you. It is under the floor. It always was.");
+    }
+
+    void RootUpdate(float dt)
+    {
+        timer -= dt;
+        Vector3 delta = player.transform.position - Guardian.position;
+        float height = Mathf.Abs(delta.y); delta.y = 0f;
+        float gap = delta.magnitude;
+        float hp = (float)guardianHealth.HP / guardianHealth.maxHP;
+        RootShoots(dt);
+        if (hp < 0.35f) enraged = true;
+        if (Phase < 3 && hp < (Phase == 1 ? 0.66f : 0.33f) && beat != Beat.Tell && beat != Beat.Roar && !sunk && rstate == "")
+        {
+            Phase++; rmove = RMove.None; Enter(Beat.Roar, 84f / 60f); shootTimer = 0.5f;
+            Status = Phase == 2 ? "Phase 2: The roots wake!" : "Phase 3: The whole floor is roots. It will not stay down!";
+        }
+        float quick = Phase == 3 ? 0.85f : 1f;
+        Vector3 step = Vector3.zero;
+
+        switch (beat)
+        {
+            case Beat.Approach:
+                if (gap > 0.001f) Guardian.rotation = Quaternion.Slerp(Guardian.rotation, Quaternion.LookRotation(delta), dt * 5f);
+                if (gap > 2.0f * T_) step = delta.normalized * Mathf.Min(0.036f * 60f * T_ * dt, gap - 2.0f * T_);
+                if (timer > 0f) break;
+                float r = Random.value;
+                rmove = gap > 4.5f * T_ ? (r < 0.4f ? RMove.Burrow : r < 0.75f ? RMove.Spikes : RMove.Charge)
+                      : r < 0.55f ? RMove.Fists : r < 0.85f ? RMove.Burrow : RMove.Spikes;
+                stepIndex = 0;
+                if (rmove == RMove.Fists) FistStep(quick, delta);
+                else if (rmove == RMove.Burrow) { rstate = "sink"; burrowsLeft = Phase == 3 ? 2 : 1; Enter(Beat.Tell, 32f / 60f); Status = "It sinks into the floor. Watch the earth!"; }
+                else if (rmove == RMove.Spikes)
+                {
+                    Enter(Beat.Tell, 48f / 60f * quick); Status = "Lines of root run out under the floor (step off them)";
+                    if (spikes != null)
+                        for (int i = 0; i < spikes.Length; i++)
+                        {
+                            if (spikes[i] == null) continue;
+                            float ang = (i - (spikes.Length - 1) / 2f) * (Phase == 1 ? 26f : 20f) * (i < (Phase == 1 ? 3 : spikes.Length) ? 1f : 0f);
+                            bool on = i < (Phase == 1 ? 3 : spikes.Length);
+                            spikes[i].gameObject.SetActive(on);
+                            Vector3 dir = Quaternion.Euler(0, ang, 0) * (delta.sqrMagnitude > 0.01f ? delta.normalized : Guardian.forward);
+                            spikes[i].rotation = Quaternion.LookRotation(dir); spikes[i].position = Guardian.position + dir * (6f * T_) / 2f + Vector3.up * 0.06f;
+                            spikes[i].localScale = new Vector3(0.7f * T_, 0.02f, 12f * T_);
+                        }
+                }
+                else { Enter(Beat.Tell, 38f / 60f * quick); lockDir = delta.sqrMagnitude > 0.01f ? delta.normalized : Guardian.forward; Guardian.rotation = Quaternion.LookRotation(lockDir); Status = "It lowers itself to charge (break sideways at the last moment)"; }
+                break;
+
+            case Beat.Tell:
+                if (timer > 0f) break;
+                if (rmove == RMove.Fists) { FistResolve(gap, height, delta, quick); break; }
+                if (rmove == RMove.Spikes)
+                {
+                    bool struck = false;
+                    if (spikes != null)
+                        foreach (var sp in spikes)
+                        {
+                            if (sp == null || !sp.gameObject.activeSelf) continue;
+                            Vector3 l = Quaternion.Inverse(sp.rotation) * (player.transform.position - sp.position);
+                            if (!struck && Mathf.Abs(l.x) <= sp.localScale.x / 2f + 0.3f && Mathf.Abs(l.z) <= sp.localScale.z / 2f && height < 1.2f * T_) struck = true;
+                            sp.gameObject.SetActive(false);
+                        }
+                    if (struck) { Hit(1.2f, true); Status = "The roots spear up under you!"; } else Status = "The roots spear up behind you. Strike!";
+                    rmove = RMove.None; Enter(Beat.Recover, 50f / 60f);
+                    break;
+                }
+                if (rmove == RMove.Charge) { rstate = "charge"; chargeHit = false; runLeft = 12f * T_; Enter(Beat.Recover, 3f); break; }
+                // the burrow: under the floor, the earth heaving toward you
+                Hide3(true); rstate = "tunnel"; timer = 1.6f + Random.value * 0.8f; beat = Beat.Recover;
+                break;
+
+            case Beat.Stagger:
+            case Beat.Recover:
+                if (rstate == "tunnel")
+                {
+                    Vector3 want = player.transform.position - Guardian.position; want.y = 0;
+                    step = want.sqrMagnitude > 0.01f ? want.normalized * Mathf.Min(want.magnitude, 5.5f * dt) : Vector3.zero;
+                    if (mound != null) mound.position = new Vector3(Guardian.position.x, Guardian.position.y + 0.05f, Guardian.position.z);
+                    if (timer <= 0f)
+                    {
+                        rstate = "mark"; timer = 40f / 60f * quick; rmark = player.transform.position;
+                        if (ring != null) { ring.gameObject.SetActive(true); ring.localScale = new Vector3(1.4f * T_ * 2f, 0.02f, 1.4f * T_ * 2f); }
+                        Status = "The floor heaves under you: roll clear!";
+                    }
+                    break;
+                }
+                if (rstate == "mark")
+                {
+                    if (timer > 0.3f * 40f / 60f) rmark = player.transform.position;
+                    if (ring != null) ring.position = rmark + Vector3.up * 0.06f;
+                    Vector3 to = rmark - Guardian.position; to.y = 0; step = to.sqrMagnitude > 0.01f ? to.normalized * Mathf.Min(to.magnitude, 6f * dt) : Vector3.zero;
+                    if (mound != null) mound.position = new Vector3(Guardian.position.x, Guardian.position.y + 0.05f, Guardian.position.z);
+                    if (timer > 0f) break;
+                    if (ring != null) ring.gameObject.SetActive(false);
+                    motor.enabled = false; Guardian.position = new Vector3(rmark.x, Guardian.position.y, rmark.z); motor.enabled = true;
+                    Hide3(false);
+                    Vector3 rel = player.transform.position - rmark; rel.y = 0;
+                    if (rel.magnitude < 1.4f * T_ && height < 1.6f * T_) { Hit(1.4f, true); Status = "It bursts up under you!"; }
+                    burrowsLeft--;
+                    if (burrowsLeft > 0) { Hide3(true); rstate = "tunnel"; timer = 1.1f; break; }
+                    rstate = ""; rmove = RMove.None; Enter(Beat.Recover, 56f / 60f); Status = "It heaves itself out of the floor, open. Strike!";
+                    break;
+                }
+                if (rstate == "charge")
+                {
+                    float d = 11f * dt; runLeft -= d; step = lockDir * d;
+                    Vector3 rel = player.transform.position - Guardian.position; rel.y = 0;
+                    if (!chargeHit && rel.magnitude < 1.1f * T_ && height < 1.2f * T_) { chargeHit = true; Hit(1.4f, true); Status = "It runs you down!"; }
+                    if (runLeft <= 0f || (motor.collisionFlags & CollisionFlags.Sides) != 0)
+                    {
+                        rstate = ""; rmove = RMove.None; Enter(Beat.Recover, 56f / 60f);
+                        Status = (motor.collisionFlags & CollisionFlags.Sides) != 0 ? "It runs into the wall, stunned for a moment. Strike!" : "It digs in, spent. Strike!";
+                    }
+                    break;
+                }
+                if (timer <= 0f)
+                {
+                    rmove = RMove.None;
+                    Enter(Beat.Approach, (Phase == 1 ? 42f : Phase == 2 ? 32f : 24f) / 60f);
+                    Status = "It lumbers toward you, fists dragging.";
+                }
+                break;
+
+            case Beat.Roar:
+                if (timer <= 0f) { Enter(Beat.Approach, 20f / 60f); Status = "It lumbers toward you, fists dragging."; }
+                break;
+        }
+
+        if (motor.isGrounded && verticalSpeed < 0f) verticalSpeed = -2f;
+        verticalSpeed -= 17f * T_ * dt;
+        step.y = verticalSpeed * dt;
+        motor.Move(step);
+    }
+
+    void Hide3(bool down)
+    {
+        sunk = down;
+        foreach (var r in Guardian.GetComponentsInChildren<Renderer>()) r.enabled = !down;
+        if (mound != null) mound.gameObject.SetActive(down);
+    }
+
+    // the fists: swipe, swipe, (a thrust in phase 2,) and a pound you can't block (twice in phase 3)
+    int FistCount => Phase == 1 ? 3 : 4;
+    bool FistSlam(int i) => i == FistCount - 1 || (Phase == 3 && i == FistCount - 2);
+    bool FistThrust(int i) => Phase == 2 && i == 2;
+    void FistStep(float quick, Vector3 delta)
+    {
+        bool slam = FistSlam(stepIndex), thrust = FistThrust(stepIndex);
+        float tel = slam ? (Phase == 1 ? 40f : 34f) : stepIndex == 0 ? 30f : 18f;
+        if (!slam && delta.sqrMagnitude > 0.01f) Guardian.rotation = Quaternion.LookRotation(delta);
+        if (thrust && lashLine != null)
+        {
+            lashLine.gameObject.SetActive(true);
+            lashLine.position = Guardian.position + Guardian.forward * (1.5f * T_) + Vector3.up * 0.06f;
+            lashLine.rotation = Guardian.rotation; lashLine.localScale = new Vector3(1.2f * T_, 0.02f, 3.0f * T_);
+        }
+        if (slam && ring != null) { ring.gameObject.SetActive(true); ring.position = Guardian.position + Vector3.up * 0.06f; ring.localScale = new Vector3(2.4f * T_ * 2f, 0.02f, 2.4f * T_ * 2f); }
+        Enter(Beat.Tell, tel / 60f * quick);
+        Status = slam ? "It raises both fists (a pound you can't block: roll away)" : thrust ? "A thrust of root (step out of the line)" : "A fist swings (step back, or guard as it lands)";
+    }
+
+    void FistResolve(float gap, float height, Vector3 delta, float quick)
+    {
+        bool slam = FistSlam(stepIndex), thrust = FistThrust(stepIndex);
+        if (lashLine != null) lashLine.gameObject.SetActive(false);
+        if (ring != null) ring.gameObject.SetActive(false);
+        Vector3 local = Quaternion.Inverse(Guardian.rotation) * delta;
+        bool hitIt = slam ? gap <= 2.4f * T_
+                   : thrust ? (local.z > 0 && local.z <= 3.0f * T_ && Mathf.Abs(local.x) <= 0.6f * T_ + 0.35f)
+                   : (gap <= 2.5f * T_ && Vector3.Angle(Guardian.forward, delta) <= 1.1f * Mathf.Rad2Deg);
+        if (hitIt && height <= 1.1f * T_ && Land(slam ? 1.7f : 1f, slam)) { rmove = RMove.None; return; }
+        stepIndex++;
+        if (stepIndex < FistCount) { FistStep(quick, delta); return; }
+        rmove = RMove.None; Enter(Beat.Recover, 56f / 60f); Status = "It drags its fists back. Strike!";
     }
 }

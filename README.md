@@ -193,6 +193,23 @@ ornamental. Build order: menus 10 and 11 (either order), then menu 6 (the world 
   `LuminarFlagShow.invert`, and the village folk's `flag` (someone who's only there once the story says so).
 - Kept in the save under `cata1:*`. The Smith's Hammer also opens the cracked wall in Hearthvale's Ossuary.
 
+## Thornwood's nave (menu 15)
+
+Up the stair from the brothers' rest in the root-crypts, through a gate of roots, into the chapel in the Chapel Oak: the
+browser's chapel-3 sanctum in living wood (oak plank walls, trunks still growing for pillars, roots through the
+floorboards, brambles where the browser has them, green light through the leaves in the high windows). Run menu 15 once
+(scene `ThornwoodSanctum`), then menu 6.
+
+- **The Root Fiend** (570 HP, level 11; `LuminarChapelEncounter` style 3), from bossfight.js and guardians.js: its fists
+  (two swipes and a pound you can't block; a thrust of root in phase 2, a second pound in phase 3); **the burrow** (it sinks,
+  your blade bites only earth, the earth heaves toward you and it bursts up where you stand: roll clear; twice in phase 3);
+  **lines of root** running out from it along the floor (three, then five); **the charge** (break sideways; into a wall it's
+  stunned). And **its shoots**: every few seconds something puts one up behind you, as far from you as it can, up to three;
+  every one alive knits the Fiend back together. Cut them down (they're `LuminarClaw`s that stay rooted).
+- Then General Deborah comes down out of the roots: her question (original sin: the inherited guilt and corrupted nature
+  all humans possess because of Adam's first sin; Romans 5:12), the blessing (`chapel:3`), and her helm by the altar (+5
+  defence, +10 health; a Head row on the Gear page). The west door goes out onto the Chapel Oak's deck (`Chapel Arrival 3`).
+
 ## Thornwood's root-crypts (menu 14)
 
 **The way in** is the Old Stones, in the deep wood west of Thornwood (Zak's Skyrim reference, Morthal's barrow): a drum
@@ -217,7 +234,7 @@ boxes by `Tools/dungeons/rootcrypts.py` (writes `Assets/Luminar/Editor/Plans/roo
   comes from outside), and **Deborah's Lantern** (`tool:lantern`).
 - With the lantern the galleries light up round you and a root-tangle burns (a tool gate). In the middle of the dark, behind
   one, is **the heart of the roots**: burn it and every root that grew from it withers, the one sealing the vault in the hall
-  too. Then the great key, the great door, the brothers' rest, and the stair up to the nave (built next).
+  too. Then the great key, the great door, the brothers' rest, and the stair up to the nave (menu 15).
 
 ## Saltmere, the town (menu 6)
 

@@ -20,7 +20,7 @@ using Object = UnityEngine.Object;
 //    General Deborah's tomb, a dome of its own: the vision, her question (Jeremiah 17:9), and Deborah's Lantern;
 //  - with the lantern the dark galleries light up and a root-tangle burns; in the middle of the dark, behind one, the heart
 //    the roots grow from. Burn it and every root that grew from it withers, the one sealing the vault in the hall too: the
-//    great key, the great door, the brothers' rest, and the stair up to the nave (built next).
+//    great key, the great door, the brothers' rest, and the stair up to the nave (menu 15).
 public static partial class LuminarSceneBuilder
 {
     public const string RootCryptsScene = "ThornwoodRootCrypts";
@@ -292,7 +292,7 @@ public static partial class LuminarSceneBuilder
                 case "nave":
                 {
                     var go = new GameObject("Up to the Nave"); go.transform.SetParent(cata, false); go.transform.position = p;
-                    var np = go.AddComponent<LuminarUsePoint>(); np.action = LuminarUsePoint.ActionKind.Enter; np.label = "the stair to the nave"; np.scene = "ThornwoodSanctum"; np.reach = 2f;
+                    var np = go.AddComponent<LuminarUsePoint>(); np.action = LuminarUsePoint.ActionKind.Enter; np.label = "the stair to the nave"; np.scene = "ThornwoodSanctum"; np.reach = 2f;   // menu 15 builds it
                     np.lines = new[] { "The stair goes up into the chapel's roots. Overhead, something creaks, like a tree in wind." };
                     cPoints.Add(np);
                     var foot = new GameObject("Nave Stair Foot"); foot.transform.SetParent(cata, false); foot.transform.SetPositionAndRotation(new Vector3(t.arrive[0], t.arrive[1] + 0.05f, t.arrive[2]), Quaternion.Euler(0, t.yaw, 0));
