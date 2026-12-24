@@ -101,9 +101,12 @@ public static partial class LuminarSceneBuilder
         }
         cata = keepCata;
         foreach (var r in plan.rooms) cRooms.Add(new LuminarDungeonMap.Room { name = r.name, min = new Vector2(r.x0, r.z0), max = new Vector2(r.x1, r.z1), floorY = r.y });
-        var rects = new Dictionary<string, UnityEngine.Rect>();
-        foreach (var t in plan.things.Where(t => t.t == "clearrect")) rects[t.id] = UnityEngine.Rect.MinMaxRect(t.x, t.z, t.x1, t.z1);
-        float lvl0 = plan.beam != null ? plan.beam.oy : -7.5f;
+        var rects = new Dictionary<string, (UnityEngine.Rect r, float y)>();
+        foreach (var t in plan.things.Where(t => t.t == "clearrect")) rects[t.id] = (UnityEngine.Rect.MinMaxRect(t.x, t.z, t.x1, t.z1), t.y);
+        bool InClear(string id, CSThing t) => rects.TryGetValue(id, out var q) && q.r.Contains(new Vector2(t.x, t.z)) && Mathf.Abs(t.y - q.y) < 0.6f;
+        float wellShaft = plan.things.Where(t => t.t == "welltop").Select(t => t.h).DefaultIfEmpty(9f).First();
+        Material cloth = Matte("Burial Cloak", new Color(0.78f, 0.70f, 0.56f)), clothB = Matte("Burial Cloak Indigo", new Color(0.26f, 0.30f, 0.46f)), niche = Matte("Niche Dark", new Color(0.12f, 0.09f, 0.06f));
+        Material clay = Matte("Water-jar Clay", new Color(0.70f, 0.42f, 0.26f));
 
         // ---------- the light and what it touches ----------
         var beamGo = new GameObject("The Noon Light (sun, mirrors, images)"); beamGo.transform.SetParent(cata, false);
@@ -148,10 +151,8 @@ public static partial class LuminarSceneBuilder
                 {
                     int hp = t.s == "b" ? 88 : t.s == "s" ? 50 : t.s == "c" ? 62 : 56;
                     string nm = t.s == "b" ? "Brute" : t.s == "s" ? "Spitter" : t.s == "c" ? "Clawer" : "Pouncer";
-                    var v2 = new Vector2(t.x, t.z);
-                    bool inCistern = rects.TryGetValue("cistern", out var cr) && cr.Contains(v2) && Mathf.Abs(t.y - (lvl0 + 3.75f)) < 0.5f;
-                    bool inTeacher = rects.TryGetValue("teacher", out var tr) && tr.Contains(v2) && Mathf.Abs(t.y - lvl0) < 0.5f;
-                    Fiend(p, hp, 10, nm + (inCistern ? " (cistern)" : inTeacher ? " (hall of the teacher)" : ""), inCistern ? cisternDemons : inTeacher ? teacherFoes : other);
+                    bool inCistern = InClear("cistern", t), inTeacher = InClear("teacher", t);
+                    Fiend(p, hp, 10, nm + (inCistern ? " (catacombs)" : inTeacher ? " (hall of the teacher)" : ""), inCistern ? cisternDemons : inTeacher ? teacherFoes : other);
                     break;
                 }
                 case "warden":
@@ -280,9 +281,9 @@ public static partial class LuminarSceneBuilder
                     cPoints.Add(ep);
                     var foot = new GameObject("Well Ladder Foot"); foot.transform.SetParent(cata, false); foot.transform.SetPositionAndRotation(new Vector3(t.arrive[0], t.arrive[1] + 0.05f, t.arrive[2]), Quaternion.Euler(0, t.yaw, 0));
                     // the shaft overhead, the rope ladder hanging down it, a little daylight from the top
-                    var lad = Solid("Rope Ladder", cata, p + new Vector3(0, 3.5f, 0), new Vector3(0.6f, 7f, 0.05f), Quaternion.Euler(0, t.yaw, 0), Matte("Rope", new Color(0.66f, 0.55f, 0.36f))); Object.DestroyImmediate(lad.GetComponent<Collider>());
-                    var day = new GameObject("Daylight down the Well").AddComponent<Light>(); day.transform.SetParent(cata, false); day.transform.position = p + Vector3.up * 6f;
-                    day.type = LightType.Point; day.range = 12f; day.intensity = 1.2f; day.color = new Color(1f, 0.93f, 0.8f); day.shadows = LightShadows.None;
+                    var lad = Solid("Rope Ladder", cata, p + new Vector3(0, wellShaft / 2, 0), new Vector3(0.6f, wellShaft, 0.05f), Quaternion.Euler(0, t.yaw, 0), Matte("Rope", new Color(0.66f, 0.55f, 0.36f))); Object.DestroyImmediate(lad.GetComponent<Collider>());
+                    var day = new GameObject("Daylight down the Well").AddComponent<Light>(); day.transform.SetParent(cata, false); day.transform.position = p + Vector3.up * 8f;
+                    day.type = LightType.Point; day.range = 22f; day.intensity = 2.0f; day.color = new Color(1f, 0.93f, 0.8f); day.shadows = LightShadows.None;
                     break;
                 }
                 case "nave":
@@ -311,6 +312,43 @@ public static partial class LuminarSceneBuilder
                     { var f = Flame(cata, Vector3.zero, 0.14f, 8f); f.transform.position = p + Vector3.up * 1.25f; }
                     break;
                 case "tomb": BuildJosiahTomb(p); break;
+                case "shaft":   // an old access shaft up through the rock to the sky: a column of daylight
+                {
+                    var col = Solid("Daylight down a Shaft", cata, p + Vector3.up * t.h / 2, new Vector3(1.2f, t.h, 1.2f), Quaternion.identity, dSunHalo); Object.DestroyImmediate(col.GetComponent<Collider>());
+                    col.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+                    var l = new GameObject("Shaft Light").AddComponent<Light>(); l.transform.SetParent(cata, false); l.transform.position = p + Vector3.up * 2.2f;
+                    l.type = LightType.Point; l.range = 9f; l.intensity = 1.3f; l.color = new Color(1f, 0.9f, 0.72f); l.shadows = LightShadows.None;
+                    var sd = Solid("Sand under the Shaft", cata, p + Vector3.up * 0.08f, new Vector3(1.6f, 0.16f, 1.4f), Quaternion.Euler(0, t.x * 13f, 2), dSand); Object.DestroyImmediate(sd.GetComponent<Collider>());
+                    break;
+                }
+                case "sand":
+                    for (int k = 0; k < 3; k++) { var sd = Solid("Sand Drift", cata, p + Quaternion.Euler(0, t.yaw + k * 120, 0) * Vector3.forward * 0.35f + Vector3.up * (0.1f + k * 0.04f), new Vector3(1.5f - k * 0.3f, 0.22f, 1.1f - k * 0.2f), Quaternion.Euler(k * 3, t.yaw + k * 40, 0), dSand); Object.DestroyImmediate(sd.GetComponent<Collider>()); }
+                    break;
+                case "jars":
+                {
+                    for (int k = 0; k < 4; k++)
+                    {
+                        Vector3 q = p + Quaternion.Euler(0, t.yaw + k * 90, 0) * Vector3.forward * (0.38f + (k % 2) * 0.1f);
+                        Column(cata, "Water-jar", q, 0.42f - (k % 2) * 0.08f, 0.75f - (k % 2) * 0.2f, clay);
+                        var neck = Solid("Jar Neck", cata, q + Vector3.up * (0.8f - (k % 2) * 0.2f), new Vector3(0.16f, 0.14f, 0.16f), Quaternion.identity, clay); Object.DestroyImmediate(neck.GetComponent<Collider>());
+                    }
+                    break;
+                }
+                case "loculi":   // burial niches cut in tiers into the wall, the dead wrapped in their cloaks, a camel-bell by some
+                {
+                    Quaternion r = Quaternion.Euler(0, t.yaw, 0);
+                    int tiers = Mathf.Clamp(Mathf.FloorToInt((Mathf.Min(t.h, 6f) - 0.4f) / 1.05f), 1, 4);
+                    for (int k = 0; k < tiers; k++)
+                    {
+                        float y = 0.45f + k * 1.05f;
+                        var hole = Solid("Niche", cata, p + Vector3.up * (y + 0.32f) + r * new Vector3(0, 0, 0.03f), new Vector3(1.15f, 0.62f, 0.06f), r, niche); Object.DestroyImmediate(hole.GetComponent<Collider>());
+                        var lip = Solid("Niche Lip", cata, p + Vector3.up * y + r * new Vector3(0, 0, 0.07f), new Vector3(1.3f, 0.08f, 0.14f), r, cStone); Object.DestroyImmediate(lip.GetComponent<Collider>());
+                        if ((t.n + k) % 4 == 3) continue;   // an empty one
+                        var body = Solid("The Dead (wrapped)", cata, p + Vector3.up * (y + 0.17f) + r * new Vector3(0, 0, 0.1f), new Vector3(1.0f, 0.24f, 0.12f), r, (t.n + k) % 3 == 0 ? clothB : cloth); Object.DestroyImmediate(body.GetComponent<Collider>());
+                        if ((t.n + k) % 5 == 1) { var bell = Solid("Camel-bell", cata, p + Vector3.up * (y + 0.12f) + r * new Vector3(0.45f, 0, 0.16f), new Vector3(0.1f, 0.14f, 0.1f), r, cGold); Object.DestroyImmediate(bell.GetComponent<Collider>()); }
+                    }
+                    break;
+                }
             }
         }
         foreach (var sp in downPoints) sp.warpTo = tombArrive;

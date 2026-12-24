@@ -12,10 +12,11 @@ import json, math, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 LV = json.load(open(os.path.join(HERE, "cisterns_browser.json")))
+LV[0] = json.load(open(os.path.join(HERE, "cisterns_plan.json")))   # the redrawn cisterns (cisterns_plan.py); the tomb stays the browser's
 CH = json.load(open(os.path.join(HERE, "chapel4_browser.json")))
 T, HS, CW = 1.5, 1.5, 3.8          # metres a tile, metres a browser height unit, the browser's default wall height
 BASE, PIT = -2.5, -1.5              # the bottom of every slab; the floor of the root-chasm's pit
-LEVELS = [dict(ox=-12.0, oy=-7.5, zy=67.0), dict(ox=-22.0 + 90.0, oy=-16.0, zy=67.0 - 64.0)]   # the well foot near the origin; the tomb its own place, east and deeper
+LEVELS = [dict(ox=-41.0, oy=-3.0, zy=45.0), dict(ox=-22.0 + 75.0, oy=-16.0, zy=45.0 - 62.0)]   # the well foot near the origin; the tomb its own place, east and deeper
 beam = None
 
 boxes, things, rooms = [], [], []
@@ -46,7 +47,7 @@ for li, D in enumerate(LV):
         else:
             q = next((q for q in D.get("tall", []) if inR(q["r"], x, y)), None); hc = q["h"] if q else CW
         return L["oy"] + max(hc * HS, (h_at(x, y) + 3.2) * HS)
-    openc = lambda x, y: at(x, y) != "#"
+    openc = lambda x, y: at(x, y) not in "#x"
     def floor_m(x, y): return L["oy"] + (PIT if at(x, y) == "X" else 0.0 if at(x, y) == "%" else h_at(x, y) * HS)
     # ---- floors: rectangles of one height (ramps apart: their stairs below) ----
     key = {}
@@ -138,6 +139,9 @@ for li, D in enumerate(LV):
                 px, pz, yw = against(x, y, 0.7); b = CH["books"][books.get(k, 0)]
                 thing("book", px, fy, pz, yw, title=b["title"], lines=b["lines"][1:], lvl=li)
             elif c == "C" or c == "Q": pass
+            elif c == "!": thing("shaft", CX(x), fy, CZ(y), 0, h=round(cl[(x, y)] - fy, 2), lvl=li)
+            elif c == ":": thing("sand", CX(x), fy, CZ(y), (x * 47 + y * 29) % 360, lvl=li)
+            elif c == "J": thing("jars", CX(x), fy, CZ(y), (x * 31 + y * 17) % 360, lvl=li)
             elif c in "Me":
                 q = (D.get("brackets", {}) if c == "e" else D.get("mirrors", {})).get(k, 0)
                 thing("mirror", CX(x), fy, CZ(y), 0, gx=x, gy=y, n=int(q), s=("empty" if c == "e" else ""), lvl=li)
@@ -167,6 +171,7 @@ for li, D in enumerate(LV):
             elif c == "l": thing("lamp", CX(x), fy, CZ(y), 0, lvl=li)
             elif c == "A": thing("tomb", CX(x), fy, CZ(y), 0, lvl=li)
             elif c in "SNvu":
+                if c == "S": thing("welltop", CX(x), fy, CZ(y), 0, h=round(cl[(x, y)] - fy, 2), lvl=li)
                 dx, dy = next(((dx, dy) for dx, dy in ((0, -1), (0, 1), (1, 0), (-1, 0)) if openc(x + dx, y + dy) and at(x + dx, y + dy) not in "SNvu"), (0, -1))
                 thing({"S": "exit", "N": "nave", "v": "down", "u": "up"}[c], CX(x), fy, CZ(y), yaw_to(dx, dy), lvl=li,
                       arrive=[round(CX(x + dx), 3), round(floor_m(x + dx, y + dy), 3), round(CZ(y + dy), 3)])
@@ -181,14 +186,21 @@ for li, D in enumerate(LV):
     if D.get("dark"):
         r = D["dark"]; thing("dark", X0(r[0]), L["oy"] - 3.0, Z0(r[3]), 0, x1=round(X0(r[2]) + T, 3), y1=round(L["oy"] + 12.0, 3), z1=round(Z0(r[1]) + T, 3), lvl=li)
     if li == 0:
-        NAMED = [("The Well Foot", [8, 57, 16, 66]), ("The Great Cistern", [6, 28, 40, 51]), ("The Map Alcove", [3, 38, 5, 40]),
-                 ("The Caravan-master's Perch", [9, 30, 13, 33]), ("The Water-keepers' Walk", [37, 34, 40, 42]), ("The Hall of Bronze Stands", [4, 5, 16, 20]),
-                 ("The Key Alcove", [1, 11, 3, 13]), ("The Well-shaft Room", [8, 1, 12, 3]), ("The Ramp", [7, 21, 8, 27]),
-                 ("The Brothers' Rest", [18, 16, 27, 27]), ("The Dark Store", [28, 52, 38, 57]), ("The Crumbling Ledge", [42, 29, 62, 31]),
-                 ("The Long Passage", [41, 32, 63, 38]), ("The Hall of the Teacher", [44, 40, 70, 56]), ("The Vault", [72, 45, 75, 50]),
-                 ("The Tomb-stair", [56, 57, 61, 63])]
-        for nm, r in (("cistern", [6, 28, 40, 51]), ("teacher", [44, 40, 70, 56])):
-            thing("clearrect", X0(r[0]), 0, Z0(r[3]), 0, id=nm, x1=round(X0(r[2]) + T, 3), z1=round(Z0(r[1]) + T, 3), lvl=0)
+        NAMED = [tuple(n) for n in D["named"]]
+        for nm, r in D["clear"].items():
+            thing("clearrect", X0(r[0]), L["oy"] + r[4] * HS, Z0(r[3]), 0, id=nm, x1=round(X0(r[2]) + T, 3), z1=round(Z0(r[1]) + T, 3), lvl=0)
+        # burial niches: every face of rock ('x' piers anywhere; the walls inside the loculi rooms) that looks onto open floor
+        LR = D.get("loculi", []); done_f = set()
+        for y in range(H):
+            for x in range(W):
+                if openc(x, y): continue
+                for dx, dy in ((0, -1), (1, 0), (-1, 0), (0, 1)):
+                    ox_, oy_ = x + dx, y + dy
+                    if not openc(ox_, oy_) or at(ox_, oy_) in "LG12345679SNvuH": continue
+                    if not (at(x, y) == "x" or any(inR(r, ox_, oy_) for r in LR)): continue
+                    if (x, y, dx, dy) in done_f: continue
+                    done_f.add((x, y, dx, dy)); f0 = floor_m(ox_, oy_)
+                    thing("loculi", CX(x) + dx * T / 2, f0, CZ(y) - dy * T / 2, yaw_to(dx, dy), h=round(cl[(ox_, oy_)] - f0, 2), n=(x * 7 + y * 3) % 5, lvl=li)
         beam = dict(rows=["".join("#" if at(x, y) == "#" else "." for x in range(W)) for y in range(H)],
                     ox=L["ox"], zy=L["zy"], oy=L["oy"])
     else:

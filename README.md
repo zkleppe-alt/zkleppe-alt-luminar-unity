@@ -199,24 +199,26 @@ ornamental. Build order: menus 10 and 11 (either order), then menu 6 (the world 
 ladder" climbs you down (you come back up beside the well, at `Dry Well Lip`). Run menu 16 once (scene `DusthavenCisterns`),
 then menu 6.
 
-**The cisterns** are the browser's own plan (catacomb.js, the Cisterns of the Caravan-folk and Josiah's Tomb), turned into
-boxes by `Tools/dungeons/cisterns.py` (writes `Assets/Luminar/Editor/Plans/cisterns.json`):
-- From the well foot a broad stair goes down into **the great cistern**, three storeys of dry pillared dark with sand drifted
-  in it; its demons (clear them and the map alcove opens). **The caravan-master's perch** stands high over it (an iron
-  pulley: a later chapel's rope); a ladder climbs to the water-keepers' walk.
-- North up the ramp, **the hall of bronze stands**: noon light comes down a shaft into a bronze bowl and is thrown along the
-  floor. Turn the two mirrors (`LuminarSunMirror`; Use turns it to the other slant) until the light finds the sun-disc, and
-  the key alcove opens. A cracked pier (the hammer) hides the room at the foot of the well-shaft.
-- East through the locked door, **the crumbling ledge** over the long passage: the middle flags hold you a moment, then drop
-  (keep moving; `LuminarCrumbleBridge`). Fall and you land on the passage floor; the ladders climb back. The compass is at
-  the far end.
-- **The Hall of the Teacher**: ten gilded images of a kindly man with a lamp and no wounds in his hands, the Gilded Warden
-  among them. Beat him and his demons and the tomb-stair opens: **General Josiah's tomb**, under its dome and oculus: the
-  vision, his question (John 1:14 answers the lie that Christ was only a good teacher), and **the Sun Mirror** (`tool:mirror`).
-- Set the mirror in the hall's **empty bracket** and turn the sun on the images (`LuminarSunBeam` runs the light on the
-  plan's own grid, like the browser; an image that holds the light for a moment blisters and falls). All ten down and the
-  vault opens: the great key, the great door, the brothers' rest, and the stair to the nave (the next piece to build). The
-  dark store behind the cistern has no lamp (`LuminarDarkZone`; the lantern helps).
+**The cisterns** are redrawn for Unity (Zak: "underground well meets catacombs"; `Tools/dungeons/cisterns_plan.py` draws
+the plan, `cisterns.py` turns it into boxes in `Assets/Luminar/Editor/Plans/cisterns.json`). The browser's puzzles and story
+are kept; the rooms round them are new. Josiah's tomb is still the browser's.
+- **The great stepwell** is the hub: the rope ladder comes down the well-shaft into the bottom of a deep square stepwell,
+  its terraces stepping up on every side with stairs running along the walls (west, east, north) from one to the next.
+  Each level has its own way out.
+- From the rim west, **the qanat**: the old water tunnel, low and long, lit by its access shafts, to **the hall of bronze
+  stands**. Noon light comes down a shaft into a bronze bowl and is thrown along the floor; turn the two mirrors
+  (`LuminarSunMirror`) until it finds the sun-disc and the key alcove opens. A cracked pier (the hammer) hides the strongroom.
+- From the second terrace east, through the locked door, **the ab anbar**: the domed reservoir, dry. A ledge runs round
+  the inside of the dome, crumbling where it crosses the north side (keep moving; `LuminarCrumbleBridge`), the compass on
+  the far side; the floor is six metres down (ladders climb back). South from the floor, down into **the Hall of the
+  Teacher**: ten gilded images and the Gilded Warden. Beat him and the tomb-stair opens: **General Josiah's tomb**, his
+  question (John 1:14), and **the Sun Mirror** (`tool:mirror`). Set it in the hall's empty bracket and turn the light on
+  the images (`LuminarSunBeam`); all ten down and the vault gives the great key.
+- From the bottom of the stepwell south, a cut through the terraces into **the catacombs**: burial niches cut in tiers in
+  every wall and in two free-standing piers, the dead wrapped in their cloaks, a camel-bell by some; light shafts; its
+  demons (clear them and the map alcove opens); the bier-shelf (up a ladder); the caravan-master's perch (a pulley: a
+  later chapel's rope); and the dark store behind (`LuminarDarkZone`).
+- The great door is off the rim north: the brothers' rest and the stair to the nave (the next piece to build).
 
 ## Thornwood's nave (menu 15)
 
