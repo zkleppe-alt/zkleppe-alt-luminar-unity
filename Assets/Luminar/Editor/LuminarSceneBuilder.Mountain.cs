@@ -115,6 +115,15 @@ public static partial class LuminarSceneBuilder
             for (int k = 0; k < 3; k++) f.Put("Arch Voussoir", new Vector3(s * (G / 2 - 0.3f - k * 0.5f), H - 0.6f + k * 0.25f, 0), new Vector3(0.7f, 0.4f, b.d), k % 2 == 0 ? mGraniteDark : mGranite, default, false);
         }
         f.Put("Over the Arch", new Vector3(0, H + 0.5f, 0), new Vector3(G + 2 * P, 1.0f, b.d), mGranite, default, true, true);
+        foreach (int s in new[] { -1, 1 })
+            foreach (int e in new[] { -1, 1 })
+            {
+                f.Put("Jamb Colonnette", new Vector3(s * (G / 2 + 0.08f), (H - 0.6f) / 2, e * (b.d / 2 - 0.25f)), new Vector3(0.18f, H - 0.6f, 0.18f), mGraniteDark, default, false);
+                f.Put("Colonnette Capital", new Vector3(s * (G / 2 + 0.08f), H - 0.55f, e * (b.d / 2 - 0.25f)), new Vector3(0.3f, 0.18f, 0.3f), mGranite, default, false);
+            }
+        f.Put("Icon Niche", new Vector3(0, H + 0.5f, b.d / 2 + 0.01f), new Vector3(0.7f, 0.85f, 0.04f), mGraniteDark, default, false);
+        f.Put("The Icon (gilt)", new Vector3(0, H + 0.5f, b.d / 2 + 0.03f), new Vector3(0.48f, 0.62f, 0.03f), Matte("Look Gold", new Color(0.85f, 0.68f, 0.30f)), default, false);
+        f.Put("Niche Hood", new Vector3(0, H + 1.0f, b.d / 2 + 0.08f), new Vector3(0.9f, 0.12f, 0.16f), mGranite, default, false);
         // the bell-cote: two little piers, the bell, a slate roof with snow on it, and the cross
         foreach (int s in new[] { -1, 1 }) f.Put("Bell-cote Pier", new Vector3(s * 0.8f, H + 1.6f, 0), new Vector3(0.35f, 1.4f, 0.6f), mGranite, default, false);
         f.Put("Bell", new Vector3(0, H + 1.6f, 0), new Vector3(0.6f, 0.7f, 0.6f), Mat("Bell Bronze", new Color(0.62f, 0.48f, 0.24f)), default, false);
@@ -163,11 +172,21 @@ public static partial class LuminarSceneBuilder
             for (float a = -half; a <= half + 0.01f; a += bay)
             {
                 f.Put("Arcade Column", P(a, H1 / 2, R / 2 - 0.25f), new Vector3(0.45f, H1, 0.45f), mGranite, eul, true, false);
+                f.Put("Column Base", P(a, 0.15f, R / 2 - 0.25f), new Vector3(0.62f, 0.3f, 0.62f), mGraniteDark, eul, false);
+                f.Put("Carved Capital", P(a, H1 - 0.62f, R / 2 - 0.25f), new Vector3(0.6f, 0.3f, 0.6f), mGranite, new Vector3(0, eul.y + 45, 0), false);
+                f.Put("Capital Abacus", P(a, H1 - 0.42f, R / 2 - 0.25f), new Vector3(0.7f, 0.12f, 0.7f), mGraniteDark, eul, false);
                 if (a + bay <= half + 0.01f)
                     for (int k = 0; k < 4; k++)
                         f.Put("Striped Arch", P(a + bay * (k + 0.5f) / 4f, H1 - 0.35f + Mathf.Sin((k + 0.5f) / 4f * Mathf.PI) * 0.12f - 0.12f, R / 2 - 0.25f), new Vector3(bay / 4f + 0.02f, 0.45f, 0.4f), k % 2 == 0 ? mStripe : mWhite, eul, false);
             }
             f.Put("Walk Floor", P(0, 0.03f, R / 2 - walk / 2), new Vector3(len, 0.06f, walk), mGraniteDark, eul, false);
+            f.Put("Walk Border (inlaid)", P(0, 0.065f, R / 2 - 0.55f), new Vector3(len, 0.02f, 0.18f), mStripe, eul, false);
+            f.Put("String Course", P(0, H1 + 0.18f, -R / 2 - 0.02f), new Vector3(len, 0.22f, 0.14f), mGranite, eul, false);
+            for (float a = -half + 0.4f; a < half; a += 0.9f)
+            {
+                f.Put("Eave Corbel", P(a, H1 + H2 - 0.15f, -R / 2 - 0.12f), new Vector3(0.22f, 0.3f, 0.28f), mGranite, eul, false);
+                f.Put("Eave Corbel", P(a, H1 + H2 - 0.15f, R / 2 + 0.05f), new Vector3(0.18f, 0.24f, 0.22f), vTimber, eul, false);
+            }
             // the gallery: the upper floor over the walk, a timber rail along its edge (a gap at the stair's head)
             f.Put("Gallery Floor", P(0, H1 - 0.1f, R / 2 - walk / 2), new Vector3(len, 0.2f, walk), vFloorboard, eul, true, false);
             for (float a = -half + 0.2f; a < half; a += 0.6f)
@@ -226,6 +245,16 @@ public static partial class LuminarSceneBuilder
         foreach (int sx in new[] { -1, 1 }) foreach (int sz in new[] { -1, 1 })
             f.Put("Belfry Pier", new Vector3(sx * (W / 2 - 0.5f), H + 1.5f, sz * (W / 2 - 0.5f)), new Vector3(1.0f, 3.0f, 1.0f), mGranite);
         f.Put("Belfry Floor", new Vector3(0, H + 0.05f, 0), new Vector3(W, 0.1f, W), mGraniteDark, default, false);
+        for (float y = 0.3f, k = 0; y < H - 1f; y += 0.55f, k++)   // quoins, long and short by turns, up every corner
+            foreach (int sx in new[] { -1, 1 }) foreach (int sz in new[] { -1, 1 })
+                    f.Put("Quoin", new Vector3(sx * (W / 2 - (k % 2 == 0 ? 0.35f : 0.2f) + 0.03f), y, sz * (W / 2 + 0.03f)), new Vector3(k % 2 == 0 ? 0.7f : 0.4f, 0.48f, 0.08f), mGraniteDark, default, false);
+        foreach (var (dx, dz) in new[] { (0f, 1f), (1f, 0f), (0f, -1f), (-1f, 0f) })
+        {
+            Vector3 along = new Vector3(dz, 0, dx);
+            for (float o = -W / 2 + 0.35f; o < W / 2; o += 0.7f)
+                f.Put("Corbel", new Vector3(dx * (W / 2 + 0.15f), H - 0.55f, dz * (W / 2 + 0.15f)) + along * o, new Vector3(dz != 0 ? 0.3f : 0.3f, 0.5f, 0.3f), mGranite, default, false);
+            f.Put("Corbelled Band", new Vector3(dx * (W / 2 + 0.2f), H - 0.15f, dz * (W / 2 + 0.2f)), new Vector3(dz != 0 ? W + 0.8f : 0.4f, 0.3f, dx != 0 ? W + 0.8f : 0.4f), mGraniteDark, default, false);
+        }
         f.Put("The Bell", new Vector3(0, H + 1.8f, 0), new Vector3(1.4f, 1.6f, 1.4f), Mat("Bell Bronze", new Color(0.62f, 0.48f, 0.24f)), default, false);
         f.Put("Bell Beam", new Vector3(0, H + 2.75f, 0), new Vector3(W - 1.0f, 0.3f, 0.3f), vLogDark, default, false);
         f.Put("Belfry Cap", new Vector3(0, H + 3.15f, 0), new Vector3(W + 0.4f, 0.3f, W + 0.4f), mGranite, default, false);
@@ -259,6 +288,8 @@ public static partial class LuminarSceneBuilder
         foreach (int s in new[] { -1, 1 }) f.Put("Front", new Vector3(s * (doorW / 2 + (W - doorW) / 4), H / 2, D / 2 - 0.25f), new Vector3((W - doorW) / 2, H, 0.5f), b.small ? mGraniteDark : mGranite, default, true, true);
         f.Put("Over the Door", new Vector3(0, (doorH + H) / 2, D / 2 - 0.25f), new Vector3(doorW, H - doorH, 0.5f), b.small ? mGraniteDark : mGranite, default, true, true);
         f.Put("Door (open)", new Vector3(-doorW / 2 + 0.05f, doorH / 2, D / 2 + 0.2f), new Vector3(0.06f, doorH, doorW - 0.1f), vDoor, new Vector3(0, 70, 0), false);
+        for (int k = 0; k < 5; k++) { float a = (k + 0.5f) / 5f * Mathf.PI; f.Put("Door Arch Stone", new Vector3(-Mathf.Cos(a) * (doorW / 2 + 0.12f), doorH + Mathf.Sin(a) * 0.35f, D / 2 + 0.03f), new Vector3(0.3f, 0.22f, 0.1f), mGranite, new Vector3(0, 0, Mathf.Cos(a) * 50f), false); }
+        foreach (int s in new[] { -1, 1 }) f.Put("Door Jamb Stone", new Vector3(s * (doorW / 2 + 0.12f), doorH / 2, D / 2 + 0.03f), new Vector3(0.2f, doorH, 0.1f), mGranite, default, false);
         f.Put("Little Window", new Vector3(W * 0.3f, 1.7f, D / 2 + 0.02f), new Vector3(0.4f, 0.5f, 0.04f), Glow("Candle Window", new Color(1f, 0.82f, 0.45f), 0.8f), default, false);
         f.Put("Cell Floor", new Vector3(0, 0.02f, 0), new Vector3(W - 0.6f, 0.04f, D - 0.6f), vFloorboard, default, false);
         f.Put("Pallet", new Vector3(-W * 0.2f, 0.18f, -D * 0.15f), new Vector3(0.9f, 0.3f, 1.9f), vCloth, default, false);
@@ -335,6 +366,10 @@ public static partial class LuminarSceneBuilder
         f.Put("Candle Niche", new Vector3(0, 0.55f, 0.46f), new Vector3(0.3f, 0.35f, 0.04f), Glow("Candle Window", new Color(1f, 0.82f, 0.45f), 0.8f), default, false);
         f.Put("Station Cross", new Vector3(0, 1.75f, 0), new Vector3(0.18f, 1.7f, 0.18f), mGraniteDark);
         f.Put("Station Cross Arm", new Vector3(0, 2.15f, 0), new Vector3(0.9f, 0.18f, 0.18f), mGraniteDark, default, false);
+        for (int k = 0; k < 8; k++) { float a = k * 45f + 22.5f; f.Put("Cross Ring", new Vector3(Mathf.Sin(a * Mathf.Deg2Rad) * 0.3f, 2.15f + Mathf.Cos(a * Mathf.Deg2Rad) * 0.3f, 0), new Vector3(0.24f, 0.07f, 0.12f), mGraniteDark, new Vector3(0, 0, -a + 90f), false); }
+        f.Put("Relief Panel", new Vector3(0, 0.62f, -0.46f), new Vector3(0.6f, 0.5f, 0.03f), mGraniteDark, default, false);
+        f.Put("Relief (a figure carrying the cross)", new Vector3(-0.05f, 0.6f, -0.48f), new Vector3(0.1f, 0.34f, 0.03f), mGranite, new Vector3(0, 0, 12), false);
+        f.Put("Relief (the cross)", new Vector3(0.12f, 0.66f, -0.48f), new Vector3(0.04f, 0.4f, 0.03f), mGranite, new Vector3(0, 0, -30), false);
         f.Put("Snow on the Plinth", new Vector3(0, 0.93f, 0), new Vector3(0.85f, 0.06f, 0.85f), mSnow, default, false);
         int n = Mathf.Clamp(b.row, 1, Stations.Length) - 1;
         var dp = DoorPoint(f, new Vector3(0, 0, 1.2f), b.name, Stations[n]);
@@ -352,6 +387,8 @@ public static partial class LuminarSceneBuilder
         f.Put("Stone Bench", new Vector3(-b.w * 0.2f, 0.25f, 0), new Vector3(2.2f, 0.5f, 0.6f), mGranite);
         f.Put("Great Cross", new Vector3(b.w * 0.3f, 2.4f, b.d * 0.3f), new Vector3(0.35f, 4.8f, 0.35f), mGranite);
         f.Put("Great Cross Arm", new Vector3(b.w * 0.3f, 3.6f, b.d * 0.3f), new Vector3(1.9f, 0.35f, 0.35f), mGranite, default, false);
+        for (int k = 0; k < 12; k++) { float a = k * 30f + 15f; f.Put("Cross Ring", new Vector3(b.w * 0.3f + Mathf.Sin(a * Mathf.Deg2Rad) * 0.62f, 3.6f + Mathf.Cos(a * Mathf.Deg2Rad) * 0.62f, b.d * 0.3f), new Vector3(0.34f, 0.14f, 0.3f), mGranite, new Vector3(0, 0, -a + 90f), false); }
+        f.Put("Cross Boss", new Vector3(b.w * 0.3f, 3.6f, b.d * 0.3f + 0.2f), new Vector3(0.3f, 0.3f, 0.1f), mGraniteDark, new Vector3(0, 0, 45), false);
         var dp = DoorPoint(f, new Vector3(-b.w * 0.2f, 0, -0.9f), b.name, b.lines);
         if (dp != null) { dp.verb = "Look out from"; points.Add(dp); }
     }
@@ -365,5 +402,80 @@ public static partial class LuminarSceneBuilder
         for (int k = 0; k < 3; k++) Dome(f.root, "Skep", f.World(new Vector3(-b.w / 3 + k * b.w / 3, 0.7f, 0)), 0.6f, 0.55f, mStraw);
         f.Put("Hive Roof", new Vector3(0, 1.7f, 0), new Vector3(b.w + 0.3f, 0.1f, b.d + 0.4f), tSlate, new Vector3(-8, 0, 0), false);
         foreach (int s in new[] { -1, 1 }) f.Put("Roof Post", new Vector3(s * b.w / 2, 1.2f, -b.d / 2), new Vector3(0.1f, 1.1f, 0.1f), vTimber, default, false);
+    }
+
+    // Crystalpeak (Zak, Dec 2026: "intricate work and precision to detail should match their monastic lifestyle"): the
+    // general builders put up the cathedral and the granite houses; here the brothers' carving goes on them.
+    static void MonasteryDress(Transform village, VBuilding[] buildings)
+    {
+        MonasteryMaterials();
+        Material gold = Matte("Look Gold", new Color(0.85f, 0.68f, 0.30f)), rose = Glow("Rose Window", new Color(0.62f, 0.70f, 1f), 1.0f);
+        foreach (var b in buildings)
+        {
+            Transform t = village.Find(b.name); if (t == null) continue;
+            var f = new Frame { root = t, floor = t.position.y };
+            if (b.kind == "chapel")
+            {
+                float W = b.w, D = b.d, H = 8f;
+                foreach (int s in new[] { -1, 1 })
+                {
+                    f.Put("Plinth Course", new Vector3(s * (W / 2 + 0.06f), 0.35f, 0), new Vector3(0.14f, 0.7f, D + 0.1f), mGraniteDark, default, false);
+                    f.Put("Sill Course", new Vector3(s * (W / 2 + 0.05f), 2.1f, 0), new Vector3(0.1f, 0.14f, D), mGranite, default, false);
+                    f.Put("String Course", new Vector3(s * (W / 2 + 0.05f), 5.3f, 0), new Vector3(0.1f, 0.18f, D), mGranite, default, false);
+                    for (int i = -2; i <= 2; i++)   // a hood-mould over every lancet, a carved stop at each end
+                    {
+                        for (int k = 0; k < 3; k++) f.Put("Hood Mould", new Vector3(s * (W / 2 + 0.06f), 5.05f + (k == 1 ? 0.2f : 0f), i * 3.2f + (k - 1) * 0.42f), new Vector3(0.1f, 0.12f, 0.46f), mGranite, new Vector3((k - 1) * 28f, 0, 0), false);
+                        f.Put("Label Stop", new Vector3(s * (W / 2 + 0.08f), 4.85f, i * 3.2f - 0.66f), new Vector3(0.12f, 0.2f, 0.16f), mGraniteDark, default, false);
+                        f.Put("Label Stop", new Vector3(s * (W / 2 + 0.08f), 4.85f, i * 3.2f + 0.66f), new Vector3(0.12f, 0.2f, 0.16f), mGraniteDark, default, false);
+                    }
+                    for (float z = -D / 2 + 0.4f; z < D / 2; z += 0.8f) f.Put("Eave Corbel", new Vector3(s * (W / 2 + 0.1f), H - 0.25f, z), new Vector3(0.22f, 0.32f, 0.26f), mGranite, default, false);
+                    for (int i = -3; i <= 3; i += 2)   // a pinnacle on every buttress, a little cross on each
+                    {
+                        Vector3 at = new Vector3(s * (W / 2 + 0.3f), 4.4f, i * 2.7f);
+                        f.Put("Buttress Set-off", at + new Vector3(0, 0.15f, 0), new Vector3(0.7f, 0.3f, 1.0f), mGraniteDark, new Vector3(0, 0, s * 20f), false);
+                        f.Put("Pinnacle", at + new Vector3(0, 0.9f, 0), new Vector3(0.36f, 1.3f, 0.36f), mGranite, new Vector3(0, 45, 0), false);
+                        f.Put("Pinnacle Cross", at + new Vector3(0, 1.75f, 0), new Vector3(0.05f, 0.4f, 0.05f), gold, default, false);
+                        f.Put("Pinnacle Cross Arm", at + new Vector3(0, 1.82f, 0), new Vector3(0.22f, 0.05f, 0.05f), gold, default, false);
+                    }
+                }
+                // the rose window in the east end: a ring of eight petals round a quatrefoil, tracery between
+                Vector3 rc = new Vector3(0, H * 0.62f, -D / 2 - 0.04f);
+                f.Put("Rose Window", rc, new Vector3(2.6f, 2.6f, 0.04f), rose, new Vector3(0, 0, 45), false);
+                f.Put("Rose Window", rc, new Vector3(2.6f, 2.6f, 0.04f), rose, default, false);
+                for (int k = 0; k < 8; k++)
+                {
+                    float a = k * 45f;
+                    f.Put("Tracery Spoke", rc + new Vector3(0, 0, -0.03f), new Vector3(0.08f, 3.3f, 0.06f), mGranite, new Vector3(0, 0, a), false);
+                    f.Put("Rose Rim", rc + new Vector3(Mathf.Sin(a * Mathf.Deg2Rad) * 1.75f, Mathf.Cos(a * Mathf.Deg2Rad) * 1.75f, -0.04f), new Vector3(1.4f, 0.2f, 0.12f), mGranite, new Vector3(0, 0, -a + 90f), false);
+                }
+                f.Put("Rose Boss", rc + new Vector3(0, 0, -0.06f), new Vector3(0.4f, 0.4f, 0.08f), gold, new Vector3(0, 0, 45), false);
+                f.Put("Gable Cross", new Vector3(0, H + W * 0.75f + 0.8f, -D / 2 - 0.1f), new Vector3(0.14f, 1.4f, 0.14f), mGranite, default, false);
+                f.Put("Gable Cross Arm", new Vector3(0, H + W * 0.75f + 1.0f, -D / 2 - 0.1f), new Vector3(0.7f, 0.14f, 0.14f), mGranite, default, false);
+            }
+            else if (b.kind == "cottage" && b.style == "granite")
+            {
+                float W = b.w, D = b.d, H = 4.4f, doorX = W * 0.12f;
+                bool inside = b.home != null && b.home.bedrooms != null && b.home.bedrooms.Length > 0;
+                for (float y = 0.25f, k = 0; y < H - 0.2f; y += 0.42f, k++)   // quoins at every corner, long and short by turns
+                    foreach (int sx in new[] { -1, 1 }) foreach (int sz in new[] { -1, 1 })
+                        {
+                            bool lng = k % 2 == 0;
+                            f.Put("Quoin", new Vector3(sx * (W / 2 + 0.03f), y, sz * (D / 2 - (lng ? 0.3f : 0.18f))), new Vector3(0.08f, 0.38f, lng ? 0.6f : 0.36f), mGranite, default, false);
+                            f.Put("Quoin", new Vector3(sx * (W / 2 - (lng ? 0.18f : 0.3f)), y, sz * (D / 2 + 0.03f)), new Vector3(lng ? 0.36f : 0.6f, 0.38f, 0.08f), mGranite, default, false);
+                        }
+                // the door: dressed jambs, a carved lintel with a cross in a roundel, a step worn hollow
+                float dx = doorX;
+                foreach (int s in new[] { -1, 1 }) f.Put("Door Jamb", new Vector3(dx + s * 0.86f, 1.45f, D / 2 + 0.05f), new Vector3(0.22f, 2.9f, 0.14f), mGranite, default, false);
+                f.Put("Carved Lintel", new Vector3(dx, 3.0f, D / 2 + 0.06f), new Vector3(2.0f, 0.34f, 0.16f), mGranite, default, false);
+                f.Put("Lintel Roundel", new Vector3(dx, 3.0f, D / 2 + 0.15f), new Vector3(0.3f, 0.3f, 0.03f), mGraniteDark, new Vector3(0, 0, 45), false);
+                f.Put("Roundel Cross", new Vector3(dx, 3.0f, D / 2 + 0.17f), new Vector3(0.04f, 0.22f, 0.02f), gold, default, false);
+                f.Put("Roundel Cross Arm", new Vector3(dx, 3.04f, D / 2 + 0.17f), new Vector3(0.16f, 0.04f, 0.02f), gold, default, false);
+                f.Put("Door Step", new Vector3(dx, 0.08f, D / 2 + 0.35f), new Vector3(1.9f, 0.16f, 0.5f), mGraniteDark, default, false);
+                foreach (int s in new[] { -1, 1 })
+                    for (float x = -W / 2 + 0.35f; x < W / 2; x += 0.7f)
+                        f.Put("Eave Corbel", new Vector3(x, H - 0.12f, s * (D / 2 + 0.08f)), new Vector3(0.16f, 0.24f, 0.18f), mGranite, default, false);
+                f.Put("Plinth Course", new Vector3(0, 0.22f, D / 2 + 0.04f), new Vector3(W + 0.1f, 0.3f, 0.08f), mGraniteDark, default, false);
+            }
+        }
     }
 }

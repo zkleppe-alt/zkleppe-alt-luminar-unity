@@ -9,17 +9,12 @@ import json, math, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 LV = json.load(open(os.path.join(HERE, "crystal_browser.json")))
+LV[0] = json.load(open(os.path.join(HERE, "frostcrypts_plan.json")))   # the redrawn crypts (frostcrypts_plan.py); the tomb stays the browser's
 _story = json.load(open(os.path.join(ROOT, "Assets", "Luminar", "Resources", "Story", "story.json"), encoding="utf-8"))
 CH = dict(books=_story["chapels"][5]["books"])
-# the rooms, by name, for the map; and the rooms whose demons must all fall to open a gate (x0, y0, x1, y1, floor height)
-LV[0]["named"] = [("The Frozen Stair", [4, 19, 17, 30]), ("The Chamber of the Noon Sun", [4, 0, 17, 13]), ("The Frost Hall", [18, 10, 50, 40]),
-                  ("The Bell-ringers' Perch", [44, 11, 50, 15]), ("The Map Alcove", [51, 20, 53, 22]), ("The Brothers' Rest", [29, 1, 38, 8]),
-                  ("The Ice Crypt", [4, 32, 17, 41]), ("The Bone-crypt", [51, 27, 58, 34]), ("The Walled Tomb", [26, 41, 30, 44]),
-                  ("The Frozen Falls", [34, 48, 74, 68]), ("The Tomb Stair", [50, 69, 57, 76])]
-LV[0]["clear"] = {"hall": [18, 10, 50, 40, 2.5], "falls": [34, 48, 74, 68, 0.0]}
 T, HS, CW = 1.5, 1.5, 3.8          # metres a tile, metres a browser height unit, the browser's default wall height
 BASE, PIT = -2.5, -1.5              # the bottom of every slab; the floor of the root-chasm's pit
-LEVELS = [dict(ox=-7.0, oy=0.0, zy=29.0), dict(ox=-22.0 + 95.0, oy=-16.0, zy=29.0 - 92.0)]   # the crypt stair's foot near the origin; the tomb its own place, east and deeper
+LEVELS = [dict(ox=-9.0, oy=0.0, zy=5.0), dict(ox=-22.0 + 110.0, oy=-16.0, zy=5.0 - 80.0)]   # the crypt stair's foot near the origin; the tomb its own place, east and deeper
 beam = None
 
 boxes, things, rooms = [], [], []
@@ -179,6 +174,8 @@ for li, D in enumerate(LV):
                 dx, dy = next(((dx, dy) for dx, dy in ((0, -1), (0, 1), (1, 0), (-1, 0)) if openc(x + dx, y + dy) and at(x + dx, y + dy) not in "SNvu"), (0, -1))
                 thing({"S": "exit", "N": "nave", "v": "down", "u": "up"}[c], CX(x), fy, CZ(y), yaw_to(dx, dy), lvl=li,
                       arrive=[round(CX(x + dx), 3), round(floor_m(x + dx, y + dy), 3), round(CZ(y + dy), 3)])
+    for x, y in D.get("crystals", []):
+        px, pz, yw = against(x, y, 0.3); thing("crystal", px, floor_m(x, y), pz, yw, n=(x * 7 + y) % 9, lvl=li)
     for (x, y, x1, y1, v) in rects(ice): thing("ice", X0(x), v, Z0(y1), 0, x1=round(X0(x1) + T, 3), z1=round(Z0(y) + T, 3), lvl=li)
     # a ladder up out of the root-chasm's pit, on its south side, in the middle
     pit = [(x, y) for y in range(H) for x in range(W) if at(x, y) == "X" and openc(x, y + 1) and at(x, y + 1) != "X"]
@@ -191,6 +188,8 @@ for li, D in enumerate(LV):
     if D.get("dark"):
         r = D["dark"]; thing("dark", X0(r[0]), L["oy"] - 3.0, Z0(r[3]), 0, x1=round(X0(r[2]) + T, 3), y1=round(L["oy"] + 12.0, 3), z1=round(Z0(r[1]) + T, 3), lvl=li)
     if li == 0:
+        for kind in ("caves", "carved"):
+            for r in D.get(kind, []): thing("zone", X0(r[0]), L["oy"] - 4.0, Z0(r[3]), 0, x1=round(X0(r[2]) + T, 3), z1=round(Z0(r[1]) + T, 3), s=kind[:-1] if kind == "caves" else "carved", lvl=0)
         NAMED = [tuple(n) for n in D["named"]]
         for nm, r in D["clear"].items():
             thing("clearrect", X0(r[0]), L["oy"] + r[4] * HS, Z0(r[3]), 0, id=nm, x1=round(X0(r[2]) + T, 3), z1=round(Z0(r[1]) + T, 3), lvl=0)

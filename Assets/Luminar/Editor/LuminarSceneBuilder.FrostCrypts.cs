@@ -25,7 +25,7 @@ public static partial class LuminarSceneBuilder
 {
     public const string FrostCryptsScene = "CrystalpeakCrypts";
     public const string CrystalNaveScene = "CrystalpeakSanctum";
-    static Material fIce, fFrost, fRime;
+    static Material fIce, fFrost, fRime, fCurtain, fCarve, fCarveDark, fInlay, fInlay2, fCaveRock;
 
     [MenuItem("Luminar/19. Build Crystalpeak Frost-crypts (behind the falls)", priority = 19)]
     public static void BuildFrostCrypts()
@@ -46,12 +46,16 @@ public static partial class LuminarSceneBuilder
         var cam = Camera.main; if (cam != null) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.04f, 0.05f, 0.07f); }
 
         cata = new GameObject("The Frost-crypts").transform;
-        cStone = kStone = Matte("Frost-crypt Granite", new Color(0.52f, 0.55f, 0.60f));
+        cStone = kStone = Matte("Frost-crypt Rock", new Color(0.48f, 0.51f, 0.56f));
         cFloor = kFloor = Matte("Frost-crypt Floor", new Color(0.44f, 0.47f, 0.52f));
         cDark = kDark = Matte("Frost-crypt Dark", new Color(0.16f, 0.18f, 0.22f));
         fIce = Glow("Crypt Ice", new Color(0.62f, 0.80f, 0.92f), 0.18f); if (fIce.HasProperty("_Smoothness")) fIce.SetFloat("_Smoothness", 0.95f);
         fFrost = Matte("Hoarfrost", new Color(0.88f, 0.92f, 0.96f));
         fRime = Matte("Rime on Stone", new Color(0.74f, 0.80f, 0.86f));
+        fCurtain = Glow("The Falls, from Behind", new Color(0.70f, 0.86f, 0.95f), 0.9f);
+        fCarve = Matte("Dressed Granite", new Color(0.66f, 0.66f, 0.68f)); fCarveDark = Matte("Dressed Granite (shadow)", new Color(0.38f, 0.39f, 0.42f));
+        fInlay = Matte("Inlaid Serpentine", new Color(0.24f, 0.36f, 0.34f)); fInlay2 = Matte("Inlaid Marble", new Color(0.86f, 0.84f, 0.80f));
+        fCaveRock = Matte("Cave Rock", new Color(0.40f, 0.43f, 0.48f));
         dBronze = Mat("Mirror Bronze", new Color(0.72f, 0.52f, 0.26f)); if (dBronze.HasProperty("_Smoothness")) dBronze.SetFloat("_Smoothness", 0.85f);
         dGilt = Glow("Stolen Gilt", new Color(0.80f, 0.60f, 0.22f), 0.25f);
         dSunCore = Glow("Sunlight Core", new Color(1f, 0.96f, 0.85f), 2.2f);
@@ -65,6 +69,7 @@ public static partial class LuminarSceneBuilder
         sCrypt = cStone; sCryptDark = cDark;
         cPoints = new List<LuminarUsePoint>();
         cRooms = new List<LuminarDungeonMap.Room>();
+        Material crystalGlow = Glow("Crystal Blue", new Color(0.55f, 0.85f, 1f), 1.6f);
         var hallDemons = new List<LuminarClaw>(); var fallsFoes = new List<LuminarClaw>(); var other = new List<LuminarClaw>();
 
         // ---------- the rock ----------
@@ -96,6 +101,11 @@ public static partial class LuminarSceneBuilder
         var suns = new List<LuminarSunBeam.Sun>(); var mirrors = new List<LuminarSunMirror>(); var discs = new List<LuminarSunDisc>();
         const float BY = 1.74f;
 
+        var zones = plan.things.Where(t => t.t == "zone").Select(t => (t.s, UnityEngine.Rect.MinMaxRect(t.x, t.z, t.x1, t.z1))).ToList();
+        var iceRects = plan.things.Where(t => t.t == "ice").Select(t => UnityEngine.Rect.MinMaxRect(t.x - 0.8f, t.z - 0.8f, t.x1 + 0.8f, t.z1 + 0.8f)).ToList();
+        bool iceAt(Vector3 q) => iceRects.Any(r => r.Contains(new Vector2(q.x, q.z)));
+        var charnelRoom = plan.rooms.FirstOrDefault(r => r.name == "The Charnel Chapel");
+        bool InCharnel(Vector3 q) => charnelRoom != null && q.x >= charnelRoom.x0 - 1f && q.x <= charnelRoom.x1 + 1f && q.z >= charnelRoom.z0 - 1f && q.z <= charnelRoom.z1 + 1f && Mathf.Abs(q.y - charnelRoom.y) < 1f;
         Transform tombArrive = null, tombBack = null;
         var downPoints = new List<LuminarUsePoint>(); var upPoints = new List<LuminarUsePoint>();
         var pendingGates = new List<CSThing>();
@@ -122,14 +132,19 @@ public static partial class LuminarSceneBuilder
                     { var fr = Solid("Frost on the Lid", cata, p + new Vector3(0, 0.98f, 0), new Vector3(0.9f, 0.04f, 2.0f), Quaternion.Euler(0, t.yaw, 0), fFrost); Object.DestroyImmediate(fr.GetComponent<Collider>()); }
                     break;
                 case "pillar":
-                    CB("Pillar", t.x - 0.5f, t.y, t.z - 0.5f, t.x + 0.5f, t.y + t.h, t.z + 0.5f, fRime);
-                    CB("Pillar Foot", t.x - 0.65f, t.y, t.z - 0.65f, t.x + 0.65f, t.y + 0.35f, t.z + 0.65f, cDark, false);
-                    for (int k = 0; k < 3; k++)   // icicles off its capital
-                    {
-                        var ic = Solid("Icicle", cata, p + new Vector3((k - 1) * 0.35f, Mathf.Min(t.h, 5f) - 0.45f, 0.52f), new Vector3(0.08f, 0.6f - k * 0.12f, 0.08f), Quaternion.Euler(0, 45, 0), fIce);
-                        Object.DestroyImmediate(ic.GetComponent<Collider>());
-                    }
+                    if (InZone(zones, "carved", p)) CarvedColumn(p, t.h);
+                    else if (iceAt(p) && p.y < 2f) IcePillar(p, t.h);
+                    else Stalagmite(p, t.h);
                     break;
+                case "loculi": CarvedFace(p, t.yaw, t.h, t.n, InCharnel(p)); break;
+                case "zone": break;
+                case "crystal":   // crystal growing out of the cave wall, as in the brothers' mine: blue, and faintly lit from within
+                {
+                    Vector3 outv = Quaternion.Euler(0, t.yaw, 0) * Vector3.forward;
+                    CrystalCluster(p + Vector3.up * (0.2f + (t.n % 3) * 0.9f), outv + Vector3.up * 0.6f, 0.9f + (t.n % 4) * 0.3f, 300 + t.n * 7 + (int)(t.x * 3), crystalGlow, t.n % 2 == 0);
+                    CrystalCluster(p + Vector3.up * 0.05f + outv * 0.3f, Vector3.up + outv * 0.3f, 0.6f, 500 + t.n, crystalGlow, false);
+                    break;
+                }
                 case "ladder": SeaLadder(p, t.yaw, t.h); break;
                 case "ivy":   // a vine frozen to the wall: climb it (sideways too)
                 {
@@ -241,12 +256,12 @@ public static partial class LuminarSceneBuilder
                 {
                     var holder = new GameObject("The Sun-disc").transform; holder.SetParent(cata, false); holder.position = p;
                     Column(holder, "Disc Post", p, 0.3f, 1.3f, cStone);
-                    var face = Solid("Sun-disc (gilt)", holder, p + Vector3.up * BY, new Vector3(1.0f, 1.0f, 0.12f), Quaternion.Euler(0, 90, 0), Glow("Sun-disc Face", new Color(0.55f, 0.38f, 0.12f), 0.3f)); face.isStatic = false;
-                    var gl = new GameObject("Disc Glow").AddComponent<Light>(); gl.transform.SetParent(holder, false); gl.transform.position = p + Vector3.up * BY + Vector3.left * 0.6f;
+                    var face = Solid("Sun-disc (gilt)", holder, p + Vector3.up * BY, new Vector3(1.0f, 1.0f, 0.12f), Quaternion.identity, Glow("Sun-disc Face", new Color(0.55f, 0.38f, 0.12f), 0.3f)); face.isStatic = false;
+                    var gl = new GameObject("Disc Glow").AddComponent<Light>(); gl.transform.SetParent(holder, false); gl.transform.position = p + Vector3.up * BY + Vector3.forward * 0.6f;
                     gl.type = LightType.Point; gl.range = 7f; gl.intensity = 0f; gl.color = new Color(1f, 0.8f, 0.4f); gl.shadows = LightShadows.None;
                     var d = holder.gameObject.AddComponent<LuminarSunDisc>(); d.gx = t.gx; d.gy = t.gy; d.face = face.GetComponent<Renderer>(); d.glow = gl;
                     discs.Add(d);
-                    var go = new GameObject("Sun-disc (read)"); go.transform.SetParent(holder, false); go.transform.position = p + Vector3.left * 1.2f;
+                    var go = new GameObject("Sun-disc (read)"); go.transform.SetParent(holder, false); go.transform.position = p + Vector3.forward * 1.2f;
                     var sp = go.AddComponent<LuminarUsePoint>(); sp.action = LuminarUsePoint.ActionKind.Talk; sp.verb = "Look at"; sp.label = "the sun-disc"; sp.reach = 1.8f;
                     sp.lines = new[] { "A disc of gilt bronze on a post, rimed over. It is cold, and dull.", "(The light on it would warm it.)" };
                     cPoints.Add(sp);
@@ -258,6 +273,9 @@ public static partial class LuminarSceneBuilder
                     var ep = go.AddComponent<LuminarUsePoint>(); ep.action = LuminarUsePoint.ActionKind.Enter; ep.label = "the stair up (out behind the falls)"; ep.scene = "LuminarWorld"; ep.arriveAt = "Behind the Falls (outside)"; ep.reach = 2f;
                     cPoints.Add(ep);
                     var foot = new GameObject("Falls Stair Foot"); foot.transform.SetParent(cata, false); foot.transform.SetPositionAndRotation(new Vector3(t.arrive[0], t.arrive[1] + 0.05f, t.arrive[2]), Quaternion.Euler(0, t.yaw, 0));
+                    var curtain = Solid("The Falls (from behind)", cata, p + Quaternion.Euler(0, t.yaw, 0) * new Vector3(0, 2.6f, -0.9f), new Vector3(5.5f, 5.2f, 0.12f), Quaternion.Euler(0, t.yaw, 0), fCurtain);
+                    Object.DestroyImmediate(curtain.GetComponent<Collider>()); curtain.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+                    for (int k = 0; k < 6; k++) { var st = Solid("Falling Streak", cata, p + Quaternion.Euler(0, t.yaw, 0) * new Vector3(-2.2f + k * 0.85f, 2.6f, -0.82f), new Vector3(0.12f, 5.2f, 0.05f), Quaternion.Euler(0, t.yaw, 0), fFrost); Object.DestroyImmediate(st.GetComponent<Collider>()); }
                     var day = new GameObject("Light through the Falls").AddComponent<Light>(); day.transform.SetParent(cata, false); day.transform.position = p + Vector3.up * 3f;
                     day.type = LightType.Point; day.range = 14f; day.intensity = 1.6f; day.color = new Color(0.8f, 0.9f, 1f); day.shadows = LightShadows.None;
                     break;
@@ -297,6 +315,7 @@ public static partial class LuminarSceneBuilder
                 }
             }
         }
+        DressCrypts(plan, zones);
         foreach (var sp in downPoints) sp.warpTo = tombArrive;
         foreach (var sp in upPoints) sp.warpTo = tombBack;
         var iceZone = new GameObject("Ice (slide)").AddComponent<LuminarIce>(); iceZone.transform.SetParent(cata, false);
@@ -329,7 +348,7 @@ public static partial class LuminarSceneBuilder
         Vector3 Gd(float gx, float gy, float h) => plan.beam == null ? Vector3.zero : new Vector3((gx + plan.beam.ox) * 1.5f, plan.beam.oy + h * 1.5f, (plan.beam.zy - gy) * 1.5f);
         Material stone = Matte("Valley Stone", new Color(0.62f, 0.56f, 0.48f));
         // Old Silas's: his father Zacchaeus's tomb in the frost hall, a frost-star at its head, a cairn of valley stones on the lid
-        var zT = plan.things.Where(t => t.t == "sarcophagus" && t.lvl == 0).OrderBy(t => (new Vector3(t.x, t.y, t.z) - Gd(50, 40, 2.5f)).sqrMagnitude).FirstOrDefault();
+        var zT = plan.things.Where(t => t.t == "sarcophagus" && t.lvl == 0).OrderBy(t => (new Vector3(t.x, t.y, t.z) - Gd(94, 27, 2.5f)).sqrMagnitude).FirstOrDefault();
         if (zT != null)
         {
             Vector3 at = new Vector3(zT.x, zT.y, zT.z);
@@ -343,14 +362,14 @@ public static partial class LuminarSceneBuilder
         }
         // Sister Phoebe's: Brother Matthias, kneeling in the ice by the frozen falls
         {
-            Vector3 at = Gd(36.5f, 65.5f, 0f);
+            Vector3 at = Gd(67.5f, 50.5f, 0f);
             GameObject mat = Npc("Brother Matthias", at, null, 1f, "brother");
             mat.transform.SetParent(cata, true); mat.transform.rotation = Quaternion.Euler(0, 270f, 0);
             mat.GetComponent<LuminarRig>().pose = LuminarRig.Pose.SitGround;
             var go = new GameObject("Errand: Brother Matthias"); go.transform.SetParent(mat.transform, false);
             var mp = go.AddComponent<LuminarUsePoint>(); mp.action = LuminarUsePoint.ActionKind.Errand; mp.errand = "q5b"; mp.verb = "Talk to"; mp.label = "a brother kneeling by the frozen falls"; mp.reach = 2.2f;
             mp.lines = new[] {
-                "(A brother kneels on the ice before the frozen falls, his hands blue, his habit stiff with frost. He doesn't look round.)",
+                "(A brother kneels on the stone before the frozen falls, his hands blue, his habit stiff with frost. He doesn't look round.)",
                 "“I have to stay until it's paid. The General stayed. Every night, she stayed.”",
                 "(You tell him what General Lydia's tomb says: that it was paid before she ever came down here. That the rope was for letting go.)",
                 "“…Then what have I been doing?” (He tries to stand, and can't, and laughs, and you help him up.) “Sister Phoebe will have soup on. She always has soup on.”",
@@ -360,7 +379,7 @@ public static partial class LuminarSceneBuilder
         }
         // Brother Simeon's: the cathedral's pardon-book, up on the bell-ringers' perch, under a crust of frost
         {
-            Vector3 at = Gd(46.5f, 12.5f, 7f);
+            Vector3 at = Gd(91.5f, 7.5f, 7f);
             var book = new GameObject("The Pardon-book").transform; book.SetParent(cata, false);
             var lect = Solid("Little Lectern", book, at + new Vector3(0, 0.5f, 0), new Vector3(0.5f, 1.0f, 0.4f), Quaternion.identity, cWood); Object.DestroyImmediate(lect.GetComponent<Collider>());
             var bk = Solid("A Small Book", book, at + new Vector3(0, 1.06f, 0), new Vector3(0.36f, 0.08f, 0.26f), Quaternion.Euler(-12, 0, 0), Matte("Book Leather", new Color(0.42f, 0.18f, 0.14f))); Object.DestroyImmediate(bk.GetComponent<Collider>());
@@ -414,7 +433,7 @@ public static partial class LuminarSceneBuilder
         var map = new GameObject("Dungeon Map (Tab)").AddComponent<LuminarDungeonMap>();
         map.dungeon = Cata; map.title = "The Frost-crypts of the Mountain"; map.rooms = cRooms.ToArray();
         map.intro = new[] {
-            "Behind the falling water, a stair goes down into the mountain, and the cold comes up it to meet you. Crystalpeak's brothers are buried here, under fifteen winters of frost.",
+            "Behind the falling water the mountain is hollow: caves, glittering with frost, winding east into the rock. Beyond them, the brothers' own work: the crypts they cut and carved for their dead, and kept for three hundred years.",
             "The cathedral overhead is bound. The way to it is down, through the crypts.",
             "Some floors are sheeted in ice: step onto it and you slide until something stops you. Doors stay open once opened; halls stay cleared. Look for keys, and the map." };
         BuildHud(knight, interactor, null, mockupLayout: true, questTitle: "The Debt That Was Paid", questStep: "Find the way through the crypts to the cathedral");

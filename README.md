@@ -700,31 +700,44 @@ Hellgate no longer sits in a flat disc in the volcano's crater. The city now cli
 
 These are chapter 6's dungeon and its last fight. They come before Hellgate's ossuary, which needs Lydia's Rope (and later chapters' tools).
 
-### The crypts
+### The crypts (redrawn: the caves, then the brothers' carved ossuary)
 
-**How you get in:** the cave behind the falls at Crystalpeak's west end now goes down into the crypts (scene `CrystalpeakCrypts`). You come back out at "Behind the Falls (outside)".
+Zak: "a long cave with caverns behind the waterfall, then a beautifully carved underground ossuary. The monks took great pride in their work and craftsmanship." The plan is drawn by `Tools/dungeons/frostcrypts_plan.py`, keeping the browser's puzzles and story. `frostcrypts.py` turns it into boxes; `draw_grid_plan.py` draws `frost-crypts-plan.png`.
 
-**The plan** is the browser's own (catacomb.js LV[5], exported to `Tools/dungeons/crystal_browser.json`). `frostcrypts.py` turns it into boxes (`Editor/Plans/frostcrypts.json`); `draw_grid_plan.py` draws `frost-crypts-plan.png`.
+**The caves** are natural rock: rock bulging from the walls, stalactites, icicles, frost (`DressCrypts`).
+- **Behind the Falls:** you come in through the cave behind Crystalpeak's falls, with the falling water lit from behind.
+- **The long cave** winds east into the mountain, opening into **the Glittering Cavern**, with blue crystal growing out of its walls.
+- **The sun-grotto** is off to the south. Noon comes down a crack into the brothers' bronze bowl; Josiah's mirror goes in the empty bracket, and the disc opens the cleft.
+- **The frozen lake** is ice wall to wall, with stalagmites standing in it. The small key is in a cleft on the far shore.
 
-**The rooms:**
-- **The frost hall:** demons (clear them and the map alcove opens), a frozen vine up to the gallery.
-- **The bell-ringers' perch:** high on the north wall, under an iron pulley.
-- **The ice crypt:** holds the small key.
-- **The chamber of the noon sun:** an empty mirror-bracket (Josiah's mirror) and the disc that opens the gate of light.
-- **The bone-crypt:** in the dark (Deborah's lantern).
-- **The walled tomb:** Miriam's hammer opens it.
-- **The frozen falls:** through the locked door. The Frostbound Warden is here, and the tomb-stair opens once it falls.
-- **General Lydia's tomb:** her vision, her question (Ephesians 2:8–9) and **Lydia's Rope**.
-- **The great key:** cast the rope over the pulley on the falls' high ledge and it lifts you up to the great chest. Then the great door and the stair up to the nave.
+**The brothers' work** is dressed granite cut true (`CarvedFace`, `CarvedColumn`).
+- **The carved portal** is a colonnetted arch with a cross on the keystone. A broad stair goes down from it into the hall.
+- **The Hall of the Brothers:**
+  - **Walls:** every wall is in courses, with pilasters, three tiers of arched niches holding the brothers in their shrouds, and name plaques. Above them run a frieze of rosettes over dentils, relief panels (cross, Chi-Rho, frost-star) and a cornice. Votive candles burn in a few niches.
+  - **Columns and vault:** two ranks of fluted octagonal columns with carved capitals, and ribbed transverse arches with gilt bosses.
+  - **Floor:** inlaid serpentine and marble, a great cross with a star at the crossing.
+  - **Around it:** the gallery is up a ladder; the bell-ringers' perch has the pulley and the pardon-book; the map alcove is behind bars.
+- **The rest:** the charnel chapel (in the dark: skulls and crossed bones laid in rows and crosses), the walled tomb (hammer), and the great door to the brothers' rest and the nave.
 
-**Ice** (`LuminarIce`, `LuminarKnight.Ice.cs`): step onto it and you slide straight along the tile grid until a pillar or a wall stops you (or you run off onto stone). Then you settle onto the tile's middle and choose again.
+**The frozen falls** are natural again, through the locked door and down: the river frozen as it fell, an ice rink among ice pillars, the Warden, the ledge and the high ledge with its pulley, and the tomb-stair. **Lydia's tomb** (the browser's) gives the rope.
+
+**Ice** (`LuminarIce`, `LuminarKnight.Ice.cs`): step onto it and you slide straight along the tile grid until a pillar or a wall stops you, or you run off onto stone. Then you settle on the tile's middle and choose again.
 
 **Lydia's Rope:** at an iron pulley, use the rope (a tool gate). After that, "Let it lift you up" / "Go down" warp you between the foot and the top of the ledge.
 
 **Errands:**
-- Old Silas the guide (q5a): his father Zacchaeus's tomb in the frost hall, a cairn of valley stones on it.
-- Sister Phoebe (q5b): Brother Matthias, kneeling by the frozen falls.
-- Brother Simeon (q5c): the pardon-book up on the perch (the rope gets you there).
+- Old Silas the guide (q5a): Zacchaeus's tomb in the Hall of the Brothers.
+- Sister Phoebe (q5b): Brother Matthias, by the frozen falls.
+- Brother Simeon (q5c): the pardon-book on the perch.
+
+**The village too** (`MonasteryDress` in Mountain.cs, and the monastery builders): the brothers' carving on everything they built.
+- **The cathedral:** plinth, sill and string courses, hood-moulds with label stops over every lancet, an eave corbel table, a pinnacle and gilt cross on every buttress, a rose window with tracery in the east end, and a gable cross.
+- **The granite houses:** quoins, dressed door jambs, a carved lintel with a cross in a roundel, a door step, eave corbels.
+- **The cloister:** column bases and carved capitals, an inlaid border along the walk, a string course, eave corbels.
+- **The refuge tower:** quoins and a corbelled band under the belfry.
+- **The gates:** jamb colonnettes, and an icon niche over the arch.
+- **The crosses:** a ringed cross and a relief panel at every station; a great ringed cross at the lookout.
+- **The hermitages:** an arched door surround.
 
 ### The nave (`CrystalpeakSanctum`)
 
