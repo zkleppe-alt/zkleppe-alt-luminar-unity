@@ -230,7 +230,8 @@ public static partial class LuminarSceneBuilder
                 Sarcophagus(new Vector3(x, 0f, z), 0f);
                 AnchorMark(new Vector3(x, 0.93f, z), 0f);
             }
-        foreach (float z in new[] { 24f, 30f, 36f }) { Loculi("Net-menders' Loculi", new Vector3(-11.99f, 0f, z - 1.6f), Vector3.forward, Vector3.right, 2, 0f, 2); Loculi("Net-menders' Loculi", new Vector3(11.99f, 0f, z + 1.6f), Vector3.back, Vector3.left, 2, 0f, 2); }
+        foreach (float z in new[] { 22.4f, 28.4f, 36.2f }) Loculi("Net-menders' Loculi", new Vector3(-11.99f, 0f, z), Vector3.forward, Vector3.right, 2, 0f, 2);   // clear of the west door (32.5..35.5)
+        foreach (float z in new[] { 26.4f, 37.6f, 41f }) Loculi("Net-menders' Loculi", new Vector3(11.99f, 0f, z), Vector3.back, Vector3.left, 2, 0f, 2);       // and of the great door (30.5..33.5)
         NetFrame(new Vector3(0f, 0f, 27f), 0f, 3.2f); NetFrame(new Vector3(0f, 0f, 35f), 0f, 3.2f);
         Tablet(new Vector3(-6f, 0f, 41.3f), 180f, "painted on a net-mender's board",
             "Mend the net while the boat is in. A hole you leave is a fish you lose, and a fish you lose is a supper someone goes without.");
@@ -274,7 +275,7 @@ public static partial class LuminarSceneBuilder
         CB("Loft A", -20f, 2.2f, 37f, -14f, 2.4f, 44f, cWood);
         CB("Loft B", -30f, 2.2f, 37f, -22.2f, 2.4f, 44f, cWood);
         foreach (float x in new[] { -19.6f, -14.4f, -29.6f, -22.6f }) foreach (float z in new[] { 37.4f, 43.6f }) { var post = Solid("Loft Post", cata, new Vector3(x, 1.1f, z), new Vector3(0.24f, 2.2f, 0.24f), Quaternion.identity, cWood); }
-        StairsZ("Loft Stair", -16.6f, -14.6f, 30f, 37f, 0f, 2.4f, 0f);
+        StairsZ("Loft Stair", -19.4f, -17.4f, 30f, 37f, 0f, 2.4f, 0f);   // set back from the door, so you come in on open floor
         foreach (float x in new[] { -18f, -26f }) for (int k = 0; k < 3; k++) { var net = Solid("Hung Net", cata, new Vector3(x + k * 1.2f, 5.2f, 40f), new Vector3(1f, 3.2f, 0.03f), Quaternion.Euler(0, 15 * k, 0), sNet); Object.DestroyImmediate(net.GetComponent<Collider>()); }
         Tablet(new Vector3(-29.6f, 2.4f, 41f), 90f, "carved into a beam in the nets-loft",
             "The boys jumped the gap to sleep up here in the herring season, out of the reach of the cook. (the brothers)");
