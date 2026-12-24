@@ -531,6 +531,15 @@ Menu 6 builds them all. The art is simple on purpose: every piece is the right s
   - Over the brook bridge and west into the deep wood stand the Old Stones, a ring round a sunken well with a stair going down.
   - Chapter 4 runs: go to Thornwood, climb to the Chapel Oak, ask Hunter Esau, then reach the Old Stones. The root-crypts come next.
 - **Dusthaven (chapter 5):** the caravan town at the edge of the sand.
+  - The houses are the browser's V369 desert houses (`AdobeHouse` in Desert.cs): mud plaster in three shades, one to three
+    storeys each stepped back so the roof below is a terrace you can walk, a ladder up the side wall from the street and
+    another up to the next roof (gaps in the parapets where they come up), wind-catchers, rugs airing on a line, a canvas
+    over a roof, a cloth awning over the turquoise door, a mud bench along the front. Three of them have a walled
+    courtyard beside them with a palm and a little well (`court`).
+  - The chapel and the Oasis Rest are in the same mud plaster (flat roofs and parapets; the chapel's tower has a little
+    dome with the cross on it and a band of blue tile; the inn a wind-catcher and a canvas over its roof). An arch spans the
+    souk where it leaves the square; water jugs stand about the square; a ring of cactus marks the edge of town. The land:
+    the chapel on its own low crown at the top of the ridge, the oasis in a shallow hollow, low dunes round the outskirts.
   - The market square has the old town well in the middle, dry since the night the chapel was barred, with a rope ladder down it. Beside it stands the Caravan Bazaar, a domed hall.
   - The souk runs under its awnings up the ridge to the chapel at the top. The flat-roofed adobe houses (style `adobe`) step up the slope.
   - On the west, the spring pool sits in its ring of date palms, with the Oasis Rest beside it. By the south road, the camels kneel in the caravanserai.

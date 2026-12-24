@@ -42,8 +42,21 @@ HOUSES = [("The Spice-Merchant's House", 64.0, 6.0, 200, 6.0, 4.6, 2), ("The Pot
           ("The Weaver's House", 84.0, 18.0, 230, 6.0, 4.6, 2), ("The Water-Seller's House", 88.0, -34.0, 300, 5.0, 4.6, 1),
           ("The Adobe Dwelling", -14.0, 26.0, 160, 5.0, 4.6, 2), ("The Date-Grower's House", -52.0, -14.0, 70, 5.5, 4.6, 1),
           ("The Camel-Driver's House", 0.0, -46.0, 20, 6.0, 4.6, 1), ("The Elders' House", 48.0, 32.0, 200, 6.0, 4.6, 2)]
+# the browser's V369 houses: storeys stepping back into roof terraces (hi: which part the upper storey stands on; h3: which
+# half of that the third), ladders up from the street, wind-catchers (wc), rugs airing, a canvas over a roof
+LOOK = {"The Water-Seller's House": dict(storeys=3, hi="back", h3="E", wc=True), "The Potter's House": dict(storeys=2, hi="right", wc=True),
+        "The Weaver's House": dict(storeys=1, rugs=True), "The Spice-Merchant's House": dict(storeys=3, hi="back", h3="W"),
+        "The Camel-Driver's House": dict(storeys=2, hi="back", wc=True), "The Date-Grower's House": dict(storeys=1, roofTent=True),
+        "The Adobe Dwelling": dict(storeys=2, hi="left", rugs=True), "The Elders' House": dict(storeys=2, hi="back", roofTent=True, wc=True)}
 for nm, x_, z_, y_, w_, d_, st in HOUSES:
-    add("cottage", nm, x_, z_, y_, w_, d_, style="adobe", storeys=st)
+    add("cottage", nm, x_, z_, y_, w_, d_, style="adobe", **LOOK[nm])
+# courtyard houses: a walled yard beside the house, a palm and a little well in it
+def court(house, side, cw, cd):
+    b = v.get(house); x_, z_ = v.local(b, side * (b["w"] / 2 + cw / 2 + 1.6), (cd - b["d"]) / 2 * 0)
+    add("court", house.replace("House", "Court"), x_, z_, b["yaw"], cw, cd)
+court("The Water-Seller's House", -1, 6.5, 6.0)
+court("The Weaver's House", 1, 6.5, 6.0)
+court("The Date-Grower's House", -1, 6.0, 5.5)
 add("tent", "Nomad's Tent-Home", -12.0, -60.0, 60, 6.0, 4.0, resident="A nomad", lines=["Home is wherever the tent stands.", "We stay till the caravan goes, then we go with it. The tent folds in an hour."])
 
 # --- the spring pool in its ring of date palms, and the Oasis Rest beside it ---
@@ -62,6 +75,12 @@ add("inn", "The Oasis Rest", -24.0, 50.0, 200, 8.0, 6.4, style="adobe", folk=[
 add("serai", "The Caravanserai", -54.0, -70.0, 20, 26.0, 20.0)
 for i, (x_, z_, y_) in enumerate([(-60, -66, 20), (-52, -74, 200), (-46, -64, 110)]):
     add("camel", f"Camel {i + 1}", x_, z_, y_, 1.0, 2.6)
+
+# --- an arch over the souk where it leaves the square and starts up the ridge (the browser's arch over the road) ---
+add("arch", "The Souk Arch", 22.0, -12.0, 90, 7.5, 2.0)
+# --- water jugs about the square and the bazaar, cactus round the edge of town (the browser has a ring of them) ---
+for i, (x_, z_) in enumerate([(-7.0, -4.0), (19.5, 6.0), (24.0, 0.0), (-22.0, 16.0), (-40.0, 8.0)]):
+    add("jugs", f"Water Jugs {i + 1}", x_, z_, i * 70, 1.2, 1.2)
 
 # --- lanes ---
 DOOR = lambda n, o=None: v.door(n, o)
@@ -135,7 +154,17 @@ HINT = {"Brother Shem": "The chapel’s barred and the sand comes from under the
 for f_ in v.FOLK:
     if f_["name"] in HINT: f_["lines"] = [HINT[f_["name"]]] + f_["lines"]
 
-v.relief = [dict(kind="slope", x=0.0, z=0.0, nx=1.0, nz=0.0, d0=50.0, d1=110.0, rise=6.0)]
+# the land: the ridge rising east to the chapel (on its own low crown, the browser's hill), the oasis lying a little low in
+# its hollow, and the edge of the sand: low dunes round the outskirts
+v.relief = [dict(kind="slope", x=0.0, z=0.0, nx=1.0, nz=0.0, d0=50.0, d1=110.0, rise=6.0),
+            dict(kind="hill", x=104.0, z=-6.0, r=24.0, h=2.4), dict(kind="hill", x=-52.0, z=20.0, r=26.0, h=-1.2),
+            dict(kind="hill", x=-86.0, z=-30.0, r=16.0, h=2.2), dict(kind="hill", x=24.0, z=-88.0, r=18.0, h=2.0),
+            dict(kind="hill", x=-84.0, z=46.0, r=14.0, h=1.8), dict(kind="hill", x=74.0, z=58.0, r=16.0, h=2.4)]
+for k in range(22):   # the ring of cactus round the town
+    a_ = k / 22 * 2 * math.pi; r_ = 92 + 9 * ((k * 37) % 10) / 10
+    x_, z_ = math.cos(a_) * r_, math.sin(a_) * r_ * 0.9
+    if math.hypot(x_ - 104, z_ + 6) < 22 or math.hypot(x_ + 54, z_ + 70) < 22 or any(math.hypot(x_ - b["x"], z_ - b["z"]) < 9 for b in v.B if b["kind"] != "cactus"): continue
+    add("cactus", f"Cactus {k + 1}", x_, z_, k * 53 % 360, 1.0, 1.0)
 v.plant("Shrub", 14, 30, 110)
-v.check(plot=110, far={"serai": 125, "camel": 125, "chapel": 130})
+v.check(plot=110, far={"serai": 125, "camel": 125, "chapel": 130, "cactus": 125})
 v.write()

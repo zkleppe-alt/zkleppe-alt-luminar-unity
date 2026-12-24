@@ -16,7 +16,7 @@ public static partial class LuminarSceneBuilder
     [Serializable] class VRing { public float[] points, gate; public string flag; }   // the Homestead meadow's ring of trees, and its one gate
     [Serializable] class VForest { public float[] poly, clear; }                     // the forest round it: its edge (for the fog), and clear places (x, z, r)
     [Serializable] class VSquare { public float x, z, w, d, yaw; }
-    [Serializable] class VBuilding { public string kind, name, resident; public float x, z, yaw, w, d; public int storeys, sheep, row; public bool balcony, @sealed, water, small, yours, head, smoke, dry, hot, stilt, punt; public float side, deck, deckH, deckR, h0, h1; public string town, style, label, rig, flag; public float[] wheel, gang; public string[] lines, signs; public VHome home; public VFolk[] folk; }
+    [Serializable] class VBuilding { public string kind, name, resident; public float x, z, yaw, w, d; public int storeys, sheep, row; public bool balcony, @sealed, water, small, yours, head, smoke, dry, hot, stilt, punt; public float side, deck, deckH, deckR, h0, h1; public string town, style, label, rig, flag, hi, h3; public float[] wheel, gang; public bool wc, rugs, roofTent; public string[] lines, signs; public VHome home; public VFolk[] folk; }
     [Serializable] class VHome { public string id, trade; public string[] bedrooms; public VHomeFolk[] folk; public VHomeFind find; }
     [Serializable] class VHomeFolk { public string name, look, at; public string[] lines; }
     [Serializable] class VHomeFind { public string kind, who, give, journal, at; public string[] lines; }
@@ -874,7 +874,9 @@ public static partial class LuminarSceneBuilder
         float W = b.w, D = b.d, t = 0.5f, up = 4.17f, H = 8.2f, jetty = 0.6f, tu = 0.3f;
         float wi = W - 2 * t, di = D - 2 * t, xL = -wi / 2, xR = wi / 2, zB = -di / 2, zF = di / 2;
         const float doorW = 1.6f, doorH = 2.9f;
-        Material stone = vStone, frameM = vLogDark;
+        bool desert = b.style == "adobe";   // the Oasis Rest: mud plaster, no jetty timbers, a flat roof you could sit out on, a wind-catcher
+        if (desert && dAdobe == null) DesertMaterials();
+        Material stone = desert ? dAdobe : vStone, frameM = vLogDark, vPlaster = desert ? dAdobe : LuminarSceneBuilder.vPlaster;
         f.innerPane = t + 0.02f;
 
         // ground floor: fieldstone, open at the front door and the terrace door
@@ -910,6 +912,7 @@ public static partial class LuminarSceneBuilder
         // the timber frame: posts, rails, braces on the long walls; posts on the gables
         foreach (int s in new[] { -1, 1 })
         {
+            if (desert) { for (float x = -4.6f; x <= 4.7f; x += 4.6f) Window(f, new Vector3(x, up + 2.0f, s * (D / 2 + jetty)), s > 0 ? 0 : 180, true, false); continue; }
             float z = s * (Du / 2 + 0.01f);
             for (float x = -W / 2; x <= W / 2 + 0.01f; x += W / 6f)
                 f.Put("Post", new Vector3(x, up + upH / 2, z), new Vector3(0.22f, upH, 0.06f), frameM, default, false);
@@ -919,12 +922,27 @@ public static partial class LuminarSceneBuilder
                 f.Put("Brace", new Vector3(e * (W / 2 - W / 12f), up + upH * 0.25f, z), new Vector3(0.16f, upH * 0.62f, 0.05f), frameM, new Vector3(0, 0, e * 35), false);
             for (float x = -4.6f; x <= 4.7f; x += 4.6f) Window(f, new Vector3(x, up + 2.0f, s * Du / 2), s > 0 ? 0 : 180, true, s > 0);
         }
-        foreach (int s in new[] { -1, 1 })
+        if (!desert) foreach (int s in new[] { -1, 1 })
             for (float zz = -Du / 2; zz <= Du / 2 + 0.01f; zz += Du / 4f)
                 f.Put("Gable Post", new Vector3(s * (W / 2 + 0.01f), up + upH / 2, zz), new Vector3(0.06f, upH, 0.22f), frameM, default, false);
 
         // roof: side-gabled, the ridge along the inn, shingled; the chimney up the left gable
         float rise = Du * 0.55f;
+        if (desert)
+        {
+            f.Put("Flat Roof", new Vector3(0, H + 0.1f, 0), new Vector3(W, 0.2f, Du), dAdobeDark, default, true, true);
+            foreach (int s in new[] { -1, 1 })
+            {
+                f.Put("Parapet", new Vector3(0, H + 0.55f, s * (Du / 2 - 0.15f)), new Vector3(W, 0.7f, 0.3f), dAdobe);
+                f.Put("Parapet", new Vector3(s * (W / 2 - 0.15f), H + 0.55f, 0), new Vector3(0.3f, 0.7f, Du), dAdobe);
+            }
+            if (dVent == null) { dTurqDark = Matte("Desert Turquoise Dark", new Color(0.10f, 0.45f, 0.46f)); dClay = Matte("Desert Clay Pot", new Color(0.70f, 0.40f, 0.24f)); dVent = Matte("Wind Vent Dark", new Color(0.18f, 0.13f, 0.09f)); }
+            WindCatcher(f, new Vector3(-W / 2 + 1.2f, H, -Du / 2 + 1.2f));
+            for (int k = 0; k < 6; k++) f.Put("Viga", new Vector3(-W / 2 + W * (k + 0.5f) / 6, H - 0.35f, Du / 2 + 0.22f), new Vector3(0.2f, 0.2f, 0.45f), vLogDark, default, false);
+            f.Put("Roof Canopy", new Vector3(W * 0.15f, H + 2.3f, 0.6f), new Vector3(4.2f, 0.06f, 3.0f), dAwnA, new Vector3(0, 0, 3), false);
+            foreach (int cpx in new[] { -1, 1 }) foreach (int cpz in new[] { -1, 1 }) f.Put("Canopy Pole", new Vector3(W * 0.15f + cpx * 1.9f, H + 1.2f, 0.6f + cpz * 1.3f), new Vector3(0.08f, 2.2f, 0.08f), vTimber, default, false);
+        }
+        else {
         Gable(f, "Gables", H, W, rise, Du, vPlaster, false);
         Roof(f, H, rise, W, Du, 0.7f, vShingle, false);
         f.Put("Chimney", new Vector3(-W / 2 - 0.55f, (H + rise + 1.6f) / 2, 0), new Vector3(1.6f, H + rise + 1.6f, 2.2f), vDarkStone);
@@ -935,6 +953,7 @@ public static partial class LuminarSceneBuilder
             f.Put("Dormer", dp, new Vector3(1.8f, 1.6f, 1.6f), vPlaster, default, false);
             f.Put("Dormer Roof", dp + new Vector3(0, 1.0f, 0), new Vector3(2.2f, 0.16f, 1.9f), vShingle, new Vector3(-8, 0, 0), false);
             f.Put("Dormer Window", dp + new Vector3(0, 0, 0.81f), new Vector3(0.9f, 0.9f, 0.04f), vGlass, default, false);
+        }
         }
 
         // the front: benches either side of the door, lanterns, the hanging sign on its bracket
@@ -1094,6 +1113,7 @@ public static partial class LuminarSceneBuilder
     // and a little lean-to over the door with a bench, a lantern and flowers.
     static Transform Cottage(Transform parent, VBuilding b, Vector3 c, Terrain terrain, int wallLayer, List<LuminarUsePoint> points, out Vector3 porchSeat, out Vector3 door)
     {
+        if (b.style == "adobe") return AdobeHouse(parent, b, c, terrain, wallLayer, points, out porchSeat, out door);   // Dusthaven's own (Desert.cs)
         Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w, b.d + 3f, terrain, wallLayer);
         float W = b.w, D = b.d, H = 4.4f, t = 0.4f;
         if (tStone == null) TownMaterials();
@@ -1201,6 +1221,9 @@ public static partial class LuminarSceneBuilder
         Material gold = Matte("Look Gold", new Color(0.85f, 0.68f, 0.30f));
         Material flag = Matte("Chapel Flagstones", new Color(0.62f, 0.58f, 0.52f));
         Material stained = Glow("Chapel Stained Glass", new Color(0.55f, 0.65f, 0.95f), 0.9f);
+        bool desert = b.style == "adobe";   // Dusthaven's: mud plaster, a flat roof and a parapet, a square tower with a little dome
+        if (desert && dAdobe == null) DesertMaterials();
+        Material vStone = desert ? dAdobe : LuminarSceneBuilder.vStone;
         foreach (int s in new[] { -1, 1 })
         {
             f.Put("Wall Side", new Vector3(s * (W / 2 - t / 2), H / 2, 0), new Vector3(t, H, D), b.style == "scorched" ? (aSoot ?? vStone) : vStone, default, true, true);
@@ -1219,11 +1242,26 @@ public static partial class LuminarSceneBuilder
             f.Put("Wall Front", new Vector3(s * (archW / 2 + (W - archW) / 4), H / 2, D / 2 - t / 2), new Vector3((W - archW) / 2, H, t), vStone, default, true, true);
         f.Put("Wall Over Arch", new Vector3(0, (archH + H) / 2, D / 2 - t / 2), new Vector3(archW, H - archH, t), vStone, default, true, true);
         float rise = W * 0.75f;
-        Gable(f, "Gables", H, W, rise, D, vStone, true);
-        Roof(f, H, rise, W, D, 0.5f, vShingle, true);
+        if (desert)
+        {
+            f.Put("Flat Roof", new Vector3(0, H + 0.15f, 0), new Vector3(W, 0.3f, D), dAdobeDark, default, true, true);
+            foreach (int s in new[] { -1, 1 })
+            {
+                f.Put("Parapet", new Vector3(0, H + 0.75f, s * (D / 2 - 0.2f)), new Vector3(W, 0.9f, 0.4f), vStone);
+                f.Put("Parapet", new Vector3(s * (W / 2 - 0.2f), H + 0.75f, 0), new Vector3(0.4f, 0.9f, D), vStone);
+            }
+            for (float x = -W / 2 + 0.3f; x <= W / 2 - 0.2f; x += 0.9f) f.Put("Merlon", new Vector3(x, H + 1.45f, -D / 2 + 0.2f), new Vector3(0.45f, 0.5f, 0.4f), vStone, default, false);
+            f.Put("Tile Band", new Vector3(0, H - 0.6f, -D / 2 - 0.03f), new Vector3(W - 0.4f, 0.4f, 0.05f), Matte("Blue Tile", new Color(0.18f, 0.40f, 0.52f)), default, false);
+            for (int k = 0; k < 5; k++) f.Put("Viga", new Vector3(-W / 2 + W * (k + 0.5f) / 5, H - 0.4f, -D / 2 - 0.22f), new Vector3(0.22f, 0.22f, 0.45f), vLogDark, default, false);
+        }
+        else
+        {
+            Gable(f, "Gables", H, W, rise, D, vStone, true);
+            Roof(f, H, rise, W, D, 0.5f, vShingle, true);
+        }
 
         // the bell tower over the door: hollow at its foot (a porch into the nave), its spire on top
-        float tz = D / 2 + 2.2f, TH = b.style == "cathedral" ? 24f : 17f, tw = b.style == "cathedral" ? 6.0f : 4.8f, tt = 0.6f;
+        float tz = D / 2 + 2.2f, TH = b.style == "cathedral" ? 24f : desert ? 13f : 17f, tw = b.style == "cathedral" ? 6.0f : 4.8f, tt = 0.6f;
         foreach (int s in new[] { -1, 1 })
             f.Put("Tower Side", new Vector3(s * (tw / 2 - tt / 2), TH / 2, tz), new Vector3(tt, TH, tw), vStone, default, true, true);
         foreach (int s in new[] { -1, 1 })
@@ -1235,6 +1273,13 @@ public static partial class LuminarSceneBuilder
         foreach (int s in new[] { -1, 1 })
             f.Put("Belfry Opening", new Vector3(s * 2.41f, TH - 2.2f, tz), new Vector3(0.04f, 2.2f, 1.4f), vGlass, default, false);
         f.Put("Belfry Opening", new Vector3(0, TH - 2.2f, tz + 2.41f), new Vector3(1.4f, 2.2f, 0.04f), vGlass, default, false);
+        if (desert)   // a little dome on the tower, the cross on it, and the town's blue tile round the belfry
+        {
+            Dome(f.root, "Tower Dome", f.World(new Vector3(0, TH, tz)), tw * 0.85f, tw * 0.55f, dAdobe);
+            f.Put("Belfry Tile", new Vector3(0, TH - 0.5f, tz + tw / 2 + 0.03f), new Vector3(tw - 0.2f, 0.35f, 0.05f), Matte("Blue Tile", new Color(0.18f, 0.40f, 0.52f)), default, false);
+            f.Put("Cross Upright", new Vector3(0, TH + tw * 0.55f + 0.8f, tz), new Vector3(0.14f, 1.4f, 0.14f), gold, default, false);
+            f.Put("Cross Arm", new Vector3(0, TH + tw * 0.55f + 1.0f, tz), new Vector3(0.8f, 0.14f, 0.14f), gold, default, false);
+        }
         var spire = new GameObject("Spire");
         spire.transform.SetParent(f.root, false);
         spire.transform.localPosition = new Vector3(0, TH, tz);
@@ -1242,8 +1287,12 @@ public static partial class LuminarSceneBuilder
         spire.transform.localScale = new Vector3(3.2f, 8.5f, 3.2f);
         spire.AddComponent<MeshFilter>().sharedMesh = ConeMesh(4);
         spire.AddComponent<MeshRenderer>().sharedMaterial = vShingle;
-        f.Put("Cross Upright", new Vector3(0, TH + 9.2f, tz), new Vector3(0.14f, 1.4f, 0.14f), gold, default, false);
-        f.Put("Cross Arm", new Vector3(0, TH + 9.4f, tz), new Vector3(0.8f, 0.14f, 0.14f), gold, default, false);
+        if (desert) Object.DestroyImmediate(spire);
+        else
+        {
+            f.Put("Cross Upright", new Vector3(0, TH + 9.2f, tz), new Vector3(0.14f, 1.4f, 0.14f), gold, default, false);
+            f.Put("Cross Arm", new Vector3(0, TH + 9.4f, tz), new Vector3(0.8f, 0.14f, 0.14f), gold, default, false);
+        }
         SwingDoor(f, new Vector3(0, 0, tz + tw / 2 - tt / 2), 2.0f, 3.4f, tt, ChapelFlag);   // shut fast until the chapel is free
         f.Put("Door Arch", new Vector3(0, 3.55f, tz + tw / 2 + 0.05f), new Vector3(2.6f, 0.36f, 0.16f), vDarkStone, default, false);
         f.Put("Chapel Steps", new Vector3(0, -0.12f, tz + tw / 2 + 0.9f), new Vector3(4.4f, 0.24f, 1.8f), vDarkStone);
@@ -2012,6 +2061,10 @@ public static partial class LuminarSceneBuilder
                     case "palm": Palm(root, b, c, terrain); break;
                     case "serai": Caravanserai(root, b, c, terrain, wallLayer); break;
                     case "camel": Camel(root, b, c, terrain); break;
+                    case "court": Court(root, b, c, terrain, wallLayer); break;
+                    case "arch": TownArch(root, b, c, terrain, wallLayer); break;
+                    case "cactus": Cactus(root, b, c, terrain); break;
+                    case "jugs": Jugs(root, b, c, terrain); break;
                     case "platform": Platform(root, b, c, terrain); break;
                     case "terrace": Terrace(root, b, c, terrain); break;
                     case "falls": Falls(root, b, c, terrain, points); break;
