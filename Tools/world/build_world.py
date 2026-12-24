@@ -549,6 +549,14 @@ for vname, lay_ in LAYOUTS.items():
     steep = [grade_lane(np.array(g_["points"]).reshape(-1, 2).tolist(), g_["inner"], g_["outer"], vname, g_.get("linear", False)) for g_ in T_.get("grade", [])]   # lanes last: they ramp into the pads
     for r_ in T_.get("ridges", []) + T_.get("trenches", []):   # last, so no lane's grading softens them: a bluff, a gorge
         shape_line(r_, vname)
+    for p_ in T_.get("pits", []):   # a sunken court (the Old Stones): a round floor dug level, its edge steep under the stones that ring it
+        v_ = next(q_ for q_ in P.VILLAGES if q_[0] == vname)
+        cx_, cy_ = px(((v_[1] * MPU + p_["x"]) / MPU, P.MAP_H - ((P.MAP_H - v_[2]) * MPU + p_["z"]) / MPU))
+        m_ = int(p_["r1"] / CELL) + 3; x0, x1, y0, y1 = int(cx_) - m_, int(cx_) + m_ + 1, int(cy_) - m_, int(cy_) + m_ + 1
+        d_ = np.hypot(xx[y0:y1, x0:x1] - cx_, yy[y0:y1, x0:x1] - cy_) * CELL
+        floor_ = float(h[int(cy_), int(cx_)]) - p_["depth"]
+        w_ = smooth(p_["r1"], p_["r0"], d_)
+        h[y0:y1, x0:x1] = h[y0:y1, x0:x1] * (1 - w_) + np.minimum(h[y0:y1, x0:x1], floor_) * w_
     print(f"{vname}: lanes graded (steepest {max(steep):.0f} deg), {len(cut)} pads levelled"
           + ((" (most cut or filled: " + ", ".join(f"{n_} {r_:.1f} m" for n_, r_ in sorted(cut, key=lambda c: -c[1])[:3]) + ")") if cut else "")
           + (f", {len(T_.get('ridges', []))} ridges and {len(T_.get('trenches', []))} gorges shaped" if T_.get("ridges") or T_.get("trenches") else ""))

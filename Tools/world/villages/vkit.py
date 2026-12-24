@@ -220,7 +220,7 @@ class Village:
         for w in self.WALLS:
             for p in np.array(w["points"]).reshape(-1, 2): clear.append([round(float(p[0]), 1), round(float(p[1]), 1), 8.0])
         return dict(relief=self.relief, pads=pads, grade=grade, clear=clear, ridges=getattr(self, "ridges", []), trenches=getattr(self, "trenches", []),
-                    **({"coast": self.coast} if getattr(self, "coast", None) else {}))
+                    pits=getattr(self, "pits", []), **({"coast": self.coast} if getattr(self, "coast", None) else {}))
     @classmethod
     def fp(cls, b, pad): return [[round(float(v), 2) for v in q] for q in cls.corners(b, pad)]
 

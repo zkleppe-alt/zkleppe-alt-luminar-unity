@@ -193,6 +193,32 @@ ornamental. Build order: menus 10 and 11 (either order), then menu 6 (the world 
   `LuminarFlagShow.invert`, and the village folk's `flag` (someone who's only there once the story says so).
 - Kept in the save under `cata1:*`. The Smith's Hammer also opens the cracked wall in Hearthvale's Ossuary.
 
+## Thornwood's root-crypts (menu 14)
+
+**The way in** is the Old Stones, in the deep wood west of Thornwood (Zak's Skyrim reference, Morthal's barrow): a drum
+of old stone sunk in the forest floor, a carved band round its face, a round court three metres down inside it, open to
+the sky, a stair curving down its inner wall, dark niches round the court, and in the west wall the woodsmen's door. The
+standing stones of the ring stand round it; the blue light Benji sees at night glows up out of the court. (The court is
+dug out of the terrain by a `pits` entry in the layout; `build_world.py` digs it.) Run menu 14 once (scene
+`ThornwoodRootCrypts`), then menu 6.
+
+**The crypts** are the browser's own plan (catacomb.js, the Root-crypts of the Woodsmen and Deborah's Tomb), turned into
+boxes by `Tools/dungeons/rootcrypts.py` (writes `Assets/Luminar/Editor/Plans/rootcrypts.json`; the builder reads it):
+- The root-stair down into **the woodsmen's hall**, three storeys high, pillars wound with roots, its demons (clear them and
+  the alcove bars lift: a small key). West: **the root-chasm** (vault it with the crook; a ladder out of the pit) to the far
+  wing (a small key, and a walled-up tomb: the hammer), and **the cistern**, flooded since the roots broke the spring (ring
+  the Tide Bell at its post to let it out; a chest glints on its floor; you can dive for it too).
+- **The ivy-wall** up to the woodsmen's loft; **the root-cellar** (the compass) behind a locked door, and its ledge far
+  overhead (an iron pulley: a later chapel's rope).
+- Down the locked stair into **the dark galleries**, where no torch will burn (`LuminarDarkZone`: a lit torch gutters out
+  and the dark closes to a few metres) and only the glowing fungus shows the old paths. **The Rootbound Warden** in his hall
+  (roots burst up across the ways in while you fight); after him a lever opens the grate up to the cellar, and a stair goes
+  down to **General Deborah's tomb**, a dome of its own: the vision, her question (Jeremiah 17:9 answers the lie that sin
+  comes from outside), and **Deborah's Lantern** (`tool:lantern`).
+- With the lantern the galleries light up round you and a root-tangle burns (a tool gate). In the middle of the dark, behind
+  one, is **the heart of the roots**: burn it and every root that grew from it withers, the one sealing the vault in the hall
+  too. Then the great key, the great door, the brothers' rest, and the stair up to the nave (built next).
+
 ## Saltmere, the town (menu 6)
 
 - **The ground fits the town now.** Saltmere used to sit on the round flat plot every village gets, with the harbour cut

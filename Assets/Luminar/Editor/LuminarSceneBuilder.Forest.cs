@@ -123,37 +123,83 @@ public static partial class LuminarSceneBuilder
         f.Put("Pit Saw", new Vector3(0.4f, 0.8f, 0.4f), new Vector3(0.05f, 2.2f, 0.25f), vIron, new Vector3(0, 0, 4), false);
     }
 
-    // The Old Stones: a ring of grey stones leaning in, older than the village, round a sunken well with a stair down
+    // The Old Stones (Zak's Skyrim reference, Morthal's barrow): a drum of old stone sunk in the forest floor, a carved band
+    // round its outer face, a round court three metres down inside it open to the sky, a stair curving down its inner wall,
+    // dark niches round the court, and in the west wall the woodsmen's door into the root-crypts. The standing stones of the
+    // ring stand round it in the clearing; the blue light Benji sees at night glows up out of the court.
     static void OldStones(Transform parent, VBuilding b, Vector3 c, Terrain terrain, List<LuminarUsePoint> points)
     {
-        Frame f = MakeFrame(parent, b.name, c, b.yaw, 4f, 4f, terrain, -1, 0.0f);
-        float R = b.w / 2;
-        Material grey = Matte("Old Stone", new Color(0.52f, 0.53f, 0.50f)), moss = Matte("Moss", new Color(0.30f, 0.42f, 0.20f));
+        var t = new GameObject(b.name).transform; t.SetParent(parent, false);
+        float g0 = 0f;   // the forest floor round the drum (the court itself is dug out of it)
+        for (int k = 0; k < 4; k++) g0 += GroundAt(terrain, c + Quaternion.Euler(0, k * 90f + 45f, 0) * Vector3.forward * 10f) / 4f;
+        t.SetPositionAndRotation(new Vector3(c.x, g0, c.z), Quaternion.Euler(0, b.yaw, 0));
+        var f = new Frame { root = t, floor = g0, wallLayer = EnsureLayer(WallLayerName) };
+        Material grey = Matte("Old Stone", new Color(0.52f, 0.53f, 0.50f)), carved = Matte("Old Stone Carved", new Color(0.40f, 0.41f, 0.39f)),
+                 moss = Matte("Moss", new Color(0.30f, 0.42f, 0.20f)), paving = Matte("Old Stone Paving", new Color(0.44f, 0.44f, 0.41f)), root = Matte("Root", new Color(0.29f, 0.21f, 0.13f));
+        const float Ro = 8f, Ri = 6f, Rim = 0.6f, Court = -3f, Rs = 12.5f;
+        const int Seg = 28;
+        // the court floor, three metres down, and the drum round it (its rim walkable, a carved band round its outer face)
+        f.Put("Court Paving", new Vector3(0, Court - 0.25f, 0), new Vector3(Ri * 2f + 1f, 0.5f, Ri * 2f + 1f), paving, default, true);
+        float aw = 360f / Seg;
+        for (int i = 0; i < Seg; i++)
+        {
+            float a = (i + 0.5f) * aw; Quaternion q = Quaternion.Euler(0, a, 0);
+            float wOut = 2f * Mathf.PI * Ro / Seg + 0.1f;
+            f.Put("Drum", q * new Vector3(0, (Court - 0.6f + Rim) / 2f, (Ro + Ri) / 2f), new Vector3(wOut, Rim - Court + 0.6f, Ro - Ri), grey, new Vector3(0, a, 0), true, true);
+            f.Put("Carved Band", q * new Vector3(0, 0.25f, Ro + 0.02f), new Vector3(wOut, 0.32f, 0.08f), carved, new Vector3(0, a, 0), false);
+            if (i % 2 == 0) f.Put("Carved Knot", q * new Vector3(0, 0.25f, Ro + 0.06f), new Vector3(0.4f, 0.4f, 0.06f), grey, new Vector3(0, a, 45), false);
+            f.Put("Rim Cap", q * new Vector3(0, Rim + 0.05f, (Ro + Ri) / 2f), new Vector3(wOut + 0.05f, 0.1f, Ro - Ri + 0.2f), carved, new Vector3(0, a, 0), false);
+            if (i % 3 == 1) f.Put("Moss on the Rim", q * new Vector3(0.3f, Rim + 0.11f, Ro - 0.6f), new Vector3(1.2f, 0.05f, 0.9f), moss, new Vector3(0, a + 20, 0), false);
+            // the niches round the court: dark arches in the inner wall (none where the stair runs, nor at the door)
+            bool stairSide = a > 20f && a < 110f, door = Mathf.Abs(Mathf.DeltaAngle(a, 180f)) < aw;
+            if (!stairSide && !door && i % 2 == 0)
+            {
+                f.Put("Niche", q * new Vector3(0, Court + 1.2f, Ri - 0.02f), new Vector3(0.9f, 1.6f, 0.06f), tDark, new Vector3(0, a, 0), false);
+                f.Put("Niche Arch", q * new Vector3(0, Court + 2.05f, Ri - 0.05f), new Vector3(1.2f, 0.18f, 0.1f), carved, new Vector3(0, a, 0), false);
+            }
+        }
+        // two steps up onto the rim from the path (east, the way in from the village)
+        for (int k = 0; k < 2; k++) f.Put("Rim Step", new Vector3(0, (k + 1) * 0.2f - 0.25f, Ro + 0.9f - k * 0.6f), new Vector3(2.6f, 0.5f, 0.6f), grey);
+        // the stair down: curving along the inside of the wall, from the rim to the court floor
+        int steps = Mathf.CeilToInt((Rim - Court) / 0.22f); float rise = (Rim - Court) / steps, rs = Ri - 0.65f;
+        float a0 = 15f, da = Mathf.Rad2Deg * 0.42f / rs;
+        for (int k = 0; k < steps; k++)
+        {
+            float a = a0 + k * da, top = Rim - (k + 1) * rise; Quaternion q = Quaternion.Euler(0, a, 0);
+            f.Put("Court Stair", q * new Vector3(0, (top + Court - 0.3f) / 2f, rs), new Vector3(0.5f, top - Court + 0.3f, 1.3f), grey, new Vector3(0, a, 0));
+        }
+        // the woodsmen's door, west, in the court's inner wall: jambs, lintel, the dark door with roots over its frame
+        Vector3 dc = new Vector3(0, Court, -(Ri - 0.1f));
+        foreach (int s in new[] { -1, 1 }) f.Put("Door Jamb", dc + new Vector3(s * 1.0f, 1.3f, 0.15f), new Vector3(0.45f, 2.6f, 0.5f), carved);
+        f.Put("Door Lintel", dc + new Vector3(0, 2.75f, 0.15f), new Vector3(2.6f, 0.5f, 0.55f), carved);
+        f.Put("Woodsmen's Door", dc + new Vector3(0, 1.2f, 0.02f), new Vector3(1.6f, 2.4f, 0.12f), tDark, default, false);
+        foreach (float y in new[] { 0.6f, 1.8f }) f.Put("Door Band", dc + new Vector3(0, y, 0.1f), new Vector3(1.62f, 0.1f, 0.04f), vIron, default, false);
+        for (int k = 0; k < 5; k++)
+            f.Put("Root over the Door", dc + new Vector3(-1.2f + k * 0.6f, 2.4f + (k % 2) * 0.3f, 0.35f), new Vector3(0.16f, 1.6f, 0.16f), root, new Vector3(0, 0, 30f * (k - 2)), false);
+        var arrive = new GameObject("Old Stones Court"); arrive.transform.SetParent(t, false);
+        arrive.transform.localPosition = dc + new Vector3(0, 0.05f, 2.2f); arrive.transform.localRotation = Quaternion.Euler(0, 0, 0);
+        var u = new GameObject("The Woodsmen's Door").AddComponent<LuminarUsePoint>();
+        u.transform.SetParent(t, false); u.transform.localPosition = dc + new Vector3(0, 0, 1.3f);
+        u.action = LuminarUsePoint.ActionKind.Enter; u.label = "the woodsmen's door (down into the root-crypts)"; u.scene = RootCryptsScene; u.arriveAt = "Crypt Stair Foot"; u.reach = 2.2f;
+        points.Add(u);
+        var look = new GameObject("The Old Stones (read)").AddComponent<LuminarUsePoint>();
+        look.transform.SetParent(t, false); look.transform.localPosition = new Vector3(0, 0, Ro + 2.6f);
+        look.action = LuminarUsePoint.ActionKind.Talk; look.label = b.name; look.verb = "Look at"; look.speaker = b.name; look.reach = 2.4f;
+        look.lines = b.lines; points.Add(look);
+        // the standing stones of the ring, round the drum in the clearing
         for (int k = 0; k < 11; k++)
         {
-            Quaternion q = Quaternion.Euler(0, k * 360f / 11f, 0);
+            Quaternion q = Quaternion.Euler(0, k * 360f / 11f + 16.4f, 0);   // a gap in the ring where the path comes in
             float h = 3.2f + (k * 7 % 5) * 0.4f;
-            Vector3 at = q * new Vector3(0, 0, R);
+            Vector3 at = q * new Vector3(0, 0, Rs);
             float gy = GroundAt(terrain, f.World(at)) - f.floor;
             f.Put("Standing Stone", at + new Vector3(0, gy + h / 2 - 0.3f, 0), new Vector3(1.2f, h, 0.7f), grey, new Vector3(-8, k * 360f / 11f, (k % 3 - 1) * 4));
             f.Put("Moss", at + new Vector3(0, gy + 0.1f, 0), new Vector3(1.8f, 0.15f, 1.4f), moss, new Vector3(0, k * 33, 0), false);
         }
-        for (int k = 0; k < 8; k++)   // the well's lip, sunk in the moss
-        {
-            Quaternion q = Quaternion.Euler(0, k * 45, 0);
-            f.Put("Well Stone", q * new Vector3(0, 0.25f, 1.5f), new Vector3(1.2f, 0.5f, 0.4f), grey, new Vector3(0, k * 45, 0));
-        }
-        f.Put("Well Dark", new Vector3(0, -0.02f, 0), new Vector3(2.4f, 0.04f, 2.4f), tDark, default, false);
-        for (int k = 0; k < 4; k++) f.Put("Well Stair", new Vector3(0.6f - k * 0.3f, -0.1f - k * 0.25f, -0.6f + k * 0.35f), new Vector3(0.9f, 0.2f, 0.5f), grey, new Vector3(0, 30, 0), false);
         var glow = new GameObject("Blue Light").AddComponent<Light>();
-        glow.transform.SetParent(f.root, false); glow.transform.localPosition = new Vector3(0, -0.5f, 0);
-        glow.type = LightType.Point; glow.range = 5f; glow.intensity = 1.2f; glow.color = new Color(0.45f, 0.6f, 1f); glow.shadows = LightShadows.None;
-        var u = new GameObject("The Well").AddComponent<LuminarUsePoint>();
-        u.transform.SetParent(f.root, false); u.transform.localPosition = new Vector3(0, 0, 2.6f);
-        u.action = LuminarUsePoint.ActionKind.Talk; u.label = b.name; u.verb = "Look at"; u.speaker = b.name; u.reach = 2.6f;
-        u.lines = b.lines != null && b.lines.Length > 0 ? b.lines : new[] { "A stair goes down the well into the dark.", "(The root-crypts are built next.)" };
-        points.Add(u);
-        var place = f.root.gameObject.AddComponent<LuminarPlace>(); place.placeName = b.name; place.radius = R + 6f;
+        glow.transform.SetParent(t, false); glow.transform.localPosition = new Vector3(0, Court + 1.2f, -2f);
+        glow.type = LightType.Point; glow.range = 9f; glow.intensity = 1.4f; glow.color = new Color(0.45f, 0.6f, 1f); glow.shadows = LightShadows.None;
+        var place = t.gameObject.AddComponent<LuminarPlace>(); place.placeName = b.name; place.radius = Rs + 4f;
     }
 }
 

@@ -6,7 +6,7 @@ The plan (chapter 4):
   the decks, and rope bridges between them that sway as you cross; the greatest is the Chapel Oak, the chapel on its deck.
   On the ground: the road, the fire-ring where the hunters sit of an evening, the Hollow Log Inn, the Woodcutter's Trade,
   the Hunter's Lodge and the Forester's Hut, and the lumber yard with its saw-pit and stacks.
-  West over the river, out in the deep wood, the Old Stones: a ring older than the village round a sunken stone well with
+  West over the river, out in the deep wood, the Old Stones: a ring older than the village round a sunken stone court (a drum of old stone, like a Skyrim barrow) with
   a stair going down into the root-crypts.
 Run it, then build_world.py, then draw_plan.py thornwood.
 """
@@ -64,8 +64,10 @@ add("bridge", "The Brook Bridge", -12.0, 5.0, 290, 2.6, 24.0)
 
 # --- the Old Stones, out in the deep wood west of the river ---
 add("stones", "The Old Stones", -98.0, 34.0, 90, 16.0, 16.0, label="THE OLD STONES",
-    lines=["A ring of grey stones older than the village, leaning in toward each other. In the middle a stone well, sunk in the moss, a stair going down it into the dark.",
+    lines=["A ring of grey stones older than the village, leaning in toward each other. Inside it a drum of old stone is sunk in the forest floor, carved round its face, and in it a round court three metres down, open to the sky.",
+           "A stair curves down the inside of its wall. In the west wall of the court is a door: the woodsmen's way down to their dead.",
            "The deer won’t cross the ring. The ground hums underfoot, low, like singing a long way down."])
+v.pits = [dict(x=-98.0, z=34.0, r0=7.0, r1=7.9, depth=3.1)]   # the sunken court (its drum of stone stands over the steep edge)
 
 # --- lanes ---
 DOOR = lambda n, o=None: v.door(n, o)
@@ -80,7 +82,7 @@ v.LANES = [
     [(28, 0), DOOR("The Hollow Log Inn", 1.0)],
     [(6, 16), (16, 34), STAIR("The Trapper's Ash", 250), (36, 52), (48, 52), DOOR("The Woodcutter's Trade", 1.2)],
     [(32, -4), (64, 2), STAIR("The Lookout Fir", 240)],
-    [(-4, 2), (-26, 10), (-48, 18), (-70, 28), (-88, 32)],                 # over the brook bridge, out to the Old Stones
+    [(-4, 2), (-26, 10), (-48, 18), (-70, 28), (-86.5, 34)],               # over the brook bridge, out to the Old Stones (to the steps up onto the drum)
 ]
 
 # --- folk ---
@@ -90,7 +92,7 @@ v.folk("Ladder-keeper Mags", "peasantF", "The Chapel Oak", near=STAIR("The Chape
 v.folk("Hunter Esau", "peasant", "The Fire-Ring", near=(22.0, 15.0), face_to=(18, 12), lines=[
     "I followed a hart out past the brook last week, right to the Old Stones. It stopped dead at the edge of the ring and would not go in — stood there trembling, and then it ran.",
     "The deer won’t cross the ring. Never would. But they used to graze up to it.",
-    "And there’s singing in the ground there, of a night. Low. Like it comes up the well."],
+    "And there’s singing in the ground there, of a night. Low. Like it comes up out of the sunken court."],
     after=["The deer graze in the ring again. I saw a doe drink from the brook by the Stones this morning."])
 v.folk("Sawyer Hannah", "peasantF", "The Saw-Pit", near=(36.0, -74.0), face_to=(30, -78), work=True, lines=[
     "When we fell timber out west by the Old Stones, every stroke of the axe comes back up out of the ground — a beat late.",
@@ -126,7 +128,7 @@ home("The Charcoal-Burner's Treehouse", "tw_home4", "family", ["double", "single
      "“The burning bush… and the bush was not consumed.” — Exodus 3:2. Amos has underlined “not consumed” twice."],
      "Burner Amos of Thornwood keeps a sooty prayer book marked at Exodus 3: the bush that burned and “was not consumed.”")
 v.get("The Lookout").update(resident="Benji", lines=[
-    "From up here you can see over the trees to the Old Stones! At night there’s a light down in the middle of the ring — low and blue, like a candle in a well.",
+    "From up here you can see over the trees to the Old Stones! At night there’s a light down in the middle of the ring — low and blue, like a candle down in the sunken court.",
     "Ma says it’s marsh-fire. There isn’t any marsh."])
 v.folk("Brother Hollis", "brother", "The Chapel Oak", near=ON("The Chapel Oak", 140, 9.0), face_to=ON("The Chapel Oak", 250, 8.5), lines=[
     "I sweep the deck before the chapel every morning, though no one can go in. Roots have grown over the door, knight — up here, fifty feet from the ground."], deck=co[2])

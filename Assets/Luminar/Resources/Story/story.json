@@ -1614,7 +1614,7 @@
      "text": "Roots have grown over the chapel door. Ask about the village — Hunter Esau at the fire-ring has seen something out west.",
      "lines": [
       "I followed a hart out past the brook, right to the Old Stones. It stopped at the edge of the ring and wouldn’t go in.",
-      "The woodsmen carried their dead out there, to the stone well in the middle of the ring, and down the stair into the root-crypts. Under the village. Under the Oak.",
+      "The woodsmen carried their dead out there, to the sunken court in the middle of the ring, and through its door into the root-crypts. Under the village. Under the Oak.",
       "There’s singing in the ground there of a night. Cross the brook bridge and keep west, knight."
      ]
     },
@@ -1627,10 +1627,10 @@
     {
      "kind": "chapel",
      "chapel": 3,
-     "text": "Go down the well into the root-crypts and free General Deborah. (The root-crypts are built next.)"
+     "text": "Go down into the sunken court at the Old Stones and through the woodsmen’s door into the root-crypts. Find General Deborah’s tomb and her lantern, burn out the heart of the roots, and climb to the nave to free her. (The nave is built next.)"
     }
    ],
-   "journal": "Thornwood’s chapel, up in the Chapel Oak, is barred. The woodsmen used to carry their dead out to the Old Stones — a ring in the deep wood, older than the village — and down the stair in the stone well at its middle, into the crypts under the village.",
+   "journal": "Thornwood’s chapel, up in the Chapel Oak, is barred. The woodsmen used to carry their dead out to the Old Stones — a ring in the deep wood, older than the village — and down into the sunken court at its middle, through the woodsmen’s door into the crypts under the village.",
    "xp": 100,
    "gold": 40,
    "next": "c5"
