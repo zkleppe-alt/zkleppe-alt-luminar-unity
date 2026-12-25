@@ -1104,6 +1104,17 @@ regenerated for the three new beach landmarks).
 
 - **Sets** roll in from the open sea: three to five waves ten or so seconds apart, the third the biggest, then a lull.
   Each swell rises as it nears the break, stands up at its peak and peels along the line while it rolls toward the beach.
+- **Just surf, or a scored session:** the surfer offers both. Just surf has no score, no clock and no end (hold STALL to
+  come in; no gold either). A scored session is five waves, with the tiers and purses below.
+- **The wave's shape:** `SteepAt` blends a soft slope into a hollow quarter-round wall, by break (`steep`), by wave (`st`) and
+  by how near the curl you are; it breathes as the wave runs. Faces are 6-9 ft at Thornwood, 9-14 at Saltmere, 11-16 at Sunfall
+  and 18-26 at Mistral. Bigger and steeper means faster, and a longer climb. Hollow waves throw their lip in stretches of about
+  nine seconds: hold STALL near the curl and it covers you, keep holding to sit deep, let go to come out ("SHE'S CLOSING"
+  warns you; if you're on your way out as it shuts, it spits you out with the points).
+- **How it's drawn:** a plain grid for the sea; the three nearest swells wear a finer skin plus a two-sided lip, all coloured
+  through one small palette texture (U foam, V deep water to sunlit lip). From inside the barrel the camera looks out of the mouth.
+- **The stick:** how far you push is how hard he leans, eased in; a nudge draws a long line. `LuminarSurf.stick` (0.7 mellow,
+  1 smooth, 1.4 sharp) sets how quickly the board answers; the web test has it on the menu.
 - **Catching a wave (made easy and calm, Dec 24):** left alone you drift to the right spot. When a swell's yours the screen
   says "This one's yours — tap RIDE" (Space, left mouse, pad Ⓐ): one tap, and he turns, paddles, slides to the peak and
   stands up. A second tap in the green is a bonus for a cleaner drop, never a fail. Miss it and it rolls under you; another
@@ -1136,7 +1147,7 @@ regenerated for the three new beach landmarks).
   the face **✝ WALKING ON WATER** (three seconds walking the face, fast, out of the whitewater's reach).
 - **Repeats** are counted by name now: an Indy then a Mute is two tricks at full points; two Indies is not.
 - **Bigger waves score more:** every banked combo is scaled by the break (Thornwood ×0.65, Saltmere ×1, Sunfall ×1.15,
-  Mistral ×1.35), and the tiers went up for the bigger trick list: Bronze 1000, Silver 3000, Golden Barrel 7500, the Narrow Way 13000.
+  Mistral ×1.35), and the tiers went up for the bigger trick list: Bronze 1000, Silver 3000, Golden Barrel 6500, the Narrow Way 11000.
 - **The contests (stage 4):** each break's surfer offers a free surf or the contest: **Round 1, the Semifinal, the Final**.
   A heat is four surfers and five minutes; ride as many waves as you like. Five judges mark each of your waves 0–10 from its
   points (the top and bottom marks are dropped; the call shows all five), and your **best two** count. The top two go through
@@ -1152,8 +1163,8 @@ regenerated for the three new beach landmarks).
 - **Riding** is otherwise as before: the stick points the board (down the line is toward the shoulder on screen, so to the left on a
   left), drop, climb, snap, cutback, air (RIDE spins, hold STALL grabs), hold STALL to slow into the barrel. Mix your moves:
   the same move again in one combo scores a third as much each time, and the multiplier counts different moves (4 kinds ×2, 7 ×3, 8 or more ×5, of drop, bottom turn, snap, cutback, floater, air, landing, barrel, section).
-- **A session** is five waves ridden, or eight minutes. Tiers: Driftwood, Bronze Conch 1000, Silver Curl 3000, Golden Barrel 7500
-  (+1 skill point, once), The Narrow Way 13000 (+1 skill point, once); gold is the tier's purse times the break's.
+- **A session** is five waves ridden, or eight minutes. Tiers: Driftwood, Bronze Conch 1000, Silver Curl 3000, Golden Barrel 6500
+  (+1 skill point, once), The Narrow Way 11000 (+1 skill point, once); gold is the tier's purse times the break's.
 - Flags: `surf:best:<break>:<score>`, `surf:tier:<break>:<n>`, `sp:surf:golden`, `sp:surf:narrow` (any `sp:` flag adds a skill point).
 - `Tools/story/surf_odds_check.cs` plays every break and heat with three simple players. All three catch every wave they go
   for; one that only taps RIDE never falls in a free surf but scores little; plain carving lands Silver to Gold; the Narrow

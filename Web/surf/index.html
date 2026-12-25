@@ -66,13 +66,14 @@
   <div style="font-size:12px;color:#9fb6c8">a test build of the Unity surf sim, in your browser</div>
   <h2>The break</h2><div class="row" id="spots"></div>
   <h2>The session</h2><div class="row" id="modes"></div>
+  <h2>The stick</h2><div class="row" id="feels"></div>
   <button class="go" id="go">Paddle out</button>
   <h2>How to surf</h2>
   <div class="help">
     <b>Catching a wave:</b> relax, you float to the right spot by yourself. When a swell comes that's yours, <b>RIDE</b> glows: tap it once. You turn, paddle and stand up on your own. Miss it and it just rolls under you; the next is seconds away.<br>
     <b>Standing up:</b> tap RIDE again in the green for a cleaner drop. It's only a bonus.<br>
     <b>Cruising:</b> take your thumb off the stick and you trim along the face, just ahead of the curl.<br>
-    <b>Riding:</b> the stick carves (right = down the line, up = toward the lip). Tap <b>RIDE</b> on the way down to pump for speed. Drop, climb, snap off the lip, cut back. Up the lip fast: <b>air</b>. Up the lip slow near the curl: <b>floater</b> (steer down to land). Hold <b>STALL</b> by the curl on a hollow wave to get barrelled.<br>
+    <b>Riding:</b> the stick carves (right = down the line, up = toward the lip). A small push draws a long easy line, a full push lays it right over. Tap <b>RIDE</b> on the way down to pump for speed. Drop, climb, snap off the lip, cut back. Up the lip fast: <b>air</b>. Up the lip slow near the curl: <b>floater</b> (steer down to land). <b>Barrels:</b> on a hollow wave hold <b>STALL</b> near the curl and the lip throws right over you. Keep holding to sit deep; let go to come out, before she closes.<br>
     <b>Air:</b> RIDE spins 180°. <b>GRAB</b> + stick: Indy, Mute, Lien, Stalefish, Tail. <b>TRICK</b> + stick, early: Alley-oop, Rodeo, Superman, flips (finish before you land!).<br>
     <b>On the wave:</b> TRICK at the lip: lip tricks. Hold TRICK: hang ten. GRAB in a hard carve: rail grab.<br>
     <b>Special</b> (gold bar full): GRAB + TRICK together. ✝ On Wings of Eagles, ✝ The Red Sea Parts, ✝ Walking on Water.<br>
@@ -83,10 +84,10 @@
 <div id="res" style="display:none"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="rules.js?v=2"></script>
+<script src="rules.js?v=3"></script>
 <script>
 (function () {
-  var SR = window.SurfRules, S = null, spotKey = "saltmere", mode = -1, running = false;
+  var SR = window.SurfRules, S = null, spotKey = "saltmere", mode = -2, running = false;
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   // ---------- the menu ----------
   var spotsEl = document.getElementById("spots"), modesEl = document.getElementById("modes");
@@ -98,12 +99,20 @@
       d.innerHTML = sp.name + champ + "<small>" + sp.feel + (best ? " · best " + best : "") + "</small>";
       d.onclick = function () { spotKey = sp.key; buildMenu(); }; spotsEl.appendChild(d);
     });
-    [[-1, "Free surf", "5 waves or 8 minutes"], [0, "Round 1", "contest heat"], [1, "Semifinal", "contest heat"], [2, "Final", "contest heat"]].forEach(function (m) {
+    [[-2, "Just surf", "no score, no clock"], [-1, "Scored session", "5 waves or 8 minutes"], [0, "Round 1", "contest heat"], [1, "Semifinal", "contest heat"], [2, "Final", "contest heat"]].forEach(function (m) {
       var d = document.createElement("div"); d.className = "opt" + (m[0] === mode ? " sel" : "");
       d.innerHTML = m[1] + "<small>" + m[2] + "</small>"; d.onclick = function () { mode = m[0]; buildMenu(); }; modesEl.appendChild(d);
     });
   }
-  buildMenu();
+  var sens = +(store("surf:sens") || 1), feelsEl = document.getElementById("feels");
+  function buildFeels() {
+    feelsEl.innerHTML = "";
+    [[0.7, "Mellow", "slow, drawn-out lines"], [1, "Smooth", "the balanced one"], [1.4, "Sharp", "quick off the rail"]].forEach(function (m) {
+      var d = document.createElement("div"); d.className = "opt" + (m[0] === sens ? " sel" : ""); d.innerHTML = m[1] + "<small>" + m[2] + "</small>";
+      d.onclick = function () { sens = m[0]; store("surf:sens", "" + sens); buildFeels(); }; feelsEl.appendChild(d);
+    });
+  }
+  buildMenu(); buildFeels();
   document.getElementById("go").onclick = function () { start(); };
   document.getElementById("pause").onclick = function () { running = false; document.getElementById("menu").style.display = "flex"; buildMenu(); };
   var rot = document.getElementById("rotate"); rot.className = "need";
@@ -113,27 +122,27 @@
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   document.body.insertBefore(renderer.domElement, document.body.firstChild);
   var scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(58, 1, 0.1, 800);
-  scene.add(new THREE.HemisphereLight(0xcfe6ff, 0x30505c, 0.75));
-  var sun = new THREE.DirectionalLight(0xfff2d8, 0.9); sun.position.set(-40, 60, 30); scene.add(sun);
+  scene.add(new THREE.HemisphereLight(0xcfe6ff, 0x30505c, 0.7));
+  var sun = new THREE.DirectionalLight(0xfff2d8, 0.72); sun.position.set(-40, 60, 30); scene.add(sun);
   function resize() { var w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
   window.addEventListener("resize", resize); resize();
   function U(x, y, z) { return new THREE.Vector3(x, y, -z); }   // the rules' scene (Z out to sea) → three's
   var farSea = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), new THREE.MeshLambertMaterial({ color: 0x2a7690 }));
   farSea.rotation.x = -Math.PI / 2; farSea.position.set(0, -0.08, -500); scene.add(farSea);
-  var waveMat = new THREE.MeshPhongMaterial({ color: 0xffffff, vertexColors: true, shininess: 60, specular: 0x335566 }), seaCol = new THREE.Color(0x1a6b80);
-  var lipMat = new THREE.MeshPhongMaterial({ color: 0x4fa9b2, shininess: 40, side: THREE.DoubleSide });
-  var NX = 72, NZ = 62, STEP = 1.8;
-  var seaGeo = new THREE.BufferGeometry(), seaPos = new Float32Array(NX * NZ * 3), seaColA = new Float32Array(NX * NZ * 3), seaIdx = [];
-  for (var i = 0; i < NX - 1; i++) for (var j = 0; j < NZ - 1; j++) { var a = i * NZ + j, b = a + 1, c = a + NZ, d = c + 1; seaIdx.push(a, c, b, b, c, d); }
-  seaGeo.setAttribute("position", new THREE.BufferAttribute(seaPos, 3)); seaGeo.setAttribute("color", new THREE.BufferAttribute(seaColA, 3)); seaGeo.setIndex(seaIdx);
-  var seaMesh = new THREE.Mesh(seaGeo, waveMat); seaMesh.frustumCulled = false; scene.add(seaMesh);
-  var LX = 28, LU = 11, lips = [];
-  for (var k = 0; k < 2; k++) {
-    var g = new THREE.BufferGeometry(), pos = new Float32Array(LX * LU * 3), idx = [];
-    for (i = 0; i < LX - 1; i++) for (j = 0; j < LU - 1; j++) { a = i * LU + j; b = a + 1; c = a + LU; d = c + 1; idx.push(a, b, c, c, b, d); }
-    g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setIndex(idx);
-    var m = new THREE.Mesh(g, lipMat); m.frustumCulled = false; m.visible = false; scene.add(m); lips.push(m);
+  var waveMat = new THREE.MeshPhongMaterial({ color: 0xffffff, vertexColors: true, shininess: 70, specular: 0x24404a, side: THREE.DoubleSide }), lipMat = new THREE.MeshPhongMaterial({ color: 0xffffff, vertexColors: true, shininess: 50, specular: 0x24404a, emissive: 0x113a44, side: THREE.DoubleSide }), seaCol = new THREE.Color(0x1a6b80), lipCol = new THREE.Color(0x4fa9b2);
+  function grid(nx, nz, mat) {
+    var g = new THREE.BufferGeometry(), idx = [], i, j, a;
+    for (i = 0; i < nx - 1; i++) for (j = 0; j < nz - 1; j++) { a = i * nz + j; idx.push(a, a + nz, a + 1, a + 1, a + nz, a + nz + 1); }
+    var p = new Float32Array(nx * nz * 3), c = new Float32Array(nx * nz * 3);
+    g.setAttribute("position", new THREE.BufferAttribute(p, 3)); g.setAttribute("color", new THREE.BufferAttribute(c, 3)); g.setIndex(idx);
+    var m = new THREE.Mesh(g, mat || waveMat); m.frustumCulled = false; scene.add(m); return { m: m, g: g, p: p, c: c };
   }
+  var NX = 64, NZ = 56, STEP = 2.2, sea = grid(NX, NZ);
+  // the near waves get a skin of their own, fine where it matters: close-set round the curl, and up the face from trough to lip
+  var WX = (function () { var l = [], x, d; for (x = -13; x <= 13.01; x += 0.65) l.push(x); d = 0.9; for (x = 13 + d; x < 68; x += d) { l.push(x); l.unshift(-x); d *= 1.16; } l.push(69); l.unshift(-69); return l; })();
+  var WB = [-15, -10.5, -7, -4.6, -2.8, -1.5, -0.6], WS = 20, WN = WB.length + WS + 1;
+  var skins = [grid(WX.length, WN), grid(WX.length, WN), grid(WX.length, WN)];
+  var LX = 34, LU = 15, lips = [grid(LX, LU, lipMat), grid(LX, LU, lipMat), grid(LX, LU, lipMat)];
   // spray
   var puffGeo = new THREE.SphereGeometry(0.36, 6, 4), puffs = [], gold = [];
   var foamMat = new THREE.MeshLambertMaterial({ color: 0xf2f8fc, transparent: true, opacity: 0.8, emissive: 0x334450 }), goldMat = new THREE.MeshBasicMaterial({ color: 0xffd060, transparent: true, opacity: 0.85 });
@@ -188,7 +197,7 @@
     var cyl = function (x, y, z, r, h, mat) { var b = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 10), mat); b.position.copy(U(x, y, z)); shore.add(b); return b; };
     var sph = function (x, y, z, sx, sy, sz, mat) { var b = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), mat); b.position.copy(U(x, y, z)); b.scale.set(sx, sy, sz); shore.add(b); return b; };
     var cols = { sunfall: [0x1b8fa2, 0x1f9aa6, 0x66d6d0, 0xf4eed2, 0x9ed6fa], mistral: [0x1f566f, 0x1a5c74, 0x4d8fa0, 0x9e9480, 0xa8bcd0], thornwood: [0x28707e, 0x297680, 0x5ba3a3, 0xd2bc8f, 0xb2d0ea], saltmere: [0x2a7690, 0x1a6b80, 0x4fa9b2, 0xdcc794, 0xb2d6f4] }[key];
-    farSea.material.color.setHex(cols[0]); seaCol.setHex(cols[1]); lipMat.color.setHex(cols[2]);
+    farSea.material.color.setHex(cols[0]); seaCol.setHex(cols[1]); lipCol.setHex(cols[2]);
     scene.background = new THREE.Color(cols[4]); scene.fog = new THREE.Fog(cols[4], 90, 380);
     var sand = M(cols[3]);
     box(0, -0.35, -60, 500, 0.6, 8, M(new THREE.Color(cols[3]).multiplyScalar(0.8).getHex()));
@@ -224,7 +233,7 @@
   var stick = { id: null, ox: 0, oy: 0, x: 0, y: 0 }, keys = {};
   var stickEl = document.getElementById("stick"), knob = document.getElementById("knob");
   stickEl.addEventListener("touchstart", function (e) { e.preventDefault(); var t = e.changedTouches[0]; stick.id = t.identifier; stick.ox = t.clientX; stick.oy = t.clientY; stick.x = stick.y = 0; knob.style.display = "block"; knob.style.left = t.clientX + "px"; knob.style.top = t.clientY + "px"; knob.firstChild.style.transform = ""; }, { passive: false });
-  function stickMove(e) { for (var i = 0; i < e.changedTouches.length; i++) { var t = e.changedTouches[i]; if (t.identifier !== stick.id) continue; var dx = t.clientX - stick.ox, dy = t.clientY - stick.oy, l = Math.sqrt(dx * dx + dy * dy), m = Math.min(l, 50); if (l > 0) { dx *= m / l; dy *= m / l; } stick.x = dx / 50; stick.y = -dy / 50; knob.firstChild.style.transform = "translate(" + dx + "px," + dy + "px)"; } }
+  function stickMove(e) { for (var i = 0; i < e.changedTouches.length; i++) { var t = e.changedTouches[i]; if (t.identifier !== stick.id) continue; var dx = t.clientX - stick.ox, dy = t.clientY - stick.oy, l = Math.sqrt(dx * dx + dy * dy), m = Math.min(l, 58); if (l > 58) { stick.ox += dx * (1 - 58 / l); stick.oy += dy * (1 - 58 / l); knob.style.left = stick.ox + "px"; knob.style.top = stick.oy + "px"; } if (l > 0) { dx *= m / l; dy *= m / l; } stick.x = dx / 58; stick.y = -dy / 58; knob.firstChild.style.transform = "translate(" + dx + "px," + dy + "px)"; } }
   function stickEnd(e) { for (var i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === stick.id) { stick.id = null; stick.x = stick.y = 0; knob.style.display = "none"; } }
   document.addEventListener("touchmove", function (e) { if (running) e.preventDefault(); stickMove(e); }, { passive: false });
   document.addEventListener("touchend", stickEnd); document.addEventListener("touchcancel", stickEnd);
@@ -276,30 +285,66 @@
   function C(w, x, y, z) { return U(w.curlX() + w.dir * x, y, w.crestZ - z); }
   function seaNormal(X, Z) { var e = 0.25, n = new THREE.Vector3(-(S.seaHeight(X + e, Z) - S.seaHeight(X - e, Z)) / (2 * e), 1, -(S.seaHeight(X, Z + e) - S.seaHeight(X, Z - e)) / (2 * e)); n.normalize(); n.z = -n.z; return n; }
   function bez(a, b, c, d, u) { var m = 1 - u; return m * m * m * a + 3 * m * m * u * b + 3 * m * u * u * c + u * u * u * d; }
-  function shapeSea(fx, fz) {
-    var ox = Math.round(fx / STEP) * STEP - NX * STEP * 0.5, oz = Math.round(fz / STEP) * STEP - NZ * STEP * 0.42, k = 0;
-    for (var i = 0; i < NX; i++) for (var j = 0; j < NZ; j++) {
-      var X = ox + i * STEP, Z = Math.max(oz + j * STEP, -60), edge = Math.min(Math.min(i, NX - 1 - i), Math.min(j, NZ - 1 - j)) / 5;
-      var hw = 0, foam = 0;
-      for (var q = 0; q < S.waves.length; q++) {
-        var w = S.waves[q]; if (w.dead) continue; var rx = w.dir * (X - w.curlX()), rz = w.crestZ - Z; hw += SR.height(w, rx, rz);
-        if (w.broken && rx < 0.5 && rx > -(w.brokenLen() + 6) && rz > -1.5 && rz < w.F * 0.85) foam = Math.max(foam, w.fade * Math.min(1, (0.5 - rx) / 3) * (rz < w.F * 0.5 ? 0.85 : 0.5));
-        else if (!w.broken && w.g > 0.7 && rz > -1 && rz < 1 && Math.abs(rx) < 25) foam = Math.max(foam, 0.25 * (w.g - 0.7) / 0.3);   // feathering on a swell about to break
-      }
-      var h = hw * Math.min(1, edge) + 0.06 * Math.sin(X * 0.7 + S.t * 1.3) * Math.sin(Z * 0.5 - S.t), t = Math.min(1, Math.max(0, hw / 4));
-      var br = 0.7 + 0.55 * t, fo = foam * (0.75 + 0.25 * Math.sin(X * 3.1 + Z * 2.3 + S.t * 4));
-      seaColA[k] = seaCol.r * br * (1 - fo) + fo; seaColA[k + 1] = seaCol.g * br * (1 - fo) + fo; seaColA[k + 2] = seaCol.b * br * (1 - fo) + fo;
-      seaPos[k++] = X; seaPos[k++] = h + 0.02; seaPos[k++] = -Z;
+  // the water's colour at a spot on a wave: darker in the trough, lit through near the lip, drawn-up streaks on the face, foam
+  var tint = { r: 0, g: 0, b: 0, foam: 0 };
+  function water(w, rx, rz, h) {
+    var shade = 0.72 + 0.34 * Math.min(1, h / 3.5), glow = 0, foam = 0, t = S.t;
+    if (w) {
+      var q = rz >= 0 ? Math.max(0, 1 - rz / w.F) : Math.max(0, 1 + rz / 5), st = SR.steepAt(w, rx), L = SR.tubeLen(w);
+      shade += 0.09 * Math.min(1, h) * Math.sin(rx * 2.6 + 1.4 * Math.sin(rz * 0.9 + rx * 0.3) + (w.broken ? w.brokenLen() * 2.6 : 0));   // streaks: they stand in the water, so the wave runs past them
+      glow = q * q * (0.25 + 0.55 * st) * Math.min(1, h / 1.5);
+      if (w.broken) {
+        var back = 0.8 - L - rx;   // the whitewater, behind the barrel
+        if (back > 0 && rx > -(w.brokenLen() + 6) && rz > -2.5) foam = Math.min(1, back / 2.2) * (rz < w.F * 0.75 ? 0.95 : 0.95 * Math.max(0, 1 - (rz - w.F * 0.75) / (w.F * 0.5)));
+        var R = SR.lipROf(w, rx) * lipVis(w);
+        if (L > 1 && rx < 3 && rz > R * 0.8) foam = Math.max(foam, 0.95 * Math.max(0, 1 - Math.abs(rz - R * 1.12) / 1.7) * Math.min(1, (3 - rx) / 2));   // where the lip lands
+        if (rx > -L && rx < 13) foam = Math.max(foam, 0.75 * Math.max(0, 1 - Math.abs(rz + 0.1) / 0.55) * (1 - Math.max(0, rx) / 13));   // the crest, feathering
+      } else if (w.g > 0.75) foam = 0.5 * (w.g - 0.75) / 0.25 * Math.max(0, 1 - Math.abs(rz) / 0.6) * Math.max(0, 1 - Math.abs(rx) / 18);
+      foam *= w.fade * (0.78 + 0.22 * Math.sin(rx * 3.7 + rz * 2.9 + t * 5) * Math.sin(rz * 4.1 - rx * 1.3 - t * 3));
     }
-    seaGeo.attributes.position.needsUpdate = true; seaGeo.attributes.color.needsUpdate = true; seaGeo.computeVertexNormals();
+    glow = Math.min(0.85, glow);
+    tint.r = (seaCol.r * shade * (1 - glow) + lipCol.r * 0.92 * glow) * (1 - foam) + 0.86 * foam; tint.g = (seaCol.g * shade * (1 - glow) + lipCol.g * 0.92 * glow) * (1 - foam) + 0.86 * foam; tint.b = (seaCol.b * shade * (1 - glow) + lipCol.b * 0.92 * glow) * (1 - foam) + 0.86 * foam; tint.foam = foam;
+  }
+  function lipVis(w) { return (w === S.W && S.partT > 0) ? 1 : Math.max(SR.lipOpenOf(w), w.broken ? 0.2 * w.fade * Math.min(1, w.tb / 1.5) : 0); }   // a soft wave only spills
+  function put(m, k, x, y, z) { m.p[k] = x; m.p[k + 1] = y; m.p[k + 2] = -z; m.c[k] = tint.r; m.c[k + 1] = tint.g; m.c[k + 2] = tint.b; }
+  function done(m) { m.g.attributes.position.needsUpdate = true; m.g.attributes.color.needsUpdate = true; m.g.computeVertexNormals(); m.m.visible = true; }
+  function shapeSea(fx, fz, near) {
+    var ox = Math.round(fx / STEP) * STEP - NX * STEP * 0.5, oz = Math.round(fz / STEP) * STEP - NZ * STEP * 0.42, k = 0, i, j, q, w;
+    for (i = 0; i < NX; i++) for (j = 0; j < NZ; j++) {
+      var X = ox + i * STEP, Z = Math.max(oz + j * STEP, -60), edge = Math.min(Math.min(i, NX - 1 - i), Math.min(j, NZ - 1 - j)) / 5, h = 0, top = null, th = 0;
+      for (q = 0; q < S.waves.length; q++) { w = S.waves[q]; if (w.dead || near.indexOf(w) >= 0) continue; var hh = SR.height(w, w.dir * (X - w.curlX()), w.crestZ - Z); h += hh; if (hh > th) { th = hh; top = w; } }
+      h *= Math.min(1, edge);
+      water(top, top ? top.dir * (X - top.curlX()) : 0, top ? top.crestZ - Z : 0, h);
+      put(sea, k, X, h + 0.05 * Math.sin(X * 0.7 + S.t * 1.3) * Math.sin(Z * 0.5 - S.t), Z); k += 3;
+    }
+    done(sea);
+  }
+  function shapeSkin(m, w) {
+    var k = 0, cx = w.curlX(), i, j;
+    for (i = 0; i < WX.length; i++) {
+      var x = WX[i], X = cx + w.dir * x;
+      for (j = 0; j < WN; j++) {
+        var z = j < WB.length ? WB[j] : SR.zFace(w, 1 - (j - WB.length) / WS, x), h = SR.height(w, x, z);
+        water(w, x, z, h);
+        var y = h + 0.09 * Math.min(1, h * 4) + (tint.foam > 0.3 && z > -3 ? tint.foam * (0.28 + 0.24 * Math.sin(x * 2.1 + S.t * 6) * Math.sin(z * 1.7 - S.t * 4)) : 0);
+        put(m, k, X, y, w.crestZ - z); k += 3;
+      }
+    }
+    done(m);
   }
   function shapeLip(m, w, open) {
-    var p = m.geometry.attributes.position.array, k = 0;
+    var k = 0, L = SR.tubeLen(w);
     for (var i = 0; i < LX; i++) {
-      var x = -10 + i * 0.5, A = SR.amp(w, x), Rr = Math.max(0.02, SR.lipROf(w, x) * open);
-      for (var j = 0; j < LU; j++) { var u = j / (LU - 1), v = C(w, x, bez(A * 0.98, A * 1.18, A * 0.95, Math.max(0.05, SR.height(w, x, Rr)), u), bez(0, Rr * 0.35, Rr * 0.9, Rr, u)); p[k++] = v.x; p[k++] = v.y; p[k++] = v.z; }
+      var x = -L - 2.5 + i * (L + 6) / (LX - 1), A = SR.amp(w, x), R = w.F * 0.64 * open, land = SR.height(w, x, R), fell = Math.min(1, Math.max(0.03, (3.5 - x) / 4.6));   // fell: at the front it's only just been thrown and hangs in the air; further back it has landed
+      for (var j = 0; j < LU; j++) {
+        // thrown forward off the crest, then falling away: an almond of air under it
+        var v = j / (LU - 1), u = v * fell, z = R * (u < 1 ? Math.sin(u * Math.PI / 2) * 0.55 + u * 0.45 : 1), y = A + (0.16 * A * Math.sin(u * Math.PI)) * open - (A - land) * Math.pow(u, 2.4);
+        water(w, x, w.F * 0.3, A); tint.r *= 0.88; tint.g *= 0.88; tint.b *= 0.88; var f = Math.min(1, Math.max(0, (v - 0.74) / 0.26) * 0.9 + Math.max(0, (-L + 1.0 - x) / 2) + 0.2 * Math.max(0, v - 0.3) * (1 + Math.sin(x * 4.3 + u * 3)) + 0.06 * Math.sin(x * 5 + u * 9 + S.t * 8));
+        f = Math.max(0, f); tint.r += (0.84 - tint.r) * f; tint.g += (0.88 - tint.g) * f; tint.b += (0.9 - tint.b) * f;
+        put(m, k, w.curlX() + w.dir * x, y + 0.1, w.crestZ - z); k += 3;
+      }
     }
-    m.geometry.attributes.position.needsUpdate = true; m.geometry.computeVertexNormals(); m.visible = true;
+    done(m);
   }
   var lastJump = new Map(), qa = new THREE.Quaternion(), mtx = new THREE.Matrix4(), tmpF = new THREE.Vector3(), tmpR = new THREE.Vector3();
   function orient(root, fwd, up, k) { fwd = fwd.clone().addScaledVector(up, -fwd.dot(up)).normalize(); tmpR.crossVectors(up, fwd).normalize(); mtx.makeBasis(tmpR, up, fwd); qa.setFromRotationMatrix(mtx); root.quaternion.slerp(qa, k); }
@@ -307,10 +352,13 @@
   function draw(dt) {
     var ph = S.phase, w = S.W, focus;
     if (w && ph !== "paddle" && ph !== "results") focus = C(w, ph === "wipe" ? S.fallX : S.x, 0, ph === "wipe" ? S.fallZ : S.ZOf(S.s)); else focus = U(S.px, 0, S.pz);
-    shapeSea(focus.x, -focus.z);
-    var li = 0;
-    S.waves.forEach(function (wv) { if (li >= lips.length) return; var op = (wv === S.W && S.partT > 0) ? 1 : SR.lipOpenOf(wv); if (op < 0.05) return; if (Math.abs(wv.curlX() - focus.x) > 70) return; shapeLip(lips[li++], wv, op); });
-    for (; li < lips.length; li++) lips[li].visible = false;
+    var fz = -focus.z, near = S.waves.filter(function (v) { return !v.dead && v.fade > 0.02; }).sort(function (u, v) { return (u === w ? -99 : Math.abs(u.crestZ - fz)) - (v === w ? -99 : Math.abs(v.crestZ - fz)); }).slice(0, skins.length);
+    shapeSea(focus.x, fz, near);
+    for (var li = 0; li < skins.length; li++) {
+      var nw = near[li], ov = nw ? lipVis(nw) : 0;
+      if (nw) shapeSkin(skins[li], nw); else skins[li].m.visible = false;
+      if (ov > 0.05) shapeLip(lips[li], nw, ov); else lips[li].m.visible = false;
+    }
     puffsTick(dt);
     S.waves.forEach(function (wv) {
       if (!wv.broken || wv.fade < 0.2 || Math.abs(wv.curlX() - focus.x) > 80) return;
@@ -327,7 +375,7 @@
     if ((ph === "ride" || ph === "kick") && w) {
       var z = S.ZOf(S.s), y = S.air ? S.air.y : S.RiderY(); if (ph === "kick") y -= (1.2 - S.kickT) * 0.6;
       var at = C(w, S.x, y, z); f.root.position.copy(at);
-      var up = S.air ? new THREE.Vector3(0, 1, 0) : seaNormal(w.curlX() + w.dir * S.x, w.crestZ - z);
+      var up = S.air ? new THREE.Vector3(0, 1, 0) : seaNormal(w.curlX() + w.dir * S.x, w.crestZ - z).lerp(new THREE.Vector3(0, 1, 0), 0.3).normalize();
       orient(f.root, U(w.dir * Math.cos(S.th), 0, Math.sin(S.th)), up, Math.min(1, dt * 10));
       var spin = S.air ? S.air.spin : 0, lean = (S.air || S.floatT > 0) ? 0 : S.rail * 0.52 * w.dir;
       f.tilt.rotation.set(0, spin, lean);
@@ -375,7 +423,7 @@
       if (sp.z > 1 || sp.z < -1) el.style.display = "none"; else { el.style.left = ((sp.x + 1) / 2 * window.innerWidth) + "px"; el.style.top = ((1 - sp.y) / 2 * window.innerHeight) + "px"; el.textContent = rv.name; }
     }
   }
-  var camP = new THREE.Vector3(), camL = new THREE.Vector3(), camInit = false, camReturns = 0, camT = 0;
+  var camP = new THREE.Vector3(), camL = new THREE.Vector3(), camInit = false, camReturns = 0, camT = 0, roll = 0;
   function cameraTick(dt) {
     var k = Math.min(1, dt * 3.2), p, l, ph = S.phase, w = S.W;
     if (ph === "results") { p = U(S.px * 0.3, 6, -66); l = U(S.px * 0.3, 1.5, 10); }
@@ -385,15 +433,19 @@
       p.y = Math.max(p.y, S.seaHeight(p.x, -p.z) + 1.4); camT = 0;
       if (S.commit) { var cd = S.commit.dir; p = U(S.px - cd * 3, 3.4, S.pz - 10); l = U(S.px + cd * 2, 1.6, S.pz + 4); }   // from the beach side, the swell rising behind you
     } else {
-      var rx = ph === "wipe" ? S.fallX : S.x, rz = S.ZOf(S.s), ry = SR.height(w, rx, rz);
-      p = C(w, rx - 7.5, ry * 0.55 + 2.6, w.F + 8.5); l = C(w, rx + 4.5, ry * 0.6 + 0.8, rz - 1.5);
-      if (ph === "pop") { p = C(w, S.x - 4, 3.4, w.F + 9); l = C(w, S.x + 3, 1.6, 1); }
-      camT = Math.max(0, Math.min(1, camT + (S.tube > 0 && ph === "ride" ? dt * 2.6 : -dt * 1.4))); var e = camT * camT * (3 - 2 * camT);
-      if (e > 0) { var cx = Math.min(rx + 4.4, 2), Rr = S.LipR(cx) * Math.max(0.5, S.LipOpen()), zc = Rr * 0.55, cy = (S.Ax(Math.max(0, cx)) + S.HAt(cx, zc)) * 0.5 + 0.1; p.lerp(C(w, cx, cy, zc), e); l.lerp(C(w, rx - 5, ry + 0.55, rz * 0.85), e); }
+      var rx = ph === "wipe" ? S.fallX : S.x, rz = S.ZOf(S.s), ry = SR.height(w, rx, rz), air = S.air ? Math.max(0, S.air.y - ry) : 0, big = Math.min(1.5, Math.max(0.9, w.A0 / 3.4));
+      var ahead = 4.2 * lipVis(w) * Math.min(1, Math.max(0, (6.5 - rx) / 3));   // (round the front of a thrown lip, never behind it)
+      p = C(w, rx - 6.2 * big + ahead, ry * 0.5 + 1.7 + 0.5 * big + air * 0.5, rz * 0.45 + w.F * 0.55 + 5.6 * big); l = C(w, rx + 4.2, ry * 0.75 + 0.9 + air * 0.8, rz - 1);
+      if (ph === "pop") { p = C(w, S.x - 4.5, 2.6, w.F + 7.5); l = C(w, S.x + 3, 1.8, 1); }
+      p.y = Math.max(p.y, S.seaHeight(p.x, -p.z) + 0.8);
+      camT = Math.max(0, Math.min(1, camT + (S.tube > 0 && ph === "ride" ? dt * 1.8 : -dt * 1.6))); var e = camT * camT * (3 - 2 * camT);
+      if (e > 0) { var mid = Math.max(rz + 0.4, S.LipR(Math.min(0, rx)) * Math.max(0.6, S.LipOpen()) * 0.48); p.lerp(C(w, rx - 3.7, Math.max(ry + 1.0, SR.height(w, rx - 3.7, mid) + 0.7), mid), e); l.lerp(C(w, rx + 6, ry + 0.75, mid + 0.5), e); k = Math.min(1, dt * (3.2 + 6 * e)); }
     }
     if (S.returns !== camReturns) { camReturns = S.returns; camInit = false; }   // (cut under the fade)
     if (!camInit) { camP.copy(p); camL.copy(l); camInit = true; }
     camP.lerp(p, k); camL.lerp(l, k); camera.position.copy(camP); camera.lookAt(camL);
+    roll += ((ph === "ride" && w && !S.air ? -S.rail * w.dir * 0.07 : 0) - roll) * Math.min(1, dt * 5); camera.rotateZ(roll);
+    var fov = 58 + (ph === "ride" ? Math.max(0, S.v - 8) * 0.9 : 0) + camT * 10; if (Math.abs(fov - camera.fov) > 0.05) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix(); }
     var d = camL.clone().sub(camP); camYaw = Math.atan2(d.x, -d.z);
   }
 
@@ -402,10 +454,10 @@
       barEl = document.getElementById("bar"), meterEl = document.querySelector("#meter i"), heatEl = document.getElementById("heat"), resEl = document.getElementById("res");
   var rideEl = document.getElementById("bRide"), veilEl = document.getElementById("veil"), seen = 0, callT = 0;
   function hud(dt) {
-    if (S.callSerial !== seen) { seen = S.callSerial; callEl.textContent = S.lastCall; callEl.style.color = S.lastCallCol; callEl.style.opacity = 1; callT = 1.6; }
+    if (S.callSerial !== seen) { seen = S.callSerial; callEl.textContent = S.free ? S.lastCall.replace(/ \+\d+( ×\d+)?$/, "").replace(/ — lost \d+$/, "") : S.lastCall; callEl.style.color = S.lastCallCol; callEl.style.opacity = 1; callT = 1.6; }
     if (callT > 0) { callT -= dt; if (callT <= 0) callEl.style.opacity = 0; }
     var left = Math.max(0, (S.heat ? SR.HEAT_TIME : SR.SESSION_TIME) - S.sessionT), mm = Math.floor(left / 60), ss = Math.floor(left % 60), P = S.pending();
-    topText.innerHTML = (S.heat ? "<b>" + SR.roundName(S.round).toUpperCase() + "</b>" : "<b>" + S.score + "</b> GRACE · WAVES " + S.wavesRidden + "/" + SR.WAVES) + " · " + mm + ":" + (ss < 10 ? "0" : "") + ss +
+    topText.innerHTML = S.free ? (S.wavesRidden ? "WAVE " + S.wavesRidden : S.spot.name.toUpperCase()) + (S.W ? " · " + S.feet() + " FT" : "") + (S.tube > 0 ? " · <b style='color:#8ef0ff'>BARREL " + S.tube.toFixed(1) + "s</b>" : "") : (S.heat ? "<b>" + SR.roundName(S.round).toUpperCase() + "</b>" : "<b>" + S.score + "</b> GRACE · WAVES " + S.wavesRidden + "/" + SR.WAVES) + " · " + mm + ":" + (ss < 10 ? "0" : "") + ss +
       (P > 0 ? " · <b style='color:#fff2c8'>+" + P + (S.combo.length > 1 ? " ×" + S.mult() : "") + "</b>" : "") + (S.tube > 0 ? " · <b style='color:#8ef0ff'>BARREL " + S.tube.toFixed(1) + "s</b>" : "");
     speedBar.style.width = (S.phase === "ride" ? Math.min(1, S.v / 17) * 100 : 0) + "%"; speedBar.style.background = S.v > 11 ? "#8ef0ff" : S.v > 6 ? "#5fd36a" : "#e0a040";
     meterEl.style.height = Math.min(1, S.meter) * 100 + "%"; meterEl.style.background = S.meter >= 1 ? (Math.sin(S.t * 8) > 0 ? "#fff6c0" : "#ffc84a") : "#ffc84a";
@@ -419,7 +471,7 @@
       tip = "tap RIDE in the green for a cleaner drop";
       barEl.style.display = "block"; var r = Math.max(0, S.popRing); bi = barEl.firstChild; bi.style.width = "28%"; bi.style.left = "6%"; bi.style.background = "#bff5c4"; barEl.lastChild.style.left = (r * 100) + "%";
     } else if (S.phase === "ride") {
-      tip = S.air ? "RIDE: spin · GRAB+stick: grab · TRICK+stick (early): flip · land facing down the line" : S.tube > 0 ? "<b style='color:#8ef0ff'>COVERED</b> — stay low, hold your line, get out the end"
+      tip = S.air ? "RIDE: spin · GRAB+stick: grab · TRICK+stick (early): flip · land facing down the line" : S.tube > 0 ? "<b style='color:#8ef0ff'>COVERED</b> — hold STALL to stay deep, let go to come out"
         : S.floatT > 0 ? "<b>FLOATING</b> — steer down to land it" : S.hangT > 0 ? "<b>ON THE NOSE</b> — let go of TRICK to step back" : "carve with the stick, or let go and cruise · RIDE: pump · TRICK at the lip · hold TRICK: hang ten · GRAB in a carve";
     }
     if (S.phase !== "pop") { barEl.firstChild.style.left = "0"; }
@@ -442,6 +494,8 @@
       h = "<div style='color:#9fb6c8'>" + S.spot.name + " — " + SR.roundName(S.round) + "</div><h1 style='color:#ffd75a'>" + head + "</h1><table>" +
         S.standings.map(function (q, i) { return "<tr" + (q.you ? " class='you'" : "") + "><td>" + (i + 1) + ".</td><td>" + q.name + "</td><td>" + q.a.toFixed(2) + " + " + q.b.toFixed(2) + "</td><td><b>" + q.total.toFixed(2) + "</b></td></tr>"; }).join("") + "</table><div>+" + S.gold + " gold</div>";
       if (S.champion()) store("surf:champ:" + S.spot.key, "1");
+    } else if (S.free) {
+      h = "<div style='color:#9fb6c8'>" + S.spot.name + "</div><h1>A good session</h1><p>" + S.wavesRidden + " waves · " + S.barrelsMade + " barrels · " + Math.max(1, Math.round(S.sessionT / 60)) + " min in the water</p>";
     } else {
       var t = S.tier;
       h = "<div style='color:#9fb6c8'>" + S.spot.name + "</div><h1 style='color:" + t.col + "'>" + t.name + "</h1><div><i>" + t.line + "</i></div><p>" + S.score + " grace from " + S.wavesRidden + " waves · best trick " + S.bestTrick + " · barrels " + S.barrelsMade + "<br>+" + S.gold + " gold · +" + t.xp + " XP</p>";
@@ -454,7 +508,7 @@
 
   // ---------- the loop ----------
   function start() {
-    S = new SR.Surf(); buildShore(spotKey); S.begin(spotKey, mode);
+    S = new SR.Surf(); S.sens = sens; buildShore(spotKey); S.begin(spotKey, mode);
     S.spray = function (x, y, z, n) { if (!S.W) return; for (var i = 0; i < n; i++) puff(C(S.W, x, y, z), rv3(4).setY(2 + Math.random() * 4), 0.7, 0.9); };
     camInit = false; seen = 0; resultsShown = false;
     document.getElementById("menu").style.display = "none"; resEl.style.display = "none"; running = true; last = performance.now();
