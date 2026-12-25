@@ -1147,6 +1147,12 @@ regenerated for the three new beach landmarks).
   | Loaves & Fish, 5'8" fish | 1.18 / 0.88 | 1.1 | 1.05 | 0.8 | 1 |
   | The Jonah, 9'4" longboard | 1.08 / 0.92 | 0.78 | 0.82 | 1.8 | 1.6 |
   | The Goliath, 9'8" gun | 0.84 / 1.2 | 0.86 | 0.95 | 1 | 1.2 |
+- **Prizes (Dec 25):** win a break's Final and its wetsuit and trophy are yours; all four win the Dragon Slayer suit and the Golden
+  Barrel; ten Barrel Dragons win the Dragon's Fang. In Unity talk to any surfer, "Your prizes" (`LuminarSurfPrizes`: the suit is
+  kept as `surf:suit:<key>`, dragons as `surf:slain:<n>`). The suits are his own body cut into printed panels
+  (`Tools/art/knight_suit.py`: `Art/Knight/suit.bytes` and `Web/surf/suit.js`), so a new suit is six colours. The web test also has
+  **his house**: suits to try on, a rack for three boards, the mantel of trophies, and his colours for the rug and banner. In
+  Unity the farmhouse isn't built yet: `LuminarPrizeShelf` is ready to stand on its mantel when it is.
 - **⚔ Slaying the Barrel Dragon** (Zak's): enter a barrel with the special at least half full and he turns to face the wall,
   draws his sword and drags the blade through it, water and gold sparks flying (the web test also leaves a bright cut in the
   wave). It costs nothing from the meter; making it out is worth 130 plus 60 a second.

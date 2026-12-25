@@ -126,7 +126,8 @@ public sealed class LuminarSurf : MonoBehaviour
         Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
         var mine = LuminarSurfBoards.Mine(); R.bd = mine.Board; boardNose = mine.Board.N; boardLift = mine.Board.len * mine.Board.len / 5.29f;
         if (board != null && boardMat != null) { foreach (Transform q in board) q.gameObject.SetActive(false); LuminarSurfBoards.Build(mine, boardMat, board); }   // his own board, as he chose it
-        R.sens = stick; R.Begin(NextSpot, NextHeat); Running = true;
+        var suit = rider != null ? rider.GetComponent<LuminarWetsuit>() : null; if (suit != null) suit.Wear(LuminarSurfPrizes.Wearing());
+        slainSeen = 0; R.sens = stick; R.Begin(NextSpot, NextHeat); Running = true;
         for (int i = 0; i < rivalRoots.Length; i++) if (rivalRoots[i] != null) rivalRoots[i].gameObject.SetActive(i < R.rivals.Count);
     }
     void OnDestroy() { Running = false; }
@@ -162,6 +163,7 @@ public sealed class LuminarSurf : MonoBehaviour
         if (leaving) return;
         float dt = Time.deltaTime;
         bool done = R.Tick(dt, Read());
+        if (R.dragons > slainSeen) { LuminarSurfPrizes.Slay(R.dragons - slainSeen); slainSeen = R.dragons; if (LuminarSurfPrizes.Slain() == 10) LuminarJournal.Toast("Ten dragons slain: the Dragon's Fang is yours"); }
         if (R.dragons > 0 && !LuminarStory.Flags.Contains("surf:dragon")) { LuminarStory.SetFlag("surf:dragon"); LuminarJournal.Toast("New board design: Dragon Scales"); }
         if (R.callSerial != seenCall) { seenCall = R.callSerial; call = R.free ? System.Text.RegularExpressions.Regex.Replace(R.lastCall, @"( \+\d+( ×\d+)?| — lost \d+)$", "") : R.lastCall; ColorUtility.TryParseHtmlString(R.lastCallCol, out callCol); callUntil = Time.unscaledTime + 1.4f; }
         if (R.phase == S.Phase.Results && !awarded) Award();
@@ -197,7 +199,7 @@ public sealed class LuminarSurf : MonoBehaviour
         if (LuminarGame.Current != null) LuminarGame.Current.Save();
     }
 
-    int heatXp;
+    int heatXp, slainSeen;
     void AwardHeat()
     {
         awarded = true; var spot = R.spot;
@@ -213,7 +215,8 @@ public sealed class LuminarSurf : MonoBehaviour
             string f = "surf:champ:" + spot.key;
             if (!LuminarStory.Flags.Contains(f))
             {
-                LuminarStory.SetFlag(f);
+                var had = LuminarSurfPrizes.AllWon(); LuminarStory.SetFlag(f);
+                foreach (var p in LuminarSurfPrizes.AllWon()) if (!had.Contains(p)) LuminarJournal.Toast((p.pal != null ? "A wetsuit: " : "A trophy: ") + p.name);
                 var me = R.standings.Find(q => q.you);
                 LuminarJournal.Write(f, spot.place, $"I won the contest at {spot.name}: the Final, {me.a:0.00} and {me.b:0.00} for {me.total:0.00}. {S.RivalsFor(spot.key)[0].name} shook my hand on the beach and called me champion of the break.");
             }
@@ -774,9 +777,10 @@ public sealed class LuminarSurfer : MonoBehaviour, ILuminarTalk
         bool champ = LuminarStory.Flags.Contains("surf:champ:" + spot);
         string contest = champ ? "Ride the Final again" : "The contest: " + LuminarSurfRules.RoundName(reached);
         actor.Say(who, say, () =>
-            actor.Ask($"{sp.name}. Ready?", new[] { "Paddle out", "Choose a board", "Not now" }, first =>
+            actor.Ask($"{sp.name}. Ready?", new[] { "Paddle out", "Choose a board", "Your prizes", "Not now" }, first =>
             {
             if (first == 1) { LuminarBoardShack.Open(actor); return; }
+            if (first == 2) { LuminarPrizeRoom.Open(actor); return; }
             if (first != 0) return;
             actor.Ask($"Paddle out at {sp.name}?", new[] { "Just surf", "A scored session", contest, "Not now" }, pick =>
             {

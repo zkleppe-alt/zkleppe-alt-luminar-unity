@@ -53,6 +53,12 @@
   .strip { display: flex; flex-wrap: wrap; } .bd { margin: 3px; padding: 5px 6px 4px; border-radius: 8px; background: #17344a; border: 2px solid #2b5672; text-align: center; font-size: 10px; color: #cfdfeb; width: 62px; box-sizing: border-box; } .bd.sel, .sw.sel { border-color: #ffd75a; } .bd canvas { display: block; margin: 0 auto 3px; } .bd.lock { opacity: .55; }
   .sw { width: 34px; height: 34px; margin: 4px; border-radius: 50%; border: 3px solid #2b5672; box-sizing: border-box; }
   #mine .opt { display: flex; align-items: center; text-align: left; } #mine canvas { margin-right: 12px; transform: rotate(90deg); margin-top: -26px; margin-bottom: -26px; margin-left: 26px; margin-right: 38px; }
+  #house { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 4; pointer-events: none; }
+  #hsTop { position: absolute; top: max(8px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); max-width: 46%; } #hsTop b { font-size: 19px; color: #fff2c8; text-shadow: 0 2px 5px #000; } #hsTop span { display: block; font-size: 12px; text-shadow: 0 1px 3px #000; }
+  #hsBar { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(12,10,8,.82); pointer-events: auto; padding: 6px max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+  .tabs { display: flex; align-items: center; } .tabs div { padding: 6px 12px; font-size: 13px; color: #cdb99a; border-radius: 7px; } .tabs div.sel { background: #5a4326; color: #fff2c8; } .tabs .go { margin: 0 0 0 auto; padding: 7px 22px; font-size: 14px; }
+  #hsList { display: flex; overflow-x: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x; padding-top: 5px; min-height: 52px; align-items: center; } #hsList .it { flex: 0 0 auto; margin-right: 7px; padding: 6px 10px; border-radius: 8px; border: 2px solid #5a4632; background: #2b2119; font-size: 12px; min-width: 92px; } #hsList .it.sel { border-color: #ffd75a; } #hsList .it small { display: block; color: #bda98c; font-size: 10px; max-width: 150px; } #hsList .it.lock { opacity: .72; }
+  .dotrow { display: inline-block; vertical-align: middle; margin-right: 6px; } .dotrow i { display: inline-block; width: 9px; height: 16px; }
   @media (orientation: portrait) { #shop { width: 100%; top: 46%; } }
   @media (orientation: portrait) and (max-width: 700px) { #rotate.need { display: flex; } }
 </style>
@@ -78,7 +84,7 @@
   <div style="font-size:12px;color:#9fb6c8">a test build of the Unity surf sim, in your browser</div>
   <h2>The break</h2><div class="row" id="spots"></div>
   <h2>The session</h2><div class="row" id="modes"></div>
-  <h2>Your board</h2><div class="row" id="mine"></div>
+  <h2>Your board and your house</h2><div class="row"><div class="row" id="mine"></div><div class="row" id="home"></div></div>
   <h2>The stick</h2><div class="row" id="feels"></div>
   <button class="go" id="go">Paddle out</button>
   <h2>How to surf</h2>
@@ -98,6 +104,10 @@
   </div>
 </div>
 <div id="res" style="display:none"></div>
+<div id="house" style="display:none">
+  <div id="hsTop"><b id="hsName">Your house</b><span id="hsNote"></span></div>
+  <div id="hsBar"><div class="tabs"><div id="tSuits">Wetsuits</div><div id="tWall">Boards</div><div id="tShelf">Trophies</div><div id="tRoom">Colours</div><button class="go" id="hsDone">Back</button></div><div id="hsList"></div></div>
+</div>
 <div id="shop" style="display:none"><div id="shopIn">
   <h1 id="shName"></h1><div id="shLine"></div><div id="shStats"></div>
   <h2>Shape</h2><div class="strip" id="shShapes"></div>
@@ -109,7 +119,9 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="rules.js?v=14"></script>
 <script src="boards.js?v=1"></script>
-<script src="knight.js?v=4"></script>
+<script src="prizes.js?v=1"></script>
+<script src="knight.js?v=5"></script>
+<script src="suit.js?v=1"></script>
 <script>
 (function () {
   var SR = window.SurfRules, S = null, spotKey = "saltmere", mode = -2, running = false;
@@ -145,9 +157,21 @@
     var m = document.getElementById("mine"), b = B0.shape(myBoard.shape), d = document.createElement("div"); m.innerHTML = ""; d.className = "opt";
     d.appendChild(B0.paint(myBoard, 26, 92, true)); var t = document.createElement("div"); t.innerHTML = "<b>" + b.name + "</b><small>" + b.kind + " · tap to change it</small>"; d.appendChild(t); d.onclick = function () { openShop(); }; m.appendChild(d);
   }
-  buildMenu(); buildFeels(); buildMine();
+  // the prizes, and how he's done up his house: kept in the browser
+  var PZ = window.SurfPrizes, home = { suit: "armour", wall: [null, null, null], rug: "crimson" };
+  try { var kh = JSON.parse(store("surf:home") || "null"); if (kh) for (var k3 in home) if (kh[k3]) home[k3] = kh[k3]; } catch (e) { }
+  function hasChamp(k) { return !!store("surf:champ:" + k); }
+  function slain() { return +(store("surf:slain") || 0); }
+  function won(p) { return PZ.earned(p, hasChamp, slain()); }
+  function keepHome() { store("surf:home", JSON.stringify(home)); }
+  if (!won(PZ.suit(home.suit))) home.suit = "armour";
+  function buildHome() {
+    var m = document.getElementById("home"), n = PZ.TROPHIES.filter(won).length, w = PZ.SUITS.filter(function (q) { return q.need.length && won(q); }).length, d = document.createElement("div"); m.innerHTML = ""; d.className = "opt";
+    d.innerHTML = "<b>🏠 Your house</b><small>" + n + " of " + PZ.TROPHIES.length + " trophies · " + w + " of " + (PZ.SUITS.length - 1) + " wetsuits</small>"; d.onclick = function () { openHouse(); }; m.appendChild(d);
+  }
+  buildMenu(); buildFeels(); buildMine(); buildHome();
   document.getElementById("go").onclick = function () { start(); };
-  document.getElementById("pause").onclick = function () { running = false; document.getElementById("menu").style.display = "flex"; buildMenu(); };
+  document.getElementById("pause").onclick = function () { running = false; document.getElementById("menu").style.display = "flex"; buildMenu(); buildHome(); };
   var rot = document.getElementById("rotate"); rot.className = "need";
 
   // ---------- three ----------
@@ -248,8 +272,23 @@
     D.joints.forEach(function (j) { var b = new THREE.Bone(), a = j.p < 0 ? [0, 0, 0] : D.joints[j.p].at; b.position.set(j.at[0] - a[0], j.at[1] - a[1], j.at[2] - a[2]); (j.p < 0 ? body : bones[j.p]).add(b); bones.push(b); J[j.n] = b; });
     var m = new THREE.SkinnedMesh(g, new THREE.MeshPhongMaterial({ vertexColors: true, skinning: true, side: THREE.DoubleSide, shininess: 28, specular: 0x30343c })); m.frustumCulled = false;
     body.add(m); root.updateMatrixWorld(true); m.bind(new THREE.Skeleton(bones)); scene.add(root);
+    // his wetsuit: the same bones, his own shape in printed panels; with it on he keeps only his helm
+    var skel = m.skeleton, suitM = null, spines = [], full = D.idx.length;
+    function wear(key) {
+      var S1 = PZ.suit(key), on = !!S1.pal; g.setDrawRange(0, on ? D.head * 3 : Infinity); if (suitM) suitM.visible = on; spines.forEach(function (q) { q.visible = !!S1.spines; }); if (!on) return;
+      if (!suitM) {
+        var E = window.SUIT, P2 = new Int16Array(raw(E.pos)), N2 = new Int8Array(raw(E.nor)), n2 = P2.length / 3, j2 = new Uint8Array(raw(E.ji)), w2 = new Uint8Array(raw(E.jw)), pp = new Float32Array(n2 * 3), nn = new Float32Array(n2 * 3), s4 = new Uint16Array(n2 * 4), v4 = new Float32Array(n2 * 4), q;
+        for (q = 0; q < n2 * 3; q++) { pp[q] = P2[q] / 12000; nn[q] = N2[q] / 127; } for (q = 0; q < n2; q++) { s4[q * 4] = j2[q * 2]; s4[q * 4 + 1] = j2[q * 2 + 1]; v4[q * 4] = w2[q] / 255; v4[q * 4 + 1] = 1 - v4[q * 4]; }
+        var g2 = new THREE.BufferGeometry(); g2.setAttribute("position", new THREE.BufferAttribute(pp, 3)); g2.setAttribute("normal", new THREE.BufferAttribute(nn, 3)); g2.setAttribute("color", new THREE.BufferAttribute(new Float32Array(n2 * 3), 3)); g2.setAttribute("skinIndex", new THREE.BufferAttribute(s4, 4)); g2.setAttribute("skinWeight", new THREE.BufferAttribute(v4, 4)); g2.setIndex(new THREE.BufferAttribute(new Uint16Array(raw(E.idx)), 1));
+        g2.userData.zone = new Uint8Array(raw(E.zone)); suitM = new THREE.SkinnedMesh(g2, new THREE.MeshPhongMaterial({ vertexColors: true, skinning: true, shininess: 34, specular: 0x3a4046 })); suitM.frustumCulled = false; body.add(suitM); suitM.bind(skel, m.bindMatrix);
+        // the Dragon Slayer's spines, down his back
+        for (q = 0; q < 9; q++) { var y = 1.40 - q * 0.062, back = 0, i3; for (i3 = 0; i3 < n2; i3 += 3) if (Math.abs(pp[i3 * 3]) < 0.03 && Math.abs(pp[i3 * 3 + 1] - y) < 0.03) back = Math.min(back, pp[i3 * 3 + 2]); var bn = q < 3 ? "spine_03" : q < 6 ? "spine_02" : "pelvis", at = null; D.joints.forEach(function (o) { if (o.n === bn) at = o.at; }); var c = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.1 - Math.abs(q - 3) * 0.007, 5), new THREE.MeshPhongMaterial({ color: 0xe0a934, shininess: 60 })); c.scale.x = 0.45; c.position.set(-at[0], y - at[1], back - 0.03 - at[2]); c.rotation.x = -Math.PI / 2 - 0.55; J[bn].add(c); spines.push(c); }
+      }
+      suitM.visible = true; spines.forEach(function (q) { q.visible = !!S1.spines; });
+      var z = suitM.geometry.userData.zone, col2 = suitM.geometry.attributes.color, a = col2.array, C3 = S1.pal.map(function (h) { return new THREE.Color(h); }); for (var i = 0; i < z.length; i++) { a[i * 3] = C3[z[i]].r; a[i * 3 + 1] = C3[z[i]].g; a[i * 3 + 2] = C3[z[i]].b; } col2.needsUpdate = true;
+    }
     var ank = J.foot_l.position.y + J.calf_l.position.y + J.thigh_l.position.y;   // the hips' joint down to the ankle's
-    return { root: root, tilt: tilt, board: board, body: body, J: J, hip0: J.pelvis.position.y, ank: ank, sole: J.pelvis.position.y + ank - 0.062 };
+    return { wear: wear, root: root, tilt: tilt, board: board, body: body, J: J, hip0: J.pelvis.position.y, ank: ank, sole: J.pelvis.position.y + ank - 0.062 };
   }
   var qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), eA = new THREE.Euler(), vA = new THREE.Vector3();
   function arms(J, lx, lz, le, rx, rz, re) {
@@ -332,6 +371,7 @@
   }
   function poseSit(f) { f.body.rotation.set(0, 0, 0); f.body.position.set(0, -0.62, -0.1); f.hips.position.y = 0.9; f.legL.rotation.set(-0.3, 0, 0.5); f.legR.rotation.set(-0.3, 0, -0.5); f.torso.rotation.set(0, 0, 0); f.armL.rotation.set(0, 0, -0.3); f.armR.rotation.set(0, 0, 0.3); }
   var me = makeKnight(myBoard);
+  me.wear(home.suit);
   me.swords = { l: makeSword(), r: makeSword() }; me.J.hand_l.add(me.swords.l); me.J.hand_r.add(me.swords.r); me.drawn = 0; me.yaw = null;
   // the cut: a bright line left in the wave where the blade's been, lying on the water as it moves
   var CUT = 34, cut = { pts: [], g: new THREE.BufferGeometry(), a: new Float32Array(CUT * 6), c: new Float32Array(CUT * 6) };
@@ -728,7 +768,11 @@
       var head = S.champion() ? "🏆 CHAMPION OF THE BREAK!" : S.advances() ? "THROUGH TO " + SR.roundName(S.round + 1).toUpperCase() + "!" : S.place === 1 ? "YOU WIN THE HEAT" : "OUT IN " + SR.roundName(S.round).toUpperCase();
       h = "<div style='color:#9fb6c8'>" + S.spot.name + " — " + SR.roundName(S.round) + "</div><h1 style='color:#ffd75a'>" + head + "</h1><table>" +
         S.standings.map(function (q, i) { return "<tr" + (q.you ? " class='you'" : "") + "><td>" + (i + 1) + ".</td><td>" + q.name + "</td><td>" + q.a.toFixed(2) + " + " + q.b.toFixed(2) + "</td><td><b>" + q.total.toFixed(2) + "</b></td></tr>"; }).join("") + "</table><div>+" + S.gold + " gold</div>";
-      if (S.champion()) { if (!SR.SPOTS.some(function (q) { return store("surf:champ:" + q.key); })) h += "<div style='color:#8ef0ff'>🔓 New board design: the Champion's Shield</div>"; store("surf:champ:" + S.spot.key, "1"); }
+      if (S.champion()) {
+        var had = PZ.SUITS.concat(PZ.TROPHIES).map(won), first = !SR.SPOTS.some(function (q) { return hasChamp(q.key); }); store("surf:champ:" + S.spot.key, "1");
+        var got = PZ.SUITS.concat(PZ.TROPHIES).filter(function (p, i) { return won(p) && !had[i]; }).map(function (p) { return (p.pal ? "🤿 a wetsuit: " : "🏆 a trophy: ") + p.name; }); if (first) got.push("🎨 a board design: the Champion's Shield");
+        if (got.length) h += "<div style='color:#8ef0ff;margin-top:8px'>" + got.join("<br>") + "<br><small>They're waiting in your house.</small></div>";
+      }
     } else if (S.free) {
       h = "<div style='color:#9fb6c8'>" + S.spot.name + "</div><h1>A good session</h1><p>" + S.wavesRidden + " waves · " + S.barrelsMade + " barrels · " + Math.max(1, Math.round(S.sessionT / 60)) + " min in the water</p>";
     } else {
@@ -738,7 +782,7 @@
     }
     h += "<button class='go' id='again'>Back to the beach</button>";
     resEl.innerHTML = h; resEl.style.display = "flex";
-    document.getElementById("again").onclick = function () { resEl.style.display = "none"; document.getElementById("menu").style.display = "flex"; buildMenu(); };
+    document.getElementById("again").onclick = function () { resEl.style.display = "none"; document.getElementById("menu").style.display = "flex"; buildMenu(); buildHome(); };
   }
 
   // ---------- the board shack ----------
@@ -768,7 +812,7 @@
     shop.at = new THREE.Vector3(11, gy, 80); shop.g.position.copy(shop.at); shop.spin.position.set(-0.62, 0, 0);
     buildShop(); wearBoard(); document.getElementById("menu").style.display = "none"; shopEl.style.display = "flex"; hideHud(true);
   }
-  function hideHud(on) { ["top", "tip", "call", "bar", "meter", "heat", "btns", "knob", "pause"].forEach(function (q) { document.getElementById(q).style.visibility = on ? "hidden" : ""; }); }
+  function hideHud(on) { ["top", "tip", "call", "bar", "meter", "heat", "btns", "knob", "pause", "stick"].forEach(function (q) { document.getElementById(q).style.visibility = on ? "hidden" : ""; }); }
   function closeShop() { camera.clearViewOffset(); scene.remove(shop.g); dropBoard(shop.board); shop = null; me.board.visible = true; me.last = null; hideHud(false); shopEl.style.display = "none"; document.getElementById("menu").style.display = "flex"; }
   document.getElementById("shDone").onclick = closeShop;
   function shopTick(dt) {   // on the sand: him at ease, a hand on his hip, and the board turning slowly beside him
@@ -781,9 +825,92 @@
     skyM.position.copy(camera.position); farSea.position.x = camera.position.x; for (var i = 0; i < rivalsF.length; i++) { rivalsF[i].root.visible = false; nameEls[i].style.display = "none"; }
   }
 
+  // ---------- your house ----------
+  var house = null, hsTab = "suits", trying = null, houseEl = document.getElementById("house");
+  function gilt() { return new THREE.MeshPhongMaterial({ color: 0xe0a934, emissive: 0x3a2604, specular: 0xfff0b0, shininess: 80 }); }
+  function trophy(key, ghost) {   // each on its own little plinth, about 0.36 m tall
+    var g = new THREE.Group(), G = ghost ? new THREE.MeshLambertMaterial({ color: 0x6a5a48, transparent: true, opacity: 0.35 }) : gilt(), D = ghost ? G : new THREE.MeshPhongMaterial({ color: 0x3a2214, shininess: 40 }), W = ghost ? G : new THREE.MeshPhongMaterial({ color: 0xf4ecd8, shininess: 60, specular: 0x999999 });
+    var add = function (geo, m, x, y, z, sx, sy, sz, rx, ry, rz) { var o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.scale.set(sx || 1, sy || sx || 1, sz || sx || 1); o.rotation.set(rx || 0, ry || 0, rz || 0); g.add(o); return o; }, i, a;
+    add(new THREE.BoxGeometry(0.17, 0.05, 0.17), D, 0, 0.025, 0); add(new THREE.BoxGeometry(0.13, 0.04, 0.13), D, 0, 0.07, 0); add(new THREE.CylinderGeometry(0.018, 0.035, 0.05, 10), G, 0, 0.112, 0);
+    var ball = new THREE.SphereGeometry(1, 14, 10), cone = new THREE.ConeGeometry(1, 1, 10);
+    if (key === "acorn") { add(ball, G, 0, 0.21, 0, 0.062, 0.085, 0.062); add(ball, W, 0, 0.262, 0, 0.074, 0.036, 0.074); add(new THREE.CylinderGeometry(0.008, 0.01, 0.04, 6), G, 0, 0.31, 0); for (i = -1; i < 2; i += 2) add(ball, G, i * 0.075, 0.15, 0, 0.05, 0.012, 0.024, 0, 0, i * 0.5); }
+    else if (key === "conch") { for (i = 0; i < 26; i++) { a = i * 0.62; var q = i / 25, r2 = 0.052 * (1 - q); add(ball, i % 2 ? G : W, Math.cos(a) * r2, 0.17 + q * 0.17, Math.sin(a) * r2, 0.05 * (1 - q) + 0.008); } add(cone, G, 0.055, 0.165, 0.03, 0.045, 0.12, 0.03, 0, 0, -1.9); }
+    else if (key === "sun") { add(new THREE.CylinderGeometry(0.062, 0.062, 0.022, 24), G, 0, 0.235, 0, 1, 1, 1, Math.PI / 2); for (i = 0; i < 12; i++) { a = i * Math.PI / 6; add(cone, i % 2 ? W : G, Math.sin(a) * 0.095, 0.235 + Math.cos(a) * 0.095, 0, 0.014, i % 2 ? 0.045 : 0.06, 0.008, 0, 0, -a); } }
+    else if (key === "gull") { add(ball, W, 0, 0.235, 0, 0.032, 0.03, 0.08, 0.35); add(ball, W, 0, 0.268, 0.066, 0.022); add(cone, G, 0, 0.266, 0.1, 0.008, 0.035, 0.008, Math.PI / 2); for (i = -1; i < 2; i += 2) { add(ball, G, i * 0.075, 0.27, -0.005, 0.07, 0.008, 0.032, 0, 0, i * 0.55); add(ball, G, i * 0.165, 0.29, -0.02, 0.055, 0.007, 0.022, 0, i * 0.3, i * -0.2); } add(new THREE.CylinderGeometry(0.006, 0.006, 0.09, 6), G, 0, 0.17, 0); }
+    else if (key === "fang") { for (i = 0; i < 12; i++) { q = i / 11; add(ball, W, 0.055 - Math.cos(q * 1.5) * 0.06 + q * 0.03, 0.145 + Math.sin(q * 1.5) * 0.2, 0, 0.04 * (1 - q) + 0.004); } add(new THREE.TorusGeometry(0.04, 0.01, 8, 18), G, -0.004, 0.148, 0, 1, 1, 1, Math.PI / 2); }
+    else { add(new THREE.TorusGeometry(0.08, 0.026, 10, 26, Math.PI * 1.55), G, 0, 0.23, 0, 1, 1, 1.5, 0, 0, -0.6); add(new THREE.BoxGeometry(0.012, 0.27, 0.004), W, 0.012, 0.26, 0, 1, 1, 1, 0.12, 0, 0.35); add(new THREE.BoxGeometry(0.07, 0.012, 0.012), G, -0.026, 0.355, 0.01, 1, 1, 1, 0, 0, 0.35); }
+    return g;
+  }
+  function buildHouse() {
+    var sc = new THREE.Scene(), g = new THREE.Group(); sc.add(g); sc.background = new THREE.Color(0x120c08);
+    var M = function (c, o) { return new THREE.MeshPhongMaterial(Object.assign({ color: c, shininess: 12, specular: 0x1a140c }, o || {})); }, box = function (x, y, z, w, h, d, m, rz, ry) { var b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.rotation.set(0, ry || 0, rz || 0); g.add(b); return b; };
+    var wood = M(0x7a5532), dark = M(0x4a301c), plaster = M(0xd8c6a2), stone = [M(0x8a8478), M(0x7b766c), M(0x969082)], i, j;
+    for (i = 0; i < 12; i++) box(-3.85 + i * 0.7, -0.03, 0.6, 0.68, 0.06, 5.4, i % 2 ? wood : M(0x6d4a2b));                    // the floor
+    box(0, 1.7, -2, 8.4, 3.4, 0.12, plaster); box(-4.2, 1.7, 0.6, 0.12, 3.4, 5.4, plaster); box(4.2, 1.7, 0.6, 0.12, 3.4, 5.4, plaster);
+    [-4.1, -1.42, 1.42, 4.1].forEach(function (x) { box(x, 1.7, -1.9, 0.18, 3.4, 0.14, dark); }); box(0, 3.3, -1.88, 8.4, 0.2, 0.2, dark); box(0, 0.12, -1.9, 8.4, 0.24, 0.08, dark); for (i = -2; i <= 2; i++) box(i * 1.9, 3.42, 0.6, 0.18, 0.18, 5.4, dark);
+    // the hearth, its mantel the trophy shelf
+    for (j = 0; j < 7; j++) for (i = 0; i < 7; i++) { var hx = -0.93 + i * 0.31 + (j % 2 ? 0.08 : -0.08), hy = 0.12 + j * 0.2; if (Math.abs(hx) < 0.52 && hy < 0.95) continue; if (Math.abs(hx) > 1.08) continue; box(hx, hy, -1.72, 0.3, 0.19, 0.42 + (i * 7 + j * 3) % 5 * 0.012, stone[(i + j * 2) % 3]); }
+    box(0, 0.5, -1.86, 1.1, 1, 0.1, M(0x15100c)); box(0, 1.5, -1.62, 2.5, 0.09, 0.56, dark); box(0, 0.05, -1.35, 1.7, 0.08, 0.5, stone[1]);
+    box(-0.14, 0.14, -1.62, 0.6, 0.1, 0.1, dark, 0.1, 0.3); box(0.12, 0.16, -1.6, 0.6, 0.1, 0.1, dark, -0.12, -0.35);
+    // a window on the sea
+    box(3.0, 1.95, -1.93, 1.5, 1.2, 0.06, dark); box(3.0, 2.2, -1.9, 1.34, 0.62, 0.04, new THREE.MeshBasicMaterial({ color: 0xaed8f4 })); box(3.0, 1.68, -1.9, 1.34, 0.44, 0.04, new THREE.MeshBasicMaterial({ color: 0x3a93b4 })); box(3.0, 1.95, -1.87, 0.05, 1.1, 0.05, dark); box(3.0, 1.95, -1.87, 1.34, 0.05, 0.05, dark);
+    // the rack for boards on the left wall bay, three pairs of pegs
+    var H = { scene: sc, g: g, t: 0, pan: 0, boards: [], cups: [], flames: [] };
+    for (i = 0; i < 3; i++) { var bx = -3.62 + i * 0.86; box(bx, 0.1, -1.72, 0.5, 0.08, 0.34, dark); [-0.2, 0.2].forEach(function (o) { box(bx + o, 1.55, -1.78, 0.035, 0.035, 0.26, dark); }); }
+    var fl = new THREE.MeshBasicMaterial({ color: 0xffa63a, transparent: true, opacity: 0.9 }), fl2 = new THREE.MeshBasicMaterial({ color: 0xffe28a, transparent: true, opacity: 0.95 });
+    for (i = 0; i < 9; i++) { var f = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.4, 7), i % 3 ? fl : fl2); f.position.set((i - 4) * 0.075, 0.3, -1.62 + (i % 2) * 0.06); g.add(f); H.flames.push(f); }
+    H.rug = new THREE.Group(); g.add(H.rug); box(2.35, 0.09, -0.35, 1.25, 0.18, 1.1, dark);   // the dais he stands on
+    // his banner over the hearth
+    H.banner = new THREE.Group(); H.banner.position.set(0, 2.5, -1.84); g.add(H.banner);
+    sc.add(new THREE.HemisphereLight(0xffe9c8, 0x3a2a1c, 0.55)); var key = new THREE.DirectionalLight(0xfff0d8, 0.62); key.position.set(3, 5, 7); sc.add(key); H.glow = new THREE.PointLight(0xff9a3c, 1.1, 7, 1.6); H.glow.position.set(0, 0.7, -1.0); sc.add(H.glow);
+    return H;
+  }
+  function dressHouse() {
+    var H = house, c = new THREE.Color(BD.color(home.rug)), lay = function (into, w, h, z, m) { var q = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.02), m); q.position.z = z; into.add(q); return q; }, i;
+    H.boards.forEach(dropBoard); H.boards = [];
+    home.wall.forEach(function (cfg, i) { if (!cfg) return; var b = makeBoard(cfg), q = b.userData.shape; b.rotation.set(-Math.PI / 2 - 0.05, 0, Math.PI); b.rotation.set(-Math.PI / 2, 0, 0); b.position.set(-3.62 + i * 0.86, 0.15 + (q.len - q.N), -1.78); var holder = new THREE.Group(); holder.add(b); holder.userData.shape = q; b.position.z = 0; holder.position.z = -1.74; H.g.add(holder); H.boards.push(holder); });
+    H.cups.forEach(function (q) { H.g.remove(q); }); H.cups = PZ.TROPHIES.map(function (p, i) { var t = trophy(p.key, !won(p)); t.position.set(-1.0 + i * 0.4, 1.545, -1.58); t.scale.setScalar(p.key === "barrel" ? 1.3 : 1.08); if (p.key === "gull" || p.key === "conch") t.rotation.y = -0.5; H.g.add(t); return t; });
+    while (H.rug.children.length) H.rug.remove(H.rug.children[0]); while (H.banner.children.length) H.banner.remove(H.banner.children[0]);
+    var rm = new THREE.MeshLambertMaterial({ color: c }), trim = new THREE.MeshLambertMaterial({ color: 0xe0b050 }); H.rug.rotation.x = -Math.PI / 2; H.rug.position.set(-0.1, 0.012, 0.35); lay(H.rug, 3.0, 1.9, 0, trim); lay(H.rug, 2.8, 1.7, 0.006, rm); lay(H.rug, 2.5, 1.4, 0.01, trim); lay(H.rug, 2.44, 1.34, 0.014, rm); lay(H.rug, 0.16, 0.9, 0.018, trim); lay(H.rug, 0.9, 0.16, 0.018, trim);
+    lay(H.banner, 0.96, 1.2, 0, trim); lay(H.banner, 0.88, 1.12, 0.006, rm); lay(H.banner, 0.09, 0.7, 0.012, trim); lay(H.banner, 0.56, 0.09, 0.012, trim).position.y = 0.1; [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(function (q) { var a = lay(H.banner, 0.03, 0.13, 0.012, trim), b = lay(H.banner, 0.13, 0.03, 0.012, trim); a.position.x = b.position.x = q[0] * 0.17; a.position.y = b.position.y = 0.1 + q[1] * 0.19; });
+  }
+  function openHouse() {
+    house = buildHouse(); dressHouse(); trying = null; house.scene.add(me.root); me.board.visible = false; me.wear(home.suit); hsTab = "suits"; houseList();
+    document.getElementById("menu").style.display = "none"; houseEl.style.display = "block"; hideHud(true); camera.clearViewOffset(); camera.fov = 46; camera.updateProjectionMatrix(); house.cam = new THREE.Vector3(0, 1.55, 4.6); house.look = new THREE.Vector3(0, 1.3, -1.5);
+  }
+  function closeHouse() { camera.clearViewOffset(); me.wear(home.suit); scene.add(me.root); me.board.visible = true; me.last = null; house.g.traverse(function (o) { if (o.geometry) o.geometry.dispose(); }); house = null; houseEl.style.display = "none"; hideHud(false); document.getElementById("menu").style.display = "flex"; buildHome(); }
+  document.getElementById("hsDone").onclick = closeHouse;
+  [["tSuits", "suits"], ["tWall", "wall"], ["tShelf", "shelf"], ["tRoom", "room"]].forEach(function (q) { document.getElementById(q[0]).onclick = function () { hsTab = q[1]; if (trying) { trying = null; me.wear(home.suit); } houseList(); }; });
+  function note(a, b) { document.getElementById("hsName").textContent = a; document.getElementById("hsNote").textContent = b || ""; }
+  function houseList() {
+    [["tSuits", "suits"], ["tWall", "wall"], ["tShelf", "shelf"], ["tRoom", "room"]].forEach(function (q) { document.getElementById(q[0]).className = hsTab === q[1] ? "sel" : ""; });
+    var L = document.getElementById("hsList"), item = function (h, sel, lock, fn) { var d = document.createElement("div"); d.className = "it" + (sel ? " sel" : "") + (lock ? " lock" : ""); d.innerHTML = h; d.onclick = fn; L.appendChild(d); }; L.innerHTML = ""; L.scrollLeft = 0;
+    if (hsTab === "suits") { if (!trying) note("Your house", "Wetsuits are won in contest Finals. Tap a locked one to try it on.");
+      PZ.SUITS.forEach(function (p) { var ok = won(p), dots = p.pal ? "<span class='dotrow'>" + [1, 0, 2, 3].map(function (z) { return "<i style='background:#" + ("00000" + p.pal[z].toString(16)).slice(-6) + "'></i>"; }).join("") + "</span>" : "";
+        item(dots + (ok ? "" : "🔒 ") + p.name + "<small>" + (ok ? p.key === home.suit ? "wearing it" : "tap to wear" : p.how) + "</small>", (trying || home.suit) === p.key, !ok, function () { me.wear(p.key); if (ok) { trying = null; home.suit = p.key; keepHome(); note(p.name, p.pal ? "Suited up. You'll surf in it." : "Back in his armour."); } else { trying = p.key; note(p.name, "Just trying it on: " + p.how + " to keep it."); } houseList(); }); });
+    } else if (hsTab === "wall") { note("The board rack", "Hang up any board you've made: make it in the board shack, then hang it here.");
+      home.wall.forEach(function (c, i) { item("Peg " + (i + 1) + "<small>" + (c ? BD.shape(c.shape).name + " · tap to take it down" : "empty · tap to hang your board") + "</small>", !!c, false, function () { home.wall[i] = c ? null : JSON.parse(JSON.stringify(myBoard)); keepHome(); dressHouse(); houseList(); }); });
+    } else if (hsTab === "shelf") { note("The mantel", PZ.TROPHIES.filter(won).length + " of " + PZ.TROPHIES.length + " trophies · " + slain() + " Barrel Dragons slain");
+      PZ.TROPHIES.forEach(function (p) { item((won(p) ? "🏆 " : "🔒 ") + p.name + "<small>" + p.how + "</small>", won(p), !won(p), function () { note(p.name, won(p) ? "Won." : "To win it: " + p.how + "."); }); });
+    } else { note("Your colours", "For the rug and the banner over the hearth.");
+      BD.COLORS.forEach(function (q) { var d = document.createElement("div"); d.className = "sw" + (q[0] === home.rug ? " sel" : ""); d.style.cssText = "flex:0 0 34px;background:#" + ("00000" + q[2].toString(16)).slice(-6); d.onclick = function () { home.rug = q[0]; keepHome(); dressHouse(); houseList(); }; L.appendChild(d); }); }
+  }
+  function houseTick(dt) {
+    var H = house, J = me.J, i, n; H.t += dt; var t = H.t;
+    H.flames.forEach(function (f, i) { var k = 0.75 + 0.35 * Math.sin(t * (7 + i) + i * 2) + 0.2 * Math.sin(t * 13 + i); f.scale.set(0.8 + 0.2 * k, k * (1 - Math.abs(i - 4) * 0.12), 1); f.position.y = 0.2 + f.scale.y * 0.17; }); H.glow.intensity = 1.05 + 0.18 * Math.sin(t * 9) + 0.12 * Math.sin(t * 17);
+    // the camera goes to what you're looking at
+    var w = window.innerWidth, h = window.innerHeight, up = w < h, to = { suits: [2.0, 1.4, 3.0, 2.15, 1.05], wall: [-2.4, 1.5, 3.1, -2.7, 1.08], shelf: [0, 1.85, 1.35, 0, 1.55], room: [0, 2.0, 4.9, 0, 0.95] }[hsTab], z = to[2] + (up ? 1.8 : 0), k = 1 - Math.exp(-4 * dt);
+    H.cam.lerp(tmpF.set(to[0], to[1], z), k); H.look.lerp(tmpR.set(to[3], to[4], -1.2), k); camera.position.copy(H.cam); camera.lookAt(H.look); camera.setViewOffset(w, h, 0, document.getElementById("hsBar").offsetHeight * 0.42, w, h);   // (clear of the bar)
+    me.root.visible = true; me.root.position.set(2.35, 0.13, -0.35); me.root.rotation.set(0, hsTab === "suits" ? t * 0.55 : -0.35, 0); me.tilt.rotation.set(0, 0, 0); me.tilt.position.set(0, 0, 0); me.body.position.set(0, 0, 0); me.body.rotation.set(0, 0, 0); J.pelvis.position.set(0, me.hip0, 0);
+    for (n in J) J[n].rotation.set(0, 0, 0); arms(J, 0.08, 0.2, -0.25, 0.08, -0.2, -0.25); J.spine_03.rotation.x = 0.015 * Math.sin(t * 1.6); J.Head.rotation.y = 0.12 * Math.sin(t * 0.5); J.cape.rotation.x = 0.05; J.cape2.rotation.x = 0.04;
+    ["l", "r"].forEach(function (q) { me.swords[q].visible = false; });
+  }
+
   // ---------- the loop ----------
   function toast(t) { var e = document.createElement("div"); e.className = "hud"; e.style.cssText = "left:50%;transform:translateX(-50%);bottom:16px;background:rgba(3,12,22,.85);border:1px solid #ffd75a;color:#ffe9a8;padding:9px 16px;border-radius:9px;font-size:14px;font-weight:700"; e.textContent = t; document.body.appendChild(e); setTimeout(function () { e.remove(); }, 5000); }
+  var slainSeen = 0;
   function start() {
+    slainSeen = 0;
     S = new SR.Surf(); S.sens = sens; S.bd = BD.shape(myBoard.shape); camera.fov = 58; camera.updateProjectionMatrix(); buildShore(spotKey); S.begin(spotKey, mode);
     S.spray = function (x, y, z, n) { if (!S.W) return; for (var i = 0; i < n; i++) puff(C(S.W, x, y, z), rv3(4).setY(2 + Math.random() * 4), 0.7, 0.9); };
     camInit = false; seen = 0; resultsShown = false;
@@ -794,10 +921,12 @@
     requestAnimationFrame(frame);
     var dt = Math.min(0.05, (now - last) / 1000); last = now;
     rot.style.display = "";
+    if (house) { houseTick(dt); renderer.render(house.scene, camera); return; }
     if (shop) { shopTick(dt); renderer.render(scene, camera); return; }
     if (!S) { renderer.render(scene, camera); return; }
     if (running) {
       var done = S.tick(dt, readPad());
+      if (S.dragons > slainSeen) { store("surf:slain", "" + (slain() + S.dragons - slainSeen)); slainSeen = S.dragons; if (slain() === 10) toast("🏆 Ten dragons slain: the Dragon's Fang is on your mantel"); }
       if (S.dragons > 0 && !store("surf:dragon")) { store("surf:dragon", "1"); toast("🔓 New board design: Dragon Scales"); }
       if (S.phase === "results" && !resultsShown && S.resT > 1.2) { resultsShown = true; showResults(); running = false; }
       draw(dt); hud(dt);

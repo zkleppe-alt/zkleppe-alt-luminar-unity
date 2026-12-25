@@ -11,3 +11,7 @@ Play it: https://raw.githack.com/zkleppe-alt/zkleppe-alt-luminar-unity/main/Web/
 
 Turn the phone sideways. Left thumb anywhere on the left half is the stick; the four buttons are RIDE (JUMP once you're up), STALL, GRAB, TRICK.
 The menu has the how-to. Progress (champion trophies, best scores) is kept in the browser.
+
+**Prizes and the house.** `prizes.js` lists the wetsuits and trophies and how each is won (the same list as `LuminarSurfPrizes.cs`);
+`suit.js` is the wetsuit mesh, made by `Tools/art/knight_suit.py`. The house (suits, board rack, mantel, colours) is kept in the
+browser as `surf:home`, Finals won as `surf:champ:<break>`, Barrel Dragons as `surf:slain`.

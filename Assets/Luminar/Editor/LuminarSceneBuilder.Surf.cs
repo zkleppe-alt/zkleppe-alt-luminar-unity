@@ -1,3 +1,4 @@
+using System.IO;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -94,6 +95,51 @@ public static partial class LuminarSceneBuilder
             if (h.piv != "shield" && h.piv != "shieldMount") continue;
             foreach (Transform t in go.GetComponentsInChildren<Transform>(true)) if (t.name == n) t.gameObject.SetActive(false);
         }
+        Wetsuit(go, d);
         return go;
+    }
+
+    // his wetsuit (a contest prize): Art/Knight/suit.bytes on the same bones, a submesh for each printed panel; off until he's won one
+    static void Wetsuit(GameObject go, HData d)
+    {
+        string src = $"{KnightDir}/suit.bytes"; if (!File.Exists(src)) return;
+        SkinnedMeshRenderer body = null; foreach (var q in go.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (q.bones != null && q.bones.Length == d.bones.Count) { body = q; break; }
+        if (body == null) return;
+        Mesh mesh;
+        using (var br = new BinaryReader(new MemoryStream(File.ReadAllBytes(src))))
+        {
+            if (new string(br.ReadChars(4)) != "LUMS") return;
+            int nv = (int)br.ReadUInt32(), nt = (int)br.ReadUInt32(); var cnt = new int[6]; for (int i = 0; i < 6; i++) cnt[i] = (int)br.ReadUInt32();
+            Vector3 V3() => new Vector3(br.ReadSingle(), br.ReadSingle(), br.ReadSingle());
+            var v = new Vector3[nv]; var n = new Vector3[nv]; var bw = new BoneWeight[nv];
+            for (int i = 0; i < nv; i++) v[i] = V3(); for (int i = 0; i < nv; i++) n[i] = V3();
+            for (int i = 0; i < nv; i++) { bw[i].boneIndex0 = br.ReadInt32(); bw[i].boneIndex1 = br.ReadInt32(); bw[i].boneIndex2 = br.ReadInt32(); bw[i].boneIndex3 = br.ReadInt32(); }
+            for (int i = 0; i < nv; i++) { bw[i].weight0 = br.ReadSingle(); bw[i].weight1 = br.ReadSingle(); bw[i].weight2 = br.ReadSingle(); bw[i].weight3 = br.ReadSingle(); }
+            mesh = new Mesh { name = "Knight's Wetsuit", vertices = v, normals = n, boneWeights = bw, subMeshCount = 6 };
+            for (int s = 0; s < 6; s++) { var t = new int[cnt[s] * 3]; for (int i = 0; i < t.Length; i++) t[i] = br.ReadInt32(); mesh.SetTriangles(t, s); }
+        }
+        var sg = new GameObject("Wetsuit"); sg.transform.SetParent(go.transform, false); sg.transform.SetParent(body.transform.parent, true);
+        var bones = body.bones; var bp = new Matrix4x4[bones.Length]; for (int i = 0; i < bones.Length; i++) bp[i] = bones[i].worldToLocalMatrix * sg.transform.localToWorldMatrix;
+        mesh.bindposes = bp; mesh.RecalculateBounds(); string path = $"{KnightDir}/GeneratedHero/Wetsuit.asset"; EnsureFolder($"{KnightDir}/GeneratedHero"); if (AssetDatabase.LoadAssetAtPath<Mesh>(path) != null) AssetDatabase.DeleteAsset(path); AssetDatabase.CreateAsset(mesh, path);
+        var smr = sg.AddComponent<SkinnedMeshRenderer>(); smr.sharedMesh = mesh; smr.bones = bones; smr.rootBone = bones[0]; smr.localBounds = new Bounds(bones[0].InverseTransformPoint(go.transform.position + Vector3.up * 0.9f), Vector3.one * 4f);
+        var pal = LuminarSurfPrizes.Suits[2].pal; var ms = new Material[6]; for (int i = 0; i < 6; i++) ms[i] = Mat("Wetsuit " + i, pal[i]); smr.sharedMaterials = ms; smr.enabled = false;
+        // all of the armour but the helm and its plume comes off with it on
+        var off = new List<Renderer>(); int k = 0;
+        foreach (HMesh h in d.meshes)
+        {
+            string n = $"Hero {k++} {h.part}"; if (h.piv == "bone:Head") continue;
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true)) if (r.name == n) off.Add(r);
+        }
+        // the Dragon Slayer's spines, seated on his back and split over three bones so they bend with him
+        var spines = new List<Renderer>(); Material gold = Mat("Wetsuit Spines", new Color(0.88f, 0.66f, 0.20f)); Vector3[] pts = mesh.vertices;
+        for (int i = 0; i < 9; i++)
+        {
+            float y = 1.40f - i * 0.062f, back = 0f, s = 0.055f - Mathf.Abs(i - 3) * 0.004f; foreach (Vector3 q in pts) if (Mathf.Abs(q.x) < 0.03f && Mathf.Abs(q.y - y) < 0.03f && q.z < back) back = q.z;
+            string bone = i < 3 ? "spine_03" : i < 6 ? "spine_02" : "pelvis"; int bi = d.bones.FindIndex(q => q.name == bone); if (bi < 0) continue;
+            var c = GameObject.CreatePrimitive(PrimitiveType.Cube); c.name = "Spine"; Object.DestroyImmediate(c.GetComponent<Collider>());
+            c.transform.position = go.transform.TransformPoint(new Vector3(0f, y, back - 0.008f)); c.transform.rotation = go.transform.rotation * Quaternion.Euler(45f, 0f, 0f); c.transform.localScale = new Vector3(0.014f, s, s);
+            c.transform.SetParent(bones[bi], true); var cr = c.GetComponent<Renderer>(); cr.sharedMaterial = gold; cr.enabled = false; spines.Add(cr);
+        }
+        var w = go.AddComponent<LuminarWetsuit>(); w.suit = smr; w.armour = off.ToArray(); w.spines = spines.ToArray();
     }
 }

@@ -41,6 +41,7 @@ def rigid(p):
     if p.startswith("half:"): return J.index("half_" + p[-1])
     return J.index({"handL": "hand_l", "handR": "hand_r", "capeP": "cape"}.get(p, p))
 tex = {f"tex{i}": np.asarray(Image.open(os.path.join(K, f"hero_tex{i}.png")).convert("RGB")) / 255.0 for i in range(3)}
+meshes.sort(key=lambda q: q["piv"] != "bone:Head")      # the helm and plume first: with a wetsuit on, that's all he keeps
 total = sum(len(m["t"]) for m in meshes if not m["piv"].startswith("shield")); V, C, W, T = [], [], [], []; base = 0
 for m in meshes:
     if m["piv"].startswith("shield") or not len(m["t"]): continue
@@ -66,12 +67,13 @@ for m in meshes:
     _, near = cKDTree(v).query(nv, k=1)
     V.append(nv); C.append(col[near]); W.append(w[near]); T.append(nt + base); base += len(nv)
     print(m["kind"], m["piv"], m["part"], m["map"], "centre", v.mean(0).round(2), len(t), "->", len(nt), col.mean(0).round(2))
+head = sum(len(T[i]) for i, q in enumerate([q for q in meshes if not q["piv"].startswith("shield") and len(q["t"])]) if q["piv"] == "bone:Head")
 V, C, W, T = map(np.concatenate, (V, C, W, T))
 V = V * [-1, 1, 1]; T = T[:, ::-1]                       # Unity's left hand to three's right
 two = np.argsort(-W, 1)[:, :2]; w0 = np.take_along_axis(W, two, 1); w0 = w0[:, 0] / np.maximum(w0.sum(1), 1e-6)
 assert len(V) < 65536
 e = lambda a: base64.b64encode(a.tobytes()).decode()
-js = dict(joints=[dict(n=n, p=J.index(par[n]) if n in par else -1, at=[round(float(-at[n][0]), 4), round(float(at[n][1]), 4), round(float(at[n][2]), 4)]) for n in J],
+js = dict(head=int(head), joints=[dict(n=n, p=J.index(par[n]) if n in par else -1, at=[round(float(-at[n][0]), 4), round(float(at[n][1]), 4), round(float(at[n][2]), 4)]) for n in J],
           pos=e(np.round(V * 12000).astype("<i2")), col=e(np.clip(C * 255, 0, 255).astype("u1")), ji=e(two.astype("u1")), jw=e((w0 * 255).astype("u1")), idx=e(T.astype("<u2")))
 open(os.path.join(R, "Web/surf/knight.js"), "w").write("// the game's knight, slimmed down (Tools/art/knight_web.py)\nwindow.KNIGHT = " + json.dumps(js) + ";\n")
-print("verts", len(V), "tris", len(T), "height", V[:, 1].min().round(3), V[:, 1].max().round(3))
+print("helm", head, "verts", len(V), "tris", len(T), "height", V[:, 1].min().round(3), V[:, 1].max().round(3))
