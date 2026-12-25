@@ -45,6 +45,8 @@ public sealed class LuminarDuelist
         var g = LuminarCharger.Shield(under, a, b, true); if (c == null) return g; var s = new LuminarHuntArt.Shape(); foreach (var q in c.d) s.Box(Rgb(b), new Vector3(-q[0] * 1.1f, q[1] * 1.1f + 0.02f, 0.078f - 0.45f * q[0] * q[0]), new Vector3(q[2] * 1.1f, q[3] * 1.1f, 0.03f), new Vector3(0, 0, -q[4])); LuminarHuntArt.Put("Crest", g.transform, s.Mesh("Crest")); return g;   // (its left is our right: Unity's axes are the browser's mirrored)
     }
 
+    // left as a shadow while he's between you and the camera (the melee)
+    bool veiled; public void Veil(bool on) { if (veiled == on) return; veiled = on; foreach (var root in new[] { rig.transform, sword, shield }) if (root != null) foreach (var r in root.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = on ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly : UnityEngine.Rendering.ShadowCastingMode.On; }
     public void Show(bool on) { rig.gameObject.SetActive(on); if (sword != null) sword.gameObject.SetActive(on); if (shield != null) shield.gameObject.SetActive(on); }
     public void Stand() { fallen = landed = false; feet[0] = feet[1] = null; rock = jolt = back = 0f; rig.pose = LuminarRig.Pose.Duel; rig.flail = 0f; stop = said = puffed = false; if (trail != null) trail.Clear(); rig.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0)); }
 

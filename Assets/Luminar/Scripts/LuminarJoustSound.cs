@@ -12,5 +12,5 @@ public sealed class LuminarJoustSound : MonoBehaviour
     void Awake() { for (int i = 0; i < voices.Length; i++) voices[i] = Source("Voice " + i); march = Loop("lances-at-noon"); murmur = Loop("murmur"); }
     public void Play(string n, float volume, float rate = 1f) { var c = Clip(n); if (c == null) return; var a = voices[voice = (voice + 1) % voices.Length]; a.clip = c; a.volume = volume; a.pitch = rate; a.Play(); }
     public void Hoof(float volume, bool slow) => Play("hoof" + (1 + hoof++ % 3), volume, Random.Range(0.92f, 1.08f) * (slow ? 0.8f : 1f));
-    public void Tick(bool on, bool closing, float noise, float dt) { float k = 1f - Mathf.Exp(-3f * dt); bool ring = LuminarDuel.Running; march.volume += ((ring ? 0f : on ? closing ? 0.12f : 0.34f : 0.14f) - march.volume) * k; murmur.volume += ((ring ? 0f : on ? 0.3f + 0.35f * noise : 0.16f) - murmur.volume) * k; }
+    public void Tick(bool on, bool closing, float noise, float dt) { float k = 1f - Mathf.Exp(-3f * dt); bool ring = LuminarDuel.Running || LuminarMelee.Running; march.volume += ((ring ? 0f : on ? closing ? 0.12f : 0.34f : 0.14f) - march.volume) * k; murmur.volume += ((ring ? 0f : on ? 0.3f + 0.35f * noise : 0.16f) - murmur.volume) * k; }
 }

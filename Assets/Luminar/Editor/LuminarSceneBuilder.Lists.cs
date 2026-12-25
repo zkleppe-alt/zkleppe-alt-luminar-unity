@@ -15,7 +15,7 @@ public static partial class LuminarSceneBuilder
 {
     public const string ListsScene = "StormgateLists";
 
-    [MenuItem("Luminar/31. Build Stormgate's Lists (the joust and the duel)", priority = 31)]
+    [MenuItem("Luminar/31. Build Stormgate's Lists (the joust, the duel and the melee)", priority = 31)]
     public static void BuildStormgateLists()
     {
         if (!TmpReady()) return;
@@ -141,6 +141,13 @@ public static partial class LuminarSceneBuilder
         var gTalk = new GameObject("Talk"); gTalk.transform.SetParent(godric.transform, false); var gp = gTalk.AddComponent<LuminarUsePoint>(); gp.action = LuminarUsePoint.ActionKind.Talk; gp.label = "Godric, Master-at-Arms (the duel)"; gp.reach = 2.6f; gp.lines = new[] { "This is the ring." }; gp.custom = duel;
         var after = new GameObject("After the Duel"); after.transform.SetParent(root, false); after.transform.SetPositionAndRotation(new Vector3(-16.6f, 0.05f, 73.4f), Quaternion.Euler(0, 300f, 0)); duel.knightReturn = after.transform;
 
+        // the melee, in the same ring: eight stand-ins, and Wynn and Tobin waiting by the gate for a third
+        var melee = new GameObject("The Melee").AddComponent<LuminarMelee>(); melee.transform.SetParent(root, false); melee.transform.position = duel.transform.position; melee.crowd = duel.crowd; melee.rigs = new LuminarRig[8];
+        for (int i = 0; i < 8; i++) { var q = i == 0 ? SurfHero("You (in the melee)", false) : Npc(i < 3 ? "Your Friend " + i : "Their Man " + (i - 2), Vector3.zero, null, 1f, "knight"); var col = q.GetComponent<Collider>(); if (col != null) Object.DestroyImmediate(col); q.transform.SetParent(root, false); melee.rigs[i] = q.GetComponent<LuminarRig>(); }
+        var wynn = Npc("Wynn", new Vector3(-18.4f, 0, 69.2f), null, 1f, "peasantF"); wynn.transform.SetParent(root, true); wynn.transform.rotation = Quaternion.Euler(0, 80f, 0); var tobin = Npc("Tobin", new Vector3(-19.0f, 0, 67.8f), null, 1.06f, "soldier"); tobin.transform.SetParent(root, true); tobin.transform.rotation = Quaternion.Euler(0, 60f, 0);
+        var wTalk = new GameObject("Talk"); wTalk.transform.SetParent(wynn.transform, false); var wp = wTalk.AddComponent<LuminarUsePoint>(); wp.action = LuminarUsePoint.ActionKind.Talk; wp.label = "Wynn (the melee)"; wp.reach = 2.6f; wp.lines = new[] { "We need a third!" }; wp.custom = melee;
+        var afterM = new GameObject("After the Melee"); afterM.transform.SetParent(root, false); afterM.transform.SetPositionAndRotation(new Vector3(-16.6f, 0.05f, 70.0f), Quaternion.Euler(0, 250f, 0)); melee.knightReturn = afterM.transform;
+
         // the herald, the way back to the city, the knight
         var herald = Npc("The Herald", new Vector3(-6f, 0, 71f), null, 1f, "soldier"); herald.transform.SetParent(root, true); herald.transform.rotation = Quaternion.Euler(0, 150f, 0);
         Prim(PrimitiveType.Cylinder, "Herald's Trumpet", herald.transform, herald.transform.position + new Vector3(0.25f, 1.35f, -0.2f), new Vector3(0.05f, 0.35f, 0.05f), goldM, Quaternion.Euler(70, 0, 0));
@@ -163,12 +170,12 @@ public static partial class LuminarSceneBuilder
         knight.enemy = null; knight.showDebugHud = false;
         var interactor = knight.gameObject.AddComponent<LuminarInteractor>(); interactor.walls = 1 << cWall; knight.interactions = interactor;
         Wire(knight, new List<LuminarClaw>(), cWall); knight.enemy = null;
-        interactor.points = new[] { hp, gp, exit };
+        interactor.points = new[] { hp, gp, wp, exit };
         new GameObject("Luminar Game (save)").AddComponent<LuminarGame>();
         BuildHud(knight, interactor, null);
         var place = root.gameObject.AddComponent<LuminarPlace>(); place.placeName = "The Lists of Stormgate"; place.radius = 110f;
         Save(scene, ListsScene);
-        Debug.Log("[Luminar] Stormgate's lists built: the tilt, the stands, the royal box, the quintain, the herald and the joust, and the ring with Godric and the duel.");
+        Debug.Log("[Luminar] Stormgate's lists built: the tilt, the stands, the royal box, the quintain, the herald and the joust, and the ring with Godric (the duel) and Wynn (the melee).");
     }
 
     public const string ListsGateWorld = "The Lists Gate (Stormgate)";

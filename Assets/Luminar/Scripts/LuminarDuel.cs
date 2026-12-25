@@ -47,7 +47,7 @@ public sealed class LuminarDuel : MonoBehaviour, ILuminarTalk
     // ---------- Godric ----------
     public void Talk(LuminarInteractor actor)
     {
-        if (phase != Phase.Off || me == null) return; knight = actor != null ? actor.GetComponent<LuminarKnight>() : LuminarKnight.Main; if (knight == null) return;
+        if (phase != Phase.Off || me == null || LuminarMelee.Running) return; knight = actor != null ? actor.GetComponent<LuminarKnight>() : LuminarKnight.Main; if (knight == null) return;
         actor.Say("Godric, Master-at-Arms", new[] { Beat(4) ? "The King's own sword! They still talk about it in the barracks. Who's next?" : "This is the ring. Blunted swords, best of three falls, and you shake hands after.", "A strong arm wins a scrap. A patient eye wins a duel. Watch where he's guarding, and watch where he's going to strike." }, OpenPick);
     }
     void OpenPick() { DressMe(); me.Show(false); phase = Phase.Pick; Running = true; if (knight != null && knight.interactions != null) knight.interactions.ExternalLock = true; Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
@@ -81,7 +81,7 @@ public sealed class LuminarDuel : MonoBehaviour, ILuminarTalk
     void Update()
     {
         float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f); Running = phase != Phase.Off; cheer *= Mathf.Exp(-0.7f * dt); noise += (Mathf.Clamp01(cheer + (phase == Phase.Fight ? 0.08f : 0f)) - noise) * Mathf.Min(1f, dt * 5f); hurt *= Mathf.Exp(-4f * dt);
-        if (crowd != null && crowdY != null && (Running || Time.frameCount % 3 == 0)) for (int i = 0; i < crowd.Length; i++) { var p = crowd[i].localPosition; p.y = crowdY[i] + Mathf.Max(0f, Mathf.Sin(Time.time * (2f + noise * 7f) + i * 1.7f)) * (0.03f + noise * 0.26f); crowd[i].localPosition = p; }
+        if (crowd != null && crowdY != null && !LuminarMelee.Running && (Running || Time.frameCount % 3 == 0)) for (int i = 0; i < crowd.Length; i++) { var p = crowd[i].localPosition; p.y = crowdY[i] + Mathf.Max(0f, Mathf.Sin(Time.time * (2f + noise * 7f) + i * 1.7f)) * (0.03f + noise * 0.26f); crowd[i].localPosition = p; }
         sound.Tick(Running, phase == Phase.Fight, noise, dt); TickBits(dt * slow); if (phase == Phase.Off) return; var kb = Keyboard.current; var pad = Gamepad.current;
         if (phase == Phase.Pick) { if ((kb != null && kb.escapeKey.wasPressedThisFrame) || (pad != null && pad.buttonEast.wasPressedThisFrame)) ClosePick(); return; }
         pt += dt; if (hold > 0f) hold -= dt; else slow = Mathf.Min(1f, slow + dt * 6f);

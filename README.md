@@ -1361,6 +1361,33 @@ One against one, on foot, blunted swords, best of three falls. The ring is west 
 
 **Rebuild:** menu 31.
 
+## The melee: the same ring (`LuminarMelee`, `LuminarMeleeRules`, menu 31)
+
+You and two friends against a whole company, all at once, until one side is down. Wynn waits by the ring's gate for a third. The same rules play on a phone in `Web/melee` (identical over 100 battles).
+
+The swordplay is the duel's (`LuminarDuelist` poses everyone). What's new:
+
+- **Your mark:** you face one foe at a time (the yellow bar). E or the right mouse button (X) turns you to another.
+- **From behind:** a foe busy with your friend can't see you coming: no block, and half as much damage again.
+- **Guarding** turns you to meet whoever is about to strike you, from any side. Two blows never land on you at the same instant, and foes circle round to where you can see them.
+- **Rally:** R (Y), once parries, hits and downed foes have filled it. Friends heal, the fallen get up, and foes within 3.4 m reel.
+- **Falling:** a friend who's still standing pulls you up, once.
+
+**Companies:** the Barracks Yard (practice), the Apprentices (3), the Red Company (4, with Brannoc), the Violet Order (4, with Isolde), the King's Guard (5, with Ser Lionel). Rewards: 30/60/100/200 gold and 40/70/100/160 XP the first time, a third after. Beating the King's Guard sets `melee:champion`.
+
+**The career:** three stars each (win; without being knocked down; without calling a rally), ranks, four friends to choose two from (Tobin, Wynn, Osric, Brother Anselm) and five banners. You carry the duel's sword and crest. Flags: `melee:beat:<n>`, `melee:star:<n>:<0..2>`, `melee:friendA/friendB=<i>`, `melee:banner=<i>`.
+
+**Checked by playing it out** 150 times per company with model players (percentage won):
+
+| Player | Apprentices | Red Company | Violet Order | King's Guard |
+|---|---|---|---|---|
+| Swinging at anything | 100% | 0% | 0% | 0% |
+| A first-timer | 100% | 54% | 14% | 1% |
+| Getting the hang of it | 100% | 93% | 83% | 47% |
+| Good | 100% | 100% | 100% | 100% |
+
+"Shoulder to Shoulder" and the rally horn are made by `Tools/audio/melee.py`. **Rebuild:** menu 31.
+
 `Web/nozoom.js` keeps the phone games from zooming on an iPhone (Safari reads two thumbs as a pinch). Every page in `Web` loads it.
 
 ## Ironhold Keep's war table: Lumenfyre (in place of Vanquish)
@@ -1489,7 +1516,7 @@ Checked against both on Dec 24, 2026. The world, the ten towns, every dungeon, n
 - **Pastimes and mini-games:**
   - the lyre's songwriter and songbook (the lyre and the bard's hymns are in); snares (the campfire, the hunt and cooking are in);
   - Stormgate's Lumenfyre pavilion and the Lumenfyre Cup (the game is at every inn and Ironhold's war table now);
-  - the lists' other contests (melee, the Grand Tournament; the joust, the duel, the steeplechase and the surf's first stage are in).
+  - the lists' other contests (the Grand Tournament; the joust, the duel, the melee, the steeplechase and the surf's first stage are in).
 - **The Tower School:** Mario's lessons (Greek, Church History) and the Spear of Phineas; the full Bible reader, the library and codex.
 - **The after-game:**
   - Sir Aldric at home; the Demon Hunt, the bounties and the Pretender King;
