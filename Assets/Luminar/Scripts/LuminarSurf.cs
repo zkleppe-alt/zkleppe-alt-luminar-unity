@@ -562,8 +562,8 @@ public sealed class LuminarSurf : MonoBehaviour
         else
         {   // on the wave: close behind and outside him, backing off as the wave gets bigger, and round the front of a thrown lip
             bool inWipe = ph == S.Phase.Wipe;
-            float rx = inWipe ? R.fallX : R.x, rz = R.ZOf(R.s), ry = S.Height(w, rx, rz), air = R.air != null ? Mathf.Max(0f, R.air.y - ry) : 0f, big = Mathf.Clamp(w.A0 / 3.4f, 0.9f, 1.5f), ahead = 4.2f * LipVis(w) * Mathf.Clamp01((6.5f - rx) / 3f);
-            p = C(w, rx - 6.2f * big + ahead, ry * 0.5f + 1.7f + 0.5f * big + air * 0.5f, rz * 0.45f + w.F * 0.55f + 5.6f * big); l = C(w, rx + 4.2f, ry * 0.75f + 0.9f + air * 0.8f, rz - 1f);
+            float rx = inWipe ? R.fallX : R.x, rz = R.ZOf(R.s), ry = S.Height(w, rx, rz), air = R.air != null ? Mathf.Max(0f, R.air.y - ry) : 0f, big = Mathf.Clamp(Mathf.Sqrt(w.A0 / 4.5f), 0.9f, 1.2f), ahead = 4.2f * LipVis(w) * Mathf.Clamp01((6.5f - rx) / 3f);
+            p = C(w, rx - 4.6f * big + ahead, ry * 0.72f + 1.4f + air * 0.5f, rz * 0.8f + w.F * 0.2f + 3.4f * big); l = C(w, rx + 3f, ry * 0.8f + 1.7f + air * 0.8f, rz - 1f);
             if (ph == S.Phase.Pop) { p = C(w, R.x - 4.5f, 2.6f, w.F + 7.5f); l = C(w, R.x + 3f, 1.8f, 1f); }
             p.y = Mathf.Max(p.y, R.SeaHeight(p.x, p.z) + 0.8f);
             // in the barrel: in behind him, looking out of the mouth
@@ -645,7 +645,7 @@ public sealed class LuminarSurf : MonoBehaviour
         var ph = R.phase; int P_ = R.Pending;
         float left = Mathf.Max(0f, (R.heat ? S.HeatTime : S.SessionTime) - R.sessionT);
         Fill(new Rect(520, 20, 880, ph == S.Phase.Ride ? 92 : 64), new Color(0.03f, 0.08f, 0.14f, 0.72f));
-        string top = R.free ? (R.wavesRidden > 0 ? "WAVE " + R.wavesRidden : R.spot.name.ToUpper()) + (R.W != null ? "   ·   " + S.Feet(R.W) + " FT" : "") + (R.tube > 0 ? $"   ·   <color=#8ef0ff><b>BARREL {R.tube:0.0}s</b></color>" : "") : (R.heat ? $"<b>{S.RoundName(R.round).ToUpper()}</b>   ·   {(int)left / 60}:{(int)left % 60:00}" : $"<b>{R.score}</b> GRACE   ·   WAVES {R.wavesRidden}/{S.Waves}   ·   {(int)left / 60}:{(int)left % 60:00}") + (P_ > 0 ? $"   ·   <color=#fff2c8><b>+{P_}{(R.combo.Count > 1 ? " ×" + R.Mult : "")}</b></color>" : "") + (R.tube > 0 ? $"   ·   <color=#8ef0ff><b>BARREL {R.tube:0.0}s</b></color>" : "");
+        string top = R.free ? (R.wavesRidden > 0 ? "WAVE " + R.wavesRidden : R.spot.name.ToUpper()) + (R.W != null ? "   ·   " + S.Feet(R.W) + " FT, " + S.Knights(R.W) : "") + (R.tube > 0 ? $"   ·   <color=#8ef0ff><b>BARREL {R.tube:0.0}s</b></color>" : "") : (R.heat ? $"<b>{S.RoundName(R.round).ToUpper()}</b>   ·   {(int)left / 60}:{(int)left % 60:00}" : $"<b>{R.score}</b> GRACE   ·   WAVES {R.wavesRidden}/{S.Waves}   ·   {(int)left / 60}:{(int)left % 60:00}") + (P_ > 0 ? $"   ·   <color=#fff2c8><b>+{P_}{(R.combo.Count > 1 ? " ×" + R.Mult : "")}</b></color>" : "") + (R.tube > 0 ? $"   ·   <color=#8ef0ff><b>BARREL {R.tube:0.0}s</b></color>" : "");
         GUI.Label(new Rect(540, 28, 840, 40), top, label);
         if (ph == S.Phase.Ride)
         {

@@ -7,17 +7,20 @@
   function angD(a) { a = (a + PI) % TAU; if (a < 0) a += TAU; return a - PI; }
   function sign(v) { return v > 0 ? 1 : v < 0 ? -1 : 0; }
 
+  var KNIGHT = 1.8;   // the game's knight, to the top of his helm (LuminarScale.KnightHeight): every wave is sized in knights
+  function knights(w) { var n = Math.round(w.A0 / KNIGHT * 2) / 2; return n + (n === 1 ? " KNIGHT" : " KNIGHTS"); }
   var SPOTS = [
     { key: "thornwood", name: "Thornwood Rivermouth", feel: "soft sandbar peaks, lefts and rights, a good place to learn",
-      dir: 0, steep: 0.4, a0Min: 1.7, a0Max: 2.7, fMin: 5.6, fMax: 6.4, hollow: 0.2, peelMin: 5.6, peelMax: 6.6, durMin: 14, durMax: 19, approach: 6, lull: 20, gap: 9, jitter: 14, purse: 0.6, sections: 1.2, waveK: 0.65, setMin: 3, setMax: 5 },
+      dir: 0, steep: 0.4, a0Min: 1.3 * KNIGHT, a0Max: 1.9 * KNIGHT, fMin: 6.6, fMax: 7.6, hollow: 0.2, peelMin: 5.6, peelMax: 6.6, durMin: 14, durMax: 19, approach: 6, lull: 20, gap: 9, jitter: 14, purse: 0.6, sections: 1.2, waveK: 0.65, setMin: 3, setMax: 5 },
     { key: "saltmere", name: "Saltmere Point", feel: "a long right peeling off the Gull Head, hollow on the bigger sets",
-      dir: 1, steep: 0.7, a0Min: 2.8, a0Max: 4.3, fMin: 6.2, fMax: 7.4, hollow: 0.6, peelMin: 6.5, peelMax: 8, durMin: 19, durMax: 26, approach: 6, lull: 24, gap: 10, jitter: 4, purse: 1, sections: 1, waveK: 1, setMin: 3, setMax: 5 },
+      dir: 1, steep: 0.7, a0Min: 2.1 * KNIGHT, a0Max: 3.1 * KNIGHT, fMin: 8, fMax: 9.6, hollow: 0.6, peelMin: 6.5, peelMax: 8, durMin: 19, durMax: 26, approach: 6, lull: 24, gap: 10, jitter: 4, purse: 1, sections: 1, waveK: 1, setMin: 3, setMax: 5 },
     { key: "sunfall", name: "Sunfall Reef", feel: "a fast, hollow left over the atoll's coral pass",
-      dir: -1, steep: 0.95, a0Min: 3.4, a0Max: 4.8, fMin: 6.0, fMax: 7.0, hollow: 0.9, peelMin: 7.4, peelMax: 8.6, durMin: 16, durMax: 22, approach: 6, lull: 24, gap: 10, jitter: 3, purse: 1.5, sections: 0.5, waveK: 1.15, setMin: 3, setMax: 5 },
+      dir: -1, steep: 0.95, a0Min: 2.6 * KNIGHT, a0Max: 3.5 * KNIGHT, fMin: 7.8, fMax: 9, hollow: 0.9, peelMin: 7.4, peelMax: 8.6, durMin: 16, durMax: 22, approach: 6, lull: 24, gap: 10, jitter: 3, purse: 1.5, sections: 0.5, waveK: 1.15, setMin: 3, setMax: 5 },
     { key: "mistral", name: "Mistral Bluffs", feel: "the big-wave point under Mistral's cliffs",
-      dir: 1, steep: 0.75, a0Min: 5.4, a0Max: 7.8, fMin: 9, fMax: 11, hollow: 0.45, peelMin: 6.6, peelMax: 7.6, durMin: 22, durMax: 30, approach: 7, lull: 34, gap: 13, jitter: 8, purse: 1.8, sections: 1.6, waveK: 1.35, setMin: 3, setMax: 5 }
+      dir: 1, steep: 0.75, a0Min: 4.2 * KNIGHT, a0Max: 5.8 * KNIGHT, fMin: 12.4, fMax: 15, hollow: 0.45, peelMin: 6.6, peelMax: 7.6, durMin: 22, durMax: 30, approach: 7, lull: 34, gap: 13, jitter: 8, purse: 1.8, sections: 1.6, waveK: 1.35, setMin: 3, setMax: 5 }
   ];
   function spotFor(k) { for (var i = 0; i < SPOTS.length; i++) if (SPOTS[i].key === k) return SPOTS[i]; return SPOTS[1]; }
+  function climb(d) { return d < 9.5 ? d : 9.5 + (d - 9.5) * 0.3; }   // (the giants' faces are long, but he mustn't be stranded at the bottom of one)
   var SET_SIZE = [0.88, 0.94, 1.06, 0.97, 0.92];
   var TIERS = [
     { min: 16000, name: "✝ THE NARROW WAY", gold: 400, sp: 1, xp: 120, col: "#8ef0ff", line: "You walked where few dare ride." },
@@ -113,6 +116,7 @@
   P.Ax = function (xx) { return amp(this.W, xx); };
   P.HAt = function (xx, z) { return height(this.W, xx, z); };
   P.ZOf = function (ss) { return zFace(this.W, ss, this.x); };
+  P.knights = function () { return this.W ? knights(this.W) : ""; };
   P.feet = function () { return this.W ? Math.round(this.W.A0 * 3.28) : 0; };
   P.LipR = function (xx) { return lipROf(this.W, xx); };
   P.LipOpen = function () { return this.partT > 0 ? 1 : lipOpenOf(this.W); };
@@ -267,7 +271,7 @@
   P.take = function (w) {
     this.W = w; this.popX = this.px; this.x = w.dir * (this.px - w.curlX()); this.s = clamp(1 - (w.crestZ - this.pz) / w.F, 0.1, 0.95);
     this.commit = null; this.offer = null; this.Covered = false; this.warned = false; this.phase = "pop"; this.popT = 0; this.popRing = 1; this.wavesRidden++; this.rideStart = this.score;
-    this.call(Math.round(w.A0 * 3.28) + " FT" + (w.hollow ? ", AND HOLLOW" : ""), "#fff2c8");
+    this.call(Math.round(w.A0 * 3.28) + " FT, " + knights(w) + " HIGH" + (w.hollow ? ", AND HOLLOW" : ""), "#fff2c8");
     var rv = this.riderOn(w); if (!rv) return;
     if (rv.t < 1.2) { rv.state = 2; rv.px = w.curlX() + w.dir * rv.x; rv.pz = w.crestZ - w.F * 0.4; rv.w = null; this.call(rv.name + " pulls back: your wave", "#cfe0ff"); }
     else if (!this.interfered) { this.interfered = true; this.call("INTERFERENCE! — " + rv.name + " was on it. Your second-best wave counts half", "#e0563a"); }
@@ -395,7 +399,7 @@
   };
   P.endWave = function () { this.bank("RODE IT OUT"); this.phase = "kick"; this.kickT = 1.2; };
   P.ride = function (dt, p) {
-    var W = this.W, A = this.Ax(this.x) / W.A0, F = W.F, face = Math.sqrt(F * F + W.A0 * W.A0) * 0.9, peel = W.curlSpeed();   // (face: how far it is up the face, so a big wave takes longer to climb)
+    var W = this.W, A = this.Ax(this.x) / W.A0, F = W.F, face = climb(Math.sqrt(F * F + W.A0 * W.A0) * 0.9), peel = W.curlSpeed();   // (face: how far it is up the face, so a big wave takes longer to climb)
     var specialGo = this.meter >= 1 && ((p.grab && (p.trick || p.trickHeld)) || (p.trick && p.grabHeld));
     var a = this.air;
     if (a) {
@@ -511,7 +515,7 @@
     }
     this.pumpPulse = this.loading ? Math.min(1, this.load / 0.5) : Math.max(0, this.pumpPulse - dt * 4);
     if (this.loading && !p.rideHeld) { this.loading = false; if (!this.Covered) { this.leap(); return; } }
-    this.stall = p.stallHeld; var st = steepAt(W, this.x), big = clamp(Math.sqrt(W.A0 / 3.4), 0.85, 1.35), steep = A * (0.8 + 0.55 * st * this.s) * big, near = Math.exp(-Math.max(0, this.x) / 10);
+    this.stall = p.stallHeld; var st = steepAt(W, this.x), big = clamp(Math.sqrt(W.A0 / 4.5), 0.85, 1.35), steep = A * (0.8 + 0.55 * st * this.s) * big, near = Math.exp(-Math.max(0, this.x) / 10);
     this.v += (-Math.sin(this.th) * 9.5 * steep + 3.2 * near * A - (this.v - 4) * 0.35 - (this.stall && !this.Covered ? 6 : 0) - this.rail * this.rail * Math.max(0, this.v - 3) * 0.3) * dt;
     // the wave looks after you: hands off, he keeps pace just ahead of the curl; steering, a push if it's about to catch you
     // (STALL in the barrel: he sits deep and stays there; let go and he comes out)

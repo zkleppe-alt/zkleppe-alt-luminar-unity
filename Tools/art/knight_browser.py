@@ -29,9 +29,35 @@ def qm(q):
 PV = D["pivots"]
 def to_knight(m, V):
     """a rigid piece's points, from its joint's frame into the knight's"""
-    if m["piv"] == "root": return V
+    if m["piv"] not in PV: return V      # (a piece on a bone was captured in his own space)
     P = PV[m["piv"]]
     return (qm(P["q"]) @ (V * P["s"]).T).T + P["p"]
+
+def bone_of(V):
+    """The browser hangs each finished plate from the BONE under it (armor.js onBones), which the capture wrote down only as
+    "root". Which bone, from where the piece sits at rest; "half:" is a pauldron, which takes 0.6 of the arm's turn."""
+    x, y, z = V.mean(0); s = "l" if x > 0 else "r"; ax = abs(x)
+    if y > 1.36 and ax < 0.16: return "bone:Head"
+    if ax > 0.19 and y > 1.12: return ("half:" if ax > 0.255 or y > 1.355 else "bone:") + "upperarm_" + s
+    if ax > 0.19 and y > 0.87: return "bone:lowerarm_" + s
+    return "bone:pelvis"
+
+BI = {b["name"]: i for i, b in enumerate(D["bones"])}
+def spine_follow(rec):
+    """The browser hangs the tabard 0.9 from the hips, all the way up: fine for a man standing straight, but when he bends (a
+    crouch, a slide, a surfboard) his chest comes through it. Above the belt that share goes to the spine, by height; at rest
+    nothing moves."""
+    y = rec["v"][:, 1]; a = np.clip((y - 0.95) / 0.17, 0, 1); b = np.clip((y - 1.12) / 0.18, 0, 1)
+    pel = (rec["bi"] == BI["pelvis"]) & (rec["bw"] > 0); held = (rec["bw"] * pel).sum(1)
+    go = (held > 0.6) & (a > 0) & (rec["part"] != "")     # (only the tabard's pieces; the body and plate keep their own)
+    if not go.any(): return
+    W = np.zeros((len(y), len(D["bones"])))
+    for k in range(4): np.add.at(W, (np.arange(len(y)), rec["bi"][:, k]), rec["bw"][:, k])
+    W[go, BI["pelvis"]] -= held[go] * a[go]
+    W[go, BI["spine_02"]] += held[go] * a[go] * (1 - b[go]); W[go, BI["spine_03"]] += held[go] * a[go] * b[go]
+    bi = np.argsort(-W, 1)[:, :4]; bw = np.take_along_axis(W, bi, 1); bw /= np.maximum(bw.sum(1, keepdims=True), 1e-9)
+    rec["bi"] = np.where(go[:, None], bi, rec["bi"]).astype(np.int32); rec["bw"] = np.where(go[:, None], bw, rec["bw"]).astype(np.float32)
+    rec["followed"] = int(go.sum())
 
 meshes = []
 for m in D["meshes"]:
@@ -40,6 +66,7 @@ for m in D["meshes"]:
     rec = dict(kind=m["kind"], part=m["part"] or "", mtype=m["mtype"], col=m["col"], two=m["side"] == 2, map=m.get("map") or "")
     rec["uv"] = dec(m["uv"], np.float32).reshape(-1, 2) if "uv" in m else None
     rec["c3"] = dec(m["c3"], np.float32).reshape(-1, 3) if ("c3" in m and m.get("vc")) else None
+    if m["kind"] == "rigid" and m["piv"] == "root": m["piv"] = bone_of(V)
     if m["kind"] == "rigid":
         P = PV.get(m["piv"]); R = qm(P["q"]) if P else np.eye(3)
         rec["v"] = to_knight(m, V); rec["n"] = (R @ dec(m["n"], np.float32).reshape(-1, 3).T).T
@@ -47,6 +74,7 @@ for m in D["meshes"]:
     else:
         rec["v"] = V; rec["n"] = None; rec["piv"] = ""
         rec["bi"] = dec(m["bi"], np.uint16).reshape(-1, 4).astype(np.int32); rec["bw"] = dec(m["bw"], np.float32).reshape(-1, 4)
+        spine_follow(rec)
     rec["t"] = I
     meshes.append(rec)
 

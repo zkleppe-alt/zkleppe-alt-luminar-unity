@@ -91,7 +91,8 @@
 <div id="res" style="display:none"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="rules.js?v=4"></script>
+<script src="rules.js?v=5"></script>
+<script src="knight.js?v=4"></script>
 <script>
 (function () {
   var SR = window.SurfRules, S = null, spotKey = "saltmere", mode = -2, running = false;
@@ -183,10 +184,70 @@
   function puffsTick(dt) { [puffs, gold].forEach(function (l) { l.forEach(function (p) { if (p.life <= 0) return; p.life -= dt; p.m.position.addScaledVector(p.v, dt); p.v.y -= 6 * dt; p.v.multiplyScalar(1 - dt * 1.2); var f = Math.max(0, p.life / p.max); p.m.scale.setScalar(p.size * 1.7 * (0.5 + 1.1 * (1 - f)) * Math.min(1, f * 2) + 0.001); if (p.life <= 0) p.m.visible = false; }); }); }
   function rv3(n) { return new THREE.Vector3((Math.random() - .5) * n, (Math.random() - .5) * n, (Math.random() - .5) * n); }
 
+  // a board: 2.3 m, drawn-in nose, squash tail, a stringer down the middle, three fins
+  function makeBoard(col) {
+    var g = new THREE.Group(), mt = new THREE.MeshLambertMaterial({ color: col }), st = new THREE.MeshLambertMaterial({ color: 0xb23a2c });
+    var e = new THREE.BoxGeometry(1, 1, 1, 6, 1, 20), p = e.attributes.position;
+    var half = function (z) { return z > 0 ? 0.305 * Math.pow(Math.max(0, 1 - Math.pow(z / 1.18, 2.3)), 0.75) + 0.008 : 0.305 * (1 - 0.5 * Math.pow(-z / 1.12, 2.6)); };
+    var rock = function (z) { return 0.13 * Math.pow(Math.max(0, z - 0.3) / 0.9, 2) + 0.03 * Math.pow(Math.max(0, -z - 0.5) / 0.6, 2); };
+    for (var i = 0; i < p.count; i++) { var u = p.getX(i) * 2, z = (p.getZ(i) + 0.5) * 2.3 - 1.12; p.setXYZ(i, u * half(z), (p.getY(i) > 0 ? 0.088 - 0.02 * Math.pow(u, 4) : 0.018 + 0.028 * Math.pow(u, 4)) + rock(z), z); }
+    e.computeVertexNormals(); g.add(new THREE.Mesh(e, mt));
+    [[0.045, 0.02, 1.15, 0, -0.3], [0.05, 0.02, 0.34, 0, 0.62], [0.24, 0.02, 0.05, 0, 0.68]].forEach(function (q) { var s = new THREE.Mesh(new THREE.BoxGeometry(q[0], q[1], q[2]), st); s.position.set(q[3], (q[4] > 0 ? 0.088 : 0.084) + rock(q[4]), q[4]); if (q[4] > 0) s.rotation.x = -0.1; g.add(s); });   // a stringer, and the cross on the nose
+    [[0, -0.95], [0.16, -0.78], [-0.16, -0.78]].forEach(function (q) { var f = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.14, 0.13), st); f.position.set(q[0], -0.05, q[1]); g.add(f); });
+    return g;
+  }
+
+  // you: the game's own knight (knight.js, from the same model the Unity game uses), 1.8 m to the top of his helm
+  function makeKnight(boardCol) {
+    var D = window.KNIGHT, raw = function (s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
+    var P = new Int16Array(raw(D.pos)), C8 = new Uint8Array(raw(D.col)), JI = new Uint8Array(raw(D.ji)), JW = new Uint8Array(raw(D.jw)), n = P.length / 3, i;
+    var pos = new Float32Array(n * 3), col = new Float32Array(n * 3), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
+    for (i = 0; i < n * 3; i++) { pos[i] = P[i] / 12000; col[i] = Math.min(1, C8[i] / 255 * 1.25 + 0.03); }   // (lifted a little: no shine in this light, so the steel would read dull)
+    for (i = 0; i < n; i++) { si[i * 4] = JI[i * 2]; si[i * 4 + 1] = JI[i * 2 + 1]; sw[i * 4] = JW[i] / 255; sw[i * 4 + 1] = 1 - sw[i * 4]; }
+    var g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    g.setAttribute("skinIndex", new THREE.BufferAttribute(si, 4)); g.setAttribute("skinWeight", new THREE.BufferAttribute(sw, 4)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(raw(D.idx)), 1)); g.computeVertexNormals();
+    var root = new THREE.Group(), tilt = new THREE.Group(), body = new THREE.Group(), J = {}, bones = []; root.add(tilt); tilt.add(body);
+    var board = makeBoard(boardCol); tilt.add(board);
+    D.joints.forEach(function (j) { var b = new THREE.Bone(), a = j.p < 0 ? [0, 0, 0] : D.joints[j.p].at; b.position.set(j.at[0] - a[0], j.at[1] - a[1], j.at[2] - a[2]); (j.p < 0 ? body : bones[j.p]).add(b); bones.push(b); J[j.n] = b; });
+    var m = new THREE.SkinnedMesh(g, new THREE.MeshPhongMaterial({ vertexColors: true, skinning: true, side: THREE.DoubleSide, shininess: 28, specular: 0x30343c })); m.frustumCulled = false;
+    body.add(m); root.updateMatrixWorld(true); m.bind(new THREE.Skeleton(bones)); scene.add(root);
+    var ank = J.foot_l.position.y + J.calf_l.position.y + J.thigh_l.position.y;   // the hips' joint down to the ankle's
+    return { root: root, tilt: tilt, board: board, body: body, J: J, hip0: J.pelvis.position.y, ank: ank, sole: J.pelvis.position.y + ank - 0.062 };
+  }
+  var qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), eA = new THREE.Euler(), vA = new THREE.Vector3();
+  function arms(J, lx, lz, le, rx, rz, re) {
+    J.upperarm_l.rotation.set(lx, 0, lz); J.lowerarm_l.rotation.set(le, 0, 0); J.upperarm_r.rotation.set(rx, 0, rz); J.lowerarm_r.rotation.set(re, 0, 0);
+    J.half_l.quaternion.identity().slerp(J.upperarm_l.quaternion, 0.6); J.half_r.quaternion.identity().slerp(J.upperarm_r.quaternion, 0.6);   // the pauldrons go part of the way
+  }
+  function knightStand(f, crouch, facing, t) {   // side-on over the stringer, feet flat and wide, front shoulder and eyes down the line
+    var J = f.J, c = Math.min(1.3, crouch), n = facing < 0 ? 1 : -1, b = 0.42 + 0.5 * c, w = 0.36 + 0.1 * c, low = 0;   // n: which of his sides is toward the nose (+1 his left)
+    f.body.rotation.set(0, facing, 0); f.body.position.set(0, 0.09, 0);
+    J.pelvis.rotation.set(0.1 + 0.1 * c, 0.25 * n, 0);
+    [["l", 1], ["r", -1]].forEach(function (q) {
+      var th = J["thigh_" + q[0]], ca = J["calf_" + q[0]], ft = J["foot_" + q[0]], front = q[1] === n;
+      th.rotation.set(-b - 0.12, 0, q[1] * w); ca.rotation.set(2 * b - (front ? 0.06 : -0.04), 0, 0);
+      qA.copy(J.pelvis.quaternion).multiply(th.quaternion).multiply(ca.quaternion); qB.setFromEuler(eA.set(0, front ? 0.45 * n : 0.05 * n, 0)); ft.quaternion.copy(qA.invert().multiply(qB));   // the sole stays flat on the deck
+      vA.copy(ft.position).applyQuaternion(ca.quaternion).add(ca.position).applyQuaternion(th.quaternion).add(th.position).applyQuaternion(J.pelvis.quaternion); low = Math.min(low, vA.y);
+    });
+    J.pelvis.position.set(0, -low + f.sole, 0);
+    J.spine_02.rotation.set(0.1 + 0.2 * c, 0.2 * n, 0); J.spine_03.rotation.set(0.06 + 0.12 * c, 0.2 * n, 0); J.Head.rotation.set(-0.12 - 0.2 * c, 0.75 * n, 0);
+    var s = 0.08 * Math.sin(t * 2), s2 = 0.08 * Math.sin(t * 2.3), F = [-0.35, 1.05 + s, -0.35], B = [0.1, 1.2 + s2, -0.5];
+    if (n > 0) arms(J, F[0], F[1], F[2], B[0], -B[1], B[2]); else arms(J, B[0], B[1], B[2], F[0], -F[1], F[2]);
+    J.cape.rotation.set(0.45 + 0.08 * Math.sin(t * 5.1), 0, -n * (0.45 + 0.1 * Math.sin(t * 6.3))); J.cape2.rotation.set(0.2 + 0.16 * Math.sin(t * 5.1 - 1), 0, -n * (0.2 + 0.2 * Math.sin(t * 6.3 - 1.1)));   // out behind him on the wind
+  }
+  function knightPaddle(f, t, stroke) {
+    var J = f.J, a = t * (stroke ? 6 : 1.2), k = stroke ? 1.2 : 0.5;
+    f.body.rotation.set(Math.PI / 2, 0, 0); f.body.position.set(0, 0.25, -0.98); J.pelvis.position.set(0, f.hip0, 0); J.pelvis.rotation.set(0, 0, 0);
+    J.spine_02.rotation.set(-0.14, 0, 0); J.spine_03.rotation.set(-0.16, 0, 0.05 * Math.sin(a)); J.Head.rotation.set(-0.7, 0, 0);
+    ["l", "r"].forEach(function (q, i) { J["thigh_" + q].rotation.set(0.04, 0, i ? -0.05 : 0.05); J["calf_" + q].rotation.set(0.1, 0, 0); J["foot_" + q].rotation.set(0.9, 0, 0); });
+    arms(J, -1.7 - k * Math.sin(a), 0.3, -0.35, -1.7 + k * Math.sin(a), -0.3, -0.35);
+    J.cape.rotation.set(-0.08, 0, 0); J.cape2.rotation.set(0.03 * Math.sin(t * 2), 0, 0);
+  }
+
   // a surfer: root (place, slope) → tilt (lean, spin) → board + body
   function makeSurfer(skin, shirt, shorts, boardCol) {
     var root = new THREE.Group(), tilt = new THREE.Group(); root.add(tilt);
-    var board = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.08, 2.1), new THREE.MeshLambertMaterial({ color: boardCol })); board.position.y = 0.04; tilt.add(board);
+    var board = makeBoard(boardCol); tilt.add(board);
     var body = new THREE.Group(); tilt.add(body);
     var L = function (w, h, dd, col) { var mm = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), new THREE.MeshLambertMaterial({ color: col })); return mm; };
     var hips = new THREE.Group(); body.add(hips); hips.position.y = 0.9;
@@ -201,20 +262,22 @@
     scene.add(root);
     return { root: root, tilt: tilt, board: board, body: body, hips: hips, legL: legL, legR: legR, torso: torso, armL: armL, armR: armR };
   }
-  function poseStand(f, crouch, facing, t) {   // side-on, knees bent, arms out
+  function poseStand(f, crouch, facing, t) { if (f.J) knightStand(f, crouch, facing, t); else folkStand(f, crouch, facing, t); }
+  function posePaddle(f, t, stroke) { if (f.J) knightPaddle(f, t, stroke); else folkPaddle(f, t, stroke); }
+  function folkStand(f, crouch, facing, t) {   // side-on, knees bent, arms out
     f.body.rotation.set(0, facing, 0); f.body.position.set(0, 0.08, 0);
     f.hips.position.y = 0.9 - 0.12 - 0.25 * crouch; f.legL.rotation.set(0, 0, 0.35 + 0.3 * crouch); f.legR.rotation.set(0, 0, -0.35 - 0.3 * crouch);
     f.legL.position.x = -0.13; f.legR.position.x = 0.13;
     f.torso.rotation.set(0.25 + 0.35 * crouch, 0, 0);
     f.armL.rotation.set(0, 0, -1.2 + 0.15 * Math.sin(t * 2)); f.armR.rotation.set(0, 0, 1.2 + 0.15 * Math.sin(t * 2.3));
   }
-  function posePaddle(f, t, stroke) {   // lying along the board, arms going round
+  function folkPaddle(f, t, stroke) {   // lying along the board, arms going round
     f.body.rotation.set(Math.PI / 2, 0, 0); f.body.position.set(0, 0.18, -0.55);
     f.hips.position.y = 0; f.legL.rotation.set(0, 0, 0.05); f.legR.rotation.set(0, 0, -0.05); f.torso.rotation.set(0, 0, 0);
     var a = t * (stroke ? 6 : 1.2); f.armL.rotation.set(Math.PI + 1.2 * Math.sin(a), 0, 0); f.armR.rotation.set(Math.PI - 1.2 * Math.sin(a), 0, 0);
   }
   function poseSit(f) { f.body.rotation.set(0, 0, 0); f.body.position.set(0, -0.62, -0.1); f.hips.position.y = 0.9; f.legL.rotation.set(-0.3, 0, 0.5); f.legR.rotation.set(-0.3, 0, -0.5); f.torso.rotation.set(0, 0, 0); f.armL.rotation.set(0, 0, -0.3); f.armR.rotation.set(0, 0, 0.3); }
-  var me = makeSurfer(0xd8a880, 0xc8ccd8, 0x3a4a6e, 0xf4dc98);
+  var me = makeKnight(0xf6e6b4);
   var rivalsF = [makeSurfer(0xc99870, 0x3a7a3a, 0x2a2a2a, 0x8ccbea), makeSurfer(0xe0b090, 0xb84a3a, 0x203050, 0xeaa08c), makeSurfer(0xa87858, 0x6a3a9a, 0x2a2a2a, 0xb0dc8c)];
   var nameEls = rivalsF.map(function () { var e = document.createElement("div"); e.className = "hud"; e.style.cssText = "font-size:11px;font-weight:700;text-shadow:0 1px 3px #000;transform:translate(-50%,-100%);display:none"; document.body.appendChild(e); return e; });
 
@@ -485,9 +548,9 @@
       p.y = Math.max(p.y, S.seaHeight(p.x, -p.z) + 1.4); camT = 0;
       if (S.commit) { var cd = S.commit.dir; p = U(S.px - cd * 3, 3.4, S.pz - 10); l = U(S.px + cd * 2, 1.6, S.pz + 4); }   // from the beach side, the swell rising behind you
     } else {
-      var rx = ph === "wipe" ? S.fallX : S.x, rz = S.ZOf(S.s), ry = SR.height(w, rx, rz), air = S.air ? Math.max(0, S.air.y - ry) : 0, big = Math.min(1.5, Math.max(0.9, w.A0 / 3.4));
+      var rx = ph === "wipe" ? S.fallX : S.x, rz = S.ZOf(S.s), ry = SR.height(w, rx, rz), air = S.air ? Math.max(0, S.air.y - ry) : 0, big = Math.min(1.2, Math.max(0.9, Math.sqrt(w.A0 / 4.5)));
       var ahead = 4.2 * lipVis(w) * Math.min(1, Math.max(0, (6.5 - rx) / 3));   // (round the front of a thrown lip, never behind it)
-      p = C(w, rx - 6.2 * big + ahead, ry * 0.5 + 1.7 + 0.5 * big + air * 0.5, rz * 0.45 + w.F * 0.55 + 5.6 * big); l = C(w, rx + 4.2, ry * 0.75 + 0.9 + air * 0.8, rz - 1);
+      p = C(w, rx - 4.6 * big + ahead, ry * 0.72 + 1.4 + air * 0.5, rz * 0.8 + w.F * 0.2 + 3.4 * big); l = C(w, rx + 3, ry * 0.8 + 1.7 + air * 0.8, rz - 1);
       if (ph === "pop") { p = C(w, S.x - 4.5, 2.6, w.F + 7.5); l = C(w, S.x + 3, 1.8, 1); }
       p.y = Math.max(p.y, S.seaHeight(p.x, -p.z) + 0.8);
       camT = Math.max(0, Math.min(1, camT + (S.tube > 0 && ph === "ride" ? dt * 1.8 : -dt * 1.6))); var e = camT * camT * (3 - 2 * camT);
@@ -509,7 +572,7 @@
     if (S.callSerial !== seen) { seen = S.callSerial; callEl.textContent = S.free ? S.lastCall.replace(/ \+\d+( ×\d+)?$/, "").replace(/ — lost \d+$/, "") : S.lastCall; callEl.style.color = S.lastCallCol; callEl.style.opacity = 1; callT = 1.6; }
     if (callT > 0) { callT -= dt; if (callT <= 0) callEl.style.opacity = 0; }
     var left = Math.max(0, (S.heat ? SR.HEAT_TIME : SR.SESSION_TIME) - S.sessionT), mm = Math.floor(left / 60), ss = Math.floor(left % 60), P = S.pending();
-    topText.innerHTML = S.free ? (S.wavesRidden ? "WAVE " + S.wavesRidden : S.spot.name.toUpperCase()) + (S.W ? " · " + S.feet() + " FT" : "") + (S.tube > 0 ? " · <b style='color:#8ef0ff'>BARREL " + S.tube.toFixed(1) + "s</b>" : "") : (S.heat ? "<b>" + SR.roundName(S.round).toUpperCase() + "</b>" : "<b>" + S.score + "</b> GRACE · WAVES " + S.wavesRidden + "/" + SR.WAVES) + " · " + mm + ":" + (ss < 10 ? "0" : "") + ss +
+    topText.innerHTML = S.free ? (S.wavesRidden ? "WAVE " + S.wavesRidden : S.spot.name.toUpperCase()) + (S.W ? " · " + S.feet() + " FT, " + S.knights() : "") + (S.tube > 0 ? " · <b style='color:#8ef0ff'>BARREL " + S.tube.toFixed(1) + "s</b>" : "") : (S.heat ? "<b>" + SR.roundName(S.round).toUpperCase() + "</b>" : "<b>" + S.score + "</b> GRACE · WAVES " + S.wavesRidden + "/" + SR.WAVES) + " · " + mm + ":" + (ss < 10 ? "0" : "") + ss +
       (P > 0 ? " · <b style='color:#fff2c8'>+" + P + (S.combo.length > 1 ? " ×" + S.mult() : "") + "</b>" : "") + (S.tube > 0 ? " · <b style='color:#8ef0ff'>BARREL " + S.tube.toFixed(1) + "s</b>" : "");
     speedBar.style.width = (S.phase === "ride" ? Math.min(1, S.v / 17) * 100 : 0) + "%"; document.getElementById("mph").textContent = S.phase === "ride" ? "SPEED " + Math.round(S.v * 2.24) + " mph" : ""; speedBar.style.background = S.v > 11 ? "#8ef0ff" : S.v > 6 ? "#5fd36a" : "#e0a040";
     meterEl.style.height = Math.min(1, S.meter) * 100 + "%"; meterEl.style.background = S.meter >= 1 ? (Math.sin(S.t * 8) > 0 ? "#fff6c0" : "#ffc84a") : "#ffc84a";

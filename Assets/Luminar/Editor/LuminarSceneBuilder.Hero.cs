@@ -167,8 +167,17 @@ public static partial class LuminarSceneBuilder
             bones[i].rotation = root.rotation * d.bones[i].q;
         }
 
+        var halves = new List<Transform>(); var halfOf = new List<Transform>(); var halfByName = new Dictionary<string, Transform>();
         Transform Piv(string n)
         {
+            if (n.StartsWith("bone:") && byName.TryGetValue(n.Substring(5), out Transform onBone)) return onBone;   // the plate rides the bone under it
+            if (n.StartsWith("half:") && byName.TryGetValue(n.Substring(5), out Transform arm))                       // a pauldron: part of the arm's turn
+            {
+                if (halfByName.TryGetValue(n, out Transform hj)) return hj;
+                hj = new GameObject("Half " + arm.name).transform; hj.SetParent(arm.parent, false);
+                hj.position = arm.position; hj.rotation = arm.rotation;
+                halfByName[n] = hj; halves.Add(hj); halfOf.Add(arm); return hj;
+            }
             switch (n)
             {
                 case "hips": return rig.hips;
@@ -223,6 +232,7 @@ public static partial class LuminarSceneBuilder
             piv.Add(pivot); bon.Add(b); off.Add(Quaternion.Inverse(pivot.rotation) * b.rotation);
         }
         var wear = root.gameObject.AddComponent<LuminarBody>();
+        wear.halves = halves.ToArray(); wear.halfOf = halfOf.ToArray(); wear.halfRest = halfOf.ConvertAll(t => t.localRotation).ToArray();
         wear.rig = rig; wear.pivots = piv.ToArray(); wear.bones = bon.ToArray(); wear.offsets = off.ToArray();
         if (byName.TryGetValue("pelvis", out Transform pel)) { wear.pelvis = pel; wear.pelvisInHips = rig.hips.InverseTransformPoint(pel.position); }
         AssetDatabase.SaveAssets();

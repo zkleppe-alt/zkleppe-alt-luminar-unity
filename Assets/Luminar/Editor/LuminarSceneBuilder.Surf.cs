@@ -44,10 +44,10 @@ public static partial class LuminarSceneBuilder
         var sea = Prim(PrimitiveType.Plane, "The Far Sea", new Vector3(0, -0.06f, 120f), new Vector3(100f, 1f, 100f), seaM);
         // the board and the knight's stand-in (LuminarSurf lays him down to paddle and stands him up to ride)
         var boardGo = new GameObject("Surfboard"); boardGo.transform.SetParent(root, false);
-        var deck = Prim(PrimitiveType.Capsule, "Deck", new Vector3(0, 0.03f, 0), new Vector3(0.52f, 1.05f, 0.08f), boardM, boardGo.transform); deck.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+        var deck = Prim(PrimitiveType.Capsule, "Deck", new Vector3(0, 0.03f, 0), new Vector3(0.61f, 1.15f, 0.08f), boardM, boardGo.transform); deck.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
         Prim(PrimitiveType.Cube, "Stripe", new Vector3(0, 0.075f, 0), new Vector3(0.06f, 0.01f, 1.8f), stripe, boardGo.transform);
         Prim(PrimitiveType.Cube, "Fin", new Vector3(0, -0.08f, -0.8f), new Vector3(0.02f, 0.18f, 0.16f), boardM, boardGo.transform);
-        var me = Npc("You (surfing)", Vector3.zero, null, 1f, "knight"); { var col = me.GetComponent<Collider>(); if (col != null) Object.DestroyImmediate(col); }
+        GameObject me = SurfHero();
         me.transform.SetParent(root, false);
         var surf = new GameObject("The Surf").AddComponent<LuminarSurf>(); surf.transform.SetParent(root, false);
         surf.waveMat = face; surf.lipMat = lip; surf.foamMat = foam; surf.seaMat = seaM; surf.boardMat = boardM; surf.sea = sea.GetComponent<Renderer>();
@@ -77,5 +77,23 @@ public static partial class LuminarSceneBuilder
         var place = root.gameObject.AddComponent<LuminarPlace>(); place.placeName = "The Surf"; place.radius = 220f;
         Save(scene, SurfScene);
         Debug.Log("[Luminar] The Surf Breaks built. The sea, the sets and each break's shore are made when it plays.");
+    }
+
+    // the hero himself, 1.8 m to the top of his helm as everywhere, with his sword, staff and shield left on the beach
+    static GameObject SurfHero()
+    {
+        if (Hero() == null) { var stand = Npc("You (surfing)", Vector3.zero, null, 1f, "knight"); var col = stand.GetComponent<Collider>(); if (col != null) Object.DestroyImmediate(col); return stand; }
+        var go = new GameObject("You (surfing)");
+        LuminarRig rig = BuildKnight(go.transform);
+        DressBrowserHero(go.transform, rig);
+        foreach (GameObject g in new[] { rig.sword, rig.staff, rig.broom, rig.axe }) if (g != null) g.SetActive(false);
+        HData d = Hero(); int k = 0;
+        foreach (HMesh h in d.meshes)
+        {
+            string n = $"Hero {k++} {h.part}";
+            if (h.piv != "shield" && h.piv != "shieldMount") continue;
+            foreach (Transform t in go.GetComponentsInChildren<Transform>(true)) if (t.name == n) t.gameObject.SetActive(false);
+        }
+        return go;
     }
 }

@@ -2,6 +2,7 @@
 
 A phone-playable test of the Unity surf sim (stages 1–4: sets and paddling, the board, the trick list, the contests).
 `rules.js` is a line-for-line port of `Assets/Luminar/Scripts/LuminarSurfRules.cs`: change one, change the other.
+`knight.js` is the game's own knight, slimmed down by `Tools/art/knight_web.py`.
 `index.html` draws it with three.js (r128, from cdnjs) and adds touch controls.
 
 Play it: https://raw.githack.com/zkleppe-alt/zkleppe-alt-luminar-unity/main/Web/surf/index.html

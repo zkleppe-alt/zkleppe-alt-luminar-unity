@@ -1116,10 +1116,12 @@ regenerated for the three new beach landmarks).
   he turns back down; hold up by the curl to float it. In the line-up the camera always looks out to sea.
 - **Sections** go over in about half a second and carry the curl along, never a jump.
 - **The wave's shape:** `SteepAt` blends a soft slope into a hollow quarter-round wall, by break (`steep`), by wave (`st`) and
-  by how near the curl you are; it breathes as the wave runs. Faces run about 5-10 ft at Thornwood, 8-17 at Saltmere, 10-20 at Sunfall
-  and 16-30 at Mistral. Bigger and steeper means faster, and a longer climb. Hollow waves throw their lip in stretches of about
+  by how near the curl you are; it breathes as the wave runs. Every face is sized against the knight (1.8 m, `LuminarSurfRules.Knight`):
+  about 1-2.5 of him at Thornwood (7-14 ft), 2-4 at Saltmere (11-23), 2.5-4.5 at Sunfall (13-26) and 4-7 at Mistral (22-43). Bigger and steeper means faster, and a longer climb. Hollow waves throw their lip in stretches of about
   nine seconds: hold STALL near the curl and it covers you, keep holding to sit deep, let go to come out ("SHE'S CLOSING"
   warns you; if you're on your way out as it shuts, it spits you out with the points).
+- **The surfer is the hero:** the same knight as everywhere (`SurfHero`: `hero.bytes`, no sword, staff or shield). The web test wears
+  him too, slimmed to 21,000 triangles by `Tools/art/knight_web.py` (`Web/surf/knight.js`); run it again if the knight changes.
 - **How it's drawn:** a plain grid for the sea; the three nearest swells wear a finer skin plus a two-sided lip, all coloured
   through one small palette texture (U foam, V deep water to sunlit lip). From inside the barrel the camera looks out of the mouth.
 - **The stick:** how far you push is how hard he leans, eased in; a nudge draws a long line. `LuminarSurf.stick` (0.7 mellow,

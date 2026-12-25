@@ -59,15 +59,17 @@ public class LuminarSurfRules
     public static readonly Spot[] Spots =
     {
         new Spot { key = "thornwood", name = "Thornwood Rivermouth", place = "Thornwood", gate = "Thornwood Rivermouth (the beach)", feel = "soft sandbar peaks where the river meets the sea: lefts and rights, forgiving, a good place to learn",
-                   dir = 0, steep = 0.4f, a0Min = 1.7f, a0Max = 2.7f, fMin = 5.6f, fMax = 6.4f, hollow = 0.2f, peelMin = 5.6f, peelMax = 6.6f, durMin = 14f, durMax = 19f, lull = 20f, gap = 9f, jitter = 14f, purse = 0.6f, sections = 1.2f, waveK = 0.65f },
+                   dir = 0, steep = 0.4f, a0Min = 1.3f * Knight, a0Max = 1.9f * Knight, fMin = 6.6f, fMax = 7.6f, hollow = 0.2f, peelMin = 5.6f, peelMax = 6.6f, durMin = 14f, durMax = 19f, lull = 20f, gap = 9f, jitter = 14f, purse = 0.6f, sections = 1.2f, waveK = 0.65f },
         new Spot { key = "saltmere", name = "Saltmere Point", place = "Saltmere", gate = "The Long Pier (Saltmere)", feel = "a long right peeling off the Gull Head, hollow on the bigger sets",
-                   dir = 1, steep = 0.7f, a0Min = 2.8f, a0Max = 4.3f, fMin = 6.2f, fMax = 7.4f, hollow = 0.6f, peelMin = 6.5f, peelMax = 8f, durMin = 19f, durMax = 26f, jitter = 4f, purse = 1f },
+                   dir = 1, steep = 0.7f, a0Min = 2.1f * Knight, a0Max = 3.1f * Knight, fMin = 8f, fMax = 9.6f, hollow = 0.6f, peelMin = 6.5f, peelMax = 8f, durMin = 19f, durMax = 26f, jitter = 4f, purse = 1f },
         new Spot { key = "sunfall", name = "Sunfall Reef", place = "Sunfall Atoll", gate = "Sunfall Reef (the pass)", feel = "a fast, hollow left over the atoll's coral pass: barrels, and a shallow reef if you fall",
-                   dir = -1, steep = 0.95f, a0Min = 3.4f, a0Max = 4.8f, fMin = 6.0f, fMax = 7.0f, hollow = 0.9f, peelMin = 7.4f, peelMax = 8.6f, durMin = 16f, durMax = 22f, jitter = 3f, purse = 1.5f, sections = 0.5f, waveK = 1.15f },
+                   dir = -1, steep = 0.95f, a0Min = 2.6f * Knight, a0Max = 3.5f * Knight, fMin = 7.8f, fMax = 9f, hollow = 0.9f, peelMin = 7.4f, peelMax = 8.6f, durMin = 16f, durMax = 22f, jitter = 3f, purse = 1.5f, sections = 0.5f, waveK = 1.15f },
         new Spot { key = "mistral", name = "Mistral Bluffs", place = "Mistral Isle", gate = "Mistral Bluffs (the cliff path)", feel = "the big-wave point under Mistral's cliffs: huge drops, long walls, long paddles",
-                   dir = 1, steep = 0.75f, a0Min = 5.4f, a0Max = 7.8f, fMin = 9f, fMax = 11f, hollow = 0.45f, peelMin = 6.6f, peelMax = 7.6f, durMin = 22f, durMax = 30f, approach = 7f, lull = 34f, gap = 13f, jitter = 8f, purse = 1.8f, sections = 1.6f, waveK = 1.35f },
+                   dir = 1, steep = 0.75f, a0Min = 4.2f * Knight, a0Max = 5.8f * Knight, fMin = 12.4f, fMax = 15f, hollow = 0.45f, peelMin = 6.6f, peelMax = 7.6f, durMin = 22f, durMax = 30f, approach = 7f, lull = 34f, gap = 13f, jitter = 8f, purse = 1.8f, sections = 1.6f, waveK = 1.35f },
     };
     public static Spot SpotFor(string key) { foreach (var s in Spots) if (s.key == key) return s; return Spots[1]; }
+    public const float Knight = 1.8f;   // the game's knight, to the top of his helm (LuminarScale.KnightHeight): every wave is sized in knights
+    static float Climb(float d) => d < 9.5f ? d : 9.5f + (d - 9.5f) * 0.3f;   // (the giants' faces are long, but he mustn't be stranded at the bottom of one)
     static readonly float[] SetSize = { 0.88f, 0.94f, 1.06f, 0.97f, 0.92f };   // the third wave's always the best
 
     public class Tier { public int min, gold, sp, xp; public string name, line, col; }
@@ -196,6 +198,7 @@ public class LuminarSurfRules
     public float Ax(float xx) => Amp(W, xx);
     public float HAt(float xx, float z) => Height(W, xx, z);
     public float ZOf(float ss) => ZFace(W, ss, x);
+    public static string Knights(Wave w) { double n = Math.Round(w.A0 / Knight * 2f) / 2; return n.ToString(System.Globalization.CultureInfo.InvariantCulture) + (n == 1 ? " KNIGHT" : " KNIGHTS"); }
     public static int Feet(Wave w) => (int)Math.Round(w.A0 * 3.28f);
     public float LipR(float xx) => LipROf(W, xx);
     public static float LipROf(Wave w, float xx) { float k = Clamp01((2.4f - xx) / 2.2f); return k * k * (3f - 2f * k) * w.F * 0.64f; }
@@ -388,7 +391,7 @@ public class LuminarSurfRules
     {
         W = w; popX = px; x = w.dir * (px - w.CurlX); s = Clamp(1f - (w.crestZ - pz) / w.F, 0.1f, 0.95f);
         commit = offer = null; Covered = false; warned = false; phase = Phase.Pop; popT = 0f; popRing = 1f; wavesRidden++; rideStart = score;
-        Call(Feet(w) + " FT" + (w.hollow ? ", AND HOLLOW" : ""), "#fff2c8");
+        Call(Feet(w) + " FT, " + Knights(w) + " HIGH" + (w.hollow ? ", AND HOLLOW" : ""), "#fff2c8");
         var rv = RiderOn(w); if (rv == null) return;
         if (rv.t < 1.2f) { rv.state = 2; rv.px = w.CurlX + w.dir * rv.x; rv.pz = w.crestZ - w.F * 0.4f; rv.w = null; Call(rv.name + " pulls back: your wave", "#cfe0ff"); }   // you were both going: he gives it to you
         else if (!interfered) { interfered = true; Call("INTERFERENCE! — " + rv.name + " was on it. Your second-best wave counts half", "#e0563a"); }
@@ -586,7 +589,7 @@ public class LuminarSurfRules
     void EndWave() { Bank("RODE IT OUT"); phase = Phase.Kick; kickT = 1.2f; }
     void Ride(float dt, Pad p)
     {
-        float A = Ax(x) / W.A0, F = W.F, face = (float)Math.Sqrt(F * F + W.A0 * W.A0) * 0.9f, peel = W.CurlSpeed;   // (face: how far it is up the face, so a big wave takes longer to climb)
+        float A = Ax(x) / W.A0, F = W.F, face = Climb((float)Math.Sqrt(F * F + W.A0 * W.A0) * 0.9f), peel = W.CurlSpeed;   // (face: how far it is up the face, so a big wave takes longer to climb)
         bool specialGo = meter >= 1f && ((p.grab && (p.trick || p.trickHeld)) || (p.trick && p.grabHeld));
         if (air != null)
         {
@@ -730,7 +733,7 @@ public class LuminarSurfRules
         pumpPulse = loading ? Math.Min(1f, load / 0.5f) : Math.Max(0f, pumpPulse - dt * 4f);
         if (loading && !p.rideHeld) { loading = false; if (!Covered) { Leap(); return; } }
         // speed: down the face is free speed, up costs it; near the curl the wave drives you; stalling sheds it; a hard carve scrubs it
-        stall = p.stallHeld; float st = SteepAt(W, x), big = Clamp((float)Math.Sqrt(W.A0 / 3.4f), 0.85f, 1.35f), steep = A * (0.8f + 0.55f * st * s) * big, near = Exp(-Math.Max(0f, x) / 10f);
+        stall = p.stallHeld; float st = SteepAt(W, x), big = Clamp((float)Math.Sqrt(W.A0 / 4.5f), 0.85f, 1.35f), steep = A * (0.8f + 0.55f * st * s) * big, near = Exp(-Math.Max(0f, x) / 10f);
         v += (-(float)Math.Sin(th) * 9.5f * steep + 3.2f * near * A - (v - 4f) * 0.35f - (stall && !Covered ? 6f : 0f) - rail * rail * Math.Max(0f, v - 3f) * 0.3f) * dt;
         // the wave looks after you: hands off, he keeps pace just ahead of the curl; steering, a push if it's about to catch you
         // (STALL in the barrel: he sits deep and stays there; let go and he comes out)

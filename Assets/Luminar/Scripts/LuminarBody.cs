@@ -16,6 +16,8 @@ public sealed class LuminarBody : MonoBehaviour
     public Quaternion[] offsets;        // bone = pivot * offset (taken when both stood at rest)
     public Transform pelvis;            // follows the rig's hips in place too (sitting, lying, crouching)
     public Vector3 pelvisInHips;
+    public Transform[] halves, halfOf;  // the pauldrons' joints: each turns 0.6 of the way with its arm, so a raised arm doesn't swing it out
+    public Quaternion[] halfRest;
     public float blendTime = 0.3f;
 
     float w = -1f;
@@ -45,5 +47,8 @@ public sealed class LuminarBody : MonoBehaviour
             Quaternion r = pivots[i].rotation * offsets[i];
             bones[i].rotation = w >= 0.999f ? r : Quaternion.Slerp(bones[i].rotation, r, w);
         }
+        if (halves != null && halfOf != null && halfRest != null)
+            for (int i = 0; i < halves.Length; i++)
+                if (halves[i] != null && halfOf[i] != null) { halves[i].localPosition = halfOf[i].localPosition; halves[i].localRotation = Quaternion.Slerp(halfRest[i], halfOf[i].localRotation, 0.6f); }
     }
 }
