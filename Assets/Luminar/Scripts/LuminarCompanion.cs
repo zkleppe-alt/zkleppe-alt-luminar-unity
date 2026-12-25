@@ -19,7 +19,8 @@ using UnityEngine.SceneManagement;
 // own skill tree (eight skills; the Skills page) takes the same skill points as the knight's three ways.
 //  G (or d-pad down): the command, in a fight. H (or d-pad up): ride the final form, in the open world;
 //  Z or Ctrl to get down (a flyer comes down first; not in deep water). Riding the Great Dove: Space climbs, Shift dives.
-// Saved as flags: pet:<line>, petform:<n> (the form it last grew to). The Unicorn (given when the usurper falls) waits for
+// Saved as flags: pet:<line> (at your side), pet:own:<line> (in Eldan's glade), petgrown:<line> (his gifts, fully grown),
+// petform:<line>:<n> (the form it last grew to). The Unicorn (given when the usurper falls) waits for
 // the after-game.
 public sealed class LuminarCompanion : MonoBehaviour
 {
@@ -32,10 +33,13 @@ public sealed class LuminarCompanion : MonoBehaviour
     static Data D { get { if (data == null) { var t = Resources.Load<TextAsset>("Story/pets"); data = t != null ? JsonUtility.FromJson<Data>(t.text) : new Data { evolve = new[] { 0, 6, 12 }, lines = new Line[0] }; } return data; } }
     public static Line[] Lines => D.lines;
 
-    public static string Key { get { foreach (var f in LuminarStory.Flags) if (f.StartsWith("pet:")) return f.Substring(4); return null; } }
+    public static string Key { get { foreach (var l in Lines) if (LuminarStory.Flags.Contains("pet:" + l.key)) return l.key; return null; } }
+    // every companion that's yours: the one at your side, and those Eldan keeps for you in his glade (pet:own:<line>)
+    public static List<Line> Owned { get { var o = new List<Line>(); foreach (var l in Lines) if (LuminarStory.Flags.Contains("pet:" + l.key) || LuminarStory.Flags.Contains("pet:own:" + l.key)) o.Add(l); return o; } }
+    static bool Grown(string key) => LuminarStory.Flags.Contains("petgrown:" + key);   // came fully grown (Eldan's gift)
     public static Line Current { get { string k = Key; if (k == null) return null; foreach (var l in Lines) if (l.key == k) return l; return null; } }
     public static int FormFor(int level) { int f = 0; for (int i = 0; i < D.evolve.Length; i++) if (level >= D.evolve[i]) f = i; return f; }
-    public static int FormNow => FormFor(LuminarKnight.Main != null ? LuminarKnight.Main.level : 1);
+    public static int FormNow => Key != null && Grown(Key) ? D.evolve.Length - 1 : FormFor(LuminarKnight.Main != null ? LuminarKnight.Main.level : 1);
     public static Form CurrentForm { get { var l = Current; if (l == null || l.forms == null || l.forms.Length == 0) return null; return l.forms[Mathf.Min(FormNow, l.forms.Length - 1)]; } }
     public static int NextAt { get { int f = FormNow; return f + 1 < D.evolve.Length ? D.evolve[f + 1] : 0; } }
     public static float FormSum(Func<LuminarSkills.Bonus, float> f) { var fm = CurrentForm; return fm != null && fm.bonus != null ? f(fm.bonus) : 0f; }
@@ -140,10 +144,10 @@ public sealed class LuminarCompanion : MonoBehaviour
     void Grow(Line line)
     {
         int f = FormNow, was = -1;
-        for (int i = 0; i < 3; i++) if (LuminarStory.Flags.Contains("petform:" + i)) was = i;
-        if (was < 0) { LuminarStory.SetFlag("petform:" + f); return; }
+        for (int i = 0; i < 3; i++) if (LuminarStory.Flags.Contains(FormFlag(line.key, i)) || (i > 0 && LuminarStory.Flags.Contains("petform:" + i) && !Grown(line.key))) was = i;
+        if (was < 0) { LuminarStory.SetFlag(FormFlag(line.key, f)); return; }
         if (f <= was) return;
-        LuminarStory.SetFlag("petform:" + f);
+        LuminarStory.SetFlag(FormFlag(line.key, f));
         var fm = line.forms[f];
         LuminarJournal.Toast($"Your companion has grown: the {fm.name}!" + (string.IsNullOrEmpty(fm.ability) ? "" : $"  {fm.abilityName}: press H to mount."));
         LuminarJournal.Write($"pet:grow:{line.key}:{f}", "Luminar", $"My companion has grown into the {fm.name}." + (string.IsNullOrEmpty(fm.abilityDesc) ? "" : " " + fm.abilityDesc));
@@ -277,6 +281,42 @@ public sealed class LuminarCompanion : MonoBehaviour
         return damage;
     }
 
+    static string FormFlag(string key, int f) => $"petform:{key}:{f}";   // the form each line last grew to (for the toast)
+
+    // ---------- Eldan's gifts, and changing who walks with you ----------
+    // one of the starter lines you don't have, fully grown, to wait in his glade
+    public static void Gift(LuminarInteractor actor)
+    {
+        Line give = null;
+        foreach (var l in Lines) if (l.starter && !Owned.Contains(l)) { give = l; break; }
+        if (give == null) return;
+        LuminarStory.SetFlag("pet:own:" + give.key); LuminarStory.SetFlag("petgrown:" + give.key); LuminarStory.SetFlag(FormFlag(give.key, give.forms.Length - 1));
+        var f = give.forms[give.forms.Length - 1];
+        LuminarJournal.Toast($"Eldan's gift: the {f.name}, fully grown! It waits in his glade.");
+        LuminarJournal.Write("pet:gift:" + give.key, "Forest of Disillusionment", $"Eldan gave me a companion of the {give.name} line, fully grown: the {f.name}. It waits with him in the glade until I want it at my side.");
+    }
+
+    public static void OfferSwap(LuminarInteractor actor, string who, string first)
+    {
+        var owned = Owned; var cur = Current;
+        var opts = new List<string>(); var pick = new List<Line>();
+        foreach (var l in owned) { if (l == cur) continue; var fm = l.forms[Grown(l.key) ? l.forms.Length - 1 : FormFor(LuminarKnight.Main.level)]; opts.Add($"Take the {fm.name}"); pick.Add(l); if (opts.Count == 3) break; }
+        opts.Add(cur != null ? $"Keep the {cur.forms[FormNow].name}" : "Not now");
+        void Ask() => actor.Ask("Which companion walks with you?", opts.ToArray(), i =>
+        {
+            if (i < 0 || i >= pick.Count) return;
+            var l = pick[i];
+            if (cur != null) { LuminarStory.ClearFlag("pet:" + cur.key); LuminarStory.SetFlag("pet:own:" + cur.key); }
+            LuminarStory.ClearFlag("pet:own:" + l.key); LuminarStory.SetFlag("pet:" + l.key);
+            var fm = l.forms[FormNow];
+            LuminarJournal.Toast($"The {fm.name} walks with you now." + (cur != null ? $" The {cur.forms[Grown(cur.key) ? cur.forms.Length - 1 : FormFor(LuminarKnight.Main.level)].name} stays with Eldan." : ""));
+            if (LuminarKnight.Main != null) LuminarProgress.Recalc(LuminarKnight.Main);
+            if (LuminarGame.Current != null) LuminarGame.Current.Save();
+        });
+        if (!string.IsNullOrEmpty(first)) actor.Say(who, new[] { first }, Ask);
+        else actor.Say(who, new[] { "The glade keeps your companions well. Who would you have at your side?" }, Ask);
+    }
+
     // ---------- choosing ----------
     Action chosen;
     public bool Choosing => choosing;
@@ -295,7 +335,7 @@ public sealed class LuminarCompanion : MonoBehaviour
         if (knight.interactions != null) knight.interactions.ExternalLock = false;
         Cursor.lockState = cursorBefore == CursorLockMode.Locked ? CursorLockMode.Locked : CursorLockMode.None;
         LuminarStory.SetFlag("pet:" + l.key);
-        int f = FormNow; LuminarStory.SetFlag("petform:" + f);
+        int f = FormNow; LuminarStory.SetFlag(FormFlag(l.key, f));
         var fm = l.forms[f];
         if (chosen == null) LuminarJournal.Write("pet:chosen", "Luminar", $"A {fm.name} has taken up with me on the road, and won't be shooed off. {l.desc}");
         LuminarJournal.Toast($"Your {fm.name} walks with you.  G: {l.cmd.name} in a fight.  It grows at levels 6 and 12.");

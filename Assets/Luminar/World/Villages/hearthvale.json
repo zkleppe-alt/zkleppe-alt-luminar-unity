@@ -450,6 +450,31 @@
       "lines": [
        "Keturah’s on the porch with the peas, so I’m in here with the pie. Don’t tell her I started without her.",
        "Rain at the right time, sun at the right time. I plant and water, but the growing isn’t mine to do."
+      ],
+      "talk": [
+       {
+        "need": [
+         "eldan:kind:on",
+         "!has:wheat"
+        ],
+        "cost": 6,
+        "set": "has:wheat",
+        "toast": "Three measures of wheat (for the hermit).",
+        "lines": [
+         "Wheat? Three measures, for an old hermit up past the Scholar’s Way? Eldan sends you, I’d wager. He sent my father once.",
+         "Here: three good measures off this year’s threshing. Six gold covers the sacks; the grain’s a gift.",
+         "“Cast thy bread upon the waters: for thou shalt find it after many days.” — Ecclesiastes 11:1"
+        ]
+       },
+       {
+        "need": [
+         "has:wheat",
+         "!eldan:kind:done"
+        ],
+        "lines": [
+         "Get that grain up the hill before the mice find it. And give the old man my regards."
+        ]
+       }
       ]
      }
     ],

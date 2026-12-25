@@ -219,7 +219,10 @@ folk("Old Abiel", "elder", "A Flat Stone by the Water", [35.5, 2.5], 270.0,
      ["Shh — you'll frighten the fish. Not that there are any. I've been coming here forty years and I've caught three.",
       "I don't come for the fish. I come because it's quiet. Sit on that stone across the water a while, knight. “Be still, and know that I am God.”",
       "And if you're the sort who goes looking for things: my brother strung a hammock in a grove across the ravine, north-west, years ago. You'd need a shepherd's crook to cross. Best sleep of my life."],
-     talk=[stage(["forest:sat"], ["You sat. Good. Most people never do.", "My brother's hammock is still in that grove across the north-west ravine, I expect. A shepherd's crook will get you over."])],
+     talk=[stage(["eldan:fish:on", "!has:goldenfish"], ["Eldan sent you after the golden one? Ha! Forty years I've watched for it. Seen it twice. Never had it on the line.",
+                 "Fish from the flat stone, there by the water. Sit, cast, and don't look at the float. It comes when you've stopped wanting it."]),
+           stage(["has:goldenfish", "!eldan:fish:done"], ["You had it? The golden one? Well, I'll be. Take it to the old man in his glade before it pines for the water."]),
+           stage(["forest:sat"], ["You sat. Good. Most people never do.", "My brother's hammock is still in that grove across the north-west ravine, I expect. A shepherd's crook will get you over."])],
      sit=False)
 folk("Old Man Mario", "elder", "Mario's Door", [0.0, 0.0], 180.0,
      ["Ah — a reader, or one who will be. Come in out of the fog.",
@@ -227,8 +230,7 @@ folk("Old Man Mario", "elder", "Mario's Door", [0.0, 0.0], 180.0,
       "(Mario's Greek lessons come with his hut, later.)"])
 folk("Eldan the Sage", "elder", "Eldan's Glade", [3.0, 0.0], 270.0,
      ["Ah... a knight walks the old wood. Few find my glade — fewer still by accident. Sit; the trees are patient.",
-      "In time I can teach you to raise more than one companion — when a steed has grown to its fullness, send it home to the barn with honor and raise another at your side.",
-      "(Eldan's trials come later.)"])
+      "In time I can teach you to raise more than one companion — when a steed has grown to its fullness, send it home to the barn with honor and raise another at your side."])
 
 # ---------------- out ----------------
 lay = dict(village="Homestead", centre=[CX, V["y"], CZ], look="valley", sea=0.0, buildings=B, lanes=LANES, rails=[], walls=[], folk=FOLK,

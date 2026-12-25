@@ -102,6 +102,7 @@ public static partial class LuminarSceneBuilder
             GameObject sunGo = GameObject.Find("Directional Light");   // the new scene's sun
             if (sunGo != null) clock.sun = sunGo.GetComponent<Light>();
             var usePoints = new System.Collections.Generic.List<LuminarUsePoint>(liftStops);
+            usePoints.AddRange(landmarkPoints);   // the forgotten monk at the Hermit's Cell
             EditorUtility.DisplayProgressBar("Luminar world", "Villages", 0.95f);
             worldNow = meta;
             BuildVillages(terrain, wallLayer, clock, usePoints);
@@ -803,8 +804,52 @@ public static partial class LuminarSceneBuilder
 
     // ---------- landmarks: the seminary, its gate, the forest arches, the huts, the ruin and the cave ----------
 
+    static readonly System.Collections.Generic.List<LuminarUsePoint> landmarkPoints = new System.Collections.Generic.List<LuminarUsePoint>();
+
+    // Brother Anselm, the forgotten monk (the browser's hermit in the deep wood, here up past the Scholar's Way): his little fire
+    // at the cell door, "an old flame waiting". Eldan's second trial ends with him: the sacred scroll and three measures of wheat.
+    static void HermitMonk(Transform t, System.Func<float, float, float, Vector3> P, Quaternion r)
+    {
+        Material ash = Matte("Hermit Fire Stones", new Color(0.30f, 0.29f, 0.28f));
+        for (int k = 0; k < 7; k++)
+        {
+            var st = GameObject.CreatePrimitive(PrimitiveType.Sphere); st.name = "Hearth Stone"; Object.DestroyImmediate(st.GetComponent<Collider>());
+            st.transform.SetParent(t, false); st.transform.position = P(1.6f + Mathf.Cos(k * 0.9f) * 0.45f, 0.08f, -2.9f + Mathf.Sin(k * 0.9f) * 0.45f); st.transform.localScale = new Vector3(0.22f, 0.15f, 0.2f);
+            st.GetComponent<Renderer>().sharedMaterial = ash;
+        }
+        var fire = GameObject.CreatePrimitive(PrimitiveType.Sphere); fire.name = "The Old Flame"; Object.DestroyImmediate(fire.GetComponent<Collider>());
+        fire.transform.SetParent(t, false); fire.transform.position = P(1.6f, 0.22f, -2.9f); fire.transform.localScale = new Vector3(0.35f, 0.4f, 0.35f);
+        fire.GetComponent<Renderer>().sharedMaterial = Glow("Hermit's Fire", new Color(1f, 0.55f, 0.2f), 3.5f);
+        var l = new GameObject("Fire Light").AddComponent<Light>(); l.transform.SetParent(t, false); l.transform.position = P(1.6f, 0.9f, -2.9f);
+        l.type = LightType.Point; l.range = 8f; l.intensity = 1.8f; l.color = new Color(1f, 0.62f, 0.3f); l.shadows = LightShadows.None;
+        GameObject monk = Npc("Brother Anselm", P(0.5f, 0f, -2.6f), null, 0.92f, "monk");
+        monk.transform.SetParent(t, true);
+        monk.transform.rotation = Quaternion.LookRotation(P(0.5f, 0, -5f) - P(0.5f, 0, -2.6f));   // looking down the road for friends
+        var talk = new GameObject("Talk"); talk.transform.SetParent(monk.transform, false);
+        var p = talk.AddComponent<LuminarUsePoint>();
+        p.action = LuminarUsePoint.ActionKind.Talk; p.label = "Brother Anselm"; p.reach = 2.6f;
+        p.lines = new[] { "Oh... a visitor? It has been so long. I keep the fire lit for friends who went down to the citadel and never came back.",
+                          "Sit a while, knight. The road outside is cold." };
+        var ft = talk.AddComponent<LuminarFlagTalk>(); ft.place = "The Hermit's Cell";
+        ft.stages = new[] {
+            new LuminarTalkStage { need = new[] { "eldan:kind:on", "has:wheat", "!eldan:kind:done" }, set = "eldan:kind:done", toast = "Kindness carried. Go back to Eldan.",
+                journal = "I carried Eldan's scroll and Farmer Eli's wheat up to Brother Anselm at the Hermit's Cell. He wept. He had begun to think himself forgotten.",
+                lines = new[] { "...A scroll? And bread, warm from the world below? For me?",
+                                "(The old monk's eyes shine. He holds the scroll to the firelight, reading the seal, and laughs like a boy.)",
+                                "Eldan's hand. Of course it is. He never forgets anyone, that one. I had begun to believe I was forgotten.",
+                                "You have carried more than provisions, knight. You have carried kindness up a cold hill. Bless you. Go back to the sage." } },
+            new LuminarTalkStage { need = new[] { "eldan:kind:on", "!eldan:kind:done" },
+                lines = new[] { "You carry the sage's scroll, I see it. But an old man cannot live on words. Have you any bread?",
+                                "Three measures of wheat would see me through the winter. Farmer Eli down in Hearthvale used to send some up, once." } },
+            new LuminarTalkStage { need = new[] { "eldan:kind:done" },
+                lines = new[] { "You are the one who came. The bread is long eaten, the scroll read by firelight, but the kindness stays warm.", "Go with God, knight." } } };
+        p.flagTalk = ft;
+        landmarkPoints.Add(p);
+    }
+
     static Transform[] Landmarks(WorldMeta meta)
     {
+        landmarkPoints.Clear();
         if (meta.landmarks == null) return new Transform[0];
         Transform root = new GameObject("Landmarks").transform;
         Material stone = Matte("Look Stone", SunlitStone);
@@ -889,6 +934,7 @@ public static partial class LuminarSceneBuilder
                     Solid("Cell", t, P(0, 1.3f, 0), new Vector3(3.4f, 2.6f, 3.4f), r, grey);
                     Solid("Cell Roof", t, P(0, 2.8f, 0), new Vector3(3.9f, 0.4f, 3.9f), r, slate);
                     Solid("Cell Door", t, P(0, 0.9f, -1.72f), new Vector3(0.9f, 1.8f, 0.1f), r, dark);
+                    HermitMonk(t, P, r);   // the forgotten monk of Eldan's second trial, by his fire at the door
                     labelY = 6f;
                     break;
                 case "hut":    // Old Man Mario's hut at the wood's edge

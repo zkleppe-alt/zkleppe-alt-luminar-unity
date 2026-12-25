@@ -43,9 +43,15 @@ public static class LuminarSkills
         }
     }
 
+    // every tree there is, the companions' you're not using now too (their points stay spent)
+    static System.Collections.Generic.IEnumerable<Branch> Everything
+    {
+        get { foreach (var b in Tree) yield return b; foreach (var l in LuminarCompanion.Lines) if (l.tree != null && l.tree.nodes != null) yield return l.tree; }
+    }
+
     public static bool Has(string id) => LuminarStory.Flags.Contains("skill:" + id);
 
-    public static int Spent { get { int n = 0; foreach (var b in All) foreach (var x in b.nodes) if (Has(x.id)) n += x.cost; return n; } }
+    public static int Spent { get { int n = 0; foreach (var b in Everything) foreach (var x in b.nodes) if (Has(x.id)) n += x.cost; return n; } }
     public static int Points(LuminarKnight k) => k == null ? 0 : Mathf.Max(0, (k.level - 1) + BonusPoints - Spent);
     public static int BonusPoints => 0;
 

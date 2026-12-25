@@ -768,6 +768,12 @@ public static partial class LuminarSceneBuilder
         string label = b.name.EndsWith(" Seat") ? "the mossy stone" : char.ToLowerInvariant(b.name[0]) + b.name.Substring(1);
         var rest = FPoint(t, "Rest Here", c + Quaternion.Euler(0, b.yaw, 0) * new Vector3(0, 0, 0.9f), LuminarUsePoint.ActionKind.Rest, label, b.lines, 1.6f);
         if (!string.IsNullOrEmpty(b.label)) rest.setFlag = b.label;   // (the hermit notices if you sat)
+        if (b.name == "A Flat Stone by the Water")   // Old Abiel's pond: a line in the water (Eldan's Golden Fish swims here)
+        {
+            var fp = FPoint(t, "Fish Here", c + Quaternion.Euler(0, b.yaw, 0) * new Vector3(0.9f, 0, 1.4f), LuminarUsePoint.ActionKind.Talk, "Old Abiel's pond", new[] { "The water is still." }, 1.8f);
+            fp.verb = "Fish in"; fp.speaker = "Old Abiel's pond";
+            var fish = fp.gameObject.AddComponent<LuminarFishing>(); fish.place = "Old Abiel's pond"; fp.fishing = fish;
+        }
     }
 
     static void SwordStone(Transform root, VBuilding b, Vector3 c)

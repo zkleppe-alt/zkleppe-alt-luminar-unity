@@ -18,7 +18,7 @@ public static partial class LuminarSceneBuilder
     [Serializable] class VSquare { public float x, z, w, d, yaw; }
     [Serializable] class VBuilding { public string kind, name, resident; public float x, z, yaw, w, d; public int storeys, sheep, row; public bool balcony, @sealed, water, small, yours, head, smoke, dry, hot, stilt, punt; public float side, deck, deckH, deckR, h0, h1; public string town, style, label, rig, flag, hi, h3; public float[] wheel, gang, ferry; public bool wc, rugs, roofTent, porch; public float[] cuts; public float fx, fz, r, t, gate; public float[] arc, stairs, towers; public bool level_gate, broken, fallen, dark; public float[] gaps; public bool envoy, ashlar; public string kind2, paving; public float level; public string[] lines, signs; public VHome home; public VFolk[] folk; }
     [Serializable] class VHome { public string id, trade; public string[] bedrooms; public VHomeFolk[] folk; public VHomeFind find; }
-    [Serializable] class VHomeFolk { public string name, look, at; public string[] lines; }
+    [Serializable] class VHomeFolk { public string name, look, at; public string[] lines; public LuminarTalkStage[] talk; }
     [Serializable] class VHomeFind { public string kind, who, give, journal, at; public string[] lines; }
     [Serializable] class VLane { public float[] points; }
     [Serializable] class VMarket { public int weekday; public VMarketStall[] stalls; public VMarketGame[] games; public VMarketFolk[] folk; public string[] notice; }
@@ -736,9 +736,12 @@ public static partial class LuminarSceneBuilder
             {
                 if (!spots.TryGetValue(who.at ?? "hearth", out Vector3 p)) p = spots["hearth"];
                 if ((who.at == "left" || who.at == "right") && spots.TryGetValue(who.at + "Mid", out Vector3 mid)) p = mid;   // standing in the room, just inside the door
-                var folk = new VFolk { name = who.name, look = who.look, lines = who.lines };
+                var folk = new VFolk { name = who.name, look = who.look, lines = who.lines, talk = who.talk };
                 float fy = who.at == "left" || who.at == "right" || who.at == "sitting" ? p.y : 0f;   // the floor they stand on
-                points.Add(Person(f.root, folk, f.World(new Vector3(p.x, fy, p.z)), f.root.eulerAngles.y, false));
+                var person = Person(f.root, folk, f.World(new Vector3(p.x, fy, p.z)), f.root.eulerAngles.y, false);
+                if (who.talk != null && who.talk.Length > 0)   // what they say depends on what has happened (Farmer Eli's wheat for Eldan's trial)
+                { var ft = person.gameObject.AddComponent<LuminarFlagTalk>(); ft.stages = who.talk; ft.place = villageNow; person.flagTalk = ft; }
+                points.Add(person);
             }
 
         // the one thing worth a look, where it was left
@@ -1985,6 +1988,11 @@ public static partial class LuminarSceneBuilder
         point.errand = ErrandFor(who.name);
         ShopFor(point, who.name);
         GamesFor(point, who.name, who.lines);
+        if (who.name == "Eldan the Sage")   // his trials, and the companions he keeps in his glade (LuminarEldan)
+        {
+            EldanDress(actor.transform);
+            var el = talk.AddComponent<LuminarEldan>(); el.who = who.name; el.idle = who.lines; point.eldan = el;
+        }
         if (point.games != null) point.verb = "Sit with";
         return point;
     }
@@ -2037,16 +2045,28 @@ public static partial class LuminarSceneBuilder
         if (who != null)
         {
             who.transform.position = d + o * 4f;
-            // a long travelling cloak and its hood, in a deep forest green
-            Material cloak = Matte("Stranger Cloak", new Color(0.16f, 0.30f, 0.18f));
-            var hood = GameObject.CreatePrimitive(PrimitiveType.Sphere); hood.name = "Hood"; Object.DestroyImmediate(hood.GetComponent<Collider>());
-            hood.transform.SetParent(who.transform, false); hood.transform.localPosition = new Vector3(0, 1.68f, -0.07f); hood.transform.localScale = new Vector3(0.3f, 0.32f, 0.32f);
-            hood.GetComponent<Renderer>().sharedMaterial = cloak;
-            var robe = GameObject.CreatePrimitive(PrimitiveType.Cylinder); robe.name = "Cloak"; Object.DestroyImmediate(robe.GetComponent<Collider>());
-            robe.transform.SetParent(who.transform, false); robe.transform.localPosition = new Vector3(0, 0.95f, -0.08f); robe.transform.localScale = new Vector3(0.52f, 0.6f, 0.36f);
-            robe.GetComponent<Renderer>().sharedMaterial = cloak;
+            EldanDress(who.transform);   // (it is Eldan, though he doesn't say so)
             meet.stranger = who;
         }
+    }
+
+    // Eldan's look (the browser's sage): a green hood and robe, a long white beard, and his staff with its lit head. The same
+    // on the hooded stranger outside Tobias's door, and on the sage in his glade.
+    static void EldanDress(Transform who)
+    {
+        Material green = Matte("Eldan Robe", new Color(0.16f, 0.32f, 0.18f)), beard = Matte("Eldan Beard", new Color(0.93f, 0.92f, 0.88f)), wood = Matte("Eldan Staff", new Color(0.36f, 0.24f, 0.14f));
+        GameObject Part(PrimitiveType k, string n, Vector3 at, Vector3 size, Material m, Vector3 rot = default)
+        {
+            var go = GameObject.CreatePrimitive(k); go.name = n; Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.transform.SetParent(who, false); go.transform.localPosition = at; go.transform.localScale = size; go.transform.localEulerAngles = rot;
+            go.GetComponent<Renderer>().sharedMaterial = m; return go;
+        }
+        Part(PrimitiveType.Cylinder, "Robe", new Vector3(0, 0.7f, -0.02f), new Vector3(0.5f, 0.62f, 0.4f), green);
+        Part(PrimitiveType.Cylinder, "Robe Hem", new Vector3(0, 0.16f, -0.02f), new Vector3(0.6f, 0.08f, 0.5f), green);
+        Part(PrimitiveType.Sphere, "Hood", new Vector3(0, 1.68f, -0.07f), new Vector3(0.3f, 0.32f, 0.32f), green);
+        Part(PrimitiveType.Capsule, "Beard", new Vector3(0, 1.38f, 0.11f), new Vector3(0.14f, 0.16f, 0.08f), beard, new Vector3(-8, 0, 0));
+        Part(PrimitiveType.Cylinder, "Staff", new Vector3(0.34f, 0.95f, 0.12f), new Vector3(0.04f, 0.95f, 0.04f), wood);
+        Part(PrimitiveType.Sphere, "Staff Light", new Vector3(0.34f, 1.95f, 0.12f), Vector3.one * 0.12f, Glow("Eldan's Staff Light", new Color(0.7f, 1f, 0.6f), 3f));
     }
 
     // the patron at each inn's table plays dice, draughts and Lumenfyre (LuminarInnGames)

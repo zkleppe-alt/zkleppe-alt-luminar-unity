@@ -60,6 +60,7 @@ public static class LuminarStory
     }
 
     public static void SetFlag(string flag) { if (Flags.Add(flag)) { Changed?.Invoke(); SkipSatisfied(); } }
+    public static void ClearFlag(string flag) { if (Flags.Remove(flag)) Changed?.Invoke(); }   // (changing companions at Eldan's glade)
     public static void Refresh() => SkipSatisfied();   // after a load
 
     // A talk step: if this person is who the current step wants, they say the step's lines and the quest moves on

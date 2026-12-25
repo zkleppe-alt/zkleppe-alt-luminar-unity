@@ -1084,6 +1084,22 @@ The browser game's shop, smith and inn rules and prices (`systems.json`: EQUIP, 
   - Ash-Mary in Hellgate still sells her draughts through her talk.
 - **Not yet:** the gear doesn't change how the knight looks. KLK's light and heavy weapons and their specials (Holy Slash, Earthshaker…) are kept in the data for the combat revamp. The 3D game's town armour sets and skill-tree sets, the tonics, the stylist and Reuben are still to come.
 
+## Eldan's trials and the other companions (`LuminarEldan`, `LuminarFishing`)
+
+Eldan the Sage, in his glade in the Forest of Disillusionment, is the hooded stranger from Tobias's door, and both now wear his look: a green hood and robe, a long white beard, and a staff with a lit head. He lets on that you've met, and smiles about it.
+
+- **Trial 1, the Golden Fish:**
+  - Fish from the flat stone at Old Abiel's pond. Talk to "Fish in Old Abiel's pond" to sit and cast. After a while the float dips: press **E** (Y) in time to land the fish, or it gets away. Esc stops.
+  - While the trial is on, about one bite in four is the Golden Fish (`has:goldenfish`). Abiel has a word for you about it.
+  - Bring it to Eldan: he lets it go in his pool and gives you a companion you didn't choose, **fully grown**.
+- **Trial 2, Kindness:**
+  - Eldan gives you a sacred scroll and sends you for three measures of wheat. Farmer Eli in Hearthvale sells them for 6 gold (`has:wheat`); growing your own comes with the Homestead farm.
+  - Carry both to Brother Anselm, the forgotten monk who keeps a fire at the Hermit's Cell up past the Scholar's Way. In the browser game he lived north of Hellgate.
+  - Go back to Eldan for the third companion.
+- **Changing companions:** Eldan keeps the companions not at your side in his glade (`pet:own:<line>`). Talk to him to choose who walks with you. Each keeps its own form; his gifts stay fully grown (`petgrown:<line>`). Skill points spent on a companion's tree stay spent while it waits.
+- **Flags:** `eldan:met`, `eldan:fish:on` and `:done`, `eldan:kind:on`, `:done` and `:thanked`.
+- **Rebuild:** menu 6 builds Eldan, the fishing spot, the monk and Farmer Eli's wheat.
+
 ## The companion (`LuminarCompanion`, `LuminarCompanionBody`)
 
 The browser's pets.js, petfight.js and riding.js, with KLK's data (`Tools/story/export_pets.py` → `Resources/Story/pets.json`).
@@ -1096,7 +1112,7 @@ The browser's pets.js, petfight.js and riding.js, with KLK's data (`Tools/story/
     - **Grace** (support): Dove → Falcon → Great Dove.
     - **Steadfast** (defence): Turtle → Tortoise → Sea Dragon.
   - **His farewell:** once you pick, he says "Good luck, hero", hints that "the others will find their way to you, in time", and vanishes. There's a journal page, and the flags `pet:<line>` and `pet:met`.
-  - **Later:** the other two lines are meant to come from Eldan's quests (to come).
+  - **Later:** the other two lines come from Eldan's trials (below: he was the stranger).
   - **Older saves:** a knight already on the road with no companion is offered the choice wherever he is.
 - **Growing:** it grows at levels 6 and 12, with a toast and a journal page (`petform:<n>`). Each form lends its bonuses to the knight (the Lion gives +16 attack and 6% crit; the Great Dove gives +50 health and +50% healing; the Sea Dragon gives +20 defence, +35 health and 8% damage turned aside).
 - **At your heels:** it follows you; the small birds fly at your shoulder. It's built in code from rounded parts and moves its own legs, wings, tail and the dragon's segments. Each scene builds a fresh one beside you, and if you get too far away it finds you again.

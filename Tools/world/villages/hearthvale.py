@@ -346,7 +346,13 @@ NEW_HOMES = {
     "The Farmer's Cottage": dict(id="farm", trade="farmer", bedrooms=["double", "twin"], find="table",
         folk=[dict(name="Farmer Eli", look="peasant", at="table", lines=[
             "Keturah’s on the porch with the peas, so I’m in here with the pie. Don’t tell her I started without her.",
-            "Rain at the right time, sun at the right time. I plant and water, but the growing isn’t mine to do."])],
+            "Rain at the right time, sun at the right time. I plant and water, but the growing isn’t mine to do."],
+            # Eldan's second trial: three measures of wheat for the forgotten monk (growing your own comes with the Homestead farm)
+            talk=[dict(need=["eldan:kind:on", "!has:wheat"], cost=6, set="has:wheat", toast="Three measures of wheat (for the hermit).", lines=[
+                "Wheat? Three measures, for an old hermit up past the Scholar’s Way? Eldan sends you, I’d wager. He sent my father once.",
+                "Here: three good measures off this year’s threshing. Six gold covers the sacks; the grain’s a gift.",
+                "“Cast thy bread upon the waters: for thou shalt find it after many days.” — Ecclesiastes 11:1"]),
+                  dict(need=["has:wheat", "!eldan:kind:done"], lines=["Get that grain up the hill before the mice find it. And give the old man my regards."])])],
         findx=dict(kind="seed", who="A seed bag on the table", lines=[
             "A linen bag of seed corn, tied with string, ready for the spring. Stitched on it in Keturah’s hand:",
             "“But other fell into good ground, and brought forth fruit, some an hundredfold.” — Matthew 13:8"],
