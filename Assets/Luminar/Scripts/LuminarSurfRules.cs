@@ -172,11 +172,13 @@ public class LuminarSurfRules
     // where on the face s is (0 trough .. 1 lip), out from the lip's line
     public static float ZFace(Wave w, float s, float x) { float st = SteepAt(w, x); return w.F * ((1f - s) * (1f - st) + (1f - (float)Math.Sin(Clamp01(s) * PI / 2f)) * st); }
     // the broken wave: tallest at each curl, tapering down each shoulder; whitewater between the two
-    static float Ax1(float x, float L, float reach) => x >= 0f ? (0.32f + 0.68f * Exp(-x / reach)) * Clamp01((X1 - x) / 30f) : x >= -L ? 1f : 0.36f + 0.64f * Exp((x + L) / 2.2f);
+    // behind the curl the broken wave rolls down gradually, the taller the longer, and stays a good wall of white water
+    static float Slump(float d, float A0) { d /= Math.Max(3.2f, A0); return 0.46f + 0.54f * Exp(-d * d); }
+    static float Ax1(float x, float L, float reach, float A0) => x >= 0f ? (0.32f + 0.68f * Exp(-x / reach)) * Clamp01((X1 - x) / 30f) : x >= -L ? 1f : Slump(x + L, A0);
     public static float AxBroken(Wave w, float x)
     {
         float k = Side(w, x);
-        return w.A0 * ((k > 0f ? Ax1(x, TubeLen(w), w.reach) * k : 0f) + (k < 1f ? Ax1(-x - w.Span, TubeLen(w, true), w.reach) * (1f - k) : 0f)) * Clamp01((x + 108f) / 14f);
+        return w.A0 * ((k > 0f ? Ax1(x, TubeLen(w), w.reach, w.A0) * k : 0f) + (k < 1f ? Ax1(-x - w.Span, TubeLen(w, true), w.reach, w.A0) * (1f - k) : 0f)) * Clamp01((x + 108f) / 14f);
     }
     // the swell before it breaks: a long hump, highest at the peak, steepening as it comes in
     public static float AxSwell(Wave w, float x) => w.A0 * (0.35f + 0.65f * Exp(-(x / 22f) * (x / 22f))) * Clamp01((70f - Math.Abs(x)) / 30f);
@@ -229,7 +231,7 @@ public class LuminarSurfRules
 
     // ── the session ──
     // heatRound: -2 just surf (no score, no clock, as long as you like), -1 a scored session, 0..2 a contest heat
-    public bool free, warned, loading, rebound; public float load, lipTurn, pickT; int turnSign; float foamT, spitT;   // JUMP held, and how long; the lip turning him down; a cutback rebounding; picking the other way; which way round he's turning
+    public bool free, warned, loading, rebound; public float load, lipTurn, pickT; int turnSign; float foamT, spitT; bool pickOk;   // JUMP held, and how long; the lip turning him down; a cutback rebounding; picking the other way; which way round he's turning
     public float sens = 1f;   // sens: the stick, 0.7 mellow .. 1.4 sharp
     public void Begin(string spotKey, int heatRound = -1)
     {
@@ -357,7 +359,8 @@ public class LuminarSurfRules
                 // he stands up by himself, just ahead of the curl; a tap in the green is only a bonus
                 popT += dt; float r = 1f - popT / PopTime, ease = Math.Min(1f, dt * 5f); popRing = r;
                 x += (Clamp(W.dir * (popX - W.CurlX), 4f, 14f) - x) * ease; s += (0.85f - s) * ease;
-                if (p.x < -0.45f && W.tb < 1f) GoOther();
+                if (Math.Abs(p.x) < 0.25f) pickOk = true;
+                if (pickOk && p.x < -0.45f && W.tb < 1f) GoOther();
                 if ((p.ride && popT > 0.25f) || r <= 0f)
                 {
                     int q = r > 0f && Math.Abs(r - 0.2f) < 0.14f ? 2 : 1;
@@ -423,7 +426,8 @@ public class LuminarSurfRules
         Wave w; float d;
         if (commit != null)
         {   // going: he turns for the beach, paddles, and slides across to the peak as it comes
-            if (Math.Abs(p.x) > 0.45f && Math.Sign(p.x) != commit.dir) GoOther();   // lean the way you want to go
+            if (Math.Abs(p.x) < 0.25f) pickOk = true;   // (a thumb still on the stick from paddling isn't a choice: it counts once it's been let go and pushed again)
+            if (pickOk && Math.Abs(p.x) > 0.45f && Math.Sign(p.x) != commit.dir) GoOther();   // lean the way you want to go
             w = commit; d = w.crestZ - pz;
             float left = Math.Max(0.3f, (d - w.F * 0.6f) / spot.approach), tx = w.peakX + w.dir * 1.5f;
             heading = AngD(heading + Clamp(AngD(PI - heading), -2.6f * dt, 2.6f * dt));
@@ -435,7 +439,7 @@ public class LuminarSurfRules
         // is this one yours?
         w = Nearest; d = w.crestZ - pz; taken = RiderOn(w);
         offer = d < 34f && pz > -9f && Math.Abs(w.peakX - px) < 30f && taken == null ? w : null;
-        if (offer != null && p.ride) { commit = w; Call("GOING…", "#bff5c4"); return; }
+        if (offer != null && p.ride) { commit = w; pickOk = Math.Abs(p.x) < 0.25f; Call("GOING…", "#bff5c4"); return; }
 
         float mag = (float)Math.Sqrt(p.x * p.x + p.y * p.y), cruise = 0f;
         if (mag > 0.3f) { heading = AngD(heading + Clamp(AngD((float)Math.Atan2(p.x, p.y) - heading), -2.4f * dt, 2.4f * dt)); cruise = 2.2f * Math.Min(1f, mag); }
@@ -707,7 +711,8 @@ public class LuminarSurfRules
         float mag = Math.Min(1f, (float)Math.Sqrt(p.x * p.x + p.y * p.y)), want;
         bool hands = mag > 0.14f; float push = hands ? (float)Math.Pow((mag - 0.14f) / 0.86f, 1.35f) : 0f;
         // the first moments, while the wave's just breaking: hold the stick the other way and you take the other shoulder
-        pickT = p.x < -0.6f && W.tb < 1f && -x - W.Span > -5f ? pickT + dt : 0f;
+        if (Math.Abs(p.x) < 0.25f) pickOk = true;
+        pickT = pickOk && p.x < -0.6f && W.tb < 1f && -x - W.Span > -5f ? pickT + dt : 0f;
         if (pickT > 0.2f) { pickT = 0f; GoOther(); return; }
         if (hands)
         {

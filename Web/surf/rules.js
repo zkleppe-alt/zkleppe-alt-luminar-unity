@@ -79,10 +79,12 @@
   }
   // where on the face s is (0 trough .. 1 lip), out from the lip's line
   function zFace(w, s, x) { var st = steepAt(w, x); return w.F * ((1 - s) * (1 - st) + (1 - Math.sin(clamp01(s) * PI / 2)) * st); }
-  function ax1(x, L, reach) { return x >= 0 ? (0.32 + 0.68 * Math.exp(-x / reach)) * clamp01((X1 - x) / 30) : x >= -L ? 1 : 0.36 + 0.64 * Math.exp((x + L) / 2.2); }
+  // behind the curl the broken wave rolls down gradually, the taller the longer, and stays a good wall of white water
+  function slump(d, A0) { d /= Math.max(3.2, A0); return 0.46 + 0.54 * Math.exp(-d * d); }
+  function ax1(x, L, reach, A0) { return x >= 0 ? (0.32 + 0.68 * Math.exp(-x / reach)) * clamp01((X1 - x) / 30) : x >= -L ? 1 : slump(x + L, A0); }
   function axBroken(w, x) {
     var k = side(w, x);
-    return w.A0 * ((k > 0 ? ax1(x, tubeLen(w), w.reach) * k : 0) + (k < 1 ? ax1(-x - w.span(), tubeLen(w, true), w.reach) * (1 - k) : 0)) * clamp01((x + 108) / 14);
+    return w.A0 * ((k > 0 ? ax1(x, tubeLen(w), w.reach, w.A0) * k : 0) + (k < 1 ? ax1(-x - w.span(), tubeLen(w, true), w.reach, w.A0) * (1 - k) : 0)) * clamp01((x + 108) / 14);
   }
   function axSwell(w, x) { return w.A0 * (0.35 + 0.65 * Math.exp(-(x / 22) * (x / 22))) * clamp01((70 - Math.abs(x)) / 30); }
   function height(w, x, z) {
@@ -241,7 +243,8 @@
       this.popT += dt; var r = 1 - this.popT / POP_TIME; this.popRing = r;
       var ease = Math.min(1, dt * 5);
       this.x += (clamp(W.dir * (this.popX - W.curlX()), 4, 14) - this.x) * ease; this.s += (0.85 - this.s) * ease;
-      if (p.x < -0.45 && W.tb < 1) this.goOther();
+      if (Math.abs(p.x) < 0.25) this.pickOk = true;
+      if (this.pickOk && p.x < -0.45 && W.tb < 1) this.goOther();
       if ((p.ride && this.popT > 0.25) || r <= 0) {
         var q = r > 0 && Math.abs(r - 0.2) < 0.14 ? 2 : 1;
         this.phase = "ride"; this.load = 0; this.loading = false; this.lipTurn = 0; this.turnSign = 0; this.rebound = false; this.foamT = 0; this.spitT = 0; this.pickT = 0; this.th = -1.0; this.v = q === 2 ? 10 : 8.5;
@@ -298,7 +301,8 @@
     }
     if (this.commit && (this.commit.dead || this.commit.broken || p.stall)) this.commit = null;
     if (this.commit) {
-      if (Math.abs(p.x) > 0.45 && sign(p.x) !== this.commit.dir) this.goOther();   // lean the way you want to go
+      if (Math.abs(p.x) < 0.25) this.pickOk = true;   // (a thumb still on the stick from paddling isn't a choice: it counts once it's been let go and pushed again)
+      if (this.pickOk && Math.abs(p.x) > 0.45 && sign(p.x) !== this.commit.dir) this.goOther();   // lean the way you want to go
       w = this.commit; d = w.crestZ - this.pz;
       var left = Math.max(0.3, (d - w.F * 0.6) / this.spot.approach), tx = w.peakX + w.dir * 1.5;
       this.heading = angD(this.heading + clamp(angD(PI - this.heading), -2.6 * dt, 2.6 * dt));
@@ -310,7 +314,7 @@
     // is this one yours?
     w = this.nearest; d = w.crestZ - this.pz; this.taken = this.riderOn(w);
     this.offer = d < 34 && this.pz > -9 && Math.abs(w.peakX - this.px) < 30 && !this.taken ? w : null;
-    if (this.offer && p.ride) { this.commit = w; this.call("GOING…", "#bff5c4"); return; }
+    if (this.offer && p.ride) { this.commit = w; this.pickOk = Math.abs(p.x) < 0.25; this.call("GOING…", "#bff5c4"); return; }
 
     var mag = Math.sqrt(p.x * p.x + p.y * p.y), cruise = 0;
     if (mag > 0.3) { this.heading = angD(this.heading + clamp(angD(Math.atan2(p.x, p.y) - this.heading), -2.4 * dt, 2.4 * dt)); cruise = 2.2 * Math.min(1, mag); }
@@ -493,7 +497,8 @@
     var open = this.LipOpen(), canTube = W.hollow && open > (this.Covered ? 0.45 : 0.65) && (this.Covered || open > 0.8 || Math.cos(W.lp * 0.45) > 0);   // (never into a barrel that's shutting)
     var mag = Math.min(1, Math.sqrt(p.x * p.x + p.y * p.y)), hands = mag > 0.14, push = hands ? Math.pow((mag - 0.14) / 0.86, 1.35) : 0, want;
     // the first moments, while the wave's just breaking: hold the stick the other way and you take the other shoulder
-    this.pickT = p.x < -0.6 && W.tb < 1 && -this.x - W.span() > -5 ? this.pickT + dt : 0;
+    if (Math.abs(p.x) < 0.25) this.pickOk = true;
+    this.pickT = this.pickOk && p.x < -0.6 && W.tb < 1 && -this.x - W.span() > -5 ? this.pickT + dt : 0;
     if (this.pickT > 0.2) { this.pickT = 0; this.goOther(); return; }
     if (hands) {
       want = Math.atan2(p.y, p.x + (p.x > -0.3 * mag ? 0.28 * mag : 0));

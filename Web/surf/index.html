@@ -12,7 +12,7 @@
   #top { top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); background: rgba(3,12,22,.72); padding: 6px 14px; border-radius: 8px; font-size: 15px; white-space: nowrap; }
   #speed { height: 5px; margin-top: 4px; background: rgba(255,255,255,.12); border-radius: 3px; overflow: hidden; } #speed i { display: block; height: 100%; width: 0; background: #5fd36a; }
   #mph { font-size: 10px; text-align: center; color: #cfe0ec; }
-  #call { top: 30%; left: 0; right: 0; text-align: center; font-size: 24px; font-weight: 800; text-shadow: 0 2px 4px rgba(0,0,0,.7); opacity: 0; transition: opacity .25s; padding: 0 10px; }
+  #call { top: calc(99px + env(safe-area-inset-top)); left: 0; right: 0; text-align: center; font-size: 20px; font-weight: 800; text-shadow: 0 2px 4px rgba(0,0,0,.7); opacity: 0; transition: opacity .25s; padding: 0 10px; }
   #tip { top: calc(70px + env(safe-area-inset-top)); left: 0; right: 0; text-align: center; font-size: 13px; color: #d3e2ee; text-shadow: 0 1px 3px #000; padding: 0 12px; }
   #tip span { display: inline-block; background: rgba(3,12,22,.5); border-radius: 9px; padding: 4px 12px; }
   #bar { bottom: calc(132px + env(safe-area-inset-bottom)); left: 50%; width: 200px; margin-left: -100px; height: 10px; background: rgba(255,255,255,.15); border-radius: 5px; display: none; }
@@ -91,7 +91,7 @@
 <div id="res" style="display:none"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="rules.js?v=7"></script>
+<script src="rules.js?v=8"></script>
 <script src="knight.js?v=4"></script>
 <script>
 (function () {
@@ -175,7 +175,10 @@
   var skins = [grid(WC, WN), grid(WC, WN), grid(WC, WN)];
   var LX = 34, LU = 15, lips = [grid(LX, LU, lipMat), grid(LX, LU, lipMat), grid(LX, LU, lipMat), grid(LX, LU, lipMat), grid(LX, LU, lipMat)];
   // spray
-  function dot(r, g, b) { var c = document.createElement("canvas"); c.width = c.height = 64; var x = c.getContext("2d"), q = x.createRadialGradient(32, 32, 2, 32, 32, 31); q.addColorStop(0, "rgba(" + r + "," + g + "," + b + ",0.85)"); q.addColorStop(0.45, "rgba(" + r + "," + g + "," + b + ",0.42)"); q.addColorStop(1, "rgba(" + r + "," + g + "," + b + ",0)"); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
+  function dot(r, g, b) {   // one flat colour, only its clearness changes (a painted gradient left coloured specks on phones)
+    var n = 64, d = new Uint8Array(n * n * 4); for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) { var k = (y * n + x) * 4, q = Math.min(1, Math.hypot(x - 31.5, y - 31.5) / 31), a = 1 - q; d[k] = r; d[k + 1] = g; d[k + 2] = b; d[k + 3] = 217 * a * a * (3 - 2 * a); }
+    var t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+  }
   var foamMat = new THREE.SpriteMaterial({ map: dot(250, 253, 255), depthWrite: false, fog: true }), goldMat = new THREE.SpriteMaterial({ map: dot(255, 214, 110), depthWrite: false }), puffs = [], gold = [], pm;
   for (i = 0; i < 150; i++) { pm = new THREE.Sprite(foamMat); pm.visible = false; scene.add(pm); puffs.push({ m: pm, v: new THREE.Vector3(), life: 0, max: 1, size: 1 }); }
   for (i = 0; i < 40; i++) { pm = new THREE.Sprite(goldMat); pm.visible = false; scene.add(pm); gold.push({ m: pm, v: new THREE.Vector3(), life: 0, max: 1, size: 1 }); }
@@ -458,7 +461,7 @@
     var k = 0, L = SR.tubeLen(w, other), sp = w.span();
     for (var i = 0; i < LX; i++) {
       // fell: at the front the lip's only just been thrown and hangs in the air; further back it has landed
-      var xl = -L - 2.5 + i * (L + 6) / (LX - 1), x = other ? -xl - sp : xl, A = SR.amp(w, x), rag = 1 + 0.07 * Math.sin((w.curlX() + w.dir * x) * 2.7) + 0.05 * Math.sin((w.curlX() + w.dir * x) * 6.1 + S.t * 3), R = w.F * 0.64 * open * rag, land = SR.height(w, x, R), fell = Math.min(1, Math.max(0.03, (3.5 - xl) / 4.6)) * (xl > 0 ? rag : 1);
+      var xl = -L - 2.5 + i * (L + 6) / (LX - 1), x = other ? -xl - sp : xl, A = SR.amp(w, x), rag = 1 + 0.07 * Math.sin((w.curlX() + w.dir * x) * 2.7) + 0.05 * Math.sin((w.curlX() + w.dir * x) * 6.1 + S.t * 3), R = w.F * 0.64 * open * rag, land = SR.height(w, x, R), fell = Math.min(1, Math.max(0.03, (3.5 - xl) / 4.6)) * Math.min(1, 0.12 + open * 1.4) * (xl > 0 ? rag : 1);
       for (var j = 0; j < LU; j++) {
         var v = j / (LU - 1), u = Math.min(1, v * fell), z = R * (Math.sin(u * Math.PI / 2) * 0.55 + u * 0.45), y = A + (0.16 * A * Math.sin(u * Math.PI)) * open - (A - land) * Math.pow(u, 2.4);
         water(w, x, w.F * 0.3, A); var f = Math.min(1, Math.max(0, (v - 0.76) / 0.24) * 0.9 + Math.max(0, (-L + 1 - xl) / 2) + 0.22 * Math.max(0, v - 0.35) * (1 + Math.sin((w.curlX() + w.dir * x) * 4.3 + u * 3)));
@@ -504,6 +507,7 @@
       var z = S.ZOf(S.s), y = S.air ? S.air.y : S.RiderY(); if (ph === "kick") y -= (1.2 - S.kickT) * 0.6;
       var at = C(w, S.x, y, z); f.root.position.copy(at);
       var up = S.air ? new THREE.Vector3(0, 1, 0) : seaNormal(w.curlX() + w.dir * S.x, w.crestZ - z).lerp(new THREE.Vector3(0, 1, 0), 0.3).normalize();
+      if (!S.air) f.root.position.addScaledVector(up, 0.05 + 0.2 * SR.steepAt(w, S.x));   // (a flat board on a hollow face: up on it, not through it)
       orient(f.root, U(w.dir * Math.cos(S.th), 0, Math.sin(S.th)), up, Math.min(1, dt * 10));
       var spin = S.air ? S.air.spin : 0, lean = (S.air || S.floatT > 0) ? 0 : S.rail * 0.52 * w.dir;
       f.tilt.rotation.set(0, spin, lean);
@@ -564,7 +568,9 @@
     } else {
       var rx = ph === "wipe" ? S.fallX : S.x, rz = S.ZOf(S.s), ry = SR.height(w, rx, rz), air = S.air ? Math.max(0, S.air.y - ry) : 0, big = Math.min(1.2, Math.max(0.9, Math.sqrt(w.A0 / 4.5)));
       var ahead = 4.2 * lipVis(w) * Math.min(1, Math.max(0, (6.5 - rx) / 3));   // (round the front of a thrown lip, never behind it)
-      p = C(w, rx - 4.6 * big + ahead, ry * 0.72 + 1.4 + air * 0.5, rz * 0.8 + w.F * 0.2 + 3.4 * big); l = C(w, rx + 3, ry * 0.8 + 1.7 + air * 0.8, rz - 1);
+      // as he drops back to the curl it swings round in front of the wave: him, the curl over his shoulder and the white water rolling behind
+      var nr = Math.min(1, Math.max(0, (9 - rx) / 7)); nr = nr * nr * (3 - 2 * nr) * (1 - 0.6 * SR.lipOpenOf(w)); var mx = function (a, b) { return a + (b - a) * nr; };
+      p = C(w, rx + mx(ahead - 4.6 * big, 1.5), mx(ry * 0.72 + 1.4, ry * 0.62 + 1.6) + air * 0.35, mx(rz * 0.8 + w.F * 0.2 + 3.4 * big, rz + 6.4 + 0.28 * w.A0)); l = C(w, rx + mx(3, -0.6), ry * 0.8 + 1.7 + air * 0.75, rz - 1);
       if (ph === "pop") { p = C(w, S.x - 4.5, 2.6, w.F + 7.5); l = C(w, S.x + 3, 1.8, 1); }
       p.y = Math.max(p.y, S.seaHeight(p.x, -p.z) + 0.8);
       camT = Math.max(0, Math.min(1, camT + (S.tube > 0 && ph === "ride" ? dt * 1.8 : -dt * 1.6))); var e = camT * camT * (3 - 2 * camT);
@@ -584,6 +590,7 @@
   var rideEl = document.getElementById("bRide"), veilEl = document.getElementById("veil"), seen = 0, callT = 0;
   function hud(dt) {
     if (S.callSerial !== seen) { seen = S.callSerial; callEl.textContent = S.free ? S.lastCall.replace(/ \+\d+( ×\d+)?$/, "").replace(/ — lost \d+$/, "") : S.lastCall; callEl.style.color = S.lastCallCol; callEl.style.opacity = 1; callT = 1.6; }
+    callEl.style.marginTop = S.phase === "paddle" ? "28px" : "0";   // (clear of the two-line tips out in the line-up)
     if (callT > 0) { callT -= dt; if (callT <= 0) callEl.style.opacity = 0; }
     var left = Math.max(0, (S.heat ? SR.HEAT_TIME : SR.SESSION_TIME) - S.sessionT), mm = Math.floor(left / 60), ss = Math.floor(left % 60), P = S.pending();
     topText.innerHTML = S.free ? (S.wavesRidden ? "WAVE " + S.wavesRidden : S.spot.name.toUpperCase()) + (S.W ? " · " + S.feet() + " FT, " + S.knights() : "") + (S.tube > 0 ? " · <b style='color:#8ef0ff'>BARREL " + S.tube.toFixed(1) + "s</b>" : "") : (S.heat ? "<b>" + SR.roundName(S.round).toUpperCase() + "</b>" : "<b>" + S.score + "</b> GRACE · WAVES " + S.wavesRidden + "/" + SR.WAVES) + " · " + mm + ":" + (ss < 10 ? "0" : "") + ss +

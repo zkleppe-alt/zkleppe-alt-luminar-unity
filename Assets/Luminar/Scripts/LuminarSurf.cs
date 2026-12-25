@@ -375,7 +375,7 @@ public sealed class LuminarSurf : MonoBehaviour
         for (int i = 0; i < k.nx; i++)
         {   // fell: at the front the lip's only just been thrown and hangs in the air; further back it has landed
             float xl = -L - 2.5f + i * (L + 6f) / (k.nx - 1), x = other ? -xl - sp : xl, wx = w.CurlX + w.dir * x, A = S.Amp(w, x), rag = 1f + 0.07f * Mathf.Sin(wx * 2.7f) + 0.05f * Mathf.Sin(wx * 6.1f + R.t * 3f),
-                  Rr = w.F * 0.64f * open * rag, land = S.Height(w, x, Rr), fell = Mathf.Clamp((3.5f - xl) / 4.6f, 0.03f, 1f) * (xl > 0f ? rag : 1f), shade = Water(w, x, w.F * 0.3f, A).y * 0.95f;
+                  Rr = w.F * 0.64f * open * rag, land = S.Height(w, x, Rr), fell = Mathf.Clamp((3.5f - xl) / 4.6f, 0.03f, 1f) * Mathf.Min(1f, 0.12f + open * 1.4f) * (xl > 0f ? rag : 1f), shade = Water(w, x, w.F * 0.3f, A).y * 0.95f;
             for (int j = 0; j < k.nz; j++)
             {   // thrown forward off the crest, then falling away: an almond of air under it
                 float n = j / (float)(k.nz - 1), u = Mathf.Min(1f, n * fell), z = Rr * (Mathf.Sin(u * Mathf.PI / 2f) * 0.55f + u * 0.45f), y = A + 0.16f * A * Mathf.Sin(u * Mathf.PI) * open - (A - land) * Mathf.Pow(u, 2.4f);
@@ -431,6 +431,7 @@ public sealed class LuminarSurf : MonoBehaviour
             Vector3 at = C(w, R.x, y, z); riderRoot.position = World(at);
             Vector3 up = R.air != null ? Vector3.up : Vector3.Lerp(SeaNormal(at.x, at.z), Vector3.up, 0.3f).normalized;
             Vector3 fw = new Vector3(w.dir * Mathf.Cos(R.th), 0f, Mathf.Sin(R.th));   // up the face is toward the lip: out to sea, +Z
+            if (R.air == null) riderRoot.position += transform.rotation * up * (0.05f + 0.2f * S.SteepAt(w, R.x));   // (a flat board on a hollow face: up on it, not through it)
             fw = (fw - up * Vector3.Dot(fw, up)).normalized;
             riderRoot.rotation = Quaternion.Slerp(riderRoot.rotation, transform.rotation * Quaternion.LookRotation(fw, up), Mathf.Min(1f, dt * 10f));
             float spin = R.air != null ? R.air.spin * Mathf.Rad2Deg : 0f;
@@ -563,7 +564,9 @@ public sealed class LuminarSurf : MonoBehaviour
         {   // on the wave: close behind and outside him, backing off as the wave gets bigger, and round the front of a thrown lip
             bool inWipe = ph == S.Phase.Wipe;
             float rx = inWipe ? R.fallX : R.x, rz = R.ZOf(R.s), ry = S.Height(w, rx, rz), air = R.air != null ? Mathf.Max(0f, R.air.y - ry) : 0f, big = Mathf.Clamp(Mathf.Sqrt(w.A0 / 4.5f), 0.9f, 1.2f), ahead = 4.2f * LipVis(w) * Mathf.Clamp01((6.5f - rx) / 3f);
-            p = C(w, rx - 4.6f * big + ahead, ry * 0.72f + 1.4f + air * 0.5f, rz * 0.8f + w.F * 0.2f + 3.4f * big); l = C(w, rx + 3f, ry * 0.8f + 1.7f + air * 0.8f, rz - 1f);
+            // as he drops back to the curl it swings round in front of the wave: him, the curl over his shoulder and the white water rolling behind
+            float nr = Mathf.SmoothStep(0f, 1f, (9f - rx) / 7f) * (1f - 0.6f * S.LipOpenOf(w));
+            p = C(w, rx + Mathf.Lerp(ahead - 4.6f * big, 1.5f, nr), Mathf.Lerp(ry * 0.72f + 1.4f, ry * 0.62f + 1.6f, nr) + air * 0.35f, Mathf.Lerp(rz * 0.8f + w.F * 0.2f + 3.4f * big, rz + 6.4f + 0.28f * w.A0, nr)); l = C(w, rx + Mathf.Lerp(3f, -0.6f, nr), ry * 0.8f + 1.7f + air * 0.75f, rz - 1f);
             if (ph == S.Phase.Pop) { p = C(w, R.x - 4.5f, 2.6f, w.F + 7.5f); l = C(w, R.x + 3f, 1.8f, 1f); }
             p.y = Mathf.Max(p.y, R.SeaHeight(p.x, p.z) + 0.8f);
             // in the barrel: in behind him, looking out of the mouth

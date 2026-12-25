@@ -1108,7 +1108,7 @@ regenerated for the three new beach landmarks).
   come in; no gold either). A scored session is five waves, with the tiers and purses below.
 - **Either way:** a wave breaks at its peak and runs off both ways (`Wave.Flip` swaps the two shoulders). The screen says which
   side's best: longer, steeper, the barrels. The other is quicker to close, about half as long and seldom hollow. Push the
-  stick left or right while taking off to choose.
+  stick left or right while taking off to choose (a thumb still held over from paddling doesn't count: let go, then push).
 - **Jump and speed:** once he's up, RIDE is JUMP. Hold it and he crouches, picking up speed (most of it going down the face, for
   about a second and a half); let go and he jumps: high on the face an air, low down a hop. In the air it spins. Speed also
   comes from dropping down the face and staying near the curl; climbing, hard turns and STALL use it up.
@@ -1129,6 +1129,8 @@ regenerated for the three new beach landmarks).
   tip says to turn back, and on a hollow wave the lip waits open for him. Pulling back with STALL held slots him in. He's never
   left sitting in the whitewater: half a second and it carries him out in front. If the barrel shuts on him it blows him out
   the front: full points if he'd let go of STALL, half if he held on.
+- **Dropping back to the curl:** the broken wave rolls down gradually behind the curl (`Slump`, longer the taller it is) and stays
+  nearly half its height, and the camera swings round in front of the wave, so you see him, the curl and the white water.
 - **How it's drawn:** a plain grid for the sea; the three nearest swells wear a finer skin plus a two-sided lip, all coloured
   through one small palette texture (U foam, V deep water to sunlit lip). From inside the barrel the camera looks out of the mouth.
 - **The stick:** how far you push is how hard he leans, eased in; a nudge draws a long line. `LuminarSurf.stick` (0.7 mellow,
