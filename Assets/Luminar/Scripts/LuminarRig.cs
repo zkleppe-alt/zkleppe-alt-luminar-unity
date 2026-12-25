@@ -75,6 +75,7 @@ public sealed class LuminarRig : MonoBehaviour
         hipsRot = snap ? hipsRotTgt : Quaternion.Slerp(hipsRot, hipsRotTgt, k);
         hips.localPosition = hipsPos;
         hips.localRotation = hipsRot;
+        if (knight != null && knight.Hunt != null && knight.Hunt.Out && !knight.Traversing && handL != null && handR != null) BowArms();
     }
 
     // ---------- the knight ----------
@@ -83,7 +84,8 @@ public sealed class LuminarRig : MonoBehaviour
     {
         var mv = knight.Move;
         bool sweeping = mv == LuminarKnight.Moves.Work && knight.Working == LuminarKnight.Chores.Sweep, chopping = mv == LuminarKnight.Moves.Work && knight.Working == LuminarKnight.Chores.Chop;
-        bool swordOut = !knight.Carrying && mv != LuminarKnight.Moves.Work;
+        bool bowOut = knight.Hunt != null && knight.Hunt.Out;
+        bool swordOut = !knight.Carrying && mv != LuminarKnight.Moves.Work && !bowOut && !LuminarCampfire.IsOpen;
         if (sword != null && sword.activeSelf != swordOut) sword.SetActive(swordOut);
         if (broom != null && broom.activeSelf != sweeping) broom.SetActive(sweeping);
         if (axe != null && axe.activeSelf != chopping) axe.SetActive(chopping);
@@ -125,6 +127,27 @@ public sealed class LuminarRig : MonoBehaviour
         if (knight.Carrying)   // both hands under it, held out in front
         { Set(B.ArmL, -72f, 0f, 14f); Set(B.ArmR, -72f, 0f, -14f); Set(B.ForeL, -38f, 0f, 10f); Set(B.ForeR, -38f, 0f, -10f); Add(B.Spine, -4f); }
         CapeFollow(speed);
+        if (bowOut && knight.Hunt.Aim > 0.01f)   // side on to the mark: the hips turn, the head turns back along the arrow
+        {
+            float a = knight.Hunt.Aim, turn = 54f * a; hipsRotTgt = hipsRotTgt * Quaternion.Euler(0, turn, 0); tgt[(int)B.Spine] *= 1f - 0.6f * a; Set(B.Head, Mathf.Lerp(tgt[(int)B.Head].x, Mathf.Asin(-knight.Hunt.AimDirection.y) * Mathf.Rad2Deg * 0.7f, a), -turn * 0.95f, 0f);
+        }
+    }
+
+    // the bow in his left hand and the string in his right, worked out after everything else has settled
+    void BowArms()
+    {
+        var hunt = knight.Hunt; float a = hunt.Aim; Vector3 dir = hunt.AimDirection, side = Vector3.Cross(Vector3.up, dir).normalized;   // side: his right
+        if (a <= 0.02f) { hunt.Hold(handL.position, transform.rotation * Quaternion.Euler(60f, 8f, 0f)); return; }
+        Vector3 neck = (armL.position + armR.position) * 0.5f + Vector3.up * 0.10f, bow = Vector3.Lerp(handL.position, neck + dir * 0.60f + side * 0.03f, a); Reach(armL, foreL, handL, bow, Vector3.down - side * 0.6f);
+        Vector3 grip = handL.position + dir * 0.05f, nock = grip + dir * hunt.NockBack; if (hunt.Between) nock += side * 0.12f - dir * 0.12f; Reach(armR, foreR, handR, Vector3.Lerp(handR.position, nock, a), side + Vector3.up * 0.25f - dir * 0.7f);
+        hunt.Hold(grip, Quaternion.Slerp(transform.rotation * Quaternion.Euler(60f, 8f, 0f), Quaternion.LookRotation(dir, Vector3.up + side * 0.16f), Mathf.Clamp01(a * 1.6f)));
+    }
+    // bend a limb so its end comes to a point, the elbow out toward the pole
+    static void Reach(Transform up, Transform low, Transform end, Vector3 to, Vector3 pole)
+    {
+        Vector3 s = up.position, d = to - s; float a = (low.position - s).magnitude, b = (end.position - low.position).magnitude, L = Mathf.Clamp(d.magnitude, 0.05f, (a + b) * 0.998f); d.Normalize();
+        float c = Mathf.Clamp((a * a + L * L - b * b) / (2f * a * L), -1f, 1f), h = a * Mathf.Sqrt(1f - c * c); Vector3 pp = (pole - d * Vector3.Dot(pole, d)).normalized, e = s + d * (a * c) + pp * h;
+        up.rotation = Quaternion.FromToRotation(low.position - s, e - s) * up.rotation; low.rotation = Quaternion.FromToRotation(end.position - low.position, s + d * L - low.position) * low.rotation;
     }
 
     // ---------- villagers ----------

@@ -149,7 +149,9 @@ public static class LuminarProgress
         int level = Mathf.Max(1, k.level);
         LuminarGear.Migrate();   // an earlier save's gift flags become gear
         k.attack = 12 + 3 * (level - 1) + LuminarGear.Atk + Mathf.RoundToInt(LuminarSkills.Sum(b => b.atk));
+        k.attack = Mathf.RoundToInt(k.attack * LuminarMeals.Attack);   // a good meal in him
         k.defense = Mathf.FloorToInt(1.5f * (level - 1)) + LuminarGear.Def + Mathf.RoundToInt(LuminarSkills.Sum(b => b.def));
+        k.defense = Mathf.RoundToInt(k.defense * LuminarMeals.Defence);
         k.potionHeal = Mathf.RoundToInt(40f * (1f + LuminarSkills.Sum(b => b.healMult)));
         var hp = k.GetComponent<LuminarHealth>();
         if (hp != null)

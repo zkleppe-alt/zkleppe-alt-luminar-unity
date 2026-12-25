@@ -41,8 +41,11 @@ public sealed partial class LuminarKnight : MonoBehaviour
     bool sprint, crouch, guarding, hitPending;
     string feedback = "";
 
+    public LuminarHunt Hunt { get; private set; }   // his bow, and the hunt
+
     void Awake()
     {
+        Hunt = GetComponent<LuminarHunt>(); if (Hunt == null && GetComponent<LuminarInteractor>() != null) Hunt = gameObject.AddComponent<LuminarHunt>();
         motor = GetComponent<CharacterController>();
         Health = GetComponent<LuminarHealth>();
         Main = this;
@@ -89,6 +92,8 @@ public sealed partial class LuminarKnight : MonoBehaviour
         if (wantsCrouch) ToggleCrouch(wish);
 
         bool guardInput = (m != null && m.rightButton.isPressed) || (k != null && k.kKey.isPressed) || (g != null && g.leftShoulder.isPressed);
+        bool bowOut = Hunt != null && Hunt.Out;   // both hands on the bow: no shield, no sword
+        if (bowOut) guardInput = false;
         if (guardInput && !guarding) guardSince = now;
         guarding = guardInput && Carried == null;   // hands full: no shield
 
@@ -109,7 +114,9 @@ public sealed partial class LuminarKnight : MonoBehaviour
 
         FocusUpdate(k, m, g);
         SkillTick();
-        if (dodgeLeft <= 0f && Focus != null)   // fixed on a foe: always facing it; W A S D close in, back off and circle
+        if (dodgeLeft <= 0f && bowOut && Hunt.Aiming)   // aiming: he faces where he looks
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, orbit != null ? orbit.Planar : transform.rotation, 900f * dt);
+        else if (dodgeLeft <= 0f && Focus != null)   // fixed on a foe: always facing it; W A S D close in, back off and circle
         {
             Vector3 toFoe = Focus.position - transform.position; toFoe.y = 0f;
             if (toFoe.sqrMagnitude > 0.01f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(toFoe), 720f * dt);
@@ -120,12 +127,14 @@ public sealed partial class LuminarKnight : MonoBehaviour
         bool swing = (m != null && (orbit == null ? Cursor.lockState == CursorLockMode.Locked : orbit.MouseWasLocked) && m.leftButton.wasPressedThisFrame)
                      || (k != null && k.jKey.wasPressedThisFrame)
                      || (g != null && (g.buttonWest.wasPressedThisFrame || g.rightTrigger.wasPressedThisFrame));
+        if (bowOut) swing = false;
         if (Carried != null) { if (swing) Throw(wish); swing = false; }   // hands full: the strike button throws it
         if (swing && swingLeft <= SwingTime * 0.6f) bufferUntil = now + 20f / 60f;
         if (swingLeft <= 0f && dodgeLeft <= 0f && bufferUntil > now) { swingLeft = SwingTime; hitPending = true; bufferUntil = 0f; }
 
         // core.js walking uses the chapel speed and actor scale; combat.js slows guard and a swing.
         float mul = swingLeft > 0f ? (swingLeft > SwingTime * 0.35f ? 0.25f : 0.6f) : guarding ? 0.6f : 1f;
+        mul *= LuminarMeals.Speed; if (bowOut && Hunt.Aiming) { sprint = false; mul *= crouch ? 0.8f : 0.55f; }
         if (Carried != null && Carried.heavy) { sprint = false; mul *= 0.6f; jumpPressed = false; }   // a heavy load: slow, and no jumping
         Vector3 move = wish * (baseSpeed * actorPace * (crouch ? 0.45f : sprint ? 1f : 0.66f) * mul * dt);
         if (Sliding(ref move, dt)) jumpPressed = false;   // a slide carries him; no jumping out of it
@@ -228,7 +237,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
         if (!boss && !claw) { feedback = "Miss"; return; }
 
         int damage = Mathf.Max(1, attack + Random.Range(-2, 3));            // combat.js: light x1.0, jitter -2 to +2
-        bool crit = punishReady || Random.value < 0.06f + LuminarSkills.Sum(b => b.crit) + LuminarGear.Crit;   // base crit + Keen Edge, Battle Fury...
+        bool crit = punishReady || Random.value < 0.06f + LuminarSkills.Sum(b => b.crit) + LuminarGear.Crit + LuminarMeals.Crit;   // base crit + Keen Edge, Battle Fury...
         if (crit) damage = Mathf.RoundToInt(damage * (1.8f + LuminarSkills.Sum(b => b.critMult)));
         if (counterReady) damage = Mathf.RoundToInt(damage * (1f + LuminarSkills.Sum(b => b.counter)));   // Counter, after a parry
         punishReady = counterReady = false;

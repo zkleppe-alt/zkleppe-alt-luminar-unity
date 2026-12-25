@@ -2012,6 +2012,10 @@ public static partial class LuminarSceneBuilder
             var gate = new GameObject(LuminarRaceRules.Def(raceKey).gate); gate.transform.SetParent(parent, true);
             gate.transform.SetPositionAndRotation(at + Quaternion.Euler(0, yaw, 0) * new Vector3(0, 0.05f, 1.6f), Quaternion.Euler(0, yaw + 180f, 0));
         }
+        if (who.name == "Hunter Esau")   // he lends a bow and sets the marks (LuminarHuntMaster)
+        {
+            var hm = talk.AddComponent<LuminarHuntMaster>(); hm.who = who.name; hm.lines = point.lines; hm.after = point.linesAfter; hm.afterFlag = point.afterFlag; point.custom = hm; point.verb = "Talk to";
+        }
         if (who.name == "Surfer Zeb" && villageNow == "Saltmere")   // out to Saltmere Point (the surf breaks), and back to him on the Long Pier
         {
             var sf = talk.AddComponent<LuminarSurfer>(); sf.who = who.name; sf.scene = SurfScene; sf.arriveAt = SurfArrive; sf.spot = "saltmere"; point.custom = sf; point.verb = "Talk to";

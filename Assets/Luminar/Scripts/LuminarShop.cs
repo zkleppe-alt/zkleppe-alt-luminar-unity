@@ -71,6 +71,7 @@ public sealed class LuminarShop : MonoBehaviour
         knight.gold -= it.price;
         if (it.kind == "gear") { LuminarGear.Give(it.id); LuminarProgress.Recalc(knight); note = LuminarGear.Wearing(it.id) ? $"Bought the {it.name}, and put it on." : $"Bought the {it.name}. Put it on from here or the Gear page."; }
         else if (it.id == "potion") { knight.potions++; note = $"Bought a {it.name}. You carry {knight.potions}."; }
+        else if (it.id == "arrow") { LuminarGear.Add("arrow", 12); note = $"A sheaf of twelve. You carry {LuminarGear.Count("arrow")}."; }
         else { LuminarGear.Add(it.id); note = $"Bought: {it.name}. You carry {LuminarGear.Count(it.id)}."; }
     }
 

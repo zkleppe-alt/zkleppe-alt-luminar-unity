@@ -1440,13 +1440,24 @@ The patron at each inn's table ("Sit with A patron") plays three games, no coin 
 
 Three wins at one inn (any game; flags `inn:<village>:won1..3`) earn the regulars' respect: a toast, a journal entry and 60 XP, and after that the patron greets you as one of their own. Rebuild the world (menu 6) so the patrons get their tables.
 
+## The bow, the hunt, the campfire and the pan (`LuminarHunt`, `LuminarHuntRules`, `LuminarCampfire`)
+
+A phone-playable test of the same rules is in `Web/hunt`.
+
+- **The bow:** a Hunting Bow (40 gold, inns and stores), one lent by Hunter Esau at Thornwood, or Samuel's Bow. **B** (D-pad left) takes it out. Hold the left mouse button (RT) to draw, let go to loose; the right button (LB) eases it off. The shaft goes where the crosshair is: the drop is worked out for you, but a running animal wants leading. Arrows strike demons too. Walk over a shaft to have it back; a sheaf of twelve is 6 gold.
+- **The hunt:** in thick woods, 95 m or more from a town, there are deer, rabbits and grouse. They see, hear and smell. Creep (Ctrl), keep trunks and shrubs between you, and mind the wind. The eye at the top opens as they grow wary: hold still and they settle. A shot behind the shoulder is clean and gives one more share; further back, it runs a little way and lies down, and leaves tracks.
+- **Esau's marks:** six (flags `hunt:<id>`). Three earn the yew longbow (its shafts fly 15% faster), all six 300 gold. The last is the White Hart, which can't be shot, only watched. Esau buys hides.
+- **The campfire:** gather dead wood under the trees; with three sticks press **U** (or the menu's Items page) on open ground. It burns eight minutes, then a minute of embers. Sit by it to cook, eat, read a verse, or sleep till morning or evening (rested, and saved).
+- **Cooking:** up to three things in the pan, the browser's eighteen dishes. Turn it when it's golden and take it off when it's golden again: golden on both sides heals a quarter more and lasts half as long again; burnt is half as good. Meals heal and lend a blessing (`LuminarMeals`): faster feet, +25% attack, +25% defence, or a steadier aim and +15% critical. Fish you catch now go in your bag.
+- **No scene work:** the knight carries it himself. Only Esau's part needs the world rebuilt (menu 6).
+
 ## Still to bring over from the 2D and 3D games
 
 Checked against both on Dec 24, 2026. The world, the ten towns, every dungeon, nave and general, the errands and the finale are in. Still to come:
 - **Gear and the economy:** the town armour sets and skill-tree sets, the tonics, the stylist, and Reuben the wandering merchant. (Shops, forges, inns and gear slots are in; see above.)
 - **Companions:** the Unicorn, naming it, its ribbons, and the pet tournament. (The companion, its fights, command, tree and riding are in; see above.)
 - **Pastimes and mini-games:**
-  - the lyre's songwriter and songbook (the lyre and the bard's hymns are in); campfires, the hunt and cooking;
+  - the lyre's songwriter and songbook (the lyre and the bard's hymns are in); snares (the campfire, the hunt and cooking are in);
   - Stormgate's Lumenfyre pavilion and the Lumenfyre Cup (the game is at every inn and Ironhold's war table now);
   - the lists' other contests (duel, melee, the Grand Tournament; the joust, the steeplechase and the surf's first stage are in).
 - **The Tower School:** Mario's lessons (Greek, Church History) and the Spear of Phineas; the full Bible reader, the library and codex.
@@ -1466,4 +1477,4 @@ Checked against both on Dec 24, 2026. The world, the ten towns, every dungeon, n
 ## Ideas for later
 
 - **Combat and weapons:** Zak wants to revamp the kinds of weapons. One way to do it in Unity: start with basic weapons, and let the player build and customise their own through a smithing skill on the skill tree.
-  - Samuel's Bow (chapter 9) is gear only for now; there is no ranged combat yet.
+  - Bows are in (see the hunt above). Arrows don't touch the generals' or guardians' fights yet: the bow stays put away there.

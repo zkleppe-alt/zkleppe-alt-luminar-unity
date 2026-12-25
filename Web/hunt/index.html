@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Luminar Hunt - test</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #16241a; font-family: Georgia, "Times New Roman", serif; color: #f6eeda; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; }
+  canvas#c { display: block; position: fixed; left: 0; top: 0; }
+  .h { position: fixed; pointer-events: none; }
+  #look { left: 0; top: 0; right: 0; bottom: 0; pointer-events: auto; }
+  #knob { width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%; border: 2px solid rgba(255,248,225,.28); box-sizing: border-box; left: calc(92px + env(safe-area-inset-left)); top: calc(100% - 88px); }
+  #knob i { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: rgba(255,248,225,.34); }
+  .b { position: fixed; pointer-events: auto; border-radius: 50%; border: 2px solid rgba(255,244,214,.5); background: rgba(30,24,14,.42); display: flex; align-items: center; justify-content: center; text-align: center; font-size: 13px; font-weight: bold; box-sizing: border-box; line-height: 1.1; }
+  #bDraw { width: 92px; height: 92px; right: calc(22px + env(safe-area-inset-right)); bottom: calc(22px + env(safe-area-inset-bottom)); background: rgba(150,92,30,.5); font-size: 15px; }
+  #bCrouch { width: 62px; height: 62px; right: calc(126px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom)); }
+  #bUse { min-width: 74px; height: 58px; padding: 0 14px; border-radius: 29px; right: calc(22px + env(safe-area-inset-right)); bottom: calc(126px + env(safe-area-inset-bottom)); background: rgba(214,168,62,.85); color: #2a1a06; border-color: #fff0c0; display: none; font-size: 14px; }
+  #bEase { width: 62px; height: 62px; right: calc(126px + env(safe-area-inset-right)); bottom: calc(84px + env(safe-area-inset-bottom)); display: none; }
+  .b.on { background: rgba(255,240,200,.45); color: #2a1a06; }
+  #ret { left: 50%; top: 50%; width: 0; height: 0; }
+  #top { top: max(6px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); text-align: center; }
+  #eye { width: 58px; height: 30px; display: block; margin: 0 auto; }
+  #tip { top: calc(46px + env(safe-area-inset-top)); left: 0; right: 0; text-align: center; font-size: 14px; transition: opacity .5s; } #tip span { display: inline-block; max-width: 74%; padding: 4px 14px; border-radius: 10px; background: rgba(22,18,10,.62); }
+  #wind { top: max(8px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); width: 54px; text-align: center; font-size: 10px; } #wind svg { width: 40px; height: 40px; display: block; margin: 0 auto; }
+  #bag { top: max(8px, env(safe-area-inset-top)); left: calc(max(10px, env(safe-area-inset-left)) + 48px); font-size: 13px; line-height: 1.5; text-shadow: 0 1px 3px #000; }
+  #pause { width: 38px; height: 38px; border-radius: 10px; left: max(8px, env(safe-area-inset-left)); top: max(8px, env(safe-area-inset-top)); }
+  #call { top: 27%; left: 0; right: 0; text-align: center; font-size: 25px; font-weight: bold; text-shadow: 0 2px 6px #000; opacity: 0; transition: opacity .3s; } #call small { display: block; font-size: 14px; font-weight: normal; }
+  #panel, #menu { position: fixed; background: rgba(28,20,12,.93); overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; box-sizing: border-box; display: none; }
+  #menu { left: 0; top: 0; right: 0; bottom: 0; display: block; background: rgba(18,24,14,.78); text-align: center; padding: max(14px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 20px max(20px, env(safe-area-inset-left)); }
+  #panel { right: 0; top: 0; bottom: 0; width: 52%; min-width: 330px; padding: 10px max(14px, env(safe-area-inset-right)) 14px 14px; border-left: 2px solid #8a6a34; }
+  h1 { font-size: 28px; margin: 4px 0; color: #ffe9b4; } h2 { font-size: 16px; margin: 10px 0 5px; color: #ffe0a0; } p { font-size: 14px; line-height: 1.45; margin: 5px auto; max-width: 620px; }
+  .go { display: inline-block; font: bold 17px Georgia, serif; margin: 8px 4px; padding: 11px 26px; border-radius: 9px; border: 0; background: #e0b04a; color: #241604; } .go.q { background: #4a3a22; color: #f6eeda; font-size: 14px; padding: 9px 15px; } .go:disabled { opacity: .4; }
+  .chip { display: inline-block; margin: 3px; padding: 7px 10px; border-radius: 8px; background: #43321c; border: 2px solid #6a5230; font-size: 13px; } .chip.s { border-color: #ffd76a; background: #6a4e22; } .chip.n { opacity: .38; }
+  .mk { text-align: left; max-width: 420px; margin: 0 auto; font-size: 14px; line-height: 1.55; } .mk b { color: #ffd76a; }
+  #rot { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: #16241a; display: none; align-items: center; justify-content: center; font-size: 19px; text-align: center; padding: 30px; z-index: 9; } @media (orientation: portrait) { #rot { display: flex; } }
+  #veil { left: 0; top: 0; right: 0; bottom: 0; background: #000; opacity: 0; transition: opacity .8s; }
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="look" class="h"></div>
+<div id="knob" class="h"><i></i></div>
+<div id="ret" class="h"><svg id="retS" width="120" height="120" viewBox="-60 -60 120 120" style="position:absolute;left:-60px;top:-60px"><circle id="rR" r="30" fill="none" stroke="#fff" stroke-width="2" opacity=".85"/><circle id="rD" r="2.3" fill="#fff"/></svg></div>
+<div id="top" class="h"><svg id="eye" viewBox="-30 -16 60 32"><path id="eL" d="" fill="rgba(20,16,8,.55)" stroke="#fff4d8" stroke-width="2"/><circle id="eP" r="6" fill="#fff4d8"/></svg></div>
+<div id="tip" class="h"><span></span></div>
+<div id="wind" class="h"><svg viewBox="-20 -20 40 40"><circle r="18" fill="rgba(20,16,8,.45)" stroke="rgba(255,244,214,.5)"/><g id="wA"><path d="M0-13L6 1H2V12H-2V1H-6Z" fill="#d8f0ff"/></g></svg>wind</div>
+<div id="bag" class="h"></div>
+<div id="call" class="h"></div>
+<div id="bUse" class="b"></div><div id="bEase" class="b">Ease<br>off</div><div id="bCrouch" class="b">Creep</div><div id="bDraw" class="b">Hold to<br>draw</div>
+<div id="pause" class="b">II</div>
+<div id="veil" class="h"></div>
+<div id="panel"></div><div id="menu"></div>
+<div id="rot">Turn your phone on its side to hunt.</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="rules.js?v=1"></script><script src="animals.js?v=1"></script><script src="beasts.js?v=1"></script><script src="sound.js?v=1"></script><script src="../surf/knight.js?v=5"></script>
+<script src="game.js?v=1"></script>
+</body></html>

@@ -75,6 +75,7 @@ public static class LuminarGear
     // ---------- what he carries ----------
     static readonly Dictionary<string, int> carried = new Dictionary<string, int>();
     public static int Count(string id) => carried.TryGetValue(id, out int n) ? n : 0;
+    public static IEnumerable<KeyValuePair<string, int>> All => carried;
     public static void Add(string id, int n = 1) { carried[id] = Mathf.Max(0, Count(id) + n); }
     public static List<string> Capture() { var l = new List<string>(); foreach (var kv in carried) if (kv.Value > 0) l.Add(kv.Key + "=" + kv.Value); return l; }
     public static void Restore(List<string> saved)

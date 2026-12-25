@@ -23,6 +23,9 @@ public sealed class LuminarInteractor : MonoBehaviour
     public string Panel { get; private set; }
 
     void Awake() => player = GetComponent<LuminarKnight>();
+    // places that come and go while playing (the hunt's: LuminarHuntSpot)
+    public void AddPoint(LuminarUsePoint p) { int n = points == null ? 0 : points.Length; Array.Resize(ref points, n + 1); points[n] = p; }
+    public void RemovePoint(LuminarUsePoint p) { if (points != null) points = Array.FindAll(points, q => q != p); }
 
     void Update()
     {

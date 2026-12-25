@@ -16,6 +16,13 @@ public sealed class LuminarOrbit : MonoBehaviour
     public Quaternion Planar => Quaternion.Euler(0f, yaw, 0f);
     public bool MouseWasLocked { get; private set; }
 
+    // the bow (LuminarHunt): 0..1 into the aim, how far it's drawn, the sway of his hands (degrees), slower over a mark
+    [System.NonSerialized] public float aim, pull, slow = 1f; [System.NonSerialized] public Vector2 sway; float kick;
+    public Vector3 Forward => Quaternion.Euler(pitch + sway.y + kick, yaw + sway.x, 0f) * Vector3.forward;
+    public float Back => actualDistance;   // how far behind him the camera stands
+    public void Kick(float degrees) => kick = degrees;
+    float Low => Mathf.Lerp(0.02f, -0.62f, aim > 0.01f ? 1f : 0f) * Mathf.Rad2Deg;   // with the bow up he can look up too
+
     float yaw, pitch, actualDistance;
 
     void Awake()
@@ -48,8 +55,9 @@ public sealed class LuminarOrbit : MonoBehaviour
         {
             Vector2 delta = mouse.delta.ReadValue();
             // core.js: 0.0024 rad/pixel yaw, 0.0019 pitch, translated to Unity axes.
-            yaw += delta.x * 0.0024f * Mathf.Rad2Deg * LuminarMenu.MouseSensitivity;
-            pitch -= delta.y * 0.0019f * Mathf.Rad2Deg * LuminarMenu.MouseSensitivity * (LuminarMenu.InvertY ? -1f : 1f);
+            float fine = Mathf.Lerp(1f, 0.55f * slow, aim);
+            yaw += delta.x * 0.0024f * Mathf.Rad2Deg * LuminarMenu.MouseSensitivity * fine;
+            pitch -= delta.y * 0.0019f * Mathf.Rad2Deg * LuminarMenu.MouseSensitivity * fine * (LuminarMenu.InvertY ? -1f : 1f);
         }
 
         Gamepad pad = Gamepad.current;
@@ -57,29 +65,36 @@ public sealed class LuminarOrbit : MonoBehaviour
         {
             Vector2 stick = pad.rightStick.ReadValue();
             // core.js: curved stick response and base angular speeds. No boost or smoothing here.
-            yaw += Curve(stick.x) * 3.4f * Mathf.Rad2Deg * Time.deltaTime;
-            pitch -= Curve(stick.y) * 1.5f * Mathf.Rad2Deg * Time.deltaTime;
+            float fine = Mathf.Lerp(1f, 0.42f * slow, aim);
+            yaw += Curve(stick.x) * 3.4f * Mathf.Rad2Deg * Time.deltaTime * fine;
+            pitch -= Curve(stick.y) * 1.5f * Mathf.Rad2Deg * Time.deltaTime * fine;
         }
-        pitch = Mathf.Clamp(pitch, 0.02f * Mathf.Rad2Deg, 1.3f * Mathf.Rad2Deg);
+        if (aim > 0.01f || pitch >= 0.02f * Mathf.Rad2Deg) pitch = Mathf.Clamp(pitch, Low, 1.3f * Mathf.Rad2Deg);
+        else pitch = Mathf.MoveTowards(pitch, 0.02f * Mathf.Rad2Deg, 90f * Time.deltaTime);   // the bow is down: ease back to the usual view
     }
 
     static float Curve(float x) => Mathf.Sign(x) * Mathf.Pow(Mathf.Abs(x), 1.7f);
 
+    bool lensOut; float low;
     void LateUpdate()
     {
         if (target == null) return;
-        Quaternion aim = Quaternion.Euler(pitch, yaw, 0f);
+        kick *= Mathf.Exp(-9f * Time.deltaTime);
+        Quaternion look = Quaternion.Euler(pitch + sway.y + kick, yaw + sway.x, 0f);
+        float shoulder = Mathf.Lerp(this.shoulder, 0.87f, aim), distance = Mathf.Lerp(this.distance, 1.95f, aim);
+        var lens = GetComponent<Camera>(); if (aim > 0.001f || lensOut) { lens.fieldOfView = 55f - 22f * aim * (0.45f + 0.55f * pull); lensOut = aim > 0.001f; }
         Vector3 side = Quaternion.Euler(0f, yaw, 0f) * Vector3.right * shoulder;
-        Vector3 pivot = target.position + Vector3.up * pivotHeight;
+        low = Mathf.MoveTowards(low, aim > 0.01f && LuminarKnight.Main != null && LuminarKnight.Main.transform == target && LuminarKnight.Main.Crouching ? 0.4f : 0f, 2f * Time.deltaTime);
+        Vector3 pivot = target.position + Vector3.up * (pivotHeight - low);
         // Slide out to the shoulder first, stopping short of any wall, then pull back.
         if (shoulder != 0f && Physics.SphereCast(pivot, 0.16f, side.normalized, out RaycastHit sideHit, Mathf.Abs(shoulder), walls, QueryTriggerInteraction.Ignore))
             side = side.normalized * Mathf.Max(0f, sideHit.distance - 0.05f);
         pivot += side;
-        Vector3 back = aim * Vector3.back;
+        Vector3 back = look * Vector3.back;
         float room = distance;
         if (Physics.SphereCast(pivot, 0.16f, back, out RaycastHit hit, distance, walls, QueryTriggerInteraction.Ignore))
             room = Mathf.Max(0.05f, hit.distance - 0.05f);
         actualDistance = room < actualDistance ? room : Mathf.MoveTowards(actualDistance, room, 5f * Time.deltaTime);
-        transform.SetPositionAndRotation(pivot + back * actualDistance, aim);
+        transform.SetPositionAndRotation(pivot + back * actualDistance, look);
     }
 }

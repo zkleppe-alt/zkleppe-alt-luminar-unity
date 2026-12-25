@@ -3,8 +3,8 @@ using UnityEngine.InputSystem;
 
 // Sitting on a bank with a line in the water (the browser's pastimes.js fishing, cut down to what Eldan's first trial needs).
 // Talk to the spot to cast: you sit, the float rides the water, and after a while (four to thirteen seconds) a fish bites.
-// Press E (Y) within the moment and you land it; too slow, and it's gone. Common fish are let go again (cooking comes with
-// the campfires). While Eldan's first trial is on, Old Abiel's pond holds the Golden Fish: a bite there is it about one
+// Press E (Y) within the moment and you land it; too slow, and it's gone. Common fish go in his bag, to cook at a
+// campfire (LuminarCampfire). While Eldan's first trial is on, Old Abiel's pond holds the Golden Fish: a bite there is it about one
 // time in four (has:goldenfish). Esc, B or moving off ends it.
 public sealed class LuminarFishing : MonoBehaviour
 {
@@ -57,7 +57,7 @@ public sealed class LuminarFishing : MonoBehaviour
                 LuminarJournal.Write("fish:golden", "Forest of Disillusionment", "I caught the Golden Fish in Old Abiel's pond. Abiel says forty years and never once. I must take it to Eldan.");
                 if (LuminarGame.Current != null) LuminarGame.Current.Save();
             }
-            else End($"You land {fish[Random.Range(0, fish.Length)]}, and let it go again.");
+            else { int i = Random.Range(0, fish.Length); if (i < LuminarHuntRules.Fish.Length) LuminarGear.Add(LuminarHuntRules.Fish[i]); End($"You land {fish[i]}. It'll do for the pan."); }
         }
         else if (Time.time >= at) { phase = Phase.Wait; at = Time.time + Random.Range(4f, 12f); say = "It got away. You cast again and wait..."; }
     }

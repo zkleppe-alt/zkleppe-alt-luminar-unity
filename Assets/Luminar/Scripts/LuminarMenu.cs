@@ -30,7 +30,7 @@ public sealed class LuminarMenu : MonoBehaviour
     void Update()
     {
         var kb = Keyboard.current; var pad = Gamepad.current;
-        if (LuminarShop.IsOpen || LuminarInnGames.IsOpen || LuminarLyre.IsOut || LuminarJoust.Running || LuminarRace.Running || LuminarSurf.Running) return;   // a shop, an inn game or the lyre has the keys
+        if (LuminarShop.IsOpen || LuminarCampfire.IsOpen || LuminarInnGames.IsOpen || LuminarLyre.IsOut || LuminarJoust.Running || LuminarRace.Running || LuminarSurf.Running) return;   // a shop, an inn game or the lyre has the keys
         bool toggle = (kb != null && kb.iKey.wasPressedThisFrame) || (pad != null && pad.startButton.wasPressedThisFrame) || (IsOpen && kb != null && kb.escapeKey.wasPressedThisFrame);
         if (toggle) { if (IsOpen) Close(); else Open(); }
         if (!IsOpen) return;
@@ -210,9 +210,18 @@ public sealed class LuminarMenu : MonoBehaviour
             Fill(new Rect(b.x, y, b.width, 60), Box);
             GUI.Label(new Rect(b.x + 16, y + 6, 700, 34), $"{it.name} × {LuminarGear.Count(it.id)}", head);
             GUI.Label(new Rect(b.x + 16, y + 36, 900, 24), it.note, small);
-            if (GUI.Button(new Rect(b.xMax - 220, y + 8, 200, 44), it.kind == "food" ? "Eat one" : "Drink one", button)) note = LuminarGear.Use(it.id, knight);
+            if (it.kind != "raw" && GUI.Button(new Rect(b.xMax - 220, y + 8, 200, 44), it.kind == "food" ? "Eat one" : "Drink one", button)) note = LuminarGear.Use(it.id, knight);
             y += 68;
         }
+        foreach (var id in LuminarMeals.Carried())   // what he's cooked at his campfires
+        {
+            Fill(new Rect(b.x, y, b.width, 60), Box);
+            GUI.Label(new Rect(b.x + 16, y + 6, 700, 34), $"{LuminarMeals.Name(id)} × {LuminarGear.Count(id)}", head);
+            GUI.Label(new Rect(b.x + 16, y + 36, 900, 24), LuminarMeals.Describe(id), small);
+            if (GUI.Button(new Rect(b.xMax - 220, y + 8, 200, 44), "Eat one", button)) note = LuminarMeals.Eat(id, knight);
+            y += 68;
+        }
+        if (LuminarHunt.Sticks > 0 && LuminarHunt.Main != null) { if (GUI.Button(new Rect(b.x, y, 340, 48), $"Lay a campfire ({LuminarHunt.Sticks} of 3 sticks)", button)) { Close(); LuminarJournal.Toast(LuminarHunt.Main.MakeCamp()); return; } y += 60; }
         GUI.Label(new Rect(b.x, y, 600, 40), "Keepsakes", head); y += 44;
         var keeps = new List<string>();
         if (LuminarErrands.Done("q0a")) keeps.Add("A little lamb carved out of olive wood, worn smooth by a thumb. Old Ezra's, from Widow Hannah.");
