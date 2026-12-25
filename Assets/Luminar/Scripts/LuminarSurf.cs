@@ -23,6 +23,10 @@ public sealed class LuminarSurf : MonoBehaviour
     public Renderer sea;              // the far sea, out past the moving water
     public string backScene = "LuminarWorld";
     public static string NextSpot = "saltmere";
+    public static int NextHeat = -1;  // -1 a free surf; 0, 1, 2 a contest heat (Round 1, the Semifinal, the Final)
+    public LuminarRig[] rivalRigs = new LuminarRig[3];   // the rivals' stand-ins, each on his own board (a contest)
+    public Transform[] rivalBoards = new Transform[3];
+    readonly Transform[] rivalRoots = new Transform[3];
 
     public static bool Running { get; private set; }
     S R; Mesh seaMesh; readonly Mesh[] lipMeshes = new Mesh[3]; readonly MeshRenderer[] lipShows = new MeshRenderer[3];
@@ -84,6 +88,13 @@ public sealed class LuminarSurf : MonoBehaviour
         tilt = new GameObject("Tilt").transform; tilt.SetParent(riderRoot, false);
         if (board != null) { board.SetParent(tilt, false); board.localPosition = Vector3.zero; board.localRotation = Quaternion.identity; }
         if (rider != null) { rider.transform.SetParent(tilt, false); var c = rider.GetComponent<Collider>(); if (c != null) Destroy(c); }
+        for (int i = 0; i < rivalRigs.Length; i++)
+        {
+            if (rivalRigs[i] == null) continue;
+            var rr = new GameObject("Rival " + (i + 1)).transform; rr.SetParent(transform, false); rivalRoots[i] = rr;
+            if (rivalBoards[i] != null) { rivalBoards[i].SetParent(rr, false); rivalBoards[i].localPosition = Vector3.zero; rivalBoards[i].localRotation = Quaternion.identity; }
+            rivalRigs[i].transform.SetParent(rr, false); var c = rivalRigs[i].GetComponent<Collider>(); if (c != null) Destroy(c);
+        }
         rippleTex = new Texture2D(64, 64); rippleTex.wrapMode = TextureWrapMode.Repeat;
         var rnd = new System.Random(1234567);
         for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++)
@@ -110,7 +121,8 @@ public sealed class LuminarSurf : MonoBehaviour
         var body = FindFirstObjectByType<LuminarCompanionBody>();   // the companion waits on the beach (out of sight)
         if (body != null) foreach (var r in body.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; hidden.Add(r); }
         Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
-        R.Begin(NextSpot); Running = true;
+        R.Begin(NextSpot, NextHeat); Running = true;
+        for (int i = 0; i < rivalRoots.Length; i++) if (rivalRoots[i] != null) rivalRoots[i].gameObject.SetActive(i < R.rivals.Count);
     }
     void OnDestroy() { Running = false; }
 
@@ -157,6 +169,7 @@ public sealed class LuminarSurf : MonoBehaviour
 
     void Award()
     {
+        if (R.heat) { AwardHeat(); return; }
         awarded = true; var t = R.tier; var spot = R.spot;
         if (knight != null) { LuminarProgress.AddGold(knight, R.gold); LuminarProgress.GainXp(knight, t.xp); }
         int ti = System.Array.IndexOf(S.Tiers, t);
@@ -181,8 +194,43 @@ public sealed class LuminarSurf : MonoBehaviour
         if (LuminarGame.Current != null) LuminarGame.Current.Save();
     }
 
+    int heatXp;
+    void AwardHeat()
+    {
+        awarded = true; var spot = R.spot;
+        heatXp = new[] { 60, 35, 20, 10 }[Mathf.Clamp(R.place - 1, 0, 3)] * (1 + R.round);
+        if (knight != null) { LuminarProgress.AddGold(knight, R.gold); LuminarProgress.GainXp(knight, heatXp); }
+        if (R.Advances)
+        {
+            string f = "surf:round:" + spot.key + ":" + (R.round + 1);
+            if (!LuminarStory.Flags.Contains(f)) LuminarStory.SetFlag(f);
+        }
+        if (R.Champion)
+        {
+            string f = "surf:champ:" + spot.key;
+            if (!LuminarStory.Flags.Contains(f))
+            {
+                LuminarStory.SetFlag(f);
+                var me = R.standings.Find(q => q.you);
+                LuminarJournal.Write(f, spot.place, $"I won the contest at {spot.name}: the Final, {me.a:0.00} and {me.b:0.00} for {me.total:0.00}. {S.RivalsFor(spot.key)[0].name} shook my hand on the beach and called me champion of the break.");
+            }
+        }
+        if (LuminarGame.Current != null) LuminarGame.Current.Save();
+    }
+
     void Leave()
     {
+        if (R.heat)
+        {
+            leaving = true; Running = false;
+            foreach (var r in hidden) if (r != null) r.enabled = true; hidden.Clear();
+            if (orbit != null) orbit.enabled = true;
+            if (knight != null && knight.interactions != null) knight.interactions.ExternalLock = false;
+            string ord = new[] { "1st", "2nd", "3rd", "4th" }[Mathf.Clamp(R.place - 1, 0, 3)];
+            LuminarJournal.Toast($"{R.spot.name}, {S.RoundName(R.round)}: {ord}{(R.Champion ? " — champion!" : R.Advances ? " — through!" : "")} · +{R.gold} gold · +{heatXp} XP");
+            if (LuminarGame.Current != null) LuminarGame.Current.Travel(backScene, R.spot.gate); else UnityEngine.SceneManagement.SceneManager.LoadScene(backScene);
+            return;
+        }
         leaving = true; Running = false;
         var t = R.tier ?? S.Tiers[S.Tiers.Length - 1];
         foreach (var r in hidden) if (r != null) r.enabled = true; hidden.Clear();
@@ -295,7 +343,7 @@ public sealed class LuminarSurf : MonoBehaviour
             }
         }
         if (R.Covered && Random.value < 0.7f) { var w = R.W; float a0 = S.Amp(w, 0f); PuffAt(World(C(w, 1.5f + Random.value, a0 * 0.55f + Random.value * 0.6f, w.F * 0.4f + Random.value)), new Vector3(w.dir * (5f + Random.value * 3f), Random.Range(-0.3f, 1.2f), -0.5f), 0.5f, 0.6f); }
-        DrawRider(dt);
+        DrawRider(dt); DrawRivals(dt);
         lastTh = R.th;
         Camera(dt);
     }
@@ -351,6 +399,35 @@ public sealed class LuminarSurf : MonoBehaviour
             rider.pose = LuminarRig.Pose.Paddle;
             rider.transform.localRotation = Quaternion.Euler(90f, 0f, 0f); rider.transform.localPosition = new Vector3(0f, 0.14f, -0.35f);
             riderRoot.position = World(at + Vector3.down * (R.duckT > 0.4f ? 0.6f : 0f));
+        }
+    }
+
+    // the rivals: paddling, sitting in the lineup, or riding their waves (sketched by the rules)
+    void DrawRivals(float dt)
+    {
+        for (int i = 0; i < R.rivals.Count && i < rivalRoots.Length; i++)
+        {
+            var rv = R.rivals[i]; var root = rivalRoots[i]; var rig = rivalRigs[i]; if (root == null || rig == null) continue;
+            if (rv.state == 1 && rv.w != null)
+            {
+                var w = rv.w; float z = w.F * (1f - rv.s);
+                Vector3 at = C(w, rv.x, S.Height(w, rv.x, z) + 0.02f, z); root.position = World(at);
+                Vector3 up = SeaNormal(at.x, at.z), fw = new Vector3(w.dir * Mathf.Cos(rv.th), 0f, Mathf.Sin(rv.th)); fw = (fw - up * Vector3.Dot(fw, up)).normalized;
+                root.rotation = Quaternion.Slerp(root.rotation, transform.rotation * Quaternion.LookRotation(fw, up), Mathf.Min(1f, dt * 8f));
+                rig.pose = LuminarRig.Pose.Surf; rig.surfCrouch = 0.3f;
+                rig.transform.localPosition = new Vector3(0f, 0.06f, 0f); rig.transform.localRotation = Quaternion.Euler(0f, w.dir > 0 ? -90f : 90f, 0f);
+                if (Random.value < 0.25f) PuffAt(root.position - root.forward * 0.8f, -root.forward * 2f + Vector3.up * 2f, 0.4f, 0.6f);
+            }
+            else
+            {
+                Vector3 at = new Vector3(rv.px, R.SeaHeight(rv.px, rv.pz) + 0.03f, rv.pz); root.position = World(at);
+                Vector3 fw = rv.state == 2 ? new Vector3(rv.hx - rv.px, 0f, 4f - rv.pz) : Vector3.forward; if (fw.sqrMagnitude < 0.01f) fw = Vector3.forward;
+                Vector3 up = SeaNormal(at.x, at.z); fw = (fw.normalized - up * Vector3.Dot(fw.normalized, up)).normalized;
+                root.rotation = Quaternion.Slerp(root.rotation, transform.rotation * Quaternion.LookRotation(fw, up), Mathf.Min(1f, dt * 4f));
+                rig.pose = rv.state == 2 ? LuminarRig.Pose.Paddle : LuminarRig.Pose.Sit;
+                if (rv.state == 2) { rig.transform.localRotation = Quaternion.Euler(90f, 0f, 0f); rig.transform.localPosition = new Vector3(0f, 0.14f, -0.35f); }
+                else { rig.transform.localRotation = Quaternion.identity; rig.transform.localPosition = new Vector3(0f, -0.55f, -0.1f); }   // sitting astride, legs in the water
+            }
         }
     }
 
@@ -433,6 +510,47 @@ public sealed class LuminarSurf : MonoBehaviour
     }
 
     // ---------- the screen ----------
+    // the heat: who's where (best two waves each), your waves, and names over the rivals
+    void HeatPanel()
+    {
+        var rows = new List<(string n, float a, float b, bool you, string state)>();
+        var (ma, mb) = S.BestTwo(R.myWaves); if (R.interfered) mb *= 0.5f;
+        rows.Add(("You", ma, mb, true, ""));
+        foreach (var rv in R.rivals) { var (a, b) = S.BestTwo(rv.waves); rows.Add((rv.name, a, b, false, rv.state == 1 ? " (riding)" : "")); }
+        rows.Sort((x1, x2) => (x2.a + x2.b).CompareTo(x1.a + x1.b));
+        Fill(new Rect(20, 120, 470, 46 + rows.Count * 34 + 40), new Color(0.03f, 0.08f, 0.14f, 0.72f));
+        GUI.Label(new Rect(36, 126, 440, 34), "<b>THE HEAT</b> — best two waves count", label);
+        for (int i = 0; i < rows.Count; i++)
+        {
+            var r = rows[i]; string c = r.you ? "#ffd75a" : "#e8f0f8";
+            GUI.Label(new Rect(36, 166 + i * 34, 440, 34), $"<color={c}>{i + 1}. {r.n}{r.state}</color>   {r.a:0.00} + {r.b:0.00} = <b>{r.a + r.b:0.00}</b>", label);
+        }
+        string mine = R.myWaves.Count == 0 ? "no waves yet" : string.Join(", ", R.myWaves.ConvertAll(q => q.ToString("0.00")));
+        GUI.Label(new Rect(36, 166 + rows.Count * 34 + 4, 440, 34), $"<color=#9fb6c8>your waves: {mine}{(R.interfered ? "  (interference)" : "")}</color>", label);
+        var cam = UnityEngine.Camera.main;
+        if (cam != null)
+            for (int i = 0; i < R.rivals.Count && i < rivalRoots.Length; i++)
+            {
+                if (rivalRoots[i] == null) continue;
+                Vector3 sp = cam.WorldToScreenPoint(rivalRoots[i].position + Vector3.up * 2.2f); if (sp.z < 1f || sp.z > 120f) continue;
+                float gx = sp.x * 1920f / Screen.width, gy = (Screen.height - sp.y) * 1080f / Screen.height;
+                GUI.Label(new Rect(gx - 150, gy - 18, 300, 30), $"<b>{R.rivals[i].name}</b>", small);
+            }
+    }
+    void HeatResultsPanel()
+    {
+        Fill(new Rect(480, 260, 960, 520), new Color(0.03f, 0.08f, 0.14f, 0.92f)); Fill(new Rect(480, 260, 960, 4), new Color(1f, 0.84f, 0.38f));
+        GUI.Label(new Rect(500, 276, 920, 30), $"{R.spot.name} — {S.RoundName(R.round)}", small);
+        string head = R.Champion ? "🏆 CHAMPION OF THE BREAK!" : R.Advances ? "THROUGH TO " + S.RoundName(R.round + 1).ToUpper() + "!" : R.place == 1 ? "YOU WIN THE HEAT" : "OUT IN " + S.RoundName(R.round).ToUpper();
+        var o = big.normal.textColor; big.normal.textColor = R.Champion || R.Advances ? new Color(1f, 0.84f, 0.38f) : new Color(0.9f, 0.9f, 0.95f); GUI.Label(new Rect(500, 306, 920, 70), head, big); big.normal.textColor = o;
+        for (int i = 0; i < R.standings.Count; i++)
+        {
+            var q = R.standings[i]; string c = q.you ? "#ffd75a" : "#e8f0f8";
+            GUI.Label(new Rect(560, 392 + i * 44, 820, 40), $"<color={c}>{i + 1}.  {q.name}</color>        {q.a:0.00}  +  {q.b:0.00}   =   <b>{q.total:0.00}</b>", label);
+        }
+        GUI.Label(new Rect(500, 580, 920, 70), $"+{R.gold} gold   ·   +{heatXp} XP" + (R.Champion ? "\nYour name goes up on the board in the surf shack." : R.Advances ? "\nTalk to the surfer on the beach when you're ready for the next heat." : "\nTry the heat again whenever you like."), small);
+        if (R.resT > 1f) GUI.Label(new Rect(500, 700, 920, 40), "tap RIDE or STALL to come ashore", small);
+    }
     static Texture2D whiteTex; GUIStyle big, label, small;
     static void Fill(Rect r, Color c) { var o = GUI.color; GUI.color = c; GUI.DrawTexture(r, whiteTex); GUI.color = o; }
     void OnGUI()
@@ -448,9 +566,9 @@ public sealed class LuminarSurf : MonoBehaviour
         var keep = GUI.matrix;
         GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(Screen.width / 1920f, Screen.height / 1080f, 1f));
         var ph = R.phase; int P_ = R.Pending;
-        float left = Mathf.Max(0f, S.SessionTime - R.sessionT);
+        float left = Mathf.Max(0f, (R.heat ? S.HeatTime : S.SessionTime) - R.sessionT);
         Fill(new Rect(520, 20, 880, ph == S.Phase.Ride ? 92 : 64), new Color(0.03f, 0.08f, 0.14f, 0.72f));
-        string top = $"<b>{R.score}</b> GRACE   ·   WAVES {R.wavesRidden}/{S.Waves}   ·   {(int)left / 60}:{(int)left % 60:00}" + (P_ > 0 ? $"   ·   <color=#fff2c8><b>+{P_}{(R.combo.Count > 1 ? " ×" + R.Mult : "")}</b></color>" : "") + (R.tube > 0 ? $"   ·   <color=#8ef0ff><b>BARREL {R.tube:0.0}s</b></color>" : "");
+        string top = (R.heat ? $"<b>{S.RoundName(R.round).ToUpper()}</b>   ·   {(int)left / 60}:{(int)left % 60:00}" : $"<b>{R.score}</b> GRACE   ·   WAVES {R.wavesRidden}/{S.Waves}   ·   {(int)left / 60}:{(int)left % 60:00}") + (P_ > 0 ? $"   ·   <color=#fff2c8><b>+{P_}{(R.combo.Count > 1 ? " ×" + R.Mult : "")}</b></color>" : "") + (R.tube > 0 ? $"   ·   <color=#8ef0ff><b>BARREL {R.tube:0.0}s</b></color>" : "");
         GUI.Label(new Rect(540, 28, 840, 40), top, label);
         if (ph == S.Phase.Ride)
         {
@@ -464,6 +582,7 @@ public sealed class LuminarSurf : MonoBehaviour
             Fill(new Rect(m.x + 4, m.y + m.height - 4 - h, m.width - 8, h), full ? Color.Lerp(new Color(1f, 0.84f, 0.38f), Color.white, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8f)) : new Color(1f, 0.78f, 0.3f));
             GUI.Label(new Rect(1700, 726, 200, 60), full ? "<b>SPECIAL!</b>\nGRAB + TRICK" : "special", small);
         }
+        if (R.heat && ph != S.Phase.Results) HeatPanel();
         string tip = "";
         if (ph == S.Phase.Paddle)
         {
@@ -492,6 +611,7 @@ public sealed class LuminarSurf : MonoBehaviour
             var o = big.normal.textColor; big.normal.textColor = new Color(0, 0, 0, 0.6f); GUI.Label(new Rect(263, 263, 1400, 80), call, big);
             big.normal.textColor = callCol; GUI.Label(new Rect(260, 260, 1400, 80), call, big); big.normal.textColor = o;
         }
+        if (ph == S.Phase.Results && R.heat) HeatResultsPanel();
         if (ph == S.Phase.Results && R.tier != null)
         {
             var t = R.tier; ColorUtility.TryParseHtmlString(t.col, out Color tc);
@@ -517,15 +637,21 @@ public sealed class LuminarSurfer : MonoBehaviour, ILuminarTalk
         var sp = LuminarSurfRules.SpotFor(spot);
         int best = 0; string pre = "surf:best:" + spot + ":";
         foreach (var f in LuminarStory.Flags) if (f.StartsWith(pre) && int.TryParse(f.Substring(pre.Length), out int b) && b > best) best = b;
-        string[] say = best > 0 ? new[] { $"Your best session here's {best} grace. The sets are still rolling. Out again?" }
+        bool won = LuminarStory.Flags.Contains("surf:champ:" + spot);
+        string[] say = won ? new[] { $"The champion of {sp.name}! Your name's on the board in the shack. Out for a free surf, or will you defend it?" }
+            : best > 0 ? new[] { $"Your best session here's {best} grace. The sets are still rolling. Out again? Or try the contest: three heats, four of us out there, the judges on the beach." }
             : intro != null && intro.Length > 0 ? intro
             : new[] { $"{sp.name}: {sp.feel}.", "Sit out past the break and watch for the sets. When one stands up near you, turn for the beach and paddle hard: it'll lift you and you're on.",
-                      "Get caught inside and the whitewater rolls you, unless you duck under it. And mix your turns, the old men on the beach hate the same move twice." };
+                      "Get caught inside and the whitewater rolls you, unless you duck under it. And mix your turns, the old men on the beach hate the same move twice.",
+                      "When you're ready there's the contest: three heats, four surfers in each, five judges on the beach. Your best two waves count." };
+        int reached = 0; for (int r = 1; r <= 2; r++) if (LuminarStory.Flags.Contains("surf:round:" + spot + ":" + r)) reached = r;
+        bool champ = LuminarStory.Flags.Contains("surf:champ:" + spot);
+        string contest = champ ? "Ride the Final again" : "The contest: " + LuminarSurfRules.RoundName(reached);
         actor.Say(who, say, () =>
-            actor.Ask($"Paddle out at {sp.name}?", new[] { "Paddle out!", "Not now" }, pick =>
+            actor.Ask($"Paddle out at {sp.name}?", new[] { "Free surf", contest, "Not now" }, pick =>
             {
-                if (pick != 0) return;
-                LuminarSurf.NextSpot = spot;
+                if (pick == 2) return;
+                LuminarSurf.NextSpot = spot; LuminarSurf.NextHeat = pick == 1 ? (champ ? 2 : reached) : -1;
                 if (LuminarGame.Current != null) LuminarGame.Current.Travel(scene, arriveAt); else UnityEngine.SceneManagement.SceneManager.LoadScene(scene);
             }));
     }

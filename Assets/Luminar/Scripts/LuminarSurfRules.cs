@@ -25,6 +25,10 @@ using System.Collections.Generic;
 //    GRAB in the barrel to grab the rail (the barrel scores more). Every trick fills the SPECIAL meter (a wipeout empties it);
 //    full, GRAB and TRICK together throw a signature move: in the air ON WINGS OF EAGLES, in the barrel THE RED SEA PARTS,
 //    on the face WALKING ON WATER.
+//  - Stage 4, the contests: each break holds one (Round 1, the Semifinal, the Final), four surfers to a heat, five minutes
+//    a heat. Five judges score every wave you ride from 0 to 10 (the top and bottom marks dropped); your best two count.
+//    Top two go through; win the Final and you're the break's champion. Catch a wave a rival's already riding and it's
+//    interference: your second-best wave counts half. The rivals paddle and ride the same sets you do.
 //  - A session: five waves ridden, or eight minutes, or hold STALL while paddling to come in.
 //
 // The scene: X along the beach, Z out to sea (the break line at Z = 0, the beach toward -Z). A wave's curl frame sits at
@@ -177,14 +181,27 @@ public class LuminarSurfRules
     void Bank(string why) { int p = Pending; if (p > 0) { score += p; if (!string.IsNullOrEmpty(why)) Call(why + " +" + p, "#bff5c4"); } combo.Clear(); comboT = 0; }
 
     // ── the session ──
-    public void Begin(string spotKey)
+    public void Begin(string spotKey, int heatRound = -1)
     {
+        heat = heatRound >= 0; round = Math.Max(0, heatRound); myWaves.Clear(); interfered = false; standings.Clear(); place = 0; rivals.Clear();
         spot = SpotFor(spotKey); waves.Clear(); W = null;
         score = wavesRidden = bestTrick = barrelsMade = 0; t = sessionT = 0; tier = null; gold = 0; meter = 0f;
         px = spot.dir == 0 ? 0f : spot.dir * 8f; pz = -6f; heading = 0f; pspeed = 0f; tumble = 0f; inHold = 0f;
         phase = Phase.Paddle; setLeft = 0; nextSet = 2f;
         SpawnSet(); waves[0].crestZ = 55f;   // the first set's already on its way
         Call("🏄 " + spot.name + " — paddle out and wait for a set", "#fff2c8");
+        if (heat)
+        {
+            var list = RivalsFor(spot.key); float bonus = round * 0.45f;
+            for (int i = 0; i < 3; i++)
+            {
+                var (nm, rate) = list[(i + (round == 2 ? 0 : round)) % list.Length];
+                if (round == 2 && i == 0) { nm = list[0].name; rate = list[0].rating; }   // the break's own surfer waits in the Final
+                float hx = (i - 1) * 9f + (spot.dir == 0 ? 0f : spot.dir * 6f);
+                rivals.Add(new Rival { name = nm, rating = rate + bonus, px = hx, hx = hx, pz = 4f + i * 2f, cool = 3f + i * 4f });
+            }
+            Call("🏆 " + spot.name + " — " + RoundName(round) + ": five minutes, your best two waves count", "#ffd75a");
+        }
     }
     void SpawnSet() { setLeft = rng.Next(spot.setMin, spot.setMax + 1); setIdx = 0; setGapT = 0f; Spawn(); }
     void Spawn()
@@ -279,12 +296,18 @@ public class LuminarSurfRules
                 kickT -= dt; if (kickT <= 0) BackToPaddle(SceneX(x), SceneZ(ZOf(s)));
                 break;
         }
-        if (phase == Phase.Paddle && (wavesRidden >= Waves || sessionT >= SessionTime)) Results();
+        if (heat) Rivals(dt);
+        if (phase == Phase.Paddle && (heat ? sessionT >= HeatTime : (wavesRidden >= Waves || sessionT >= SessionTime))) Results();
         return false;
     }
-    void BackToPaddle(float X, float Z) { px = X; pz = Math.Max(-58f, Z); heading = 0f; pspeed = 0f; W = null; phase = Phase.Paddle; tumble = 0f; }
+    void BackToPaddle(float X, float Z)
+    {
+        if (heat && W != null) Judge(score - rideStart);
+        px = X; pz = Math.Max(-58f, Z); heading = 0f; pspeed = 0f; W = null; phase = Phase.Paddle; tumble = 0f;
+    }
     void Results()
     {
+        if (heat) { HeatResults(); return; }
         phase = Phase.Results; resT = 0; tier = TierFor(score); gold = (int)Math.Round(tier.gold * spot.purse);
         Call(wavesRidden >= Waves ? "SESSION OVER" : sessionT >= SessionTime ? "THE TIDE'S TURNED" : "YOU PADDLE IN", "#fff2c8");
     }
@@ -293,7 +316,7 @@ public class LuminarSurfRules
     public Wave Nearest;   // the swell nearest you, still coming in (for the camera and the screen)
     void Paddle(float dt, Pad p)
     {
-        if (p.stallHeld) { inHold += dt; if (inHold > 1.5f) { Results(); return; } } else inHold = 0f;   // come in: hold STALL a moment
+        if (p.stallHeld) { inHold += dt; if (inHold > 1.5f) { Results(); return; } } else inHold = 0f;   // come in: hold STALL a moment (in a heat: the rest of it goes on without you)
         Nearest = null; float nd = 1e9f;
         foreach (var w in waves) { if (w.dead || w.fade < 0.5f) continue; float z = w.crestZ - pz; if (z > -2f && z < nd) { nd = z; Nearest = w; } }
         if (tumble > 0f) { tumble -= dt; pz -= 4f * dt; pspeed = 0f; return; }   // under the whitewater: tumbled shoreward
@@ -326,11 +349,116 @@ public class LuminarSurfRules
             float shore = -(float)Math.Cos(heading) * pspeed;   // speed toward the beach
             if (w.g > 0.85f && relX > -2.5f && relX < 16f && z > w.F * 0.1f && z < w.F * 0.8f && shore >= 2.4f && -Math.Cos(heading) > 0.55f)
             {
-                W = w; popRelX = relX; popZ = z; popX = px; phase = Phase.Pop; popT = 0f; wavesRidden++;
+                W = w; popRelX = relX; popZ = z; popX = px; phase = Phase.Pop; popT = 0f; wavesRidden++; rideStart = score;
+                if (heat) foreach (var rv in rivals)
+                {
+                    if (rv.state != 1 || rv.w != w) continue;
+                    if (rv.t < 1.2f) { rv.state = 2; rv.px = w.CurlX + w.dir * rv.x; rv.pz = w.crestZ - w.F * 0.4f; rv.w = null; Call(rv.name + " pulls back: your wave", "#cfe0ff"); }   // you were both going: he gives it to you
+                    else if (!interfered) { interfered = true; Call("INTERFERENCE! — " + rv.name + " was on it. Your second-best wave counts half", "#e0563a"); }
+                }
                 Call("POP UP!", "#fff2c8"); return;
             }
         }
     }
+
+    // ── the contests ──
+    public const float HeatTime = 300f;
+    public bool heat, interfered; public int round, place; int rideStart;
+    public readonly List<float> myWaves = new List<float>();
+    public class Rival { public string name; public float rating, px, pz, cool, x, s, th, t, rideDur, wipeAt, hx; public int state; public Wave w; public readonly List<float> waves = new List<float>(); public bool wiped; }
+    public readonly List<Rival> rivals = new List<Rival>();
+    public class Standing { public string name; public float a, b, total; public bool you; }
+    public readonly List<Standing> standings = new List<Standing>();
+    public string lastJudges = "";
+    public static string RoundName(int r) => r == 0 ? "Round 1" : r == 1 ? "the Semifinal" : "the Final";
+    // each break's surfers (name, how they score a wave on average); the first is the break's own, met in the Final
+    public static (string name, float rating)[] RivalsFor(string key) => key switch
+    {
+        "thornwood" => new[] { ("Ezra the river-boy", 4.0f), ("Hannah of Thornwood", 3.7f), ("Tom the miller's son", 3.3f), ("Little Joanna", 3.5f) },
+        "sunfall" => new[] { ("Kai of Sunfall", 5.2f), ("Leilani", 4.8f), ("Old Makoa", 4.5f), ("Pua the net-diver", 4.7f) },
+        "mistral" => new[] { ("Old Bran of the Bluffs", 5.6f), ("Rhiannon of the Cliffs", 5.3f), ("Gareth Stormbreak", 5.0f), ("Idris the Gull", 5.1f) },
+        _ => new[] { ("Surfer Zeb", 4.6f), ("Netmender Dara", 4.2f), ("Jonah of the Strand", 3.9f), ("Ruth, Fisher Abner's girl", 4.0f) },
+    };
+    float Gauss() { float u = Math.Max(1e-6f, R()), v = R(); return (float)(Math.Sqrt(-2.0 * Math.Log(u)) * Math.Cos(2.0 * Math.PI * v)); }
+    // five judges mark the wave you just rode, from the points it made; the top and bottom marks are dropped
+    public static float Mark(int pts) => 10f * (1f - Exp(-Math.Max(0, pts) / 850f));
+    void Judge(int pts)
+    {
+        float m = Mark(pts); var j = new float[5];
+        for (int i = 0; i < 5; i++) j[i] = (float)Math.Round(Clamp(m + Gauss() * 0.25f, 0.1f, 10f) * 10f) / 10f;
+        Array.Sort(j); float avg = (float)Math.Round((j[1] + j[2] + j[3]) / 3f * 100f) / 100f;
+        myWaves.Add(avg);
+        lastJudges = string.Join("  ", Array.ConvertAll(j, q => q.ToString("0.0")));
+        Call(avg.ToString("0.00") + " — the judges: " + lastJudges, avg >= 8f ? "#8ef0ff" : avg >= 5f ? "#bff5c4" : "#f4f8ff");
+    }
+    float RivalMark(Rival rv) => rv.wiped ? Rr(0.5f, 2.5f) : Clamp(rv.rating + Gauss() * 0.9f, 0.8f, 9.8f);
+    public static (float a, float b) BestTwo(List<float> w) { var l = new List<float>(w); l.Sort(); l.Reverse(); return (l.Count > 0 ? l[0] : 0f, l.Count > 1 ? l[1] : 0f); }
+    // the rivals: sit in the lineup, take a wave of the set when it's theirs, ride it, paddle back out
+    void Rivals(float dt)
+    {
+        foreach (var rv in rivals)
+        {
+            rv.cool -= dt;
+            if (rv.state == 0)
+            {
+                if (sessionT >= HeatTime) continue;
+                rv.px += (rv.hx - rv.px) * 0.2f * dt;
+                if (rv.cool > 0f) continue;
+                foreach (var w in waves)
+                {
+                    if (w.dead || w.broken || w.g < 0.85f || w == W) continue;
+                    float z = w.crestZ - rv.pz, relX = w.dir * (rv.px - w.CurlX);
+                    if (z < w.F * 0.3f || z > w.F * 0.7f || Math.Abs(relX) > 14f) continue;
+                    bool taken = false; foreach (var o in rivals) if (o != rv && o.state == 1 && o.w == w) taken = true;
+                    if (taken || R() > 0.55f) { rv.cool = 2.5f; break; }
+                    rv.state = 1; rv.w = w; rv.t = 0f; rv.x = Clamp(relX, 3f, 10f); rv.s = 0.85f; rv.th = -1f;
+                    rv.rideDur = Rr(8f, 18f); rv.wiped = R() < 0.13f; rv.wipeAt = rv.wiped ? Rr(1.5f, rv.rideDur) : 99f;
+                    break;
+                }
+            }
+            else if (rv.state == 1)
+            {   // a ride, sketched: down, up, down along the face near the curl
+                rv.t += dt; float ph = rv.t * 2.2f;
+                rv.s = 0.5f + 0.38f * (float)Math.Sin(ph); rv.th = 0.9f * (float)Math.Cos(ph);
+                rv.x = 2.6f + 1.6f * (float)Math.Sin(rv.t * 0.6f);
+                bool over = rv.t >= rv.rideDur || rv.t >= rv.wipeAt || rv.w.dead || rv.w.fade < 0.6f || sessionT >= HeatTime;
+                if (over)
+                {
+                    float m = RivalMark(rv); rv.waves.Add((float)Math.Round(m * 100f) / 100f);
+                    if (rv.t >= rv.wipeAt) Call(rv.name + " wipes out", "#cfe0ff");
+                    else if (m >= 7.5f) Call(rv.name + ": " + m.ToString("0.00") + "!", "#cfe0ff");
+                    rv.px = rv.w.CurlX + rv.w.dir * rv.x; rv.pz = rv.w.crestZ - rv.w.F * (1f - rv.s); rv.state = 2; rv.w = null;
+                }
+            }
+            else
+            {   // paddling back out to the lineup
+                float tx = rv.hx, tz = 4f, dx = tx - rv.px, dz = tz - rv.pz, d = (float)Math.Sqrt(dx * dx + dz * dz);
+                if (d < 1f) { rv.state = 0; rv.cool = Rr(10f, 22f); }
+                else { rv.px += dx / d * 1.9f * dt; rv.pz += dz / d * 1.9f * dt; }
+            }
+        }
+    }
+    void HeatResults()
+    {
+        phase = Phase.Results; resT = 0; tier = null;
+        float left = Math.Max(0f, HeatTime - sessionT);
+        foreach (var rv in rivals)
+        {   // a rider still out there finishes his wave; if you came in early, the rest of the heat goes on without you
+            if (rv.state == 1) { rv.waves.Add((float)Math.Round(RivalMark(rv) * 100f) / 100f); rv.state = 2; rv.w = null; }
+            for (float tt = left; tt > 30f; tt -= Rr(40f, 70f)) { rv.wiped = R() < 0.13f; rv.waves.Add((float)Math.Round(RivalMark(rv) * 100f) / 100f); }
+        }
+        standings.Clear();
+        var (ma, mb) = BestTwo(myWaves); if (interfered) mb *= 0.5f;
+        standings.Add(new Standing { name = "You", a = ma, b = mb, total = ma + mb, you = true });
+        foreach (var rv in rivals) { var (a, b) = BestTwo(rv.waves); standings.Add(new Standing { name = rv.name, a = a, b = b, total = a + b }); }
+        standings.Sort((x1, x2) => x2.total.CompareTo(x1.total));
+        place = standings.FindIndex(q => q.you) + 1;
+        int[] purse = { 150, 80, 40, 15 };
+        gold = (int)Math.Round(purse[place - 1] * spot.purse * (1 + round));
+        Call(place == 1 && round == 2 ? "🏆 CHAMPION OF " + spot.name.ToUpper() + "!" : place <= 2 && round < 2 ? "THROUGH TO " + RoundName(round + 1).ToUpper() + "!" : "THE HORN — " + (place == 1 ? "1st" : place == 2 ? "2nd" : place == 3 ? "3rd" : "4th"), "#ffd75a");
+    }
+    public bool Advances => heat && place > 0 && place <= 2 && round < 2;
+    public bool Champion => heat && place == 1 && round == 2;
 
     // ── the trick list ──
     // the stick in the ride's frame: x + is down the line, y + is up the face (toward the wave)

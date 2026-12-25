@@ -52,6 +52,16 @@ public static partial class LuminarSceneBuilder
         var surf = new GameObject("The Surf").AddComponent<LuminarSurf>(); surf.transform.SetParent(root, false);
         surf.waveMat = face; surf.lipMat = lip; surf.foamMat = foam; surf.seaMat = seaM; surf.boardMat = boardM; surf.sea = sea.GetComponent<Renderer>();
         surf.rider = me.GetComponent<LuminarRig>(); surf.board = boardGo.transform; surf.backScene = "LuminarWorld";
+        // the rivals for a contest heat: three surfers on their own boards, in their own colours
+        string[] looks = { "peasant", "peasantF", "soldier" }; Color[] boardCols = { new Color(0.55f, 0.80f, 0.92f), new Color(0.92f, 0.62f, 0.55f), new Color(0.70f, 0.86f, 0.55f) };
+        for (int i = 0; i < 3; i++)
+        {
+            var rb = new GameObject("Rival Board " + (i + 1)); rb.transform.SetParent(root, false);
+            var rd = Prim(PrimitiveType.Capsule, "Deck", new Vector3(0, 0.03f, 0), new Vector3(0.52f, 1.05f, 0.08f), Mat("Rival Board " + (i + 1), boardCols[i]), rb.transform); rd.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            var rv = Npc("Rival surfer " + (i + 1), Vector3.zero, null, 1f, looks[i]); { var col = rv.GetComponent<Collider>(); if (col != null) Object.DestroyImmediate(col); }
+            rv.transform.SetParent(root, false);
+            surf.rivalRigs[i] = rv.GetComponent<LuminarRig>(); surf.rivalBoards[i] = rb.transform;
+        }
 
         // the knight himself stands up the beach, hidden while the session runs (he carries the save)
         var arrive = new GameObject(SurfArrive); arrive.transform.SetParent(root, false); arrive.transform.position = new Vector3(-20f, 2.6f, -96f);

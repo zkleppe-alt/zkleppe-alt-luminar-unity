@@ -1088,7 +1088,7 @@ The browser game's shop, smith and inn rules and prices (`systems.json`: EQUIP, 
 
 A surf sim, after TransWorld Surf and the Kelly Slater games, built in stages. **Stage 1:** real sets rolling in,
 free paddling, catching waves, four breaks. **Stage 2:** the board (rails, pumping, floaters, sections). **Stage 3:** the trick list
-and the special meter. Next: heats against rival surfers with judges.
+and the special meter. **Stage 4:** the contests.
 
 Rebuild **menu 33** (the scene `SurfBreaks`) and **menu 6** (the world: the surfers and their beaches; the world files were
 regenerated for the three new beach landmarks).
@@ -1132,6 +1132,16 @@ regenerated for the three new beach landmarks).
 - **Repeats** are counted by name now: an Indy then a Mute is two tricks at full points; two Indies is not.
 - **Bigger waves score more:** every banked combo is scaled by the break (Thornwood ×0.65, Saltmere ×1, Sunfall ×1.15,
   Mistral ×1.35), and the tiers went up for the bigger trick list: Bronze 1500, Silver 3000, Golden Barrel 5000, the Narrow Way 8000.
+- **The contests (stage 4):** each break's surfer offers a free surf or the contest: **Round 1, the Semifinal, the Final**.
+  A heat is four surfers and five minutes; ride as many waves as you like. Five judges mark each of your waves 0–10 from its
+  points (the top and bottom marks are dropped; the call shows all five), and your **best two** count. The top two go through
+  to the next round; win the Final to become **champion of the break** (a journal entry, and the break's own surfer waits for
+  you in the Final). The rivals paddle out, sit in the lineup, take waves from the same sets and ride them; their marks
+  depend on the break (Thornwood's around 3.5–4, Mistral's 5–5.6) and rise half a point a round. If you and a rival both go
+  for a wave he pulls back; drop in on a rival already riding and it's **interference**: your second-best wave counts half.
+  Purse: 150 / 80 / 40 / 15 gold for 1st to 4th, times the break's purse and the round. Flags: `surf:round:<break>:1|2`
+  (reached the Semifinal / Final), `surf:champ:<break>`. `Tools/story/surf_heat_check.cs` runs heats with the bot: it wins
+  about half its Round 1 heats at Thornwood, Saltmere and Mistral, fewer at Sunfall, and a little less each round.
 - **Sections:** now and then a stretch of wave ahead throws all at once ("SECTION AHEAD!", a moment's warning). Be past its
   end (OUTRAN THE SECTION), or up on the lip (FLOAT THE SECTION); anywhere else the whitewater has you. Thornwood's sandbars
   and Mistral's walls throw the most; Sunfall's reef the fewest.
