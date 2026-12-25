@@ -1130,11 +1130,17 @@ regenerated for the three new beach landmarks).
 - **Long ones:** a quarter of Thornwood's waves, a third of Sunfall's and nearly half of Saltmere's and Mistral's run about 60%
   longer, along a longer wall, and stay further out while they do. The screen says "a long one" when it's offered. (Saltmere's
   pier moved to the left, clear of the rights.)
-- **Too far ahead, and the foam:** out ahead the shoulder goes flat and holds him to the wave's pace (about 20 m on at most); the
+- **Too far ahead, and the foam:** out ahead the shoulder goes flat and holds him to the wave's pace (about 28 m on at most); the
   tip says to turn back, and on a hollow wave the lip waits open for him. Pulling back with STALL held slots him in. He's never
   left sitting in the whitewater: half a second and it carries him out in front.
 - **Dropping back to the curl:** the broken wave rolls down gradually behind the curl (`Slump`, longer the taller it is) and stays
   nearly half its height, and the camera swings round in front of the wave, so you see him, the curl and the white water.
+- **⚔ Slaying the Barrel Dragon** (Zak's): enter a barrel with the special at least half full and he turns to face the wall,
+  draws his sword and drags the blade through it, water and gold sparks flying (the web test also leaves a bright cut in the
+  wave). It costs nothing from the meter; making it out is worth 130 plus 60 a second.
+- **Smooth (Dec 25):** while you're on a wave the others lie down (`hush`), so nothing rolls through your ride. Whatever the
+  rules move him all at once (a section, an air, foam carrying him out) glides over about a third of a second (`Glide`).
+  The open face runs further ahead (about 28 m), and waves break further out from the beach.
 - **How it's drawn:** a plain grid for the sea; the three nearest swells wear a finer skin plus a two-sided lip, all coloured
   through one small palette texture (U foam, V deep water to sunlit lip). From inside the barrel the camera looks out of the mouth.
 - **The stick:** how far you push is how hard he leans, eased in; a nudge draws a long line. `LuminarSurf.stick` (0.7 mellow,
@@ -1170,7 +1176,7 @@ regenerated for the three new beach landmarks).
   the face **✝ WALKING ON WATER** (three seconds walking the face, fast, out of the whitewater's reach).
 - **Repeats** are counted by name now: an Indy then a Mute is two tricks at full points; two Indies is not.
 - **Bigger waves score more:** every banked combo is scaled by the break (Thornwood ×0.65, Saltmere ×1, Sunfall ×1.15,
-  Mistral ×1.35), and the tiers went up for the bigger trick list: Bronze 1000, Silver 3500, Golden Barrel 9000, the Narrow Way 20000.
+  Mistral ×1.35), and the tiers went up for the bigger trick list: Bronze 1000, Silver 3500, Golden Barrel 11000, the Narrow Way 25000.
 - **The contests (stage 4):** each break's surfer offers a free surf or the contest: **Round 1, the Semifinal, the Final**.
   A heat is four surfers and five minutes; ride as many waves as you like. Five judges mark each of your waves 0–10 from its
   points (the top and bottom marks are dropped; the call shows all five), and your **best two** count. The top two go through
@@ -1186,8 +1192,8 @@ regenerated for the three new beach landmarks).
 - **Riding** is otherwise as before: the stick points the board (down the line is toward the shoulder on screen, so to the left on a
   left), drop, climb, snap, cutback, air (RIDE spins, hold STALL grabs), hold STALL to slow into the barrel. Mix your moves:
   the same move again in one combo scores a third as much each time, and the multiplier counts different moves (4 kinds ×2, 7 ×3, 8 or more ×5, of drop, bottom turn, snap, cutback, floater, air, landing, barrel, section).
-- **A session** is five waves ridden, or eight minutes. Tiers: Driftwood, Bronze Conch 1000, Silver Curl 3500, Golden Barrel 9000
-  (+1 skill point, once), The Narrow Way 20000 (+1 skill point, once); gold is the tier's purse times the break's.
+- **A session** is five waves ridden, or eight minutes. Tiers: Driftwood, Bronze Conch 1000, Silver Curl 3500, Golden Barrel 11000
+  (+1 skill point, once), The Narrow Way 25000 (+1 skill point, once); gold is the tier's purse times the break's.
 - Flags: `surf:best:<break>:<score>`, `surf:tier:<break>:<n>`, `sp:surf:golden`, `sp:surf:narrow` (any `sp:` flag adds a skill point).
 - `Tools/story/surf_odds_check.cs` plays every break and heat with five simple players. They catch every wave they go for; hands off they never fall but score little;
   jumping and tricks are what reach Gold and the Narrow Way. Untested in Unity.

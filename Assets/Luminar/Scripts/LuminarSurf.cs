@@ -323,7 +323,7 @@ public sealed class LuminarSurf : MonoBehaviour
     void Columns(S.Wave w)
     {
         float sp = w.Span, sum = 0f, acc = 0f; int n = 0;
-        for (int i = 0; i <= 180; i++) { float a = (i - 110f) / 9f, b = (i - 110f + sp) / 8f; dens[i] = 0.13f + 1.3f * Mathf.Exp(-a * a) + (w.broken ? 0.9f * Mathf.Exp(-b * b) : 0f); sum += dens[i]; }
+        for (int i = 0; i <= 205; i++) { float a = (i - 110f) / 9f, b = (i - 110f + sp) / 8f; dens[i] = 0.13f + 1.3f * Mathf.Exp(-a * a) + (w.broken ? 0.9f * Mathf.Exp(-b * b) : 0f); sum += dens[i]; }
         for (int i = 0; i <= 180 && n < WC; i++)
         {
             float lo = acc / sum * (WC - 1); acc += dens[i]; float hi = acc / sum * (WC - 1);
@@ -334,7 +334,7 @@ public sealed class LuminarSurf : MonoBehaviour
     readonly List<S.Wave> near = new List<S.Wave>();
     void ShapeSea(Vector3 focus)
     {
-        near.Clear(); foreach (var w in R.waves) if (!w.dead && w.fade > 0.02f) near.Add(w);
+        near.Clear(); foreach (var w in R.waves) if (!w.dead && w.fade > 0.02f && w.hush < 0.98f) near.Add(w);
         float Key(S.Wave w) => w == R.W ? -99f : Mathf.Abs(w.crestZ - focus.z);
         near.Sort((u, v) => Key(u).CompareTo(Key(v))); if (near.Count > skins.Length) near.RemoveRange(skins.Length, near.Count - skins.Length);
         float ox = Mathf.Round(focus.x / Step) * Step - NX * Step * 0.5f, oz = Mathf.Round(focus.z / Step) * Step - NZ * Step * 0.42f;
@@ -356,6 +356,29 @@ public sealed class LuminarSurf : MonoBehaviour
             for (int o = 0; o < 2; o++) { float open = LipVis(w, o == 1); if (open > 0.05f && ln < lips.Length && (o == 0 || w.Span < 90f)) ShapeLip(lips[ln++], w, open, o == 1); }
         }
         for (; ln < lips.Length; ln++) lips[ln].show.enabled = false;
+        if (R.tube > 0 && camT < 0.9f) lips[0].show.enabled = false;   // (gone for the moment the camera slips in under it)
+    }
+    bool ph0() => R.phase != S.Phase.Paddle && R.phase != S.Phase.Results;
+    // ⚔ Slaying the Barrel Dragon: the special at least half full as he's covered, and he turns to face the wall, draws his sword
+    // in his back hand and runs the blade through the water. Otherwise he rides as ever, his back to it.
+    void Slay(S.Wave w, float dt)
+    {
+        bool on = R.dragon && R.Covered; float face = w.dir > 0 ? -90f : 90f;
+        rider.transform.localRotation = Quaternion.Slerp(rider.transform.localRotation, Quaternion.Euler(0f, on ? -face : face, 0f), 1f - Mathf.Exp(-9f * dt));
+        bool left = w.dir > 0;   // (going right and facing the wall, his left hand's the back one)
+        rider.surfSlash = Mathf.MoveTowards(rider.surfSlash, on ? 1f : 0f, dt * 4f); rider.slashLeft = left;
+        if (rider.sword == null) return;
+        if (rider.sword.activeSelf != rider.surfSlash > 0.05f)
+        {
+            Transform hand = left ? rider.handL : rider.handR; Vector3 lp = rider.sword.transform.localPosition; Quaternion lr = rider.sword.transform.localRotation;
+            if (hand != null && rider.sword.transform.parent != hand) { rider.sword.transform.SetParent(hand, false); rider.sword.transform.localPosition = lp; rider.sword.transform.localRotation = lr; }
+            rider.sword.SetActive(rider.surfSlash > 0.05f);
+        }
+        if (!on || rider.surfSlash < 0.9f) return;
+        // where the blade goes in, by the wall a little behind him: water thrown up, and gold sparks
+        float bx = R.x - 0.7f, bs = Mathf.Min(0.95f, R.s + 0.18f), bz = S.ZFace(w, bs, bx); Vector3 cut = World(C(w, bx, S.Height(w, bx, bz) + 0.05f, bz + 0.1f));
+        for (int i = 0; i < 2; i++) PuffAt(cut + Random.insideUnitSphere * 0.08f, new Vector3(w.dir * (w.CurlSpeed - 3f), 1.2f + Random.value * 1.8f, -1.5f - Random.value * 1.5f), 0.16f + Random.value * 0.16f, 0.4f);
+        if (Random.value < 0.6f) PuffAt(cut, new Vector3(w.dir * (w.CurlSpeed - 2f), 1f + Random.value * 2f, -1.5f), 0.13f, 0.6f, true);
     }
     void ShapeSkin(Skin k, S.Wave w)
     {
@@ -403,7 +426,7 @@ public sealed class LuminarSurf : MonoBehaviour
         // whitewater boiling along every broken wave near you, thickest by the two curls; the crests blown back; sections going over
         foreach (var w in R.waves)
         {
-            if (!w.broken || w.fade < 0.2f || Mathf.Abs(w.CurlX - focus.x) > 110f) continue;
+            if (!w.broken || w.fade < 0.2f || w.hush > 0.3f || Mathf.Abs(w.CurlX - focus.x) > 110f) continue;
             float sp = w.Span;
             for (int n = 0; n < 2; n++)
             {
@@ -431,7 +454,7 @@ public sealed class LuminarSurf : MonoBehaviour
         {
             float z = R.ZOf(R.s), y = R.air != null ? R.air.y : R.RiderY();
             if (ph == S.Phase.Kick) y -= (1.2f - R.kickT) * 0.6f;   // kicking out over the back
-            Vector3 at = C(w, R.x, y, z); riderRoot.position = World(at);
+            Vector3 at = C(w, R.x, y, z); riderRoot.position = World(at + new Vector3(R.offX, R.offY, R.offZ));
             Vector3 up = R.air != null ? Vector3.up : Vector3.Lerp(SeaNormal(at.x, at.z), Vector3.up, 0.3f).normalized;
             Vector3 fw = new Vector3(w.dir * Mathf.Cos(R.th), 0f, Mathf.Sin(R.th));   // up the face is toward the lip: out to sea, +Z
             if (R.air == null) riderRoot.position += transform.rotation * up * (0.05f + 0.2f * S.SteepAt(w, R.x));   // (a flat board on a hollow face: up on it, not through it)
@@ -445,7 +468,7 @@ public sealed class LuminarSurf : MonoBehaviour
             // spray off the tail on a hard carve
             if (R.air == null && R.floatT <= 0f && Mathf.Abs(R.rail) > 0.5f && R.v > 6f && Random.value < Mathf.Abs(R.rail) * 0.6f)
                 PuffAt(riderRoot.position - riderRoot.forward * 0.8f + Vector3.up * 0.2f, -riderRoot.forward * 2f + riderRoot.right * (R.rail * w.dir * 2.5f) + Vector3.up * (1.5f + Random.value * 2f), 0.45f, 0.7f);
-            rider.transform.localPosition = new Vector3(0f, 0.06f, 0f); rider.transform.localRotation = Quaternion.Euler(0f, w.dir > 0 ? -90f : 90f, 0f);   // (facing the wave)
+            rider.transform.localPosition = new Vector3(0f, 0.06f, 0f); Slay(w, dt);
             TrickPose(w, dt);
         }
         else if (ph == S.Phase.Wipe && w != null)
@@ -481,6 +504,7 @@ public sealed class LuminarSurf : MonoBehaviour
         for (int i = 0; i < R.rivals.Count && i < rivalRoots.Length; i++)
         {
             var rv = R.rivals[i]; var root = rivalRoots[i]; var rig = rivalRigs[i]; if (root == null || rig == null) continue;
+            bool away = R.W != null && ph0() && !(rv.state == 1 && rv.w == R.W); root.gameObject.SetActive(!away); if (away) continue;   // (off on waves of their own while you ride)
             if (rv.state == 1 && rv.w != null)
             {
                 var w = rv.w; float z = w.F * (1f - rv.s);
@@ -573,7 +597,7 @@ public sealed class LuminarSurf : MonoBehaviour
             if (ph == S.Phase.Pop) { p = C(w, R.x - 4.5f, 2.6f, w.F + 7.5f); l = C(w, R.x + 3f, 1.8f, 1f); }
             p.y = Mathf.Max(p.y, R.SeaHeight(p.x, p.z) + 0.8f);
             // in the barrel: in behind him, looking out of the mouth
-            camT = Mathf.Clamp01(camT + (ph == S.Phase.Ride && R.air == null && (R.tube > 0 || (R.exitT > 0f && camT > 0.3f)) ? dt * 1.8f : -dt * 1.5f)); float e = camT * camT * (3 - 2 * camT);
+            camT = Mathf.Clamp01(camT + (ph == S.Phase.Ride && R.air == null && (R.tube > 0 || (R.exitT > 0f && camT > 0.3f)) ? dt * 2.6f : -dt * 1.5f)); float e = camT * camT * (3 - 2 * camT);
             if (e > 0)
             {
                 // low behind him, inside the curve of it, looking out of the mouth. It follows him right out through the mouth before
@@ -584,6 +608,7 @@ public sealed class LuminarSurf : MonoBehaviour
                 float dc = (w.CurlX - camCurl) * e; if (camInit && Mathf.Abs(dc) < 3f) { Vector3 ride = transform.TransformVector(new Vector3(dc, 0f, 0f)); camP += ride; camL += ride; }
             }
             camCurl = w.CurlX;
+            if (ph == S.Phase.Ride || ph == S.Phase.Kick) { var o = new Vector3(R.offX, R.offY, R.offZ); p += o; l += o; }
             p.y = Mathf.Max(p.y, R.SeaHeight(p.x, p.z) + 0.6f);
         }
         p = World(p); l = World(l);
@@ -689,12 +714,12 @@ public sealed class LuminarSurf : MonoBehaviour
             Fill(new Rect(m.x + m.width * r - 3, m.y - 5, 6, m.height + 10), new Color(0.95f, 0.76f, 0.31f));
         }
         else if (ph == S.Phase.Ride) tip = R.air != null ? "<b>SPIN</b>: tap JUMP   ·   GRAB + stick: Indy, Mute, Lien, Stalefish, Tail   ·   TRICK + stick (early): flips"
-            : R.tube > 0 ? "<color=#8ef0ff><b>COVERED</b></color> — STALL or stick back: deeper   ·   stick down the line: out"
+            : R.tube > 0 ? (R.dragon ? "<color=#ffd75a><b>⚔ stay in to deal more</b></color>" : "<color=#8ef0ff><b>COVERED</b></color>") + " — STALL or stick back: deeper   ·   stick down the line: out"
             : R.floatT > 0f ? "<b>FLOATING</b> on the lip — steer down to land it"
             : R.hangT > 0f ? "<b>ON THE NOSE</b> — let go of TRICK to step back (don't stay too long)"
             : R.walkT > 0f ? "<color=#ffd75a><b>✝ WALKING ON WATER</b></color>"
             : R.loading ? (R.s > 0.6f && R.th > 0f ? "<color=#fff2c8><b>LET GO — JUMP!</b></color>" : R.load < 1.4f ? "<b>picking up speed…</b>  now aim up at the lip" : "aim up and let go to jump")
-            : R.x > 11f && R.W != null && R.W.broken ? "<color=#ffd27a><b>way out ahead!</b></color>  stick back toward the curl" + (R.W.hollow ? ", then keep it back (or STALL) for the barrel" : "")
+            : R.x > 17f && R.W != null && R.W.broken ? "<color=#ffd27a><b>way out ahead!</b></color>  stick back toward the curl" + (R.W.hollow ? ", then keep it back (or STALL) for the barrel" : "")
             : R.v < 5.2f ? "<color=#ffd27a><b>slow?</b></color>  aim down the face and hold JUMP (Space, left mouse, pad Ⓐ)"
             : R.wavesRidden <= 3 ? "down the face for speed (hold JUMP for more)   ·   up to the lip   ·   let go to jump" : "";
         if (tip != "") GUI.Label(new Rect(360, 920, 1200, 76), tip, small);

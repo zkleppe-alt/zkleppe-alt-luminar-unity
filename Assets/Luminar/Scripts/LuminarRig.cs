@@ -364,7 +364,7 @@ public sealed class LuminarRig : MonoBehaviour
 
     // on a surfboard: side-on, knees bent, arms out for balance (crouch deepens it: stalling, in the barrel); and lying on
     // the board paddling, arms going round
-    public float surfCrouch;
+    public float surfCrouch, surfSlash; public bool slashLeft;   // surfSlash: the sword run through the wall of the barrel, in his back hand
     void SurfFolk()
     {
         float c = Mathf.Clamp01(surfCrouch);
@@ -375,6 +375,14 @@ public sealed class LuminarRig : MonoBehaviour
         Set(B.ArmL, -10f, 0f, -70f + 10f * Mathf.Sin(t * 2f)); Set(B.ArmR, -10f, 0f, 70f + 10f * Mathf.Sin(t * 2.3f));
         Set(B.ForeL, -15f); Set(B.ForeR, -15f);
         Set(B.Spine, 14f + 18f * c); Set(B.Head, -10f - 10f * c);
+        if (surfSlash > 0f)
+        {
+            float k = surfSlash, sw = 3f * Mathf.Sin(t * 9f);
+            Vector3 back = new Vector3(-3f + sw, 0f, 29f), backF = new Vector3(-69f + sw, 0f, 0f), lead = new Vector3(-52f, 0f, 32f), leadF = new Vector3(-14f, 0f, 0f);
+            Vector3 armL = slashLeft ? back : lead, foreL = slashLeft ? backF : leadF, armR = slashLeft ? lead : back, foreR = slashLeft ? leadF : backF;
+            Set(B.ArmL, Mathf.Lerp(-10f, armL.x, k), 0f, Mathf.Lerp(-70f, -armL.z, k)); Set(B.ArmR, Mathf.Lerp(-10f, armR.x, k), 0f, Mathf.Lerp(70f, armR.z, k));
+            Set(B.ForeL, Mathf.Lerp(-15f, foreL.x, k)); Set(B.ForeR, Mathf.Lerp(-15f, foreR.x, k));
+        }
         CapeFollow(6f);
     }
     void PaddleFolk()   // (the surf lays the whole body face down on the board; here the arms go round, the legs lie straight)

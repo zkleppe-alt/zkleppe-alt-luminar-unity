@@ -84,6 +84,7 @@
     <b>Barrels:</b> on a hollow wave pull the stick back (or hold <b>STALL</b>) near the curl and the lip throws right over you. Back = deeper, down the line = drive for the exit, hands off = hold your line. When she pinches shut she spits you out: full points, or half if you were still digging in deep.<br>
     <b>On the wave:</b> TRICK at the lip: lip tricks. Hold TRICK: hang ten. GRAB in a hard carve: rail grab.<br>
     <b>Special</b> (gold bar full): GRAB + TRICK together. ✝ On Wings of Eagles, ✝ The Red Sea Parts, ✝ Walking on Water.<br>
+    <b>⚔ Slaying the Barrel Dragon:</b> enter a barrel with the gold bar at least half full and he draws his sword and drags it through the wall. The longer you stay in, the more it's worth.<br>
     Mix your moves: repeats score less, variety raises the multiplier. A wipeout loses the combo you hadn't banked.<br>
     Keyboard: WASD/arrows, Space = RIDE / JUMP, Shift = STALL, E = GRAB, Q = TRICK.
   </div>
@@ -91,7 +92,7 @@
 <div id="res" style="display:none"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="rules.js?v=10"></script>
+<script src="rules.js?v=12"></script>
 <script src="knight.js?v=4"></script>
 <script>
 (function () {
@@ -168,12 +169,14 @@
   // curls (the columns are dealt out afresh each frame, thickest where the wave's doing something)
   var WC = 92, WB = [-15, -10.5, -7, -4.6, -2.8, -1.5, -0.6], WS = 20, WN = WB.length + WS + 1, cols = new Float32Array(WC);
   function columns(w) {
-    var sp = w.span(), n = 0, sum = 0, acc = 0, x, d = []; for (x = -110; x <= 70; x += 1) { var a = x / 9, b = (x + sp) / 8, v = 0.13 + 1.3 * Math.exp(-a * a) + (w.broken ? 0.9 * Math.exp(-b * b) : 0); d.push(v); sum += v; }
+    var sp = w.span(), n = 0, sum = 0, acc = 0, x, d = []; for (x = -110; x <= 95; x += 1) { var a = x / 9, b = (x + sp) / 8, v = 0.13 + 1.3 * Math.exp(-a * a) + (w.broken ? 0.9 * Math.exp(-b * b) : 0); d.push(v); sum += v; }
     for (var i = 0; i < d.length && n < WC; i++) { var lo = acc / sum * (WC - 1); acc += d[i]; var hi = acc / sum * (WC - 1); while (n < WC && n <= hi + 1e-6) { cols[n] = -110 + i + (n - lo) / (hi - lo); n++; } }
-    while (n < WC) cols[n++] = 70;
+    while (n < WC) cols[n++] = 95;
   }
   var skins = [grid(WC, WN), grid(WC, WN), grid(WC, WN)];
   var LX = 34, LU = 15, lips = [grid(LX, LU, lipMat), grid(LX, LU, lipMat), grid(LX, LU, lipMat), grid(LX, LU, lipMat), grid(LX, LU, lipMat)];
+  // the lip over your own wave has a skin of its own: it goes glassy for the moment the camera slips in under it
+  var myLip = lipMat.clone(), glass = 1; lips[0].m.material = myLip;
   // spray
   function dot(r, g, b) {   // one flat colour, only its clearness changes (a painted gradient left coloured specks on phones)
     var n = 64, d = new Uint8Array(n * n * 4); for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) { var k = (y * n + x) * 4, q = Math.min(1, Math.hypot(x - 31.5, y - 31.5) / 31), a = 1 - q; d[k] = r; d[k + 1] = g; d[k + 2] = b; d[k + 3] = 217 * a * a * (3 - 2 * a); }
@@ -238,6 +241,23 @@
     if (n > 0) arms(J, F[0], F[1], F[2], B[0], -B[1], B[2]); else arms(J, B[0], B[1], B[2], F[0], -F[1], F[2]);
     J.cape.rotation.set(0.45 + 0.08 * Math.sin(t * 5.1), 0, -n * (0.45 + 0.1 * Math.sin(t * 6.3))); J.cape2.rotation.set(0.2 + 0.16 * Math.sin(t * 5.1 - 1), 0, -n * (0.2 + 0.2 * Math.sin(t * 6.3 - 1.1)));   // out behind him on the wind
   }
+  // facing the wall, his back hand down and out with the sword in it, the blade run into the wave behind him
+  function dragonPose(f, n, t) {
+    var J = f.J, sw = 0.06 * Math.sin(t * 9), L = [-0.9, 0.55, -0.25], T = [-0.05 + sw * 0.5, 0.5, -1.2 + sw];
+    if (n > 0) arms(J, L[0], L[1], L[2], T[0], -T[1], T[2]); else arms(J, T[0], T[1], T[2], L[0], -L[1], L[2]);
+    J.Head.rotation.set(-0.1, 0.5 * n, 0);
+  }
+  // every joint eases into its pose, so he never snaps from one to the next
+  function ease(f, dt) {
+    var k = 1 - Math.exp(-13 * dt), q; if (!f.last) f.last = {};
+    for (var n in f.J) { q = f.last[n]; if (!q) f.last[n] = f.J[n].quaternion.clone(); else { q.slerp(f.J[n].quaternion, k); f.J[n].quaternion.copy(q); } }
+  }
+  function makeSword() {   // the blade runs down from the grip (the hand's own "down")
+    var g = new THREE.Group(), steel = new THREE.MeshPhongMaterial({ color: 0xdfe9f2, emissive: 0x3a6a80, shininess: 90, specular: 0xffffff }), gold = new THREE.MeshLambertMaterial({ color: 0xe0b048 }), hide = new THREE.MeshLambertMaterial({ color: 0x4a2a18 });
+    var b = function (w, h, d, y, m) { var q = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); q.position.y = y; g.add(q); };
+    b(0.055, 0.86, 0.016, -0.53, steel); b(0.018, 0.8, 0.026, -0.5, steel); var tip = new THREE.Mesh(new THREE.ConeGeometry(0.036, 0.12, 4), steel); tip.scale.z = 0.35; tip.rotation.x = Math.PI; tip.position.y = -1.02; g.add(tip);
+    b(0.24, 0.035, 0.04, -0.09, gold); b(0.034, 0.17, 0.034, 0.01, hide); b(0.055, 0.05, 0.055, 0.11, gold); g.position.y = -0.09; g.visible = false; return g;
+  }
   function knightPaddle(f, t, stroke) {
     var J = f.J, a = t * (stroke ? 6 : 1.2), k = stroke ? 1.2 : 0.5;
     f.body.rotation.set(Math.PI / 2, 0, 0); f.body.position.set(0, 0.25, -0.98); J.pelvis.position.set(0, f.hip0, 0); J.pelvis.rotation.set(0, 0, 0);
@@ -281,6 +301,33 @@
   }
   function poseSit(f) { f.body.rotation.set(0, 0, 0); f.body.position.set(0, -0.62, -0.1); f.hips.position.y = 0.9; f.legL.rotation.set(-0.3, 0, 0.5); f.legR.rotation.set(-0.3, 0, -0.5); f.torso.rotation.set(0, 0, 0); f.armL.rotation.set(0, 0, -0.3); f.armR.rotation.set(0, 0, 0.3); }
   var me = makeKnight(0xf6e6b4);
+  me.swords = { l: makeSword(), r: makeSword() }; me.J.hand_l.add(me.swords.l); me.J.hand_r.add(me.swords.r); me.drawn = 0; me.yaw = null;
+  // the cut: a bright line left in the wave where the blade's been, lying on the water as it moves
+  var CUT = 34, cut = { pts: [], g: new THREE.BufferGeometry(), a: new Float32Array(CUT * 6), c: new Float32Array(CUT * 6) };
+  (function () { var ix = []; for (var i = 0; i < CUT - 1; i++) { var a = i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } cut.g.setIndex(ix); cut.g.setAttribute("position", new THREE.BufferAttribute(cut.a, 3)); cut.g.setAttribute("color", new THREE.BufferAttribute(cut.c, 3)); cut.m = new THREE.Mesh(cut.g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false })); cut.m.frustumCulled = false; cut.m.visible = false; scene.add(cut.m); })();
+  var tipV = new THREE.Vector3(), tipW = new THREE.Vector3();
+  function slay(dt, w) {
+    var on = !!(w && S.dragon && S.Covered), side = w && w.dir > 0 ? "l" : "r";   // (his back hand, facing the wall)
+    me.drawn = Math.max(0, Math.min(1, me.drawn + (on ? dt * 4 : -dt * 5)));
+    ["l", "r"].forEach(function (q) { var sw = me.swords[q]; sw.visible = me.drawn > 0.02 && (q === side || !w); sw.scale.set(1, Math.max(0.05, me.drawn), 1); });
+    for (var i = cut.pts.length - 1; i >= 0; i--) { cut.pts[i].t += dt; if (cut.pts[i].t > 0.9 || cut.pts[i].w !== w) cut.pts.splice(i, 1); }
+    if (on && me.drawn > 0.9 && Math.abs(Math.abs(me.yaw) - Math.PI / 2) < 0.35) {
+      // where the blade goes in: run down it from the guard till it's under the water
+      me.root.updateMatrixWorld(true); var bl, tx; for (bl = 0.15; bl < 1.02; bl += 0.06) { tipV.set(0, -bl, 0); me.swords[side].localToWorld(tipV); tx = w.dir * (tipV.x - w.curlX()); if (SR.height(w, tx, w.crestZ + tipV.z) > tipV.y - 0.04) break; }
+      var X = tipV.x, x = w.dir * (X - w.curlX()), s = Math.max(0.1, S.s), best = s; for (; s < 0.97; s += 0.03) { best = s; if (SR.height(w, x, SR.zFace(w, s, x)) >= tipV.y) break; }
+      if (cut.pts.length) best = cut.pts[0].s + (best - cut.pts[0].s) * Math.min(1, dt * 8);
+      cut.pts.unshift({ X: X, s: best, t: 0, w: w }); if (cut.pts.length > CUT) cut.pts.pop();
+      var z = SR.zFace(w, best, x); tipW.copy(C(w, x, SR.height(w, x, z), z)); cut.at = tipW;
+      for (i = 0; i < 2; i++) puff(tipW.clone().add(rv3(0.15)), U(w.dir * (w.curlSpeed() - 3), 1.2 + Math.random() * 1.8, -1.5 - Math.random() * 1.5), 0.16 + Math.random() * 0.16, 0.4);
+      if (Math.random() < 0.6) puff(tipW.clone(), U(w.dir * (w.curlSpeed() - 2), 1 + Math.random() * 2, -1.5), 0.13, 0.6, true);
+    }
+    cut.m.visible = cut.pts.length > 2; if (!cut.m.visible) return;
+    for (i = 0; i < CUT; i++) {
+      var p = cut.pts[Math.min(i, cut.pts.length - 1)], px = w.dir * (p.X - w.curlX()), f = Math.max(0, 1 - p.t / 0.9), hw = 0.0065 * f + 0.0015;
+      for (var e = 0; e < 2; e++) { var ss = Math.max(0.02, Math.min(1, p.s + (e ? hw : -hw))), pz = SR.zFace(w, ss, px), q = C(w, px, SR.height(w, px, pz) + 0.05, pz + 0.12), k = (i * 2 + e) * 3; cut.a[k] = q.x; cut.a[k + 1] = q.y; cut.a[k + 2] = q.z; cut.c[k] = 0.75 * f + 0.25 * f * f; cut.c[k + 1] = 0.95 * f; cut.c[k + 2] = f; }
+    }
+    cut.g.attributes.position.needsUpdate = cut.g.attributes.color.needsUpdate = true;
+  }
   var rivalsF = [makeSurfer(0xc99870, 0x3a7a3a, 0x2a2a2a, 0x8ccbea), makeSurfer(0xe0b090, 0xb84a3a, 0x203050, 0xeaa08c), makeSurfer(0xa87858, 0x6a3a9a, 0x2a2a2a, 0xb0dc8c)];
   var nameEls = rivalsF.map(function () { var e = document.createElement("div"); e.className = "hud"; e.style.cssText = "font-size:11px;font-weight:700;text-shadow:0 1px 3px #000;transform:translate(-50%,-100%);display:none"; document.body.appendChild(e); return e; });
 
@@ -477,7 +524,7 @@
   function draw(dt) {
     var ph = S.phase, w = S.W, focus;
     if (w && ph !== "paddle" && ph !== "results") focus = C(w, ph === "wipe" ? S.fallX : S.x, 0, ph === "wipe" ? S.fallZ : S.ZOf(S.s)); else focus = U(S.px, 0, S.pz);
-    var fz = -focus.z, near = S.waves.filter(function (v) { return !v.dead && v.fade > 0.02; }).sort(function (u, v) { return (u === w ? -99 : Math.abs(u.crestZ - fz)) - (v === w ? -99 : Math.abs(v.crestZ - fz)); }).slice(0, skins.length);
+    var fz = -focus.z, near = S.waves.filter(function (v) { return !v.dead && v.fade > 0.02 && v.hush < 0.98; }).sort(function (u, v) { return (u === w ? -99 : Math.abs(u.crestZ - fz)) - (v === w ? -99 : Math.abs(v.crestZ - fz)); }).slice(0, skins.length);
     shapeSea(focus.x, fz, near);
     var ln = 0;
     for (var li = 0; li < skins.length; li++) {
@@ -486,10 +533,11 @@
       for (var o = 0; o < 2; o++) { var ov = lipVis(nw, !!o); if (ov > 0.05 && ln < lips.length && (o === 0 || nw.span() < 90)) shapeLip(lips[ln++], nw, ov, !!o); }
     }
     for (; ln < lips.length; ln++) lips[ln].m.visible = false;
+    var slipIn = ph === "ride" && S.tube > 0 && camT < 0.98; glass += ((slipIn ? 0.1 : 1) - glass) * Math.min(1, dt * (slipIn ? 22 : 7)); myLip.opacity = glass; if (myLip.transparent !== glass < 0.98) { myLip.transparent = glass < 0.98; myLip.depthWrite = !myLip.transparent; myLip.needsUpdate = true; }
     skyM.position.copy(camera.position);
     puffsTick(dt);
     S.waves.forEach(function (wv) {
-      if (!wv.broken || wv.fade < 0.2 || Math.abs(wv.curlX() - focus.x) > 110) return;
+      if (!wv.broken || wv.fade < 0.2 || wv.hush > 0.3 || Math.abs(wv.curlX() - focus.x) > 110) return;
       var sp = wv.span(), n;
       for (n = 0; n < 2; n++) {   // the whitewater boiling along the front, thickest near the two curls
         var d = Math.min(sp / 2, Math.pow(Math.random(), 1.8) * 26), xb = Math.random() < 0.5 ? -d : d - sp, zb = wv.F * (0.45 + Math.random() * 0.6);
@@ -500,19 +548,22 @@
     });
     drawMe(dt); drawRivals(dt); cameraTick(dt); farSea.position.x = camera.position.x;
   }
-  function drawMe(dt) {
+  function drawMe(dt) { if (S.phase !== "ride" && S.phase !== "kick") { me.yaw = null; me.last = null; } rideMe(dt); slay(dt, S.phase === "ride" || S.phase === "kick" ? S.W : null); }
+  function rideMe(dt) {
     var ph = S.phase, w = S.W, f = me;
     f.board.rotation.set(0, 0, 0);
     if ((ph === "ride" || ph === "kick") && w) {
       var z = S.ZOf(S.s), y = S.air ? S.air.y : S.RiderY(); if (ph === "kick") y -= (1.2 - S.kickT) * 0.6;
-      var at = C(w, S.x, y, z); f.root.position.copy(at);
+      var at = C(w, S.x, y, z); at.x += S.off[0]; at.y += S.off[1]; at.z -= S.off[2]; f.root.position.copy(at);
       var up = S.air ? new THREE.Vector3(0, 1, 0) : seaNormal(w.curlX() + w.dir * S.x, w.crestZ - z).lerp(new THREE.Vector3(0, 1, 0), 0.3).normalize();
       if (!S.air) f.root.position.addScaledVector(up, 0.05 + 0.2 * SR.steepAt(w, S.x));   // (a flat board on a hollow face: up on it, not through it)
       orient(f.root, U(w.dir * Math.cos(S.th), 0, Math.sin(S.th)), up, Math.min(1, dt * 10));
       var spin = S.air ? S.air.spin : 0, lean = (S.air || S.floatT > 0) ? 0 : S.rail * 0.52 * w.dir;
       f.tilt.rotation.set(0, spin, lean);
       var crouch = S.stall || S.tube > 0 ? 1 : S.air && (S.air.grab > 0 || S.air.grabName) ? 1 : S.floatT > 0 ? 0.6 : 0.15 + 0.5 * S.pumpPulse + 0.25 * Math.abs(S.rail);
-      poseStand(f, crouch, w.dir > 0 ? -Math.PI / 2 : Math.PI / 2, S.t);
+      var fac = (w.dir > 0 ? -1 : 1) * Math.PI / 2, slays = S.dragon && S.Covered; if (slays) fac = -fac;   // (he turns to face the wall for it)
+      poseStand(f, slays ? 0.75 : crouch, fac, S.t); if (slays) dragonPose(f, fac < 0 ? 1 : -1, S.t);
+      if (f.yaw === null) f.yaw = fac; f.yaw += (fac - f.yaw) * (1 - Math.exp(-9 * dt)); f.body.rotation.y = f.yaw; ease(f, dt);
       var a = S.air;
       if (a && a.flip) { var fp = Math.min(1, a.flipP) * Math.PI * 2; if (a.flip === "RODEO FLIP") f.tilt.rotateOnAxis(new THREE.Vector3(1, 0, 1).normalize(), fp); else if (a.flip === "FRONTSIDE FLIP") f.tilt.rotateX(fp); else if (a.flip === "ALLEY-OOP") f.tilt.rotateY(-fp); else if (a.flip === "KICK FLIP") f.board.rotation.z = fp; else if (a.flip === "SUPERMAN") f.body.position.y += 0.6 * Math.sin(a.flipP * Math.PI); }
       if (a && a.special && Math.random() < 0.8) puff(f.root.position.clone().add(rv3(1.2)), rv3(4).setY(1), 0.3, 1.2, true);
@@ -540,7 +591,7 @@
   function drawRivals(dt) {
     for (var i = 0; i < rivalsF.length; i++) {
       var f = rivalsF[i], rv = S.rivals[i], el = nameEls[i];
-      f.root.visible = !!rv; el.style.display = rv ? "block" : "none"; if (!rv) continue;
+      var away = rv && S.W && S.phase !== "paddle" && S.phase !== "results" && !(rv.state === 1 && rv.w === S.W); f.root.visible = !!rv && !away; el.style.display = rv && !away ? "block" : "none"; if (!rv || away) continue;
       if (rv.state === 1 && rv.w) {
         var w = rv.w, z = w.F * (1 - rv.s); f.root.position.copy(C(w, rv.x, SR.height(w, rv.x, z) + 0.02, z));
         orient(f.root, U(w.dir * Math.cos(rv.th), 0, Math.sin(rv.th)), seaNormal(w.curlX() + w.dir * rv.x, w.crestZ - z), Math.min(1, dt * 8));
@@ -574,7 +625,7 @@
       p = C(w, rx + mx(ahead - 4.6 * big, 1.5), mx(ry * 0.72 + 1.4, ry * 0.62 + 1.6) + air * 0.35, mx(rz * 0.8 + w.F * 0.2 + 3.4 * big, rz + 6.4 + 0.28 * w.A0)); l = C(w, rx + mx(3, -0.6), ry * 0.8 + 1.7 + air * 0.75, rz - 1);
       if (ph === "pop") { p = C(w, S.x - 4.5, 2.6, w.F + 7.5); l = C(w, S.x + 3, 1.8, 1); }
       p.y = Math.max(p.y, S.seaHeight(p.x, -p.z) + 0.8);
-      camT = Math.max(0, Math.min(1, camT + (ph === "ride" && !S.air && (S.tube > 0 || (S.exitT > 0 && camT > 0.3)) ? dt * 1.8 : -dt * 1.5))); var e = camT * camT * (3 - 2 * camT);
+      camT = Math.max(0, Math.min(1, camT + (ph === "ride" && !S.air && (S.tube > 0 || (S.exitT > 0 && camT > 0.3)) ? dt * 2.6 : -dt * 1.5))); var e = camT * camT * (3 - 2 * camT);
       // in the barrel: low behind him, inside the curve of it, looking out of the mouth. It follows him right out through the
       // mouth before it swings away, and rides along with the wave so it never lags back into the water.
       if (e > 0) {
@@ -584,6 +635,7 @@
       }
       camCurl = w.curlX();
     }
+    if (ph === "ride" || ph === "kick") { p.x += S.off[0]; p.y += S.off[1]; p.z -= S.off[2]; l.x += S.off[0]; l.y += S.off[1]; l.z -= S.off[2]; }
     p.y = Math.max(p.y, S.seaHeight(p.x, -p.z) + 0.6);
     if (S.returns !== camReturns) { camReturns = S.returns; camInit = false; }   // (cut under the fade)
     if (!camInit) { camP.copy(p); camL.copy(l); camInit = true; }
@@ -618,10 +670,10 @@
       tip = "tap RIDE in the green for a cleaner drop";
       barEl.style.display = "block"; var r = Math.max(0, S.popRing); bi = barEl.firstChild; bi.style.width = "28%"; bi.style.left = "6%"; bi.style.background = "#bff5c4"; barEl.lastChild.style.left = (r * 100) + "%";
     } else if (S.phase === "ride") {
-      tip = S.air ? "tap <b>SPIN</b> · GRAB or TRICK + stick" : S.tube > 0 ? "<b style='color:#8ef0ff'>COVERED</b> — STALL or stick back: deeper · stick down the line: out"
+      tip = S.air ? "tap <b>SPIN</b> · GRAB or TRICK + stick" : S.tube > 0 ? (S.dragon ? "<b style='color:#ffd75a'>⚔ stay in to deal more</b> — " : "<b style='color:#8ef0ff'>COVERED</b> — ") + "STALL or stick back: deeper · stick down the line: out"
         : S.floatT > 0 ? "<b>FLOATING</b> — steer down to land it" : S.hangT > 0 ? "<b>ON THE NOSE</b> — let go of TRICK to step back"
         : S.loading ? (S.s > 0.6 && S.th > 0 ? "<b style='color:#fff2c8'>LET GO — JUMP!</b>" : S.load < 1.4 ? "<b>picking up speed…</b> now aim up at the lip" : "aim up and let go to jump")
-        : S.x > 11 && S.W && S.W.broken ? "<b style='color:#ffd27a'>way out ahead!</b> stick back toward the curl" + (S.W.hollow ? ", then keep it back (or STALL) for the barrel" : "")
+        : S.x > 17 && S.W && S.W.broken ? "<b style='color:#ffd27a'>way out ahead!</b> stick back toward the curl" + (S.W.hollow ? ", then keep it back (or STALL) for the barrel" : "")
         : S.v < 5.2 ? "<b style='color:#ffd27a'>slow?</b> aim down the face and hold JUMP" : S.wavesRidden <= 3 ? "down the face for speed (hold JUMP for more) · up to the lip · let go to jump" : "";
     }
     if (S.phase !== "pop") { barEl.firstChild.style.left = "0"; }
