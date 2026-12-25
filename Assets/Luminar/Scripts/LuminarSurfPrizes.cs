@@ -7,7 +7,7 @@ using UnityEngine;
 // slain are counted in "surf:slain:<n>". Talk to any surfer, "Your prizes". LuminarPrizeShelf stands the trophies on a shelf.
 public static class LuminarSurfPrizes
 {
-    public sealed class Prize { public string key, name, how; public string[] need = new string[0]; public int slain; public bool spines; public Color[] pal; }
+    public sealed class Prize { public string key, name, how; public string[] need = new string[0]; public int slain; public bool spines; public Color[] pal; public string flag; }
     static Color H(int h) => new Color(((h >> 16) & 255) / 255f, ((h >> 8) & 255) / 255f, (h & 255) / 255f);
     static Color[] P(params int[] h) => Array.ConvertAll(h, H);
     static readonly string[] All = { "thornwood", "saltmere", "sunfall", "mistral" };
@@ -20,6 +20,7 @@ public static class LuminarSurfPrizes
         new Prize { key = "sunrise", name = "The Dawn Rider", how = "win the Final at Sunfall", need = new[] { "sunfall" }, pal = P(0x16424c, 0xe87b3e, 0xf6e6b4, 0x33a6b0, 0xd6a47c, 0xfff0c0) },
         new Prize { key = "storm", name = "The Stormbreaker", how = "win the Final at Mistral", need = new[] { "mistral" }, pal = P(0x14171e, 0x3b4556, 0xa8dcf0, 0x5d6b80, 0xd6a47c, 0xf2fbff) },
         new Prize { key = "dragon", name = "The Dragon Slayer", how = "win all four Finals", need = All, spines = true, pal = P(0x1a1214, 0x8c1f1c, 0xe0a934, 0x2a1c1c, 0xd6a47c, 0xffc94a) },
+        new Prize { key = "king", name = "The King's Guard", how = "earn all 24 stars", flag = "surf:road:24", pal = P(0xf2ead8, 0xc9962e, 0x7a1f2b, 0xf0cf6a, 0xd6a47c, 0x7a1f2b) },
     };
     public static readonly Prize[] Trophies =
     {
@@ -34,6 +35,7 @@ public static class LuminarSurfPrizes
     public static void Slay(int more) { int n = Slain() + more; LuminarStory.ClearFlags("surf:slain:"); LuminarStory.SetFlag("surf:slain:" + n); }
     public static bool Won(Prize p)
     {
+        if (p.flag != null) return LuminarStory.Flags.Contains(p.flag);
         if (p.slain > 0) return Slain() >= p.slain;
         foreach (string k in p.need) if (!LuminarStory.Flags.Contains("surf:champ:" + k)) return false;
         return true;
@@ -127,9 +129,9 @@ public sealed class LuminarPrizeRoom : MonoBehaviour
         GUI.Label(new Rect(220, 90, 800, 60), "<color=#fff2c8>Wetsuits</color>", head); GUI.Label(new Rect(990, 90, 700, 60), "<color=#fff2c8>Trophies</color>", head); var on = LuminarSurfPrizes.Wearing();
         for (int i = 0; i < LuminarSurfPrizes.Suits.Length; i++)
         {
-            var p = LuminarSurfPrizes.Suits[i]; bool won = LuminarSurfPrizes.Won(p); var r = new Rect(220, 160 + i * 122, 700, 108); Fill(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6), p == on ? new Color(1f, 0.84f, 0.35f) : new Color(0.35f, 0.27f, 0.19f)); Fill(r, new Color(0.17f, 0.13f, 0.10f));
-            if (p.pal != null) for (int c = 0; c < 4; c++) Fill(new Rect(r.x + 18 + c * 26, r.y + 24, 26, 60), won ? p.pal[new[] { 1, 0, 2, 3 }[c]] : Color.Lerp(p.pal[new[] { 1, 0, 2, 3 }[c]], new Color(0.17f, 0.13f, 0.10f), 0.6f));
-            GUI.Label(new Rect(r.x + 144, r.y + 12, 540, 40), "<b>" + p.name + "</b>", text); GUI.Label(new Rect(r.x + 144, r.y + 50, 540, 40), won ? p == on ? "<color=#ffd75a>wearing it</color>" : "wear it" : "<color=#a08c70>" + p.how + "</color>", text);
+            var p = LuminarSurfPrizes.Suits[i]; bool won = LuminarSurfPrizes.Won(p); var r = new Rect(220, 160 + i * 107, 700, 96); Fill(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6), p == on ? new Color(1f, 0.84f, 0.35f) : new Color(0.35f, 0.27f, 0.19f)); Fill(r, new Color(0.17f, 0.13f, 0.10f));
+            if (p.pal != null) for (int c = 0; c < 4; c++) Fill(new Rect(r.x + 18 + c * 26, r.y + 18, 26, 60), won ? p.pal[new[] { 1, 0, 2, 3 }[c]] : Color.Lerp(p.pal[new[] { 1, 0, 2, 3 }[c]], new Color(0.17f, 0.13f, 0.10f), 0.6f));
+            GUI.Label(new Rect(r.x + 144, r.y + 8, 540, 40), "<b>" + p.name + "</b>", text); GUI.Label(new Rect(r.x + 144, r.y + 44, 540, 40), won ? p == on ? "<color=#ffd75a>wearing it</color>" : "wear it" : "<color=#a08c70>" + p.how + "</color>", text);
             if (won && GUI.Button(r, GUIContent.none, GUIStyle.none)) LuminarSurfPrizes.Wear(p);
         }
         for (int i = 0; i < LuminarSurfPrizes.Trophies.Length; i++)
@@ -137,6 +139,7 @@ public sealed class LuminarPrizeRoom : MonoBehaviour
             var p = LuminarSurfPrizes.Trophies[i]; bool won = LuminarSurfPrizes.Won(p); var r = new Rect(990, 160 + i * 122, 700, 108); Fill(r, new Color(0.17f, 0.13f, 0.10f)); Fill(new Rect(r.x, r.y, 10, r.height), won ? new Color(0.88f, 0.66f, 0.20f) : new Color(0.3f, 0.24f, 0.18f));
             GUI.Label(new Rect(r.x + 34, r.y + 12, 640, 40), won ? "<color=#ffd75a><b>" + p.name + "</b></color>" : "<color=#a08c70>" + p.name + "</color>", text); GUI.Label(new Rect(r.x + 34, r.y + 50, 640, 40), won ? "won" : "<color=#a08c70>" + p.how + (p.slain > 0 ? $" ({LuminarSurfPrizes.Slain()} so far)" : "") + "</color>", text);
         }
+        int st = LuminarSurfRoad.Stars(); var gift = LuminarSurfRoad.NextGift(st); GUI.Label(new Rect(220, 930, 1150, 70), $"<color=#ffd75a><b>★ {st} of {LuminarSurfRoad.Total}   {LuminarSurfRoad.Rank(st)}</b></color>" + (gift.need > 0 ? $"\nNext, at {gift.need} stars: {gift.what}" : ""), text);
         if (GUI.Button(new Rect(1390, 925, 320, 66), "Done", btn) || (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape)) Close();
     }
 }

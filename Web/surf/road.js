@@ -15,8 +15,9 @@
   function rank(n) { var r = RANKS[0][1]; RANKS.forEach(function (q) { if (n >= q[0]) r = q[1]; }); return r; }
   function nextGift(n) { for (var i = 0; i < GIFTS.length; i++) if (n < GIFTS[i][0]) return GIFTS[i]; return null; }
   // the watcher: feed it the game each frame; it calls back with each goal as it's done
-  function Watch(has, done) { this.has = has; this.done = done; this.w = null; this.n = 0; this.tube = 0; this.wave = 0; }
+  function Watch(has, done) { this.has = has; this.done = done; this.w = null; this.S = null; this.n = 0; this.tube = 0; this.wave = 0; }
   Watch.prototype.tick = function (S) {
+    if (S !== this.S) { this.S = S; this.w = null; this.wave = 0; }
     var w = this.w, me = this; if (S.phase === "ride" && S.wavesRidden !== this.wave) { this.wave = S.wavesRidden; this.n = 0; w = this.w = { from: S.score, seen: {}, pts: 0, tube: 0, barrels: 0, mult: 0, rode: 0, flow: 0, hang: 0, airs: 0, spin: 0, both: 0, section: 0, dragon: 0, sig: 0, kinds: 0, knights: Math.round(S.W.A0 / 1.8 * 2) / 2 }; this.bar0 = S.barrelsMade; this.tube = 0; }
     if (!w || !S.spot) return; if (S.phase !== "ride" && S.phase !== "kick") { this.w = null; return; }
     if (S.combo.length < this.n) this.n = 0;

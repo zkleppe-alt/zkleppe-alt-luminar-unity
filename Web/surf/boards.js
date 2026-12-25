@@ -20,7 +20,8 @@
   var COLORS = [["cream", "Cream", 0xf6e6b4], ["white", "White", 0xf6f8fa], ["royal", "Royal blue", 0x24448c], ["crimson", "Crimson", 0xb23a2c], ["gold", "Gold", 0xe0a934], ["forest", "Forest", 0x2f6b45], ["sea", "Sea", 0x33a6b0], ["violet", "Violet", 0x6a4596], ["sunset", "Sunset", 0xe87b3e], ["night", "Night", 0x1c2230]];
   // lock: a flag that opens it
   var DESIGNS = [["cross", "Pilgrim's Cross"], ["plain", "Plain"], ["crusade", "Crusader"], ["stripes", "Pinstripes"], ["halves", "Halves"], ["chevrons", "Chevrons"], ["sunrise", "Sunrise"], ["swell", "Rolling Swell"],
-    ["scales", "Dragon Scales", "surf:dragon", "slay the Barrel Dragon"], ["shield", "Champion's Shield", "surf:champ", "win a contest Final"]];
+    ["scales", "Dragon Scales", "surf:dragon", "slay the Barrel Dragon"], ["shield", "Champion's Shield", "surf:champ", "win a contest Final"],
+    ["ichthys", "Ichthys", "surf:road:4", "earn 4 stars"], ["fire", "Tongues of Fire", "surf:road:9", "earn 9 stars"], ["crown", "The Crown", "surf:road:15", "earn 15 stars"]];
   function shape(k) { for (var i = 0; i < SHAPES.length; i++) if (SHAPES[i].key === k) return SHAPES[i]; return SHAPES[0]; }
   function color(k) { for (var i = 0; i < COLORS.length; i++) if (COLORS[i][0] === k) return COLORS[i][2]; return COLORS[0][2]; }
   function half(b, z) {   // half the width at z
@@ -50,6 +51,17 @@
     if (design === "scales") {   // rows of scales, each with a dark rim and a lit heart
       var S = 0.115, row = Math.floor(z / (S * 0.62)), best = 9, rr, oz, ox; for (i = 1; i >= 0; i--) { rr = row + i; oz = rr * S * 0.62; ox = (rr & 1 ? S * 0.5 : 0); q = x - ox; q -= Math.round(q / S) * S; r = Math.sqrt(q * q + (z - oz) * (z - oz) * 0.9); if (r < S * 0.6) { best = r; break; } }
       return best > 8 ? 1 : c01((best - S * 0.47) / 0.006 + 0.5);
+    }
+    if (design === "ichthys") {   // the old sign of the fish, swimming up the board
+      for (i = 0; i < 3; i++) { q = (z - (b.N * 0.72 - i * b.len * 0.29) + b.len * 0.25) / (b.len * 0.25); if (q < 0 || q > 1) continue; k = Math.max(k, band(a - b.hw * 0.36 * Math.abs(Math.sin(Math.PI * Math.pow(q, 0.8) * 1.24 - 0.76)), 0.0105)); } return k;
+    }
+    if (design === "fire") {   // tongues of flame up from the tail, a second row burning inside the first
+      q = (z + T) / b.len; var f1 = 0.30 + 0.17 * Math.pow(Math.abs(Math.cos(x * 15.5)), 1.6) + 0.05 * Math.cos(x * 31 + 0.6), f2 = f1 * 0.6 - 0.02; return Math.min(1, Math.max(0, Math.min((f1 - q) / 0.004 + 0.5, 1) - c01((f2 - q) / 0.004 + 0.5) + c01((f2 * 0.52 - q) / 0.004 + 0.5)));
+    }
+    if (design === "crown") {   // a crown with three points and its jewels, and a border
+      q = z - b.N * 0.34; var top = 0.035 + 0.115 * Math.pow(Math.abs(Math.cos(x / 0.135 * Math.PI)), 1.7); k = a < 0.135 && q > -0.06 ? c01((top - q) / 0.006 + 0.5) * c01((q + 0.06) / 0.006 + 0.5) * c01((0.135 - a) / 0.006 + 0.5) : 0;
+      for (i = -1; i < 2; i++) { var jx = x - i * 0.085, jz = q + 0.018; k = Math.min(k, 1 - c01((0.015 - Math.sqrt(jx * jx + jz * jz)) / 0.006 + 0.5)); var bx = x - i * 0.135, bz = q - 0.168; k = Math.max(k, c01((0.017 - Math.sqrt(bx * bx + bz * bz)) / 0.006 + 0.5)); }
+      return Math.max(k, band(a - (h - 0.022), 0.012), band(a - (h - 0.044), 0.004));
     }
     if (design === "shield") {   // his shield amidships, a cross on it, and a border
       q = (z - b.N * 0.2) / 1.45; a /= 1.45; x /= 1.45; h /= 1.45; var w = q > 0 ? 0.15 : 0.15 * Math.sqrt(Math.max(0, 1 - Math.pow(-q / 0.24, 2.2))), inS = q < 0.15 && q > -0.24 ? c01((w - a) / 0.006 + 0.5) : 0, inn = q < 0.127 && q > -0.215 ? c01((w - 0.024 - a) / 0.006 + 0.5) : 0;

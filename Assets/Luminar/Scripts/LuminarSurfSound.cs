@@ -34,6 +34,7 @@ public sealed class LuminarSurfSound : MonoBehaviour
         if (wait > 0f) { later.Add((Time.time + wait, n, v, rate, side)); return; }
         var c = Clip(n); if (c == null) return; var a = voices[voice = (voice + 1) % voices.Length]; a.clip = c; a.volume = v; a.pitch = rate; a.panStereo = Mathf.Clamp(side, -1f, 1f); a.Play();
     }
+    public void Star() { Shot("bank", 0.8f); Shot("ready", 0.5f, 1.12f); }
     static float To(float a, float b, float t, float dt) => a + (b - a) * (1f - Mathf.Exp(-dt / t));
 
     public void Tick(S R, float dt)

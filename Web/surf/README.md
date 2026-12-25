@@ -21,3 +21,6 @@ browser as `surf:home`, Finals won as `surf:champ:<break>`, Barrel Dragons as `s
 
 **Sound.** `sound.js` (keep in step with `LuminarSurfSound.cs`) plays `audio/*.mp3`, made by `Tools/audio/songs.py`. Music and sound
 switches are kept in the browser as `surf:sound`. After remaking the audio, raise `V` in `sound.js`.
+
+**Sky and road.** `sky.js` paints each break's sky (in step with `LuminarSurfSky.cs`); `road.js` is the career, its goals, ranks and
+gifts (in step with `LuminarSurfRoad.cs`), kept in the browser as `surf:goal:*` and `surf:road:*`.

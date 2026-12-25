@@ -41,6 +41,7 @@ public static class LuminarSurfBoards
     {
         ("cross", "Pilgrim's Cross", null, null), ("plain", "Plain", null, null), ("crusade", "Crusader", null, null), ("stripes", "Pinstripes", null, null), ("halves", "Halves", null, null), ("chevrons", "Chevrons", null, null),
         ("sunrise", "Sunrise", null, null), ("swell", "Rolling Swell", null, null), ("scales", "Dragon Scales", "surf:dragon", "slay the Barrel Dragon"), ("shield", "Champion's Shield", "surf:champ:", "win a contest Final"),
+        ("ichthys", "Ichthys", "surf:road:4", "earn 4 stars"), ("fire", "Tongues of Fire", "surf:road:9", "earn 9 stars"), ("crown", "The Crown", "surf:road:15", "earn 15 stars"),
     };
     public static bool Open(int design)
     {
@@ -81,6 +82,20 @@ public static class LuminarSurfBoards
                 for (int i = 0; i < 4; i++) { float cx = ((i & 1) != 0 ? 1f : -1f) * b.hw * 0.5f, cz = q + ((i & 2) != 0 ? 1f : -1f) * 0.2f; k = Mathf.Max(k, Mathf.Max(Bar(x, z, cx, cz, 0.017f, 0.062f), Bar(x, z, cx, cz, 0.062f, 0.017f))); }
                 return k;
             case "stripes": return Mathf.Max(Band(a - (h - 0.035f), 0.007f), Mathf.Max(Band(a - (h - 0.06f), 0.003f), Band(x, 0.006f)));
+            case "ichthys":   // the old sign of the fish, swimming up the board
+                for (int i = 0; i < 3; i++) { q = (z - (b.N * 0.72f - i * b.len * 0.29f) + b.len * 0.25f) / (b.len * 0.25f); if (q < 0f || q > 1f) continue; k = Mathf.Max(k, Band(a - b.hw * 0.36f * Mathf.Abs(Mathf.Sin(Mathf.PI * Mathf.Pow(q, 0.8f) * 1.24f - 0.76f)), 0.0105f)); }
+                return k;
+            case "fire":   // tongues of flame up from the tail, a second row burning inside the first
+            {
+                q = (z + T) / b.len; float f1 = 0.30f + 0.17f * Mathf.Pow(Mathf.Abs(Mathf.Cos(x * 15.5f)), 1.6f) + 0.05f * Mathf.Cos(x * 31f + 0.6f), f2 = f1 * 0.6f - 0.02f;
+                return Mathf.Clamp01(Mathf.Min((f1 - q) / 0.004f + 0.5f, 1f) - Mathf.Clamp01((f2 - q) / 0.004f + 0.5f) + Mathf.Clamp01((f2 * 0.52f - q) / 0.004f + 0.5f));
+            }
+            case "crown":   // a crown with three points and its jewels, and a border
+            {
+                q = z - b.N * 0.34f; float top = 0.035f + 0.115f * Mathf.Pow(Mathf.Abs(Mathf.Cos(x / 0.135f * Mathf.PI)), 1.7f); k = a < 0.135f && q > -0.06f ? Mathf.Clamp01((top - q) / 0.006f + 0.5f) * Mathf.Clamp01((q + 0.06f) / 0.006f + 0.5f) * Mathf.Clamp01((0.135f - a) / 0.006f + 0.5f) : 0f;
+                for (int i = -1; i < 2; i++) { float jx = x - i * 0.085f, jz = q + 0.018f, bx = x - i * 0.135f, bz = q - 0.168f; k = Mathf.Min(k, 1f - Mathf.Clamp01((0.015f - Mathf.Sqrt(jx * jx + jz * jz)) / 0.006f + 0.5f)); k = Mathf.Max(k, Mathf.Clamp01((0.017f - Mathf.Sqrt(bx * bx + bz * bz)) / 0.006f + 0.5f)); }
+                return Mathf.Max(k, Mathf.Max(Band(a - (h - 0.022f), 0.012f), Band(a - (h - 0.044f), 0.004f)));
+            }
             case "halves": return Mathf.Clamp01(x / 0.006f + 0.5f);
             case "chevrons": q = z + a * 0.9f; for (int i = 0; i < 4; i++) k = Mathf.Max(k, Band(q - (b.N * 0.62f - i * 0.19f), 0.05f - i * 0.008f)); return k;
             case "sunrise":

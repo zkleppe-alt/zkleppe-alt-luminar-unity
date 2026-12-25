@@ -209,10 +209,10 @@ public sealed class LuminarSurf : MonoBehaviour
         if (R.phase == S.Phase.Results && !awarded) Award();
         if (done) Leave();
         flowV += ((R.W != null && R.phase != S.Phase.Paddle && R.phase != S.Phase.Results ? 5f : 0f) - flowV) * Mathf.Min(1f, dt * 2f); flow += flowV * dt;
-        if (sound == null) sound = new GameObject("Surf Sound").AddComponent<LuminarSurfSound>(); sound.Tick(R, dt);
+        if (sound == null) sound = new GameObject("Surf Sound").AddComponent<LuminarSurfSound>(); sound.Tick(R, dt); foreach (var g in road.Tick(R)) sound.Star();
         Draw(Mathf.Min(dt, 0.05f));
     }
-    LuminarSurfSound sound;
+    LuminarSurfSound sound; readonly LuminarSurfRoad road = new LuminarSurfRoad();
 
     void Award()
     {
@@ -260,6 +260,7 @@ public sealed class LuminarSurf : MonoBehaviour
             {
                 var had = LuminarSurfPrizes.AllWon(); LuminarStory.SetFlag(f);
                 foreach (var p in LuminarSurfPrizes.AllWon()) if (!had.Contains(p)) LuminarJournal.Toast((p.pal != null ? "A wetsuit: " : "A trophy: ") + p.name);
+                LuminarSurfRoad.Give(true);
                 var me = R.standings.Find(q => q.you);
                 LuminarJournal.Write(f, spot.place, $"I won the contest at {spot.name}: the Final, {me.a:0.00} and {me.b:0.00} for {me.total:0.00}. {S.RivalsFor(spot.key)[0].name} shook my hand on the beach and called me champion of the break.");
             }
@@ -924,6 +925,11 @@ public sealed class LuminarSurf : MonoBehaviour
         }
         if (R.heat && ph != S.Phase.Results) HeatPanel();
         if (sound != null && Time.unscaledTime < sound.TitleUntil) GUI.Label(new Rect(560, 1036, 800, 34), "<color=#ffe9a8>♪ " + sound.Title + "</color>   <size=16>N: next   M: music</size>", small);
+        if (ph == S.Phase.Paddle && R.commit == null && R.offer == null && !R.heat && road.Text != null)
+        {   // the Surfer's Road, while he waits
+            Fill(new Rect(40, 40, 520, 236), new Color(0.03f, 0.08f, 0.14f, 0.55f)); var lines = new GUIStyle(small) { alignment = TextAnchor.UpperLeft, fontSize = 21, wordWrap = false }; int st = LuminarSurfRoad.Stars();
+            GUI.Label(new Rect(60, 52, 490, 34), $"<color=#ffd75a><b>★ {st} of {LuminarSurfRoad.Total}   {LuminarSurfRoad.Rank(st)}</b></color>", lines); GUI.Label(new Rect(60, 88, 490, 184), road.Text, lines);
+        }
         string tip = "";
         if (ph == S.Phase.Paddle)
         {

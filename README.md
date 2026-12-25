@@ -1151,6 +1151,10 @@ regenerated for the three new beach landmarks).
   `LuminarSurf`; `spring`, `cameraTick` on the web), and holds nearly square on until he's picked a side (`R.chose`). The wave opens
   gently (`Run`), so there are about 1.6 s after it breaks to go the other way. Waiting for a rider, the lip heaves (`LipClock`); it
   used to freeze. Lefts and rights are named as surfers do, facing the beach: `dir` +1 (right on screen) is a left (`GoingName`).
+- **The Surfer's Road (Dec 25), the career:** five goals at each break and its contest, a star each (24), in any kind of session;
+  ranks from Page of the Beach to Legend of the Four Breaks; 4, 9 and 15 stars open the board designs Ichthys, Tongues of Fire and
+  The Crown, and all 24 the King's Guard wetsuit. `LuminarSurfRoad` (`Web/surf/road.js`): flags `surf:goal:<break>:<key>`,
+  `surf:road:<stars>`. Shown while he waits for a wave, and in the surfer's "Your prizes".
 - **Giants (Dec 25):** a big wave is a bigger place to surf (`Giant`, 0..1): its face is as far to cross as it looks, he goes up to
   50 mph down it, there's more room out on the shoulder, and the camera stands further back.
 - **Sky and water (Dec 25):** each break has its hour (`LuminarSurfSky`, `Web/surf/sky.js`: morning, bright day, sunset, storm). The
