@@ -486,7 +486,7 @@ public class LuminarSurfRules
     };
     float Gauss() { float u = Math.Max(1e-6f, R()), v = R(); return (float)(Math.Sqrt(-2.0 * Math.Log(u)) * Math.Cos(2.0 * Math.PI * v)); }
     // five judges mark the wave you just rode, from the points it made; the top and bottom marks are dropped
-    public static float Mark(int pts) => 10f * (1f - Exp(-Math.Max(0, pts) / 4300f));
+    public static float Mark(int pts) => 10f * (1f - Exp(-Math.Max(0, pts) / 5200f));
     void Judge(int pts)
     {
         float m = Mark((int)Math.Round(pts / spot.waveK)); var j = new float[5];
