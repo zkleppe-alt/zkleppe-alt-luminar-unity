@@ -225,7 +225,7 @@
       this.trickAdd("FLOAT THE SECTION", 120, "section"); this.sprayAt(0.8, this.RiderY() + 0.4, this.ZOf(this.s), 18);
     } else if (this.x > 0.5) this.trickAdd("OUTRAN THE SECTION", 90, "outran");
     else {   // caught in it: it carries you through, on your feet (in a contest it costs you the combo)
-      this.x = 1.2; this.s = 0.4; this.v = Math.max(this.v, 7.5); if (this.heat) { this.combo = []; this.comboT = 0; }
+      this.x = 1.2; this.s = clamp(this.s, 0.14, 0.6); this.v = Math.max(this.v, 7.5); if (this.heat) { this.combo = []; this.comboT = 0; }
       this.call("THROUGH THE WHITEWATER", "#bfe8ff");
     }
   };
@@ -608,7 +608,7 @@
     if (this.rebound && this.x < -1) this.x = -1;
     // in the foam and not in the barrel: it's never left at that, it carries him back out in front
     if (W.broken && W.left <= 0 && !covered && this.tube <= 0 && this.x < 0.6 && !(canTube && this.stall && this.s > 0.15)) this.foamT += dt; else this.foamT = Math.max(0, this.foamT - dt * 3);
-    if (this.foamT > 0.5) { this.foamT = 0; this.rebound = false; this.turnSign = 0; this.x = Math.max(this.x, 0.8); this.s = Math.max(this.s, 0.35); this.th = 0.2; this.rail = 0; this.v = Math.max(this.v, peel + 4); this.sprayAt(0.5, this.RiderY() + 0.4, this.ZOf(this.s), 18); this.call("THROUGH THE WHITEWATER", "#bfe8ff"); }
+    if (this.foamT > 0.5) { this.foamT = 0; this.rebound = false; this.turnSign = 0; this.x = Math.max(this.x, 0.8); this.s = Math.max(this.s, 0.14); this.th = 0.2; this.rail = 0; this.v = Math.max(this.v, peel + 4); this.sprayAt(0.5, this.RiderY() + 0.4, this.ZOf(this.s), 18); this.call("THROUGH THE WHITEWATER", "#bfe8ff"); }
     if (W.broken && W.left <= 0 && this.exitT <= 0 && this.x < (covered ? -8 : -1.6)) { this.wipeout(covered ? "THE BARREL CLOSED ON YOU" : "CAUGHT BY THE WHITEWATER"); return; }
     if (this.x > -1 && this.x < 7 && this.v > 7) { this.speedPts += dt * 5 * (this.v / 10); if (this.speedPts >= 1) { var kk = Math.floor(this.speedPts); this.score += kk; this.speedPts -= kk; } }
     if (this.comboT > 0) { this.comboT -= dt; if (this.comboT <= 0) this.bank(this.combo.length > 1 ? "COMBO ×" + this.mult() : ""); }

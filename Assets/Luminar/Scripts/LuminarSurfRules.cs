@@ -336,7 +336,7 @@ public class LuminarSurfRules
         else if (x > 0.5f) TrickAdd("OUTRAN THE SECTION", 90, "outran");
         else
         {   // on your feet all the way (in a contest it costs you the combo)
-            x = 1.2f; s = 0.4f; v = Math.Max(v, 7.5f); if (heat) { combo.Clear(); comboT = 0f; }
+            x = 1.2f; s = Clamp(s, 0.14f, 0.6f); v = Math.Max(v, 7.5f); if (heat) { combo.Clear(); comboT = 0f; }
             Call("THROUGH THE WHITEWATER", "#bfe8ff");
         }
     }
@@ -844,7 +844,7 @@ public class LuminarSurfRules
         if (rebound && x < -1f) x = -1f;
         // in the foam and not in the barrel: it's never left at that, it carries him back out in front
         if (W.broken && W.left <= 0f && !covered && tube <= 0 && x < 0.6f && !(canTube && stall && s > 0.15f)) foamT += dt; else foamT = Math.Max(0f, foamT - dt * 3f);
-        if (foamT > 0.5f) { foamT = 0f; rebound = false; turnSign = 0; x = Math.Max(x, 0.8f); s = Math.Max(s, 0.35f); th = 0.2f; rail = 0f; v = Math.Max(v, peel + 4f); Spray(0.5f, RiderY() + 0.4f, ZOf(s), 18); Call("THROUGH THE WHITEWATER", "#bfe8ff"); }
+        if (foamT > 0.5f) { foamT = 0f; rebound = false; turnSign = 0; x = Math.Max(x, 0.8f); s = Math.Max(s, 0.14f); th = 0.2f; rail = 0f; v = Math.Max(v, peel + 4f); Spray(0.5f, RiderY() + 0.4f, ZOf(s), 18); Call("THROUGH THE WHITEWATER", "#bfe8ff"); }
         if (W.broken && W.left <= 0f && exitT <= 0f && x < (covered ? -8f : -1.6f)) { Wipeout(covered ? "THE BARREL CLOSED ON YOU" : "CAUGHT BY THE WHITEWATER"); return; }
         // a little score for speed in the pocket (5 a second at speed 10; the browser gave 14)
         if (x > -1f && x < 7f && v > 7f) { speedPts += dt * 5f * (v / 10f); if (speedPts >= 1f) { int k = (int)speedPts; score += k; speedPts -= k; } }
