@@ -1084,6 +1084,55 @@ The browser game's shop, smith and inn rules and prices (`systems.json`: EQUIP, 
   - Ash-Mary in Hellgate still sells her draughts through her talk.
 - **Not yet:** the gear doesn't change how the knight looks. KLK's light and heavy weapons and their specials (Holy Slash, Earthshaker…) are kept in the data for the combat revamp. The 3D game's town armour sets and skill-tree sets, the tonics, the stylist and Reuben are still to come.
 
+## The joust: Stormgate's lists (`LuminarJoust`, `LuminarJoustRules`, menu 31)
+
+Zak: in the browser game the joust was near impossible to win. This one is built to be winnable, fairly. The browser's version had three problems:
+
+- The aim drifted on its own.
+- A blow that wasn't both perfectly timed and dead centre did little.
+- The foe hit for a fixed amount every pass whatever you did.
+
+**Getting there:** Dame Elspeth, the Marshal of the Lists, at the Training Yard in Stormgate's Lower City, sends you out to the tiltyard. The tiltyard is its own scene:
+
+- A sanded run with the striped tilt down the middle.
+- Stands three tiers high either side, full of the city in its colours, who cheer the good blows.
+- The royal box under its blue and gold canopy, the four pavilions, banners, and the quintain on its post.
+
+The herald by the near pavilion takes your challenge. The gate behind him goes back to Elspeth.
+
+**A pass:**
+
+- The horses come on from either end, and the world slows as they close.
+- **Aim:** the mouse, WASD or the left stick put a gold ring on his shield. It stays where you put it; his shield sways a little (more for the better riders).
+- **Strike:** Space, left click, A or RT, once, while the timing bar's marker is in the green, best in the gold.
+- **Brace:** hold Shift, right click, LB or LT as you meet.
+- The lances follow your aim, a shattered lance flies to splinters, and an unhorsed rider goes down in the sand.
+
+**Scoring** (`LuminarJoustRules`, pure C#):
+
+- Off the shield: 0 points. On the shield: 1. On the boss: 2. On the boss in the gold: 3, a shattered lance, and he may be unhorsed for an outright win.
+- His lance scores by his skill.
+- Bracing turns his blow a point lighter about half the time and stops you being unhorsed. But a braced lance can't shatter, and only a blow in the gold on the boss counts for two.
+- Three passes; the most points wins, with more passes if level (up to six).
+
+**Opponents:** the quintain (practice), Squire Bartholomew, Ser Percival, Dame Cordelia and the Grand Champion, each opened by beating the one before.
+
+- Rewards: 20/40/70/150 gold and 30/50/70/120 XP the first time, a third of that after.
+- Beating the Champion makes you **Champion of the Lists** (`joust:champion`). Other flags: `joust:beat:<n>`.
+
+**Checked by playing it out** 20,000 times per opponent with model players (percentages are against Bartholomew / Percival / Cordelia / Champion):
+
+| Player | Bartholomew | Percival | Cordelia | Champion |
+|---|---|---|---|---|
+| A first-timer | 56% | 17% | 8% | 4% |
+| Getting the hang of it | 86% | 47% | 27% | 13% |
+| Good | 96% | 72% | 50% | 30% |
+| Good and bracing | 97% | 76% | 55% | 35% |
+
+The Champion stays hard, but a good rider beats him about one time in three.
+
+**Rebuild:** menu 31 builds the lists; menu 6 puts Dame Elspeth in the Training Yard. A plan is in `Tools/dungeons/stormgate-lists-plan.png`.
+
 ## Ironhold Keep's war table: Lumenfyre (in place of Vanquish)
 
 Zak's call: the browser's war table (Vanquish, a friend's game) becomes a Lumenfyre table, on a plainer board than Stormgate's will be.
@@ -1199,7 +1248,7 @@ Checked against both on Dec 24, 2026. The world, the ten towns, every dungeon, n
 - **Pastimes and mini-games:**
   - the lyre's songwriter and songbook (the lyre and the bard's hymns are in); campfires, the hunt and cooking;
   - Stormgate's Lumenfyre pavilion and the Lumenfyre Cup (the game is at every inn and Ironhold's war table now);
-  - the lists (joust), the steeplechase and Saltmere's surf.
+  - the lists' other contests (duel, melee, the Grand Tournament; the joust is in), the steeplechase and Saltmere's surf.
 - **The Tower School:** Mario's lessons (Greek, Church History) and the Spear of Phineas; the full Bible reader, the library and codex.
 - **The after-game:**
   - Sir Aldric at home; the Demon Hunt, the bounties and the Pretender King;

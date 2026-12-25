@@ -205,6 +205,9 @@ v.RAMPS = [[(0.0, -146.0), (0.0, -160.0), (0.0, QL + 6.0)]]
 # ---------------- folk ----------------
 v.folk("Sir Wallace", "soldier", "The North Gate", near=P(132.0, 4.0), face_to=(0, 200), work=True, lines=["I guard the gate at dawn. The sunrise makes it a fair trade."])
 v.folk("Sir Gareth", "soldier", "The East Gate", near=P(132.0, 49.0), face_to=(200, 200), work=True, lines=["Barracks rule one: never wake the Captain. Rule two: see rule one."])
+# the Marshal of the Lists at the Training Yard: she sends you out to the tiltyard (the joust: menu 31, LuminarListsMarshal)
+v.folk("Dame Elspeth, Marshal of the Lists", "soldier", "The Training Yard", near=P(97.0, 112.0), face_to=P(100.0, 110.0), work=True, lines=[
+    "The lists are open, knight, and the crowd is restless. Fancy a lance?"])
 v.folk("Squire Matthew", "child", "The Guard Barracks", near=P(116.0, 98.0), face_to=P(125.0, 102.0), lines=["Sir! I polished your… wait. You're not Sir Aldric. I polished SOMEONE'S boots.", "One day I'll carry a sword THIS big! …Today it is mostly for pointing at things."])
 v.folk("A citizen", "peasant", "The Fountain of the Ten", near=(-6.0, -108.0), face_to=(0, -112), lines=["We sleep safe behind the capital's walls."])
 v.folk("A townswoman", "peasantF", "The Fountain of the Ten", near=(6.0, -116.0), face_to=(0, -112), lines=["The cathedral bells haven't rung since the dark came. Seven bells, silent. The city doesn't sound like itself."])

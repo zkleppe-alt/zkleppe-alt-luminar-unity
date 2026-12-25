@@ -9,7 +9,7 @@ using UnityEngine;
 //   swings a limb toward the body's right.
 public sealed class LuminarRig : MonoBehaviour
 {
-    public enum Pose { Stand, Sit, SitGround, Lie, Work }
+    public enum Pose { Stand, Sit, SitGround, Lie, Work, Ride }   // Ride: astride a horse (the joust's riders), lance couched under the right arm
     public Pose pose = Pose.Stand;          // villagers: what they do when they're not walking
     public float seatHeight = 0.45f;
     public bool elder;                      // a stoop and a shorter step
@@ -131,6 +131,7 @@ public sealed class LuminarRig : MonoBehaviour
 
     void FolkPose(float speed, float dt)
     {
+        if (pose == Pose.Ride) { RideFolk(); return; }
         if (speed > 0.25f) { Locomotion(speed, dt, false); CapeFollow(speed); return; }
         switch (pose)
         {
@@ -343,6 +344,20 @@ public sealed class LuminarRig : MonoBehaviour
         Set(B.ForeL, -48f, 0f, 14f); Set(B.ForeR, -48f, 0f, -14f);
         Set(B.Spine, 6f + bob * 40f);
         CapeFollow(steed != null ? steed.Speed : 0f);
+    }
+
+    // a rider in the lists: astride, reins in the left hand, the lance couched under the right arm; the body leans in as it goes
+    public float rideBob;
+    void RideFolk()
+    {
+        hipsPosTgt = new Vector3(hipsRest.x, 0.46f + rideBob * 0.5f, hipsRest.z);
+        Set(B.ThighL, -58f, 0f, -28f); Set(B.ThighR, -58f, 0f, 28f);
+        Set(B.ShinL, 62f, 0f, 6f); Set(B.ShinR, 62f, 0f, -6f);
+        Set(B.FootL, -10f); Set(B.FootR, -10f);
+        Set(B.ArmL, -42f, 0f, -4f); Set(B.ForeL, -48f, 0f, 14f);       // the reins
+        Set(B.ArmR, -14f, 0f, 22f); Set(B.ForeR, -78f, 0f, -10f);      // the lance, couched
+        Set(B.Spine, 10f + rideBob * 40f);
+        CapeFollow(10f);
     }
 
     void CapeFollow(float speed)

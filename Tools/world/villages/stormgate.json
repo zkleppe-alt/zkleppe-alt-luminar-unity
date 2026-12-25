@@ -1649,6 +1649,20 @@
    "face": 41.5
   },
   {
+   "name": "Dame Elspeth, Marshal of the Lists",
+   "look": "soldier",
+   "at": "The Training Yard",
+   "lines": [
+    "The lists are open, knight, and the crowd is restless. Fancy a lance?"
+   ],
+   "work": true,
+   "offset": [
+    -4.03,
+    -2.14
+   ],
+   "face": 62.0
+  },
+  {
    "name": "Squire Matthew",
    "look": "child",
    "at": "The Guard Barracks",

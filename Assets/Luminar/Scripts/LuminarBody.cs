@@ -24,7 +24,7 @@ public sealed class LuminarBody : MonoBehaviour
     bool RigPose()
     {
         if (rig == null) return false;
-        if (folk == null) return true;
+        if (folk == null || rig.pose == LuminarRig.Pose.Ride) return true;   // a rider is posed by the rig at any speed
         return rig.pose != LuminarRig.Pose.Stand && folk.Speed < 0.25f;
     }
 

@@ -31,7 +31,10 @@ public sealed class LuminarSteed : MonoBehaviour
 
     public LuminarKnight Rider { get; private set; }
     public float Speed => speed;                       // m/s along its facing
-    public bool Grounded => motor != null && motor.isGrounded;
+    // driven from outside (the joust: LuminarJoust moves it down the lists and says how fast); its own Update stands aside
+    public bool puppet;
+    public void PuppetSpeed(float s) { speed = s; }
+    public bool Grounded => puppet || (motor != null && motor.isGrounded);
     public float Bob { get; private set; }             // how much the back is lifting this moment (the rider rises with it)
     CharacterController motor;
     float speed, vy;
@@ -73,6 +76,7 @@ public sealed class LuminarSteed : MonoBehaviour
 
     void Update()
     {
+        if (puppet) return;
         float dt = Time.deltaTime;
         Vector2 axes = Vector2.zero; bool jump = false;
         if (Rider != null && (Rider.interactions == null || !Rider.interactions.ControlsLocked))
