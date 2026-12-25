@@ -108,6 +108,11 @@ LANDMARKS = [
     ("Mistral Isle", "isle", 156, 1284, 10, 0),
     ("Mount Tabor", "isle", 444, 1304, 12, 0),
     ("Sunfall Atoll", "isle", 720, 1256, 8, 0),
+    # the surf breaks (Zak, Dec 2026: "a few surf spots around the land you can get to"); Saltmere Point's surfer is Zeb on the pier.
+    # A surfer on each beach sends you out (the SurfBreaks scene); facing 180 = looking south, out to sea.
+    ("Thornwood Rivermouth", "surf", 396, 1013, 6, 180),
+    ("Sunfall Reef", "surf", 720, 1314, 5, 180),
+    ("Mistral Bluffs", "surf", 160, 1300, 6, 180),
 ]
 # The three southern isles (Mistral's downs, Mount Tabor's peak, Sunfall's low atoll), shaped by these regions
 ISLANDS = [

@@ -1084,28 +1084,38 @@ The browser game's shop, smith and inn rules and prices (`systems.json`: EQUIP, 
   - Ash-Mary in Hellgate still sells her draughts through her talk.
 - **Not yet:** the gear doesn't change how the knight looks. KLK's light and heavy weapons and their specials (Holy Slash, Earthshaker…) are kept in the data for the combat revamp. The 3D game's town armour sets and skill-tree sets, the tonics, the stylist and Reuben are still to come.
 
-## The surf: Saltmere Point (`LuminarSurf`, `LuminarSurfRules`, menu 33)
+## The surf: four breaks to paddle out at (`LuminarSurf`, `LuminarSurfRules`, `LuminarSurfShores`, menu 33)
 
-Talk to **Surfer Zeb** on Saltmere's Long Pier and paddle out: the scene `SaltmerePoint` (rebuild menu 33, then menu 6 so Zeb
-sends you there and the pier has its way back). A set is five waves; each gets bigger, and the last is always hollow.
+A surf sim, after TransWorld Surf and the Kelly Slater games, built in stages. **Stage 1 (now):** real sets rolling in,
+free paddling, catching waves, four breaks. Next stages: board physics (rails, pumping, floaters), a big trick list with
+stick-and-button combos and a special meter, then heats against rival surfers with judges.
 
-- **Lineup:** tap RIDE (Space, left mouse, pad Ⓐ) to paddle: fill the meter past the line before the swell stands, or it rolls under you.
-  STALL at the very start of a lineup ends the set.
-- **Pop up:** tap RIDE as the marker reaches the bright green (a clean drop starts you fast; a late one wobbles).
-- **Ride:** the stick points the board, right is down the line, up is up the face. Drop for speed, climb to the lip, snap back.
-  Bottom turns, snaps off the lip and cutbacks (turn back toward the curl when you're out on the shoulder) score themselves.
-- **Air:** go up through the lip fast and you fly: RIDE spins 180°, hold STALL (Shift, right mouse, pad Ⓑ) to grab; land facing down the line.
-- **Barrel:** on hollow waves hold STALL near the curl and let the lip throw over you; ride out the end for The Narrow Way.
-- Tricks gather into a combo that banks after a short pause. A wipeout (fall behind the curl, over-rotate) loses what isn't banked.
+Rebuild **menu 33** (the scene `SurfBreaks`) and **menu 6** (the world: the surfers and their beaches; the world files were
+regenerated for the three new beach landmarks).
 
-**Changed from the browser** (it was too easy to farm): the same move again in one combo scores a third as much each time,
-the combo's multiplier now counts *different* moves (3 kinds ×2, 5 ×3, all 7 ×5), speed in the pocket scores 5 a second, not 14,
-and the skill point for the Golden Barrel and the Narrow Way comes once each, not every set. A bot (`Tools/story/surf_odds_check.cs`)
-that only pumps up and down the face perfectly lands Silver or Gold; the Narrow Way needs airs and barrels.
+| Break | Where | Surfer | The wave |
+|---|---|---|---|
+| Thornwood Rivermouth | the south coast where Thornwood's river meets the sea | Ezra the river-boy | sandbar peaks, lefts and rights, small and forgiving; the purse is 0.6× |
+| Saltmere Point | off the Gull Head | Surfer Zeb, on the Long Pier | a long right, hollow on the bigger sets; 1× |
+| Sunfall Reef | the atoll's south pass | Kai of Sunfall | a fast, hollow left over coral; 1.5× |
+| Mistral Bluffs | under Mistral Isle's south cliffs | Old Bran of the Bluffs | the big-wave point: huge drops, long walls, long paddles; 1.8× |
 
-Tiers: Driftwood (25 gold), Bronze Conch 1200 (60), Silver Curl 2200 (120), Golden Barrel 3500 (250, +1 skill point once),
-The Narrow Way 5200 (400, +1 skill point once). Flags: `surf:best:<score>`, `surf:tier:<n>`, `sp:surf:golden`, `sp:surf:narrow`
-(any `sp:` flag now adds a skill point). Untested in Unity.
+(The isles have no boat yet: T reaches them for now.)
+
+- **Sets** roll in from the open sea: three to five waves ten or so seconds apart, the third the biggest, then a lull.
+  Each swell rises as it nears the break, stands up at its peak and peels along the line while it rolls toward the beach.
+- **Paddling:** the stick points you (camera-relative), RIDE (Space, left mouse, pad Ⓐ) strokes. Sit out past the break,
+  get to the peak as a set comes, turn for the beach and stroke hard (the meter past the white line) as the face lifts you: POP UP.
+  Too far in and the whitewater rolls you ("caught inside"); head out and tap STALL (Shift, right mouse, pad Ⓑ) just before it
+  reaches you to duck-dive under it. Hold STALL to paddle in and end the session.
+- **Riding** is as before: the stick points the board (down the line is toward the shoulder on screen, so to the left on a
+  left), drop, climb, snap, cutback, air (RIDE spins, hold STALL grabs), hold STALL to slow into the barrel. Mix your moves:
+  the same move again in one combo scores a third as much each time, and the multiplier counts different moves (3 kinds ×2, 5 ×3, all 7 ×5).
+- **A session** is five waves ridden, or eight minutes. Tiers: Driftwood, Bronze Conch 1200, Silver Curl 2200, Golden Barrel 3500
+  (+1 skill point, once), The Narrow Way 5200 (+1 skill point, once); gold is the tier's purse times the break's.
+- Flags: `surf:best:<break>:<score>`, `surf:tier:<break>:<n>`, `sp:surf:golden`, `sp:surf:narrow` (any `sp:` flag adds a skill point).
+- `Tools/story/surf_odds_check.cs` plays whole sessions at every break with a simple bot. It catches its five waves in four to
+  eight minutes and mostly lands Bronze and Silver; the top tiers need airs and barrels. Untested in Unity.
 
 ## The steeplechase: the King's Tourney, four courses (`LuminarRace`, `LuminarRaceRules`, menu 32)
 
@@ -1312,7 +1322,7 @@ Checked against both on Dec 24, 2026. The world, the ten towns, every dungeon, n
 - **Pastimes and mini-games:**
   - the lyre's songwriter and songbook (the lyre and the bard's hymns are in); campfires, the hunt and cooking;
   - Stormgate's Lumenfyre pavilion and the Lumenfyre Cup (the game is at every inn and Ironhold's war table now);
-  - the lists' other contests (duel, melee, the Grand Tournament; the joust, the steeplechase and the surf are in).
+  - the lists' other contests (duel, melee, the Grand Tournament; the joust, the steeplechase and the surf's first stage are in).
 - **The Tower School:** Mario's lessons (Greek, Church History) and the Spear of Phineas; the full Bible reader, the library and codex.
 - **The after-game:**
   - Sir Aldric at home; the Demon Hunt, the bounties and the Pretender King;

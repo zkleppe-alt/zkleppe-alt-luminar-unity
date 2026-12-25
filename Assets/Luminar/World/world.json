@@ -418,6 +418,48 @@
     24.07,
     328.8
    ]
+  },
+  {
+   "name": "Thornwood Rivermouth",
+   "kind": "surf",
+   "x": 902.9,
+   "z": 882.4,
+   "y": 27.0,
+   "radius": 6,
+   "facing": 180,
+   "spawn": [
+    902.4,
+    27.0,
+    882.0
+   ]
+  },
+  {
+   "name": "Sunfall Reef",
+   "kind": "surf",
+   "x": 1641.6,
+   "z": 196.1,
+   "y": 24.69,
+   "radius": 5,
+   "facing": 180,
+   "spawn": [
+    1641.6,
+    24.69,
+    195.6
+   ]
+  },
+  {
+   "name": "Mistral Bluffs",
+   "kind": "surf",
+   "x": 364.8,
+   "z": 228.0,
+   "y": 27.0,
+   "radius": 6,
+   "facing": 180,
+   "spawn": [
+    364.8,
+    27.0,
+    228.0
+   ]
   }
  ],
  "rivers": [

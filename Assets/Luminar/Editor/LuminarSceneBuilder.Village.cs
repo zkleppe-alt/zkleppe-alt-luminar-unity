@@ -2012,9 +2012,9 @@ public static partial class LuminarSceneBuilder
             var gate = new GameObject(LuminarRaceRules.Def(raceKey).gate); gate.transform.SetParent(parent, true);
             gate.transform.SetPositionAndRotation(at + Quaternion.Euler(0, yaw, 0) * new Vector3(0, 0.05f, 1.6f), Quaternion.Euler(0, yaw + 180f, 0));
         }
-        if (who.name == "Surfer Zeb" && villageNow == "Saltmere")   // out to Saltmere Point (the surf), and back to him on the Long Pier
+        if (who.name == "Surfer Zeb" && villageNow == "Saltmere")   // out to Saltmere Point (the surf breaks), and back to him on the Long Pier
         {
-            var sf = talk.AddComponent<LuminarSurfer>(); sf.who = who.name; sf.scene = SurfScene; sf.arriveAt = "Saltmere Point (arrival)"; point.custom = sf; point.verb = "Talk to";
+            var sf = talk.AddComponent<LuminarSurfer>(); sf.who = who.name; sf.scene = SurfScene; sf.arriveAt = SurfArrive; sf.spot = "saltmere"; point.custom = sf; point.verb = "Talk to";
             var gate = new GameObject(SurfPierWorld); gate.transform.SetParent(parent, true);
             gate.transform.SetPositionAndRotation(at + Quaternion.Euler(0, yaw, 0) * new Vector3(0, 0.05f, 1.6f), Quaternion.Euler(0, yaw + 180f, 0));
         }

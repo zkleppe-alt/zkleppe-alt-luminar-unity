@@ -847,6 +847,37 @@ public static partial class LuminarSceneBuilder
         landmarkPoints.Add(p);
     }
 
+    // the surfers at the breaks round the coast (Saltmere Point's is Zeb, on the pier: Village.cs)
+    static void SurfShack(Transform t, System.Func<float, float, float, Vector3> P, Quaternion r, string name)
+    {
+        (string key, string who, string look, string[] intro) = name switch
+        {
+            "Thornwood Rivermouth" => ("thornwood", "Ezra the river-boy", "child", new[] { "The river brings the sand down and the sea piles it into bars. Peaks everywhere, lefts and rights, and nothing too big.",
+                "Best place there is to learn. Paddle out past the bars, wait for a set, turn and stroke hard when one stands up behind you." }),
+            "Sunfall Reef" => ("sunfall", "Kai of Sunfall", "peasant", new[] { "Out at the pass the reef throws a left so hollow you could stand up in it. Fast, though. And the coral's shallow if you fall.",
+                "Get in early, stay low, and don't look at the bottom." }),
+            _ => ("mistral", "Old Bran of the Bluffs", "elder", new[] { "You've come for the big ones. Under these cliffs the swell stands up like a wall of the sea itself.",
+                "Long paddles, long waits, long drops. Commit to the drop, or don't go at all. I've seen braver men than you sit and watch." }),
+        };
+        var sp = LuminarSurfRules.SpotFor(key);
+        Material boardM = Matte("Surf Shack Board", new Color(0.96f, 0.86f, 0.60f)), stripe = Matte("Surfboard Stripe", new Color(0.70f, 0.20f, 0.16f));
+        var b = GameObject.CreatePrimitive(PrimitiveType.Capsule); b.name = "Surfboard (in the sand)"; Object.DestroyImmediate(b.GetComponent<Collider>());
+        b.transform.SetParent(t, false); b.transform.position = P(1.4f, 1.0f, -0.6f); b.transform.rotation = r * Quaternion.Euler(0, 0, 8f); b.transform.localScale = new Vector3(0.55f, 1.1f, 0.1f);
+        b.GetComponent<Renderer>().sharedMaterial = boardM;
+        var s = GameObject.CreatePrimitive(PrimitiveType.Cube); s.name = "Stripe"; Object.DestroyImmediate(s.GetComponent<Collider>());
+        s.transform.SetParent(b.transform, false); s.transform.localPosition = new Vector3(0, 0, -0.55f); s.transform.localScale = new Vector3(0.1f, 0.9f, 0.05f); s.GetComponent<Renderer>().sharedMaterial = stripe;
+        GameObject surfer = Npc(who, P(0f, 0f, -1f), null, look == "child" ? 0.8f : 1f, look);
+        surfer.transform.SetParent(t, true);
+        surfer.transform.rotation = Quaternion.LookRotation(P(0, 0, 5f) - P(0, 0, -1f));   // watching the sets
+        var talk = new GameObject("Talk"); talk.transform.SetParent(surfer.transform, false);
+        var p = talk.AddComponent<LuminarUsePoint>();
+        p.action = LuminarUsePoint.ActionKind.Talk; p.label = who; p.reach = 2.6f; p.verb = "Talk to"; p.lines = intro;
+        var sf = talk.AddComponent<LuminarSurfer>(); sf.who = who; sf.spot = key; sf.scene = SurfScene; sf.arriveAt = SurfArrive; sf.intro = intro; p.custom = sf;
+        var gate = new GameObject(sp.gate); gate.transform.SetParent(t, true);
+        gate.transform.SetPositionAndRotation(P(0f, 0.05f, -2.8f), Quaternion.LookRotation(P(0, 0, -1f) - P(0, 0, -2.8f)));
+        landmarkPoints.Add(p);
+    }
+
     static Transform[] Landmarks(WorldMeta meta)
     {
         landmarkPoints.Clear();
@@ -943,6 +974,10 @@ public static partial class LuminarSceneBuilder
                     Solid("Hut Roof E", t, P(1.2f, 3.5f, 0), new Vector3(3f, 0.25f, 4.8f), r * Quaternion.Euler(0, 0, -32), roof);
                     Solid("Hut Door", t, P(0, 1f, -2.02f), new Vector3(1f, 2f, 0.1f), r, dark);
                     labelY = 7f;
+                    break;
+                case "surf":   // a surf break's beach: its surfer, his board stood in the sand, the way back from the SurfBreaks scene
+                    SurfShack(t, P, r, l.name);
+                    labelY = 6f;
                     break;
                 case "cave":   // Sir Aldric's cave behind a waterfall in the bluff
                 {
