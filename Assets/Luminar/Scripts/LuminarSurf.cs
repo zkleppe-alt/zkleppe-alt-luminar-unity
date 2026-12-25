@@ -34,7 +34,7 @@ public sealed class LuminarSurf : MonoBehaviour
     Transform riderRoot, tilt;
     LuminarKnight knight; LuminarOrbit orbit; readonly List<Renderer> hidden = new List<Renderer>();
     string call = ""; Color callCol = Color.white; float callUntil; int seenCall;
-    bool awarded, leaving, newBest, spGiven = true; int best; float camT; Vector3 camP, camL; bool camInit; float camYaw; int camReturns; float roll, camCurl = 1e6f;
+    bool awarded, leaving, newBest, spGiven = true; int best; float camT; Vector3 camP, camL; bool camInit; float camYaw; int camReturns; float roll;
     Texture2D rippleTex;
 
     // ---------- spray ----------
@@ -319,6 +319,12 @@ public sealed class LuminarSurf : MonoBehaviour
             }
             else if (w.g > 0.75f) foam = 0.45f * (w.g - 0.75f) / 0.25f * Mathf.Max(0f, 1f - Mathf.Abs(rz) / 0.5f) * Mathf.Max(0f, 1f - Mathf.Abs(rx) / 14f);
             foam *= w.fade;
+            // round a barrel the water's drawn up in bright streaks that run along the tube
+            if (w.broken && rx < 7f && rx > -14f && rz >= 0f)
+            {
+                float tb = S.LipOpenOf(w) * Mathf.Min(1f, (7f - rx) / 5f);
+                if (tb > 0.05f) { float sk = Mathf.Max(0f, Mathf.Sin(q * 21f - wx * w.dir * 0.75f + 1.3f * Mathf.Sin(q * 6f + wx * 0.31f))); glow = Mathf.Min(0.95f, glow + tb * 0.5f * sk * sk); foam = Mathf.Max(foam, tb * 0.42f * Mathf.Pow(sk, 5f) * Mathf.Min(1f, q * 4f)); }
+            }
         }
         return new Vector2(Mathf.Clamp01(foam), Mathf.Clamp01((shade - 0.6f) / 0.92f * (1f - glow) + glow));
     }
@@ -404,12 +410,12 @@ public sealed class LuminarSurf : MonoBehaviour
         k.v.Clear(); k.uv.Clear(); float L = S.TubeLen(w, other), sp = w.Span;
         for (int i = 0; i < k.nx; i++)
         {   // fell: at the front the lip's only just been thrown and hangs in the air; further back it has landed
-            float xl = -L - 2.5f + i * (L + 6f) / (k.nx - 1), x = other ? -xl - sp : xl, wx = w.CurlX + w.dir * x, A = S.Amp(w, x), rag = 1f + 0.07f * Mathf.Sin(wx * 2.7f) + 0.05f * Mathf.Sin(wx * 6.1f + R.t * 3f),
+            float xl = -L - 2.5f + i * (L + 6f) / (k.nx - 1), x = other ? -xl - sp : xl, wx = w.CurlX + w.dir * x, A = S.Amp(w, x), rag = 1f + 0.09f * Mathf.Sin(wx * 0.85f + R.t * 0.7f) + 0.06f * Mathf.Sin(wx * 2.7f) + 0.04f * Mathf.Sin(wx * 6.1f + R.t * 3f),
                   Rr = w.F * 0.64f * open * rag, land = S.Height(w, x, Rr), fell = Mathf.Clamp((3.5f - xl) / 4.6f, 0.03f, 1f) * Mathf.Min(1f, 0.12f + open * 1.4f) * (xl > 0f ? rag : 1f), shade = Water(w, x, w.F * 0.3f, A).y * 0.95f;
             for (int j = 0; j < k.nz; j++)
             {   // thrown forward off the crest, then falling away: an almond of air under it
                 float n = j / (float)(k.nz - 1), u = Mathf.Min(1f, n * fell), z = Rr * (Mathf.Sin(u * Mathf.PI / 2f) * 0.55f + u * 0.45f), y = A + 0.16f * A * Mathf.Sin(u * Mathf.PI) * open - (A - land) * Mathf.Pow(u, 2.4f);
-                float f = Mathf.Max(0f, (n - 0.76f) / 0.24f) * 0.9f + Mathf.Max(0f, (-L + 1f - xl) / 2f) + 0.22f * Mathf.Max(0f, n - 0.35f) * (1f + Mathf.Sin(wx * 4.3f + u * 3f));
+                float f = Mathf.Max(0f, (n - 0.76f) / 0.24f) * 0.9f + Mathf.Max(0f, (-L + 1f - xl) / 2f) + 0.22f * Mathf.Max(0f, n - 0.35f) * (1f + Mathf.Sin(wx * 4.3f + u * 9f - R.t * 6f));
                 k.v.Add(C(w, x, y + 0.1f, z)); k.uv.Add(new Vector2(Mathf.Clamp01(f), shade));
             }
         }
@@ -447,7 +453,7 @@ public sealed class LuminarSurf : MonoBehaviour
         { var w = R.W; float bx = R.x - 1.8f - Random.value * 4f; PuffAt(World(C(w, bx, S.Height(w, bx, w.F * 0.35f) + 0.3f + Random.value * 0.9f, w.F * (0.5f + Random.value * 0.25f))), new Vector3(w.dir * (w.CurlSpeed + 1f), 0.6f * Random.value, -0.5f), 0.3f + Random.value * 0.3f, 0.45f); }
         if (R.exitT > 0.75f && R.x < 5f && R.W != null) for (int fb = 0; fb < 3; fb++)   // the spit: the air it shut in, blown out as mist
         { var w = R.W; PuffAt(World(C(w, -1f + Random.value * 2.5f, S.Amp(w, 0f) * (0.25f + Random.value * 0.45f), w.F * (0.2f + Random.value * 0.35f))), new Vector3(w.dir * (w.CurlSpeed + 9f + Random.value * 6f), 0.5f + Random.value, -1f - Random.value * 2f), 0.35f + Random.value * 0.35f, 0.55f); }
-        DrawRider(dt); if (riderRoot != null) Creatures(dt); DrawRivals(dt);
+        DrawRider(dt); if (riderRoot != null) { Creatures(dt); Wake(dt); } DrawRivals(dt);
         lastTh = R.th;
         Camera(dt);
     }
@@ -474,8 +480,8 @@ public sealed class LuminarSurf : MonoBehaviour
             rider.pose = LuminarRig.Pose.Surf;
             rider.surfCrouch = R.stall || R.tube > 0 ? 1f : R.air != null && R.air.grab > 0 ? 0.8f : R.floatT > 0f ? 0.6f : 0.15f + 0.5f * R.pumpPulse + 0.25f * Mathf.Abs(R.rail);
             // spray off the tail on a hard carve
-            if (R.air == null && R.floatT <= 0f && Mathf.Abs(R.rail) > 0.5f && R.v > 6f && Random.value < Mathf.Abs(R.rail) * 0.6f)
-                PuffAt(riderRoot.position - riderRoot.forward * 0.8f + Vector3.up * 0.2f, -riderRoot.forward * 2f + riderRoot.right * (R.rail * w.dir * 2.5f) + Vector3.up * (1.5f + Random.value * 2f), 0.45f, 0.7f);
+            if (R.air == null && R.floatT <= 0f && Mathf.Abs(R.rail) > 0.5f && R.v > 6f && Random.value < Mathf.Abs(R.rail))
+                for (int dr = 0; dr < 2; dr++) PuffAt(riderRoot.position - riderRoot.forward * (0.8f + Random.value * 0.5f) + Vector3.up * 0.15f, -riderRoot.forward * (1.5f + Random.value * 2f) + Random.insideUnitSphere * 0.8f + Vector3.up * (2f + Random.value * 2.5f), 0.07f + Random.value * 0.16f, 0.65f);
             rider.transform.localPosition = new Vector3(0f, 0.06f, 0f); Slay(w, dt);
             rider.surfMove = sg; rider.surfMoveK = sg == "goliath" ? (R.air != null ? Mathf.Clamp01((1.5f - R.air.vy) / 9f) : 1f) : sg == "jonah" ? Mathf.Min(1f, Mathf.Min(sp * 5f, (1f - sp) * 7f)) : 1f;
             TrickPose(w, dt);
@@ -538,6 +544,58 @@ public sealed class LuminarSurf : MonoBehaviour
         }
     }
 
+    // ---------- the wake ----------
+    // What the board draws on the water: two white lines off the rails with lace between them, spreading and fading as they lie
+    // on the face; and off a hard turn a fan, a lacy sheet thrown up from the rail that hangs a moment and falls.
+    struct WakePoint { public Vector2 at, across; public float t, wet, d, fan, side; public S.Wave w; }
+    const int WK = 84; readonly List<WakePoint> wk = new List<WakePoint>(); float wkT; Mesh wakeM, fanM; MeshRenderer wakeS, fanS;
+    readonly Vector3[] wkV = new Vector3[WK * 2], fnV = new Vector3[WK * 2]; readonly Color[] wkC = new Color[WK * 2], fnC = new Color[WK * 2]; readonly Vector2[] wkU = new Vector2[WK * 2], fnU = new Vector2[WK * 2];
+    static Texture2D Lace(int seed, bool edge)
+    {
+        const int N = 128; var tx = new Texture2D(N, N); tx.wrapMode = TextureWrapMode.Repeat; float k = Mathf.PI * 2f / N;
+        for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
+        {
+            float v = 0f, u = x / (N - 1f);
+            for (int i = 0; i < 7; i++) v += 1f - 2f * Mathf.Abs(Mathf.Sin(((1 + (seed + i * 3) % 5) * x + ((i & 1) == 1 ? -1 : 1) * (2 + (seed * 2 + i * 5) % 7) * y) * k + i * 1.7f + seed + 0.7f * Mathf.Sin(y * k * 2f + i)));
+            v = Mathf.Pow(Mathf.Clamp01(0.42f + v * 0.17f), 2.2f); float r = (Mathf.Abs(u - 0.5f) - 0.42f) / 0.05f, rim = Mathf.Exp(-r * r), e = (u - 0.9f) / 0.06f;
+            v = edge ? Mathf.Max(v * 0.55f, rim * (0.55f + 0.45f * v)) * Mathf.Min(1f, Mathf.Min(u, 1f - u) * 14f) : v * Mathf.Min(1f, u * 10f) * Mathf.Pow(1f - u, 0.7f) + Mathf.Exp(-e * e) * v;
+            tx.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(v)));
+        }
+        tx.Apply(); return tx;
+    }
+    MeshRenderer Ribbon(string n, Texture2D tx, out Mesh mesh)
+    {
+        var g = new GameObject(n); g.transform.SetParent(transform, false); mesh = new Mesh { name = n }; mesh.MarkDynamic(); g.AddComponent<MeshFilter>().sharedMesh = mesh;
+        var m = new Material(Shader.Find("Sprites/Default")); m.mainTexture = tx; m.renderQueue = 3010; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = m; r.enabled = false; return r;
+    }
+    static void Lay(Mesh m, Vector3[] v, Color[] c, Vector2[] u)
+    {
+        bool fresh = m.vertexCount == 0; m.vertices = v; m.colors = c; m.uv = u;
+        if (fresh) { var t = new int[(WK - 1) * 6]; for (int i = 0; i < WK - 1; i++) { int a = i * 2, k = i * 6; t[k] = a; t[k + 1] = a + 1; t[k + 2] = a + 2; t[k + 3] = a + 1; t[k + 4] = a + 3; t[k + 5] = a + 2; } m.triangles = t; }
+        m.RecalculateBounds();
+    }
+    void Wake(float dt)
+    {
+        var w = R.W; bool on = w != null && R.phase == S.Phase.Ride; wkT += dt;
+        for (int i = wk.Count - 1; i >= 0; i--) { var q = wk[i]; q.t += dt; if (q.t > 2.3f || q.w != w) wk.RemoveAt(i); else wk[i] = q; }
+        if (on && (wkT > 0.028f || wk.Count == 0))
+        {
+            wkT = 0f; float hx = w.dir * Mathf.Cos(R.th), hz = Mathf.Sin(R.th), T = R.bd is LuminarSurfBoards.Shape b ? b.len - b.N : 1.1f, hard = Mathf.Max(0f, Mathf.Abs(R.rail) - 0.22f) / 0.6f; bool wet = R.air == null && R.tube <= 0.05f;
+            wk.Insert(0, new WakePoint { at = new Vector2(w.CurlX + w.dir * R.x + R.offX - hx * T * 0.6f, w.crestZ - R.ZOf(R.s) + R.offZ - hz * T * 0.42f), across = new Vector2(-hz, hx), w = w, wet = wet ? Mathf.Min(1f, R.v / 7f) : 0f, d = (wk.Count > 0 ? wk[0].d : 0f) + R.v * 0.03f, fan = wet && R.v > 5f ? hard * Mathf.Min(1.25f, R.v / 10f) : 0f, side = -(R.rail >= 0f ? 1f : -1f) * w.dir });
+            if (wk.Count > WK) wk.RemoveAt(wk.Count - 1);
+        }
+        int n = wk.Count; if (n < 3) { if (wakeS != null) wakeS.enabled = fanS.enabled = false; return; }
+        if (wakeS == null) { wakeS = Ribbon("Wake", Lace(3, true), out wakeM); fanS = Ribbon("Fan", Lace(8, false), out fanM); }
+        for (int i = 0; i < WK; i++)
+        {
+            var q = wk[Mathf.Min(i, n - 1)]; float life = q.t / 2.3f, hw = 0.13f + 0.85f * Mathf.Sqrt(life), a = i >= n ? 0f : Mathf.Clamp01(q.wet * Mathf.Pow(1f - life, 1.3f) * 1.5f);
+            for (int e = 0; e < 2; e++) { Vector2 g = q.at + q.across * (hw * (e == 1 ? 1f : -1f)); wkV[i * 2 + e] = new Vector3(g.x, R.SeaHeight(g.x, g.y) + 0.13f, g.y); wkC[i * 2 + e] = new Color(0.96f, 1f, 1f, a); wkU[i * 2 + e] = new Vector2(e, q.d * 0.22f); }
+            // the fan: its foot on the rail's line, its top thrown out and up, then falling back
+            float f = Mathf.Min(1f, q.t / 1.15f), up = q.fan * Mathf.Max(0f, 5.6f * q.t - 5.2f * q.t * q.t), far = q.fan * 3.1f * q.t, fa = i >= n ? 0f : Mathf.Clamp01(Mathf.Min(1f, q.fan * 2f) * Mathf.Pow(1f - f, 1.1f) * 1.5f); Vector2 foot = q.at + q.across * (q.side * (0.15f + far * 0.25f)), top = foot + q.across * (q.side * far * 0.75f); float y = R.SeaHeight(foot.x, foot.y) + 0.08f;
+            fnV[i * 2] = new Vector3(foot.x, y, foot.y); fnV[i * 2 + 1] = new Vector3(top.x, y + up, top.y); fnC[i * 2] = fnC[i * 2 + 1] = new Color(0.96f, 1f, 1f, fa); fnU[i * 2] = new Vector2(0f, q.d * 0.3f); fnU[i * 2 + 1] = new Vector2(1f, q.d * 0.3f);
+        }
+        Lay(wakeM, wkV, wkC, wkU); Lay(fanM, fnV, fnC, fnU); wakeS.enabled = fanS.enabled = true;
+    }
     // ---------- the signatures ----------
     // The creatures: the great fish (one mesh, made here: ribbed rings, dark above and pale below, with its flukes and fins) and a
     // shoal. The same shapes and paths as Web/surf/index.html.
@@ -669,58 +727,73 @@ public sealed class LuminarSurf : MonoBehaviour
         if (board != null) board.localRotation = boardRot;
     }
 
+    // ---------- the camera ----------
+    // Where it sits: on the beach side of the wave, looking across the open face and on down the line, so he, the wall ahead and
+    // the curl behind are all in shot; well back, further on a bigger wave; in the barrel it swings in low behind him.
+    // How it moves: like something with weight, on a spring that rides along at his speed. It never starts with a jerk. Until he's
+    // chosen his side it holds nearly square on, with only a hint of the side the wave favours, then swings round through the front.
+    Vector3 camPv, camLv; Vector3 hisP, hisV; float cSide, cSideV, cUp, cX, cVx;   // the side it's on (-1..1, eased), risen from the take-off shot to the riding shot (0..1), his place along the beach and speed
+    static void Spring(ref Vector3 pos, ref Vector3 vel, Vector3 to, Vector3 tv, float om, float dt)
+    {   // critically damped: no overshoot, no jerk; keeps up with something moving at tv
+        int n = Mathf.Max(1, Mathf.CeilToInt(dt * 90f)); float h = dt / n;
+        for (int i = 0; i < n; i++) { vel += (om * om * (to - pos) + 2f * om * (tv - vel)) * h; pos += vel * h; }
+    }
     void Camera(float dt)
     {
         var cam = UnityEngine.Camera.main; if (cam == null) return;
-        float k = Mathf.Min(1f, dt * 3.2f); Vector3 p, l; var ph = R.phase; var w = R.W;
+        float om = 3.8f; Vector3 p, l; var ph = R.phase; var w = R.W; var wv = w ?? R.commit; bool on = ph != S.Phase.Paddle && ph != S.Phase.Results && w != null, riding = ph == S.Phase.Ride || ph == S.Phase.Kick;
+        if (R.returns != camReturns) { camReturns = R.returns; camInit = false; }   // (cut under the fade)
+        float sideTo = wv == null ? 0f : on && ph != S.Phase.Pop && (R.chose || w.tb > 1.2f) ? wv.dir : wv.dir * (R.chose ? 0.8f : 0.3f);
+        cSideV += (7f * (sideTo - cSide) - 5.3f * cSideV) * dt; cSide += cSideV * dt; cUp = Mathf.Clamp01(cUp + (on && ph != S.Phase.Pop ? dt / 1.1f : on ? dt / 4f : -dt * 2f));
+        float X = on ? w.CurlX + w.dir * (ph == S.Phase.Wipe ? R.fallX : R.x) + (riding ? R.offX : 0f) : R.px;
+        if (!camInit) { cX = X; cVx = cSideV = 0f; cSide = sideTo; cUp = on ? 1f : 0f; }
+        float raw = (X - cX) / Mathf.Max(dt, 0.001f); cX = X; if (Mathf.Abs(raw) < 30f) cVx += (raw - cVx) * Mathf.Min(1f, dt * 7f);
         if (ph == S.Phase.Results)
         {   // the beach, looking out at the sets
             p = new Vector3(R.px * 0.3f, 6f, -66f); l = new Vector3(R.px * 0.3f, 1.5f, 10f);
         }
-        else if (ph == S.Phase.Paddle || w == null)
-        {   // behind you, low over the water; facing out it looks at the swells coming
-            Vector3 at = new Vector3(R.px, R.SeaHeight(R.px, R.pz), R.pz);
-            p = at + new Vector3(0f, 3.2f, -7.5f); l = at + new Vector3(0f, 1f, 12f);   // always looking out to sea, so the stick never turns under your thumb
-            p.y = Mathf.Max(p.y, R.SeaHeight(p.x, p.z) + 1.4f);
-            if (R.commit != null) { float cd = R.commit.dir; p = new Vector3(R.px - cd * 3f, 3.4f, R.pz - 10f); l = new Vector3(R.px + cd * 2f, 1.6f, R.pz + 4f); }   // from the beach side, the swell rising behind you
-            camT = 0f;
+        else if (!on)
+        {   // behind you, low over the water; always looking out to sea, so the stick never turns under your thumb
+            float ay = R.SeaHeight(R.px, R.pz); p = new Vector3(R.px, ay + 3.2f, R.pz - 7.5f); l = new Vector3(R.px, ay + 1f, R.pz + 12f);
+            p.y = Mathf.Max(p.y, R.SeaHeight(p.x, p.z) + 1.4f); camT = 0f;
+            if (R.commit != null) { p = new Vector3(R.px - cSide * 3f, 3.4f, R.pz - 10f); l = new Vector3(R.px + cSide * 2f, 1.6f, R.pz + 4f); }   // from the beach side, the swell rising behind you
         }
         else
-        {   // on the wave: close behind and outside him, backing off as the wave gets bigger, and round the front of a thrown lip
-            bool inWipe = ph == S.Phase.Wipe;
-            float rx = inWipe ? R.fallX : R.x, rz = R.ZOf(R.s), ry = S.Height(w, rx, rz), air = R.air != null ? Mathf.Max(0f, R.air.y - ry) : 0f, big = Mathf.Clamp(Mathf.Sqrt(w.A0 / 4.5f), 0.9f, 1.2f), ahead = 4.2f * LipVis(w) * Mathf.Clamp01((6.5f - rx) / 3f);
+        {
+            float rx = ph == S.Phase.Wipe ? R.fallX : R.x, rz = R.ZOf(R.s), ry = S.Height(w, rx, rz), air = R.air != null ? Mathf.Max(0f, R.air.y - ry) : 0f, big = Mathf.Clamp(Mathf.Sqrt(w.A0 / 4.5f), 0.95f, 1.25f), ahead = 4.2f * LipVis(w) * Mathf.Clamp01((6.5f - rx) / 3f);   // (round the front of a thrown lip, never behind it)
             // as he drops back to the curl it swings round in front of the wave: him, the curl over his shoulder and the white water rolling behind
-            float nr = Mathf.SmoothStep(0f, 1f, (9f - rx) / 7f) * (1f - 0.6f * S.LipOpenOf(w));
-            p = C(w, rx + Mathf.Lerp(ahead - 4.6f * big, 1.5f, nr), Mathf.Lerp(ry * 0.72f + 1.4f, ry * 0.62f + 1.6f, nr) + air * 0.35f, Mathf.Lerp(rz * 0.8f + w.F * 0.2f + 3.4f * big, rz + 6.4f + 0.28f * w.A0, nr)); l = C(w, rx + Mathf.Lerp(3f, -0.6f, nr), ry * 0.8f + 1.7f + air * 0.75f, rz - 1f);
-            if (ph == S.Phase.Pop) { p = C(w, R.x - 4.5f, 2.6f, w.F + 7.5f); l = C(w, R.x + 3f, 1.8f, 1f); }
+            float nr = Mathf.SmoothStep(0f, 1f, (9f - rx) / 7f) * (1f - 0.6f * S.LipOpenOf(w)), u = Mathf.SmoothStep(0f, 1f, cUp), square = 1f - Mathf.Min(1f, Mathf.Abs(cSide));   // (square on it stands a little further out)
+            Vector3 o = riding ? new Vector3(R.offX, R.offY, R.offZ) : Vector3.zero;
+            p = new Vector3(X + cSide * Mathf.Lerp(ahead - 3f * big, 1.5f, nr), Mathf.Lerp(ry * 0.72f + 1.6f, ry * 0.62f + 1.8f, nr) + air * 0.35f, w.crestZ - Mathf.Lerp(rz * 0.8f + w.F * 0.2f + 5.6f * big, rz + 7.2f + 0.28f * w.A0, nr) - 1.5f * square);
+            l = new Vector3(X + cSide * Mathf.Lerp(1.6f, -0.6f, nr), ry * 0.85f + 2f + air * 0.8f, w.crestZ - rz + 1f);
+            if (u < 1f) { p = Vector3.Lerp(p, new Vector3(X - cSide * 3.5f, 2.8f, w.crestZ - w.F - 7.5f), 1f - u); l = Vector3.Lerp(l, new Vector3(X + cSide * 2.5f, 1.8f + ry * 0.25f, w.crestZ - 1f), 1f - u); }
             // a signature gets a wider shot: well back and looking up for the whale, back a little and higher for the big airs
             float wd = ph == S.Phase.Ride && R.SigOn ? R.bd.key == "jonah" ? 1f : R.air != null ? 0.45f : R.bd.key == "loaves" ? 0.2f : 0f : whT >= 0f ? 1f : 0f; wide += (wd - wide) * (1f - Mathf.Exp(-(wd > wide ? 2.6f : 1.6f) * dt));
-            if (wide > 0.01f) { p += new Vector3(-w.dir * 2.5f, 1.2f + air * 0.55f, -9f) * wide; l.y += (2.4f + air * 0.55f) * wide; if (R.air != null) k = Mathf.Min(1f, dt * 6.5f); }
-            p.y = Mathf.Max(p.y, R.SeaHeight(p.x, p.z) + 0.8f);
-            // in the barrel: in behind him, looking out of the mouth
-            camT = Mathf.Clamp01(camT + (ph == S.Phase.Ride && R.air == null && (R.tube > 0 || (R.exitT > 0f && camT > 0.3f)) ? dt * 2.6f : -dt * 1.5f)); float e = camT * camT * (3 - 2 * camT);
+            if (wide > 0.01f) { p += new Vector3(-cSide * 2.5f, 1.2f + air * 0.55f, -9f) * wide; l.y += (2.4f + air * 0.55f) * wide; if (R.air != null) om = 6f; }
+            camT = Mathf.Clamp01(camT + (ph == S.Phase.Ride && R.air == null && (R.tube > 0 || (R.exitT > 0f && camT > 0.3f)) ? dt * 1.5f : -dt * 1.2f)); float e = camT * camT * (3 - 2 * camT);
+            // clear of the water, where it is and where it's going
+            if (e < 0.5f) p.y = Mathf.Max(Mathf.Max(p.y, R.SeaHeight(p.x, p.z) + 0.9f), Mathf.Max(R.SeaHeight(camP.x, camP.z), R.SeaHeight(camP.x + camPv.x * 0.35f, camP.z + camPv.z * 0.35f)) + 0.9f);
             if (e > 0)
-            {
-                // low behind him, inside the curve of it, looking out of the mouth. It follows him right out through the mouth before
-                // it swings away, and rides along with the wave so it never lags back into the water.
-                float cxr = rx - 3.6f + 0.9f * Mathf.Clamp01(rx / 6f), op = Mathf.Max(0.62f, R.LipOpen()), mid = Mathf.Max(rz + 0.25f, R.LipR(Mathf.Min(0f, cxr)) * op * 0.46f), low = Mathf.Clamp01((cxr + 1f) / 2f);
-                p = Vector3.Lerp(p, C(w, cxr, Mathf.Max(ry + 0.95f - 0.35f * low, S.Height(w, cxr, mid) + 0.55f), mid), e); l = Vector3.Lerp(l, C(w, rx + 6f, ry + 0.75f, mid + 0.4f), e);
-                k = Mathf.Min(1f, dt * (3.2f + 8f * e));
-                float dc = (w.CurlX - camCurl) * e; if (camInit && Mathf.Abs(dc) < 3f) { Vector3 ride = transform.TransformVector(new Vector3(dc, 0f, 0f)); camP += ride; camL += ride; }
+            {   // in the barrel: low behind him, inside the curve of it, looking out of the mouth. It follows him right out through the mouth before it swings away.
+                float cxr = rx - 3.6f + 0.9f * Mathf.Clamp01(rx / 6f), op = Mathf.Max(0.62f, R.LipOpen()), mid = Mathf.Max(rz + 0.25f, R.LipR(Mathf.Min(0f, cxr)) * op * 0.46f), low = Mathf.Clamp01((cxr + 1f) / 2f); Vector3 ox = new Vector3(o.x, 0f, 0f);
+                p = Vector3.Lerp(p, C(w, cxr, Mathf.Max(ry + 0.95f - 0.35f * low, S.Height(w, cxr, mid) + 0.55f), mid) + ox, e); l = Vector3.Lerp(l, C(w, rx + 6f, ry + 0.95f, mid + 0.4f) + ox, e); om = 3.8f + 5.5f * e;
             }
-            camCurl = w.CurlX;
-            if (ph == S.Phase.Ride || ph == S.Phase.Kick) { var o = new Vector3(R.offX, R.offY, R.offZ); p += o; l += o; }
+            p.y += o.y; p.z += o.z; l.y += o.y; l.z += o.z;
             p.y = Mathf.Max(p.y, R.SeaHeight(p.x, p.z) + 0.6f);
         }
-        p = World(p); l = World(l);
-        if (R.returns != camReturns) { camReturns = R.returns; camInit = false; }   // (cut under the fade)
-        if (!camInit) { camP = p; camL = l; camInit = true; }
-        camP = Vector3.Lerp(camP, p, k); camL = Vector3.Lerp(camL, l, k);
-        cam.transform.position = camP; if (sea != null) { Vector3 sp = sea.transform.localPosition; sp.x = transform.InverseTransformPoint(camP).x; sea.transform.localPosition = sp; } roll += ((ph == S.Phase.Ride && w != null && R.air == null ? -R.rail * w.dir * 4f : 0f) - roll) * Mathf.Min(1f, dt * 5f);   // leans a touch with him
-        cam.transform.rotation = Quaternion.LookRotation(camL - camP) * Quaternion.Euler(0f, 0f, roll);
+        // (camP and camL are in the surf's own space)
+        if (!camInit) { camP = p; camL = l; camPv = camLv = Vector3.zero; camInit = true; }
+        // it knows how fast he's climbing and dropping too, so he's never out of the picture on a big drop
+        Vector3 now = riderRoot.localPosition, d = (now - hisP) / Mathf.Max(dt, 0.001f); hisP = now;
+        if (!on) hisV = Vector3.zero; else if (Mathf.Abs(d.y) < 25f && Mathf.Abs(d.z) < 30f) { hisV.y += (d.y - hisV.y) * Mathf.Min(1f, dt * 9f); hisV.z += (d.z - hisV.z) * Mathf.Min(1f, dt * 9f); } hisV.x = on ? cVx : 0f;
+        Spring(ref camP, ref camPv, p, new Vector3(hisV.x, hisV.y * (R.air != null ? 0.4f : 0.65f), hisV.z * 0.8f), om, dt); Spring(ref camL, ref camLv, l, new Vector3(hisV.x, hisV.y * 0.85f, hisV.z), om * 1.7f, dt);
+        if (ph != S.Phase.Results) { float floor = R.SeaHeight(camP.x, camP.z) + 0.45f; if (camP.y < floor) { camP.y = floor; camPv.y = Mathf.Max(camPv.y, 0f); } }   // (the last resort)
+        cam.transform.position = World(camP); if (sea != null) { Vector3 sp = sea.transform.localPosition; sp.x = camP.x; sea.transform.localPosition = sp; }
+        roll += ((ph == S.Phase.Ride && w != null && R.air == null ? -R.rail * w.dir * 4f : 0f) - roll) * Mathf.Min(1f, dt * 5f);   // leans a touch with him
+        cam.transform.rotation = Quaternion.LookRotation(transform.TransformVector(camL - camP)) * Quaternion.Euler(0f, 0f, roll);
         if (shake > 0f) { shake -= dt; cam.transform.position += Vector3.up * (0.12f * Mathf.Max(0f, shake) * Mathf.Sin(R.t * 60f)); }
         cam.fieldOfView += (58f + (ph == S.Phase.Ride ? Mathf.Max(0f, R.v - 8f) * 0.9f : 0f) + camT * 10f - cam.fieldOfView) * Mathf.Min(1f, dt * 3f);
-        var lf = transform.InverseTransformDirection(camL - camP); camYaw = Mathf.Atan2(lf.x, lf.z) * Mathf.Rad2Deg;
+        var lf = camL - camP; camYaw = Mathf.Atan2(lf.x, lf.z) * Mathf.Rad2Deg;
     }
 
     // ---------- the screen ----------
@@ -807,8 +880,8 @@ public sealed class LuminarSurf : MonoBehaviour
         if (ph == S.Phase.Paddle)
         {
             var n = R.Nearest; float d = n != null ? n.crestZ - R.pz : 99f;
-            string Way(int dir) => dir > 0 ? "right ▶" : "◀ left";
-            tip = R.commit != null ? $"<b>going {Way(R.commit.dir)}</b>{(R.commit.better ? "" : "  (the short side)")}   ·   push the stick {(R.commit.dir > 0 ? "left" : "right")} to go the other way"
+            string Way(int dir) => dir > 0 ? "left ▶" : "◀ right";   // (as surfers say it, facing the beach; the arrow is the way on screen)
+            tip = R.commit != null ? $"<b>going {Way(R.commit.dir)}</b>{(R.commit.better ? "" : "  (the short side)")}   ·   push the stick {(R.commit.dir > 0 ? "◀" : "▶")} to go the other way"
                 : R.offer != null ? $"<color=#fff2c8><size=34><b>This one's yours — tap RIDE</b></size></color>   best to the {Way(R.offer.dir)}{(R.offer.isLong ? "  ·  <b>a long one</b>" : "")}"
                 : R.taken != null && d < 34f ? R.taken.name + "'s on this one. The next is yours"
                 : d < 60f ? "a swell's on its way…" : "sit back. The next set's coming   ·   hold STALL to paddle in";
@@ -827,7 +900,7 @@ public sealed class LuminarSurf : MonoBehaviour
             : R.walkT > 0f ? "<color=#ffd75a><b>✝ WALKING ON WATER</b></color>"
             : R.loading ? (R.s > 0.6f && R.th > 0f ? "<color=#fff2c8><b>LET GO — JUMP!</b></color>" : R.load < 1.4f ? "<b>picking up speed…</b>  now aim up at the lip" : "aim up and let go to jump")
             : R.x > 17f && R.W != null && R.W.broken ? "<color=#ffd27a><b>way out ahead!</b></color>  stick back toward the curl" + (R.W.hollow ? ", then keep it back (or STALL) for the barrel" : "")
-            : R.v < 5.2f ? "<color=#ffd27a><b>slow?</b></color>  aim down the face and hold JUMP (Space, left mouse, pad Ⓐ)"
+            : R.v < 5.2f && R.W != null && R.W.tb > 2.5f ? "<color=#ffd27a><b>slow?</b></color>  aim down the face and hold JUMP (Space, left mouse, pad Ⓐ)"
             : R.wavesRidden <= 3 ? "down the face for speed (hold JUMP for more)   ·   up to the lip   ·   let go to jump" : "";
         if (tip != "") GUI.Label(new Rect(360, 920, 1200, 76), tip, small);
         if (Time.unscaledTime < callUntil && !string.IsNullOrEmpty(call))

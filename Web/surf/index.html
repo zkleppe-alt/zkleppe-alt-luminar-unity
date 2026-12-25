@@ -92,7 +92,7 @@
   <h2>How to surf</h2>
   <div class="help">
     <b>Catching a wave:</b> relax, you float to the right spot by yourself. When a swell comes that's yours, <b>RIDE</b> glows: tap it once. You turn, paddle and stand up on your own. Miss it and it just rolls under you; the next is seconds away.<br>
-    <b>Which way:</b> waves run off both ways from the peak. The screen says which side is best (longer, steeper, the barrels). As you're taking off, push the stick left or right to choose.<br>
+    <b>Which way:</b> waves run off both ways from the peak. The screen says which side is best (longer, steeper, the barrels). As you're taking off, push the stick the way you want to go; there's time to choose until just after you stand. Surfers name waves facing the beach, so a <b>left</b> runs to the right of your screen, and a <b>right</b> to the left. The arrow always shows the way on screen.<br>
     <b>Riding:</b> let go of the stick and you cruise along just ahead of the curl. The stick carves: up to the lip, down the face, back toward the curl for a cutback. A small push draws a long easy line.<br>
     <b>Speed:</b> it comes from going <b>down</b> the face, staying close to the curl, and holding <b>JUMP</b> to crouch on the way down. Climbing, hard turns and STALL use it up.<br>
     <b>Jump:</b> once you're up, RIDE becomes <b>JUMP</b>. Hold it going down for speed, aim up, let go near the lip to fly. In the air it's <b>SPIN</b>. <b>GRAB</b> + stick: Indy, Mute, Lien, Stalefish, Tail. <b>TRICK</b> + stick, early: Alley-oop, Rodeo, Superman, flips.<br>
@@ -100,7 +100,7 @@
     <b>Barrels:</b> on a hollow wave pull the stick back (or hold <b>STALL</b>) near the curl and the lip throws right over you. Back = deeper, down the line = drive for the exit, hands off = hold your line. When she pinches shut she spits you out: full points, or half if you were still digging in deep.<br>
     <b>On the wave:</b> TRICK at the lip: lip tricks. Hold TRICK: hang ten. GRAB in a hard carve: rail grab.<br>
     <b>Special</b> (gold bar full): GRAB + TRICK together. ✝ On Wings of Eagles, ✝ The Red Sea Parts, ✝ Walking on Water.<br>
-    <b>Your board's own move</b> (gold bar half full): a gold button lights up. Tap it. It uses half the bar, and every board has a different one.<br>
+    <b>Your board's own move</b> (gold bar <b>full</b>): a gold button lights up. Tap it, and it uses the whole bar. Save it for a good wave: every board has a different one.<br>
     <b>⚔ Slaying the Barrel Dragon:</b> enter a barrel with the gold bar at least half full and he draws his sword and drags it through the wall. The longer you stay in, the more it's worth.<br>
     Mix your moves: repeats score less, variety raises the multiplier. A wipeout loses the combo you hadn't banked.<br>
     Keyboard: WASD/arrows, Space = RIDE / JUMP, Shift = STALL, E = GRAB, Q = TRICK, F = your board's own move.
@@ -120,7 +120,7 @@
 </div><button class="go" id="shDone">That's the one</button></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="rules.js?v=15"></script>
+<script src="rules.js?v=17"></script>
 <script src="boards.js?v=2"></script>
 <script src="prizes.js?v=1"></script>
 <script src="knight.js?v=5"></script>
@@ -549,6 +549,8 @@
         if (rz < -2 && rx < 0 && rx > -w.span()) foam = Math.max(foam, 0.5 * lace * Math.max(0, 1 + (rz + 2) / 14));
       } else if (w.g > 0.75) foam = 0.45 * (w.g - 0.75) / 0.25 * Math.max(0, 1 - Math.abs(rz) / 0.5) * Math.max(0, 1 - Math.abs(rx) / 14);
       foam *= w.fade;
+      // round a barrel the water's drawn up in bright streaks that run along the tube
+      if (w.broken && rx < 7 && rz >= 0) { var tb1 = SR.lipOpenOf(w) * Math.min(1, (7 - rx) / 5) * (rx > -14 ? 1 : 0); if (tb1 > 0.05) { var sk = Math.sin(q * 21 - wx * w.dir * 0.75 + 1.3 * Math.sin(q * 6 + wx * 0.31)); sk = Math.max(0, sk); glow = Math.min(0.95, glow + tb1 * 0.5 * sk * sk); foam = Math.max(foam, tb1 * 0.42 * Math.pow(sk, 5) * Math.min(1, q * 4)); } }
     }
     tint.r = (seaCol.r * shade * (1 - glow) + lipCol.r * 0.95 * glow) * (1 - foam) + 0.9 * foam; tint.g = (seaCol.g * shade * (1 - glow) + lipCol.g * 0.95 * glow) * (1 - foam) + 0.93 * foam; tint.b = (seaCol.b * shade * (1 - glow) + lipCol.b * 0.95 * glow) * (1 - foam) + 0.95 * foam; tint.foam = foam;
   }
@@ -583,10 +585,10 @@
     var k = 0, L = SR.tubeLen(w, other), sp = w.span();
     for (var i = 0; i < LX; i++) {
       // fell: at the front the lip's only just been thrown and hangs in the air; further back it has landed
-      var xl = -L - 2.5 + i * (L + 6) / (LX - 1), x = other ? -xl - sp : xl, A = SR.amp(w, x), rag = 1 + 0.07 * Math.sin((w.curlX() + w.dir * x) * 2.7) + 0.05 * Math.sin((w.curlX() + w.dir * x) * 6.1 + S.t * 3), R = w.F * 0.64 * open * rag, land = SR.height(w, x, R), fell = Math.min(1, Math.max(0.03, (3.5 - xl) / 4.6)) * Math.min(1, 0.12 + open * 1.4) * (xl > 0 ? rag : 1);
+      var xl = -L - 2.5 + i * (L + 6) / (LX - 1), x = other ? -xl - sp : xl, A = SR.amp(w, x), rag = 1 + 0.09 * Math.sin((w.curlX() + w.dir * x) * 0.85 + S.t * 0.7) + 0.06 * Math.sin((w.curlX() + w.dir * x) * 2.7) + 0.04 * Math.sin((w.curlX() + w.dir * x) * 6.1 + S.t * 3), R = w.F * 0.64 * open * rag, land = SR.height(w, x, R), fell = Math.min(1, Math.max(0.03, (3.5 - xl) / 4.6)) * Math.min(1, 0.12 + open * 1.4) * (xl > 0 ? rag : 1);
       for (var j = 0; j < LU; j++) {
         var v = j / (LU - 1), u = Math.min(1, v * fell), z = R * (Math.sin(u * Math.PI / 2) * 0.55 + u * 0.45), y = A + (0.16 * A * Math.sin(u * Math.PI)) * open - (A - land) * Math.pow(u, 2.4);
-        water(w, x, w.F * 0.3, A); var f = Math.min(1, Math.max(0, (v - 0.76) / 0.24) * 0.9 + Math.max(0, (-L + 1 - xl) / 2) + 0.22 * Math.max(0, v - 0.35) * (1 + Math.sin((w.curlX() + w.dir * x) * 4.3 + u * 3)));
+        water(w, x, w.F * 0.3, A); var f = Math.min(1, Math.max(0, (v - 0.76) / 0.24) * 0.9 + Math.max(0, (-L + 1 - xl) / 2) + 0.22 * Math.max(0, v - 0.35) * (1 + Math.sin((w.curlX() + w.dir * x) * 4.3 + u * 9 - S.t * 6)));   // (white streaks, pouring down it)
         f = Math.max(0, f); tint.r += (0.9 - tint.r) * f; tint.g += (0.93 - tint.g) * f; tint.b += (0.95 - tint.b) * f;
         put(m, k, w.curlX() + w.dir * x, y + 0.1, w.crestZ - z, u * 0.5 - S.t * 0.5); k += 3;
       }
@@ -622,6 +624,47 @@
       if (wv.left > 0) for (n = 0; n < 5; n++) { var xs = Math.random() * 5 - 1; puff(C(wv, xs, SR.amp(wv, xs) * (0.4 + Math.random() * 0.7), Math.random() * wv.F * 0.7), new THREE.Vector3((Math.random() - .5) * 4, 2 + Math.random() * 4, 1 + Math.random() * 3), 1.3, 1.0); }
     });
     drawMe(dt); drawRivals(dt); cameraTick(dt); farSea.position.x = camera.position.x;
+  }
+  // ---------- the wake ----------
+  // What the board draws on the water: two white lines off the rails with lace between them, spreading and fading as they lie on
+  // the face; and off a hard turn a fan, a lacy sheet thrown up from the rail that hangs a moment and falls.
+  var WK = 84, wkPts = [], wkT = 0;
+  function lace(seed, edge) {
+    var N = 128, d = new Uint8Array(N * N * 4), x, y, i, k = Math.PI * 2 / N, W = []; for (i = 0; i < 7; i++) W.push([1 + (seed + i * 3) % 5, 2 + (seed * 2 + i * 5) % 7, i * 1.7 + seed]);
+    for (y = 0; y < N; y++) for (x = 0; x < N; x++) {
+      var v = 0, u = x / (N - 1); for (i = 0; i < 7; i++) v += 1 - 2 * Math.abs(Math.sin((W[i][0] * x + (i & 1 ? -1 : 1) * W[i][1] * y) * k * 0.5 * 2 + W[i][2] + 0.7 * Math.sin(y * k * 2 + i)));
+      v = Math.pow(Math.max(0, Math.min(1, 0.42 + v * 0.17)), 2.2);
+      var rim = Math.exp(-Math.pow((Math.abs(u - 0.5) - 0.42) / 0.05, 2)); v = edge ? Math.max(v * 0.55, rim * (0.55 + 0.45 * v)) * Math.min(1, u * 14, (1 - u) * 14) : v * Math.min(1, u * 10) * Math.pow(1 - u, 0.7) + Math.exp(-Math.pow((u - 0.9) / 0.06, 2)) * v;
+      i = (y * N + x) * 4; d[i] = d[i + 1] = d[i + 2] = 255 * Math.min(1, v); d[i + 3] = 255;
+    }
+    var t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat); t.wrapT = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+  }
+  function ribbon(tex) {
+    var g = new THREE.BufferGeometry(), ix = [], i, a; for (i = 0; i < WK - 1; i++) { a = i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    var o = { p: new Float32Array(WK * 6), c: new Float32Array(WK * 6), uv: new Float32Array(WK * 4), g: g }; g.setIndex(ix); g.setAttribute("position", new THREE.BufferAttribute(o.p, 3)); g.setAttribute("color", new THREE.BufferAttribute(o.c, 3)); g.setAttribute("uv", new THREE.BufferAttribute(o.uv, 2));
+    o.m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); o.m.frustumCulled = false; o.m.visible = false; scene.add(o.m); return o;
+  }
+  var wakeR = ribbon(lace(3, true)), fanR = ribbon(lace(8, false));
+  function wakeTick(dt) {
+    var w = S.W, on = w && S.phase === "ride", i, q, k; wkT += dt;
+    for (i = wkPts.length - 1; i >= 0; i--) { wkPts[i].t += dt; if (wkPts[i].t > 2.3 || wkPts[i].w !== w) wkPts.splice(i, 1); }
+    if (on && (wkT > 0.028 || !wkPts.length)) {
+      wkT = 0; var hx = w.dir * Math.cos(S.th), hz = Math.sin(S.th), z = w.crestZ - S.ZOf(S.s) + S.off[2], T = me.board.userData.shape.len - me.board.userData.shape.N, wet = !S.air && S.tube <= 0.05, hard = Math.max(0, Math.abs(S.rail) - 0.22) / 0.6;
+      wkPts.unshift({ X: w.curlX() + w.dir * S.x + S.off[0] - hx * T * 0.6, Z: z - hz * T * 0.6 * 0.7, nx: -hz, nz: hx, t: 0, w: w, wet: wet ? Math.min(1, S.v / 7) : 0, d: (wkPts.length ? wkPts[0].d : 0) + S.v * 0.03, fan: wet && S.v > 5 ? hard * Math.min(1.25, S.v / 10) : 0, out: -(S.rail >= 0 ? 1 : -1) * w.dir });
+      if (wkPts.length > WK) wkPts.pop();
+    }
+    var n = wkPts.length; wakeR.m.visible = fanR.m.visible = n > 2; if (n < 3) return;
+    for (i = 0; i < WK; i++) {
+      q = wkPts[Math.min(i, n - 1)]; k = i * 6; var life = q.t / 2.3, hw = 0.13 + 0.85 * Math.sqrt(life), a = i >= n ? 0 : q.wet * Math.pow(1 - life, 1.3) * 1.7, e;
+      for (e = 0; e < 2; e++) {
+        var sd = e ? 1 : -1, X = q.X + q.nx * hw * sd, Z = q.Z + q.nz * hw * sd, y = S.seaHeight(X, Z) + 0.13; wakeR.p[k + e * 3] = X; wakeR.p[k + e * 3 + 1] = y; wakeR.p[k + e * 3 + 2] = -Z; wakeR.c[k + e * 3] = a * 0.93; wakeR.c[k + e * 3 + 1] = wakeR.c[k + e * 3 + 2] = a; wakeR.uv[i * 4 + e * 2] = e; wakeR.uv[i * 4 + e * 2 + 1] = q.d * 0.22;
+      }
+      // the fan: its foot on the rail's line, its top thrown out and up, then falling back
+      var f = Math.min(1, q.t / 1.15), up = q.fan * Math.max(0, 5.6 * q.t - 5.2 * q.t * q.t), far = q.fan * 3.1 * q.t, fa = i >= n ? 0 : Math.min(1, q.fan * 2) * Math.pow(1 - f, 1.1) * 1.8, bx = q.X + q.nx * q.out * (0.15 + far * 0.25), bz = q.Z + q.nz * q.out * (0.15 + far * 0.25), by = S.seaHeight(bx, bz) + 0.08;
+      fanR.p[k] = bx; fanR.p[k + 1] = by; fanR.p[k + 2] = -bz; fanR.p[k + 3] = bx + q.nx * q.out * far * 0.75; fanR.p[k + 4] = by + up; fanR.p[k + 5] = -(bz + q.nz * q.out * far * 0.75);
+      for (e = 0; e < 2; e++) { fanR.c[k + e * 3] = fa * 0.95; fanR.c[k + e * 3 + 1] = fanR.c[k + e * 3 + 2] = fa; fanR.uv[i * 4 + e * 2] = e; fanR.uv[i * 4 + e * 2 + 1] = q.d * 0.3; }
+    }
+    [wakeR, fanR].forEach(function (o) { o.g.attributes.position.needsUpdate = o.g.attributes.color.needsUpdate = o.g.attributes.uv.needsUpdate = true; });
   }
   // ---------- the signatures ----------
   function sigPose(f, key, p, n) {
@@ -708,7 +751,7 @@
     var t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
     var m = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 11), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.k = 0; m.visible = false; scene.add(m); return m;
   })();
-  function drawMe(dt) { if (S.phase !== "ride" && S.phase !== "kick") { me.yaw = null; me.last = null; } rideMe(dt); slay(dt, S.phase === "ride" || S.phase === "kick" ? S.W : null); creatures(dt); }
+  function drawMe(dt) { if (S.phase !== "ride" && S.phase !== "kick") { me.yaw = null; me.last = null; } rideMe(dt); slay(dt, S.phase === "ride" || S.phase === "kick" ? S.W : null); creatures(dt); wakeTick(dt); }
   function rideMe(dt) {
     var ph = S.phase, w = S.W, f = me;
     f.board.rotation.set(0, 0, 0);
@@ -733,7 +776,7 @@
       if (S.hangT > 0) f.body.position.z = (f.board.userData.shape.N - 0.42) * Math.min(1, S.hangT / 1.2);
       if (S.walkT > 0 && Math.random() < 0.9) puff(f.root.position.clone(), rv3(2).setY(1.5), 0.25, 1.4, true);
       if (S.partT > 0 && Math.random() < 0.8) { var xb = -Math.random() * 8; puff(C(w, xb, SR.amp(w, xb) * 1.05, Math.random() * SR.lipROf(w, xb)), rv3(2).setY(1), 0.35, 1.2, true); }
-      if (!a && S.floatT <= 0 && Math.abs(S.rail) > 0.5 && S.v > 6 && Math.random() < Math.abs(S.rail) * 0.6) { tmpF.set(0, 0, -1).applyQuaternion(f.root.quaternion); puff(f.root.position.clone().addScaledVector(tmpF, 0.9).setY(f.root.position.y + 0.2), tmpF.clone().multiplyScalar(2).setY(2), 0.45, 0.7); }
+      if (!a && S.floatT <= 0 && Math.abs(S.rail) > 0.5 && S.v > 6 && Math.random() < Math.abs(S.rail)) { tmpF.set(0, 0, -1).applyQuaternion(f.root.quaternion); for (var dr = 0; dr < 2; dr++) puff(f.root.position.clone().addScaledVector(tmpF, 0.8 + Math.random() * 0.5).setY(f.root.position.y + 0.15), tmpF.clone().multiplyScalar(1.5 + Math.random() * 2).add(rv3(1.6)).setY(2 + Math.random() * 2.5), 0.07 + Math.random() * 0.16, 0.65); }
       if (S.tube > 0) for (var fb = 0; fb < 2; fb++) { var bx = S.x - 1.8 - Math.random() * 4; puff(C(w, bx, SR.height(w, bx, w.F * 0.35) + 0.3 + Math.random() * 0.9, w.F * (0.5 + Math.random() * 0.25)), U(w.dir * (w.curlSpeed() + 1), 0.6 * Math.random(), -0.5), 0.3 + Math.random() * 0.3, 0.45); }   // the foam ball, chasing him down the barrel
       if (S.exitT > 0.75 && S.x < 5) for (fb = 0; fb < 3; fb++) puff(C(w, -1 + Math.random() * 2.5, SR.amp(w, 0) * (0.25 + Math.random() * 0.45), w.F * (0.2 + Math.random() * 0.35)), U(w.dir * (w.curlSpeed() + 9 + Math.random() * 6), 0.5 + Math.random(), -1 - Math.random() * 2), 0.35 + Math.random() * 0.35, 0.55);   // the spit: the air it shut in, blown out as mist
     } else if (ph === "wipe" && w) {
@@ -769,42 +812,63 @@
       if (sp.z > 1 || sp.z < -1) el.style.display = "none"; else { el.style.left = ((sp.x + 1) / 2 * window.innerWidth) + "px"; el.style.top = ((1 - sp.y) / 2 * window.innerHeight) + "px"; el.textContent = rv.name; }
     }
   }
-  var camP = new THREE.Vector3(), camL = new THREE.Vector3(), camInit = false, camReturns = 0, wide = 0, camT = 0, roll = 0, camCurl = null;
+  // ---------- the camera ----------
+  // Where it sits: on the beach side of the wave, looking across the open face and on down the line, so he, the wall ahead and the
+  // curl behind are all in shot; well back, further on a bigger wave; in the barrel it swings in low behind him.
+  // How it moves: like something with weight, on a spring that rides along at his speed. It speeds up and slows down but never
+  // starts with a jerk. Until he's chosen his side it holds nearly square on, with only a hint of the side the wave favours, and
+  // then swings round through the front.
+  var camP = new THREE.Vector3(), camL = new THREE.Vector3(), camPv = new THREE.Vector3(), camLv = new THREE.Vector3(), camInit = false, camReturns = 0, wide = 0, camT = 0, roll = 0;
+  var cSide = 0, cSideV = 0, cUp = 0, cX = 0, cVx = 0;   // the side it's on (-1..1, eased), risen from the take-off shot to the riding shot (0..1), his place along the beach and speed
+  function spring(pos, vel, to, tv, om, dt) {   // critically damped: no overshoot, no jerk; keeps up with something moving at tv
+    var n = Math.max(1, Math.ceil(dt * 90)), h = dt / n; for (var i = 0; i < n; i++) {
+      vel.x += (om * om * (to.x - pos.x) + 2 * om * (tv.x - vel.x)) * h; vel.y += (om * om * (to.y - pos.y) + 2 * om * (tv.y - vel.y)) * h; vel.z += (om * om * (to.z - pos.z) + 2 * om * (tv.z - vel.z)) * h; pos.addScaledVector(vel, h);
+    }
+  }
+  var hisV = new THREE.Vector3(), hisP = new THREE.Vector3(), aim = new THREE.Vector3();
   function cameraTick(dt) {
-    var k = Math.min(1, dt * 3.2), p, l, ph = S.phase, w = S.W;
+    var om = 3.8, p, l, ph = S.phase, w = S.W, wv = w || S.commit, on = ph !== "paddle" && ph !== "results" && w;
+    if (S.returns !== camReturns) { camReturns = S.returns; camInit = false; }   // (cut under the fade)
+    var sideTo = !wv ? 0 : on && ph !== "pop" && (S.chose || w.tb > 1.2) ? wv.dir : S.chose ? wv.dir * 0.8 : wv.dir * 0.3;
+    cSideV += (7 * (sideTo - cSide) - 5.3 * cSideV) * dt; cSide += cSideV * dt; cUp = Math.max(0, Math.min(1, cUp + (on && ph !== "pop" ? dt / 1.1 : on ? dt / 4 : -dt * 2)));
+    var X = on ? w.curlX() + w.dir * (ph === "wipe" ? S.fallX : S.x) + (ph === "ride" || ph === "kick" ? S.off[0] : 0) : S.px;
+    if (!camInit) { cX = X; cVx = 0; cSide = sideTo; cSideV = 0; cUp = on ? 1 : 0; }
+    var raw = (X - cX) / Math.max(dt, 0.001); cX = X; if (Math.abs(raw) < 30) cVx += (raw - cVx) * Math.min(1, dt * 7);
     if (ph === "results") { p = U(S.px * 0.3, 6, -66); l = U(S.px * 0.3, 1.5, 10); }
-    else if (ph === "paddle" || !w) {
-      var at = U(S.px, S.seaHeight(S.px, S.pz), S.pz), fw = U(Math.sin(S.heading), 0, Math.cos(S.heading));
-      p = at.clone().add(U(0, 3.2, -7.5)); l = at.clone().add(U(0, 1, 12));   // always looking out to sea, so the stick never turns under your thumb
-     
+    else if (!on) {
+      var ay = S.seaHeight(S.px, S.pz); p = U(S.px, ay + 3.2, S.pz - 7.5); l = U(S.px, ay + 1, S.pz + 12);   // always looking out to sea, so the stick never turns under your thumb
       p.y = Math.max(p.y, S.seaHeight(p.x, -p.z) + 1.4); camT = 0;
-      if (S.commit) { var cd = S.commit.dir; p = U(S.px - cd * 3, 3.4, S.pz - 10); l = U(S.px + cd * 2, 1.6, S.pz + 4); }   // from the beach side, the swell rising behind you
+      if (S.commit) { p = U(S.px - cSide * 3, 3.4, S.pz - 10); l = U(S.px + cSide * 2, 1.6, S.pz + 4); }   // from the beach side, the swell rising behind you
     } else {
-      var rx = ph === "wipe" ? S.fallX : S.x, rz = S.ZOf(S.s), ry = SR.height(w, rx, rz), air = S.air ? Math.max(0, S.air.y - ry) : 0, big = Math.min(1.2, Math.max(0.9, Math.sqrt(w.A0 / 4.5)));
+      var rx = ph === "wipe" ? S.fallX : S.x, rz = S.ZOf(S.s), ry = SR.height(w, rx, rz), air = S.air ? Math.max(0, S.air.y - ry) : 0, big = Math.min(1.25, Math.max(0.95, Math.sqrt(w.A0 / 4.5)));
       var ahead = 4.2 * lipVis(w) * Math.min(1, Math.max(0, (6.5 - rx) / 3));   // (round the front of a thrown lip, never behind it)
       // as he drops back to the curl it swings round in front of the wave: him, the curl over his shoulder and the white water rolling behind
       var nr = Math.min(1, Math.max(0, (9 - rx) / 7)); nr = nr * nr * (3 - 2 * nr) * (1 - 0.6 * SR.lipOpenOf(w)); var mx = function (a, b) { return a + (b - a) * nr; };
-      p = C(w, rx + mx(ahead - 4.6 * big, 1.5), mx(ry * 0.72 + 1.4, ry * 0.62 + 1.6) + air * 0.35, mx(rz * 0.8 + w.F * 0.2 + 3.4 * big, rz + 6.4 + 0.28 * w.A0)); l = C(w, rx + mx(3, -0.6), ry * 0.8 + 1.7 + air * 0.75, rz - 1);
-      if (ph === "pop") { p = C(w, S.x - 4.5, 2.6, w.F + 7.5); l = C(w, S.x + 3, 1.8, 1); }
+      var ox = ph === "ride" || ph === "kick" ? S.off : [0, 0, 0], u = cUp * cUp * (3 - 2 * cUp), square = 1 - Math.min(1, Math.abs(cSide));   // (square on it stands a little further out)
+      p = U(X + cSide * mx(ahead - 3.0 * big, 1.5), mx(ry * 0.72 + 1.6, ry * 0.62 + 1.8) + air * 0.35, w.crestZ - mx(rz * 0.8 + w.F * 0.2 + 5.6 * big, rz + 7.2 + 0.28 * w.A0) - 1.5 * square); l = U(X + cSide * mx(1.6, -0.6), ry * 0.85 + 2.0 + air * 0.8, w.crestZ - rz + 1);
+      if (u < 1) { p.lerp(U(X - cSide * 3.5, 2.8, w.crestZ - w.F - 7.5), 1 - u); l.lerp(U(X + cSide * 2.5, 1.8 + ry * 0.25, w.crestZ - 1), 1 - u); }
       // a signature gets a wider shot: well back and looking up for the whale, back a little and higher for the big airs
       var wd = ph === "ride" && S.sigOn() ? S.bd.key === "jonah" ? 1 : S.air ? 0.45 : S.bd.key === "loaves" ? 0.2 : 0 : whT >= 0 ? 1 : 0; wide += (wd - wide) * (1 - Math.exp(-(wd > wide ? 2.6 : 1.6) * dt));
-      if (wide > 0.01) { p.z += 9 * wide; p.x -= w.dir * 2.5 * wide; p.y += (1.2 + air * 0.55) * wide; if (S.air) k = Math.min(1, dt * 6.5); l.y += (2.4 + air * 0.55) * wide; }
-      p.y = Math.max(p.y, S.seaHeight(p.x, -p.z) + 0.8);
-      camT = Math.max(0, Math.min(1, camT + (ph === "ride" && !S.air && (S.tube > 0 || (S.exitT > 0 && camT > 0.3)) ? dt * 2.6 : -dt * 1.5))); var e = camT * camT * (3 - 2 * camT);
+      if (wide > 0.01) { p.z += 9 * wide; p.x -= cSide * 2.5 * wide; p.y += (1.2 + air * 0.55) * wide; l.y += (2.4 + air * 0.55) * wide; if (S.air) om = 6; }
+      camT = Math.max(0, Math.min(1, camT + (ph === "ride" && !S.air && (S.tube > 0 || (S.exitT > 0 && camT > 0.3)) ? dt * 1.5 : -dt * 1.2))); var e = camT * camT * (3 - 2 * camT);
+      // clear of the water, where it is and where it's going
+      if (e < 0.5) p.y = Math.max(p.y, S.seaHeight(p.x, -p.z) + 0.9, S.seaHeight(camP.x, -camP.z) + 0.9, S.seaHeight(camP.x + camPv.x * 0.35, -camP.z - camPv.z * 0.35) + 0.9);
       // in the barrel: low behind him, inside the curve of it, looking out of the mouth. It follows him right out through the
-      // mouth before it swings away, and rides along with the wave so it never lags back into the water.
+      // mouth before it swings away.
       if (e > 0) {
         var cxr = rx - 3.6 + 0.9 * Math.min(1, Math.max(0, rx / 6)), op = Math.max(0.62, S.LipOpen()), mid = Math.max(rz + 0.25, S.LipR(Math.min(0, cxr)) * op * 0.46), low = Math.min(1, Math.max(0, (cxr + 1) / 2));
-        p.lerp(C(w, cxr, Math.max(ry + 0.95 - 0.35 * low, SR.height(w, cxr, mid) + 0.55), mid), e); l.lerp(C(w, rx + 6, ry + 0.75, mid + 0.4), e); k = Math.min(1, dt * (3.2 + 8 * e));
-        if (camCurl !== null && camInit) { var dc = (w.curlX() - camCurl) * e; if (Math.abs(dc) < 3) { camP.x += dc; camL.x += dc; } }
+        var bp = C(w, cxr, Math.max(ry + 0.95 - 0.35 * low, SR.height(w, cxr, mid) + 0.55), mid), bl = C(w, rx + 6, ry + 0.95, mid + 0.4); bp.x += ox[0]; bl.x += ox[0]; p.lerp(bp, e); l.lerp(bl, e); om = 3.8 + 5.5 * e;
       }
-      camCurl = w.curlX();
+      p.y += ox[1]; p.z -= ox[2]; l.y += ox[1]; l.z -= ox[2];
+      p.y = Math.max(p.y, S.seaHeight(p.x, -p.z) + 0.6);
     }
-    if (ph === "ride" || ph === "kick") { p.x += S.off[0]; p.y += S.off[1]; p.z -= S.off[2]; l.x += S.off[0]; l.y += S.off[1]; l.z -= S.off[2]; }
-    p.y = Math.max(p.y, S.seaHeight(p.x, -p.z) + 0.6);
-    if (S.returns !== camReturns) { camReturns = S.returns; camInit = false; }   // (cut under the fade)
-    if (!camInit) { camP.copy(p); camL.copy(l); camInit = true; }
-    camP.lerp(p, k); camL.lerp(l, k); if (S.phase !== "results") camP.y = Math.max(camP.y, S.seaHeight(camP.x, -camP.z) + 0.5); camera.position.copy(camP); camera.lookAt(camL);
+    if (!camInit) { camP.copy(p); camL.copy(l); camPv.set(0, 0, 0); camLv.set(0, 0, 0); camInit = true; }
+    // it knows how fast he's climbing and dropping too, so he's never out of the picture on a big drop
+    var hx = hisP.x, hy = hisP.y, hz = hisP.z; hisP.copy(me.root.position); hy = (hisP.y - hy) / Math.max(dt, 0.001); hz = (hisP.z - hz) / Math.max(dt, 0.001);
+    if (!on) hisV.set(0, 0, 0); else if (Math.abs(hy) < 25 && Math.abs(hz) < 30) { hisV.y += (hy - hisV.y) * Math.min(1, dt * 9); hisV.z += (hz - hisV.z) * Math.min(1, dt * 9); } hisV.x = on ? cVx : 0;
+    aim.set(hisV.x, hisV.y * (S.air ? 0.4 : 0.65), hisV.z * 0.8); spring(camP, camPv, p, aim, om, dt); aim.set(hisV.x, hisV.y * 0.85, hisV.z); spring(camL, camLv, l, aim, om * 1.7, dt);
+    if (ph !== "results") { var floor = S.seaHeight(camP.x, -camP.z) + 0.45; if (camP.y < floor) { camP.y = floor; camPv.y = Math.max(camPv.y, 0); } }   // (the last resort)
+    camera.position.copy(camP); camera.lookAt(camL);
     roll += ((ph === "ride" && w && !S.air ? -S.rail * w.dir * 0.07 : 0) - roll) * Math.min(1, dt * 5); camera.rotateZ(roll); if (shake > 0) { shake -= dt; camera.position.y += 0.12 * Math.max(0, shake) * Math.sin(S.t * 60); }
     var fov = 58 + (ph === "ride" ? Math.max(0, S.v - 8) * 0.9 : 0) + camT * 10; if (Math.abs(fov - camera.fov) > 0.05) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix(); }
     var d = camL.clone().sub(camP); camYaw = Math.atan2(d.x, -d.z);
@@ -827,8 +891,8 @@
     barEl.style.display = "none";
     if (S.phase === "paddle") {
       var n = S.nearest, dd = n ? n.crestZ - S.pz : 99;
-      var side = function (d) { return d > 0 ? "right ▶" : "◀ left"; };
-      tip = S.commit ? "<b style='font-size:17px'>going " + side(S.commit.dir) + "</b>" + (S.commit.better ? "" : " (the short side)") + "<br>push the stick " + (S.commit.dir > 0 ? "left" : "right") + " to go the other way"
+      var side = function (d) { return d > 0 ? "left ▶" : "◀ right"; };   // (as surfers say it, facing the beach; the arrow is the way on screen)
+      tip = S.commit ? "<b style='font-size:17px'>going " + side(S.commit.dir) + "</b>" + (S.commit.better ? "" : " (the short side)") + "<br>push the stick " + (S.commit.dir > 0 ? "◀" : "▶") + " to go the other way"
         : S.offer ? "<b style='color:#fff2c8;font-size:19px'>This one's yours — tap RIDE</b><br>best to the " + side(S.offer.dir) + (S.offer.long ? " · <b>a long one</b>" : "") : S.taken && dd < 34 ? S.taken.name + "'s on this one. The next is yours"
         : dd < 60 ? "a swell's on its way…" : "sit back. The next set's coming";
     } else if (S.phase === "pop") {
@@ -839,7 +903,7 @@
         : S.floatT > 0 ? "<b>FLOATING</b> — steer down to land it" : S.hangT > 0 ? "<b>ON THE NOSE</b> — let go of TRICK to step back"
         : S.loading ? (S.s > 0.6 && S.th > 0 ? "<b style='color:#fff2c8'>LET GO — JUMP!</b>" : S.load < 1.4 ? "<b>picking up speed…</b> now aim up at the lip" : "aim up and let go to jump")
         : S.x > 17 && S.W && S.W.broken ? "<b style='color:#ffd27a'>way out ahead!</b> stick back toward the curl" + (S.W.hollow ? ", then keep it back (or STALL) for the barrel" : "")
-        : S.v < 5.2 ? "<b style='color:#ffd27a'>slow?</b> aim down the face and hold JUMP" : S.wavesRidden <= 3 ? "down the face for speed (hold JUMP for more) · up to the lip · let go to jump" : "";
+        : S.v < 5.2 && S.W.tb > 2.5 ? "<b style='color:#ffd27a'>slow?</b> aim down the face and hold JUMP" : S.wavesRidden <= 3 ? "down the face for speed (hold JUMP for more) · up to the lip · let go to jump" : "";
     }
     if (S.phase !== "pop") { barEl.firstChild.style.left = "0"; }
     if (tipEl.lastTip !== tip) { tipEl.lastTip = tip; tipEl.innerHTML = tip ? "<span>" + tip + "</span>" : ""; }

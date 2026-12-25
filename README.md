@@ -1096,8 +1096,8 @@ regenerated for the three new beach landmarks).
 | Break | Where | Surfer | The wave |
 |---|---|---|---|
 | Thornwood Rivermouth | the south coast where Thornwood's river meets the sea | Ezra the river-boy | sandbar peaks, lefts and rights, small and forgiving; the purse is 0.6× |
-| Saltmere Point | off the Gull Head | Surfer Zeb, on the Long Pier | a long right, hollow on the bigger sets; 1× |
-| Sunfall Reef | the atoll's south pass | Kai of Sunfall | a fast, hollow left over coral; 1.5× |
+| Saltmere Point | off the Gull Head | Surfer Zeb, on the Long Pier | a long left, hollow on the bigger sets; 1× |
+| Sunfall Reef | the atoll's south pass | Kai of Sunfall | a fast, hollow right over coral; 1.5× |
 | Mistral Bluffs | under Mistral Isle's south cliffs | Old Bran of the Bluffs | the big-wave point: huge drops, long walls, long paddles; 1.8× |
 
 (The isles have no boat yet: T reaches them for now.)
@@ -1147,7 +1147,14 @@ regenerated for the three new beach landmarks).
   | Loaves & Fish, 5'8" fish | 1.18 / 0.88 | 1.1 | 1.05 | 0.8 | 1 |
   | The Jonah, 9'4" longboard | 1.08 / 0.92 | 0.78 | 0.82 | 1.8 | 1.6 |
   | The Goliath, 9'8" gun | 0.84 / 1.2 | 0.86 | 0.95 | 1 | 1.2 |
-- **Signature moves (Dec 25):** every board has its own, for half the special bar, on one button (web: the gold button or F; Unity:
+- **Camera and take-off (Dec 25):** the camera is on a critically damped spring that rides along at his speed (`Spring`, `Camera` in
+  `LuminarSurf`; `spring`, `cameraTick` on the web), and holds nearly square on until he's picked a side (`R.chose`). The wave opens
+  gently (`Run`), so there are about 1.6 s after it breaks to go the other way. Waiting for a rider, the lip heaves (`LipClock`); it
+  used to freeze. Lefts and rights are named as surfers do, facing the beach: `dir` +1 (right on screen) is a left (`GoingName`).
+- **The feel (Dec 25), learned from watching the classic surf games:** he stays near the middle of a nearly square-on shot (the camera
+  is told his climbing and dropping speed too); the board draws a wake on the face and throws a lacy fan off a hard turn (`Wake`);
+  streaks run round the barrel (`Water`). Zak's aim: every mini-game good enough to stand as a game of its own.
+- **Signature moves (Dec 25):** every board has its own, for the whole special bar (a full one comes about once in two or three waves), on one button (web: the gold button or F; Unity:
   F or pad RB): the Pilgrim's Prayer, the Accolade (Squire), the Miraculous Catch (Loaves & Fish), the Great Fish (Jonah) and the
   Giant Falls (Goliath). Rules: `Sigs`/`SigGo`/`SigTick` in `LuminarSurfRules.cs` (`SIGS` in `rules.js`); the poses are `surfMove` in
   `LuminarRig`; the whale, the shoal and the splash are `Creatures` in `LuminarSurf`. He can't fall during one, and no section throws.

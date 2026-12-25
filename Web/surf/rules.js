@@ -12,9 +12,9 @@
   var SPOTS = [
     { key: "thornwood", name: "Thornwood Rivermouth", feel: "soft sandbar peaks, lefts and rights, a good place to learn",
       dir: 0, steep: 0.4, a0Min: 1.3 * KNIGHT, a0Max: 1.9 * KNIGHT, fMin: 6.6, fMax: 7.6, hollow: 0.2, peelMin: 5.6, peelMax: 6.6, durMin: 14, durMax: 19, approach: 6, lull: 20, gap: 9, jitter: 14, purse: 0.6, long: 0.25, sections: 1.2, waveK: 0.65, setMin: 3, setMax: 5 },
-    { key: "saltmere", name: "Saltmere Point", feel: "a long right peeling off the Gull Head, hollow on the bigger sets",
+    { key: "saltmere", name: "Saltmere Point", feel: "a long left peeling off the Gull Head, hollow on the bigger sets",
       dir: 1, steep: 0.7, a0Min: 2.1 * KNIGHT, a0Max: 3.1 * KNIGHT, fMin: 8, fMax: 9.6, hollow: 0.6, peelMin: 6.5, peelMax: 8, durMin: 19, durMax: 26, approach: 6, lull: 24, gap: 10, jitter: 4, purse: 1, long: 0.45, sections: 1, waveK: 1, setMin: 3, setMax: 5 },
-    { key: "sunfall", name: "Sunfall Reef", feel: "a fast, hollow left over the atoll's coral pass",
+    { key: "sunfall", name: "Sunfall Reef", feel: "a fast, hollow right over the atoll's coral pass",
       dir: -1, steep: 0.95, a0Min: 2.6 * KNIGHT, a0Max: 3.5 * KNIGHT, fMin: 7.8, fMax: 9, hollow: 0.9, peelMin: 7.4, peelMax: 8.6, durMin: 16, durMax: 22, approach: 6, lull: 24, gap: 10, jitter: 3, purse: 1.5, long: 0.35, sections: 0.5, waveK: 1.15, setMin: 3, setMax: 5 },
     { key: "mistral", name: "Mistral Bluffs", feel: "the big-wave point under Mistral's cliffs",
       dir: 1, steep: 0.75, a0Min: 4.2 * KNIGHT, a0Max: 5.8 * KNIGHT, fMin: 12.4, fMax: 15, hollow: 0.45, peelMin: 6.6, peelMax: 7.6, durMin: 22, durMax: 30, approach: 7, lull: 34, gap: 13, jitter: 8, purse: 1.8, long: 0.45, sections: 1.6, waveK: 1.35, setMin: 3, setMax: 5 }
@@ -38,7 +38,7 @@
     saltmere: [["Surfer Zeb", 4.6], ["Netmender Dara", 4.2], ["Jonah of the Strand", 3.9], ["Ruth, Fisher Abner's girl", 4.0]]
   };
   var PLAIN = { small: 1, big: 1, turn: 1, air: 1, hang: 1, ease: 1 };   // how a board rides (boards.js); this one, like the Pilgrim, changes nothing
-  // each board's own signature: at half the special bar, one button. Those with "dur" are ridden on the face, untouchable while they
+  // each board's own signature: for the whole special bar, one button. Those with "dur" are ridden on the face, untouchable while they
   // last; those with "up" go into the air (how hard he goes up, the pull going up and coming down, full turns)
   var SIGS = {
     pilgrim: { name: "✝ THE PILGRIM'S PRAYER", button: "PRAYER", pts: 300, dur: 2.8 },
@@ -47,6 +47,8 @@
     jonah: { name: "✝ THE GREAT FISH", button: "WHALE", pts: 360, dur: 3.8 },
     goliath: { name: "⚔ THE GIANT FALLS", button: "GIANT", pts: 340, up: 9.5, g: 9, fall: 24, turns: 0 }
   };
+  // Surfers name a wave from the water, facing the beach: one that runs to the right of your screen is a left.
+  function goingName(d) { return d > 0 ? "GOING LEFT ▶" : "◀ GOING RIGHT"; }
   function roundName(r) { return r === 0 ? "Round 1" : r === 1 ? "the Semifinal" : "the Final"; }
   var LINEUP = 5, X1 = 88, HEAT_TIME = 300, POP_TIME = 1.3, WAVES = 5, SESSION_TIME = 480;
 
@@ -54,10 +56,12 @@
   function Wave(o) { for (var k in o) this[k] = o[k]; this.tb = 0; this.lp = 0; this.hush = 0; this.fade = 1; this.g = 0; this.broken = false; this.dead = false; this.jump = 0; this.jumpT = -9; this.rise = 0; this.jump2 = 0; this.left = 0; this.left2 = 0; this.sections2 = []; this.better = true; this.sections = []; }
   // A wave breaks at its peak and runs off both ways. "dir" is the side being ridden (or the better one, until someone picks);
   // the other side has its own speed, length, steepness and barrel (peel2, dur2, st2, hollow2). flip() swaps the two over.
-  Wave.prototype.brokenLen = function () { return this.peel * this.tb + this.jump; };
-  Wave.prototype.span = function () { return this.broken ? this.brokenLen() + this.peel2 * this.tb + this.jump2 : 0; };   // curl to curl
+  // (it opens gently: for the first second and a half the two curls are only gathering speed, so there's time to choose a side)
+  Wave.prototype.run = function () { return this.tb < 1.6 ? this.tb * this.tb / 3.2 : this.tb - 0.8; };
+  Wave.prototype.brokenLen = function () { return this.peel * this.run() + this.jump; };
+  Wave.prototype.span = function () { return this.broken ? this.brokenLen() + this.peel2 * this.run() + this.jump2 : 0; };   // curl to curl
   Wave.prototype.curlX = function () { return this.peakX + this.dir * (this.broken ? this.brokenLen() : 0); };
-  Wave.prototype.curlSpeed = function () { return this.broken ? this.peel : 0; };
+  Wave.prototype.curlSpeed = function () { return this.broken ? this.peel * Math.min(1, this.tb / 1.6) : 0; };
   Wave.prototype.grow = function () { return (this.broken ? 1 : 0.3 + 0.7 * Math.pow(this.g, 1.4)) * this.rise; };
   Wave.prototype.flip = function () {
     var me = this; [["peel", "peel2"], ["dur", "dur2"], ["st", "st2"], ["hollow", "hollow2"], ["jump", "jump2"], ["left", "left2"], ["sections", "sections2"]].forEach(function (q) { var v = me[q[0]]; me[q[0]] = me[q[1]]; me[q[1]] = v; });
@@ -143,7 +147,7 @@
     if (seen > 0) pts = Math.round(pts / Math.pow(3, seen));
     if (pts < 5) { this.comboT = 2.6; return; }
     this.combo.push({ name: name, pts: pts, kind: kind, key: key }); this.comboT = 2.6; this.bestTrick = Math.max(this.bestTrick, pts);
-    if (kind !== "special") { var was = this.meter >= 1; this.meter = Math.min(1, this.meter + pts / 1100); if (!was && this.meter >= 1) { this.call("SPECIAL READY! — GRAB + TRICK", "#ffd75a"); return; } }
+    if (kind !== "special") { var was = this.meter >= 1; this.meter = Math.min(1, this.meter + pts / 1100); if (!was && this.meter >= 1) { this.call("⚔ SPECIAL READY!", "#ffd75a"); return; } }
     this.call(name + " +" + pts + (this.combo.length > 1 ? " ×" + this.mult() : ""), "#fff2c8");
   };
   P.bank = function (why) { var p = this.pending(); if (p > 0) { this.score += p; if (why) this.call(why + " +" + p, "#bff5c4"); } this.combo = []; this.comboT = 0; };
@@ -219,9 +223,11 @@
   // the lip opens and shuts on its own clock, but it waits for a rider who's run on ahead: open when he turns back for it
   P.lipClock = function (w, dt) {
     if (w !== this.W || this.phase !== "ride" || !w.hollow) return dt;
-    if (this.exitT > 0) return 0;   // (it hangs open while he shoots out of it)
-    if (this.x < 3.5) return dt;
-    var s = Math.sin(w.lp * 0.45); return s > 0.96 ? 0 : this.x > 6 && Math.cos(w.lp * 0.45) < 0.3 && s < 0.5 ? dt * 2.5 : dt;
+    var s = Math.sin(w.lp * 0.45), up = Math.cos(w.lp * 0.45) > 0;
+    // (waiting, it's never still: it heaves a little wider and a little closer, over and over)
+    if (this.exitT > 0 || (this.x >= 3.5 && s > 0.82)) { if (!up || s > 0.99) w.heave = -1; else if (s < 0.84) w.heave = 1; return s > 0.7 ? dt * (w.heave || 1) : 0; }
+    w.heave = 1; if (this.x < 3.5) return dt;
+    return this.x > 6 && !up && s < 0.5 ? dt * 2.5 : dt;
   };
   // a section throws: a stretch of the wave ahead goes over in about half a second (never a jump), and the curl runs on with it
   P.section = function (w, len) { w.left += len; w.secRate = len / 0.6; w.jumpT = w.tb; };
@@ -241,10 +247,10 @@
   };
   // ── which way ── the other shoulder, while the wave's young enough to choose
   P.goOther = function () {
-    var w = this.W || this.commit; if (!w) return;
+    var w = this.W || this.commit; if (!w) return; this.chose = true; this.pickOk = false; this.pickT = 0;
     var sp = w.span(); w.flip();
-    if (this.W) { this.x = -this.x - sp; this.th = angD(PI - this.th); this.rail = -this.rail; this.turnSign = 0; }
-    this.call((w.dir > 0 ? "GOING RIGHT" : "GOING LEFT") + (w.better ? "" : " — the short side"), "#bff5c4");
+    if (this.W) { this.x = -this.x - sp; this.th = angD(PI - this.th); this.rail = -this.rail; this.turnSign = 0; if (this.phase === "ride") this.x = Math.max(this.x, 1); }
+    this.call(goingName(w.dir) + (w.better ? "" : " — the short side"), "#bff5c4");
   };
   P.tick = function (dt, p) {
     dt = Math.min(dt, 0.05); this.t += dt;
@@ -257,9 +263,10 @@
       // he stands up by himself; a tap in the green is only a bonus
       this.popT += dt; var r = 1 - this.popT / POP_TIME; this.popRing = r;
       var ease = Math.min(1, dt * 5);
-      this.x += (clamp(W.dir * (this.popX - W.curlX()), 4, 14) - this.x) * ease; this.s += (0.85 - this.s) * ease;
+      this.x += (clamp(W.dir * (this.popX - W.curlX()), 2 + 2 * clamp01(W.tb / 1.2), 14) - this.x) * ease; this.s += (0.85 - this.s) * ease;
       if (Math.abs(p.x) < 0.25) this.pickOk = true;
-      if (this.pickOk && p.x < -0.45 && W.tb < 1) this.goOther();
+      if (this.pickOk && p.x > 0.45) this.chose = true;
+      if (this.pickOk && p.x < -0.45 && W.tb < 1.6) this.goOther();
       if ((p.ride && this.popT > 0.25) || r <= 0) {
         var q = r > 0 && Math.abs(r - 0.2) < 0.14 * this.bd.ease ? 2 : 1;
         this.phase = "ride"; this.load = 0; this.loading = false; this.lipTurn = 0; this.turnSign = 0; this.rebound = false; this.foamT = 0; this.exitT = 0; this.sigT = 0; this.dragon = false; this.stopGlide(); this.pickT = 0; this.th = -1.0; this.v = q === 2 ? 10 : 8.5;
@@ -296,6 +303,7 @@
   // under you; another is never far behind. You can still paddle about with the stick, and catch one by hand.
   P.riderOn = function (w) { for (var j = 0; j < this.rivals.length; j++) if (this.rivals[j].state === 1 && this.rivals[j].w === w) return this.rivals[j]; return null; };
   P.take = function (w) {
+    if (!this.commit) this.chose = false;
     this.W = w; this.popX = this.px; this.x = w.dir * (this.px - w.curlX()); this.s = clamp(1 - (w.crestZ - this.pz) / w.F, 0.1, 0.95);
     this.commit = null; this.offer = null; this.Covered = false; this.warned = false; this.phase = "pop"; this.popT = 0; this.popRing = 1; this.wavesRidden++; this.rideStart = this.score;
     this.call(Math.round(w.A0 * 3.28) + " FT, " + knights(w) + " HIGH" + (w.long && w.better ? ", A LONG ONE" : "") + (w.hollow ? ", AND HOLLOW" : ""), "#fff2c8");
@@ -330,7 +338,7 @@
     // is this one yours?
     w = this.nearest; d = w.crestZ - this.pz; this.taken = this.riderOn(w);
     this.offer = d < 34 && this.pz > -9 && Math.abs(w.peakX - this.px) < 30 && !this.taken ? w : null;
-    if (this.offer && p.ride) { this.commit = w; this.pickOk = Math.abs(p.x) < 0.25; this.call("GOING…", "#bff5c4"); return; }
+    if (this.offer && p.ride) { this.commit = w; this.chose = false; this.pickOk = Math.abs(p.x) < 0.25; this.call("GOING…", "#bff5c4"); return; }
 
     var mag = Math.sqrt(p.x * p.x + p.y * p.y), cruise = 0;
     if (mag > 0.3) { this.heading = angD(this.heading + clamp(angD(Math.atan2(p.x, p.y) - this.heading), -2.4 * dt, 2.4 * dt)); cruise = 2.2 * Math.min(1, mag); }
@@ -425,13 +433,13 @@
   P.sigP = function () { var q = this.sig(); return !q ? 0 : this.sigT > 0 ? 1 - this.sigT / q.dur : 0; };   // how far through one on the face, 0..1
   P.sigReady = function () {
     var q = this.sig(), W = this.W, a = this.air;
-    if (!q || this.phase !== "ride" || this.meter < 0.5 || !W || !W.broken || W.left > 0 || this.sigOn()) return false;
+    if (!q || this.phase !== "ride" || this.meter < 1 || !W || !W.broken || W.left > 0 || this.sigOn()) return false;
     if (this.Covered || this.tube > 0 || this.exitT > 0 || this.floatT > 0 || this.lipTrickT > 0 || this.walkT > 0 || this.partT > 0) return false;
     if (W.dur - W.tb < (q.dur || 2.4) + 0.4 || W.crestZ < -45) return false;   // (no time left on the wave)
     return !a || (!!q.up && !a.special && !a.flip && !a.grabName && a.spinT - a.spin < 0.1);
   };
   P.sigGo = function () {
-    var q = this.sig(), W = this.W, a = this.air; this.meter = Math.max(0, this.meter - 0.5); this.hangT = 0; this.loading = false; this.load = 0; this.rebound = false; this.turnSign = 0; this.lipTurn = 0; this.rail = 0;
+    var q = this.sig(), W = this.W, a = this.air; this.meter = 0; this.hangT = 0; this.loading = false; this.load = 0; this.rebound = false; this.turnSign = 0; this.lipTurn = 0; this.rail = 0;
     this.v = Math.max(this.v, W.curlSpeed() + 1); if (Math.cos(this.th) < 0.3) this.th = 0.2;
     if (q.up) {
       if (!a) { this.s = Math.max(this.s, 0.35); a = this.air = { t: 0, y: this.RiderY() + 0.05, vy: 0, spin: 0, spinT: 0, grab: 0, grab2: 0, flipP: 0, grabName: null, flip: null, special: false, small: false }; this.sprayAt(this.x, this.RiderY() + 0.2, this.ZOf(this.s), 14); }
@@ -570,8 +578,8 @@
     var mag = Math.min(1, Math.sqrt(p.x * p.x + p.y * p.y)), hands = mag > 0.14, push = hands ? Math.pow((mag - 0.14) / 0.86, 1.35) : 0, want;
     // the first moments, while the wave's just breaking: hold the stick the other way and you take the other shoulder
     if (Math.abs(p.x) < 0.25) this.pickOk = true;
-    this.pickT = this.pickOk && p.x < -0.6 && W.tb < 1 && -this.x - W.span() > -5 ? this.pickT + dt : 0;
-    if (this.pickT > 0.2) { this.pickT = 0; this.goOther(); return; }
+    this.pickT = this.pickOk && p.x < -0.6 && W.tb < 1.6 && -this.x - W.span() > -10 ? this.pickT + dt : 0;
+    if (this.pickT > 0.12) { this.pickT = 0; this.goOther(); return; }
     if (hands) {
       want = Math.atan2(p.y, p.x + (p.x > -0.3 * mag ? 0.28 * mag : 0));
       if (Math.cos(want) >= 0) want = Math.max(want, -1.33 * clamp01(this.s / 0.28));   // at the bottom he runs out flat instead of digging in
@@ -614,7 +622,7 @@
     if (peel > 0) {
       if (this.stall && this.Covered) this.v += (peel + (-3.5 - this.x) * 0.7 - this.v) * 2.5 * dt;
       else if (this.Covered) this.v += (peel + (drive ? 5 : 1.6) - this.v * Math.cos(this.th)) * 3 * dt;
-      else if (this.exitT <= 0 && !hands && !this.stall && !this.loading) this.v += (peel + (4 - this.x) * 0.7 - this.v) * 2.5 * dt;
+      else if (this.exitT <= 0 && !hands && !this.stall && !this.loading) this.v += (Math.max(W.tb < 2 ? 5 : 0, peel + (4 - this.x) * 0.7) - this.v) * 2.5 * dt;
       var edge = this.stall ? (canTube ? -99 : 2.2) : 2;
       if (this.x < edge && !this.Covered && this.exitT <= 0 && Math.cos(this.th) > -0.2) { this.v += 7 * (edge - this.x) * dt; this.x += Math.min(1, edge - this.x) * (1.6 + 0.9 * Math.max(0, peel - this.v * Math.cos(this.th))) * dt; }
     }

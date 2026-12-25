@@ -105,7 +105,7 @@ public static class LuminarSurfShores
                 for (int b = 0; b < 5; b++) Prim(PrimitiveType.Cylinder, "Lighthouse", lh + new Vector3(0, 1.4f + b * 2.8f, 0), new Vector3(3.2f - b * 0.22f, 1.4f, 3.2f - b * 0.22f), b % 2 == 0 ? white : red);
                 Prim(PrimitiveType.Cylinder, "Lantern", lh + new Vector3(0, 15.4f, 0), new Vector3(1.6f, 0.8f, 1.6f), lamp);
                 Prim(PrimitiveType.Sphere, "Lighthouse Cap", lh + new Vector3(0, 16.4f, 0), new Vector3(1.8f, 1.0f, 1.8f), red);
-                // the Long Pier on the left, stopping short of the waves (the long rights run a good 300 m the other way)
+                // the Long Pier on the left, stopping short of the waves (the long lefts run a good 300 m the other way)
                 for (int i = 0; i < 10; i++) for (int s = -1; s <= 1; s += 2) Prim(PrimitiveType.Cylinder, "Pier Post", new Vector3(-62f + s * 1.8f, 1.0f, -80f + i * 5f), new Vector3(0.35f, 2.4f, 0.35f), wood);
                 Prim(PrimitiveType.Cube, "Pier Deck", new Vector3(-62f, 3.4f, -57f), new Vector3(4f, 0.3f, 50f), plank);
                 for (int i = 0; i < 32; i++)
