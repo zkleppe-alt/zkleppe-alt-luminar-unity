@@ -246,7 +246,7 @@ public sealed class LuminarSurf : MonoBehaviour
         return new Vector3(-(R.SeaHeight(X + e, Z) - R.SeaHeight(X - e, Z)) / (2 * e), 1f, -(R.SeaHeight(X, Z + e) - R.SeaHeight(X, Z - e)) / (2 * e)).normalized;
     }
 
-    float lastTh;
+    float lastTh; readonly Dictionary<S.Wave, float> lastJump = new Dictionary<S.Wave, float>();
     void Draw(float dt)
     {
         var ph = R.phase;
@@ -272,6 +272,16 @@ public sealed class LuminarSurf : MonoBehaviour
             if (Random.value < 0.9f * w.fade) { float xb = -1f - Random.value * (len - 1f); PuffAt(World(C(w, xb, S.Amp(w, xb) * 0.7f + Random.value * 0.8f, w.F * (0.2f + Random.value * 0.6f))), new Vector3(Random.Range(-1f, 1f), 1f + Random.value * 2f, -(1.5f + Random.value * 2f)), 0.9f + Random.value * 0.6f, 0.9f); }
             if (Random.value < 0.5f * w.fade) PuffAt(World(C(w, Random.value * 4f, a0 * 1.02f, 0.2f)), new Vector3(Random.Range(-0.5f, 0.5f), 1.5f, 1.2f), 0.45f, 0.6f);
         }
+        // a section throwing: the whole stretch goes at once
+        foreach (var w in R.waves)
+        {
+            if (w.jumpT < 0f) continue;
+            if (!lastJump.TryGetValue(w, out float seen) || seen != w.jumpT)
+            {
+                lastJump[w] = w.jumpT;
+                for (int i = 0; i < 40; i++) { float xb = -Random.value * 13f; PuffAt(World(C(w, xb, S.Amp(w, xb) * (0.6f + Random.value * 0.6f), Random.value * w.F * 0.6f)), new Vector3(Random.Range(-2f, 2f), 2f + Random.value * 4f, -(1f + Random.value * 3f)), 1.0f + Random.value * 0.8f, 1.2f); }
+            }
+        }
         if (R.Covered && Random.value < 0.7f) { var w = R.W; float a0 = S.Amp(w, 0f); PuffAt(World(C(w, 1.5f + Random.value, a0 * 0.55f + Random.value * 0.6f, w.F * 0.4f + Random.value)), new Vector3(w.dir * (5f + Random.value * 3f), Random.Range(-0.3f, 1.2f), -0.5f), 0.5f, 0.6f); }
         DrawRider(dt);
         lastTh = R.th;
@@ -292,9 +302,13 @@ public sealed class LuminarSurf : MonoBehaviour
             fw = (fw - up * Vector3.Dot(fw, up)).normalized;
             riderRoot.rotation = Quaternion.Slerp(riderRoot.rotation, transform.rotation * Quaternion.LookRotation(fw, up), Mathf.Min(1f, dt * 10f));
             float spin = R.air != null ? R.air.spin * Mathf.Rad2Deg : 0f;
-            float lean = R.air != null ? 0f : Mathf.Clamp(Mathf.DeltaAngle(lastTh * Mathf.Rad2Deg, R.th * Mathf.Rad2Deg) / Mathf.Max(dt, 1e-3f) * 0.08f, -28f, 28f) * w.dir;
+            float lean = R.air != null || R.floatT > 0f ? 0f : R.rail * 30f * w.dir;   // over on the rail
             tilt.localRotation = Quaternion.Euler(0f, spin, -lean);
-            rider.pose = LuminarRig.Pose.Surf; rider.surfCrouch = R.stall || R.tube > 0 ? 1f : R.air != null && R.air.grab > 0 ? 0.8f : 0.15f;
+            rider.pose = LuminarRig.Pose.Surf;
+            rider.surfCrouch = R.stall || R.tube > 0 ? 1f : R.air != null && R.air.grab > 0 ? 0.8f : R.floatT > 0f ? 0.6f : 0.15f + 0.5f * R.pumpPulse + 0.25f * Mathf.Abs(R.rail);
+            // spray off the tail on a hard carve
+            if (R.air == null && R.floatT <= 0f && Mathf.Abs(R.rail) > 0.5f && R.v > 6f && Random.value < Mathf.Abs(R.rail) * 0.6f)
+                PuffAt(riderRoot.position - riderRoot.forward * 0.8f + Vector3.up * 0.2f, -riderRoot.forward * 2f + riderRoot.right * (R.rail * w.dir * 2.5f) + Vector3.up * (1.5f + Random.value * 2f), 0.45f, 0.7f);
             rider.transform.localPosition = new Vector3(0f, 0.06f, 0f); rider.transform.localRotation = Quaternion.Euler(0f, w.dir > 0 ? -90f : 90f, 0f);   // (facing the wave)
         }
         else if (ph == S.Phase.Wipe && w != null)
@@ -404,7 +418,8 @@ public sealed class LuminarSurf : MonoBehaviour
         }
         else if (ph == S.Phase.Ride) tip = R.air != null ? "RIDE: spin 180°   ·   hold STALL: grab   ·   land facing down the line"
             : R.tube > 0 ? "<color=#8ef0ff><b>COVERED</b></color> — stay low on the face, keep your line, get out the end"
-            : "stick: point the board   ·   drop for speed, climb to the lip, snap back   ·   mix your moves   ·   hold STALL to slow into the barrel";
+            : R.floatT > 0f ? "<b>FLOATING</b> on the lip — steer down to land it"
+            : "stick: carve (lean onto the rail)   ·   RIDE: pump, on the way down   ·   up to the lip by the curl: floater   ·   hold STALL: the barrel   ·   mix your moves";
         if (tip != "") GUI.Label(new Rect(360, 920, 1200, 76), tip, small);
         if (Time.unscaledTime < callUntil && !string.IsNullOrEmpty(call))
         {

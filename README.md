@@ -1086,9 +1086,9 @@ The browser game's shop, smith and inn rules and prices (`systems.json`: EQUIP, 
 
 ## The surf: four breaks to paddle out at (`LuminarSurf`, `LuminarSurfRules`, `LuminarSurfShores`, menu 33)
 
-A surf sim, after TransWorld Surf and the Kelly Slater games, built in stages. **Stage 1 (now):** real sets rolling in,
-free paddling, catching waves, four breaks. Next stages: board physics (rails, pumping, floaters), a big trick list with
-stick-and-button combos and a special meter, then heats against rival surfers with judges.
+A surf sim, after TransWorld Surf and the Kelly Slater games, built in stages. **Stage 1:** real sets rolling in,
+free paddling, catching waves, four breaks. **Stage 2:** the board (rails, pumping, floaters, sections). Next: a big trick
+list with stick-and-button combos and a special meter, then heats against rival surfers with judges.
 
 Rebuild **menu 33** (the scene `SurfBreaks`) and **menu 6** (the world: the surfers and their beaches; the world files were
 regenerated for the three new beach landmarks).
@@ -1108,14 +1108,23 @@ regenerated for the three new beach landmarks).
   get to the peak as a set comes, turn for the beach and stroke hard (the meter past the white line) as the face lifts you: POP UP.
   Too far in and the whitewater rolls you ("caught inside"); head out and tap STALL (Shift, right mouse, pad Ⓑ) just before it
   reaches you to duck-dive under it. Hold STALL to paddle in and end the session.
-- **Riding** is as before: the stick points the board (down the line is toward the shoulder on screen, so to the left on a
+- **The board (stage 2):** the stick asks for a heading and your weight leans the board onto its rail; the rail carves the
+  turn, tighter the faster you go, and a hard carve scrubs speed (with spray off the tail). Lean it right over at a crawl and
+  the rail catches: wipeout. **RIDE on the face pumps**: in rhythm (about two a second) and on the way down it builds speed;
+  mashing it does little. Up at the lip near the curl without the speed to launch, you **float** along the breaking lip:
+  steer down to land the FLOATER (hang on too long and the lip takes you).
+- **Sections:** now and then a stretch of wave ahead throws all at once ("SECTION AHEAD!", a moment's warning). Be past its
+  end (OUTRAN THE SECTION), or up on the lip (FLOAT THE SECTION); anywhere else the whitewater has you. Thornwood's sandbars
+  and Mistral's walls throw the most; Sunfall's reef the fewest.
+- **Riding** is otherwise as before: the stick points the board (down the line is toward the shoulder on screen, so to the left on a
   left), drop, climb, snap, cutback, air (RIDE spins, hold STALL grabs), hold STALL to slow into the barrel. Mix your moves:
-  the same move again in one combo scores a third as much each time, and the multiplier counts different moves (3 kinds ×2, 5 ×3, all 7 ×5).
+  the same move again in one combo scores a third as much each time, and the multiplier counts different moves (4 kinds ×2, 7 ×3, 8 or more ×5, of drop, bottom turn, snap, cutback, floater, air, landing, barrel, section).
 - **A session** is five waves ridden, or eight minutes. Tiers: Driftwood, Bronze Conch 1200, Silver Curl 2200, Golden Barrel 3500
   (+1 skill point, once), The Narrow Way 5200 (+1 skill point, once); gold is the tier's purse times the break's.
 - Flags: `surf:best:<break>:<score>`, `surf:tier:<break>:<n>`, `sp:surf:golden`, `sp:surf:narrow` (any `sp:` flag adds a skill point).
 - `Tools/story/surf_odds_check.cs` plays whole sessions at every break with a simple bot. It catches its five waves in four to
-  eight minutes and mostly lands Bronze and Silver; the top tiers need airs and barrels. Untested in Unity.
+  eight minutes and lands everything from Driftwood to the Narrow Way, mostly Bronze and Silver; Mistral is the hardest for
+  it. Untested in Unity.
 
 ## The steeplechase: the King's Tourney, four courses (`LuminarRace`, `LuminarRaceRules`, menu 32)
 
