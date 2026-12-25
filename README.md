@@ -1151,6 +1151,11 @@ regenerated for the three new beach landmarks).
   `LuminarSurf`; `spring`, `cameraTick` on the web), and holds nearly square on until he's picked a side (`R.chose`). The wave opens
   gently (`Run`), so there are about 1.6 s after it breaks to go the other way. Waiting for a rider, the lip heaves (`LipClock`); it
   used to freeze. Lefts and rights are named as surfers do, facing the beach: `dir` +1 (right on screen) is a left (`GoingName`).
+- **Giants (Dec 25):** a big wave is a bigger place to surf (`Giant`, 0..1): its face is as far to cross as it looks, he goes up to
+  50 mph down it, there's more room out on the shoulder, and the camera stands further back.
+- **Sky and water (Dec 25):** each break has its hour (`LuminarSurfSky`, `Web/surf/sky.js`: morning, bright day, sunset, storm). The
+  water's own shader is `Luminar/Surf Water` (sky, sun-glitter, lacy foam); if it can't run, the plain materials stay. His shadow
+  lies on the wave (`Shadow`), and the water blows up where the lip lands (`LipSplash`).
 - **A live wave (Dec 25):** while he rides, the water runs up the face and over the lip (`flow`), his wake with it; hands off he draws
   easy lines. More than 17 m ahead of the curl for 2.6 s loses the wave, STALL on an open face for 2.8 s stalls out, and digging in
   as the barrel shuts wipes him out; each is warned first (`farT`, `slowT`, SHE'S CLOSING).

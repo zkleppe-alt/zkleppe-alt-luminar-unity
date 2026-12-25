@@ -51,7 +51,7 @@ public static partial class LuminarSceneBuilder
         GameObject me = SurfHero();
         me.transform.SetParent(root, false);
         var surf = new GameObject("The Surf").AddComponent<LuminarSurf>(); surf.transform.SetParent(root, false);
-        surf.waveMat = face; surf.lipMat = lip; surf.foamMat = foam; surf.seaMat = seaM; surf.boardMat = boardM; surf.sea = sea.GetComponent<Renderer>();
+        surf.waveMat = face; surf.lipMat = lip; surf.foamMat = foam; surf.seaMat = seaM; surf.boardMat = boardM; var ws = Shader.Find("Luminar/Surf Water"); if (ws != null && ws.isSupported) { var wm = Mat("Surf Water", Color.white); wm.shader = ws; EditorUtility.SetDirty(wm); surf.waterMat = wm; } surf.sea = sea.GetComponent<Renderer>();
         surf.rider = me.GetComponent<LuminarRig>(); surf.board = boardGo.transform; surf.backScene = "LuminarWorld";
         // the rivals for a contest heat: three surfers on their own boards, in their own colours
         string[] looks = { "peasant", "peasantF", "soldier" }; Color[] boardCols = { new Color(0.55f, 0.80f, 0.92f), new Color(0.92f, 0.62f, 0.55f), new Color(0.70f, 0.86f, 0.55f) };

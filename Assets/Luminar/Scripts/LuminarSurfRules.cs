@@ -66,11 +66,14 @@ public class LuminarSurfRules
         new Spot { key = "sunfall", name = "Sunfall Reef", place = "Sunfall Atoll", gate = "Sunfall Reef (the pass)", feel = "a fast, hollow right over the atoll's coral pass: barrels, and a shallow reef if you fall",
                    dir = -1, steep = 0.95f, longs = 0.35f, a0Min = 2.6f * Knight, a0Max = 3.5f * Knight, fMin = 7.8f, fMax = 9f, hollow = 0.9f, peelMin = 7.4f, peelMax = 8.6f, durMin = 16f, durMax = 22f, jitter = 3f, purse = 1.5f, sections = 0.5f, waveK = 1.15f },
         new Spot { key = "mistral", name = "Mistral Bluffs", place = "Mistral Isle", gate = "Mistral Bluffs (the cliff path)", feel = "the big-wave point under Mistral's cliffs: huge drops, long walls, long paddles",
-                   dir = 1, steep = 0.75f, longs = 0.45f, a0Min = 4.2f * Knight, a0Max = 5.8f * Knight, fMin = 12.4f, fMax = 15f, hollow = 0.45f, peelMin = 6.6f, peelMax = 7.6f, durMin = 22f, durMax = 30f, approach = 7f, lull = 34f, gap = 13f, jitter = 8f, purse = 1.8f, sections = 1.6f, waveK = 1.35f },
+                   dir = 1, steep = 0.75f, longs = 0.45f, a0Min = 4.2f * Knight, a0Max = 5.8f * Knight, fMin = 14.5f, fMax = 17.5f, hollow = 0.45f, peelMin = 6.6f, peelMax = 7.6f, durMin = 22f, durMax = 30f, approach = 7f, lull = 34f, gap = 13f, jitter = 8f, purse = 1.8f, sections = 1.6f, waveK = 1.35f },
     };
     public static Spot SpotFor(string key) { foreach (var s in Spots) if (s.key == key) return s; return Spots[1]; }
     public const float Knight = 1.8f;   // the game's knight, to the top of his helm (LuminarScale.KnightHeight): every wave is sized in knights
-    static float Climb(float d) => d < 9.5f ? d : 9.5f + (d - 9.5f) * 0.3f;   // (the giants' faces are long, but he mustn't be stranded at the bottom of one)
+    // How much of a giant a wave is, 0 (up to about two knights) .. 1 (five and a half). A giant's a bigger place to surf, not just a
+    // bigger picture: its face is as far to cross as it looks, he goes faster down it, and it gives him more room out on the shoulder.
+    public static float Giant(Wave w) => Clamp01((w.A0 - 3.6f) / 6.4f);
+    public bool FarOut => W != null && W.broken && x > 17f * (1f + 0.6f * Giant(W));
     static readonly float[] SetSize = { 0.88f, 0.94f, 1.06f, 0.97f, 0.92f };   // the third wave's always the best
 
     public class Tier { public int min, gold, sp, xp; public string name, line, col; }
@@ -289,7 +292,7 @@ public class LuminarSurfRules
         });
         var nw = waves[waves.Count - 1];
         // now and then a long one: it runs half as far again and more, with a longer open wall, and stays further out while it does
-        float dur0 = nw.dur; nw.isLong = R() < spot.longs; if (nw.isLong) { nw.reach = 42f; nw.dur *= Rr(1.45f, 1.75f); }
+        float dur0 = nw.dur; nw.isLong = R() < spot.longs; if (nw.isLong) { nw.reach = 42f; nw.dur *= Rr(1.45f, 1.75f); } nw.reach *= 1f + 0.45f * Giant(nw);
         nw.drift = Math.Min(1.2f, 36f / nw.dur);   // (it stands up well out, so there's open water all along in front of it)
         // the other shoulder: quicker to close, shorter, not so steep, seldom hollow
         nw.peel2 = nw.peel * Rr(1.08f, 1.25f); nw.dur2 = dur0 * Rr(0.45f, 0.65f); nw.hollow2 = nw.hollow && R() < 0.3f; nw.st2 = Clamp01(spot.steep * 0.75f + Rr(-0.1f, 0.1f));
@@ -704,7 +707,7 @@ public class LuminarSurfRules
     void EndWave() { Bank("RODE IT OUT"); phase = Phase.Kick; kickT = 1.2f; }
     void Ride(float dt, Pad p)
     {
-        float A = Ax(x) / W.A0, F = W.F, face = Climb((float)Math.Sqrt(F * F + W.A0 * W.A0) * 0.9f), peel = W.CurlSpeed;   // (face: how far it is up the face, so a big wave takes longer to climb)
+        float A = Ax(x) / W.A0, F = W.F, G = Giant(W), room = 1f + 0.6f * G, face = (float)Math.Sqrt(F * F + W.A0 * W.A0) * 0.9f * (1f + 0.38f * G), peel = W.CurlSpeed;   // (face: how far it is up the face, so a big wave takes longer to climb)
         if (p.sig && SigReady) SigGo();
         if (SigOn) { SigTick(dt, peel); return; }
         bool specialGo = meter >= 1f && ((p.grab && (p.trick || p.trickHeld)) || (p.trick && p.grabHeld));
@@ -853,13 +856,13 @@ public class LuminarSurfRules
         if (loading && p.rideHeld)
         {
             load += dt; float fresh = load < 1.4f ? 1f : 0.25f, down = Math.Sin(th) < 0.1 ? 1f : 0.35f;
-            v += 6.5f * zip * fresh * down * Math.Max(0f, 1f - v / 17f) * dt;
+            v += 6.5f * zip * fresh * down * Math.Max(0f, 1f - v / (17f + 6f * G)) * dt;
         }
         pumpPulse = loading ? Math.Min(1f, load / 0.5f) : Math.Max(0f, pumpPulse - dt * 4f);
         if (loading && !p.rideHeld) { loading = false; if (!Covered) { Leap(); return; } }
         // speed: down the face is free speed, up costs it; near the curl the wave drives you; stalling sheds it; a hard carve scrubs it
         stall = slot && exitT <= 0f; float st = SteepAt(W, x), big = Clamp((float)Math.Sqrt(W.A0 / 4.5f), 0.85f, 1.35f), steep = A * (0.8f + 0.55f * st * s) * big, near = Exp(-Math.Max(0f, x) / 10f);
-        v += (-(float)Math.Sin(th) * 9.5f * steep * (Math.Sin(th) < 0 ? zip : 1f) + 3.2f * zip * near * A - (v - 4f) * 0.35f - (stall && !Covered ? 6f : 0f) - rail * rail * Math.Max(0f, v - 3f) * 0.3f) * dt;
+        v += (-(float)Math.Sin(th) * 9.5f * steep * (Math.Sin(th) < 0 ? zip * (1f + 0.15f * G) : 1f - 0.42f * G) + 3.2f * zip * near * A - (v - 4f) * 0.35f - (stall && !Covered ? 6f : 0f) - rail * rail * Math.Max(0f, v - 3f) * 0.3f) * dt;
         // the wave looks after you: hands off, he keeps pace just ahead of the curl; steering, a push if it's about to catch you
         // (STALL in the barrel: he sits deep and stays there; let go and he comes out)
         if (peel > 0f)
@@ -871,13 +874,13 @@ public class LuminarSurfRules
             if (x < edge && !Covered && exitT <= 0f && Math.Cos(th) > -0.2) { v += 7f * (edge - x) * dt; x += Math.Min(1f, edge - x) * (1.6f + 0.9f * Math.Max(0f, peel - v * (float)Math.Cos(th))) * dt; }
         }
         // out ahead of the wave the shoulder goes flat: it lets him run on a way, then holds him to its own pace
-        if (peel > 0f && x > 19f && v * Math.Cos(th) > peel) v -= Math.Min((x - 19f) * 0.9f, 12f) * dt;
-        v = Clamp(v, 1.5f, 17f * Clamp(zip, 0.92f, 1.12f));
+        if (peel > 0f && x > 19f * room && v * Math.Cos(th) > peel) v -= Math.Min((x - 19f * room) * 0.9f, 12f) * dt;
+        v = Clamp(v, 1.5f, 17f * Clamp(zip, 0.92f, 1.12f) * (1f + 0.38f * G));
         // all the way over at a crawl, the rail catches
         if (Math.Abs(rail) > 0.85f && v < 3.2f) { bogT += dt; if (bogT > 0.6f) { bogT = 0f; rail = 0f; v = 4.5f; Call("A WOBBLE", "#f0a050"); } } else bogT = Math.Max(0f, bogT - dt);
-        s += v * (float)Math.Sin(th) / face * dt; x += (v * (float)Math.Cos(th) - peel) * dt; if (W.broken) x = Math.Min(x, 32f);
+        s += v * (float)Math.Sin(th) / face * dt; x += (v * (float)Math.Cos(th) - peel) * dt; if (W.broken) x = Math.Min(x, 32f * room);
         // run too far out in front and the wave goes flat under him; stall too long and she runs him over. Both give fair warning.
-        if (peel > 0f && x > 17f && W.tb > 2.5f && exitT <= 0f) { if (farT <= 0f) Call("TOO FAR OUT — back to the curl!", "#ffd27a"); farT += dt; if (farT > 2.6f) { Wipeout("LOST THE WAVE"); return; } } else farT = Math.Max(0f, farT - 2f * dt);
+        if (peel > 0f && x > 17f * room && W.tb > 2.5f && exitT <= 0f) { if (farT <= 0f) Call("TOO FAR OUT — back to the curl!", "#ffd27a"); farT += dt; if (farT > 2.6f) { Wipeout("LOST THE WAVE"); return; } } else farT = Math.Max(0f, farT - 2f * dt);
         if (p.stallHeld && stall && !Covered && !canTube && W.tb > 1.5f) { float was = slowT; slowT += dt; if (was < 1.3f && slowT >= 1.3f) Call("TOO SLOW — let go of STALL!", "#ffd27a"); if (slowT > 2.8f) { Wipeout("STALLED OUT"); return; } } else slowT = Math.Max(0f, slowT - 2f * dt);
         if (s < 0f) { s = 0f; if (Math.Sin(th) < 0 && turnSign == 0) th = AngD(th + AngD((Math.Cos(th) >= 0 ? 0f : PI) - th) * Math.Min(1f, dt * 9f)); }
         // up at the lip: loaded, you fly; holding up by the curl, you float along it; else it turns you back down the face

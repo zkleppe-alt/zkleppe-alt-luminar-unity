@@ -17,10 +17,12 @@
     { key: "sunfall", name: "Sunfall Reef", feel: "a fast, hollow right over the atoll's coral pass",
       dir: -1, steep: 0.95, a0Min: 2.6 * KNIGHT, a0Max: 3.5 * KNIGHT, fMin: 7.8, fMax: 9, hollow: 0.9, peelMin: 7.4, peelMax: 8.6, durMin: 16, durMax: 22, approach: 6, lull: 24, gap: 10, jitter: 3, purse: 1.5, long: 0.35, sections: 0.5, waveK: 1.15, setMin: 3, setMax: 5 },
     { key: "mistral", name: "Mistral Bluffs", feel: "the big-wave point under Mistral's cliffs",
-      dir: 1, steep: 0.75, a0Min: 4.2 * KNIGHT, a0Max: 5.8 * KNIGHT, fMin: 12.4, fMax: 15, hollow: 0.45, peelMin: 6.6, peelMax: 7.6, durMin: 22, durMax: 30, approach: 7, lull: 34, gap: 13, jitter: 8, purse: 1.8, long: 0.45, sections: 1.6, waveK: 1.35, setMin: 3, setMax: 5 }
+      dir: 1, steep: 0.75, a0Min: 4.2 * KNIGHT, a0Max: 5.8 * KNIGHT, fMin: 14.5, fMax: 17.5, hollow: 0.45, peelMin: 6.6, peelMax: 7.6, durMin: 22, durMax: 30, approach: 7, lull: 34, gap: 13, jitter: 8, purse: 1.8, long: 0.45, sections: 1.6, waveK: 1.35, setMin: 3, setMax: 5 }
   ];
   function spotFor(k) { for (var i = 0; i < SPOTS.length; i++) if (SPOTS[i].key === k) return SPOTS[i]; return SPOTS[1]; }
-  function climb(d) { return d < 9.5 ? d : 9.5 + (d - 9.5) * 0.3; }   // (the giants' faces are long, but he mustn't be stranded at the bottom of one)
+  // How much of a giant a wave is, 0 (up to about two knights) .. 1 (five and a half). A giant's a bigger place to surf, not just a
+  // bigger picture: its face is as far to cross as it looks, he goes faster down it, and it gives him more room out on the shoulder.
+  function giant(w) { return clamp01((w.A0 - 3.6) / 6.4); }
   var SET_SIZE = [0.88, 0.94, 1.06, 0.97, 0.92];
   var TIERS = [
     { min: 25000, name: "✝ THE NARROW WAY", gold: 400, sp: 1, xp: 120, col: "#8ef0ff", line: "You walked where few dare ride." },
@@ -182,7 +184,7 @@
     var nw = new Wave({ A0: this.Rr(sp.a0Min, sp.a0Max) * k, F: this.Rr(sp.fMin, sp.fMax), peel: this.Rr(sp.peelMin, sp.peelMax), dur: this.Rr(sp.durMin, sp.durMax),
       hollow: this.R() < sp.hollow || (this.setIdx === 2 && sp.hollow >= 0.5), dir: d, peakX: this.Rr(-sp.jitter, sp.jitter), crestZ: 120 });
     // now and then a long one: it runs half as far again and more, with a longer open wall, and stays further out while it does
-    var dur0 = nw.dur; nw.long = this.R() < sp.long; nw.reach = nw.long ? 42 : 30; if (nw.long) nw.dur *= this.Rr(1.45, 1.75);
+    var dur0 = nw.dur; nw.long = this.R() < sp.long; nw.reach = (nw.long ? 42 : 30) * (1 + 0.45 * giant(nw)); if (nw.long) nw.dur *= this.Rr(1.45, 1.75);
     nw.drift = Math.min(1.2, 36 / nw.dur);   // (it stands up well out, so there's open water all along in front of it)
     // the other shoulder: quicker to close, shorter, not so steep, seldom hollow
     nw.peel2 = nw.peel * this.Rr(1.08, 1.25); nw.dur2 = dur0 * this.Rr(0.45, 0.65); nw.hollow2 = nw.hollow && this.R() < 0.3; nw.st2 = clamp01(sp.steep * 0.75 + this.Rr(-0.1, 0.1));
@@ -431,6 +433,7 @@
   P.sig = function () { return this.bd && SIGS[this.bd.key] || null; };
   P.sigOn = function () { return this.sigT > 0 || !!(this.air && this.air.sig); };
   P.sigP = function () { var q = this.sig(); return !q ? 0 : this.sigT > 0 ? 1 - this.sigT / q.dur : 0; };   // how far through one on the face, 0..1
+  P.farOut = function () { return !!this.W && this.W.broken && this.x > 17 * (1 + 0.6 * giant(this.W)); };
   P.sigReady = function () {
     var q = this.sig(), W = this.W, a = this.air;
     if (!q || this.phase !== "ride" || this.meter < 1 || !W || !W.broken || W.left > 0 || this.sigOn()) return false;
@@ -489,7 +492,7 @@
   P.stopGlide = function () { this.off = [0, 0, 0]; this.gl = { on: false, hop: false, p: [0, 0, 0], v: [0, 0, 0], o: [0, 0, 0] }; };
   P.endWave = function () { this.bank("RODE IT OUT"); this.phase = "kick"; this.kickT = 1.2; };
   P.ride = function (dt, p) {
-    var W = this.W, A = this.Ax(this.x) / W.A0, F = W.F, face = climb(Math.sqrt(F * F + W.A0 * W.A0) * 0.9), peel = W.curlSpeed();   // (face: how far it is up the face, so a big wave takes longer to climb)
+    var W = this.W, A = this.Ax(this.x) / W.A0, F = W.F, G = giant(W), room = 1 + 0.6 * G, face = Math.sqrt(F * F + W.A0 * W.A0) * 0.9 * (1 + 0.38 * G), peel = W.curlSpeed();   // (face: how far it is up the face, so a big wave takes longer to climb)
     if (p.sig && this.sigReady()) this.sigGo();
     if (this.sigOn()) { this.sigTick(dt, peel); return; }
     var specialGo = this.meter >= 1 && ((p.grab && (p.trick || p.trickHeld)) || (p.trick && p.grabHeld));
@@ -611,12 +614,12 @@
     if (p.ride) { this.loading = true; this.load = 0; }
     if (this.loading && p.rideHeld) {
       this.load += dt; var fresh = this.load < 1.4 ? 1 : 0.25, down = Math.sin(this.th) < 0.1 ? 1 : 0.35;
-      this.v += 6.5 * zip * fresh * down * Math.max(0, 1 - this.v / 17) * dt;
+      this.v += 6.5 * zip * fresh * down * Math.max(0, 1 - this.v / (17 + 6 * G)) * dt;
     }
     this.pumpPulse = this.loading ? Math.min(1, this.load / 0.5) : Math.max(0, this.pumpPulse - dt * 4);
     if (this.loading && !p.rideHeld) { this.loading = false; if (!this.Covered) { this.leap(); return; } }
     this.stall = slot && this.exitT <= 0; var st = steepAt(W, this.x), big = clamp(Math.sqrt(W.A0 / 4.5), 0.85, 1.35), steep = A * (0.8 + 0.55 * st * this.s) * big, near = Math.exp(-Math.max(0, this.x) / 10);
-    this.v += (-Math.sin(this.th) * 9.5 * steep * (Math.sin(this.th) < 0 ? zip : 1) + 3.2 * zip * near * A - (this.v - 4) * 0.35 - (this.stall && !this.Covered ? 6 : 0) - this.rail * this.rail * Math.max(0, this.v - 3) * 0.3) * dt;
+    this.v += (-Math.sin(this.th) * 9.5 * steep * (Math.sin(this.th) < 0 ? zip * (1 + 0.15 * G) : 1 - 0.42 * G) + 3.2 * zip * near * A - (this.v - 4) * 0.35 - (this.stall && !this.Covered ? 6 : 0) - this.rail * this.rail * Math.max(0, this.v - 3) * 0.3) * dt;
     // the wave looks after you: hands off, he keeps pace just ahead of the curl; steering, a push if it's about to catch you
     // (STALL in the barrel: he sits deep and stays there; let go and he comes out)
     if (peel > 0) {
@@ -627,12 +630,12 @@
       if (this.x < edge && !this.Covered && this.exitT <= 0 && Math.cos(this.th) > -0.2) { this.v += 7 * (edge - this.x) * dt; this.x += Math.min(1, edge - this.x) * (1.6 + 0.9 * Math.max(0, peel - this.v * Math.cos(this.th))) * dt; }
     }
     // out ahead of the wave the shoulder goes flat: it lets him run on a way, then holds him to its own pace
-    if (peel > 0 && this.x > 19 && this.v * Math.cos(this.th) > peel) this.v -= Math.min((this.x - 19) * 0.9, 12) * dt;
-    this.v = clamp(this.v, 1.5, 17 * clamp(zip, 0.92, 1.12));
+    if (peel > 0 && this.x > 19 * room && this.v * Math.cos(this.th) > peel) this.v -= Math.min((this.x - 19 * room) * 0.9, 12) * dt;
+    this.v = clamp(this.v, 1.5, 17 * clamp(zip, 0.92, 1.12) * (1 + 0.38 * G));
     if (Math.abs(this.rail) > 0.85 && this.v < 3.2) { this.bogT += dt; if (this.bogT > 0.6) { this.bogT = 0; this.rail = 0; this.v = 4.5; this.call("A WOBBLE", "#f0a050"); } } else this.bogT = Math.max(0, this.bogT - dt);
-    this.s += this.v * Math.sin(this.th) / face * dt; this.x += (this.v * Math.cos(this.th) - peel) * dt; if (W.broken) this.x = Math.min(this.x, 32);
+    this.s += this.v * Math.sin(this.th) / face * dt; this.x += (this.v * Math.cos(this.th) - peel) * dt; if (W.broken) this.x = Math.min(this.x, 32 * room);
     // run too far out in front and the wave goes flat under him; stall too long and she runs him over. Both give fair warning.
-    if (peel > 0 && this.x > 17 && W.tb > 2.5 && this.exitT <= 0) { if (this.farT <= 0) this.call("TOO FAR OUT — back to the curl!", "#ffd27a"); this.farT += dt; if (this.farT > 2.6) { this.wipeout("LOST THE WAVE"); return; } } else this.farT = Math.max(0, this.farT - 2 * dt);
+    if (peel > 0 && this.x > 17 * room && W.tb > 2.5 && this.exitT <= 0) { if (this.farT <= 0) this.call("TOO FAR OUT — back to the curl!", "#ffd27a"); this.farT += dt; if (this.farT > 2.6) { this.wipeout("LOST THE WAVE"); return; } } else this.farT = Math.max(0, this.farT - 2 * dt);
     if (p.stallHeld && this.stall && !this.Covered && !canTube && W.tb > 1.5) { var was = this.slowT; this.slowT += dt; if (was < 1.3 && this.slowT >= 1.3) this.call("TOO SLOW — let go of STALL!", "#ffd27a"); if (this.slowT > 2.8) { this.wipeout("STALLED OUT"); return; } } else this.slowT = Math.max(0, this.slowT - 2 * dt);
     if (this.s < 0) { this.s = 0; if (Math.sin(this.th) < 0 && !this.turnSign) this.th = angD(this.th + angD((Math.cos(this.th) >= 0 ? 0 : PI) - this.th) * Math.min(1, dt * 9)); }
     if (this.s >= 1) {
