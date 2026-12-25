@@ -126,7 +126,7 @@ public sealed class LuminarMenu : MonoBehaviour
     void Character(Rect b)
     {
         var hp = knight.Health;
-        float crit = (0.06f + LuminarSkills.Sum(x => x.crit) + LuminarGear.Crit) * 100f, reduce = Mathf.Min(0.6f, LuminarSkills.Sum(x => x.dmgReduce)) * 100f;
+        float crit = (0.06f + LuminarSkills.Sum(x => x.crit) + LuminarGear.Crit + (knight.forgeLoadout != null && knight.forgeLoadout.SpiritEquipped ? 0.12f : 0f)) * 100f, reduce = Mathf.Min(0.6f, LuminarSkills.Sum(x => x.dmgReduce)) * 100f;
         int chores = 0; foreach (string f in LuminarStory.Flags) if (f.StartsWith("chore:")) chores++;
         int errands = 0; foreach (var q in LuminarStory.Story.sideQuests ?? new LuminarStory.SideQuest[0]) if (LuminarErrands.Done(q.id)) errands++;
         var clock = LuminarVillageClock.Main;
@@ -154,8 +154,9 @@ public sealed class LuminarMenu : MonoBehaviour
             var worn = LuminarGear.Get(LuminarGear.Worn(slot) ?? "");
             Fill(new Rect(b.x, y, b.width, 50), Box);
             GUI.Label(new Rect(b.x + 12, y + 12, 130, 30), LuminarGear.SlotName(slot), small);
-            GUI.Label(new Rect(b.x + 140, y + 2, 520, 30), worn != null ? worn.name : "— none —", head);
-            GUI.Label(new Rect(b.x + 140, y + 28, 520, 24), worn != null ? worn.note : "", small);
+            var made = slot == "weapon" && knight.forgeLoadout != null ? knight.forgeLoadout.Equipped : null; if (made != null) worn = null;   // his own make, from a forge
+            GUI.Label(new Rect(b.x + 140, y + 2, 520, 30), made != null ? made.Name : worn != null ? worn.name : "— none —", head);
+            GUI.Label(new Rect(b.x + 140, y + 28, 520, 24), made != null ? "Made at the forge. Change it at any anvil." : worn != null ? worn.note : "", small);
             float x = b.x + 680;
             foreach (var it in LuminarGear.OwnedIn(slot))
             {

@@ -1431,12 +1431,37 @@ rules, is `Web/homestead`.
   comes for the day and goes back before dark. **There is no wedding scene yet**, so nothing sets that flag.
 - **The rooms:** six floors (one, two and three), 150 m over the meadow and only there while he's on them. Sleep, sit by the fire,
   read, the trophy shelf (`LuminarPrizeShelf`: surf trophies and tournament cups), supper with the family, a balcony over the fields.
-- **The smithy:** open-fronted, to walk into. The anvil can be worked (nothing is made on it yet) and a pattern of each kind of
-  blade hangs on the wall: sword, greatsword, axe, spear, mace, dagger. Waiting for the new weapon system.
+- **The smithy:** open-fronted, to walk into. The anvil opens the forge (next section), a pattern of each kind of weapon hangs on
+  the wall, and there's a straw man to strike.
 - **One set of plans:** rooms, places, hours and words are `Web/homestead/home.js`, furniture `rooms.js`, the phone's family
   `folk.js` (`Tools/art/folk_web.py`, from people.bytes). After changing any of them run `Tools/art/homestead.js`, which writes
   `home.json` and `pieces.bytes` for Unity.
-- **Still to come:** forging, the wedding, and folk about the meadow.
+- **Still to come:** the wedding, and folk about the meadow.
+
+## The Forge (`Assets/Luminar/Forge`, menus 6 and 34)
+
+Zak's plan and starter code, merged into the working game. Weapons are made from a kind, a material and a style, at the anvil in the
+Homestead's smithy, or in a test scene of its own (menu 34: an anvil, a straw man and three demons). A phone version with the same rules
+is `Web/homestead`; adding `?forge` to its address starts beside a finished smithy, with its own save.
+
+- **Kinds** (hit / units): Sword 13/2, Longsword 16/3, Spear 14/3, Axe 17/3, Bow 12/2 are the plan's; Hammer 18/4, Mace 15/3 and Bo staff
+  12/2 were added after it. All draft numbers, in one table (`LuminarForgeRules.Kinds`, the same as `Web/forge/rules.js`).
+- **Materials:** wood x0.60, rusty 0.92, iron 1.00, steel 1.08, rare 1.16, on the weapon's own hit only; then +3 a level and learned attack.
+- **Shapes:** three for each kind (falchion, flamberge, trident, morning star, shepherd's crook...). Shape, guard, wrap and pommel are
+  looks alone and free to change.
+- **One purse, one bag:** his gold, and materials carried like anything else (`timber`, `scrap_iron`, `iron`, `steel`, `forge_peak`; see
+  `gear.json`). He starts with two each of the first three. The stall in the same panel fills again each morning. Rare is never sold.
+- **Saved** as four flags, by id: `forge:own=`, `forge:held=`, `forge:stall=`, `forge:day=`.
+- **In a fight** only Swords can be equipped so far; the rest can be made and kept. With no forged sword in hand, combat is as it was.
+  Choosing another weapon in the menu puts the forged one by.
+- **Relics:** the six pieces of the Armor of God are in `LuminarForgeRelics` as given. The Sword of the Spirit has the rare sword's hit and
+  +12% critical, and can't be refitted. Nothing in the game awards it yet, and no test grant is shipped.
+- **Checks:** *Luminar > Run forge checks* (the supplied ones). Run outside Unity they pass, and 200 random runs of the stall and anvil
+  (12,000 steps) come out the same as the phone's.
+- **Models:** `Web/forge/arms.js`, written for Unity by `Tools/art/homestead.js` to `Resources/Forge/arms.bytes`. Placeholders, not final art.
+- **Not wired yet:** ways of fighting for the other seven kinds; the standing that moves the stall's prices (set by hand on the station);
+  where the rare material is found, and its name; the armour's buffs and livery. Shop and gift swords still add their old flat attack
+  (Iron Sword +11, Gideon's +12), so they hit harder than a forged one until they're moved onto the new scale.
 
 ## Ironhold Keep's war table: Lumenfyre (in place of Vanquish)
 

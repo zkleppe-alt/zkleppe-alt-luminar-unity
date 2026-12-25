@@ -2,7 +2,7 @@ using UnityEngine;
 
 public sealed class LuminarUsePoint : MonoBehaviour
 {
-    public enum ActionKind { Talk, Door, GuardianDoor, General, Ride, Find, Rest, Buy, Game, Enter, Sit, Lie, Mount, PickUp, Place, Take, Light, Open, Unlock, Kneel, Gate, Errand, Chore, Winch, Cart, Mirror }
+    public enum ActionKind { Talk, Door, GuardianDoor, General, Ride, Find, Rest, Buy, Game, Enter, Sit, Lie, Mount, PickUp, Place, Take, Light, Open, Unlock, Kneel, Gate, Errand, Chore, Winch, Cart, Mirror, Forge }
     public ActionKind action;
     public string label = "Villager";
     [Min(0.1f)] public float reach = 1.7f * LuminarScale.Tile; // core.js: default nearest check (tiles), in metres
@@ -50,6 +50,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
     public LuminarTide tide;               // Talk: a bell-post: ring the Tide Bell here and the tide turns
     public LuminarSteed recall;            // Talk: once said, this boat is rowed back round to her mooring
     public Transform warpTo;               // Enter: step through to this spot in the same scene (a cave mouth, the falls)
+    public LuminarForgeStation forge;        // Forge: an anvil and its material stall
     bool opened;
 
     public bool Visible => isActiveAndEnabled && !opened
@@ -72,6 +73,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
     public bool HandsFull => action == ActionKind.Place || action == ActionKind.Light;   // what E does with something in his hands
     public string Prompt => action == ActionKind.Ride ? "Ride the lift " + (liftTop ? "down" : "up")
         : action == ActionKind.Find ? "Look at " + label
+        : action == ActionKind.Forge ? "Use " + label
         : action == ActionKind.Rest ? "Rest at " + label
         : action == ActionKind.Buy ? $"Buy {label} ({price} gold)"
         : action == ActionKind.Game ? "Play " + label
@@ -149,6 +151,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
             else UnityEngine.SceneManagement.SceneManager.LoadScene(scene);
             return;
         }
+        if (action == ActionKind.Forge) { if (forge != null) forge.Open(actor); return; }
         if (action == ActionKind.Ride) { lift.Ride(actor, liftTop); return; }
         if (action == ActionKind.Sit || action == ActionKind.Lie)
         {

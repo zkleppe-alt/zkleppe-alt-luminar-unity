@@ -29,7 +29,7 @@ public static class LuminarHomesteadRules
         new Item { id = "stand", name = "Farm stand", w = 3, d = 2, cost = 40, note = "Sell what you've grown.", most = 2 },
         new Item { id = "mill", name = "Windmill", w = 6, d = 6, cost = 420, rank = 2, note = "Wheat and barley gathered within 30 m are worth half as much again.", most = 2, near = 30 },
         new Item { id = "stable", name = "Stable", w = 9, d = 6, cost = 260, rank = 1, note = "Your white charger lives here.", most = 1 },
-        new Item { id = "smithy", name = "Smithy", w = 8, d = 6, cost = 300, rank = 1, note = "Walk in. The forge is hot, and the anvil's yours.", most = 1 },
+        new Item { id = "smithy", name = "Smithy", w = 8, d = 6, cost = 300, rank = 1, note = "Walk in and forge your own weapons. A straw man stands ready.", most = 1 },
         new Item { id = "chapel", name = "Little chapel", w = 6, d = 9, cost = 500, rank = 3, note = "One bell, six pews, and a door that's never locked.", most = 1 },
         new Item { id = "glasshouse", name = "Glasshouse", w = 6, d = 4, cost = 380, rank = 3, note = "Everything in the fields within 15 m grows a quarter faster.", near = 15 },
         new Item { id = "field", cat = 1, name = "Field", w = 5, d = 5, cost = 15, note = "Sow it, water it, gather it.", solid = false, field = true },

@@ -17,7 +17,13 @@ public static class LuminarHomesteadArt
     static void Load()
     {
         if (meshes != null) return; meshes = new Dictionary<string, Mesh>(); var a = Resources.Load<TextAsset>("Homestead/pieces"); if (a == null) { Debug.LogWarning("[Luminar] Resources/Homestead/pieces.bytes is missing: the Homestead will be bare."); return; }
-        using (var r = new BinaryReader(new MemoryStream(a.bytes)))
+        var b = Read(a, meshes); if (b == null) return; foreach (var p in b.pieces) pieces[p.id] = p; kinds = b.beasts;
+    }
+    // a file of meshes (the forge's weapons are one as well: LuminarForgeArt)
+    public static void Meshes(TextAsset a, Dictionary<string, Mesh> into) => Read(a, into);
+    static Book Read(TextAsset a, Dictionary<string, Mesh> into)
+    {
+        Book book; using (var r = new BinaryReader(new MemoryStream(a.bytes)))
         {
             r.ReadBytes(4); int count = r.ReadInt32();
             for (int m = 0; m < count; m++)
@@ -25,11 +31,11 @@ public static class LuminarHomesteadArt
                 string name = Encoding.ASCII.GetString(r.ReadBytes(r.ReadUInt16())); int n = r.ReadInt32(), t = r.ReadInt32(); float lim = r.ReadSingle() / 32767f; var v = new Vector3[n]; var nn = new Vector3[n]; var uv = new Vector2[n]; var tri = new int[t];
                 for (int i = 0; i < n; i++) v[i] = new Vector3(r.ReadInt16(), r.ReadInt16(), r.ReadInt16()) * lim; for (int i = 0; i < n; i++) nn[i] = new Vector3(r.ReadSByte(), r.ReadSByte(), r.ReadSByte()) / 127f;
                 for (int i = 0; i < n; i++) uv[i] = LuminarHuntArt.Uv(new Color(r.ReadByte() / 255f, r.ReadByte() / 255f, r.ReadByte() / 255f)); for (int i = 0; i < t; i++) tri[i] = r.ReadUInt16();
-                var k = new Mesh { name = name, vertices = v, normals = nn, uv = uv, triangles = tri }; k.RecalculateBounds(); meshes[name] = k;
+                var k = new Mesh { name = name, vertices = v, normals = nn, uv = uv, triangles = tri }; k.RecalculateBounds(); into[name] = k;
             }
-            var b = JsonUtility.FromJson<Book>(Encoding.UTF8.GetString(r.ReadBytes(r.ReadInt32()))); foreach (var p in b.pieces) pieces[p.id] = p; kinds = b.beasts;
+            book = JsonUtility.FromJson<Book>(Encoding.UTF8.GetString(r.ReadBytes(r.ReadInt32())));
         }
-        LuminarHuntArt.Settle();
+        LuminarHuntArt.Settle(); return book;
     }
     public static Mesh MeshOf(string name) { Load(); return meshes.TryGetValue(name, out var m) ? m : null; }
     static Vector3 V(float[] a) => a != null && a.Length >= 3 ? new Vector3(a[0], a[1], a[2]) : Vector3.zero; static bool Has(float[] a) => a != null && a.Length >= 3;
@@ -48,7 +54,7 @@ public static class LuminarHomesteadArt
         {
             Load(); var q = R.Get(k); go = new GameObject(q.name); go.transform.SetParent(under, false); pieces.TryGetValue(k, out var p);
             if (q.field) { main = Part("Soil", MeshOf("soil")); return; } if (q.fruit != null) { main = Part(q.name, MeshOf($"fruit:{k}:{(ghost ? 4 : 0)}")); return; } if (q.path) return;
-            main = Part(q.name, MeshOf(k)); if (p == null) return; if (p.glow) Part("Windows", MeshOf(k + ":glow"), Glow); if (Has(p.spin)) { spin = Part("Sails", MeshOf(k + ":spin")).transform; spin.localPosition = V(p.spin); } if (Has(p.swing)) { swing = Part("Swing", MeshOf(k + ":swing")).transform; swing.localPosition = V(p.swing); }
+            main = Part(q.name, MeshOf(k)); if (k == "smithy") { Part("Patterns", MeshOf("smithy:patterns")); LuminarStrawMan.Make(go.transform, new Vector3(1.6f, 0.2f, 1.95f), !ghost); } if (p == null) return; if (p.glow) Part("Windows", MeshOf(k + ":glow"), Glow); if (Has(p.spin)) { spin = Part("Sails", MeshOf(k + ":spin")).transform; spin.localPosition = V(p.spin); } if (Has(p.swing)) { swing = Part("Swing", MeshOf(k + ":swing")).transform; swing.localPosition = V(p.swing); }
             for (int i = 0; p.lights != null && i + 3 < p.lights.Length; i += 4) lights.Add(new Vector4(p.lights[i], p.lights[i + 1], p.lights[i + 2], p.lights[i + 3])); if (Has(p.flame)) { flame = true; flameAt = V(p.flame); } if (Has(p.smoke)) { smoke = true; smokeAt = V(p.smoke); }
         }
         MeshFilter Part(string n, Mesh m, Material mat = null) => LuminarHuntArt.Put(n, go.transform, m, mat).GetComponent<MeshFilter>();

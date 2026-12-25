@@ -40,6 +40,7 @@ public static class LuminarGear
     public static void Wear(string id)
     {
         var it = Get(id); if (it == null || !Owns(id)) return;
+        if (it.slot == "weapon") LuminarForgeLoadout.PutBy();   // one sword in his hand at a time
         LuminarStory.Flags.RemoveWhere(f => f.StartsWith("wear:" + it.slot + "="));
         LuminarStory.Flags.Add("wear:" + it.slot + "=" + id);
     }
@@ -50,16 +51,18 @@ public static class LuminarGear
     {
         var it = Get(id); if (it == null) return;
         LuminarStory.Flags.Add("own:" + id);
+        if (it.slot == "weapon" && LuminarForgeLoadout.Forged) return;   // his own make stays in his hand; the gift is in the menu when he wants it
         if (Score(it) > Score(Get(Worn(it.slot)))) Wear(id);
     }
     public static IEnumerable<Item> OwnedIn(string slot) { foreach (var i in D.items) if (i.slot == slot && i.kind == "gear" && Owns(i.id)) yield return i; }
 
-    // what the worn pieces add up to
+    // what the worn pieces add up to (a weapon only while it's in his hand: a forged one is counted by the forge's rule instead)
+    static bool Laid(string slot) => slot == "weapon" && LuminarForgeLoadout.Forged;
     public static int Atk => Sum(i => i.atk);
     public static int Def => Sum(i => i.defence);
     public static int Hp => Sum(i => i.hp);
-    public static float Crit { get { float c = 0f; foreach (var s in D.slots) { var i = Get(Worn(s) ?? ""); if (i != null) c += i.crit; } return c; } }
-    static int Sum(Func<Item, int> f) { int n = 0; foreach (var s in D.slots) { var i = Get(Worn(s) ?? ""); if (i != null) n += f(i); } return n; }
+    public static float Crit { get { float c = 0f; foreach (var s in D.slots) { if (Laid(s)) continue; var i = Get(Worn(s) ?? ""); if (i != null) c += i.crit; } return c; } }
+    static int Sum(Func<Item, int> f) { int n = 0; foreach (var s in D.slots) { if (Laid(s)) continue; var i = Get(Worn(s) ?? ""); if (i != null) n += f(i); } return n; }
 
     // an earlier save: the generals' gifts were flags that simply added up; now they are gear, and worn
     static readonly (string flag, string id)[] Old = {

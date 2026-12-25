@@ -42,10 +42,12 @@ public sealed partial class LuminarKnight : MonoBehaviour
     string feedback = "";
 
     public LuminarHunt Hunt { get; private set; }   // his bow, and the hunt
+    public LuminarForgeLoadout forgeLoadout;         // what he has made at a forge, and which of it is in his hand (none: the old way of fighting, unchanged)
 
     void Awake()
     {
         Hunt = GetComponent<LuminarHunt>(); if (Hunt == null && GetComponent<LuminarInteractor>() != null) Hunt = gameObject.AddComponent<LuminarHunt>();
+        if (forgeLoadout == null) forgeLoadout = GetComponent<LuminarForgeLoadout>(); if (forgeLoadout == null && GetComponent<LuminarInteractor>() != null) forgeLoadout = gameObject.AddComponent<LuminarForgeLoadout>();
         motor = GetComponent<CharacterController>();
         Health = GetComponent<LuminarHealth>();
         Main = this;
@@ -234,13 +236,17 @@ public sealed partial class LuminarKnight : MonoBehaviour
                 return;
             }
         }
-        if (!boss && !claw) { feedback = "Miss"; return; }
+        LuminarStrawMan straw = null; if (!boss && !claw) foreach (var m in LuminarStrawMan.Live) if (InSwordArc(m.transform, out _)) straw = m;   // nobody but the straw man
+        if (!boss && !claw && straw == null) { feedback = "Miss"; return; }
 
-        int damage = Mathf.Max(1, attack + Random.Range(-2, 3));            // combat.js: light x1.0, jitter -2 to +2
-        bool crit = punishReady || Random.value < 0.06f + LuminarSkills.Sum(b => b.crit) + LuminarGear.Crit + LuminarMeals.Crit;   // base crit + Keen Edge, Battle Fury...
+        bool forged = forgeLoadout != null && forgeLoadout.Equipped != null;   // a sword of his own making: its metal, then his level and learning (LuminarForgeRules)
+        int damage = Mathf.Max(1, Mathf.RoundToInt((forged ? forgeLoadout.Clean : attack) + Random.Range(-2, 3)));            // combat.js: light x1.0, jitter -2 to +2
+        float chance = 0.06f + LuminarSkills.Sum(b => b.crit) + LuminarGear.Crit + LuminarMeals.Crit; if (forged) chance = LuminarForgeRules.CritChance(chance, forgeLoadout.SpiritEquipped);
+        bool crit = punishReady || Random.value < chance;   // base crit + Keen Edge, Battle Fury...
         if (crit) damage = Mathf.RoundToInt(damage * (1.8f + LuminarSkills.Sum(b => b.critMult)));
         if (counterReady) damage = Mathf.RoundToInt(damage * (1f + LuminarSkills.Sum(b => b.counter)));   // Counter, after a parry
         punishReady = counterReady = false;
+        if (straw != null) { straw.Struck(damage, transform.forward); feedback = $"The straw man: {damage}"; return; }
 
         if (boss && (!claw || bossDistance <= clawDistance))
         {

@@ -55,6 +55,13 @@ add("potion", POT["potion"]["name"].replace("Potion", "Draught"), "", SHOP["poti
 add("bread", SHOP["bread"]["name"], "", SHOP["bread"]["price"], note="+15 health", kind="food", heal=15, sold="inn,store")
 add("greaterPotion", "Greater Healing Draught", "", SHOP["greaterPotion"]["price"], note="+100 health", kind="potion", heal=100, sold="store")
 add("elixir", POT["elixir"]["name"], "", SHOP["elixir"]["price"], note="all your health", kind="potion", heal=9999, sold="store")
+# the forge's materials (Zak's plan, Dec 2026): bought and sold at the anvil's own stall, not in the shops; forge_peak is only ever found
+for (id_, name, note) in [("timber", "Timber", "for the forge: wood"), ("scrap_iron", "Scrap iron", "for the forge: rusty, but it'll serve"), ("iron", "Iron", "for the forge"),
+                          ("steel", "Steel", "for the forge"), ("forge_peak", "Rare material", "for the forge: found, never sold")]:
+    add(id_, name, "", 0, note=note, kind="raw")
+# what was added to gear.json since by other hands (the hunt's bow, meat and pantry) stays
+GEAR = os.path.join(ROOT, "Assets", "Luminar", "Resources", "Story", "gear.json"); mine = {i["id"] for i in items}
+items += [i for i in json.load(open(GEAR, encoding="utf-8"))["items"] if i["id"] not in mine]
 json.dump(dict(items=items, slots=["weapon", "shield", "helm", "body", "legs", "hands", "cloak", "ring", "bow"]),
           open(os.path.join(ROOT, "Assets", "Luminar", "Resources", "Story", "gear.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print(len(items), "items")
