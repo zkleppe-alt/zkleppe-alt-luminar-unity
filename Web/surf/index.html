@@ -28,17 +28,17 @@
   #bStall { right: 0; bottom: 70px; background: rgba(224,86,58,.35); }
   #bGrab { right: 130px; bottom: 70px; background: rgba(90,160,240,.35); }
   #bTrick { right: 60px; bottom: 118px; background: rgba(255,200,74,.35); }
-  #menu, #res { position: fixed; inset: 0; background: rgba(6,18,30,.94); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; overflow-y: auto; padding: max(18px, env(safe-area-inset-top)) 16px 30px; box-sizing: border-box; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+  #menu, #res { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(6,18,30,.94); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; overflow-y: auto; padding: max(18px, env(safe-area-inset-top)) 16px 30px; box-sizing: border-box; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
   h1 { font-size: 26px; margin: 6px 0 2px; color: #fff2c8; } h2 { font-size: 15px; margin: 14px 0 6px; color: #9fc4dc; font-weight: 600; }
-  .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 640px; }
-  .opt { padding: 10px 14px; border-radius: 8px; background: #17344a; border: 2px solid #2b5672; font-size: 15px; color: #eef4fa; min-width: 120px; text-align: center; }
+  .row { display: flex; flex-wrap: wrap; justify-content: center; max-width: 640px; }
+  .opt { margin: 4px; padding: 10px 14px; border-radius: 8px; background: #17344a; border: 2px solid #2b5672; font-size: 15px; color: #eef4fa; min-width: 120px; text-align: center; }
   .opt.sel { border-color: #ffd75a; background: #2a4458; } .opt small { display: block; font-size: 11px; color: #9fb6c8; margin-top: 3px; }
   .go { margin-top: 18px; padding: 14px 40px; font-size: 20px; font-weight: 800; border-radius: 10px; background: #ffd75a; color: #10202e; border: 0; }
   .help { max-width: 620px; font-size: 13px; color: #c9d8e4; line-height: 1.5; }
   .help b { color: #fff2c8; }
   table { border-collapse: collapse; margin: 8px 0; font-size: 15px; } td { padding: 4px 10px; } tr.you td { color: #ffd75a; font-weight: 700; }
   #pause { position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); pointer-events: auto; padding: 6px 10px; border-radius: 8px; background: rgba(3,12,22,.72); font-size: 13px; }
-  #rotate { position: fixed; inset: 0; background: #0c1c2a; display: none; align-items: center; justify-content: center; text-align: center; font-size: 18px; padding: 30px; z-index: 9; }
+  #rotate { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #0c1c2a; display: none; align-items: center; justify-content: center; text-align: center; font-size: 18px; padding: 30px; z-index: 9; }
   @media (orientation: portrait) and (max-width: 700px) { #rotate.need { display: flex; } }
 </style>
 </head>
