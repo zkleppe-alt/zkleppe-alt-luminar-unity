@@ -102,7 +102,7 @@ public sealed class LuminarHunt : MonoBehaviour
         bool can = Out && free && !knight.IsDodging, press = can && ((m != null && m.leftButton.wasPressedThisFrame && orbit != null && orbit.MouseWasLocked) || (g != null && g.rightTrigger.wasPressedThisFrame));
         bool hold = (m != null && m.leftButton.isPressed) || (g != null && g.rightTrigger.isPressed), ease = (m != null && m.rightButton.wasPressedThisFrame) || (g != null && g.leftShoulder.wasPressedThisFrame);
         cool = Mathf.Max(0f, cool - dt);
-        if (press && cool <= 0f) { if (Arrows <= 0) LuminarJournal.Toast("Your quiver is empty. Pick up shafts, or buy a sheaf at an inn or a store."); else { holding = true; held = 0f; LuminarHuntSound.Play("draw", 0.5f); } }
+        if (press && cool <= 0f) { if (Arrows <= 0) LuminarJournal.Toast("Your quiver is empty. Pick up shafts, or buy a sheaf at an inn or a store."); else { holding = true; held = 0f; if (zoom < 0.2f && orbit != null) orbit.Level(); LuminarHuntSound.Play("draw", 0.5f); } }
         if (holding && (!can || ease)) { holding = false; held = 0f; }
         else if (holding && !hold) { holding = false; if (held >= 0.22f) Loose(); held = 0f; }
         if (holding) { held += dt; Draw = 1f - Mathf.Pow(1f - Mathf.Min(1f, held / (float)R.Full), 1.7f); } else Draw *= Mathf.Exp(-18f * dt);

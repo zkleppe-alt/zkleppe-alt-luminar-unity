@@ -21,6 +21,7 @@ public sealed class LuminarOrbit : MonoBehaviour
     public Vector3 Forward => Quaternion.Euler(pitch + sway.y + kick, yaw + sway.x, 0f) * Vector3.forward;
     public float Back => actualDistance;   // how far behind him the camera stands
     public void Kick(float degrees) => kick = degrees;
+    float levelling; public void Level() => levelling = 0.35f;   // as he draws, the view lifts from the ground at his feet to what's ahead (or every shaft would go into the turf)
     float Low => Mathf.Lerp(0.02f, -0.62f, aim > 0.01f ? 1f : 0f) * Mathf.Rad2Deg;   // with the bow up he can look up too
 
     float yaw, pitch, actualDistance;
@@ -69,6 +70,7 @@ public sealed class LuminarOrbit : MonoBehaviour
             yaw += Curve(stick.x) * 3.4f * Mathf.Rad2Deg * Time.deltaTime * fine;
             pitch -= Curve(stick.y) * 1.5f * Mathf.Rad2Deg * Time.deltaTime * fine;
         }
+        if (levelling > 0f) { levelling -= Time.deltaTime; if (pitch > 3f) pitch = Mathf.Lerp(pitch, 3f, 1f - Mathf.Exp(-9f * Time.deltaTime)); }
         if (aim > 0.01f || pitch >= 0.02f * Mathf.Rad2Deg) pitch = Mathf.Clamp(pitch, Low, 1.3f * Mathf.Rad2Deg);
         else pitch = Mathf.MoveTowards(pitch, 0.02f * Mathf.Rad2Deg, 90f * Time.deltaTime);   // the bow is down: ease back to the usual view
     }
