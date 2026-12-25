@@ -53,7 +53,8 @@ public static class LuminarSkills
 
     public static int Spent { get { int n = 0; foreach (var b in Everything) foreach (var x in b.nodes) if (Has(x.id)) n += x.cost; return n; } }
     public static int Points(LuminarKnight k) => k == null ? 0 : Mathf.Max(0, (k.level - 1) + BonusPoints - Spent);
-    public static int BonusPoints => 0;
+    // points earned outside the levels: one for each flag "sp:<what>" (the surf's Golden Barrel and Narrow Way, once each)
+    public static int BonusPoints { get { int n = 0; foreach (var f in LuminarStory.Flags) if (f.StartsWith("sp:")) n++; return n; } }
 
     // the sum of one bonus over every skill learned
     public static float Sum(Func<Bonus, float> f)

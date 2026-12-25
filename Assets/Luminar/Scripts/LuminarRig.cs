@@ -9,7 +9,7 @@ using UnityEngine;
 //   swings a limb toward the body's right.
 public sealed class LuminarRig : MonoBehaviour
 {
-    public enum Pose { Stand, Sit, SitGround, Lie, Work, Ride }   // Ride: astride a horse (the joust's riders), lance couched under the right arm
+    public enum Pose { Stand, Sit, SitGround, Lie, Work, Ride, Surf, Paddle }   // Ride: astride a horse (the joust's riders), lance couched under the right arm
     public Pose pose = Pose.Stand;          // villagers: what they do when they're not walking
     public float seatHeight = 0.45f;
     public bool elder;                      // a stoop and a shorter step
@@ -132,6 +132,8 @@ public sealed class LuminarRig : MonoBehaviour
     void FolkPose(float speed, float dt)
     {
         if (pose == Pose.Ride) { RideFolk(); return; }
+        if (pose == Pose.Surf) { SurfFolk(); return; }
+        if (pose == Pose.Paddle) { PaddleFolk(); return; }
         if (speed > 0.25f) { Locomotion(speed, dt, false); CapeFollow(speed); return; }
         switch (pose)
         {
@@ -358,6 +360,30 @@ public sealed class LuminarRig : MonoBehaviour
         Set(B.ArmR, -14f, 0f, 22f); Set(B.ForeR, -78f, 0f, -10f);      // the lance, couched
         Set(B.Spine, 10f + rideBob * 40f);
         CapeFollow(10f);
+    }
+
+    // on a surfboard: side-on, knees bent, arms out for balance (crouch deepens it: stalling, in the barrel); and lying on
+    // the board paddling, arms going round
+    public float surfCrouch;
+    void SurfFolk()
+    {
+        float c = Mathf.Clamp01(surfCrouch);
+        hipsPosTgt = new Vector3(hipsRest.x, hipsRest.y - 0.12f - 0.18f * c, hipsRest.z);
+        Set(B.ThighL, -30f - 35f * c, 0f, -18f); Set(B.ThighR, -30f - 35f * c, 0f, 18f);
+        Set(B.ShinL, 45f + 50f * c); Set(B.ShinR, 45f + 50f * c);
+        Set(B.FootL, -12f); Set(B.FootR, -12f);
+        Set(B.ArmL, -10f, 0f, -70f + 10f * Mathf.Sin(t * 2f)); Set(B.ArmR, -10f, 0f, 70f + 10f * Mathf.Sin(t * 2.3f));
+        Set(B.ForeL, -15f); Set(B.ForeR, -15f);
+        Set(B.Spine, 14f + 18f * c); Set(B.Head, -10f - 10f * c);
+        CapeFollow(6f);
+    }
+    void PaddleFolk()   // (the surf lays the whole body face down on the board; here the arms go round, the legs lie straight)
+    {
+        hipsPosTgt = hipsRest;
+        Set(B.ThighL, 0f, 0f, -4f); Set(B.ThighR, 0f, 0f, 4f); Set(B.ShinL, 8f); Set(B.ShinR, 8f); Set(B.FootL, 40f); Set(B.FootR, 40f);
+        float a = t * 5f;
+        Set(B.ArmL, -90f + 80f * Mathf.Sin(a), 0f, -12f); Set(B.ArmR, -90f - 80f * Mathf.Sin(a), 0f, 12f);
+        Set(B.ForeL, -10f); Set(B.ForeR, -10f); Set(B.Spine, -12f); Set(B.Head, -30f);
     }
 
     void CapeFollow(float speed)

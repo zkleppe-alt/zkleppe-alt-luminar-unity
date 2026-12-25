@@ -1084,6 +1084,29 @@ The browser game's shop, smith and inn rules and prices (`systems.json`: EQUIP, 
   - Ash-Mary in Hellgate still sells her draughts through her talk.
 - **Not yet:** the gear doesn't change how the knight looks. KLK's light and heavy weapons and their specials (Holy Slash, Earthshaker…) are kept in the data for the combat revamp. The 3D game's town armour sets and skill-tree sets, the tonics, the stylist and Reuben are still to come.
 
+## The surf: Saltmere Point (`LuminarSurf`, `LuminarSurfRules`, menu 33)
+
+Talk to **Surfer Zeb** on Saltmere's Long Pier and paddle out: the scene `SaltmerePoint` (rebuild menu 33, then menu 6 so Zeb
+sends you there and the pier has its way back). A set is five waves; each gets bigger, and the last is always hollow.
+
+- **Lineup:** tap RIDE (Space, left mouse, pad Ⓐ) to paddle: fill the meter past the line before the swell stands, or it rolls under you.
+  STALL at the very start of a lineup ends the set.
+- **Pop up:** tap RIDE as the marker reaches the bright green (a clean drop starts you fast; a late one wobbles).
+- **Ride:** the stick points the board, right is down the line, up is up the face. Drop for speed, climb to the lip, snap back.
+  Bottom turns, snaps off the lip and cutbacks (turn back toward the curl when you're out on the shoulder) score themselves.
+- **Air:** go up through the lip fast and you fly: RIDE spins 180°, hold STALL (Shift, right mouse, pad Ⓑ) to grab; land facing down the line.
+- **Barrel:** on hollow waves hold STALL near the curl and let the lip throw over you; ride out the end for The Narrow Way.
+- Tricks gather into a combo that banks after a short pause. A wipeout (fall behind the curl, over-rotate) loses what isn't banked.
+
+**Changed from the browser** (it was too easy to farm): the same move again in one combo scores a third as much each time,
+the combo's multiplier now counts *different* moves (3 kinds ×2, 5 ×3, all 7 ×5), speed in the pocket scores 5 a second, not 14,
+and the skill point for the Golden Barrel and the Narrow Way comes once each, not every set. A bot (`Tools/story/surf_odds_check.cs`)
+that only pumps up and down the face perfectly lands Silver or Gold; the Narrow Way needs airs and barrels.
+
+Tiers: Driftwood (25 gold), Bronze Conch 1200 (60), Silver Curl 2200 (120), Golden Barrel 3500 (250, +1 skill point once),
+The Narrow Way 5200 (400, +1 skill point once). Flags: `surf:best:<score>`, `surf:tier:<n>`, `sp:surf:golden`, `sp:surf:narrow`
+(any `sp:` flag now adds a skill point). Untested in Unity.
+
 ## The steeplechase: the King's Tourney, four courses (`LuminarRace`, `LuminarRaceRules`, menu 32)
 
 The browser's race.js, remade to be winnable. In the browser, the rivals on the Royal Park ran at or above your top speed, so only a near-perfect rider ever won. There are four courses in one scene: each town's horse-master sends you out, and the grounds are laid for that course when the scene wakes. See `Tools/dungeons/racecourses.png`.
@@ -1289,7 +1312,7 @@ Checked against both on Dec 24, 2026. The world, the ten towns, every dungeon, n
 - **Pastimes and mini-games:**
   - the lyre's songwriter and songbook (the lyre and the bard's hymns are in); campfires, the hunt and cooking;
   - Stormgate's Lumenfyre pavilion and the Lumenfyre Cup (the game is at every inn and Ironhold's war table now);
-  - the lists' other contests (duel, melee, the Grand Tournament; the joust is in), and Saltmere's surf (the steeplechase is in).
+  - the lists' other contests (duel, melee, the Grand Tournament; the joust, the steeplechase and the surf are in).
 - **The Tower School:** Mario's lessons (Greek, Church History) and the Spear of Phineas; the full Bible reader, the library and codex.
 - **The after-game:**
   - Sir Aldric at home; the Demon Hunt, the bounties and the Pretender King;
