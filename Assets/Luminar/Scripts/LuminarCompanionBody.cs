@@ -50,6 +50,7 @@ public sealed class LuminarCompanionBody : MonoBehaviour
         else if (line == "grace") Bird();
         else if (line == "steadfast") { if (form < 2) Turtle(); else Dragon(); }
         else Unicorn();
+        if (form == 2 && LuminarStory.Flags.Contains("barding:seraph") && LuminarStory.Flags.Contains("barding:wear")) Barding();
         float s = Scale(line, form);
         body.localScale = Vector3.one * s;
         bodyRest = body.localPosition;
@@ -189,6 +190,31 @@ public sealed class LuminarCompanionBody : MonoBehaviour
         tail = G("Tail", body, new Vector3(0, 1.22f, -0.84f));
         P(PrimitiveType.Capsule, tail, new Vector3(0, -0.3f, -0.12f), new Vector3(0.14f, 0.38f, 0.14f), mane, new Vector3(-25, 0, 0));
         Saddle(new Vector3(0, 1.34f, 0f), H("#2a4a8a"));
+    }
+
+    // Seraph's Pet Barding (the King's prize for the Royal Park's record): a caparison of white edged in gold down either flank,
+    // a gold breast-band, and two small white wings at the saddle (not on the Great Dove, who has her own)
+    public static bool Barded(int form) => form == 2 && LuminarStory.Flags.Contains("barding:seraph") && LuminarStory.Flags.Contains("barding:wear");
+    void Barding()
+    {
+        Color whiteC = H("#f6f4ee"), goldC = H("#e2b84a");
+        float y = line == "faithful" ? 0.86f : line == "grace" ? 1.1f : line == "steadfast" ? 0.75f : 1.02f, half = line == "steadfast" ? 0.62f : line == "grace" ? 0.42f : 0.34f;
+        float len = line == "steadfast" ? 1.6f : line == "unicorn" ? 1.5f : 1.3f, z = line == "steadfast" ? -0.2f : -0.05f;
+        foreach (int sd in new[] { -1, 1 })
+        {
+            P(PrimitiveType.Cube, body, new Vector3(sd * half, y - 0.08f, z), new Vector3(0.03f, 0.46f, len), whiteC);
+            P(PrimitiveType.Cube, body, new Vector3(sd * (half + 0.005f), y - 0.32f, z), new Vector3(0.035f, 0.07f, len + 0.02f), goldC);
+            P(PrimitiveType.Cube, body, new Vector3(sd * (half + 0.005f), y + 0.14f, z), new Vector3(0.035f, 0.05f, len + 0.02f), goldC);
+        }
+        P(PrimitiveType.Cube, body, new Vector3(0, y + 0.05f, z + len / 2f), new Vector3(half * 2f, 0.08f, 0.04f), goldC);
+        if (line != "grace")
+            foreach (int sd in new[] { -1, 1 })
+            {
+                var w = G(sd < 0 ? "Seraph Wing L" : "Seraph Wing R", body, new Vector3(sd * (half - 0.05f), y + 0.3f, z - 0.15f));
+                w.localEulerAngles = new Vector3(-20f, sd * 25f, sd * -35f);
+                P(PrimitiveType.Sphere, w, new Vector3(sd * 0.22f, 0.12f, -0.05f), new Vector3(0.5f, 0.06f, 0.26f), whiteC);
+                P(PrimitiveType.Sphere, w, new Vector3(sd * 0.4f, 0.22f, -0.12f), new Vector3(0.3f, 0.05f, 0.18f), whiteC);
+            }
     }
 
     void Saddle(Vector3 at, Color cloth)

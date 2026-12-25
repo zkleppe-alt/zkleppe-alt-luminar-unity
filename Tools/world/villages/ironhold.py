@@ -149,6 +149,7 @@ v.folk("Keziah", "peasantF", "The Great Anvil", near=(-12.0, 20.0), face_to=(-6,
 v.folk("Micah", "child", "The Deepcut", near=(74.0, 31.0), face_to=(84, 38), lines=[
     "I dared Asa to touch the grate on the Deepcut. He said it was warm!", "And there’s a light in there, way back. Nobody lights it. Nobody goes in."],
     after=["Brother Tubal showed me how he counted in the cage. Three knocks for a morning. I can do it too."])
+v.folk("Horsemaster Joab", "soldier", "The East Gate", near=(100.0, 17.0), face_to=(120, 14), work=True, lines=["The Moor Chase is three laps of the high moor, over the old walls. Not for the faint of heart."])
 v.folk("Gate-warden Ezer", "soldier", "The East Gate", near=(88.5, 9.0), face_to=(120, 14), lines=["Ironhold. Mind the carts, and keep out of the Deepcut.", "Halt — ah, just you, knight. The roads grow thick with demons of late."], work=True)
 v.folk("A smith at the anvil", "peasant", "The Great Anvil", near=(-3.0, 12.0), face_to=(-6, 14), lines=["The forge never cools in Ironhold.", "Need your blade reforged? See the Master Smith at the Great Forge."], work=True)
 v.folk("A guard of the keep", "soldier", "The Bailey Gate", near=(-2.5, 53.5), face_to=(-6, 40), lines=["We hold the heart of the realm here.", "The Warden sees no one before the bell. After the bell — still no one, mostly."], work=True)

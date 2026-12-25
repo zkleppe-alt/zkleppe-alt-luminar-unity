@@ -38,7 +38,7 @@ public static class LuminarRaceRules
         public readonly List<float> x = new List<float>(), z = new List<float>(), dist = new List<float>(), rad = new List<float>();
         public float len, width = 11f, takeoff = 2.9f; public int laps = 3;
         public (float d, string kind)[] jumps;
-        public (float x, float z, float r) pond;
+        public (float x, float z, float r) pond; public (float x, float z, float r)[] ponds;
         public (float x, float z, float ang, int i) At(float d)
         {
             d = ((d % len) + len) % len; int lo = 0, hi = x.Count;
@@ -47,15 +47,43 @@ public static class LuminarRaceRules
             return (x[lo] + (x[nx] - x[lo]) * t, z[lo] + (z[nx] - z[lo]) * t, (float)Math.Atan2(z[nx] - z[lo], x[nx] - x[lo]), lo);
         }
     }
-    static readonly float[,] RoyalPark = { { 620, 1560 }, { 1080, 1620 }, { 1480, 1500 }, { 1600, 1160 }, { 1440, 840 }, { 1060, 760 }, { 700, 840 }, { 500, 1160 } };
-    public static Course RoyalParkCourse()
+    // ---------- the four courses (the browser's SC.courses, in metres: 0.12 m a course unit) ----------
+    public sealed class CourseDef
     {
-        var c = new Course(); const float S = 0.12f, cx = 1050f, cz = 1180f; int n = RoyalPark.GetLength(0);
+        public string key, name, feel, town, sky, meadow, turf, place, gate; public int laps, tier; public float widthU, par;
+        public float[,] pts; public (float f, string kind)[] jumps; public (float x, float z, float r)[] ponds; public string[] trees; public Race[] races;
+    }
+    public static readonly CourseDef[] Courses = {
+        new CourseDef { key = "hearthvale", name = "The Hearthvale Steeplechase", feel = "meadows and apple orchards", town = "cottages", place = "Hearthvale", gate = "The Racecourse Gate (Hearthvale)", laps = 2, tier = 1, widthU = 84,
+            pts = new float[,] { { 520, 1660 }, { 1080, 1720 }, { 1540, 1600 }, { 1740, 1240 }, { 1600, 820 }, { 1240, 600 }, { 860, 720 }, { 700, 1060 }, { 400, 980 }, { 300, 1320 } },
+            jumps = new[] { (0.07f, "hedge"), (0.2f, "water"), (0.33f, "rails"), (0.47f, "hedge"), (0.62f, "ditch"), (0.78f, "hedge"), (0.9f, "water") },
+            ponds = new[] { (1180f, 1180f, 110f), (600f, 540f, 70f) }, trees = new[] { "oak", "apple", "oak", "birch" }, sky = "#c8e0f0", meadow = "#4e9a4e", turf = "#8ab45a" },
+        new CourseDef { key = "ironhold", name = "The Ironhold Moor Chase", feel = "stone walls on the high moor", town = "keep", place = "Ironhold", gate = "The Racecourse Gate (Ironhold)", laps = 3, tier = 2, widthU = 80,
+            pts = new float[,] { { 640, 1480 }, { 1020, 1560 }, { 1380, 1460 }, { 1500, 1160 }, { 1340, 880 }, { 1100, 960 }, { 900, 760 }, { 640, 720 }, { 500, 960 }, { 540, 1240 } },
+            jumps = new[] { (0.08f, "wall"), (0.26f, "ditch"), (0.44f, "wall"), (0.62f, "rails"), (0.8f, "wall") },
+            ponds = new[] { (1060f, 1240f, 90f) }, trees = new[] { "fir", "fir", "gorse", "fir" }, sky = "#b8c0cc", meadow = "#5a7a4a", turf = "#7a9a5a" },
+        new CourseDef { key = "dusthaven", name = "The Dusthaven Sand Mile", feel = "two long drags across the dunes", town = "domes", place = "Dusthaven", gate = "The Racecourse Gate (Dusthaven)", laps = 2, tier = 3, widthU = 86,
+            pts = new float[,] { { 220, 1330 }, { 900, 1420 }, { 1580, 1380 }, { 1880, 1180 }, { 1740, 860 }, { 1100, 760 }, { 420, 820 }, { 140, 1060 } },
+            jumps = new[] { (0.1f, "brush"), (0.26f, "water"), (0.4f, "brush"), (0.6f, "ditch"), (0.76f, "brush"), (0.9f, "water") },
+            ponds = new[] { (1050f, 1090f, 140f) }, trees = new[] { "cactus", "palm", "cactus", "scrub" }, sky = "#f0dcb0", meadow = "#e0c890", turf = "#c8a068" },
+        new CourseDef { key = "stormgate", name = "The Royal Park", feel = "wide and fast round the royal park", town = "city", place = "Stormgate", gate = "The Royal Park Gate (Stormgate)", laps = 3, tier = 4, widthU = 90,
+            pts = new float[,] { { 620, 1560 }, { 1080, 1620 }, { 1480, 1500 }, { 1600, 1160 }, { 1440, 840 }, { 1060, 760 }, { 700, 840 }, { 500, 1160 } },
+            jumps = new[] { (0.1f, "hedge"), (0.3f, "rails"), (0.5f, "water"), (0.7f, "hedge"), (0.88f, "rails") },
+            ponds = new[] { (1050f, 1180f, 130f) }, trees = new[] { "topiary", "oak", "banner", "topiary" }, sky = "#d0e0f4", meadow = "#5aa25a", turf = "#9ac46a" } };
+    public static CourseDef Def(string key) { foreach (var d in Courses) if (d.key == key) return d; return Courses[Courses.Length - 1]; }
+
+    public static Course RoyalParkCourse() => Build(Def("stormgate"));
+    public static Course Build(CourseDef def)
+    {
+        var c = new Course(); const float S = 0.12f; var pts = def.pts; int n = pts.GetLength(0);
+        float minX = 1e9f, maxX = -1e9f, minZ = 1e9f, maxZ = -1e9f;
+        for (int i = 0; i < n; i++) { minX = Math.Min(minX, pts[i, 0]); maxX = Math.Max(maxX, pts[i, 0]); minZ = Math.Min(minZ, pts[i, 1]); maxZ = Math.Max(maxZ, pts[i, 1]); }
+        float cx = (minX + maxX) / 2f, cz = (minZ + maxZ) / 2f;
         for (int i = 0; i < n; i++)
             for (int k = 0; k < 24; k++)
             {
                 float t = k / 24f, t2 = t * t, t3 = t2 * t;
-                float P(int j, int a) => RoyalPark[((i + j) % n + n) % n, a];
+                float P(int j, int a) => pts[((i + j) % n + n) % n, a];
                 float X(int a) => 0.5f * ((2 * P(0, a)) + (-P(-1, a) + P(1, a)) * t + (2 * P(-1, a) - 5 * P(0, a) + 4 * P(1, a) - P(2, a)) * t2 + (-P(-1, a) + 3 * P(0, a) - 3 * P(1, a) + P(2, a)) * t3);
                 c.x.Add((X(0) - cx) * S); c.z.Add(-(X(1) - cz) * S);   // (the browser's y runs down the screen: north is -y)
             }
@@ -71,8 +99,12 @@ public static class LuminarRaceRules
             r[i] = ar < 1e-6f ? 1e6f : ab * bc * ca / (4f * ar);
         }
         for (int i = 0; i < N; i++) { float m = 1e6f; for (int j = 0; j <= 6; j++) m = Math.Min(m, r[(i + j) % N]); c.rad.Add(m); }
-        c.jumps = new[] { (0.1f * c.len, "hedge"), (0.3f * c.len, "rails"), (0.5f * c.len, "water"), (0.7f * c.len, "hedge"), (0.88f * c.len, "rails") };
-        c.pond = ((1050f - cx) * S, -(1180f - cz) * S, 130f * S);
+        c.width = def.widthU * S + 0.2f; c.laps = def.laps;
+        c.jumps = new (float, string)[def.jumps.Length];
+        for (int i = 0; i < def.jumps.Length; i++) c.jumps[i] = (def.jumps[i].f * c.len, def.jumps[i].kind);
+        c.ponds = new (float, float, float)[def.ponds.Length];
+        for (int i = 0; i < def.ponds.Length; i++) c.ponds[i] = ((def.ponds[i].x - cx) * S, -(def.ponds[i].z - cz) * S, def.ponds[i].r * S);
+        c.pond = c.ponds[0];
         return c;
     }
     static float Dist(Course c, int a, int b) => (float)Math.Sqrt((c.x[b] - c.x[a]) * (c.x[b] - c.x[a]) + (c.z[b] - c.z[a]) * (c.z[b] - c.z[a]));
@@ -96,6 +128,14 @@ public static class LuminarRaceRules
         new Race("The Novice Plate", "For riders new to the park. Three laps, five fences, and a kindly field.", new[] { 15.2f, 15.8f, 16.4f }, 80, 40, 20, 40),
         new Race("The King's Cup", "The great race of the year. The best horses in the realm, and the King watching.", new[] { 16.9f, 17.5f, 18.1f }, 250, 140, 75, 100) };
     public static float[] RivalPace = Races[0].pace;
+    // each town's course has its own race; the Royal Park has the Novice Plate and the King's Cup (above)
+    public static Race[] RacesFor(string key) =>
+        key == "hearthvale" ? new[] { new Race("The Hearthvale Steeplechase", "Two laps of the vale: hedges, a ditch, and the water twice. A friendly field of farm horses.", HearthvalePace, 50, 25, 12, 30) } :
+        key == "ironhold" ? new[] { new Race("The Ironhold Moor Chase", "Three laps of the high moor, over the old stone walls. The miners' ponies are tougher than they look.", IronholdPace, 90, 45, 22, 50) } :
+        key == "dusthaven" ? new[] { new Race("The Dusthaven Sand Mile", "Two long drags across the dunes, brush fences and the oasis water. The desert horses never tire.", DusthavenPace, 140, 70, 35, 70) } :
+        Races;
+    public static float[] HearthvalePace = { 14.8f, 15.4f, 16.0f }, IronholdPace = { 15.6f, 16.2f, 16.8f }, DusthavenPace = { 16.4f, 17.0f, 17.6f };
+    public const float RoyalParkPar = 66.0f;   // the course record (seconds): beat it on the Royal Park and Seraph's Pet Barding is yours
 
     public static Beat Urge(Rider r)
     {

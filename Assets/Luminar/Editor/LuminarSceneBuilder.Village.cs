@@ -2001,10 +2001,15 @@ public static partial class LuminarSceneBuilder
             var gate = new GameObject(ListsGateWorld); gate.transform.SetParent(parent, true);
             gate.transform.SetPositionAndRotation(at + Quaternion.Euler(0, yaw, 0) * new Vector3(0, 0.05f, 1.6f), Quaternion.Euler(0, yaw + 180f, 0));
         }
-        if (who.name == "The Stablemaster" && villageNow == "Stormgate")   // out to the Royal Park (the steeplechase), and back to him
+        string raceKey = (who.name, villageNow) switch   // the towns' horse-masters: out to their racecourses (the steeplechase), and back to them
         {
-            var ms = talk.AddComponent<LuminarListsMarshal>(); ms.who = who.name; ms.racecourse = true; ms.scene = RaceScene; ms.arriveAt = "The Royal Park (arrival)"; point.custom = ms;
-            var gate = new GameObject(RaceGateWorld); gate.transform.SetParent(parent, true);
+            ("The Stablemaster", "Stormgate") => "stormgate", ("Seth the horse-breeder", "Hearthvale") => "hearthvale",
+            ("Horsemaster Joab", "Ironhold") => "ironhold", ("Zerah the horse-dealer", "Dusthaven") => "dusthaven", _ => null
+        };
+        if (raceKey != null)
+        {
+            var ms = talk.AddComponent<LuminarListsMarshal>(); ms.who = who.name; ms.racecourse = true; ms.course = raceKey; ms.scene = RaceScene; ms.arriveAt = "The Racecourse (arrival)"; point.custom = ms;
+            var gate = new GameObject(LuminarRaceRules.Def(raceKey).gate); gate.transform.SetParent(parent, true);
             gate.transform.SetPositionAndRotation(at + Quaternion.Euler(0, yaw, 0) * new Vector3(0, 0.05f, 1.6f), Quaternion.Euler(0, yaw + 180f, 0));
         }
         if (who.name == "Eldan the Sage")   // his trials, and the companions he keeps in his glade (LuminarEldan)

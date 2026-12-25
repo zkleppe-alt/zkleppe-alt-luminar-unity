@@ -3,9 +3,14 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using R = LuminarRaceRules;
 
-// The King's Tourney: the steeplechase round Stormgate's Royal Park (the browser's race.js; the rules and their checking
-// are in LuminarRaceRules). The Clerk of the Course (this component, on his use point) enters you for the Novice Plate or
-// the King's Cup and gives you your pick of the four horses (or your companion, once it can carry you).
+// The King's Tourney: the steeplechase (the browser's race.js; the rules and their checking are in LuminarRaceRules), on
+// four courses, one scene: the Hearthvale Steeplechase, the Ironhold Moor Chase, the Dusthaven Sand Mile and Stormgate's
+// Royal Park. Each town's horse-master sends you out (LuminarListsMarshal sets NextCourse) and the grounds are laid for
+// that course when the scene wakes: the turf and its fences, the ponds, the trees of that country (apple and birch, fir and
+// gorse, palm and cactus, topiary and banners), the town on the skyline, the grandstand at the finish; the Clerk, the gate
+// and the knight's arrival are set beside it. The Clerk of the Course (this component, on his use point) enters you for
+// the course's race (the Royal Park has two: the Novice Plate and the King's Cup) and gives you your pick of the four
+// horses (or your companion, once it can carry you). Beat the Royal Park's course record and Seraph's Pet Barding is yours.
 //   Steer: A / D or the left stick pick your lane (the horse follows the turf itself).
 //   Urge: Space, left click or A, once a stride, as the gold mark meets the beat. Ease off for your breath.
 //   Jump: Shift, right click or B, as you cross the white take-off line before each fence.
@@ -18,6 +23,11 @@ public sealed class LuminarRace : MonoBehaviour, ILuminarTalk
     public LuminarRig knightRider;                               // the knight's stand-in, set on whichever mount he rides
     public Transform knightReturn;
     public Material turf, rail, hedge, water, white, ditch;
+    public Renderer meadow;                                      // the ground, coloured for the course's country
+    public Transform clerk, arrival, back;                       // set beside the finish for whichever course
+    public LuminarUsePoint exit;
+    public static string NextCourse = "stormgate";               // set by the town's horse-master before you ride out
+    R.CourseDef def; R.Race[] races;
 
     enum Phase { Off, Pick, Count, Race, Done }
     Phase phase;
@@ -28,10 +38,17 @@ public sealed class LuminarRace : MonoBehaviour, ILuminarTalk
     public static bool Running { get; private set; }
     static Texture2D whiteTex; GUIStyle big, label, small, head, button;
 
+    void Awake()
+    {
+        def = R.Def(NextCourse); races = R.RacesFor(def.key);
+        course = R.Build(def);
+        wallM = Lit(new Color(0.62f, 0.60f, 0.56f)); brushM = Lit(new Color(0.52f, 0.42f, 0.24f));
+        BuildCourse();
+        BuildGrounds();
+    }
+
     void Start()
     {
-        course = R.RoyalParkCourse();
-        BuildCourse();
         foreach (var h in horses) if (h != null) { h.puppet = true; var cc = h.GetComponent<CharacterController>(); if (cc != null) cc.enabled = false; }
         Park();
     }
@@ -41,14 +58,24 @@ public sealed class LuminarRace : MonoBehaviour, ILuminarTalk
     {
         int N = course.x.Count; float W = course.width;
         var v = new List<Vector3>(); var uv = new List<Vector2>(); var tri = new List<int>();
-        for (int i = 0; i <= N; i++)
+        Vector3 Edge(int k, float side)
         {
-            int k = i % N, nx = (k + 1) % N;
-            Vector2 h = new Vector2(course.x[nx] - course.x[k], course.z[nx] - course.z[k]).normalized, n = new Vector2(-h.y, h.x);
-            Vector3 c = new Vector3(course.x[k], 0.03f, course.z[k]);
-            v.Add(c + new Vector3(n.x, 0, n.y) * (W / 2f + 0.6f)); v.Add(c - new Vector3(n.x, 0, n.y) * (W / 2f + 0.6f));
-            uv.Add(new Vector2(0, course.dist[Mathf.Min(i, N)] / 6f)); uv.Add(new Vector2(1, course.dist[Mathf.Min(i, N)] / 6f));
-            if (i < N) { int a = i * 2; tri.AddRange(new[] { a, a + 2, a + 1, a + 1, a + 2, a + 3 }); }
+            int nx = (k + 1) % N, pv = (k - 1 + N) % N;
+            Vector2 h = new Vector2(course.x[nx] - course.x[pv], course.z[nx] - course.z[pv]).normalized, n = new Vector2(-h.y, h.x);
+            return new Vector3(course.x[k] + n.x * side, 0.03f, course.z[k] + n.y * side);
+        }
+        for (int i = 0; i < N; i++)   // a quad a segment, each wound to face up (on a tight bend the inside edge folds back on itself)
+        {
+            int j = (i + 1) % N; float hw = W / 2f + 0.6f;
+            Vector3 a = Edge(i, hw), b = Edge(i, -hw), c = Edge(j, hw), d = Edge(j, -hw);
+            int o = v.Count; v.Add(a); v.Add(b); v.Add(c); v.Add(d);
+            float u0 = course.dist[i] / 6f, u1 = course.dist[i + 1] / 6f; uv.Add(new Vector2(0, u0)); uv.Add(new Vector2(1, u0)); uv.Add(new Vector2(0, u1)); uv.Add(new Vector2(1, u1));
+            void Tri(int p, int q, int r)
+            {
+                Vector3 n = Vector3.Cross(v[q] - v[p], v[r] - v[p]);
+                if (n.y >= 0f) tri.AddRange(new[] { p, q, r }); else tri.AddRange(new[] { p, r, q });
+            }
+            Tri(o, o + 2, o + 1); Tri(o + 1, o + 2, o + 3);
         }
         var mesh = new Mesh { name = "The Turf" }; mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetTriangles(tri, 0); mesh.RecalculateNormals();
         var turfGo = new GameObject("The Turf"); turfGo.transform.SetParent(transform, false);
@@ -60,6 +87,7 @@ public sealed class LuminarRace : MonoBehaviour, ILuminarTalk
             foreach (int s in new[] { -1, 1 })
             {
                 Vector3 at = new Vector3(p.x, 0, p.z) + n * s * (W / 2f + 1.1f);
+                if (OnCourse(at, 0.9f)) continue;   // (on a tight bend the inside rail would land across the turf)
                 Box("Rail Post", at + Vector3.up * 0.45f, new Vector3(0.1f, 0.9f, 0.1f), p.ang, rail);
                 Box("Rail", at + Vector3.up * 0.85f, new Vector3(0.06f, 0.08f, 4.05f), p.ang, rail);
             }
@@ -78,6 +106,8 @@ public sealed class LuminarRace : MonoBehaviour, ILuminarTalk
                 case "water":
                     Box("Water Hedge", at + Vector3.up * 0.3f, new Vector3(W, 0.6f, 0.6f), p.ang, hedge, true);
                     Box("The Water", at + fwd * 2.2f + Vector3.up * 0.02f, new Vector3(W, 0.04f, 3.4f), p.ang, water, true); break;
+                case "wall": Box("Stone Wall", at + Vector3.up * 0.48f, new Vector3(W, 0.95f, 0.6f), p.ang, wallM, true); break;
+                case "brush": Box("Brush Fence", at + Vector3.up * 0.5f, new Vector3(W, 1.0f, 0.8f), p.ang, brushM, true); break;
                 default: Box("Ditch", at + Vector3.up * 0.01f, new Vector3(W, 0.03f, 1.6f), p.ang, ditch, true); break;
             }
             foreach (int s in new[] { -1, 1 }) Box("Wing", at + n * s * (W / 2f + 0.15f) + Vector3.up * 0.75f, new Vector3(0.12f, 1.5f, 1.2f), p.ang, white, true);
@@ -88,6 +118,107 @@ public sealed class LuminarRace : MonoBehaviour, ILuminarTalk
         foreach (int s in new[] { -1, 1 }) Box("Finish Post", new Vector3(fp.x, 0, fp.z) + fn * s * (W / 2f + 1.6f) + Vector3.up * 1.6f, new Vector3(0.2f, 3.2f, 0.2f), fp.ang, white);
         Box("Finish Line", new Vector3(fp.x, 0.05f, fp.z), new Vector3(W, 0.02f, 0.4f), fp.ang, white, true);
     }
+    Material wallM, brushM;
+    static Material Lit(Color c) { var sh = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"); var m = new Material(sh) { color = c }; if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.15f); return m; }
+    static Color Hex(string h) { ColorUtility.TryParseHtmlString(h, out Color c); return c; }
+    GameObject Prim(PrimitiveType k, string n, Vector3 at, Vector3 size, Material m, float yaw = 0f, bool solid = false)
+    {
+        var go = GameObject.CreatePrimitive(k); go.name = n; go.transform.SetParent(transform, false);
+        go.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); go.transform.localScale = size; go.GetComponent<Renderer>().sharedMaterial = m;
+        if (!solid) Destroy(go.GetComponent<Collider>()); return go;
+    }
+    bool OnCourse(Vector3 p, float margin) { for (int i = 0; i < course.x.Count; i += 2) if ((new Vector2(course.x[i] - p.x, course.z[i] - p.z)).sqrMagnitude < (course.width / 2f + margin) * (course.width / 2f + margin)) return true; return false; }
+    bool InPond(Vector3 p, float margin) { foreach (var q in course.ponds) if (new Vector2(p.x - q.x, (p.z - q.z) / 0.7f).magnitude < q.r + margin) return true; return false; }
+
+    // the grounds of the course's country, and the finish's people put beside it
+    void BuildGrounds()
+    {
+        if (meadow != null) meadow.material.color = Hex(def.meadow);
+        turf = Lit(Hex(def.turf)); foreach (var r in GetComponentsInChildren<MeshRenderer>()) if (r.name == "The Turf") r.sharedMaterial = turf;
+        RenderSettings.fogColor = Hex(def.sky);
+        bool desert = def.key == "dusthaven", moor = def.key == "ironhold";
+        if (desert) { RenderSettings.ambientEquatorColor = new Color(0.72f, 0.64f, 0.50f); }
+        if (moor) { RenderSettings.ambientSkyColor = new Color(0.55f, 0.60f, 0.70f); RenderSettings.fogStartDistance = 60f; RenderSettings.fogEndDistance = 200f; }
+        Material water2 = water, bark = Lit(new Color(0.36f, 0.24f, 0.13f)), leaf = Lit(new Color(0.24f, 0.46f, 0.24f)), apple = Lit(new Color(0.78f, 0.16f, 0.12f)), birchBark = Lit(new Color(0.90f, 0.88f, 0.84f)),
+                 fir = Lit(new Color(0.13f, 0.30f, 0.18f)), gorse = Lit(new Color(0.85f, 0.72f, 0.20f)), cactus = Lit(new Color(0.34f, 0.52f, 0.30f)), palmLeaf = Lit(new Color(0.30f, 0.56f, 0.26f)), palmBark = Lit(new Color(0.55f, 0.42f, 0.26f)),
+                 scrub = Lit(new Color(0.55f, 0.48f, 0.30f)), clay = Lit(new Color(0.63f, 0.35f, 0.23f)), blue = Lit(new Color(0.18f, 0.28f, 0.58f)), gold = Lit(new Color(0.84f, 0.68f, 0.30f)), timber = Lit(new Color(0.48f, 0.34f, 0.20f));
+        foreach (var q in course.ponds) Prim(PrimitiveType.Cylinder, desert ? "The Oasis" : "The Pond", new Vector3(q.x, 0.02f, q.z), new Vector3(q.r * 2f, 0.02f, q.r * 1.4f), water2);
+        var rnd = new System.Random(def.key.GetHashCode() & 0xffff);
+        for (int i = 0; i < 170; i++)
+        {
+            var p = new Vector3((float)rnd.NextDouble() * 240f - 120f, 0, (float)rnd.NextDouble() * 210f - 105f);
+            if (OnCourse(p, 7f) || InPond(p, 4f)) continue;
+            string kind = def.trees[rnd.Next(def.trees.Length)]; float sc = 0.8f + (float)rnd.NextDouble() * 0.5f;
+            switch (kind)
+            {
+                case "oak": Prim(PrimitiveType.Cylinder, "Oak", p + Vector3.up * 1.4f * sc, new Vector3(0.6f, 1.4f, 0.6f) * sc, bark); Prim(PrimitiveType.Sphere, "Oak Crown", p + Vector3.up * 4.0f * sc, new Vector3(4.6f, 3.6f, 4.6f) * sc, leaf); break;
+                case "apple": Prim(PrimitiveType.Cylinder, "Apple Tree", p + Vector3.up * 0.9f * sc, new Vector3(0.35f, 0.9f, 0.35f) * sc, bark); Prim(PrimitiveType.Sphere, "Apple Crown", p + Vector3.up * 2.4f * sc, new Vector3(2.8f, 2.2f, 2.8f) * sc, leaf);
+                    for (int k = 0; k < 5; k++) Prim(PrimitiveType.Sphere, "Apple", p + new Vector3(Mathf.Cos(k * 1.3f) * 1.2f, 2.2f + (k % 2) * 0.5f, Mathf.Sin(k * 1.3f) * 1.2f) * sc, Vector3.one * 0.2f, apple); break;
+                case "birch": Prim(PrimitiveType.Cylinder, "Birch", p + Vector3.up * 2.2f * sc, new Vector3(0.3f, 2.2f, 0.3f) * sc, birchBark); Prim(PrimitiveType.Sphere, "Birch Crown", p + Vector3.up * 4.6f * sc, new Vector3(2.2f, 3.2f, 2.2f) * sc, Lit(new Color(0.42f, 0.62f, 0.30f))); break;
+                case "fir": Prim(PrimitiveType.Cylinder, "Fir", p + Vector3.up * 0.8f * sc, new Vector3(0.4f, 0.8f, 0.4f) * sc, bark); Prim(PrimitiveType.Capsule, "Fir Boughs", p + Vector3.up * 3.4f * sc, new Vector3(2.4f, 2.8f, 2.4f) * sc, fir); break;
+                case "gorse": Prim(PrimitiveType.Sphere, "Gorse", p + Vector3.up * 0.5f * sc, new Vector3(2.0f, 1.0f, 1.6f) * sc, gorse); break;
+                case "cactus": Prim(PrimitiveType.Capsule, "Cactus", p + Vector3.up * 1.4f * sc, new Vector3(0.6f, 1.4f, 0.6f) * sc, cactus); Prim(PrimitiveType.Capsule, "Cactus Arm", p + new Vector3(0.5f, 1.6f, 0) * sc, new Vector3(0.35f, 0.6f, 0.35f) * sc, cactus); break;
+                case "palm": Prim(PrimitiveType.Cylinder, "Palm", p + Vector3.up * 3.0f * sc, new Vector3(0.35f, 3.0f, 0.35f) * sc, palmBark);
+                    for (int k = 0; k < 5; k++) { var fr = Prim(PrimitiveType.Sphere, "Frond", p + new Vector3(Mathf.Cos(k * 1.26f) * 1.1f, 5.9f, Mathf.Sin(k * 1.26f) * 1.1f) * sc, new Vector3(2.4f, 0.12f, 0.7f) * sc, palmLeaf, -k * 72f); } break;
+                case "scrub": Prim(PrimitiveType.Sphere, "Scrub", p + Vector3.up * 0.35f * sc, new Vector3(1.4f, 0.7f, 1.2f) * sc, scrub); break;
+                case "topiary": Prim(PrimitiveType.Cylinder, "Topiary Pot", p + Vector3.up * 0.3f, new Vector3(0.8f, 0.3f, 0.8f), clay); Prim(PrimitiveType.Sphere, "Topiary", p + Vector3.up * 1.2f, Vector3.one * 1.4f, hedge); Prim(PrimitiveType.Sphere, "Topiary Top", p + Vector3.up * 2.2f, Vector3.one * 0.9f, hedge); break;
+                default: Prim(PrimitiveType.Cylinder, "Banner Pole", p + Vector3.up * 1.7f, new Vector3(0.1f, 1.7f, 0.1f), timber); Prim(PrimitiveType.Cube, "Banner", p + new Vector3(0, 2.6f, 0.36f), new Vector3(0.04f, 1.0f, 0.7f), blue); break;
+            }
+        }
+        // the town on the skyline
+        Material stone = Lit(desert ? new Color(0.86f, 0.74f, 0.52f) : moor ? new Color(0.42f, 0.42f, 0.46f) : new Color(0.72f, 0.69f, 0.62f)), roof = Lit(desert ? new Color(0.92f, 0.88f, 0.80f) : moor ? new Color(0.25f, 0.25f, 0.30f) : def.key == "hearthvale" ? new Color(0.70f, 0.36f, 0.22f) : new Color(0.29f, 0.40f, 0.66f));
+        float far = -130f;
+        switch (def.town)
+        {
+            case "cottages": for (int i = 0; i < 9; i++) { float x = -80f + i * 20f + (i % 2) * 5f; Prim(PrimitiveType.Cube, "Cottage", new Vector3(x, 2.5f, far), new Vector3(8f, 5f, 6f), Lit(new Color(0.90f, 0.85f, 0.72f))); Prim(PrimitiveType.Cube, "Cottage Roof", new Vector3(x, 6f, far), new Vector3(8.6f, 2.4f, 6.6f), roof, 0f).transform.rotation = Quaternion.Euler(0, 0, 45f); }
+                Prim(PrimitiveType.Cylinder, "The Mill", new Vector3(60f, 6f, far - 6f), new Vector3(6f, 6f, 6f), stone); break;
+            case "keep": Prim(PrimitiveType.Cube, "Ironhold Keep", new Vector3(0, 12f, far), new Vector3(22f, 24f, 18f), stone); for (int i = -1; i <= 1; i += 2) Prim(PrimitiveType.Cylinder, "Keep Tower", new Vector3(i * 14f, 15f, far), new Vector3(8f, 15f, 8f), stone);
+                for (int i = 0; i < 6; i++) Prim(PrimitiveType.Cube, "Ironhold Wall", new Vector3(-75f + i * 30f, 5f, far + 6f), new Vector3(30f, 10f, 3f), stone); Prim(PrimitiveType.Cylinder, "Smelter Chimney", new Vector3(50f, 14f, far - 4f), new Vector3(3f, 14f, 3f), Lit(new Color(0.2f, 0.2f, 0.22f))); break;
+            case "domes": for (int i = 0; i < 8; i++) { float x = -70f + i * 20f; Prim(PrimitiveType.Cube, "Dusthaven House", new Vector3(x, 4f, far), new Vector3(14f, 8f, 10f), stone); Prim(PrimitiveType.Sphere, "Dome", new Vector3(x, 8f, far), new Vector3(9f, 7f, 9f), i % 3 == 0 ? Lit(new Color(0.30f, 0.50f, 0.72f)) : roof); }
+                for (int i = 0; i < 6; i++) Prim(PrimitiveType.Cube, "Dusthaven Wall", new Vector3(-75f + i * 30f, 5f, far + 8f), new Vector3(30f, 10f, 3f), stone); break;
+            default: for (int i = 0; i < 10; i++) Prim(PrimitiveType.Cube, "City Wall", new Vector3(-80f + i * 17f, 8f, far), new Vector3(17f, 16f, 3f), stone);
+                for (int i = 0; i < 5; i++) { Prim(PrimitiveType.Cylinder, "City Tower", new Vector3(-72f + i * 36f, 12f, far), new Vector3(7f, 12f, 7f), stone); Prim(PrimitiveType.Capsule, "Tower Roof", new Vector3(-72f + i * 36f, 25f, far), new Vector3(7.6f, 3f, 7.6f), roof); }
+                Prim(PrimitiveType.Cube, "The Cathedral", new Vector3(0, 18f, far - 15f), new Vector3(16f, 36f, 10f), stone); Prim(PrimitiveType.Capsule, "Cathedral Spire", new Vector3(0, 40f, far - 15f), new Vector3(6f, 8f, 6f), roof); break;
+        }
+        // the grandstand outside the finish (the King's box at the Royal Park), the Clerk beside it, the gate behind
+        var fp = course.At(0f); Vector3 fn = new Vector3(-Mathf.Sin(fp.ang), 0, Mathf.Cos(fp.ang)), ff = new Vector3(Mathf.Cos(fp.ang), 0, Mathf.Sin(fp.ang));
+        Vector3 inside = course.ponds.Length > 0 ? new Vector3(course.ponds[0].x, 0, course.ponds[0].z) : Vector3.zero;
+        Vector3 outside = Vector3.Dot(new Vector3(fp.x, 0, fp.z) - inside, fn) > 0 ? fn : -fn;
+        float yaw = Quaternion.LookRotation(-outside).eulerAngles.y;
+        Vector3 stand = new Vector3(fp.x, 0, fp.z) + outside * (course.width / 2f + 6f);
+        Material[] crowdM = { Lit(new Color(0.70f, 0.18f, 0.18f)), Lit(new Color(0.20f, 0.32f, 0.62f)), Lit(new Color(0.84f, 0.70f, 0.32f)), Lit(new Color(0.92f, 0.90f, 0.84f)), Lit(new Color(0.24f, 0.48f, 0.30f)) };
+        Material skin = Lit(new Color(0.88f, 0.70f, 0.54f)), standM = Lit(desert ? new Color(0.80f, 0.68f, 0.46f) : new Color(0.46f, 0.32f, 0.18f));
+        int tiers = def.key == "stormgate" ? 4 : 3;
+        for (int t = 0; t < tiers; t++)
+        {
+            float h = 0.6f + t * 0.8f; Vector3 at = stand + outside * (t * 1.5f);
+            Prim(PrimitiveType.Cube, "Grandstand", at + Vector3.up * h / 2f, new Vector3(def.key == "stormgate" ? 30f : 20f, h, 1.5f), standM, yaw, true);
+            for (float x = def.key == "stormgate" ? -14f : -9f; x <= (def.key == "stormgate" ? 14f : 9f); x += 1.1f)
+            {
+                if (rnd.NextDouble() < 0.15) continue;
+                Vector3 sp = at + ff * x + Vector3.up * h;
+                Prim(PrimitiveType.Cube, "Spectator", sp + Vector3.up * 0.3f, new Vector3(0.4f, 0.55f, 0.34f), crowdM[rnd.Next(crowdM.Length)], yaw);
+                Prim(PrimitiveType.Sphere, "Head", sp + Vector3.up * 0.72f, Vector3.one * 0.26f, skin);
+            }
+        }
+        if (def.key == "stormgate")
+        {
+            Vector3 box = stand + outside * 3.5f + Vector3.up * 2.8f;
+            Prim(PrimitiveType.Cube, "The King's Box Canopy", box + Vector3.up * 2.8f, new Vector3(6f, 0.2f, 4f), blue, yaw);
+            foreach (int sd in new[] { -1, 1 }) Prim(PrimitiveType.Cube, "Canopy Pole", box + ff * sd * 2.9f + Vector3.up * 1.4f, new Vector3(0.15f, 2.8f, 0.15f), gold, yaw);
+            Prim(PrimitiveType.Cube, "The King's Chair", box + Vector3.up * 0.6f, new Vector3(1f, 1.2f, 1f), gold, yaw);
+        }
+        Vector3 clerkAt = new Vector3(fp.x, 0, fp.z) + outside * (course.width / 2f + 3f) - ff * (def.key == "stormgate" ? 18f : 13f);
+        if (clerk != null) clerk.SetPositionAndRotation(clerkAt, Quaternion.LookRotation(-outside));
+        if (back != null) back.SetPositionAndRotation(clerkAt + outside * 1.6f + ff * 1.5f + Vector3.up * 0.05f, Quaternion.LookRotation(-outside));
+        Vector3 gateAt = clerkAt + outside * 9f;
+        Prim(PrimitiveType.Cube, "Grounds Gate Arch", gateAt + Vector3.up * 4.2f, new Vector3(6f, 1.2f, 1.2f), stone, yaw, true);
+        foreach (int sd in new[] { -1, 1 }) Prim(PrimitiveType.Cube, "Grounds Gate Pier", gateAt + ff * sd * 3.4f + Vector3.up * 2f, new Vector3(1.2f, 4f, 1.2f), stone, yaw, true);
+        if (arrival != null) arrival.SetPositionAndRotation(gateAt - outside * 2f + Vector3.up * 0.05f, Quaternion.LookRotation(-outside));
+        if (exit != null) { exit.transform.position = gateAt; exit.arriveAt = def.gate; exit.label = $"the gate (back to {def.place})"; }
+        var place = GetComponentInParent<LuminarPlace>(); if (place != null) place.placeName = def.name;
+    }
+
     void Box(string n, Vector3 at, Vector3 size, float ang, Material m, bool noCollide = false)
     {
         var go = GameObject.CreatePrimitive(PrimitiveType.Cube); go.name = n; go.transform.SetParent(transform, false);
@@ -138,7 +269,7 @@ public sealed class LuminarRace : MonoBehaviour, ILuminarTalk
     void Begin()
     {
         var mounts = Mounts(); var mount = mounts[Mathf.Clamp(pick, 0, mounts.Count - 1)];
-        R.RivalPace = R.Races[race].pace;
+        R.RivalPace = races[Mathf.Clamp(race, 0, races.Length - 1)].pace;
         rivals = R.Field(mount, out me);
         orbit = knight.orbit; if (orbit != null) orbit.enabled = false;
         hidden.Clear(); foreach (var r in knight.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; hidden.Add(r); }
@@ -252,27 +383,37 @@ public sealed class LuminarRace : MonoBehaviour, ILuminarTalk
     void Finish()
     {
         phase = Phase.Done; Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
-        var rc = R.Races[race];
+        var rc = races[Mathf.Clamp(race, 0, races.Length - 1)];
         int gold = place == 1 ? rc.gold1 : place == 2 ? rc.gold2 : place == 3 ? rc.gold3 : 0, xp = place <= 3 ? rc.xp / place : 10;
         int cs = Mathf.RoundToInt(t * 100f), best = Best(race); bool record = best == 0 || cs < best;
-        if (record) LuminarStory.SetFlag($"race:best:{race}:{cs}");
+        if (record) LuminarStory.SetFlag($"race:best:{def.key}:{race}:{cs}");
         if (knight != null) { if (gold > 0) LuminarProgress.AddGold(knight, gold); LuminarProgress.GainXp(knight, xp); }
         string ord = new[] { "1st", "2nd", "3rd", "4th" }[Mathf.Clamp(place - 1, 0, 3)];
         resultText = $"{ord} place in {rc.name}, in {Fmt(cs)}{(record ? "  (a new best!)" : $"  (your best {Fmt(best)})")}\n" +
                      $"Strides: {me.perfect} perfect, {me.good} good, {me.broke} broken.   Fences: {me.clean} clean, {me.untidy} untidy, {me.refused} not jumped.\n" +
                      (gold > 0 ? $"+{gold} gold, " : "No purse this time, ") + $"+{xp} XP";
-        if (place == 1 && !LuminarStory.Flags.Contains("race:won:" + race))
+        string wonFlag = $"race:won:{def.key}:{race}";
+        if (place == 1 && !LuminarStory.Flags.Contains(wonFlag))
         {
-            LuminarStory.SetFlag("race:won:" + race);
-            LuminarJournal.Write("race:won:" + race, "Stormgate", race == 1 ? $"I won the King's Cup round the Royal Park in {Fmt(cs)}. The King himself gave me the cup, and the crowd on the rails sang." : $"I won the Novice Plate at the Royal Park in {Fmt(cs)}. The King's Cup next.");
-            if (race == 1) { LuminarStory.SetFlag("race:cup"); resultText += "\nThe King gives you the cup with his own hands!"; }
-            else resultText += "\nThe King's Cup is open to you now.";
+            LuminarStory.SetFlag(wonFlag);
+            bool cup = def.key == "stormgate" && race == 1;
+            LuminarJournal.Write(wonFlag, def.place, cup ? $"I won the King's Cup round the Royal Park in {Fmt(cs)}. The King himself gave me the cup, and the crowd on the rails sang." : $"I won {rc.name} in {Fmt(cs)}.");
+            if (cup) { LuminarStory.SetFlag("race:cup"); resultText += "\nThe King gives you the cup with his own hands!"; }
+            else if (def.key == "stormgate") resultText += "\nThe King's Cup is open to you now.";
+        }
+        // Seraph's Pet Barding: the Royal Park's course record broken (the browser's raceBarding)
+        if (def.key == "stormgate" && t <= R.RoyalParkPar && !LuminarStory.Flags.Contains("barding:seraph"))
+        {
+            LuminarStory.SetFlag("barding:seraph"); LuminarStory.SetFlag("barding:wear");
+            resultText += $"\nYou broke the Royal Park's record ({Fmt(Mathf.RoundToInt(R.RoyalParkPar * 100))})! The King gives you Seraph's Pet Barding for your companion: white and gold, with little wings.";
+            LuminarJournal.Write("barding:seraph", "Stormgate", "I broke the Royal Park's course record. The King gave me Seraph's Pet Barding: a caparison of white and gold for my companion, with two little wings at the saddle. It is wearing it now (I can take it off on the Companion page).");
+            LuminarJournal.Toast("Seraph's Pet Barding! Your companion wears it now.");
         }
         if (LuminarGame.Current != null) LuminarGame.Current.Save();
     }
-    static int Best(int race)
+    int Best(int race)
     {
-        int best = 0; string pre = $"race:best:{race}:";
+        int best = 0; string pre = $"race:best:{def.key}:{race}:";
         foreach (var f in LuminarStory.Flags) if (f.StartsWith(pre) && int.TryParse(f.Substring(pre.Length), out int v) && (best == 0 || v < best)) best = v;
         return best;
     }
@@ -327,14 +468,14 @@ public sealed class LuminarRace : MonoBehaviour, ILuminarTalk
     {
         Rect p = new Rect(340, 80, 1240, 920);
         Fill(new Rect(0, 0, 1920, 1080), new Color(0, 0, 0, 0.45f)); Fill(p, new Color(0.08f, 0.07f, 0.06f, 0.97f)); Fill(new Rect(p.x, p.y, p.width, 4), new Color(0.86f, 0.68f, 0.30f));
-        GUI.Label(new Rect(p.x + 30, p.y + 16, 900, 44), "The King's Tourney: the Royal Park", head);
-        for (int i = 0; i < R.Races.Length; i++)
+        GUI.Label(new Rect(p.x + 30, p.y + 16, 900, 44), $"The King's Tourney: {def.name}  <size=18><color=#9C9480>{def.feel}, {def.laps} laps, {def.jumps.Length} fences</color></size>", new GUIStyle(head) { richText = true });
+        for (int i = 0; i < races.Length; i++)
         {
-            bool open = i == 0 || LuminarStory.Flags.Contains("race:won:0"), on = race == i;
+            bool open = i == 0 || LuminarStory.Flags.Contains($"race:won:{def.key}:0"), on = race == i;
             Rect r = new Rect(p.x + 30 + i * 600, p.y + 70, 580, 120);
             Fill(r, on ? new Color(0.24f, 0.21f, 0.16f) : new Color(0.16f, 0.14f, 0.12f)); if (on) Fill(new Rect(r.x, r.y, r.width, 4), new Color(0.86f, 0.68f, 0.30f));
-            GUI.Label(new Rect(r.x + 16, r.y + 8, 540, 32), R.Races[i].name + (LuminarStory.Flags.Contains("race:won:" + i) ? "  ✓" : ""), head);
-            GUI.Label(new Rect(r.x + 16, r.y + 44, 540, 70), open ? R.Races[i].says + $"  <color=#9C9480>Best: {Fmt(Best(i))}</color>" : "<color=#8A8274>Win the Novice Plate first.</color>", label);
+            GUI.Label(new Rect(r.x + 16, r.y + 8, 540, 32), races[i].name + (LuminarStory.Flags.Contains($"race:won:{def.key}:{i}") ? "  ✓" : ""), head);
+            GUI.Label(new Rect(r.x + 16, r.y + 44, 540, 70), open ? races[i].says + $"  <color=#9C9480>Best: {Fmt(Best(i))}</color>" + (def.key == "stormgate" && !LuminarStory.Flags.Contains("barding:seraph") ? $"  <color=#DDAA4C>Record: {Fmt(Mathf.RoundToInt(R.RoyalParkPar * 100))}</color>" : "") : "<color=#8A8274>Win the Novice Plate first.</color>", label);
             GUI.enabled = open; if (GUI.Button(new Rect(r.x, r.y, r.width, r.height), GUIContent.none, GUIStyle.none)) race = i; GUI.enabled = true;
         }
         GUI.Label(new Rect(p.x + 30, p.y + 206, 600, 34), "Your mount", head);

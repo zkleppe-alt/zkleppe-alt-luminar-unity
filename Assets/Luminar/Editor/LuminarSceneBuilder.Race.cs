@@ -6,17 +6,17 @@ using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
-// The Royal Park, under Stormgate's walls: the steeplechase (the browser's race.js "The King's Tourney"; LuminarRace and
-// LuminarRaceRules). The course itself (turf, rails, fences, take-off lines, the finish) is built by LuminarRace when the
-// scene plays, from the rules' own line; here go the park round it: the meadow, the pond in the middle, oaks and topiary,
-// the grandstand by the finish with the King's box, the four horses and their jockeys in their silks, the Clerk of the
-// Course, and the gate back to the Royal Stables in the city (the Stablemaster sends you out).
+// The racecourse scene for all four of the King's Tourney's courses (the browser's race.js; LuminarRace and
+// LuminarRaceRules): Hearthvale, Ironhold's moor, Dusthaven's sand, Stormgate's Royal Park. Everything that differs by
+// course (the turf and fences, ponds, trees, the town on the skyline, the grandstand, where the Clerk, the gate and the
+// arrival stand) is laid by LuminarRace when the scene wakes, for the course the town's horse-master sent you to. Here go
+// what all four share: the ground, the four horses and their jockeys in silks, the knight's stand-in, the Clerk.
 public static partial class LuminarSceneBuilder
 {
-    public const string RaceScene = "StormgateRoyalPark";
+    public const string RaceScene = "TheRacecourse";
     public const string RaceGateWorld = "The Royal Park Gate (Stormgate)";
 
-    [MenuItem("Luminar/32. Build the Royal Park (the steeplechase)", priority = 32)]
+    [MenuItem("Luminar/32. Build the Racecourse (the steeplechase: four courses)", priority = 32)]
     public static void BuildRoyalPark()
     {
         if (!TmpReady()) return;
@@ -41,45 +41,7 @@ public static partial class LuminarSceneBuilder
             go.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); go.transform.localScale = size; go.GetComponent<Renderer>().sharedMaterial = m;
             if (!solid) Object.DestroyImmediate(go.GetComponent<Collider>()); else go.layer = cWall; return go;
         }
-        Prim(PrimitiveType.Cube, "Meadow", new Vector3(0, -0.1f, 0), new Vector3(260f, 0.2f, 240f), meadow, true);
-        Prim(PrimitiveType.Cylinder, "The Pond", new Vector3(course.pond.x, 0.02f, course.pond.z), new Vector3(course.pond.r * 2f, 0.02f, course.pond.r * 1.4f), water);
-        bool OnCourse(Vector3 p, float margin) { for (int i = 0; i < course.x.Count; i += 2) if ((new Vector2(course.x[i], course.z[i]) - new Vector2(p.x, p.z)).magnitude < course.width / 2f + margin) return true; return false; }
-        var rnd = new System.Random(4);
-        for (int i = 0; i < 140; i++)   // oaks and topiary round the park, kept off the turf and the pond
-        {
-            var p = new Vector3((float)rnd.NextDouble() * 220f - 110f, 0, (float)rnd.NextDouble() * 200f - 100f);
-            if (OnCourse(p, 8f) || new Vector2(p.x - course.pond.x, (p.z - course.pond.z) / 0.7f).magnitude < course.pond.r + 4f) continue;
-            if (rnd.NextDouble() < 0.7) { Prim(PrimitiveType.Cylinder, "Oak Trunk", p + Vector3.up * 1.4f, new Vector3(0.6f, 1.4f, 0.6f), bark); Prim(PrimitiveType.Sphere, "Oak Crown", p + Vector3.up * 4.0f, new Vector3(4.6f, 3.6f, 4.6f), oak); }
-            else { Prim(PrimitiveType.Cylinder, "Topiary Pot", p + Vector3.up * 0.3f, new Vector3(0.8f, 0.3f, 0.8f), clay); Prim(PrimitiveType.Sphere, "Topiary", p + Vector3.up * 1.2f, new Vector3(1.4f, 1.4f, 1.4f), hedge); Prim(PrimitiveType.Sphere, "Topiary Top", p + Vector3.up * 2.2f, Vector3.one * 0.9f, hedge); }
-        }
-        // the grandstand on the outside of the finish, the King's box in its middle
-        var fp = course.At(0f); Vector3 fn = new Vector3(-Mathf.Sin(fp.ang), 0, Mathf.Cos(fp.ang)), ff = new Vector3(Mathf.Cos(fp.ang), 0, Mathf.Sin(fp.ang));
-        Vector3 outside = Vector3.Dot(new Vector3(fp.x, 0, fp.z) - new Vector3(course.pond.x, 0, course.pond.z), fn) > 0 ? fn : -fn;
-        float standYaw = Quaternion.LookRotation(-outside).eulerAngles.y;
-        Vector3 standAt = new Vector3(fp.x, 0, fp.z) + outside * (course.width / 2f + 6f);
-        var crowdM = new[] { Matte("Crowd Red", new Color(0.70f, 0.18f, 0.18f)), Matte("Crowd Blue", new Color(0.20f, 0.32f, 0.62f)), Matte("Crowd Gold", new Color(0.84f, 0.70f, 0.32f)), Matte("Crowd White", new Color(0.92f, 0.90f, 0.84f)) };
-        Material skin = Matte("Crowd Skin", new Color(0.88f, 0.70f, 0.54f));
-        for (int tier = 0; tier < 4; tier++)
-        {
-            float h = 0.6f + tier * 0.8f; Vector3 at = standAt + outside * (tier * 1.5f);
-            Prim(PrimitiveType.Cube, "Grandstand", at + Vector3.up * h / 2f, new Vector3(30f, h, 1.5f), tier % 2 == 0 ? timber : stone, true, standYaw);
-            for (float x = -14f; x <= 14f; x += 1.1f)
-            {
-                if (rnd.NextDouble() < 0.15 || (Mathf.Abs(x) < 3f && tier >= 2)) continue;
-                Vector3 sp = at + ff * x + Vector3.up * h;
-                Prim(PrimitiveType.Cube, "Spectator", sp + Vector3.up * 0.3f, new Vector3(0.4f, 0.55f, 0.34f), crowdM[rnd.Next(crowdM.Length)], false, standYaw);
-                Prim(PrimitiveType.Sphere, "Head", sp + Vector3.up * 0.72f, Vector3.one * 0.26f, skin);
-            }
-        }
-        Vector3 box = standAt + outside * 3.5f + Vector3.up * 2.8f;
-        Prim(PrimitiveType.Cube, "The King's Box Canopy", box + Vector3.up * 2.8f, new Vector3(6f, 0.2f, 4f), slate, false, standYaw);
-        foreach (int s in new[] { -1, 1 }) Prim(PrimitiveType.Cube, "Canopy Pole", box + ff * s * 2.9f + Vector3.up * 1.4f, new Vector3(0.15f, 2.8f, 0.15f), goldM, false, standYaw);
-        Prim(PrimitiveType.Cube, "The King's Chair", box + Vector3.up * 0.6f, new Vector3(1f, 1.2f, 1f), goldM, false, standYaw);
-        // Stormgate on its rise beyond the park
-        for (int i = 0; i < 10; i++) Prim(PrimitiveType.Cube, "City Wall", new Vector3(-80f + i * 17f, 8f, -125f), new Vector3(17f, 16f, 3f), stone);
-        for (int i = 0; i < 5; i++) { Prim(PrimitiveType.Cylinder, "City Tower", new Vector3(-72f + i * 36f, 12f, -125f), new Vector3(7f, 12f, 7f), stone); Prim(PrimitiveType.Capsule, "Tower Roof", new Vector3(-72f + i * 36f, 25f, -125f), new Vector3(7.6f, 3f, 7.6f), slate); }
-        Prim(PrimitiveType.Cube, "The Cathedral", new Vector3(0, 18f, -140f), new Vector3(16f, 36f, 10f), stone); Prim(PrimitiveType.Capsule, "Cathedral Spire", new Vector3(0, 40f, -140f), new Vector3(6f, 8f, 6f), slate);
-
+        var meadowGo = Prim(PrimitiveType.Cube, "Meadow", new Vector3(0, -0.1f, 0), new Vector3(280f, 0.2f, 260f), meadow, true);   // (coloured for the course when it plays)
         // the horses (Tempest, Ember, Psalm, Raven: the rules' order) and their jockeys in silks
         var unused = new List<LuminarUsePoint>();
         var horses = new LuminarSteed[4]; var jockeys = new LuminarRig[4];
@@ -102,22 +64,19 @@ public static partial class LuminarSceneBuilder
         var me = Npc("You (riding)", Vector3.zero, null, 1f, "knight"); { var col = me.GetComponent<Collider>(); if (col != null) Object.DestroyImmediate(col); }
         me.transform.SetParent(root, false); var meRig = me.GetComponent<LuminarRig>(); meRig.pose = LuminarRig.Pose.Ride; me.SetActive(false);
 
-        // the Clerk of the Course by the finish, the gate back to the city behind the stand
-        Vector3 clerkAt = new Vector3(fp.x, 0, fp.z) + outside * (course.width / 2f + 3f) - ff * 18f;
-        var clerk = Npc("The Clerk of the Course", clerkAt, null, 1f, "elder"); clerk.transform.SetParent(root, true); clerk.transform.rotation = Quaternion.LookRotation(-outside);
+        // the Clerk, the gate, the arrival: LuminarRace sets them beside whichever course's finish
+        var clerk = Npc("The Clerk of the Course", new Vector3(0, 0, 0), null, 1f, "elder"); clerk.transform.SetParent(root, true);
         var talk = new GameObject("Talk"); talk.transform.SetParent(clerk.transform, false);
         var cp = talk.AddComponent<LuminarUsePoint>(); cp.action = LuminarUsePoint.ActionKind.Talk; cp.label = "The Clerk of the Course"; cp.reach = 2.6f; cp.lines = new[] { "The King's Tourney!" };
         var race = new GameObject("The Race").AddComponent<LuminarRace>(); race.transform.SetParent(root, false);
         cp.custom = race;
-        race.horses = horses; race.jockeys = jockeys; race.knightRider = meRig;
+        race.horses = horses; race.jockeys = jockeys; race.knightRider = meRig; race.clerk = clerk.transform; race.meadow = meadowGo.GetComponent<Renderer>();
         race.turf = turf; race.rail = rail; race.hedge = hedge; race.water = water; race.white = rail; race.ditch = ditch;
-        var back = new GameObject("After the Race"); back.transform.SetParent(root, false); back.transform.SetPositionAndRotation(clerkAt + outside * 1.6f + ff * 1.5f, Quaternion.LookRotation(-outside)); race.knightReturn = back.transform;
-        Vector3 gateAt = clerkAt + outside * 9f;
-        Prim(PrimitiveType.Cube, "Park Gate Arch", gateAt + Vector3.up * 4.2f, new Vector3(6f, 1.2f, 1.2f), stone, true, standYaw);
-        foreach (int s in new[] { -1, 1 }) Prim(PrimitiveType.Cube, "Park Gate Pier", gateAt + ff * s * 3.4f + Vector3.up * 2f, new Vector3(1.2f, 4f, 1.2f), stone, true, standYaw);
-        var arrive = new GameObject("The Royal Park (arrival)"); arrive.transform.SetParent(root, false); arrive.transform.SetPositionAndRotation(gateAt - outside * 2f + Vector3.up * 0.05f, Quaternion.LookRotation(-outside));
-        var exitGo = new GameObject("Back to the city"); exitGo.transform.SetParent(root, false); exitGo.transform.position = gateAt;
-        var exit = exitGo.AddComponent<LuminarUsePoint>(); exit.action = LuminarUsePoint.ActionKind.Enter; exit.label = "the park gate (back to the Royal Stables)"; exit.scene = "LuminarWorld"; exit.arriveAt = RaceGateWorld; exit.reach = 2.6f;
+        var back = new GameObject("After the Race"); back.transform.SetParent(root, false); race.back = back.transform; race.knightReturn = back.transform;
+        var arrive = new GameObject("The Racecourse (arrival)"); arrive.transform.SetParent(root, false); arrive.transform.position = new Vector3(0, 0.05f, 60f); race.arrival = arrive.transform;
+        var exitGo = new GameObject("Back to town"); exitGo.transform.SetParent(root, false);
+        var exit = exitGo.AddComponent<LuminarUsePoint>(); exit.action = LuminarUsePoint.ActionKind.Enter; exit.label = "the gate (back to town)"; exit.scene = "LuminarWorld"; exit.arriveAt = RaceGateWorld; exit.reach = 2.6f;
+        race.exit = exit;
 
         LuminarKnight knight = MakeKnight(arrive.transform.position); knight.transform.rotation = arrive.transform.rotation;
         knight.enemy = null; knight.showDebugHud = false;
@@ -126,8 +85,8 @@ public static partial class LuminarSceneBuilder
         interactor.points = new[] { cp, exit };
         new GameObject("Luminar Game (save)").AddComponent<LuminarGame>();
         BuildHud(knight, interactor, null);
-        var place = root.gameObject.AddComponent<LuminarPlace>(); place.placeName = "The Royal Park"; place.radius = 120f;
+        var place = root.gameObject.AddComponent<LuminarPlace>(); place.placeName = "The Racecourse"; place.radius = 130f;
         Save(scene, RaceScene);
-        Debug.Log("[Luminar] The Royal Park built: the meadow, the pond, the grandstand, four horses, the Clerk. The course itself is laid when it plays.");
+        Debug.Log("[Luminar] The Racecourse built: four horses, the Clerk. The course and its country are laid when it plays (Hearthvale, Ironhold, Dusthaven or the Royal Park).");
     }
 }

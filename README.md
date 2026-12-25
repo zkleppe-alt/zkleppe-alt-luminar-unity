@@ -1084,44 +1084,46 @@ The browser game's shop, smith and inn rules and prices (`systems.json`: EQUIP, 
   - Ash-Mary in Hellgate still sells her draughts through her talk.
 - **Not yet:** the gear doesn't change how the knight looks. KLK's light and heavy weapons and their specials (Holy Slash, Earthshaker…) are kept in the data for the combat revamp. The 3D game's town armour sets and skill-tree sets, the tonics, the stylist and Reuben are still to come.
 
-## The steeplechase: the King's Tourney at the Royal Park (`LuminarRace`, `LuminarRaceRules`, menu 32)
+## The steeplechase: the King's Tourney, four courses (`LuminarRace`, `LuminarRaceRules`, menu 32)
 
-The browser's race.js, remade to be winnable. In the browser, the rivals on the Royal Park ran at or above your top speed, so only a near-perfect rider ever won.
+The browser's race.js, remade to be winnable. In the browser, the rivals on the Royal Park ran at or above your top speed, so only a near-perfect rider ever won. There are four courses in one scene: each town's horse-master sends you out, and the grounds are laid for that course when the scene wakes. See `Tools/dungeons/racecourses.png`.
 
-**Getting there:** the Stablemaster, out in front of Stormgate's Royal Stables, sends you out to the Royal Park, a park under the city walls.
+| Course | Horse-master | Laps | Fences | Race |
+|---|---|---|---|---|
+| **The Hearthvale Steeplechase**: meadows and apple orchards | Seth the horse-breeder, by the barn | 2 × 510 m | 7 (hedges, rails, a ditch, the water twice) | A friendly field. |
+| **The Ironhold Moor Chase**: the high moor | Horsemaster Joab, outside the East Gate | 3 × 371 m | 5 (old stone walls, a ditch, rails) | |
+| **The Dusthaven Sand Mile**: the dunes | Zerah the horse-dealer, outside the Caravan Gate | 2 × 498 m | 6 (brush fences, the oasis water twice, a ditch) | |
+| **The Royal Park**: under Stormgate's walls | the Stablemaster, in front of the Royal Stables | 3 × 387 m | 5 | The Novice Plate, then the King's Cup. |
 
-- **In the park:** a meadow, a pond in the middle, oaks and topiary, a grandstand by the finish with the King's box, four horses with their jockeys in silks, and the Clerk of the Course.
-- **The course:** three laps of 387 m, with five fences in this order: hedge, rails, water, hedge, rails. It is laid when the scene plays, from the rules' own line, so what you ride is what is scored: the turf, its white rails, the fences and wings, the take-off lines and the finish post.
-- See `Tools/dungeons/royal-park-course.png`.
+**What's laid for each course** (all from the rules' own line, so what you ride is what is scored):
+
+- The turf (wound per segment so the tight bends don't tear), its white rails, the fences and wings, the take-off lines and the finish.
+- The ponds, and the trees of that country: oak, apple and birch; fir and gorse; palm, cactus and scrub; or topiary and banners.
+- The town on the skyline: Hearthvale's cottages and mill, Ironhold's keep and smelter, Dusthaven's domes, or Stormgate's walls and cathedral.
+- The grandstand at the finish (the King's box at the Royal Park), with the Clerk of the Course, the gate home and the arrival beside it.
 
 **Riding:**
 
 - **Lane:** A / D or the stick picks your lane; the horse follows the turf itself.
-- **Urge:** Space, left click or A, once a stride, as the gold mark meets the beat.
-  - A perfect stride gives +15% of top speed, a good one +10%, and an off-beat one breaks stride.
-  - Urging costs breath. Ease off and it comes back, twice as fast when drafting close behind a rival.
+- **Urge:** Space, left click or A, once a stride, on the beat. Urging costs breath. Ease off and it comes back, faster when drafting.
 - **Jump:** Shift, right click or B, as you cross the white line before each fence.
-  - Unasked, a horse refuses a hedge or rails, splashes through the water, or stumbles in a ditch.
-  - Too early and you can jump again.
+- **Mounts:** Tempest, Ember, Psalm and Raven, or your companion at its final form. Best times are kept per course.
 
-**Races** (the Clerk enters you), with mounts Tempest, Ember, Psalm and Raven, or your companion once it reaches its final form:
+**Prizes:**
 
-- **The Novice Plate:** a first-timer usually wins it.
-- **The King's Cup:** opens once you've won the Novice Plate. It wants a good, steady rhythm and clean fences.
-- **Prizes:** 80/40/20 gold for the Plate, 250/140/75 for the Cup, plus XP. Your best times are kept, and winning the Cup sets `race:cup`.
+- Purses: Hearthvale 50/25/12 gold, Ironhold 90/45/22, Dusthaven 140/70/35, the Novice Plate 80/40/20 and the King's Cup 250/140/75, plus XP.
+- **Seraph's Pet Barding:** break the Royal Park's course record (1:06.00) in either race and the King gives it to you (`barding:seraph`). It is a caparison of white edged in gold for your companion's final form, with two little wings at the saddle (the Great Dove keeps her own). Put it on or take it off on the Companion page (`barding:wear`).
 
-**Checked** by riding each race out with model riders (`Tools/story/race_odds_check.cs`):
+**Checked by riding it out with model riders** (`Tools/story/race_odds_check.cs`). Each cell is how often that rider wins; the range depends on the horse:
 
-| Rider | Novice Plate | King's Cup |
-|---|---|---|
-| First try | wins 57–81% | — |
-| Getting the hang of it | — | 9–33% |
-| Good | — | 40–81% |
-| Great | — | 71–97% |
+| Course | First-timer | Getting the hang of it | Good |
+|---|---|---|---|
+| Hearthvale | 86–96% | — | — |
+| Ironhold | 19–45% | 82–97% | — |
+| Dusthaven | about 5–30% | 73–93% | nearly always |
+| The King's Cup | — | 9–33% | 40–81% |
 
-The range in each cell depends on the horse.
-
-**Rebuild:** menu 32 builds the park; menu 6 puts the Stablemaster in front of the stables.
+**Rebuild:** menu 32 builds the racecourse scene; menu 6 puts the four horse-masters in their towns.
 
 ## The joust: Stormgate's lists (`LuminarJoust`, `LuminarJoustRules`, menu 31)
 

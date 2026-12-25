@@ -54,7 +54,7 @@ public sealed class LuminarCompanion : MonoBehaviour
         Main = go.AddComponent<LuminarCompanion>();
     }
 
-    LuminarKnight knight; LuminarSteed steed; LuminarCompanionBody bodyNow; string builtKey; int builtForm = -1;
+    LuminarKnight knight; LuminarSteed steed; LuminarCompanionBody bodyNow; string builtKey; int builtForm = -1; bool builtBarded;
     float sceneSince, cd, wall, tick, dart, nextGrow; bool choosing; int pick; bool said;
     Vector3 dartTo; CursorLockMode cursorBefore;
 
@@ -93,7 +93,7 @@ public sealed class LuminarCompanion : MonoBehaviour
         bodyNow.Build(line.key, form);
         steed.saddle = bodyNow.saddle;
         var kc = knight.GetComponent<CharacterController>(); if (kc != null) Physics.IgnoreCollision(cc, kc, true);
-        builtKey = line.key; builtForm = form;
+        builtKey = line.key; builtForm = form; builtBarded = LuminarCompanionBody.Barded(form);
     }
 
     void Update()
@@ -112,7 +112,7 @@ public sealed class LuminarCompanion : MonoBehaviour
             return;
         }
         if (Time.time >= nextGrow) { nextGrow = Time.time + 1f; Grow(line); }
-        if (steed == null || builtKey != line.key || builtForm != FormNow) { if (!(steed != null && steed.Rider != null)) Rebuild(); }
+        if (steed == null || builtKey != line.key || builtForm != FormNow || builtBarded != LuminarCompanionBody.Barded(FormNow)) { if (!(steed != null && steed.Rider != null)) Rebuild(); }
         if (steed == null) return;
 
         // at your heels (a bird at your shoulder); if you've gone through a door, a fall or too far, it finds you again

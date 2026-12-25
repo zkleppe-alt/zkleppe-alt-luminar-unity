@@ -308,6 +308,13 @@ public sealed class LuminarMenu : MonoBehaviour
         }
         y += 220;
         GUI.Label(new Rect(b.x, y, b.width, 34), $"Command: <color=#DDAA4C>{line.cmd.name}</color>  ·  {line.tree.style}", label); y += 44;
+        if (LuminarStory.Flags.Contains("barding:seraph"))   // the King's prize for the Royal Park's record
+        {
+            bool wear = LuminarStory.Flags.Contains("barding:wear");
+            GUI.Label(new Rect(b.x, y, 700, 34), $"Seraph's Pet Barding: <color=#DDAA4C>{(wear ? "worn" : "put away")}</color>  <color=#9C9480>(white and gold, on the final form)</color>", label);
+            if (GUI.Button(new Rect(b.x + 720, y - 4, 220, 40), wear ? "Take it off" : "Put it on")) { if (wear) LuminarStory.ClearFlag("barding:wear"); else LuminarStory.SetFlag("barding:wear"); }
+            y += 46;
+        }
         GUI.Label(new Rect(b.x, y, b.width, 130),
             "G (d-pad down): its command, in a fight.   H (d-pad up): ride its final form, in the open world; Z or Ctrl to get down.\n" +
             "Riding the Great Dove: Space climbs, Shift dives; it comes down to land before you get off. The Sea Dragon swims; get down on solid ground.\n" +

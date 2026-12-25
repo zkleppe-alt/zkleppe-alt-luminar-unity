@@ -6,19 +6,26 @@ public sealed class LuminarListsMarshal : MonoBehaviour, ILuminarTalk
 {
     public string who = "Dame Elspeth";
     public string scene = "StormgateLists", arriveAt = "The Lists (arrival)";
-    public bool racecourse;   // the Stablemaster at the Royal Stables: out to the Royal Park (the steeplechase) instead
+    public bool racecourse;   // a town's horse-master: out to its racecourse (the steeplechase) instead
+    public string course = "stormgate";
 
     public void Talk(LuminarInteractor actor)
     {
         bool champ = LuminarStory.Flags.Contains("joust:champion");
         if (racecourse)
         {
-            bool cup = LuminarStory.Flags.Contains("race:cup");
-            actor.Say(who, cup ? new[] { "The King's Cup winner, in my stables! The horses still talk about it. Out to the park?" }
-                               : new[] { "The King's Tourney's on at the Royal Park, outside the walls. Four of my best horses are saddled and fretting.", "Ride the Novice Plate first, and mind the white lines before the fences." }, () =>
-                actor.Ask("Ride out to the Royal Park?", new[] { "To the park!", "Not now" }, pick =>
+            var def = LuminarRaceRules.Def(course);
+            bool won = LuminarStory.Flags.Contains($"race:won:{course}:0"), cup = LuminarStory.Flags.Contains("race:cup");
+            string[] say = course == "stormgate"
+                ? (cup ? new[] { "The King's Cup winner, in my stables! The horses still talk about it. Out to the park?" }
+                       : new[] { "The King's Tourney's on at the Royal Park, outside the walls. Four of my best horses are saddled and fretting.", "Ride the Novice Plate first, and mind the white lines before the fences." })
+                : won ? new[] { $"Back for another go at {def.name}? The horses are willing." }
+                      : new[] { $"{def.name}! {char.ToUpper(def.feel[0]) + def.feel.Substring(1)}. {def.laps} laps, {def.jumps.Length} fences.", "Four horses saddled. Urge on the beat, and jump at the white line, or they'll refuse you." };
+            actor.Say(who, say, () =>
+                actor.Ask($"Ride out to {def.name}?", new[] { "Let's ride!", "Not now" }, pick =>
                 {
                     if (pick != 0) return;
+                    LuminarRace.NextCourse = course;
                     if (LuminarGame.Current != null) LuminarGame.Current.Travel(scene, arriveAt); else UnityEngine.SceneManagement.SceneManager.LoadScene(scene);
                 }));
             return;

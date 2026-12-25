@@ -1550,6 +1550,20 @@
    "face": 220.6
   },
   {
+   "name": "Zerah the horse-dealer",
+   "look": "peasant",
+   "at": "The Caravan Gate",
+   "lines": [
+    "Desert horses, knight: they drink once and run all day. The Sand Mile will show you."
+   ],
+   "work": true,
+   "offset": [
+    2.5,
+    -11.15
+   ],
+   "face": 230.2
+  },
+  {
    "name": "Hosea the Caravan-Master",
    "look": "elder",
    "at": "The Caravanserai",

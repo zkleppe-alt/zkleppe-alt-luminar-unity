@@ -1532,6 +1532,20 @@
    ]
   },
   {
+   "name": "Seth the horse-breeder",
+   "look": "peasant",
+   "at": "The Barn",
+   "work": true,
+   "offset": [
+    8.5,
+    0.0
+   ],
+   "face": 316.2,
+   "lines": [
+    "Finest horses in the vale, and the vale's own steeplechase out past the orchards."
+   ]
+  },
+  {
    "name": "Amos the Shepherd",
    "look": "elder",
    "at": "The Sheep Pasture",

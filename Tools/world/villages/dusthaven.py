@@ -183,6 +183,7 @@ add("tent", "Nomad's Tent-Home", -4.0, -86.0, 300, 6.0, 4.0, resident="A nomad",
 v.folk("Miriam the Water-Carrier", "peasantF", "The Old Town Well", near=(9.0, 1.5), face_to=(6, -2), lines=[
     "Drop a pebble down the old well and you don’t hear it land, knight. You hear it come back up — rolled, all the way, up the stones, and out at your feet.",
     "I’ve done it three times. I won’t do it a fourth."], after=["The well’s sweet again! I let my jar down this morning and it came up full and cold."])
+v.folk("Zerah the horse-dealer", "peasant", "The Caravan Gate", near=(-18.0, -72.0), face_to=(-30, -82), work=True, lines=["Desert horses, knight: they drink once and run all day. The Sand Mile will show you."])
 v.folk("Hosea the Caravan-Master", "elder", "The Caravanserai", near=(-30.0, -82.0), face_to=(-44, -96), lines=[
     "Thirty years I’ve brought caravans in to Dusthaven. The well went dry the night the chapel was barred — the very night.",
     "Now at noon, with the sun straight down the shaft, there’s a glint at the bottom, like a mirror turning. And under it, singing. Hymns, knight — but the words are wrong."],

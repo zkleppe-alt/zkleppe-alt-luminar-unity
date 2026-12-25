@@ -266,6 +266,10 @@ for f_ in FOLK:
 # Amos the shepherd, out at the pasture's bottom gate with his flock (browser V199): the one who has heard the tomb.
 # Chapter 1 sends you to him (Tools/story/export_story.py gives his lines while that step is on).
 _gx, _gz = local(_PAST, 3.4, _PAST["d"] / 2 + 1.8)
+# Seth the horse-breeder by the barn: he sends you out to the Hearthvale Steeplechase (the King's Tourney: menu 32)
+_BARN = next(b for b in B if b["name"] == "The Barn")
+FOLK.append(dict(name="Seth the horse-breeder", look="peasant", at="The Barn", work=True, offset=[8.5, 0.0], face=round((_BARN["yaw"] + 90) % 360, 1), lines=[
+    "Finest horses in the vale, and the vale's own steeplechase out past the orchards."]))
 FOLK.append(dict(name="Amos the Shepherd", look="elder", at="The Sheep Pasture", work=True,
     offset=[round(_gx - _PAST["x"], 2), round(_gz - _PAST["z"], 2)], face=round((_PAST["yaw"] + 200) % 360, 1), lines=[
         "Up here with the flock since I could walk. Fifty years on this hill.",
