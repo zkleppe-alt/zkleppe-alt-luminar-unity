@@ -1104,15 +1104,20 @@ regenerated for the three new beach landmarks).
 
 - **Sets** roll in from the open sea: three to five waves ten or so seconds apart, the third the biggest, then a lull.
   Each swell rises as it nears the break, stands up at its peak and peels along the line while it rolls toward the beach.
-- **Paddling:** the stick points you (camera-relative), RIDE (Space, left mouse, pad Ⓐ) strokes. Sit out past the break,
-  get to the peak as a set comes, turn for the beach and stroke hard (the meter past the white line) as the face lifts you: POP UP.
-  Too far in and the whitewater rolls you ("caught inside"); head out and tap STALL (Shift, right mouse, pad Ⓑ) just before it
-  reaches you to duck-dive under it. Hold STALL to paddle in and end the session.
+- **Catching a wave (made easy and calm, Dec 24):** left alone you drift to the right spot. When a swell's yours the screen
+  says "This one's yours — tap RIDE" (Space, left mouse, pad Ⓐ): one tap, and he turns, paddles, slides to the peak and
+  stands up. A second tap in the green is a bonus for a cleaner drop, never a fail. Miss it and it rolls under you; another
+  is about seven seconds away. The stick still paddles you about, whitewater only rocks you, STALL lets a wave go, and
+  holding STALL ends the session. After a ride a soft fade brings you back out to the line-up.
+- **Cruising:** hands off the stick, he trims along the face just ahead of the curl. Steering, the wave gives a push when the
+  curl's about to catch you. Landings finish the last of a spin, floaters come down by themselves, a caught rail is only a
+  wobble, and a section that catches you carries you through (in a contest it costs the combo). You can still fall: turn
+  back into the whitewater, land a flip unfinished, or stay on the nose too long.
 - **The board (stage 2):** the stick asks for a heading and your weight leans the board onto its rail; the rail carves the
   turn, tighter the faster you go, and a hard carve scrubs speed (with spray off the tail). Lean it right over at a crawl and
-  the rail catches: wipeout. **RIDE on the face pumps**: in rhythm (about two a second) and on the way down it builds speed;
+  the rail catches: a wobble. **RIDE on the face pumps**: in rhythm (about two a second) and on the way down it builds speed;
   mashing it does little. Up at the lip near the curl without the speed to launch, you **float** along the breaking lip:
-  steer down to land the FLOATER (hang on too long and the lip takes you).
+  steer down to land the FLOATER (hang on and he comes down by himself).
 - **Tricks (stage 3):** two more buttons, **GRAB** (E, pad Ⓧ) and **TRICK** (Q, pad Ⓨ), with the stick (up = toward the wave,
   right = down the line):
 
@@ -1131,7 +1136,7 @@ regenerated for the three new beach landmarks).
   the face **✝ WALKING ON WATER** (three seconds walking the face, fast, out of the whitewater's reach).
 - **Repeats** are counted by name now: an Indy then a Mute is two tricks at full points; two Indies is not.
 - **Bigger waves score more:** every banked combo is scaled by the break (Thornwood ×0.65, Saltmere ×1, Sunfall ×1.15,
-  Mistral ×1.35), and the tiers went up for the bigger trick list: Bronze 1500, Silver 3000, Golden Barrel 5000, the Narrow Way 8000.
+  Mistral ×1.35), and the tiers went up for the bigger trick list: Bronze 1000, Silver 3000, Golden Barrel 7500, the Narrow Way 13000.
 - **The contests (stage 4):** each break's surfer offers a free surf or the contest: **Round 1, the Semifinal, the Final**.
   A heat is four surfers and five minutes; ride as many waves as you like. Five judges mark each of your waves 0–10 from its
   points (the top and bottom marks are dropped; the call shows all five), and your **best two** count. The top two go through
@@ -1140,20 +1145,19 @@ regenerated for the three new beach landmarks).
   depend on the break (Thornwood's around 3.5–4, Mistral's 5–5.6) and rise half a point a round. If you and a rival both go
   for a wave he pulls back; drop in on a rival already riding and it's **interference**: your second-best wave counts half.
   Purse: 150 / 80 / 40 / 15 gold for 1st to 4th, times the break's purse and the round. Flags: `surf:round:<break>:1|2`
-  (reached the Semifinal / Final), `surf:champ:<break>`. `Tools/story/surf_heat_check.cs` runs heats with the bot: it wins
-  about half its Round 1 heats at Thornwood, Saltmere and Mistral, fewer at Sunfall, and a little less each round.
+  (reached the Semifinal / Final), `surf:champ:<break>`.
 - **Sections:** now and then a stretch of wave ahead throws all at once ("SECTION AHEAD!", a moment's warning). Be past its
-  end (OUTRAN THE SECTION), or up on the lip (FLOAT THE SECTION); anywhere else the whitewater has you. Thornwood's sandbars
+  end (OUTRAN THE SECTION), or up on the lip (FLOAT THE SECTION); anywhere else you ride through the whitewater. Thornwood's sandbars
   and Mistral's walls throw the most; Sunfall's reef the fewest.
 - **Riding** is otherwise as before: the stick points the board (down the line is toward the shoulder on screen, so to the left on a
   left), drop, climb, snap, cutback, air (RIDE spins, hold STALL grabs), hold STALL to slow into the barrel. Mix your moves:
   the same move again in one combo scores a third as much each time, and the multiplier counts different moves (4 kinds ×2, 7 ×3, 8 or more ×5, of drop, bottom turn, snap, cutback, floater, air, landing, barrel, section).
-- **A session** is five waves ridden, or eight minutes. Tiers: Driftwood, Bronze Conch 1500, Silver Curl 3000, Golden Barrel 5000
-  (+1 skill point, once), The Narrow Way 8000 (+1 skill point, once); gold is the tier's purse times the break's.
+- **A session** is five waves ridden, or eight minutes. Tiers: Driftwood, Bronze Conch 1000, Silver Curl 3000, Golden Barrel 7500
+  (+1 skill point, once), The Narrow Way 13000 (+1 skill point, once); gold is the tier's purse times the break's.
 - Flags: `surf:best:<break>:<score>`, `surf:tier:<break>:<n>`, `sp:surf:golden`, `sp:surf:narrow` (any `sp:` flag adds a skill point).
-- `Tools/story/surf_odds_check.cs` plays whole sessions at every break with a simple bot. It catches its five waves in four to
-  eight minutes. Riding plainly it lands Bronze and Silver; throwing tricks it reaches Gold and the Narrow Way a quarter of
-  the time, and wipes out with a big combo unbanked about as often. Mistral is the hardest for it. Untested in Unity.
+- `Tools/story/surf_odds_check.cs` plays every break and heat with three simple players. All three catch every wave they go
+  for; one that only taps RIDE never falls in a free surf but scores little; plain carving lands Silver to Gold; the Narrow
+  Way wants tricks. Untested in Unity.
 
 ## The steeplechase: the King's Tourney, four courses (`LuminarRace`, `LuminarRaceRules`, menu 32)
 

@@ -853,7 +853,7 @@ public static partial class LuminarSceneBuilder
         (string key, string who, string look, string[] intro) = name switch
         {
             "Thornwood Rivermouth" => ("thornwood", "Ezra the river-boy", "child", new[] { "The river brings the sand down and the sea piles it into bars. Peaks everywhere, lefts and rights, and nothing too big.",
-                "Best place there is to learn. Paddle out past the bars, wait for a set, turn and stroke hard when one stands up behind you." }),
+                "Best place there is to learn. Sit out past the bars and wait. When one's yours, go, and it'll do the rest." }),
             "Sunfall Reef" => ("sunfall", "Kai of Sunfall", "peasant", new[] { "Out at the pass the reef throws a left so hollow you could stand up in it. Fast, though. And the coral's shallow if you fall.",
                 "Get in early, stay low, and don't look at the bottom." }),
             _ => ("mistral", "Old Bran of the Bluffs", "elder", new[] { "You've come for the big ones. Under these cliffs the swell stands up like a wall of the sea itself.",

@@ -9,9 +9,9 @@ using S = LuminarSurfRules;
 //
 // The scene: X along the beach, +Z out to sea, the break line at Z = 0, the waterline at about Z = -58, the beach behind.
 //
-// Controls. Paddling: the left stick (WASD / arrows) points you, camera-relative; RIDE (Space, left mouse, pad Ⓐ) strokes;
-// tap STALL (Shift, right mouse, pad Ⓑ) heading out to duck-dive under whitewater; hold STALL to come in. Turn for the
-// beach and stroke hard as a steep face lifts you near the peak to catch it. Riding: as before (the stick points the board,
+// Controls. Catching a wave: left alone you drift to the right spot; when a swell's yours the screen says so, and one tap
+// of RIDE (Space, left mouse, pad Ⓐ) does the rest. The left stick (WASD / arrows) still paddles you about; hold STALL
+// (Shift, right mouse, pad Ⓑ) to come in. Riding: as before (the stick points the board,
 // down the line is toward the shoulder on screen, RIDE pumps on the face and spins in the air, hold STALL to slow into the
 // barrel). Tricks (stage 3): GRAB (E, pad Ⓧ) and TRICK (Q, pad Ⓨ) with the stick; both together when the SPECIAL meter is
 // full throw the signature move (see LuminarSurfRules).
@@ -33,7 +33,7 @@ public sealed class LuminarSurf : MonoBehaviour
     Transform riderRoot, tilt;
     LuminarKnight knight; LuminarOrbit orbit; readonly List<Renderer> hidden = new List<Renderer>();
     string call = ""; Color callCol = Color.white; float callUntil; int seenCall;
-    bool awarded, leaving, newBest, spGiven = true; int best; float camT; Vector3 camP, camL; bool camInit; float camYaw;
+    bool awarded, leaving, newBest, spGiven = true; int best; float camT; Vector3 camP, camL; bool camInit; float camYaw; int camReturns;
     Texture2D rippleTex;
 
     // ---------- spray ----------
@@ -380,11 +380,11 @@ public sealed class LuminarSurf : MonoBehaviour
         }
         else if (ph == S.Phase.Pop && w != null)
         {   // pushing up off the board as the wave takes you
-            float k = Mathf.Clamp01(R.popT / 0.6f), x = R.popRelX - w.CurlSpeed * R.popT, z = Mathf.Lerp(R.popZ, R.ZOf(0.9f), k);
+            float k = Mathf.Clamp01(R.popT / 0.9f), x = R.x, z = R.ZOf(R.s);
             Vector3 at = C(w, x, S.Height(w, x, z) + 0.02f, z); riderRoot.position = World(at);
-            riderRoot.rotation = Quaternion.Slerp(riderRoot.rotation, transform.rotation * Quaternion.LookRotation(Vector3.back, SeaNormal(at.x, at.z)), Mathf.Min(1f, dt * 8f));
+            riderRoot.rotation = Quaternion.Slerp(riderRoot.rotation, transform.rotation * Quaternion.LookRotation(new Vector3(w.dir * 0.8f * k, 0f, -1f), SeaNormal(at.x, at.z)), Mathf.Min(1f, dt * 8f));
             tilt.localRotation = Quaternion.identity; rider.pose = k < 0.5f ? LuminarRig.Pose.Paddle : LuminarRig.Pose.Surf; rider.surfCrouch = 1f;
-            rider.transform.localRotation = Quaternion.Slerp(Quaternion.Euler(90f, 0f, 0f), Quaternion.Euler(0f, -90f, 0f), k);
+            rider.transform.localRotation = Quaternion.Slerp(Quaternion.Euler(90f, 0f, 0f), Quaternion.Euler(0f, w.dir > 0 ? -90f : 90f, 0f), k);
             rider.transform.localPosition = new Vector3(0f, 0.14f - 0.08f * k, -0.35f * (1f - k));
         }
         else
@@ -393,12 +393,10 @@ public sealed class LuminarSurf : MonoBehaviour
             Vector3 fw = new Vector3(Mathf.Sin(R.heading), 0f, Mathf.Cos(R.heading)), up = SeaNormal(at.x, at.z);
             fw = (fw - up * Vector3.Dot(fw, up)).normalized;
             riderRoot.rotation = Quaternion.Slerp(riderRoot.rotation, transform.rotation * Quaternion.LookRotation(fw, up), Mathf.Min(1f, dt * 6f));
-            if (R.tumble > 0f) tilt.localRotation *= Quaternion.Euler(dt * 300f, 0f, dt * 90f);
-            else if (R.duckT > 0.4f) tilt.localRotation = Quaternion.Euler(20f, 0f, 0f);   // nose pushed under
-            else tilt.localRotation = Quaternion.Slerp(tilt.localRotation, Quaternion.identity, Mathf.Min(1f, dt * 6f));
+            tilt.localRotation = Quaternion.Slerp(tilt.localRotation, Quaternion.identity, Mathf.Min(1f, dt * 6f));
             rider.pose = LuminarRig.Pose.Paddle;
             rider.transform.localRotation = Quaternion.Euler(90f, 0f, 0f); rider.transform.localPosition = new Vector3(0f, 0.14f, -0.35f);
-            riderRoot.position = World(at + Vector3.down * (R.duckT > 0.4f ? 0.6f : 0f));
+            riderRoot.position = World(at);
         }
     }
 
@@ -487,13 +485,14 @@ public sealed class LuminarSurf : MonoBehaviour
             Vector3 at = new Vector3(R.px, R.SeaHeight(R.px, R.pz), R.pz), fw = new Vector3(Mathf.Sin(R.heading), 0f, Mathf.Cos(R.heading));
             p = at - fw * 7.5f + Vector3.up * 3.2f; l = at + fw * 12f + Vector3.up * 1.0f;
             p.y = Mathf.Max(p.y, R.SeaHeight(p.x, p.z) + 1.4f);
+            if (R.commit != null) { float cd = R.commit.dir; p = new Vector3(R.px - cd * 3f, 3.4f, R.pz - 10f); l = new Vector3(R.px + cd * 2f, 1.6f, R.pz + 4f); }   // from the beach side, the swell rising behind you
             camT = 0f;
         }
         else
         {   // on the wave: from the beach side of the face, as the browser did, turned into the scene
             float rx = ph == S.Phase.Wipe ? R.fallX : R.x, rz = R.ZOf(R.s), ry = S.Height(w, rx, rz);
             p = C(w, rx - 7.5f, ry * 0.55f + 2.6f, w.F + 8.5f); l = C(w, rx + 4.5f, ry * 0.6f + 0.8f, rz - 1.5f);
-            if (ph == S.Phase.Pop) { p = C(w, R.popRelX - 3f, 3.4f, w.F + 9f); l = C(w, R.popRelX + 3f, 1.4f, 0f); }
+            if (ph == S.Phase.Pop) { p = C(w, R.x - 4f, 3.4f, w.F + 9f); l = C(w, R.x + 3f, 1.6f, 1f); }
             // in the barrel the camera swings round to the mouth and looks back up the tube at you
             camT = Mathf.Clamp01(camT + (R.tube > 0 && ph == S.Phase.Ride ? dt * 2.6f : -dt * 1.4f)); float e = camT * camT * (3 - 2 * camT);
             if (e > 0)
@@ -503,6 +502,7 @@ public sealed class LuminarSurf : MonoBehaviour
             }
         }
         p = World(p); l = World(l);
+        if (R.returns != camReturns) { camReturns = R.returns; camInit = false; }   // (cut under the fade)
         if (!camInit) { camP = p; camL = l; camInit = true; }
         camP = Vector3.Lerp(camP, p, k); camL = Vector3.Lerp(camL, l, k);
         cam.transform.position = camP; cam.transform.rotation = Quaternion.LookRotation(camL - camP);
@@ -565,6 +565,7 @@ public sealed class LuminarSurf : MonoBehaviour
         }
         var keep = GUI.matrix;
         GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(Screen.width / 1920f, Screen.height / 1080f, 1f));
+        if (R.Veil > 0f) Fill(new Rect(0, 0, 1920, 1080), new Color(0.86f, 0.93f, 0.96f, R.Veil));   // the soft fade back out to the line-up
         var ph = R.phase; int P_ = R.Pending;
         float left = Mathf.Max(0f, (R.heat ? S.HeatTime : S.SessionTime) - R.sessionT);
         Fill(new Rect(520, 20, 880, ph == S.Phase.Ride ? 92 : 64), new Color(0.03f, 0.08f, 0.14f, 0.72f));
@@ -586,17 +587,17 @@ public sealed class LuminarSurf : MonoBehaviour
         string tip = "";
         if (ph == S.Phase.Paddle)
         {
-            var n = R.Nearest; string sw = "";
-            if (n != null) { float d = n.crestZ - R.pz; sw = n.broken ? "whitewater coming: head out and tap STALL to duck-dive" : d > 40f ? "a swell out the back…" : d > n.F + 3f ? "<color=#fff2c8><b>a set's coming!</b></color> get to the peak, turn for the beach" : "<b>NOW — paddle! (RIDE, RIDE, RIDE)</b>"; }
-            tip = (R.tumble > 0 ? "<color=#e0563a><b>caught inside — tumbling</b></color>" : sw) + "\nstick: paddle   ·   RIDE: stroke   ·   hold STALL: paddle in";
-            Rect m = new Rect(810, 1000, 300, 10); Fill(m, new Color(1, 1, 1, 0.15f)); Fill(new Rect(m.x, m.y, m.width * Mathf.Clamp01(R.pspeed / 4.4f), m.height), R.pspeed >= 2.4f ? new Color(0.37f, 0.83f, 0.42f) : new Color(0.95f, 0.76f, 0.31f));
-            Fill(new Rect(m.x + m.width * (2.4f / 4.4f) - 1, m.y - 4, 3, m.height + 8), Color.white);
+            var n = R.Nearest; float d = n != null ? n.crestZ - R.pz : 99f;
+            tip = R.commit != null ? "here it comes…   (STALL to let it go)"
+                : R.offer != null ? "<color=#fff2c8><size=34><b>This one's yours — tap RIDE</b></size></color>"
+                : R.taken != null && d < 34f ? R.taken.name + "'s on this one. The next is yours"
+                : d < 60f ? "a swell's on its way…" : "sit back. The next set's coming   ·   hold STALL to paddle in";
         }
         else if (ph == S.Phase.Pop)
         {
-            tip = "<b>POP UP</b>  — tap RIDE as the marker reaches the bright green";
+            tip = "tap RIDE in the green for a cleaner drop";
             Rect m = new Rect(760, 1000, 400, 22); float r = Mathf.Max(0f, R.popRing);
-            Fill(m, new Color(1, 1, 1, 0.12f)); Fill(new Rect(m.x, m.y, m.width * 0.42f, m.height), new Color(0.18f, 0.48f, 0.23f)); Fill(new Rect(m.x + m.width * 0.08f, m.y, m.width * 0.2f, m.height), new Color(0.75f, 0.96f, 0.77f));
+            Fill(m, new Color(1, 1, 1, 0.12f)); Fill(new Rect(m.x + m.width * 0.06f, m.y, m.width * 0.28f, m.height), new Color(0.75f, 0.96f, 0.77f));
             Fill(new Rect(m.x + m.width * r - 3, m.y - 5, 6, m.height + 10), new Color(0.95f, 0.76f, 0.31f));
         }
         else if (ph == S.Phase.Ride) tip = R.air != null ? "RIDE: spin 180°   ·   GRAB + stick: Indy, Mute, Lien, Stalefish, Tail   ·   TRICK + stick (early): Alley-oop, Rodeo, Superman, flips   ·   land facing down the line"
@@ -604,7 +605,7 @@ public sealed class LuminarSurf : MonoBehaviour
             : R.floatT > 0f ? "<b>FLOATING</b> on the lip — steer down to land it"
             : R.hangT > 0f ? "<b>ON THE NOSE</b> — let go of TRICK to step back (don't stay too long)"
             : R.walkT > 0f ? "<color=#ffd75a><b>✝ WALKING ON WATER</b></color>"
-            : "stick: carve   ·   RIDE: pump   ·   lip by the curl: floater   ·   STALL: barrel   ·   TRICK at the lip: lip trick   ·   hold TRICK: hang ten   ·   GRAB in a carve: rail grab";
+            : "stick: carve, or let go and cruise   ·   RIDE: pump   ·   lip by the curl: floater   ·   STALL: barrel   ·   TRICK at the lip: lip trick   ·   hold TRICK: hang ten   ·   GRAB in a carve: rail grab";
         if (tip != "") GUI.Label(new Rect(360, 920, 1200, 76), tip, small);
         if (Time.unscaledTime < callUntil && !string.IsNullOrEmpty(call))
         {
@@ -641,8 +642,8 @@ public sealed class LuminarSurfer : MonoBehaviour, ILuminarTalk
         string[] say = won ? new[] { $"The champion of {sp.name}! Your name's on the board in the shack. Out for a free surf, or will you defend it?" }
             : best > 0 ? new[] { $"Your best session here's {best} grace. The sets are still rolling. Out again? Or try the contest: three heats, four of us out there, the judges on the beach." }
             : intro != null && intro.Length > 0 ? intro
-            : new[] { $"{sp.name}: {sp.feel}.", "Sit out past the break and watch for the sets. When one stands up near you, turn for the beach and paddle hard: it'll lift you and you're on.",
-                      "Get caught inside and the whitewater rolls you, unless you duck under it. And mix your turns, the old men on the beach hate the same move twice.",
+            : new[] { $"{sp.name}: {sp.feel}.", "Sit out there and let the sea do the work. When a swell's yours you'll feel it: go once, and it'll lift you up on your feet.",
+                      "No hurry. Miss one and there's another behind it. Let your hands hang and the board finds its own line. But mix your turns, the old men on the beach hate the same move twice.",
                       "When you're ready there's the contest: three heats, four surfers in each, five judges on the beach. Your best two waves count." };
         int reached = 0; for (int r = 1; r <= 2; r++) if (LuminarStory.Flags.Contains("surf:round:" + spot + ":" + r)) reached = r;
         bool champ = LuminarStory.Flags.Contains("surf:champ:" + spot);

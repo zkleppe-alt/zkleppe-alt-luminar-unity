@@ -23,6 +23,9 @@
   #knob i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(255,255,255,.35); }
   #btns { right: calc(34px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); width: 190px; height: 190px; pointer-events: auto; }
   .b { position: absolute; width: 70px; height: 70px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; color: #fff; background: rgba(255,255,255,.16); border: 2px solid rgba(255,255,255,.45); }
+  @keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,242,160,.2); } 50% { box-shadow: 0 0 26px 12px rgba(255,242,160,.85); } }
+  #bRide.ready { animation: glow .9s infinite; background: rgba(95,230,106,.75); border-color: #fff; }
+  #veil { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #dcecf4; opacity: 0; pointer-events: none; }
   .b.on { background: rgba(255,255,255,.45); }
   #bRide { right: 60px; bottom: 0; width: 84px; height: 84px; background: rgba(95,211,106,.35); }
   #bStall { right: 0; bottom: 70px; background: rgba(224,86,58,.35); }
@@ -43,6 +46,7 @@
 </style>
 </head>
 <body>
+<div id="veil"></div>
 <div id="top" class="hud"><span id="topText"></span><div id="speed"><i></i></div></div>
 <div id="call" class="hud"></div>
 <div id="tip" class="hud"></div>
@@ -65,8 +69,9 @@
   <button class="go" id="go">Paddle out</button>
   <h2>How to surf</h2>
   <div class="help">
-    <b>Paddling:</b> the stick (left side of the screen) points you; tap <b>RIDE</b> to stroke. Sit out past the break and wait for a set. When a swell stands up near you, turn for the beach and stroke hard (fill the bar past the white line) as it lifts you. Whitewater coming? Head out and tap <b>STALL</b> just before it hits to duck under. Hold STALL to paddle in.<br>
-    <b>Pop up:</b> tap RIDE as the marker hits the bright green.<br>
+    <b>Catching a wave:</b> relax, you float to the right spot by yourself. When a swell comes that's yours, <b>RIDE</b> glows: tap it once. You turn, paddle and stand up on your own. Miss it and it just rolls under you; the next is seconds away.<br>
+    <b>Standing up:</b> tap RIDE again in the green for a cleaner drop. It's only a bonus.<br>
+    <b>Cruising:</b> take your thumb off the stick and you trim along the face, just ahead of the curl.<br>
     <b>Riding:</b> the stick carves (right = down the line, up = toward the lip). Tap <b>RIDE</b> on the way down to pump for speed. Drop, climb, snap off the lip, cut back. Up the lip fast: <b>air</b>. Up the lip slow near the curl: <b>floater</b> (steer down to land). Hold <b>STALL</b> by the curl on a hollow wave to get barrelled.<br>
     <b>Air:</b> RIDE spins 180°. <b>GRAB</b> + stick: Indy, Mute, Lien, Stalefish, Tail. <b>TRICK</b> + stick, early: Alley-oop, Rodeo, Superman, flips (finish before you land!).<br>
     <b>On the wave:</b> TRICK at the lip: lip tricks. Hold TRICK: hang ten. GRAB in a hard carve: rail grab.<br>
@@ -78,7 +83,7 @@
 <div id="res" style="display:none"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="rules.js"></script>
+<script src="rules.js?v=2"></script>
 <script>
 (function () {
   var SR = window.SurfRules, S = null, spotKey = "saltmere", mode = -1, running = false;
@@ -239,11 +244,8 @@
   function autoPad() {
     var p = { x: 0, y: 0, ride: false, stall: false, stallHeld: false, grab: false, grabHeld: false, trick: false, trickHeld: false }, dt = 1 / 60;
     if (S.phase === "paddle") {
-      var w = S.nearest, tx = w ? w.peakX + w.dir * 4 : 0, tz = 6, busy = w && S.rivals.some(function (r) { return r.state === 1 && r.w === w; });
-      var go = w && !busy && !w.broken && w.crestZ - S.pz < w.F + 9 && w.crestZ - S.pz > 0 && Math.abs(S.px - tx) < 8 && w.g > 0.6;
-      if (go) { p.y = -1; ab.tap -= dt; if (ab.tap <= 0) { p.ride = true; ab.tap = 0.25; } }
-      else { S.waves.forEach(function (ww) { var zz = ww.crestZ - S.pz; if (ww.broken && zz > ww.F * 0.6 && zz < ww.F + 2) { p.stall = true; p.y = 1; } }); var dx = tx - S.px, dz = tz - S.pz, m = Math.sqrt(dx * dx + dz * dz); if (m > 1.5) { p.x = dx / m; p.y = dz / m; ab.tap -= dt; if (ab.tap <= 0 && m > 8) { p.ride = true; ab.tap = 0.6; } } else p.y = 0.4; }
-    } else if (S.phase === "pop") { if (S.popT > 0.05 && S.popRing <= 0.2) p.ride = true; }
+      if (S.offer) p.ride = true;
+    } else if (S.phase === "pop") { if (S.popRing <= 0.2) p.ride = true; }
     else if (S.phase === "ride") {
       if (S.meter >= 1) { p.grab = true; p.trick = true; }
       else if (S.air) { if (!S.air.grabName && S.air.t > 0.05) { p.grab = true; p.y = 1; } else p.grabHeld = true; }
@@ -343,14 +345,14 @@
     } else if (ph === "wipe" && w) {
       f.root.position.copy(C(w, S.fallX, Math.max(S.HAt(S.fallX, S.fallZ) - 0.4, S.fallY), S.fallZ)); f.tilt.rotation.x += dt * 3; f.tilt.rotation.z += dt * 6;
     } else if (ph === "pop" && w) {
-      var k2 = Math.min(1, S.popT / 0.6), x2 = S.popRelX - w.curlSpeed() * S.popT, z2 = S.popZ + (S.ZOf(0.9) - S.popZ) * k2;
+      var k2 = Math.min(1, S.popT / 0.9), x2 = S.x, z2 = S.ZOf(S.s);
       f.root.position.copy(C(w, x2, SR.height(w, x2, z2) + 0.02, z2)); f.tilt.rotation.set(0, 0, 0);
-      orient(f.root, U(0, 0, -1), new THREE.Vector3(0, 1, 0), Math.min(1, dt * 8));
-      if (k2 < 0.5) posePaddle(f, S.t, true); else poseStand(f, 1, -Math.PI / 2, S.t);
+      orient(f.root, U(w.dir * 0.8 * k2, 0, -1), seaNormal(w.curlX() + w.dir * x2, w.crestZ - z2), Math.min(1, dt * 6));
+      if (k2 < 0.5) posePaddle(f, S.t, true); else poseStand(f, 1.6 - k2, w.dir > 0 ? -Math.PI / 2 : Math.PI / 2, S.t);
     } else {
-      var Y = S.seaHeight(S.px, S.pz) + 0.03 - (S.duckT > 0.4 ? 0.6 : 0); f.root.position.copy(U(S.px, Y, S.pz));
+      var Y = S.seaHeight(S.px, S.pz) + 0.03; f.root.position.copy(U(S.px, Y, S.pz));
       orient(f.root, U(Math.sin(S.heading), 0, Math.cos(S.heading)), seaNormal(S.px, S.pz), Math.min(1, dt * 6));
-      if (S.tumble > 0) { f.tilt.rotation.x += dt * 5; f.tilt.rotation.z += dt * 1.5; } else { f.tilt.rotation.x *= 0.9; f.tilt.rotation.z *= 0.9; f.tilt.rotation.y = 0; }
+      f.tilt.rotation.x *= 0.9; f.tilt.rotation.z *= 0.9; f.tilt.rotation.y = 0;
       posePaddle(f, S.t, S.pspeed > 0.5);
     }
   }
@@ -373,7 +375,7 @@
       if (sp.z > 1 || sp.z < -1) el.style.display = "none"; else { el.style.left = ((sp.x + 1) / 2 * window.innerWidth) + "px"; el.style.top = ((1 - sp.y) / 2 * window.innerHeight) + "px"; el.textContent = rv.name; }
     }
   }
-  var camP = new THREE.Vector3(), camL = new THREE.Vector3(), camInit = false, camT = 0;
+  var camP = new THREE.Vector3(), camL = new THREE.Vector3(), camInit = false, camReturns = 0, camT = 0;
   function cameraTick(dt) {
     var k = Math.min(1, dt * 3.2), p, l, ph = S.phase, w = S.W;
     if (ph === "results") { p = U(S.px * 0.3, 6, -66); l = U(S.px * 0.3, 1.5, 10); }
@@ -381,13 +383,15 @@
       var at = U(S.px, S.seaHeight(S.px, S.pz), S.pz), fw = U(Math.sin(S.heading), 0, Math.cos(S.heading));
       p = at.clone().addScaledVector(fw, -7.5); p.y += 3.2; l = at.clone().addScaledVector(fw, 12); l.y += 1;
       p.y = Math.max(p.y, S.seaHeight(p.x, -p.z) + 1.4); camT = 0;
+      if (S.commit) { var cd = S.commit.dir; p = U(S.px - cd * 3, 3.4, S.pz - 10); l = U(S.px + cd * 2, 1.6, S.pz + 4); }   // from the beach side, the swell rising behind you
     } else {
       var rx = ph === "wipe" ? S.fallX : S.x, rz = S.ZOf(S.s), ry = SR.height(w, rx, rz);
       p = C(w, rx - 7.5, ry * 0.55 + 2.6, w.F + 8.5); l = C(w, rx + 4.5, ry * 0.6 + 0.8, rz - 1.5);
-      if (ph === "pop") { p = C(w, S.popRelX - 3, 3.4, w.F + 9); l = C(w, S.popRelX + 3, 1.4, 0); }
+      if (ph === "pop") { p = C(w, S.x - 4, 3.4, w.F + 9); l = C(w, S.x + 3, 1.6, 1); }
       camT = Math.max(0, Math.min(1, camT + (S.tube > 0 && ph === "ride" ? dt * 2.6 : -dt * 1.4))); var e = camT * camT * (3 - 2 * camT);
       if (e > 0) { var cx = Math.min(rx + 4.4, 2), Rr = S.LipR(cx) * Math.max(0.5, S.LipOpen()), zc = Rr * 0.55, cy = (S.Ax(Math.max(0, cx)) + S.HAt(cx, zc)) * 0.5 + 0.1; p.lerp(C(w, cx, cy, zc), e); l.lerp(C(w, rx - 5, ry + 0.55, rz * 0.85), e); }
     }
+    if (S.returns !== camReturns) { camReturns = S.returns; camInit = false; }   // (cut under the fade)
     if (!camInit) { camP.copy(p); camL.copy(l); camInit = true; }
     camP.lerp(p, k); camL.lerp(l, k); camera.position.copy(camP); camera.lookAt(camL);
     var d = camL.clone().sub(camP); camYaw = Math.atan2(d.x, -d.z);
@@ -396,7 +400,7 @@
   // ---------- the screen ----------
   var topText = document.getElementById("topText"), speedBar = document.querySelector("#speed i"), callEl = document.getElementById("call"), tipEl = document.getElementById("tip"),
       barEl = document.getElementById("bar"), meterEl = document.querySelector("#meter i"), heatEl = document.getElementById("heat"), resEl = document.getElementById("res");
-  var seen = 0, callT = 0;
+  var rideEl = document.getElementById("bRide"), veilEl = document.getElementById("veil"), seen = 0, callT = 0;
   function hud(dt) {
     if (S.callSerial !== seen) { seen = S.callSerial; callEl.textContent = S.lastCall; callEl.style.color = S.lastCallCol; callEl.style.opacity = 1; callT = 1.6; }
     if (callT > 0) { callT -= dt; if (callT <= 0) callEl.style.opacity = 0; }
@@ -408,19 +412,19 @@
     var tip = "";
     barEl.style.display = "none";
     if (S.phase === "paddle") {
-      var n = S.nearest, sw = "";
-      if (n) { var dd = n.crestZ - S.pz; sw = n.broken ? "whitewater coming: face out, tap STALL to duck-dive" : dd > 40 ? "a swell out the back…" : dd > n.F + 3 ? "<b style='color:#fff2c8'>a set's coming!</b> get to the peak, turn for the beach" : "<b>NOW — turn for the beach and stroke! (RIDE RIDE RIDE)</b>"; }
-      tip = (S.tumble > 0 ? "<b style='color:#e0563a'>caught inside — tumbling</b>" : sw) + "<br>stick: paddle · RIDE: stroke · hold STALL: paddle in";
-      barEl.style.display = "block"; var bi = barEl.firstChild; bi.style.width = Math.min(1, S.pspeed / 4.4) * 100 + "%"; bi.style.background = S.pspeed >= 2.4 ? "#5fd36a" : "#f2c14e"; barEl.lastChild.style.left = (2.4 / 4.4 * 100) + "%";
+      var n = S.nearest, dd = n ? n.crestZ - S.pz : 99;
+      tip = S.commit ? "here it comes… (STALL to let it go)" : S.offer ? "<b style='color:#fff2c8;font-size:19px'>This one's yours — tap RIDE</b>" : S.taken && dd < 34 ? S.taken.name + "'s on this one. The next is yours"
+        : dd < 60 ? "a swell's on its way…" : "sit back. The next set's coming";
     } else if (S.phase === "pop") {
-      tip = "<b>POP UP</b> — tap RIDE as the marker hits the bright green";
-      barEl.style.display = "block"; var r = Math.max(0, S.popRing); bi = barEl.firstChild; bi.style.width = "28%"; bi.style.left = "8%"; bi.style.background = "#bff5c4"; barEl.lastChild.style.left = (r * 100) + "%";
+      tip = "tap RIDE in the green for a cleaner drop";
+      barEl.style.display = "block"; var r = Math.max(0, S.popRing); bi = barEl.firstChild; bi.style.width = "28%"; bi.style.left = "6%"; bi.style.background = "#bff5c4"; barEl.lastChild.style.left = (r * 100) + "%";
     } else if (S.phase === "ride") {
       tip = S.air ? "RIDE: spin · GRAB+stick: grab · TRICK+stick (early): flip · land facing down the line" : S.tube > 0 ? "<b style='color:#8ef0ff'>COVERED</b> — stay low, hold your line, get out the end"
-        : S.floatT > 0 ? "<b>FLOATING</b> — steer down to land it" : S.hangT > 0 ? "<b>ON THE NOSE</b> — let go of TRICK to step back" : "carve with the stick · RIDE: pump · TRICK at the lip · hold TRICK: hang ten · GRAB in a carve";
+        : S.floatT > 0 ? "<b>FLOATING</b> — steer down to land it" : S.hangT > 0 ? "<b>ON THE NOSE</b> — let go of TRICK to step back" : "carve with the stick, or let go and cruise · RIDE: pump · TRICK at the lip · hold TRICK: hang ten · GRAB in a carve";
     }
     if (S.phase !== "pop") { barEl.firstChild.style.left = "0"; }
     tipEl.innerHTML = tip;
+    rideEl.className = "b" + (held.ride ? " on" : "") + (S.offer && S.phase === "paddle" && !S.commit ? " ready" : ""); veilEl.style.opacity = S.veil();
     if (S.heat && S.phase !== "results") {
       var rows = [], mb = SR.bestTwo(S.myWaves); if (S.interfered) mb[1] *= 0.5;
       rows.push({ n: "You", a: mb[0], b: mb[1], you: true });
