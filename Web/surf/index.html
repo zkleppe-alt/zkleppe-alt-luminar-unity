@@ -35,6 +35,8 @@
   #bRide { right: 60px; bottom: 0; width: 84px; height: 84px; background: rgba(95,211,106,.35); }
   #bStall { right: 0; bottom: 70px; background: rgba(224,86,58,.35); }
   #bGrab { right: 130px; bottom: 70px; background: rgba(90,160,240,.35); }
+  #bSig { right: 134px; bottom: 146px; width: 74px; height: 74px; display: none; background: radial-gradient(circle, #ffe9a0, #d99a22); border-color: #fff6d0; color: #3a2204; font-size: 11px; animation: sig 1.1s infinite; } #bSig.show { display: flex; }
+  @keyframes sig { 0%, 100% { box-shadow: 0 0 8px 2px rgba(255,215,90,.6); } 50% { box-shadow: 0 0 20px 8px rgba(255,215,90,.95); } }
   #bTrick { right: 60px; bottom: 118px; background: rgba(255,200,74,.35); }
   #menu, #res { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(6,18,30,.94); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; overflow-y: auto; padding: max(18px, env(safe-area-inset-top)) 16px 30px; box-sizing: border-box; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
   h1 { font-size: 26px; margin: 6px 0 2px; color: #fff2c8; } h2 { font-size: 15px; margin: 14px 0 6px; color: #9fc4dc; font-weight: 600; }
@@ -74,7 +76,7 @@
 <div id="stick" class="hud"></div>
 <div id="knob"><i></i></div>
 <div id="btns" class="hud">
-  <div class="b" id="bTrick">TRICK</div><div class="b" id="bGrab">GRAB</div><div class="b" id="bStall">STALL</div><div class="b" id="bRide"><span>RIDE</span><small></small></div>
+  <div class="b" id="bSig"></div><div class="b" id="bTrick">TRICK</div><div class="b" id="bGrab">GRAB</div><div class="b" id="bStall">STALL</div><div class="b" id="bRide"><span>RIDE</span><small></small></div>
 </div>
 <div id="pause">☰ Menu</div>
 <div id="rotate">Turn your phone sideways to surf 🏄</div>
@@ -98,9 +100,10 @@
     <b>Barrels:</b> on a hollow wave pull the stick back (or hold <b>STALL</b>) near the curl and the lip throws right over you. Back = deeper, down the line = drive for the exit, hands off = hold your line. When she pinches shut she spits you out: full points, or half if you were still digging in deep.<br>
     <b>On the wave:</b> TRICK at the lip: lip tricks. Hold TRICK: hang ten. GRAB in a hard carve: rail grab.<br>
     <b>Special</b> (gold bar full): GRAB + TRICK together. ✝ On Wings of Eagles, ✝ The Red Sea Parts, ✝ Walking on Water.<br>
+    <b>Your board's own move</b> (gold bar half full): a gold button lights up. Tap it. It uses half the bar, and every board has a different one.<br>
     <b>⚔ Slaying the Barrel Dragon:</b> enter a barrel with the gold bar at least half full and he draws his sword and drags it through the wall. The longer you stay in, the more it's worth.<br>
     Mix your moves: repeats score less, variety raises the multiplier. A wipeout loses the combo you hadn't banked.<br>
-    Keyboard: WASD/arrows, Space = RIDE / JUMP, Shift = STALL, E = GRAB, Q = TRICK.
+    Keyboard: WASD/arrows, Space = RIDE / JUMP, Shift = STALL, E = GRAB, Q = TRICK, F = your board's own move.
   </div>
 </div>
 <div id="res" style="display:none"></div>
@@ -117,8 +120,8 @@
 </div><button class="go" id="shDone">That's the one</button></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="rules.js?v=14"></script>
-<script src="boards.js?v=1"></script>
+<script src="rules.js?v=15"></script>
+<script src="boards.js?v=2"></script>
 <script src="prizes.js?v=1"></script>
 <script src="knight.js?v=5"></script>
 <script src="suit.js?v=1"></script>
@@ -379,7 +382,8 @@
   var tipV = new THREE.Vector3(), tipW = new THREE.Vector3();
   function slay(dt, w) {
     var on = !!(w && S.dragon && S.Covered), side = w && w.dir > 0 ? "l" : "r";   // (his back hand, facing the wall)
-    me.drawn = Math.max(0, Math.min(1, me.drawn + (on ? dt * 4 : -dt * 5)));
+    var key = S.sigOn() ? S.bd.key : "", aloft = key === "pilgrim" || key === "squire" || key === "goliath"; if (aloft) me.aloft = true; else if (on || me.drawn <= 0) me.aloft = false; if (me.aloft) side = "r";   // (his signature: always the right hand)
+    me.drawn = Math.max(0, Math.min(1, me.drawn + (on || aloft ? dt * 4 : -dt * 5)));
     ["l", "r"].forEach(function (q) { var sw = me.swords[q]; sw.visible = me.drawn > 0.02 && (q === side || !w); sw.scale.set(1, Math.max(0.05, me.drawn), 1); });
     for (var i = cut.pts.length - 1; i >= 0; i--) { cut.pts[i].t += dt; if (cut.pts[i].t > 0.9 || cut.pts[i].w !== w) cut.pts.splice(i, 1); }
     if (on && me.drawn > 0.9 && Math.abs(Math.abs(me.yaw) - Math.PI / 2) < 0.35) {
@@ -457,7 +461,7 @@
 
   // ---------- input ----------
   var pad = { x: 0, y: 0, ride: false, stall: false, stallHeld: false, grab: false, grabHeld: false, trick: false, trickHeld: false };
-  var held = { ride: false, stall: false, grab: false, trick: false }, pressed = { ride: false, stall: false, grab: false, trick: false };
+  var held = { ride: false, stall: false, grab: false, trick: false, sig: false }, pressed = { sig: false, ride: false, stall: false, grab: false, trick: false };
   var stick = { id: null, ox: 0, oy: 0, x: 0, y: 0 }, keys = {};
   var stickEl = document.getElementById("stick"), knob = document.getElementById("knob");
   // It sits at the bottom left; touch anywhere on the left half and its centre comes to your thumb. The centre only gives
@@ -479,14 +483,14 @@
   document.addEventListener("touchmove", function (e) { if (running) e.preventDefault(); trackStick(e); }, { passive: false });
   document.addEventListener("touchend", trackStick); document.addEventListener("touchcancel", trackStick);
   window.addEventListener("blur", function () { restStick(); held.ride = held.stall = held.grab = held.trick = false; });
-  [["bRide", "ride"], ["bStall", "stall"], ["bGrab", "grab"], ["bTrick", "trick"]].forEach(function (q) {
+  [["bRide", "ride"], ["bStall", "stall"], ["bGrab", "grab"], ["bTrick", "trick"], ["bSig", "sig"]].forEach(function (q) {
     var el = document.getElementById(q[0]);
     el.addEventListener("touchstart", function (e) { e.preventDefault(); held[q[1]] = true; pressed[q[1]] = true; el.className = "b on"; }, { passive: false });
     var up = function (e) { e.preventDefault(); held[q[1]] = false; el.className = "b"; };
     el.addEventListener("touchend", up, { passive: false }); el.addEventListener("touchcancel", up, { passive: false });
     el.addEventListener("mousedown", function () { held[q[1]] = true; pressed[q[1]] = true; }); el.addEventListener("mouseup", function () { held[q[1]] = false; });
   });
-  var keyMap = { " ": "ride", "Shift": "stall", "e": "grab", "E": "grab", "q": "trick", "Q": "trick" };
+  var keyMap = { " ": "ride", "Shift": "stall", "e": "grab", "E": "grab", "q": "trick", "Q": "trick", "f": "sig", "F": "sig" };
   window.addEventListener("keydown", function (e) { keys[e.key] = true; var k = keyMap[e.key]; if (k && !held[k]) { held[k] = true; pressed[k] = true; } if (e.key === " ") e.preventDefault(); });
   window.addEventListener("keyup", function (e) { keys[e.key] = false; var k = keyMap[e.key]; if (k) held[k] = false; });
   var camYaw = 0;
@@ -510,9 +514,9 @@
     if (keys["d"] || keys["D"] || keys["ArrowRight"]) x += 1; if (keys["a"] || keys["A"] || keys["ArrowLeft"]) x -= 1;
     if (keys["w"] || keys["W"] || keys["ArrowUp"]) y += 1; if (keys["s"] || keys["S"] || keys["ArrowDown"]) y -= 1;
     x = Math.max(-1, Math.min(1, x)); y = Math.max(-1, Math.min(1, y));
-    pad.ride = pressed.ride; pad.stall = pressed.stall; pad.grab = pressed.grab; pad.trick = pressed.trick;
+    pad.ride = pressed.ride; pad.stall = pressed.stall; pad.grab = pressed.grab; pad.trick = pressed.trick; pad.sig = pressed.sig;
     pad.rideHeld = held.ride; pad.stallHeld = held.stall; pad.grabHeld = held.grab; pad.trickHeld = held.trick;
-    pressed.ride = pressed.stall = pressed.grab = pressed.trick = false;
+    pressed.ride = pressed.stall = pressed.grab = pressed.trick = pressed.sig = false;
     if (S.phase === "paddle") { pad.x = x; pad.y = y; }
     else { pad.x = (S.W && S.W.dir < 0) ? -x : x; pad.y = y; }
     return pad;
@@ -619,7 +623,92 @@
     });
     drawMe(dt); drawRivals(dt); cameraTick(dt); farSea.position.x = camera.position.x;
   }
-  function drawMe(dt) { if (S.phase !== "ride" && S.phase !== "kick") { me.yaw = null; me.last = null; } rideMe(dt); slay(dt, S.phase === "ride" || S.phase === "kick" ? S.W : null); }
+  // ---------- the signatures ----------
+  function sigPose(f, key, p, n) {
+    var J = f.J, a = S.air, t = S.t;
+    if (key === "pilgrim") {   // down on one knee, facing down the line, both hands on the hilt of his planted sword, head bowed
+      var low = 0, knee; f.body.rotation.set(0, 0, 0); J.pelvis.rotation.set(0, 0, 0);
+      J.thigh_l.rotation.set(-1.5, 0, 0.12); J.calf_l.rotation.set(1.5, 0, 0); J.foot_l.rotation.set(0, 0, -0.12); J.thigh_r.rotation.set(0.12, 0, -0.1); J.calf_r.rotation.set(1.4, 0, 0); J.foot_r.rotation.set(0.5, 0, 0);
+      vA.copy(J.calf_r.position).applyQuaternion(J.thigh_r.quaternion).add(J.thigh_r.position); knee = vA.y - 0.07;
+      vA.copy(J.foot_l.position).applyQuaternion(J.calf_l.quaternion).add(J.calf_l.position).applyQuaternion(J.thigh_l.quaternion).add(J.thigh_l.position); low = Math.min(knee, vA.y - f.sole); J.pelvis.position.set(0, -low, 0);
+      J.spine_02.rotation.set(0.14, 0, 0); J.spine_03.rotation.set(0.1, 0, 0); J.Head.rotation.set(0.42, 0, 0); arms(J, -0.75, -0.3, -0.62, -0.75, 0.3, -0.62); J.hand_r.rotation.set(1.13, 0, -0.3); J.hand_l.rotation.set(0.4, 0, 0.3);
+    } else if (key === "squire") {   // his sword to heaven, the other arm out
+      arms(J, -0.2, 1.25, -0.2, -2.95 + 0.05 * Math.sin(t * 9), 0.12, -0.05); J.Head.rotation.set(-0.45, 0, 0); J.spine_03.rotation.x = -0.12;
+    } else if (key === "goliath") {   // both hands, up over his head, and down
+      var k = a ? Math.min(1, Math.max(0, (1.5 - a.vy) / 9)) : 1, up = -2.75 + 2.0 * k * k; arms(J, up, -0.28, -0.3, up, 0.28, -0.3); J.spine_02.rotation.x = -0.25 + 0.6 * k; J.Head.rotation.set(-0.1, 0.3 * n, 0);
+      if (k < 0.6) { J.calf_l.rotation.x += 0.5; J.calf_r.rotation.x += 0.5; }
+    } else if (key === "jonah") {   // ten toes over, arching back, arms flung wide
+      var q = Math.min(1, p * 5, (1 - p) * 7); J.spine_02.rotation.x -= 0.4 * q; J.spine_03.rotation.x -= 0.3 * q; J.Head.rotation.x -= 0.45 * q; arms(J, 0.35, 1.75, -0.1, 0.35, -1.75, -0.1);
+    } else { arms(J, -0.3, 1.5, -0.1, -0.3, -1.5, -0.1); }   // spinning, arms wide
+  }
+  // the creatures: a whale, and a shoal
+  function makeWhale() {
+    var g = new THREE.Group(), NR = 26, NA = 18, P = [[0, .13], [.1, .22], [.25, .55], [.4, .98], [.55, 1.3], [.7, 1.45], [.84, 1.32], [.94, .92], [.985, .45], [1, .04]], pos = [], col = [], ix = [], i, j;
+    var rad = function (u) { for (var q = 1; q < P.length; q++) if (u <= P[q][0]) { var k = (u - P[q - 1][0]) / (P[q][0] - P[q - 1][0]); return P[q - 1][1] + (P[q][1] - P[q - 1][1]) * k; } return 0; };
+    for (i = 0; i <= NR; i++) for (j = 0; j < NA; j++) {
+      var u = i / NR, z = -5.2 + 10 * u, a = j / NA * Math.PI * 2, r = rad(u), y = Math.sin(a), belly = u > 0.36 && y < -0.12; pos.push(Math.cos(a) * r, y * r * (y < 0 ? 0.92 : 0.85) - 0.035 * z * z, z);
+      var c = belly ? (j % 2 ? 0.93 : 0.74) : 0.2 + 0.05 * y; col.push(belly ? c : c * 0.8, belly ? c : c * 1.25, belly ? c * 0.97 : c * 1.8);
+    }
+    for (i = 0; i < NR; i++) for (j = 0; j < NA; j++) { var A = i * NA + j, B = i * NA + (j + 1) % NA; ix.push(A, B, A + NA, B, B + NA, A + NA); }
+    var e = new THREE.BufferGeometry(); e.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); e.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); e.setIndex(ix); e.computeVertexNormals();
+    g.add(new THREE.Mesh(e, new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 70, specular: 0x6a8aa0, side: THREE.DoubleSide })));
+    var skin = new THREE.MeshPhongMaterial({ color: 0x2a4258, shininess: 70, specular: 0x6a8aa0 }), pale = new THREE.MeshPhongMaterial({ color: 0xd8dcda, shininess: 40 }), ball = new THREE.SphereGeometry(1, 12, 8);
+    var add = function (to, m, x, y, z, sx, sy, sz, rx, ry, rz) { var o = new THREE.Mesh(ball, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.rotation.set(rx || 0, ry || 0, rz || 0); to.add(o); return o; };
+    g.tail = new THREE.Group(); g.tail.position.set(0, -0.92, -5.1); g.add(g.tail); g.fins = [];
+    [-1, 1].forEach(function (s) {
+      add(g.tail, skin, s * 0.85, 0, -0.5, 1.1, 0.09, 0.42, 0, s * 0.5, 0); add(g, new THREE.MeshPhongMaterial({ color: 0x0a0c10, shininess: 100, specular: 0xffffff }), s * 1.27, -0.45, 2.9, 0.09, 0.09, 0.12);
+      var fin = new THREE.Group(); fin.position.set(s * 1.15, -0.75, 1.5); g.add(fin); add(fin, skin, s * 1.2, 0, -0.45, 1.45, 0.1, 0.42, 0, s * 0.4, 0); add(fin, pale, s * 1.2, -0.05, -0.45, 1.38, 0.09, 0.38, 0, s * 0.4, 0); g.fins.push([fin, s]);
+    });
+    add(g, skin, 0, 0.6, -2.0, 0.09, 0.42, 0.42, -0.5); g.visible = false; scene.add(g); return g;
+  }
+  function makeFish(i) {
+    var g = new THREE.Group(), m = new THREE.MeshPhongMaterial({ color: [0xb8d0dc, 0xe8b04a, 0x7fb6c8, 0xe07a4a][i % 4], shininess: 90, specular: 0xffffff }), b = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), m), t = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 4), m), d = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 4), m);
+    b.scale.set(0.05, 0.095, 0.27); g.add(b); t.scale.set(0.03, 0.22, 0.15); t.rotation.x = Math.PI / 2; t.position.z = -0.36; g.tail = t; g.add(t); d.scale.set(0.02, 0.14, 0.12); d.position.set(0, 0.14, -0.02); g.add(d); g.visible = false; scene.add(g); return { g: g, on: false };
+  }
+  var whale = null, shoal = [], whT = -1, whW = null, whX = 0, slamSeen = 0, sigWas = null;
+  function creatures(dt) {
+    var w = S.W, on = S.sigOn() && w ? S.bd.key : null, i, q, at, p;
+    if (on && on !== sigWas) { store("surf:sig:" + on, "1"); if (on === "jonah") { whT = 0; whW = w; whX = S.x + 4.5; } } sigWas = on;
+    // the great fish: up from behind the wave at his back, right over his head, and down on the face ahead of him
+    if (whT >= 0) {
+      if (!whale) whale = makeWhale(); whT += dt; p = (whT - 0.75) / 2.7; if (!w || whW !== w || p > 1.1) { whT = -1; whale.visible = false; }
+      else {
+        whX += (S.x + 4.5 - whX) * Math.min(1, dt * 2); var over = SR.amp(w, S.x), z0 = -7, z1 = w.F * 0.55, path = function (k) { return C(w, whX - 12 + 18 * k, -4.5 + (over + 9) * 4 * k * (1 - k), z0 + (z1 - z0) * k); };
+        whale.visible = p > -0.05; at = path(p); whale.position.copy(at); whale.lookAt(path(p + 0.02)); whale.tail.rotation.x = 0.35 * Math.sin(whT * 5); whale.fins.forEach(function (o) { o[0].rotation.z = o[1] * (-0.35 + 0.4 * Math.sin(whT * 4)); });
+        for (i = 0; i < 3; i++) { if (p > 0 && p < 0.32) puff(path(0.13).add(rv3(4)), rv3(5).setY(5 + Math.random() * 5), 1.1, 1.1); if (p > 0.8) puff(path(0.9).add(rv3(5)), rv3(7).setY(5 + Math.random() * 6), 1.2, 1.1); }
+        if (p > 0.1 && p < 0.9) puff(at.clone().add(rv3(3)), new THREE.Vector3(0, -1, 0), 0.35, 0.8);   // the sea running off him
+      }
+    }
+    // the catch: fish leaping out of the wave all round him
+    if (on === "loaves" && !shoal.length) for (i = 0; i < 14; i++) shoal.push(makeFish(i));
+    for (i = 0; i < shoal.length; i++) {
+      q = shoal[i];
+      if (!q.on) { if (on !== "loaves" || Math.random() > dt * 4) { q.g.visible = false; continue; } q.on = true; q.t = 0; q.w = w; q.dur = 0.85 + Math.random() * 0.4; q.x = S.x + (Math.random() - 0.35) * 8; q.dx = (Math.random() - 0.3) * 2.5; q.z = Math.max(0.6, S.ZOf(S.s) + (Math.random() - 0.6) * 5); q.dz = 1 + Math.random() * 2; q.h = 1.5 + Math.random() * 1.6; q.g.scale.setScalar(0.85 + Math.random() * 0.5); q.fresh = true; }
+      if (q.w !== w || !w) { q.on = false; q.g.visible = false; continue; }
+      var pos = function (k) { var x = q.x + q.dx * k, z = q.z + q.dz * k; return C(w, x, SR.height(w, x, z) - 0.15 + q.h * 4 * k * (1 - k), z); };
+      q.t += dt / q.dur; p = q.t; if (q.fresh) { q.fresh = false; puff(pos(0), rv3(1.5).setY(2), 0.3, 0.5); puff(pos(0), rv3(1.5).setY(2), 0.25, 0.5); }
+      if (p >= 1) { puff(pos(1), rv3(1.5).setY(2), 0.3, 0.5); q.on = false; q.g.visible = false; continue; }
+      q.g.visible = true; q.g.position.copy(pos(p)); q.g.lookAt(pos(p + 0.05)); q.g.tail.rotation.y = 0.6 * Math.sin(S.t * 30 + i);
+    }
+    if (on === "pilgrim" || on === "squire" || on === "goliath") {
+      var sw = me.swords.r; me.root.updateMatrixWorld(true); tipV.set(0, on === "pilgrim" ? 0.1 : -1.02, 0); sw.localToWorld(tipV);
+      if (on === "pilgrim") { if (Math.random() < 0.75) puff(me.root.position.clone().add(rv3(1.6)).setY(me.root.position.y + 0.2), U(w.dir * w.curlSpeed(), 4 + Math.random() * 3, 0), 0.2, 1.5, true); }   // a column of light going up
+      else for (i = 0; i < 2; i++) puff(tipV.clone().add(rv3(0.12)), rv3(0.6), 0.2, 0.7, true);
+    }
+    beam.k += ((on === "pilgrim" ? 1 : 0) - beam.k) * Math.min(1, dt * 3); beam.visible = beam.k > 0.02; if (beam.visible) { beam.position.copy(me.root.position); beam.position.y += 5.2; beam.rotation.y = Math.atan2(camera.position.x - beam.position.x, camera.position.z - beam.position.z); beam.material.opacity = beam.k * (0.38 + 0.06 * Math.sin(S.t * 3)); }
+    // the giant's down: a ring of water goes up all round
+    if (S.slams !== slamSeen) {
+      var big = S.slams > slamSeen && S.bd.key === "goliath" && w; slamSeen = S.slams;
+      if (big) { shake = 0.5; for (i = 0; i < 34; i++) { var an = i / 34 * Math.PI * 2, r = 0.8 + Math.random() * 0.8; puff(me.root.position.clone().add(new THREE.Vector3(Math.cos(an) * r, 0.2, Math.sin(an) * r)), new THREE.Vector3(Math.cos(an) * 5 + w.dir * w.curlSpeed(), 4 + Math.random() * 6, Math.sin(an) * 5), 0.7 + Math.random() * 0.5, 1.1); if (i % 3 === 0) puff(me.root.position.clone(), new THREE.Vector3(Math.cos(an) * 6 + w.dir * w.curlSpeed(), 3, Math.sin(an) * 6), 0.25, 1, true); } }
+    }
+  }
+  // light from above, brightest where he kneels and fading up into the sky
+  var shake = 0, beam = (function () {
+    var N = 64, d = new Uint8Array(N * N * 4), x, y, k; for (y = 0; y < N; y++) for (x = 0; x < N; x++) { k = Math.pow(Math.max(0, Math.cos((x / (N - 1) - 0.5) * Math.PI)), 2.2) * Math.pow(1 - y / (N - 1), 1.4) * Math.min(1, y / 4); d.set([255 * k, 222 * k, 140 * k, 255], (y * N + x) * 4); }
+    var t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
+    var m = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 11), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.k = 0; m.visible = false; scene.add(m); return m;
+  })();
+  function drawMe(dt) { if (S.phase !== "ride" && S.phase !== "kick") { me.yaw = null; me.last = null; } rideMe(dt); slay(dt, S.phase === "ride" || S.phase === "kick" ? S.W : null); creatures(dt); }
   function rideMe(dt) {
     var ph = S.phase, w = S.W, f = me;
     f.board.rotation.set(0, 0, 0);
@@ -630,15 +719,17 @@
       if (!S.air) f.root.position.addScaledVector(up, (0.05 + 0.2 * SR.steepAt(w, S.x)) * Math.pow(f.board.userData.shape.len / 2.3, 2));   // (a flat board on a hollow face: up on it, not through it)
       orient(f.root, U(w.dir * Math.cos(S.th), 0, Math.sin(S.th)), up, Math.min(1, dt * 10));
       var spin = S.air ? S.air.spin : 0, lean = (S.air || S.floatT > 0) ? 0 : S.rail * 0.52 * w.dir;
+      var sg = S.sigOn() ? S.bd.key : null, sp = S.sigP(); if (sg === "loaves") spin += Math.PI * 6 * sp * sp * (3 - 2 * sp) * w.dir;
       f.tilt.rotation.set(0, spin, lean);
       var crouch = S.stall || S.tube > 0 ? 1 : S.air && (S.air.grab > 0 || S.air.grabName) ? 1 : S.floatT > 0 ? 0.6 : 0.15 + 0.5 * S.pumpPulse + 0.25 * Math.abs(S.rail);
-      var fac = (w.dir > 0 ? -1 : 1) * Math.PI / 2, slays = S.dragon && S.Covered; if (slays) fac = -fac;   // (he turns to face the wall for it)
-      poseStand(f, slays ? 0.75 : crouch, fac, S.t); if (slays) dragonPose(f, fac < 0 ? 1 : -1, S.t);
+      var fac = (w.dir > 0 ? -1 : 1) * Math.PI / 2, slays = S.dragon && S.Covered; if (slays) fac = -fac; if (sg === "pilgrim") fac = 0;   // (he turns to face the wall for it)
+      poseStand(f, slays ? 0.75 : crouch, fac, S.t); if (slays) dragonPose(f, fac < 0 ? 1 : -1, S.t); if (sg) sigPose(f, sg, sp, fac < 0 ? 1 : -1);
       if (f.yaw === null) f.yaw = fac; f.yaw += (fac - f.yaw) * (1 - Math.exp(-9 * dt)); f.body.rotation.y = f.yaw; ease(f, dt);
       var a = S.air;
       if (a && a.flip) { var fp = Math.min(1, a.flipP) * Math.PI * 2; if (a.flip === "RODEO FLIP") f.tilt.rotateOnAxis(new THREE.Vector3(1, 0, 1).normalize(), fp); else if (a.flip === "FRONTSIDE FLIP") f.tilt.rotateX(fp); else if (a.flip === "ALLEY-OOP") f.tilt.rotateY(-fp); else if (a.flip === "KICK FLIP") f.board.rotation.z = fp; else if (a.flip === "SUPERMAN") f.body.position.y += 0.6 * Math.sin(a.flipP * Math.PI); }
       if (a && a.special && Math.random() < 0.8) puff(f.root.position.clone().add(rv3(1.2)), rv3(4).setY(1), 0.3, 1.2, true);
       if (S.lipTrickT > 0) { var kk = 1 - S.lipTrickT / 0.6; if (S.lipTrick === "TAIL SLIDE") f.board.rotation.y = 1.2 * Math.sin(kk * Math.PI); if (S.lipTrick === "FINS-FREE SNAP") f.board.rotation.y = 2.8 * Math.sin(kk * Math.PI); if (Math.random() < 0.6) puff(f.root.position.clone().setY(f.root.position.y + 0.3), rv3(5).setY(2), 0.5, 0.7); }
+      if (sg === "jonah") f.body.position.z = (f.board.userData.shape.N - 0.42) * Math.min(1, sp * 5, (1 - sp) * 7);
       if (S.hangT > 0) f.body.position.z = (f.board.userData.shape.N - 0.42) * Math.min(1, S.hangT / 1.2);
       if (S.walkT > 0 && Math.random() < 0.9) puff(f.root.position.clone(), rv3(2).setY(1.5), 0.25, 1.4, true);
       if (S.partT > 0 && Math.random() < 0.8) { var xb = -Math.random() * 8; puff(C(w, xb, SR.amp(w, xb) * 1.05, Math.random() * SR.lipROf(w, xb)), rv3(2).setY(1), 0.35, 1.2, true); }
@@ -678,7 +769,7 @@
       if (sp.z > 1 || sp.z < -1) el.style.display = "none"; else { el.style.left = ((sp.x + 1) / 2 * window.innerWidth) + "px"; el.style.top = ((1 - sp.y) / 2 * window.innerHeight) + "px"; el.textContent = rv.name; }
     }
   }
-  var camP = new THREE.Vector3(), camL = new THREE.Vector3(), camInit = false, camReturns = 0, camT = 0, roll = 0, camCurl = null;
+  var camP = new THREE.Vector3(), camL = new THREE.Vector3(), camInit = false, camReturns = 0, wide = 0, camT = 0, roll = 0, camCurl = null;
   function cameraTick(dt) {
     var k = Math.min(1, dt * 3.2), p, l, ph = S.phase, w = S.W;
     if (ph === "results") { p = U(S.px * 0.3, 6, -66); l = U(S.px * 0.3, 1.5, 10); }
@@ -695,6 +786,9 @@
       var nr = Math.min(1, Math.max(0, (9 - rx) / 7)); nr = nr * nr * (3 - 2 * nr) * (1 - 0.6 * SR.lipOpenOf(w)); var mx = function (a, b) { return a + (b - a) * nr; };
       p = C(w, rx + mx(ahead - 4.6 * big, 1.5), mx(ry * 0.72 + 1.4, ry * 0.62 + 1.6) + air * 0.35, mx(rz * 0.8 + w.F * 0.2 + 3.4 * big, rz + 6.4 + 0.28 * w.A0)); l = C(w, rx + mx(3, -0.6), ry * 0.8 + 1.7 + air * 0.75, rz - 1);
       if (ph === "pop") { p = C(w, S.x - 4.5, 2.6, w.F + 7.5); l = C(w, S.x + 3, 1.8, 1); }
+      // a signature gets a wider shot: well back and looking up for the whale, back a little and higher for the big airs
+      var wd = ph === "ride" && S.sigOn() ? S.bd.key === "jonah" ? 1 : S.air ? 0.45 : S.bd.key === "loaves" ? 0.2 : 0 : whT >= 0 ? 1 : 0; wide += (wd - wide) * (1 - Math.exp(-(wd > wide ? 2.6 : 1.6) * dt));
+      if (wide > 0.01) { p.z += 9 * wide; p.x -= w.dir * 2.5 * wide; p.y += (1.2 + air * 0.55) * wide; if (S.air) k = Math.min(1, dt * 6.5); l.y += (2.4 + air * 0.55) * wide; }
       p.y = Math.max(p.y, S.seaHeight(p.x, -p.z) + 0.8);
       camT = Math.max(0, Math.min(1, camT + (ph === "ride" && !S.air && (S.tube > 0 || (S.exitT > 0 && camT > 0.3)) ? dt * 2.6 : -dt * 1.5))); var e = camT * camT * (3 - 2 * camT);
       // in the barrel: low behind him, inside the curve of it, looking out of the mouth. It follows him right out through the
@@ -711,7 +805,7 @@
     if (S.returns !== camReturns) { camReturns = S.returns; camInit = false; }   // (cut under the fade)
     if (!camInit) { camP.copy(p); camL.copy(l); camInit = true; }
     camP.lerp(p, k); camL.lerp(l, k); if (S.phase !== "results") camP.y = Math.max(camP.y, S.seaHeight(camP.x, -camP.z) + 0.5); camera.position.copy(camP); camera.lookAt(camL);
-    roll += ((ph === "ride" && w && !S.air ? -S.rail * w.dir * 0.07 : 0) - roll) * Math.min(1, dt * 5); camera.rotateZ(roll);
+    roll += ((ph === "ride" && w && !S.air ? -S.rail * w.dir * 0.07 : 0) - roll) * Math.min(1, dt * 5); camera.rotateZ(roll); if (shake > 0) { shake -= dt; camera.position.y += 0.12 * Math.max(0, shake) * Math.sin(S.t * 60); }
     var fov = 58 + (ph === "ride" ? Math.max(0, S.v - 8) * 0.9 : 0) + camT * 10; if (Math.abs(fov - camera.fov) > 0.05) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix(); }
     var d = camL.clone().sub(camP); camYaw = Math.atan2(d.x, -d.z);
   }
@@ -719,7 +813,7 @@
   // ---------- the screen ----------
   var topText = document.getElementById("topText"), speedBar = document.querySelector("#speed i"), callEl = document.getElementById("call"), tipEl = document.getElementById("tip"),
       barEl = document.getElementById("bar"), meterEl = document.querySelector("#meter i"), heatEl = document.getElementById("heat"), resEl = document.getElementById("res");
-  var rideEl = document.getElementById("bRide"), veilEl = document.getElementById("veil"), seen = 0, callT = 0;
+  var sigEl = document.getElementById("bSig"), rideEl = document.getElementById("bRide"), veilEl = document.getElementById("veil"), seen = 0, callT = 0;
   function hud(dt) {
     if (S.callSerial !== seen) { seen = S.callSerial; callEl.textContent = S.free ? S.lastCall.replace(/ \+\d+( ×\d+)?$/, "").replace(/ — lost \d+$/, "") : S.lastCall; callEl.style.color = S.lastCallCol; callEl.style.opacity = 1; callT = 1.6; }
     callEl.style.marginTop = S.phase === "paddle" ? "28px" : "0";   // (clear of the two-line tips out in the line-up)
@@ -741,7 +835,7 @@
       tip = "tap RIDE in the green for a cleaner drop";
       barEl.style.display = "block"; var r = Math.max(0, S.popRing); bi = barEl.firstChild; bi.style.width = "28%"; bi.style.left = "6%"; bi.style.background = "#bff5c4"; barEl.lastChild.style.left = (r * 100) + "%";
     } else if (S.phase === "ride") {
-      tip = S.air ? "tap <b>SPIN</b> · GRAB or TRICK + stick" : S.tube > 0 ? (S.dragon ? "<b style='color:#ffd75a'>⚔ stay in to deal more</b> — " : "<b style='color:#8ef0ff'>COVERED</b> — ") + "STALL or stick back: deeper · stick down the line: out"
+      tip = S.sigOn() ? "" : S.sigReady() && !store("surf:sig:" + S.bd.key) ? "<b style='color:#ffd75a'>your board's own move is ready:</b> tap the gold " + S.sig().button + " button" : S.air ? "tap <b>SPIN</b> · GRAB or TRICK + stick" : S.tube > 0 ? (S.dragon ? "<b style='color:#ffd75a'>⚔ stay in to deal more</b> — " : "<b style='color:#8ef0ff'>COVERED</b> — ") + "STALL or stick back: deeper · stick down the line: out"
         : S.floatT > 0 ? "<b>FLOATING</b> — steer down to land it" : S.hangT > 0 ? "<b>ON THE NOSE</b> — let go of TRICK to step back"
         : S.loading ? (S.s > 0.6 && S.th > 0 ? "<b style='color:#fff2c8'>LET GO — JUMP!</b>" : S.load < 1.4 ? "<b>picking up speed…</b> now aim up at the lip" : "aim up and let go to jump")
         : S.x > 17 && S.W && S.W.broken ? "<b style='color:#ffd27a'>way out ahead!</b> stick back toward the curl" + (S.W.hollow ? ", then keep it back (or STALL) for the barrel" : "")
@@ -751,6 +845,7 @@
     if (tipEl.lastTip !== tip) { tipEl.lastTip = tip; tipEl.innerHTML = tip ? "<span>" + tip + "</span>" : ""; }
     var lab = S.phase === "ride" ? (S.air ? "SPIN" : "JUMP") : "RIDE", sub = S.phase === "ride" && !S.air ? "hold: speed" : "";
     if (rideEl.firstChild.textContent !== lab) rideEl.firstChild.textContent = lab; if (rideEl.lastChild.textContent !== sub) rideEl.lastChild.textContent = sub;
+    var sr = S.sigReady(), sq = S.sig(); if (sq && sigEl.textContent !== sq.button) sigEl.textContent = sq.button; sigEl.className = "b" + (sr ? " show" : "");
     rideEl.className = "b" + (held.ride ? " on" : "") + (S.offer && S.phase === "paddle" && !S.commit ? " ready" : ""); veilEl.style.opacity = S.veil();
     if (S.heat && S.phase !== "results") {
       var rows = [], mb = SR.bestTwo(S.myWaves); if (S.interfered) mb[1] *= 0.5;
@@ -790,7 +885,7 @@
   function dots(v) { var h = ""; for (var i = 1; i <= 5; i++) h += "<i" + (i <= v ? " class='f'" : "") + "></i>"; return h; }
   function buildShop() {
     var b = BD.shape(myBoard.shape), rate = function (v, lo, hi) { return Math.max(1, Math.min(5, Math.round(1 + 4 * (v - lo) / (hi - lo)))); };
-    document.getElementById("shName").textContent = b.name; document.getElementById("shLine").innerHTML = "<b>" + b.kind + "</b> — " + b.line;
+    document.getElementById("shName").textContent = b.name; document.getElementById("shLine").innerHTML = "<b>" + b.kind + "</b> — " + b.line + "<br><b style='color:#ffd75a'>" + SR.SIGS[b.key].name + "</b> " + b.sig;
     document.getElementById("shStats").innerHTML = [["Small waves", rate(b.small, 0.84, 1.18)], ["Big waves", rate(b.big, 0.84, 1.2)], ["Turns", rate(b.turn, 0.78, 1.2)], ["Airs", rate(b.air, 0.82, 1.15)], ["Nose rides", rate(b.hang, 0.6, 1.8)], ["Easy take-off", rate(b.ease, 0.8, 1.6)]].map(function (q) { return "<span>" + q[0] + "<br>" + dots(q[1]) + "</span>"; }).join("");
     var set = function (k, v) { myBoard[k] = v; store("surf:board", JSON.stringify(myBoard)); buildShop(); buildMine(); wearBoard(); };
     var tile = function (el, cfg, name, sel, fn, locked) { var d = document.createElement("div"); d.className = "bd" + (sel ? " sel" : "") + (locked ? " lock" : ""); d.appendChild(BD.paint(cfg, el.id === "shShapes" ? 24 : 30, el.id === "shShapes" ? 62 : 74, true)); d.insertAdjacentHTML("beforeend", locked ? "🔒 " + locked : name); d.onclick = locked ? null : fn; el.appendChild(d); };

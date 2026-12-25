@@ -38,6 +38,15 @@
     saltmere: [["Surfer Zeb", 4.6], ["Netmender Dara", 4.2], ["Jonah of the Strand", 3.9], ["Ruth, Fisher Abner's girl", 4.0]]
   };
   var PLAIN = { small: 1, big: 1, turn: 1, air: 1, hang: 1, ease: 1 };   // how a board rides (boards.js); this one, like the Pilgrim, changes nothing
+  // each board's own signature: at half the special bar, one button. Those with "dur" are ridden on the face, untouchable while they
+  // last; those with "up" go into the air (how hard he goes up, the pull going up and coming down, full turns)
+  var SIGS = {
+    pilgrim: { name: "✝ THE PILGRIM'S PRAYER", button: "PRAYER", pts: 300, dur: 2.8 },
+    squire: { name: "⚔ THE ACCOLADE", button: "ACCOLADE", pts: 330, up: 8.5, g: 9, fall: 9, turns: 2 },
+    loaves: { name: "✝ THE MIRACULOUS CATCH", button: "CATCH", pts: 300, dur: 2.8 },
+    jonah: { name: "✝ THE GREAT FISH", button: "WHALE", pts: 360, dur: 3.8 },
+    goliath: { name: "⚔ THE GIANT FALLS", button: "GIANT", pts: 340, up: 9.5, g: 9, fall: 24, turns: 0 }
+  };
   function roundName(r) { return r === 0 ? "Round 1" : r === 1 ? "the Semifinal" : "the Final"; }
   var LINEUP = 5, X1 = 88, HEAT_TIME = 300, POP_TIME = 1.3, WAVES = 5, SESSION_TIME = 480;
 
@@ -107,7 +116,7 @@
     var s = seed || (Math.random() * 1e9) | 0;
     this.rnd = function () { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
     this.waves = []; this.combo = []; this.rivals = []; this.myWaves = []; this.standings = [];
-    this.lastCall = ""; this.lastCallCol = "#f4f8ff"; this.callSerial = 0; this.spray = null; this.dragon = false; this.exitT = 0; this.stopGlide();
+    this.lastCall = ""; this.lastCallCol = "#f4f8ff"; this.callSerial = 0; this.spray = null; this.dragon = false; this.exitT = 0; this.sigT = 0; this.slams = 0; this.stopGlide();
   }
   var P = Surf.prototype;
   P.R = function () { return this.rnd(); };
@@ -195,7 +204,7 @@
         w.tb += dt; w.lp += this.lipClock(w, dt); w.crestZ -= w.drift * dt; if (w.left > 0) this.runSection(w, dt);
         for (var j = 0; j < w.sections.length; j++) {
           var sec = w.sections[j];
-          if (w === this.W && this.phase === "ride" && sec[2] < 2 && (this.tube > 0 || this.exitT > 0) && w.tb >= sec[0] - 1.7) { sec[0] += dt; continue; }   // (never on top of a man in the barrel)
+          if (w === this.W && this.phase === "ride" && sec[2] < 2 && (this.tube > 0 || this.exitT > 0 || this.sigOn()) && w.tb >= sec[0] - 1.7) { sec[0] += dt; continue; }   // (never on top of a man in the barrel)
           if (sec[2] === 0 && w.tb >= sec[0] - 1.6) { sec[2] = 1; if (w === this.W && this.phase === "ride") this.call("SECTION AHEAD! — outrun it or float it", "#ffd27a"); }
           if (sec[2] === 1 && w.tb >= sec[0]) { sec[2] = 2; this.section(w, sec[1]); }
         }
@@ -253,7 +262,7 @@
       if (this.pickOk && p.x < -0.45 && W.tb < 1) this.goOther();
       if ((p.ride && this.popT > 0.25) || r <= 0) {
         var q = r > 0 && Math.abs(r - 0.2) < 0.14 * this.bd.ease ? 2 : 1;
-        this.phase = "ride"; this.load = 0; this.loading = false; this.lipTurn = 0; this.turnSign = 0; this.rebound = false; this.foamT = 0; this.exitT = 0; this.dragon = false; this.stopGlide(); this.pickT = 0; this.th = -1.0; this.v = q === 2 ? 10 : 8.5;
+        this.phase = "ride"; this.load = 0; this.loading = false; this.lipTurn = 0; this.turnSign = 0; this.rebound = false; this.foamT = 0; this.exitT = 0; this.sigT = 0; this.dragon = false; this.stopGlide(); this.pickT = 0; this.th = -1.0; this.v = q === 2 ? 10 : 8.5;
         this.air = null; this.tube = 0; this.tubeBank = 0; this.rail = 0; this.pumpT = 9; this.floatT = 0; this.bogT = 0; this.lipTrickT = 0; this.hangT = 0; this.walkT = 0; this.partT = 0; this.railGrabbed = false; this.barrelGrab = false;
         this.turnBottom = this.turnTop = this.turnBack = false; this.speedPts = 0; this.lipT = 0; this.combo = []; this.comboT = 0;
         this.trickAdd(TR.drop, q === 2 ? 80 : 40, "drop");
@@ -406,9 +415,48 @@
 
   P.wipeout = function (why) {
     if (this.phase !== "ride") return;
-    this.dragon = false; var lost = this.pending(); this.combo = []; this.comboT = 0; this.tubeBank = 0; this.tube = 0; this.air = null; this.meter = 0; this.lipTrickT = this.hangT = this.walkT = this.partT = 0;
+    this.dragon = false; var lost = this.pending(); this.combo = []; this.comboT = 0; this.tubeBank = 0; this.tube = 0; this.air = null; this.meter = 0; this.lipTrickT = this.hangT = this.walkT = this.partT = this.sigT = 0;
     this.phase = "wipe"; this.wipe = 1.6; this.fallX = this.x; this.fallY = this.RiderY(); this.fallZ = this.ZOf(this.s); this.fallVy = 2;
     this.call(why + (lost > 0 ? " — lost " + lost : ""), "#e0563a"); this.sprayAt(this.x, this.RiderY() + 0.5, this.ZOf(this.s), 24);
+  };
+  // ── the signatures ──
+  P.sig = function () { return this.bd && SIGS[this.bd.key] || null; };
+  P.sigOn = function () { return this.sigT > 0 || !!(this.air && this.air.sig); };
+  P.sigP = function () { var q = this.sig(); return !q ? 0 : this.sigT > 0 ? 1 - this.sigT / q.dur : 0; };   // how far through one on the face, 0..1
+  P.sigReady = function () {
+    var q = this.sig(), W = this.W, a = this.air;
+    if (!q || this.phase !== "ride" || this.meter < 0.5 || !W || !W.broken || W.left > 0 || this.sigOn()) return false;
+    if (this.Covered || this.tube > 0 || this.exitT > 0 || this.floatT > 0 || this.lipTrickT > 0 || this.walkT > 0 || this.partT > 0) return false;
+    if (W.dur - W.tb < (q.dur || 2.4) + 0.4 || W.crestZ < -45) return false;   // (no time left on the wave)
+    return !a || (!!q.up && !a.special && !a.flip && !a.grabName && a.spinT - a.spin < 0.1);
+  };
+  P.sigGo = function () {
+    var q = this.sig(), W = this.W, a = this.air; this.meter = Math.max(0, this.meter - 0.5); this.hangT = 0; this.loading = false; this.load = 0; this.rebound = false; this.turnSign = 0; this.lipTurn = 0; this.rail = 0;
+    this.v = Math.max(this.v, W.curlSpeed() + 1); if (Math.cos(this.th) < 0.3) this.th = 0.2;
+    if (q.up) {
+      if (!a) { this.s = Math.max(this.s, 0.35); a = this.air = { t: 0, y: this.RiderY() + 0.05, vy: 0, spin: 0, spinT: 0, grab: 0, grab2: 0, flipP: 0, grabName: null, flip: null, special: false, small: false }; this.sprayAt(this.x, this.RiderY() + 0.2, this.ZOf(this.s), 14); }
+      a.vy = Math.max(a.vy, 0) * 0.3 + q.up; a.spinT = a.spin + TAU * q.turns; a.small = false; a.sig = true; a.t = 0;
+    } else this.sigT = q.dur;
+    this.call(q.name, "#ffd75a");
+  };
+  P.sigTick = function (dt, peel) {
+    var q = this.sig(), W = this.W, a = this.air; if (this.comboT > 0) this.comboT = 2.6;
+    if (a) {
+      a.t += dt; a.vy -= (a.vy > 0 ? q.g : q.fall) * dt; a.y += a.vy * dt; this.x = clamp(this.x + clamp(this.v * Math.cos(this.th) - peel, this.x < 3 ? 0 : -3, this.x > 14 ? 0 : 5) * dt, 0.8, 32);
+      a.spin += clamp(a.spinT - a.spin, 0, dt * PI * 2.7);
+      if (!q.turns && a.vy < 0) this.s += (0.3 - this.s) * Math.min(1, 3 * dt);   // (the giant comes down the whole face)
+      if (a.vy < 0 && a.y <= this.HAt(this.x, this.ZOf(this.s))) {
+        this.air = null; this.slams++; this.s = Math.min(this.s, 0.82); this.th = q.turns ? -0.4 : 0.15; this.v = Math.max(this.v, peel + (q.turns ? 2 : 5));
+        this.trickAdd(q.name, q.pts, "special", "sig"); this.sprayAt(this.x, this.RiderY() + 0.4, this.ZOf(this.s), q.turns ? 16 : 40);
+      }
+      return;
+    }
+    // on the face: easy down the line, out in front of the curl, and nothing can touch him
+    this.sigT -= dt; this.th = angD(this.th + clamp(angD(0 - this.th), -2 * dt, 2 * dt)); this.rail = 0;
+    this.v += (peel + clamp((6 - this.x) * 0.6, -4, 4) - this.v) * 2.5 * dt; this.s += (0.5 - this.s) * 1.5 * dt; this.x = Math.max(0.8, this.x + (this.v * Math.cos(this.th) - peel) * dt);
+    var over = W.tb > W.dur || W.crestZ < -50;
+    if (this.sigT <= 0 || over) { this.sigT = 0; this.trickAdd(q.name, q.pts, "special", "sig"); this.sprayAt(this.x, this.RiderY() + 0.4, this.ZOf(this.s), 16); }
+    if (over) this.endWave();
   };
   P.leap = function () {
     var load = Math.min(1, this.load / 0.9), up = this.v * Math.sin(this.th), high = this.s > 0.68 && this.th > 0.1 && Math.cos(this.th) > -0.3; this.load = 0;
@@ -434,6 +482,8 @@
   P.endWave = function () { this.bank("RODE IT OUT"); this.phase = "kick"; this.kickT = 1.2; };
   P.ride = function (dt, p) {
     var W = this.W, A = this.Ax(this.x) / W.A0, F = W.F, face = climb(Math.sqrt(F * F + W.A0 * W.A0) * 0.9), peel = W.curlSpeed();   // (face: how far it is up the face, so a big wave takes longer to climb)
+    if (p.sig && this.sigReady()) this.sigGo();
+    if (this.sigOn()) { this.sigTick(dt, peel); return; }
     var specialGo = this.meter >= 1 && ((p.grab && (p.trick || p.trickHeld)) || (p.trick && p.grabHeld));
     var a = this.air;
     if (a) {
@@ -619,5 +669,5 @@
     if (W.tb > W.dur || W.crestZ < -50) this.endWave();
   };
 
-  root.SurfRules = { Surf: Surf, SPOTS: SPOTS, TIERS: TIERS, spotFor: spotFor, height: height, zFace: zFace, steepAt: steepAt, tubeLen: tubeLen, amp: amp, lipROf: lipROf, lipOpenOf: lipOpenOf, side: side, roundName: roundName, bestTwo: bestTwo, POP_TIME: POP_TIME, HEAT_TIME: HEAT_TIME, SESSION_TIME: SESSION_TIME, WAVES: WAVES };
+  root.SurfRules = { Surf: Surf, SIGS: SIGS, SPOTS: SPOTS, TIERS: TIERS, spotFor: spotFor, height: height, zFace: zFace, steepAt: steepAt, tubeLen: tubeLen, amp: amp, lipROf: lipROf, lipOpenOf: lipOpenOf, side: side, roundName: roundName, bestTwo: bestTwo, POP_TIME: POP_TIME, HEAT_TIME: HEAT_TIME, SESSION_TIME: SESSION_TIME, WAVES: WAVES };
 })(typeof window !== "undefined" ? window : global);

@@ -1147,6 +1147,10 @@ regenerated for the three new beach landmarks).
   | Loaves & Fish, 5'8" fish | 1.18 / 0.88 | 1.1 | 1.05 | 0.8 | 1 |
   | The Jonah, 9'4" longboard | 1.08 / 0.92 | 0.78 | 0.82 | 1.8 | 1.6 |
   | The Goliath, 9'8" gun | 0.84 / 1.2 | 0.86 | 0.95 | 1 | 1.2 |
+- **Signature moves (Dec 25):** every board has its own, for half the special bar, on one button (web: the gold button or F; Unity:
+  F or pad RB): the Pilgrim's Prayer, the Accolade (Squire), the Miraculous Catch (Loaves & Fish), the Great Fish (Jonah) and the
+  Giant Falls (Goliath). Rules: `Sigs`/`SigGo`/`SigTick` in `LuminarSurfRules.cs` (`SIGS` in `rules.js`); the poses are `surfMove` in
+  `LuminarRig`; the whale, the shoal and the splash are `Creatures` in `LuminarSurf`. He can't fall during one, and no section throws.
 - **Prizes (Dec 25):** win a break's Final and its wetsuit and trophy are yours; all four win the Dragon Slayer suit and the Golden
   Barrel; ten Barrel Dragons win the Dragon's Fang. In Unity talk to any surfer, "Your prizes" (`LuminarSurfPrizes`: the suit is
   kept as `surf:suit:<key>`, dragons as `surf:slain:<n>`). The suits are his own body cut into printed panels

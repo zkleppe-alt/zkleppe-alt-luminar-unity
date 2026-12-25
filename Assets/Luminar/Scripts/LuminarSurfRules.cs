@@ -87,9 +87,9 @@ public class LuminarSurfRules
 
     // ride/stall: pressed this frame; stallHeld: held. While paddling x,y is the way to paddle in the scene (x → +X,
     // y → +Z, out to sea): LuminarSurf turns the stick by the camera. While riding x,y is the stick (right = down the line).
-    public struct Pad { public float x, y; public bool ride, rideHeld, stallHeld, stall, grab, grabHeld, trick, trickHeld; }
+    public struct Pad { public float x, y; public bool sig, ride, rideHeld, stallHeld, stall, grab, grabHeld, trick, trickHeld; }
     public struct Trick { public string name, kind, key; public int pts; }
-    public class Air { public float t, y, vy, spin, spinT, grab, grab2, flipP; public string grabName, flip; public bool special, small; }
+    public class Air { public float t, y, vy, spin, spinT, grab, grab2, flipP; public string grabName, flip; public bool special, small, sig; }
 
     // ── a swell ──
     public class Wave
@@ -129,8 +129,20 @@ public class LuminarSurfRules
     public Wave commit, offer; public Rival taken; public int returns;   // the swell you're going for; the one that's yours for a tap of RIDE; who has this one; times back to the line-up
     // how a board rides: its drive on small waves and on big ones, how it turns, jumps, holds a nose-ride, and how kind the take-off is.
     // This one, like the Pilgrim, changes nothing (LuminarSurfBoards has the shapes)
-    public class Board { public float small = 1f, big = 1f, turn = 1f, air = 1f, hang = 1f, ease = 1f; }
+    public class Board { public string key; public float small = 1f, big = 1f, turn = 1f, air = 1f, hang = 1f, ease = 1f; }
     public Board bd = new Board(); public int dragons;
+    // each board's own signature: at half the special bar, one button. Those with "dur" are ridden on the face, untouchable while
+    // they last; those with "up" go into the air (how hard he goes up, the pull going up and coming down, full turns)
+    public class Sig { public string name, button; public int pts, turns; public float dur, up, g, fall; }
+    public static readonly Dictionary<string, Sig> Sigs = new Dictionary<string, Sig>
+    {
+        ["pilgrim"] = new Sig { name = "✝ THE PILGRIM'S PRAYER", button = "PRAYER", pts = 300, dur = 2.8f },
+        ["squire"] = new Sig { name = "⚔ THE ACCOLADE", button = "ACCOLADE", pts = 330, up = 8.5f, g = 9f, fall = 9f, turns = 2 },
+        ["loaves"] = new Sig { name = "✝ THE MIRACULOUS CATCH", button = "CATCH", pts = 300, dur = 2.8f },
+        ["jonah"] = new Sig { name = "✝ THE GREAT FISH", button = "WHALE", pts = 360, dur = 3.8f },
+        ["goliath"] = new Sig { name = "⚔ THE GIANT FALLS", button = "GIANT", pts = 340, up = 9.5f, g = 9f, fall = 24f, turns = 0 },
+    };
+    public float sigT; public int slams;   // time left of one on the face; how many he's slammed down from the air
     public const float Lineup = 5f, PopTime = 1.3f;
     public Tier tier; public int gold;
     public string lastCall; public string lastCallCol = "#f4f8ff"; public int callSerial;
@@ -310,7 +322,7 @@ public class LuminarSurfRules
                 w.tb += dt; w.lp += LipClock(w, dt); w.crestZ -= w.drift * dt; if (w.left > 0f) RunSection(w, dt);
                 foreach (var sec in w.sections)
                 {
-                    if (w == W && phase == Phase.Ride && sec[2] < 2f && (tube > 0 || exitT > 0f) && w.tb >= sec[0] - 1.7f) { sec[0] += dt; continue; }   // (never on top of a man in the barrel)
+                    if (w == W && phase == Phase.Ride && sec[2] < 2f && (tube > 0 || exitT > 0f || SigOn) && w.tb >= sec[0] - 1.7f) { sec[0] += dt; continue; }   // (never on top of a man in the barrel)
                     if (sec[2] == 0f && w.tb >= sec[0] - 1.6f) { sec[2] = 1f; if (w == W && phase == Phase.Ride) Call("SECTION AHEAD! — outrun it or float it", "#ffd27a"); }
                     if (sec[2] == 1f && w.tb >= sec[0]) { sec[2] = 2f; Section(w, sec[1]); }
                 }
@@ -373,7 +385,7 @@ public class LuminarSurfRules
                 if ((p.ride && popT > 0.25f) || r <= 0f)
                 {
                     int q = r > 0f && Math.Abs(r - 0.2f) < 0.14f * bd.ease ? 2 : 1;
-                    phase = Phase.Ride; load = 0f; loading = false; lipTurn = 0f; turnSign = 0; rebound = false; foamT = exitT = 0f; dragon = false; StopGlide(); pickT = 0f; th = -1f; v = q == 2 ? 10f : 8.5f;
+                    phase = Phase.Ride; load = 0f; loading = false; lipTurn = 0f; turnSign = 0; rebound = false; foamT = exitT = sigT = 0f; dragon = false; StopGlide(); pickT = 0f; th = -1f; v = q == 2 ? 10f : 8.5f;
                     air = null; tube = tubeBank = 0; rail = 0f; floatT = 0f; bogT = 0f; lipTrickT = 0f; hangT = 0f; walkT = 0f; partT = 0f; railGrabbed = barrelGrab = false; turnBottom = turnTop = turnBack = false; speedPts = 0; lipT = 0; combo.Clear(); comboT = 0;
                     TrickAdd(TrDrop, q == 2 ? 80 : 40, "drop");
                 }
@@ -599,9 +611,58 @@ public class LuminarSurfRules
     void Wipeout(string why)
     {
         if (phase != Phase.Ride) return;
-        dragon = false; int lost = Pending; combo.Clear(); comboT = 0; tubeBank = 0; tube = 0; air = null; meter = 0f; lipTrickT = hangT = walkT = partT = 0f;
+        dragon = false; int lost = Pending; combo.Clear(); comboT = 0; tubeBank = 0; tube = 0; air = null; meter = 0f; lipTrickT = hangT = walkT = partT = sigT = 0f;
         phase = Phase.Wipe; wipe = 1.6f; fallX = x; fallY = RiderY(); fallZ = ZOf(s); fallVy = 2f;
         Call(why + (lost > 0 ? " — lost " + lost : ""), "#e0563a"); Spray(x, RiderY() + 0.5f, ZOf(s), 24);
+    }
+    // ── the signatures ──
+    public Sig Signature => bd != null && bd.key != null && Sigs.TryGetValue(bd.key, out Sig q) ? q : null;
+    public bool SigOn => sigT > 0f || (air != null && air.sig);
+    public float SigP => Signature != null && sigT > 0f ? 1f - sigT / Signature.dur : 0f;   // how far through one on the face, 0..1
+    public bool SigReady
+    {
+        get
+        {
+            var q = Signature;
+            if (q == null || phase != Phase.Ride || meter < 0.5f || W == null || !W.broken || W.left > 0f || SigOn) return false;
+            if (Covered || tube > 0 || exitT > 0f || floatT > 0f || lipTrickT > 0f || walkT > 0f || partT > 0f) return false;
+            if (W.dur - W.tb < (q.dur > 0f ? q.dur : 2.4f) + 0.4f || W.crestZ < -45f) return false;   // (no time left on the wave)
+            return air == null || (q.up > 0f && !air.special && air.flip == null && air.grabName == null && air.spinT - air.spin < 0.1f);
+        }
+    }
+    void SigGo()
+    {
+        var q = Signature; meter = Math.Max(0f, meter - 0.5f); hangT = 0f; loading = false; load = 0f; rebound = false; turnSign = 0; lipTurn = 0f; rail = 0f;
+        v = Math.Max(v, W.CurlSpeed + 1f); if (Math.Cos(th) < 0.3) th = 0.2f;
+        if (q.up > 0f)
+        {
+            if (air == null) { s = Math.Max(s, 0.35f); air = new Air { y = RiderY() + 0.05f }; Spray(x, RiderY() + 0.2f, ZOf(s), 14); }
+            air.vy = Math.Max(air.vy, 0f) * 0.3f + q.up; air.spinT = air.spin + TAU * q.turns; air.small = false; air.sig = true; air.t = 0f;
+        }
+        else sigT = q.dur;
+        Call(q.name, "#ffd75a");
+    }
+    void SigTick(float dt, float peel)
+    {
+        var q = Signature; if (comboT > 0) comboT = 2.6f;
+        if (air != null)
+        {
+            var a = air; a.t += dt; a.vy -= (a.vy > 0 ? q.g : q.fall) * dt; a.y += a.vy * dt; x = Clamp(x + Clamp(v * (float)Math.Cos(th) - peel, x < 3f ? 0f : -3f, x > 14f ? 0f : 5f) * dt, 0.8f, 32f);
+            a.spin += Clamp(a.spinT - a.spin, 0f, dt * PI * 2.7f);
+            if (q.turns == 0 && a.vy < 0) s += (0.3f - s) * Math.Min(1f, 3f * dt);   // (the giant comes down the whole face)
+            if (a.vy < 0 && a.y <= HAt(x, ZOf(s)))
+            {
+                air = null; slams++; s = Math.Min(s, 0.82f); th = q.turns > 0 ? -0.4f : 0.15f; v = Math.Max(v, peel + (q.turns > 0 ? 2f : 5f));
+                TrickAdd(q.name, q.pts, "special", "sig"); Spray(x, RiderY() + 0.4f, ZOf(s), q.turns > 0 ? 16 : 40);
+            }
+            return;
+        }
+        // on the face: easy down the line, out in front of the curl, and nothing can touch him
+        sigT -= dt; th = AngD(th + Clamp(AngD(0f - th), -2f * dt, 2f * dt)); rail = 0f;
+        v += (peel + Clamp((6f - x) * 0.6f, -4f, 4f) - v) * 2.5f * dt; s += (0.5f - s) * 1.5f * dt; x = Math.Max(0.8f, x + (v * (float)Math.Cos(th) - peel) * dt);
+        bool over = W.tb > W.dur || W.crestZ < -50f;
+        if (sigT <= 0f || over) { sigT = 0f; TrickAdd(q.name, q.pts, "special", "sig"); Spray(x, RiderY() + 0.4f, ZOf(s), 16); }
+        if (over) EndWave();
     }
     void Leap()
     {
@@ -634,6 +695,8 @@ public class LuminarSurfRules
     void Ride(float dt, Pad p)
     {
         float A = Ax(x) / W.A0, F = W.F, face = Climb((float)Math.Sqrt(F * F + W.A0 * W.A0) * 0.9f), peel = W.CurlSpeed;   // (face: how far it is up the face, so a big wave takes longer to climb)
+        if (p.sig && SigReady) SigGo();
+        if (SigOn) { SigTick(dt, peel); return; }
         bool specialGo = meter >= 1f && ((p.grab && (p.trick || p.trickHeld)) || (p.trick && p.grabHeld));
         if (air != null)
         {

@@ -365,6 +365,7 @@ public sealed class LuminarRig : MonoBehaviour
     // on a surfboard: side-on, knees bent, arms out for balance (crouch deepens it: stalling, in the barrel); and lying on
     // the board paddling, arms going round
     public float surfCrouch, surfSlash; public bool slashLeft;   // surfSlash: the sword run through the wall of the barrel, in his back hand
+    public string surfMove = ""; public float surfMoveK;   // his board's signature (LuminarSurf), and how far through its pose he is (0..1)
     void SurfFolk()
     {
         float c = Mathf.Clamp01(surfCrouch);
@@ -382,6 +383,23 @@ public sealed class LuminarRig : MonoBehaviour
             Vector3 armL = slashLeft ? back : lead, foreL = slashLeft ? backF : leadF, armR = slashLeft ? lead : back, foreR = slashLeft ? leadF : backF;
             Set(B.ArmL, Mathf.Lerp(-10f, armL.x, k), 0f, Mathf.Lerp(-70f, -armL.z, k)); Set(B.ArmR, Mathf.Lerp(-10f, armR.x, k), 0f, Mathf.Lerp(70f, armR.z, k));
             Set(B.ForeL, Mathf.Lerp(-15f, foreL.x, k)); Set(B.ForeR, Mathf.Lerp(-15f, foreR.x, k));
+        }
+        switch (surfMove)
+        {
+            case "pilgrim":   // down on one knee, both hands on the hilt of his planted sword, head bowed
+                hipsPosTgt = new Vector3(hipsRest.x, hipsRest.y * 0.53f, hipsRest.z);
+                Set(B.ThighL, -86f, 0f, -7f); Set(B.ShinL, 86f); Set(B.FootL, 0f); Set(B.ThighR, 7f, 0f, 6f); Set(B.ShinR, 80f); Set(B.FootR, 29f);
+                Set(B.Spine, 14f); Set(B.Head, 24f); Set(B.ArmL, -43f, 0f, 17f); Set(B.ArmR, -43f, 0f, -17f); Set(B.ForeL, -36f); Set(B.ForeR, -36f); Set(B.HandR, 65f); break;
+            case "squire":    // his sword to heaven, the other arm out
+                Set(B.ArmR, -169f, 0f, 7f); Set(B.ForeR, -3f); Set(B.ArmL, -11f, 0f, -72f); Set(B.ForeL, -11f); Set(B.Head, -26f); Set(B.Spine, 0f); break;
+            case "goliath":   // both hands up over his head, and down
+            {
+                float up = Mathf.Lerp(-158f, -43f, surfMoveK * surfMoveK); Set(B.ArmL, up, 0f, 16f); Set(B.ArmR, up, 0f, -16f); Set(B.ForeL, -17f); Set(B.ForeR, -17f); Set(B.Spine, -14f + 34f * surfMoveK); break;
+            }
+            case "jonah":     // ten toes over, arching back, arms flung wide
+                Set(B.Spine, 14f - 34f * surfMoveK); Set(B.Head, -10f - 22f * surfMoveK); Set(B.ArmL, 20f, 0f, -100f); Set(B.ArmR, 20f, 0f, 100f); Set(B.ForeL, -6f); Set(B.ForeR, -6f); break;
+            case "loaves":    // spinning, arms wide
+                Set(B.ArmL, -17f, 0f, -86f); Set(B.ArmR, -17f, 0f, 86f); Set(B.ForeL, -6f); Set(B.ForeR, -6f); break;
         }
         CapeFollow(6f);
     }

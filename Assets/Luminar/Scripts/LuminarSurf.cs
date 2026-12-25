@@ -144,8 +144,8 @@ public sealed class LuminarSurf : MonoBehaviour
             p.stall |= kb.leftShiftKey.wasPressedThisFrame || kb.rightShiftKey.wasPressedThisFrame;
             p.stallHeld |= kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed;
         }
-        if (kb != null) { p.grab |= kb.eKey.wasPressedThisFrame; p.grabHeld |= kb.eKey.isPressed; p.trick |= kb.qKey.wasPressedThisFrame; p.trickHeld |= kb.qKey.isPressed; }
-        if (pad != null) { p.grab |= pad.buttonWest.wasPressedThisFrame; p.grabHeld |= pad.buttonWest.isPressed; p.trick |= pad.buttonNorth.wasPressedThisFrame; p.trickHeld |= pad.buttonNorth.isPressed; }
+        if (kb != null) { p.grab |= kb.eKey.wasPressedThisFrame; p.grabHeld |= kb.eKey.isPressed; p.trick |= kb.qKey.wasPressedThisFrame; p.trickHeld |= kb.qKey.isPressed; p.sig |= kb.fKey.wasPressedThisFrame; }
+        if (pad != null) { p.grab |= pad.buttonWest.wasPressedThisFrame; p.grabHeld |= pad.buttonWest.isPressed; p.trick |= pad.buttonNorth.wasPressedThisFrame; p.trickHeld |= pad.buttonNorth.isPressed; p.sig |= pad.rightShoulder.wasPressedThisFrame; }
         if (mouse != null) { p.ride |= mouse.leftButton.wasPressedThisFrame; p.rideHeld |= mouse.leftButton.isPressed; p.stall |= mouse.rightButton.wasPressedThisFrame; p.stallHeld |= mouse.rightButton.isPressed; }
         if (pad != null)
         {
@@ -369,16 +369,17 @@ public sealed class LuminarSurf : MonoBehaviour
     // in his back hand and runs the blade through the water. Otherwise he rides as ever, his back to it.
     void Slay(S.Wave w, float dt)
     {
-        bool on = R.dragon && R.Covered; float face = w.dir > 0 ? -90f : 90f;
+        bool on = R.dragon && R.Covered; float face = w.dir > 0 ? -90f : 90f; string key = R.SigOn ? R.bd.key : ""; bool aloft = key == "pilgrim" || key == "squire" || key == "goliath"; if (key == "pilgrim") face = 0f;   // (he turns to face down the line to kneel)
         rider.transform.localRotation = Quaternion.Slerp(rider.transform.localRotation, Quaternion.Euler(0f, on ? -face : face, 0f), 1f - Mathf.Exp(-9f * dt));
-        bool left = w.dir > 0;   // (going right and facing the wall, his left hand's the back one)
+        bool left = w.dir > 0 && !aloft;   // (going right and facing the wall, his left hand's the back one)
         rider.surfSlash = Mathf.MoveTowards(rider.surfSlash, on ? 1f : 0f, dt * 4f); rider.slashLeft = left;
         if (rider.sword == null) return;
-        if (rider.sword.activeSelf != rider.surfSlash > 0.05f)
+        bool show = rider.surfSlash > 0.05f || aloft;
+        if (rider.sword.activeSelf != show)
         {
             Transform hand = left ? rider.handL : rider.handR; Vector3 lp = rider.sword.transform.localPosition; Quaternion lr = rider.sword.transform.localRotation;
             if (hand != null && rider.sword.transform.parent != hand) { rider.sword.transform.SetParent(hand, false); rider.sword.transform.localPosition = lp; rider.sword.transform.localRotation = lr; }
-            rider.sword.SetActive(rider.surfSlash > 0.05f);
+            rider.sword.SetActive(show);
         }
         if (!on || rider.surfSlash < 0.9f) return;
         // where the blade goes in, by the wall a little behind him: water thrown up, and gold sparks
@@ -446,7 +447,7 @@ public sealed class LuminarSurf : MonoBehaviour
         { var w = R.W; float bx = R.x - 1.8f - Random.value * 4f; PuffAt(World(C(w, bx, S.Height(w, bx, w.F * 0.35f) + 0.3f + Random.value * 0.9f, w.F * (0.5f + Random.value * 0.25f))), new Vector3(w.dir * (w.CurlSpeed + 1f), 0.6f * Random.value, -0.5f), 0.3f + Random.value * 0.3f, 0.45f); }
         if (R.exitT > 0.75f && R.x < 5f && R.W != null) for (int fb = 0; fb < 3; fb++)   // the spit: the air it shut in, blown out as mist
         { var w = R.W; PuffAt(World(C(w, -1f + Random.value * 2.5f, S.Amp(w, 0f) * (0.25f + Random.value * 0.45f), w.F * (0.2f + Random.value * 0.35f))), new Vector3(w.dir * (w.CurlSpeed + 9f + Random.value * 6f), 0.5f + Random.value, -1f - Random.value * 2f), 0.35f + Random.value * 0.35f, 0.55f); }
-        DrawRider(dt); DrawRivals(dt);
+        DrawRider(dt); if (riderRoot != null) Creatures(dt); DrawRivals(dt);
         lastTh = R.th;
         Camera(dt);
     }
@@ -468,6 +469,7 @@ public sealed class LuminarSurf : MonoBehaviour
             riderRoot.rotation = Quaternion.Slerp(riderRoot.rotation, transform.rotation * Quaternion.LookRotation(fw, up), Mathf.Min(1f, dt * 10f));
             float spin = R.air != null ? R.air.spin * Mathf.Rad2Deg : 0f;
             float lean = R.air != null || R.floatT > 0f ? 0f : R.rail * 30f * w.dir;   // over on the rail
+            string sg = R.SigOn ? R.bd.key : ""; float sp = R.SigP; if (sg == "loaves") spin += 1080f * sp * sp * (3f - 2f * sp) * w.dir;
             tilt.localRotation = Quaternion.Euler(0f, spin, -lean);
             rider.pose = LuminarRig.Pose.Surf;
             rider.surfCrouch = R.stall || R.tube > 0 ? 1f : R.air != null && R.air.grab > 0 ? 0.8f : R.floatT > 0f ? 0.6f : 0.15f + 0.5f * R.pumpPulse + 0.25f * Mathf.Abs(R.rail);
@@ -475,7 +477,9 @@ public sealed class LuminarSurf : MonoBehaviour
             if (R.air == null && R.floatT <= 0f && Mathf.Abs(R.rail) > 0.5f && R.v > 6f && Random.value < Mathf.Abs(R.rail) * 0.6f)
                 PuffAt(riderRoot.position - riderRoot.forward * 0.8f + Vector3.up * 0.2f, -riderRoot.forward * 2f + riderRoot.right * (R.rail * w.dir * 2.5f) + Vector3.up * (1.5f + Random.value * 2f), 0.45f, 0.7f);
             rider.transform.localPosition = new Vector3(0f, 0.06f, 0f); Slay(w, dt);
+            rider.surfMove = sg; rider.surfMoveK = sg == "goliath" ? (R.air != null ? Mathf.Clamp01((1.5f - R.air.vy) / 9f) : 1f) : sg == "jonah" ? Mathf.Min(1f, Mathf.Min(sp * 5f, (1f - sp) * 7f)) : 1f;
             TrickPose(w, dt);
+            if (sg == "jonah") rider.transform.localPosition = new Vector3(0f, 0.06f, (boardNose - 0.42f) * rider.surfMoveK);
         }
         else if (ph == S.Phase.Wipe && w != null)
         {
@@ -531,6 +535,94 @@ public sealed class LuminarSurf : MonoBehaviour
                 if (rv.state == 2) { rig.transform.localRotation = Quaternion.Euler(90f, 0f, 0f); rig.transform.localPosition = new Vector3(0f, 0.14f, -0.35f); }
                 else { rig.transform.localRotation = Quaternion.identity; rig.transform.localPosition = new Vector3(0f, -0.55f, -0.1f); }   // sitting astride, legs in the water
             }
+        }
+    }
+
+    // ---------- the signatures ----------
+    // The creatures: the great fish (one mesh, made here: ribbed rings, dark above and pale below, with its flukes and fins) and a
+    // shoal. The same shapes and paths as Web/surf/index.html.
+    sealed class Fish { public Transform g, tail; public bool on, fresh; public float t, dur, x, dx, z, dz, h; public S.Wave w; }
+    Transform whale, whaleTail; readonly Transform[] whaleFins = new Transform[2]; readonly List<Fish> shoal = new List<Fish>(); float whT = -1f, whX, wide, shake; S.Wave whW; int slamSeen; string sigWas = "";
+    Material Hide(Color c, float smooth) { var m = new Material(boardMat); m.mainTexture = null; m.color = c; if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smooth); return m; }
+    static Transform Ball(Transform under, Material m, Vector3 at, Vector3 half, Vector3 turn = default)
+    {
+        var o = GameObject.CreatePrimitive(PrimitiveType.Sphere); Destroy(o.GetComponent<Collider>()); o.transform.SetParent(under, false); o.transform.localPosition = at; o.transform.localScale = half * 2f; o.transform.localRotation = Quaternion.Euler(turn); o.GetComponent<Renderer>().sharedMaterial = m; return o.transform;
+    }
+    static readonly float[] WhaleU = { 0f, 0.1f, 0.25f, 0.4f, 0.55f, 0.7f, 0.84f, 0.94f, 0.985f, 1f }, WhaleR = { 0.13f, 0.22f, 0.55f, 0.98f, 1.3f, 1.45f, 1.32f, 0.92f, 0.45f, 0.04f };
+    static float WhaleRad(float u) { for (int q = 1; q < WhaleU.Length; q++) if (u <= WhaleU[q]) return Mathf.Lerp(WhaleR[q - 1], WhaleR[q], (u - WhaleU[q - 1]) / (WhaleU[q] - WhaleU[q - 1])); return 0f; }
+    void MakeWhale()
+    {
+        const int NR = 26, NA = 18; var v = new List<Vector3>(); var dark = new List<int>(); var pale = new List<int>();
+        for (int i = 0; i <= NR; i++) for (int j = 0; j < NA; j++)
+        { float u = i / (float)NR, z = -5.2f + 10f * u, a = j / (float)NA * Mathf.PI * 2f, r = WhaleRad(u), y = Mathf.Sin(a); v.Add(new Vector3(Mathf.Cos(a) * r, y * r * (y < 0 ? 0.92f : 0.85f) - 0.035f * z * z, z)); }
+        for (int i = 0; i < NR; i++) for (int j = 0; j < NA; j++)
+        { int A = i * NA + j, Bb = i * NA + (j + 1) % NA; var t = i / (float)NR > 0.36f && Mathf.Sin((j + 0.5f) / NA * Mathf.PI * 2f) < -0.12f ? pale : dark; t.Add(A); t.Add(Bb); t.Add(A + NA); t.Add(Bb); t.Add(Bb + NA); t.Add(A + NA); }
+        var mesh = new Mesh { name = "The Great Fish", vertices = v.ToArray(), subMeshCount = 2 }; mesh.SetTriangles(dark.ToArray(), 0); mesh.SetTriangles(pale.ToArray(), 1); mesh.RecalculateNormals(); mesh.RecalculateBounds();
+        Material skin = Hide(new Color(0.16f, 0.26f, 0.35f), 0.75f), belly = Hide(new Color(0.85f, 0.86f, 0.85f), 0.5f), eye = Hide(new Color(0.03f, 0.04f, 0.06f), 0.95f);
+        var g = new GameObject("The Great Fish"); whale = g.transform; whale.SetParent(transform, false); g.AddComponent<MeshFilter>().sharedMesh = mesh; g.AddComponent<MeshRenderer>().sharedMaterials = new[] { skin, belly };
+        whaleTail = new GameObject("Flukes").transform; whaleTail.SetParent(whale, false); whaleTail.localPosition = new Vector3(0f, -0.92f, -5.1f);
+        for (int k = 0; k < 2; k++)
+        {
+            float s = k == 0 ? -1f : 1f; Ball(whaleTail, skin, new Vector3(s * 0.85f, 0f, -0.5f), new Vector3(1.1f, 0.09f, 0.42f), new Vector3(0f, s * 29f, 0f)); Ball(whale, eye, new Vector3(s * 1.27f, -0.45f, 2.9f), new Vector3(0.09f, 0.09f, 0.12f));
+            var fin = whaleFins[k] = new GameObject("Fin").transform; fin.SetParent(whale, false); fin.localPosition = new Vector3(s * 1.15f, -0.75f, 1.5f); Ball(fin, skin, new Vector3(s * 1.2f, 0f, -0.45f), new Vector3(1.45f, 0.1f, 0.42f), new Vector3(0f, s * 23f, 0f)); Ball(fin, belly, new Vector3(s * 1.2f, -0.05f, -0.45f), new Vector3(1.38f, 0.09f, 0.38f), new Vector3(0f, s * 23f, 0f));
+        }
+        Ball(whale, skin, new Vector3(0f, 0.6f, -2f), new Vector3(0.09f, 0.42f, 0.42f), new Vector3(-29f, 0f, 0f));
+    }
+    void MakeShoal()
+    {
+        var ms = new[] { Hide(new Color(0.72f, 0.82f, 0.86f), 0.9f), Hide(new Color(0.91f, 0.69f, 0.29f), 0.9f), Hide(new Color(0.50f, 0.71f, 0.78f), 0.9f), Hide(new Color(0.88f, 0.48f, 0.29f), 0.9f) };
+        for (int i = 0; i < 14; i++)
+        {
+            var g = new GameObject("Fish").transform; g.SetParent(transform, false); Ball(g, ms[i % 4], Vector3.zero, new Vector3(0.05f, 0.095f, 0.27f)); Ball(g, ms[i % 4], new Vector3(0f, 0.09f, -0.02f), new Vector3(0.012f, 0.08f, 0.09f));
+            var t = new GameObject("Tail").transform; t.SetParent(g, false); t.localPosition = new Vector3(0f, 0f, -0.26f); Ball(t, ms[i % 4], new Vector3(0f, 0.07f, -0.1f), new Vector3(0.012f, 0.05f, 0.12f), new Vector3(35f, 0f, 0f)); Ball(t, ms[i % 4], new Vector3(0f, -0.07f, -0.1f), new Vector3(0.012f, 0.05f, 0.12f), new Vector3(-35f, 0f, 0f));
+            g.gameObject.SetActive(false); shoal.Add(new Fish { g = g, tail = t });
+        }
+    }
+    Vector3 WhalePath(S.Wave w, float k) => C(w, whX - 12f + 18f * k, -4.5f + (S.Amp(w, R.x) + 9f) * 4f * k * (1f - k), Mathf.Lerp(-7f, w.F * 0.55f, k));
+    static Vector3 FishPath(Fish q, float k) { float x = q.x + q.dx * k, z = q.z + q.dz * k; return C(q.w, x, S.Height(q.w, x, z) - 0.15f + q.h * 4f * k * (1f - k), z); }
+    static Vector3 Up(float spread, float y) { Vector3 v = Random.insideUnitSphere * spread; v.y = y; return v; }
+    void Creatures(float dt)
+    {
+        var w = R.phase == S.Phase.Ride || R.phase == S.Phase.Kick ? R.W : null; string on = R.SigOn && w != null ? R.bd.key : "";
+        if (on != "" && on != sigWas) { LuminarStory.SetFlag("surf:sig:" + on); if (on == "jonah") { whT = 0f; whW = w; whX = R.x + 4.5f; } } sigWas = on;
+        // the great fish: up from behind the wave at his back, right over his head, and down on the face ahead of him
+        if (whT >= 0f)
+        {
+            if (whale == null) MakeWhale(); whT += dt; float p = (whT - 0.75f) / 2.7f;
+            if (w == null || w != whW || p > 1.1f) { whT = -1f; whale.gameObject.SetActive(false); }
+            else
+            {
+                whX += (R.x + 4.5f - whX) * Mathf.Min(1f, dt * 2f); whale.gameObject.SetActive(p > -0.05f); Vector3 at = WhalePath(w, p); whale.localPosition = at; whale.localRotation = Quaternion.LookRotation(WhalePath(w, p + 0.02f) - at);
+                whaleTail.localRotation = Quaternion.Euler(20f * Mathf.Sin(whT * 5f), 0f, 0f); for (int k = 0; k < 2; k++) whaleFins[k].localRotation = Quaternion.Euler(0f, 0f, (k == 0 ? -1f : 1f) * (-20f + 23f * Mathf.Sin(whT * 4f)));
+                for (int i = 0; i < 3; i++) { if (p > 0f && p < 0.32f) PuffAt(World(WhalePath(w, 0.13f)) + Random.insideUnitSphere * 2f, Up(2.5f, 5f + Random.value * 5f), 1.1f, 1.1f); if (p > 0.8f) PuffAt(World(WhalePath(w, 0.9f)) + Random.insideUnitSphere * 2.5f, Up(3.5f, 5f + Random.value * 6f), 1.2f, 1.1f); }
+                if (p > 0.1f && p < 0.9f) PuffAt(World(at) + Random.insideUnitSphere * 1.5f, Vector3.down, 0.35f, 0.8f);   // the sea running off him
+            }
+        }
+        // the catch: fish leaping out of the wave all round him
+        if (on == "loaves" && shoal.Count == 0) MakeShoal();
+        for (int i = 0; i < shoal.Count; i++)
+        {
+            var q = shoal[i];
+            if (!q.on)
+            {
+                if (on != "loaves" || Random.value > dt * 4f) { q.g.gameObject.SetActive(false); continue; }
+                q.on = q.fresh = true; q.t = 0f; q.w = w; q.dur = 0.85f + Random.value * 0.4f; q.x = R.x + (Random.value - 0.35f) * 8f; q.dx = (Random.value - 0.3f) * 2.5f; q.z = Mathf.Max(0.6f, R.ZOf(R.s) + (Random.value - 0.6f) * 5f); q.dz = 1f + Random.value * 2f; q.h = 1.5f + Random.value * 1.6f; q.g.localScale = Vector3.one * (0.85f + Random.value * 0.5f);
+            }
+            if (w == null || q.w != w) { q.on = false; q.g.gameObject.SetActive(false); continue; }
+            q.t += dt / q.dur; if (q.fresh) { q.fresh = false; for (int k = 0; k < 2; k++) PuffAt(World(FishPath(q, 0f)), Up(0.8f, 2f), 0.28f, 0.5f); }
+            if (q.t >= 1f) { PuffAt(World(FishPath(q, 1f)), Up(0.8f, 2f), 0.3f, 0.5f); q.on = false; q.g.gameObject.SetActive(false); continue; }
+            q.g.gameObject.SetActive(true); Vector3 a = FishPath(q, q.t); q.g.localPosition = a; q.g.localRotation = Quaternion.LookRotation(FishPath(q, q.t + 0.05f) - a); q.tail.localRotation = Quaternion.Euler(0f, 34f * Mathf.Sin(R.t * 30f + i), 0f);
+        }
+        if (on == "pilgrim") { if (Random.value < 0.9f) PuffAt(riderRoot.position + Random.insideUnitSphere * 0.8f + Vector3.up * 0.2f, transform.TransformVector(new Vector3(w.dir * w.CurlSpeed, 4f + Random.value * 3f, 0f)), 0.2f, 1.5f, true); }   // light going up
+        else if ((on == "squire" || on == "goliath") && rider != null && rider.handR != null) for (int i = 0; i < 2; i++) PuffAt(rider.handR.position - rider.handR.up * 1.1f + Random.insideUnitSphere * 0.1f, Random.insideUnitSphere * 0.3f, 0.2f, 0.7f, true);
+        // the giant's down: a ring of water goes up all round
+        if (R.slams == slamSeen) return;
+        bool big = R.slams > slamSeen && R.bd.key == "goliath" && w != null; slamSeen = R.slams; if (!big) return;
+        shake = 0.5f;
+        for (int i = 0; i < 34; i++)
+        {
+            float an = i / 34f * Mathf.PI * 2f, r = 0.8f + Random.value * 0.8f, c = Mathf.Cos(an), s = Mathf.Sin(an); PuffAt(riderRoot.position + new Vector3(c * r, 0.2f, s * r), transform.TransformVector(new Vector3(c * 5f + w.dir * w.CurlSpeed, 4f + Random.value * 6f, s * 5f)), 0.7f + Random.value * 0.5f, 1.1f);
+            if (i % 3 == 0) PuffAt(riderRoot.position, transform.TransformVector(new Vector3(c * 6f + w.dir * w.CurlSpeed, 3f, s * 6f)), 0.25f, 1f, true);
         }
     }
 
@@ -601,6 +693,9 @@ public sealed class LuminarSurf : MonoBehaviour
             float nr = Mathf.SmoothStep(0f, 1f, (9f - rx) / 7f) * (1f - 0.6f * S.LipOpenOf(w));
             p = C(w, rx + Mathf.Lerp(ahead - 4.6f * big, 1.5f, nr), Mathf.Lerp(ry * 0.72f + 1.4f, ry * 0.62f + 1.6f, nr) + air * 0.35f, Mathf.Lerp(rz * 0.8f + w.F * 0.2f + 3.4f * big, rz + 6.4f + 0.28f * w.A0, nr)); l = C(w, rx + Mathf.Lerp(3f, -0.6f, nr), ry * 0.8f + 1.7f + air * 0.75f, rz - 1f);
             if (ph == S.Phase.Pop) { p = C(w, R.x - 4.5f, 2.6f, w.F + 7.5f); l = C(w, R.x + 3f, 1.8f, 1f); }
+            // a signature gets a wider shot: well back and looking up for the whale, back a little and higher for the big airs
+            float wd = ph == S.Phase.Ride && R.SigOn ? R.bd.key == "jonah" ? 1f : R.air != null ? 0.45f : R.bd.key == "loaves" ? 0.2f : 0f : whT >= 0f ? 1f : 0f; wide += (wd - wide) * (1f - Mathf.Exp(-(wd > wide ? 2.6f : 1.6f) * dt));
+            if (wide > 0.01f) { p += new Vector3(-w.dir * 2.5f, 1.2f + air * 0.55f, -9f) * wide; l.y += (2.4f + air * 0.55f) * wide; if (R.air != null) k = Mathf.Min(1f, dt * 6.5f); }
             p.y = Mathf.Max(p.y, R.SeaHeight(p.x, p.z) + 0.8f);
             // in the barrel: in behind him, looking out of the mouth
             camT = Mathf.Clamp01(camT + (ph == S.Phase.Ride && R.air == null && (R.tube > 0 || (R.exitT > 0f && camT > 0.3f)) ? dt * 2.6f : -dt * 1.5f)); float e = camT * camT * (3 - 2 * camT);
@@ -623,6 +718,7 @@ public sealed class LuminarSurf : MonoBehaviour
         camP = Vector3.Lerp(camP, p, k); camL = Vector3.Lerp(camL, l, k);
         cam.transform.position = camP; if (sea != null) { Vector3 sp = sea.transform.localPosition; sp.x = transform.InverseTransformPoint(camP).x; sea.transform.localPosition = sp; } roll += ((ph == S.Phase.Ride && w != null && R.air == null ? -R.rail * w.dir * 4f : 0f) - roll) * Mathf.Min(1f, dt * 5f);   // leans a touch with him
         cam.transform.rotation = Quaternion.LookRotation(camL - camP) * Quaternion.Euler(0f, 0f, roll);
+        if (shake > 0f) { shake -= dt; cam.transform.position += Vector3.up * (0.12f * Mathf.Max(0f, shake) * Mathf.Sin(R.t * 60f)); }
         cam.fieldOfView += (58f + (ph == S.Phase.Ride ? Mathf.Max(0f, R.v - 8f) * 0.9f : 0f) + camT * 10f - cam.fieldOfView) * Mathf.Min(1f, dt * 3f);
         var lf = transform.InverseTransformDirection(camL - camP); camYaw = Mathf.Atan2(lf.x, lf.z) * Mathf.Rad2Deg;
     }
@@ -699,6 +795,11 @@ public sealed class LuminarSurf : MonoBehaviour
             Rect m = new Rect(1830, 300, 26, 420); Fill(m, new Color(0.03f, 0.08f, 0.14f, 0.7f));
             float h = (m.height - 8) * Mathf.Clamp01(R.meter); bool full = R.meter >= 1f;
             Fill(new Rect(m.x + 4, m.y + m.height - 4 - h, m.width - 8, h), full ? Color.Lerp(new Color(1f, 0.84f, 0.38f), Color.white, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8f)) : new Color(1f, 0.78f, 0.3f));
+            if (R.SigReady)
+            {   // his board's own move
+                Rect b = new Rect(1540, 620, 260, 74); Fill(b, Color.Lerp(new Color(0.85f, 0.60f, 0.13f), new Color(1f, 0.91f, 0.63f), 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 6f)));
+                GUI.Label(b, $"<color=#3a2204><b>{R.Signature.button}</b>\nF  ·  pad RB</color>", small);
+            }
             GUI.Label(new Rect(1700, 726, 200, 60), full ? "<b>SPECIAL!</b>\nGRAB + TRICK" : "special", small);
         }
         if (R.heat && ph != S.Phase.Results) HeatPanel();
@@ -719,7 +820,7 @@ public sealed class LuminarSurf : MonoBehaviour
             Fill(m, new Color(1, 1, 1, 0.12f)); Fill(new Rect(m.x + m.width * 0.06f, m.y, m.width * 0.28f, m.height), new Color(0.75f, 0.96f, 0.77f));
             Fill(new Rect(m.x + m.width * r - 3, m.y - 5, 6, m.height + 10), new Color(0.95f, 0.76f, 0.31f));
         }
-        else if (ph == S.Phase.Ride) tip = R.air != null ? "<b>SPIN</b>: tap JUMP   ·   GRAB + stick: Indy, Mute, Lien, Stalefish, Tail   ·   TRICK + stick (early): flips"
+        else if (ph == S.Phase.Ride) tip = R.SigOn ? "" : R.SigReady && !LuminarStory.Flags.Contains("surf:sig:" + R.bd.key) ? $"<color=#ffd75a><b>your board's own move is ready:</b></color> press F (pad RB) for the {R.Signature.name}" : R.air != null ? "<b>SPIN</b>: tap JUMP   ·   GRAB + stick: Indy, Mute, Lien, Stalefish, Tail   ·   TRICK + stick (early): flips"
             : R.tube > 0 ? (R.dragon ? "<color=#ffd75a><b>⚔ stay in to deal more</b></color>" : "<color=#8ef0ff><b>COVERED</b></color>") + " — STALL or stick back: deeper   ·   stick down the line: out"
             : R.floatT > 0f ? "<b>FLOATING</b> on the lip — steer down to land it"
             : R.hangT > 0f ? "<b>ON THE NOSE</b> — let go of TRICK to step back (don't stay too long)"

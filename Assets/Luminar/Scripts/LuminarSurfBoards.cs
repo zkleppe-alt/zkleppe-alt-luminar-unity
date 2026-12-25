@@ -9,7 +9,7 @@ public static class LuminarSurfBoards
 {
     public sealed class Shape : LuminarSurfRules.Board
     {
-        public string key, name, kind, line; public float len, N, hw, wp, np, nq, tr, tp, notch, rock; public float[] fins;   // fins: x, z from the tail, size
+        public string name, kind, line, sig; public float len, N, hw, wp, np, nq, tr, tp, notch, rock; public float[] fins;   // fins: x, z from the tail, size
         public float T => len - N;
         public float Half(float z)
         {
@@ -20,14 +20,14 @@ public static class LuminarSurfBoards
     }
     public static readonly Shape[] Shapes =
     {
-        new Shape { key = "pilgrim", name = "The Pilgrim", kind = "all-rounder, 7'6\"", line = "Does everything well, on any wave.", len = 2.30f, N = 1.18f, hw = 0.300f, wp = 0f, np = 2.3f, nq = 0.75f, tr = 0.50f, tp = 2.6f, rock = 0.13f, fins = new[] { 0f, 0.17f, 1f, 0.16f, 0.34f, 1f, -0.16f, 0.34f, 1f } },
-        new Shape { key = "squire", name = "The Squire", kind = "shortboard, 6'2\"", line = "Quick as a page boy. Snappy turns, the highest airs.", len = 1.88f, N = 0.98f, hw = 0.245f, wp = 0.02f, np = 2.0f, nq = 0.85f, tr = 0.46f, tp = 2.4f, rock = 0.15f, fins = new[] { 0f, 0.10f, 0.9f, 0.13f, 0.26f, 0.9f, -0.13f, 0.26f, 0.9f },
+        new Shape { key = "pilgrim", name = "The Pilgrim", kind = "all-rounder, 7'6\"", line = "Does everything well, on any wave.", sig = "He kneels over his planted sword and lets the wave carry him.", len = 2.30f, N = 1.18f, hw = 0.300f, wp = 0f, np = 2.3f, nq = 0.75f, tr = 0.50f, tp = 2.6f, rock = 0.13f, fins = new[] { 0f, 0.17f, 1f, 0.16f, 0.34f, 1f, -0.16f, 0.34f, 1f } },
+        new Shape { key = "squire", name = "The Squire", kind = "shortboard, 6'2\"", line = "Quick as a page boy. Snappy turns, the highest airs.", sig = "Sword held high, two full turns, like a knight at his dubbing.", len = 1.88f, N = 0.98f, hw = 0.245f, wp = 0.02f, np = 2.0f, nq = 0.85f, tr = 0.46f, tp = 2.4f, rock = 0.15f, fins = new[] { 0f, 0.10f, 0.9f, 0.13f, 0.26f, 0.9f, -0.13f, 0.26f, 0.9f },
                     small = 0.96f, big = 1f, turn = 1.2f, air = 1.15f, hang = 0.7f, ease = 0.9f },
-        new Shape { key = "loaves", name = "Loaves & Fish", kind = "fish, 5'8\"", line = "Makes a feast of small waves. Skittish on the giants.", len = 1.73f, N = 0.88f, hw = 0.275f, wp = 0.06f, np = 2.6f, nq = 0.62f, tr = 0.66f, tp = 2.2f, notch = 0.17f, rock = 0.08f, fins = new[] { 0.13f, 0.22f, 1.25f, -0.13f, 0.22f, 1.25f },
+        new Shape { key = "loaves", name = "Loaves & Fish", kind = "fish, 5'8\"", line = "Makes a feast of small waves. Skittish on the giants.", sig = "Three quick spins, and the sea gives up its fish all round you.", len = 1.73f, N = 0.88f, hw = 0.275f, wp = 0.06f, np = 2.6f, nq = 0.62f, tr = 0.66f, tp = 2.2f, notch = 0.17f, rock = 0.08f, fins = new[] { 0.13f, 0.22f, 1.25f, -0.13f, 0.22f, 1.25f },
                     small = 1.18f, big = 0.88f, turn = 1.1f, air = 1.05f, hang = 0.8f, ease = 1f },
-        new Shape { key = "jonah", name = "The Jonah", kind = "longboard, 9'4\"", line = "Big, calm and patient. Made for hanging ten.", len = 2.84f, N = 1.56f, hw = 0.300f, wp = 0.05f, np = 3.4f, nq = 0.50f, tr = 0.60f, tp = 3.0f, rock = 0.09f, fins = new[] { 0f, 0.26f, 1.7f },
+        new Shape { key = "jonah", name = "The Jonah", kind = "longboard, 9'4\"", line = "Big, calm and patient. Made for hanging ten.", sig = "He hangs ten, and something very big jumps over him.", len = 2.84f, N = 1.56f, hw = 0.300f, wp = 0.05f, np = 3.4f, nq = 0.50f, tr = 0.60f, tp = 3.0f, rock = 0.09f, fins = new[] { 0f, 0.26f, 1.7f },
                     small = 1.08f, big = 0.92f, turn = 0.78f, air = 0.82f, hang = 1.8f, ease = 1.6f },
-        new Shape { key = "goliath", name = "The Goliath", kind = "big-wave gun, 9'8\"", line = "For facing giants. Fast and sure at Mistral, slow on ripples.", len = 2.95f, N = 1.55f, hw = 0.262f, wp = 0.12f, np = 1.8f, nq = 0.95f, tr = 0.13f, tp = 1.9f, rock = 0.17f, fins = new[] { 0f, 0.24f, 1.15f, 0.12f, 0.46f, 1.05f, -0.12f, 0.46f, 1.05f },
+        new Shape { key = "goliath", name = "The Goliath", kind = "big-wave gun, 9'8\"", line = "For facing giants. Fast and sure at Mistral, slow on ripples.", sig = "He leaps, and comes down on the wave like the giant falling.", len = 2.95f, N = 1.55f, hw = 0.262f, wp = 0.12f, np = 1.8f, nq = 0.95f, tr = 0.13f, tp = 1.9f, rock = 0.17f, fins = new[] { 0f, 0.24f, 1.15f, 0.12f, 0.46f, 1.05f, -0.12f, 0.46f, 1.05f },
                     small = 0.84f, big = 1.2f, turn = 0.86f, air = 0.95f, hang = 1f, ease = 1.2f },
     };
     static Color Hex(int h) => new Color(((h >> 16) & 255) / 255f, ((h >> 8) & 255) / 255f, (h & 255) / 255f);
@@ -183,6 +183,7 @@ public sealed class LuminarBoardShack : MonoBehaviour
         GUI.DrawTexture(new Rect(270, 130, 185, 827), big, ScaleMode.ScaleToFit);
         var b = c.Board; GUI.Label(new Rect(600, 90, 1100, 60), "<color=#fff2c8>" + b.name + "</color>", head); GUI.Label(new Rect(600, 146, 1100, 40), "<b>" + b.kind + "</b>   " + b.line, text);
         GUI.Label(new Rect(600, 188, 1100, 70), $"Small waves {Dots(b.small, 0.84f, 1.18f)}   Big waves {Dots(b.big, 0.84f, 1.2f)}   Turns {Dots(b.turn, 0.78f, 1.2f)}\nAirs {Dots(b.air, 0.82f, 1.15f)}   Nose rides {Dots(b.hang, 0.6f, 1.8f)}   Easy take-off {Dots(b.ease, 0.8f, 1.6f)}", text);
+        GUI.Label(new Rect(600, 250, 1100, 36), $"<color=#ffd75a><b>{LuminarSurfRules.Sigs[b.key].name}</b></color>   {b.sig}", text);
         void Ring(Rect r, bool on) { GUI.color = on ? new Color(1f, 0.84f, 0.35f) : new Color(0.17f, 0.34f, 0.45f); GUI.DrawTexture(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6), Texture2D.whiteTexture); GUI.color = new Color(0.09f, 0.20f, 0.29f); GUI.DrawTexture(r, Texture2D.whiteTexture); GUI.color = Color.white; }
         for (int i = 0; i < shapes.Length; i++) { var r = new Rect(600 + i * 150, 290, 134, 190); Ring(r, i == c.shape); GUI.DrawTexture(new Rect(r.x + 43, r.y + 8, 48, 130), shapes[i]); GUI.Label(new Rect(r.x, r.y + 142, r.width, 46), LuminarSurfBoards.Shapes[i].name, tiny); if (GUI.Button(r, GUIContent.none, GUIStyle.none)) c.shape = i; }
         for (int i = 0; i < designs.Length; i++)

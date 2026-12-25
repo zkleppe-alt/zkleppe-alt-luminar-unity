@@ -15,3 +15,6 @@ The menu has the how-to. Progress (champion trophies, best scores) is kept in th
 **Prizes and the house.** `prizes.js` lists the wetsuits and trophies and how each is won (the same list as `LuminarSurfPrizes.cs`);
 `suit.js` is the wetsuit mesh, made by `Tools/art/knight_suit.py`. The house (suits, board rack, mantel, colours) is kept in the
 browser as `surf:home`, Finals won as `surf:champ:<break>`, Barrel Dragons as `surf:slain`.
+
+**Signature moves.** `SIGS` in `rules.js`, one per board (keep in step with `LuminarSurfRules.cs`); `sigPose` and `creatures` in
+`index.html` draw them.

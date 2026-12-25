@@ -6,15 +6,15 @@
   // len/N: length and how much of it is ahead of his feet; hw half width, wp where it's widest; np, nq the nose's curve;
   // tr how wide the tail ends, tp its curve; notch a swallow tail; rock the nose's lift; fins [x, z from the tail, size]
   var SHAPES = [
-    { key: "pilgrim", name: "The Pilgrim", kind: "all-rounder, 7'6\"", line: "Does everything well, on any wave.", len: 2.30, N: 1.18, hw: 0.300, wp: 0.00, np: 2.3, nq: 0.75, tr: 0.50, tp: 2.6, notch: 0, rock: 0.13, fins: [[0, 0.17, 1], [0.16, 0.34, 1], [-0.16, 0.34, 1]],
+    { key: "pilgrim", name: "The Pilgrim", kind: "all-rounder, 7'6\"", line: "Does everything well, on any wave.", sig: "He kneels over his planted sword and lets the wave carry him.", len: 2.30, N: 1.18, hw: 0.300, wp: 0.00, np: 2.3, nq: 0.75, tr: 0.50, tp: 2.6, notch: 0, rock: 0.13, fins: [[0, 0.17, 1], [0.16, 0.34, 1], [-0.16, 0.34, 1]],
       small: 1, big: 1, turn: 1, air: 1, hang: 1, ease: 1 },
-    { key: "squire", name: "The Squire", kind: "shortboard, 6'2\"", line: "Quick as a page boy. Snappy turns, the highest airs.", len: 1.88, N: 0.98, hw: 0.245, wp: 0.02, np: 2.0, nq: 0.85, tr: 0.46, tp: 2.4, notch: 0, rock: 0.15, fins: [[0, 0.10, 0.9], [0.13, 0.26, 0.9], [-0.13, 0.26, 0.9]],
+    { key: "squire", name: "The Squire", kind: "shortboard, 6'2\"", line: "Quick as a page boy. Snappy turns, the highest airs.", sig: "Sword held high, two full turns, like a knight at his dubbing.", len: 1.88, N: 0.98, hw: 0.245, wp: 0.02, np: 2.0, nq: 0.85, tr: 0.46, tp: 2.4, notch: 0, rock: 0.15, fins: [[0, 0.10, 0.9], [0.13, 0.26, 0.9], [-0.13, 0.26, 0.9]],
       small: 0.96, big: 1, turn: 1.2, air: 1.15, hang: 0.7, ease: 0.9 },
-    { key: "loaves", name: "Loaves & Fish", kind: "fish, 5'8\"", line: "Makes a feast of small waves. Skittish on the giants.", len: 1.73, N: 0.88, hw: 0.275, wp: 0.06, np: 2.6, nq: 0.62, tr: 0.66, tp: 2.2, notch: 0.17, rock: 0.08, fins: [[0.13, 0.22, 1.25], [-0.13, 0.22, 1.25]],
+    { key: "loaves", name: "Loaves & Fish", kind: "fish, 5'8\"", line: "Makes a feast of small waves. Skittish on the giants.", sig: "Three quick spins, and the sea gives up its fish all round you.", len: 1.73, N: 0.88, hw: 0.275, wp: 0.06, np: 2.6, nq: 0.62, tr: 0.66, tp: 2.2, notch: 0.17, rock: 0.08, fins: [[0.13, 0.22, 1.25], [-0.13, 0.22, 1.25]],
       small: 1.18, big: 0.88, turn: 1.1, air: 1.05, hang: 0.8, ease: 1 },
-    { key: "jonah", name: "The Jonah", kind: "longboard, 9'4\"", line: "Big, calm and patient. Made for hanging ten.", len: 2.84, N: 1.56, hw: 0.300, wp: 0.05, np: 3.4, nq: 0.50, tr: 0.60, tp: 3.0, notch: 0, rock: 0.09, fins: [[0, 0.26, 1.7]],
+    { key: "jonah", name: "The Jonah", kind: "longboard, 9'4\"", line: "Big, calm and patient. Made for hanging ten.", sig: "He hangs ten, and something very big jumps over him.", len: 2.84, N: 1.56, hw: 0.300, wp: 0.05, np: 3.4, nq: 0.50, tr: 0.60, tp: 3.0, notch: 0, rock: 0.09, fins: [[0, 0.26, 1.7]],
       small: 1.08, big: 0.92, turn: 0.78, air: 0.82, hang: 1.8, ease: 1.6 },
-    { key: "goliath", name: "The Goliath", kind: "big-wave gun, 9'8\"", line: "For facing giants. Fast and sure at Mistral, slow on ripples.", len: 2.95, N: 1.55, hw: 0.262, wp: 0.12, np: 1.8, nq: 0.95, tr: 0.13, tp: 1.9, notch: 0, rock: 0.17, fins: [[0, 0.24, 1.15], [0.12, 0.46, 1.05], [-0.12, 0.46, 1.05]],
+    { key: "goliath", name: "The Goliath", kind: "big-wave gun, 9'8\"", line: "For facing giants. Fast and sure at Mistral, slow on ripples.", sig: "He leaps, and comes down on the wave like the giant falling.", len: 2.95, N: 1.55, hw: 0.262, wp: 0.12, np: 1.8, nq: 0.95, tr: 0.13, tp: 1.9, notch: 0, rock: 0.17, fins: [[0, 0.24, 1.15], [0.12, 0.46, 1.05], [-0.12, 0.46, 1.05]],
       small: 0.84, big: 1.2, turn: 0.86, air: 0.95, hang: 1, ease: 1.2 }
   ];
   var COLORS = [["cream", "Cream", 0xf6e6b4], ["white", "White", 0xf6f8fa], ["royal", "Royal blue", 0x24448c], ["crimson", "Crimson", 0xb23a2c], ["gold", "Gold", 0xe0a934], ["forest", "Forest", 0x2f6b45], ["sea", "Sea", 0x33a6b0], ["violet", "Violet", 0x6a4596], ["sunset", "Sunset", 0xe87b3e], ["night", "Night", 0x1c2230]];
