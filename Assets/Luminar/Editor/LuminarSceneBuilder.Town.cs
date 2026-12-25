@@ -69,6 +69,61 @@ public static partial class LuminarSceneBuilder
     // Warden at the high table, Sir Joshua by the hearth, the Armorer among his racks), the barracks above (bunks, Sir
     // Brannoc on the lumpy third one), the armoury store above that, and a ladder through a hatch to the roof, where
     // the watch captain looks out over the valley behind a parapet you can't fall off. Stone stairs between the floors.
+    // Ironhold Keep's war table (Zak: Lumenfyre in place of Vanquish, and a plainer board than Stormgate's): an old oak board
+    // with the five rings and twelve spokes cut in with a knife, two little castles of grey stone at its gates, and the
+    // pieces whittled from spear-shafts, dark and pale, standing where a game begins. Sit down and play the keep's captains.
+    static void WarTable(Frame f, Vector3 top, Vector3 stand, List<LuminarUsePoint> points)
+    {
+        Material oak = Matte("War Table Oak", new Color(0.50f, 0.36f, 0.21f)), cut = Matte("War Table Cut", new Color(0.24f, 0.16f, 0.08f)),
+                 pale = Matte("War Piece Pale", new Color(0.86f, 0.78f, 0.62f)), dark = Matte("War Piece Dark", new Color(0.22f, 0.13f, 0.07f)), stone = Matte("War Castle Stone", new Color(0.55f, 0.55f, 0.53f));
+        var board = new GameObject("War Table Board").transform; board.SetParent(f.root, false); board.localPosition = top;
+        GameObject Disc(string n, float r, float h, float y, Material m)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder); go.name = n; Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.transform.SetParent(board, false); go.transform.localPosition = new Vector3(0, y, 0); go.transform.localScale = new Vector3(r * 2, h / 2, r * 2);
+            go.GetComponent<Renderer>().sharedMaterial = m; return go;
+        }
+        const float R = 0.62f, r0 = 0.12f;
+        Disc("Board", R, 0.04f, 0.02f, oak);
+        float step = (R - 0.06f - r0) / (Lumenfyre.RINGS - 1);
+        for (int k = Lumenfyre.RINGS - 1; k >= 0; k--)   // each ring a knife-cut groove: a dark band, the oak again just inside it
+        {
+            float rr = r0 + k * step;
+            float ly = 0.041f + (Lumenfyre.RINGS - 1 - k) * 0.0016f;   // each smaller disc a hair above the last
+            Disc("Ring Cut", rr + 0.006f, 0.002f, ly, cut);
+            Disc("Ring Oak", rr - 0.006f, 0.002f, ly + 0.0008f, oak);
+        }
+        for (int sp = 0; sp < Lumenfyre.SP; sp++)   // the spokes
+        {
+            float a = sp * 360f / Lumenfyre.SP; var go = GameObject.CreatePrimitive(PrimitiveType.Cube); go.name = "Spoke Cut"; Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.transform.SetParent(board, false); go.transform.localRotation = Quaternion.Euler(0, a, 0);
+            go.transform.localPosition = Quaternion.Euler(0, a, 0) * new Vector3(0, 0.0495f, (r0 + R - 0.06f) / 2f); go.transform.localScale = new Vector3(0.008f, 0.002f, R - 0.06f - r0);
+            go.GetComponent<Renderer>().sharedMaterial = cut;
+        }
+        Vector3 Node(int ring, int p) { float rr = r0 + (ring - 1) * step, a = p * Mathf.PI * 2f / Lumenfyre.SP; return new Vector3(Mathf.Sin(a) * rr, 0.05f, Mathf.Cos(a) * rr); }
+        foreach (int o in new[] { 0, 1 })
+        {
+            var castle = GameObject.CreatePrimitive(PrimitiveType.Cube); castle.name = o == 0 ? "North Castle" : "South Castle"; Object.DestroyImmediate(castle.GetComponent<Collider>());
+            castle.transform.SetParent(board, false); castle.transform.localPosition = Node(Lumenfyre.RINGS, o * 6) * 1.06f + new Vector3(0, 0.05f, 0); castle.transform.localScale = new Vector3(0.07f, 0.08f, 0.07f);
+            castle.GetComponent<Renderer>().sharedMaterial = stone;
+            // the seven pieces where a game begins (the rules' own roster)
+            var rost = new[] { (4, 0, 0.055f), (4, -1, 0.04f), (4, 1, 0.04f), (5, -1, 0.045f), (5, 1, 0.05f), (5, -2, 0.035f), (5, 2, 0.035f) };
+            foreach (var (ring, off, h) in rost)
+            {
+                var pc = GameObject.CreatePrimitive(PrimitiveType.Cylinder); pc.name = "Piece"; Object.DestroyImmediate(pc.GetComponent<Collider>());
+                pc.transform.SetParent(board, false); pc.transform.localPosition = Node(ring, o * 6 + off) + new Vector3(0, h / 2f, 0); pc.transform.localScale = new Vector3(0.035f, h / 2f, 0.035f);
+                pc.GetComponent<Renderer>().sharedMaterial = o == 0 ? dark : pale;
+            }
+        }
+        var use = new GameObject("War Table").transform; use.SetParent(f.root, false); use.localPosition = stand;
+        var p = use.gameObject.AddComponent<LuminarUsePoint>();
+        p.action = LuminarUsePoint.ActionKind.Talk; p.label = "the war table"; p.speaker = "The war table"; p.verb = "Play at"; p.reach = 2.4f;
+        p.lines = new[] { "An old oak board for Lumenfyre, the rings cut in with a knife." };
+        var g = use.gameObject.AddComponent<LuminarInnGames>(); g.warTable = true; g.village = villageNow; g.inn = "Ironhold Keep"; g.who = "The war table";
+        p.games = g;
+        points.Add(p);
+    }
+
     static void Keep(Transform parent, VBuilding b, Vector3 c, Terrain terrain, int wallLayer, List<LuminarUsePoint> points)
     {
         Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w, b.d, terrain, wallLayer, 0.2f);
@@ -190,7 +245,7 @@ public static partial class LuminarSceneBuilder
         for (int k = 0; k < 4; k++) f.Put("Spear Rack", new Vector3(-3f + k * 2.2f, 2 * S + 1.0f, zF - 0.3f), new Vector3(1.6f, 2.0f, 0.3f), vLogDark);
         foreach (var (x, z) in new[] { (2.5f, -3.5f), (3.5f, -3.5f), (2.5f, -2.5f) }) f.Put("Store Crate", new Vector3(x, 2 * S + 0.45f, z), new Vector3(0.9f, 0.9f, 0.9f), vPlank);
         f.Put("Map Table", new Vector3(0f, 2 * S + 0.85f, 0.4f), new Vector3(2.4f, 0.08f, 1.5f), vTimber);
-        f.Put("The Valley Map", new Vector3(0f, 2 * S + 0.9f, 0.4f), new Vector3(2.1f, 0.02f, 1.3f), vCloth, default, false);
+        WarTable(f, new Vector3(0f, 2 * S + 0.89f, 0.4f), new Vector3(0f, 2 * S, 1.55f), points);   // Lumenfyre on a plain oak board (in place of the browser's Vanquish)
         RoomLight(f, new Vector3(0, H - 1.3f, 0), 11f, 0.9f);
 
         // the people of the keep (the layout's folk, by where they stand)

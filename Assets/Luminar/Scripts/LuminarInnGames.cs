@@ -18,6 +18,9 @@ public sealed class LuminarInnGames : MonoBehaviour
     public string village = "Hearthvale";
     public string inn = "the inn";
     public string who = "A patron";
+    // Ironhold Keep's war table (Zak: Lumenfyre in place of the browser's Vanquish, on a plainer board than Stormgate's):
+    // straight to Lumenfyre, against the keep's own captains, on a scarred oak board; no gold, no inn respect
+    public bool warTable;
     [TextArea] public string[] lines = { "Evening." };
 
     public static bool IsOpen => open != null;
@@ -29,7 +32,7 @@ public sealed class LuminarInnGames : MonoBehaviour
 
     static readonly Color Panel = new Color(0.08f, 0.07f, 0.06f, 0.97f), Ink = new Color(0.93f, 0.89f, 0.80f), Dim = new Color(0.62f, 0.58f, 0.50f),
                           Gold = new Color(0.86f, 0.68f, 0.30f), Box = new Color(0.16f, 0.14f, 0.12f, 1f);
-    static Texture2D white, disc, ring, lumenBoard; GUIStyle titleS, label, small, head, button, big;
+    static Texture2D white, disc, ring, lumenBoard, oakBoard; GUIStyle titleS, label, small, head, button, big;
 
     // ---------- the regulars' respect ----------
     int Wins() { int n = 0; for (int i = 1; i <= 99; i++) if (LuminarStory.Flags.Contains($"inn:{village}:won{i}")) n = i; else break; return n; }
@@ -51,7 +54,7 @@ public sealed class LuminarInnGames : MonoBehaviour
     {
         actor = by; knight = by != null ? by.GetComponent<LuminarKnight>() : null;
         if (knight == null) return;
-        open = this; page = Page.Pick; msg = "";
+        open = this; page = warTable ? Page.LumenPick : Page.Pick; msg = "";
         actor.ExternalLock = true;
         cursorBefore = Cursor.lockState; Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
     }
@@ -71,9 +74,9 @@ public sealed class LuminarInnGames : MonoBehaviour
         if ((kb != null && kb.escapeKey.wasPressedThisFrame) || (pad != null && pad.buttonEast.wasPressedThisFrame))
         {
             if (page == Page.Rules) page = Page.LumenPick;
-            else if (page == Page.Pick) Close();
+            else if (page == Page.Pick || (warTable && page == Page.LumenPick)) Close();
             else if (page == Page.Lumen && (lSel >= 0)) { lSel = -1; lTo = -1; }
-            else page = Page.Pick;
+            else page = warTable ? Page.LumenPick : Page.Pick;
         }
         if (page == Page.Draughts && dFoeAt > 0 && Time.time >= dFoeAt) DraughtsFoe();
         if (page == Page.Lumen && lFoeAt > 0 && Time.time >= lFoeAt) LumenFoe();
@@ -185,7 +188,10 @@ public sealed class LuminarInnGames : MonoBehaviour
     }
 
     // ═══ LUMENFYRE ═══
-    static readonly (string n, string s, int gold)[] Foes = { ("The Squire", "Eager. Easily distracted.", 50), ("The Knight", "Plays the board in front of him.", 150), ("The Master", "Nine years at this table.", 400) };
+    (string n, string s, int gold)[] Foes => warTable ? WarFoes : InnFoes;
+    static readonly (string n, string s, int gold)[] WarFoes = { ("Sir Brannoc", "Plays it like a shield wall: slow, and hard to break.", 0), ("The Warden of Ironhold", "This keep has never fallen. Nor has he, at this table.", 0) };
+    int Skill(int i) => warTable ? i + 1 : i;   // Sir Brannoc plays as the Knight does, the Warden as the Master
+    static readonly (string n, string s, int gold)[] InnFoes = { ("The Squire", "Eager. Easily distracted.", 50), ("The Knight", "Plays the board in front of him.", 150), ("The Master", "Nine years at this table.", 400) };
     static readonly (string h, string t)[] Pages = {
         ("The flame", "Each host has one flame. Carry yours onto the ring at his castle's gate, and be there still when your next turn comes. Then light his castle, and the day is yours. If every man on one side falls, the other side wins."),
         ("Your turn", "Move one man, or strike with one man. Then it is his turn. You must stop as soon as you step beside a foe. Only the Templar may pass on."),
@@ -215,11 +221,24 @@ public sealed class LuminarInnGames : MonoBehaviour
         if (lg.turn == 0) { msg = $"{Foes[lSkill].n} studies the board..."; lFoeAt = Time.time + (lFight != null ? 1.6f : 0.8f); }
         else LumenMine();
     }
-    void LumenFoe() { lFoeAt = 0; LumenDo(Lumenfyre.Choose(lg, lSkill)); }
+    void LumenFoe() { lFoeAt = 0; LumenDo(Lumenfyre.Choose(lg, Skill(lSkill))); }
     void LumenEnd()
     {
-        if (lg.winner != 1) { msg = "Set them up again, knight. The Squire lost forty games before he won one."; return; }
+        if (lg.winner != 1) { msg = warTable ? (lSkill == 1 ? "\"Ironhold holds,\" says the Warden, and sets the pieces back. \"Again, if you like.\"" : "Sir Brannoc grins. \"The shield wall holds! Again?\"") : "Set them up again, knight. The Squire lost forty games before he won one."; return; }
         msg = lg.how == "flame" ? "His castle burns." : "The field is yours.";
+        if (warTable)
+        {
+            string wf = $"war:beat:{lSkill}";
+            if (!LuminarStory.Flags.Contains(wf))
+            {
+                LuminarStory.SetFlag(wf);
+                msg += lSkill == 1 ? " The Warden looks at the board a long while. \"Well. There's a first time for everything.\"" : " Sir Brannoc laughs and knocks his king over. \"Again tomorrow.\"";
+                LuminarJournal.Write(wf, village, lSkill == 1 ? "I beat the Warden of Ironhold at Lumenfyre on the keep's war table. They say he has never lost a game there." : "I beat Sir Brannoc at Lumenfyre on Ironhold Keep's war table.");
+                if (lSkill == 1 && knight != null) LuminarProgress.GainXp(knight, 80);
+                if (LuminarGame.Current != null) LuminarGame.Current.Save();
+            }
+            return;
+        }
         string flag = $"lumenfyre:beat:{lSkill}";
         if (!LuminarStory.Flags.Contains(flag)) { LuminarStory.SetFlag(flag); LuminarProgress.AddGold(knight, Foes[lSkill].gold); msg += $" {Foes[lSkill].n} pays you {Foes[lSkill].gold} gold."; }
         Won();
@@ -259,10 +278,10 @@ public sealed class LuminarInnGames : MonoBehaviour
         }
         t.Apply(); return t;
     }
-    static Texture2D BoardTex()
+    static Texture2D BoardTex(bool oak = false)
     {
         const int S = 512; var t = new Texture2D(S, S) { filterMode = FilterMode.Bilinear };
-        Color parch = new Color(0.86f, 0.78f, 0.60f), road = new Color(0.56f, 0.42f, 0.22f), edge = new Color(0.34f, 0.10f, 0.08f);
+        Color parch = oak ? new Color(0.55f, 0.40f, 0.24f) : new Color(0.86f, 0.78f, 0.60f), road = oak ? new Color(0.26f, 0.17f, 0.09f) : new Color(0.56f, 0.42f, 0.22f), edge = oak ? new Color(0.36f, 0.25f, 0.14f) : new Color(0.34f, 0.10f, 0.08f);
         float cx = S / 2f, r1 = 345f / 1000f * S, r0 = 95f / 1000f * S, step = (r1 - r0) / (Lumenfyre.RINGS - 1);
         for (int y = 0; y < S; y++) for (int x = 0; x < S; x++)
         {
@@ -284,6 +303,7 @@ public sealed class LuminarInnGames : MonoBehaviour
         if (disc == null) disc = Disc(64, false);
         if (ring == null) ring = Disc(64, true);
         if (lumenBoard == null) lumenBoard = BoardTex();
+        if (oakBoard == null) oakBoard = BoardTex(true);
         titleS = new GUIStyle(GUI.skin.label) { fontSize = 34, fontStyle = FontStyle.Bold }; titleS.normal.textColor = Gold;
         head = new GUIStyle(GUI.skin.label) { fontSize = 23, fontStyle = FontStyle.Bold, wordWrap = true }; head.normal.textColor = Gold;
         label = new GUIStyle(GUI.skin.label) { fontSize = 21, wordWrap = true, richText = true }; label.normal.textColor = Ink;
@@ -324,8 +344,12 @@ public sealed class LuminarInnGames : MonoBehaviour
             case Page.Rules: DrawRules(p); break;
             case Page.Lumen: DrawLumen(p); break;
         }
-        if (page != Page.Pick && GUI.Button(new Rect(p.xMax - 250, p.yMax - 70, 220, 50), "Back", button)) { page = page == Page.Rules ? Page.LumenPick : Page.Pick; lFoeAt = dFoeAt = 0; msg = ""; }
-        GUI.Label(new Rect(p.x + 30, p.yMax - 40, 900, 30), $"Esc / B to step back  ·  games won at {inn}: {Wins()}" + (Respected ? "  ·  one of the regulars" : ""), small);
+        if (page != Page.Pick && GUI.Button(new Rect(p.xMax - 250, p.yMax - 70, 220, 50), warTable && page == Page.LumenPick ? "Leave the table" : "Back", button))
+        {
+            if (warTable && page == Page.LumenPick) Close();
+            else { page = page == Page.Rules || warTable ? Page.LumenPick : Page.Pick; lFoeAt = dFoeAt = 0; msg = ""; }
+        }
+        GUI.Label(new Rect(p.x + 30, p.yMax - 40, 900, 30), warTable ? "Esc / B to step back" : $"Esc / B to step back  ·  games won at {inn}: {Wins()}" + (Respected ? "  ·  one of the regulars" : ""), small);
         GUI.matrix = keep;
     }
 
@@ -391,17 +415,18 @@ public sealed class LuminarInnGames : MonoBehaviour
 
     void DrawLumenPick(Rect p)
     {
-        GUI.Label(new Rect(p.x + 30, p.y + 18, 900, 50), "Lumenfyre", titleS);
-        GUI.Label(new Rect(p.x + 30, p.y + 76, p.width - 60, 60), "The board of the realm: two hosts of seven, a flame each, and a castle to light. Who will you sit across from?", label);
-        for (int i = 0; i < 3; i++)
+        GUI.Label(new Rect(p.x + 30, p.y + 18, 900, 50), warTable ? "The war table: Lumenfyre" : "Lumenfyre", titleS);
+        GUI.Label(new Rect(p.x + 30, p.y + 76, p.width - 60, 60), warTable ? "The garrison plans its campaigns here, and settles its arguments. An old oak board, the rings cut with a knife, the pieces whittled from spear-shafts. Who will you face?"
+                                                                           : "The board of the realm: two hosts of seven, a flame each, and a castle to light. Who will you sit across from?", label);
+        for (int i = 0; i < Foes.Length; i++)
         {
             float y = p.y + 160 + i * 120; Fill(new Rect(p.x + 30, y, 900, 100), Box);
-            bool beat = LuminarStory.Flags.Contains($"lumenfyre:beat:{i}");
+            bool beat = LuminarStory.Flags.Contains(warTable ? $"war:beat:{i}" : $"lumenfyre:beat:{i}");
             GUI.Label(new Rect(p.x + 50, y + 10, 600, 36), Foes[i].n, head);
-            GUI.Label(new Rect(p.x + 50, y + 52, 640, 36), Foes[i].s + (beat ? "  ·  beaten" : $"  ·  {Foes[i].gold} gold the first time you beat him"), small);
+            GUI.Label(new Rect(p.x + 50, y + 52, 640, 36), Foes[i].s + (beat ? "  ·  beaten" : Foes[i].gold > 0 ? $"  ·  {Foes[i].gold} gold the first time you beat him" : ""), small);
             if (GUI.Button(new Rect(p.x + 720, y + 22, 190, 56), "Sit down", button)) LumenStart(i);
         }
-        if (GUI.Button(new Rect(p.x + 30, p.y + 540, 300, 56), "How it's played", button)) { page = Page.Rules; rulesPage = 0; }
+        if (GUI.Button(new Rect(p.x + 30, p.y + 160 + Foes.Length * 120 + 20, 300, 56), "How it's played", button)) { page = Page.Rules; rulesPage = 0; }
     }
 
     void DrawRules(Rect p)
@@ -418,7 +443,7 @@ public sealed class LuminarInnGames : MonoBehaviour
     void DrawLumen(Rect p)
     {
         Rect B = new Rect(p.x + 30, p.y + 20, 900, 900);
-        GUI.DrawTexture(B, lumenBoard);
+        GUI.DrawTexture(B, warTable ? oakBoard : lumenBoard);
         var g = lg; var sel = lSel >= 0 ? g.units[lSel] : null;
         var moves = sel != null && lTo < 0 && g.turn == 1 ? Lumenfyre.Moves(g, sel) : new List<int>();
         var hits = sel != null && g.turn == 1 ? Lumenfyre.Targets(g, sel, lTo >= 0 ? lTo : sel.node).Select(t => t.node).ToList() : new List<int>();

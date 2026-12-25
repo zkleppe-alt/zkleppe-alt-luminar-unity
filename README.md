@@ -1084,6 +1084,17 @@ The browser game's shop, smith and inn rules and prices (`systems.json`: EQUIP, 
   - Ash-Mary in Hellgate still sells her draughts through her talk.
 - **Not yet:** the gear doesn't change how the knight looks. KLK's light and heavy weapons and their specials (Holy Slash, Earthshaker…) are kept in the data for the combat revamp. The 3D game's town armour sets and skill-tree sets, the tonics, the stylist and Reuben are still to come.
 
+## Ironhold Keep's war table: Lumenfyre (in place of Vanquish)
+
+Zak's call: the browser's war table (Vanquish, a friend's game) becomes a Lumenfyre table, on a plainer board than Stormgate's will be.
+
+- **The board:** on the keep's store floor, the old map table now carries an oak board. Its five rings and twelve spokes are cut in with a knife, there are two little grey stone castles at its gates, and the dark and pale pieces are whittled from spear-shafts, standing where a game begins.
+- **Playing:** "Play at the war table" opens Lumenfyre straight away, on an oak-coloured board, against the keep's captains:
+  - **Sir Brannoc** plays like the inns' Knight.
+  - **The Warden of Ironhold** plays like the Master.
+- **Winning:** there's no gold here. Beating each one goes in the journal (`war:beat:0..1`), and beating the Warden is worth 80 XP.
+- **Rebuild:** menu 6.
+
 ## Music: the bard's hymns and your father's lyre (`LuminarSynth`, `LuminarMusic`, `LuminarBard`, `LuminarLyre`)
 
 The first sound in the Unity game. It's all made in code with nothing recorded, the browser's minstrels.js and lyre.js voices rendered ahead into clips.
@@ -1187,7 +1198,7 @@ Checked against both on Dec 24, 2026. The world, the ten towns, every dungeon, n
 - **Companions:** the Unicorn, naming it, its ribbons, and the pet tournament. (The companion, its fights, command, tree and riding are in; see above.)
 - **Pastimes and mini-games:**
   - the lyre's songwriter and songbook (the lyre and the bard's hymns are in); campfires, the hunt and cooking;
-  - Stormgate's Lumenfyre pavilion and the Lumenfyre Cup (the game itself is at every inn now), Vanquish at Ironhold's war table;
+  - Stormgate's Lumenfyre pavilion and the Lumenfyre Cup (the game is at every inn and Ironhold's war table now);
   - the lists (joust), the steeplechase and Saltmere's surf.
 - **The Tower School:** Mario's lessons (Greek, Church History) and the Spear of Phineas; the full Bible reader, the library and codex.
 - **The after-game:**
