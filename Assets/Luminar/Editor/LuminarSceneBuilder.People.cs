@@ -207,6 +207,7 @@ public static partial class LuminarSceneBuilder
             case "soldier":   // (a woman soldier, General Miriam: the gown's body in the watch's blue-grey, her hair up)
                 if (woman || n.Contains("general miriam")) return new FolkLook { body = "female", parts = P(Gown, new[] { "Hair_Buns" }), clothes = "soldier" };
                 return new FolkLook { body = "male", parts = P(Ranger, new[] { "Hair_Buzzed" }), clothes = "soldier" };
+            case "kin": { Kin.TryGetValue(name ?? "", out var kin); if (kin.woman) return new FolkLook { body = "female", parts = P(Gown, new[] { kin.hair }) }; var wear = new List<string>(P(kin.ranger ? new[] { "Male_Ranger_Arms", "Male_Ranger_Arms.1", "Male_Ranger_Body", "Male_Ranger_Legs", "Male_Ranger_Feet_Boots" } : Peasant, new[] { kin.hair ?? "Hair_SimpleParted" })); if (kin.beard) wear.Add("Hair_Beard"); return new FolkLook { body = "male", parts = wear.ToArray() }; }
             case "brother": case "monk": return new FolkLook { body = "male", parts = P(Gown, new[] { "Hair_Buzzed" }), clothes = "habit" };
             case "knight":   // the browser's BODY3.hero: his own body in mail where the plates part, steel plate edged in gold on the
                              // limbs and feet, the knee and elbow cops (head, hands, chest and belly are the helm's, gauntlets' and breastplate's)
@@ -220,10 +221,23 @@ public static partial class LuminarSceneBuilder
         return new FolkLook { body = "male", parts = men.ToArray() };
     }
 
+    // the Homestead's household, dressed as they are in the phone version (Tools/art/folk_web.py): what they wear, and its colours
+    static readonly Dictionary<string, (bool woman, bool ranger, bool beard, string hair, Color skin, Color shade, Color top, Color skirt)> Kin = new Dictionary<string, (bool, bool, bool, string, Color, Color, Color, Color)> {
+        ["Sir Aldric"] = (false, true, true, "Hair_SimpleParted", Hex(0xE8, 0xB4, 0x8A), Hex(0x8D, 0x87, 0x80), Hex(0xAE, 0xBB, 0xD6), Color.white), ["Lady Elara"] = (true, false, false, "Hair_Buns", Hex(0xF1, 0xC2, 0x9A), Hex(0x6B, 0x4A, 0x30), Hex(0x5C, 0x72, 0x94), Hex(0x4A, 0x3A, 0x2E)),
+        ["Tobias"] = (false, false, true, "Hair_Buzzed", Hex(0xE8, 0xB4, 0x8A), Hex(0xDC, 0xDC, 0xE0), Hex(0xD6, 0xCF, 0xC2), Color.white), ["Mara"] = (true, false, false, "Hair_Long", Hex(0xF1, 0xC2, 0x9A), Hex(0x7A, 0x4A, 0x28), Hex(0xB8, 0x50, 0x3C), Hex(0x6A, 0x40, 0x30)),
+        ["Tobiah"] = (false, false, false, "Hair_SimpleParted", Hex(0xF1, 0xC2, 0x9A), Hex(0x6B, 0x45, 0x26), Hex(0xA8, 0xC8, 0x90), Color.white), ["Princess Madison"] = (true, false, false, "Hair_Long", Hex(0xF4, 0xCF, 0xAE), Hex(0xD0, 0xA0, 0x50), Hex(0xF2, 0xEA, 0xD8), Hex(0x8A, 0x3A, 0x5A)),
+        ["Squire Matthew"] = (false, true, false, "Hair_SimpleParted", Hex(0xF1, 0xC2, 0x9A), Hex(0x3A, 0x26, 0x18), Hex(0xD8, 0xB8, 0xA0), Color.white), ["Sir Joshua"] = (false, true, true, "Hair_Buzzed", Hex(0xC6, 0x8E, 0x62), Hex(0x24, 0x1C, 0x16), Hex(0xC0, 0xC4, 0xD0), Color.white), ["Hal the farmhand"] = (false, false, false, "Hair_SimpleParted", Hex(0xE8, 0xB4, 0x8A), Hex(0xA8, 0x6A, 0x32), Hex(0xE8, 0xC8, 0x90), Color.white) };
+    // one of each, in home.json's order; LuminarHomestead wakes and moves them
+    static GameObject[] Household(Transform under)
+    {
+        kinNow = true; var made = new List<GameObject>(); foreach (var k in Kin) { bool child = k.Key == "Mara" || k.Key == "Tobiah"; var g = Npc(k.Key, under.position, null, child ? 0.72f : 1f, child ? "child" : "kin"); g.transform.SetParent(under, true); g.SetActive(false); made.Add(g); } kinNow = false; return made.ToArray();
+    }
+    static bool kinNow;   // (another Mara is another Mara: these colours are for the household alone)
+
     static bool WomanName(string name)
     {
         string first = (name ?? "").Split(' ', ',')[0];
-        foreach (string w in new[] { "Martha", "Hannah", "Bess", "Ellie", "Mercy", "Keturah", "Lois", "Dinah", "Leah", "Phoebe", "Ada", "Hester", "Ruth", "Dorcas", "Lydia", "Tamsin", "Naomi", "Abigail", "Mira", "Joan", "Nell", "Miriam", "Zillah", "Keziah", "Shua", "Deborah", "Sparks" })
+        foreach (string w in new[] { "Martha", "Hannah", "Bess", "Ellie", "Mercy", "Keturah", "Lois", "Dinah", "Leah", "Phoebe", "Ada", "Hester", "Ruth", "Dorcas", "Lydia", "Tamsin", "Naomi", "Abigail", "Mira", "Joan", "Nell", "Miriam", "Zillah", "Keziah", "Shua", "Deborah", "Sparks", "Mara" })
             if (first == w) return true;
         return false;
     }
@@ -298,6 +312,7 @@ public static partial class LuminarSceneBuilder
         if (L.clothes == "habit") { top = bottom = Hex(0x5C, 0x40, 0x2A); }
         if (L.clothes == "elder") { top = Color.Lerp(top, new Color(0.35f, 0.32f, 0.36f), 0.5f); bottom = Color.Lerp(bottom, new Color(0.2f, 0.2f, 0.22f), 0.5f); tint = new Color(0.82f, 0.80f, 0.78f); }
         if (L.clothes == "soldier") tint = Hex(0xB0, 0xBC, 0xD8);   // the watch's blue-grey, over the ranger's green
+        if (kinNow && Kin.TryGetValue(name ?? "", out var me)) { skin = me.skin; hair = me.shade; top = me.top; bottom = me.skirt; tint = me.top; }
         Material Slot(PMesh m)
         {
             switch (m.mat)

@@ -29,7 +29,7 @@ public static class LuminarHomesteadRules
         new Item { id = "stand", name = "Farm stand", w = 3, d = 2, cost = 40, note = "Sell what you've grown.", most = 2 },
         new Item { id = "mill", name = "Windmill", w = 6, d = 6, cost = 420, rank = 2, note = "Wheat and barley gathered within 30 m are worth half as much again.", most = 2, near = 30 },
         new Item { id = "stable", name = "Stable", w = 9, d = 6, cost = 260, rank = 1, note = "Your white charger lives here.", most = 1 },
-        new Item { id = "smithy", name = "Smithy", w = 6, d = 5, cost = 300, rank = 2, note = "The forge glows all night." },
+        new Item { id = "smithy", name = "Smithy", w = 8, d = 6, cost = 300, rank = 1, note = "Walk in. The forge is hot, and the anvil's yours.", most = 1 },
         new Item { id = "chapel", name = "Little chapel", w = 6, d = 9, cost = 500, rank = 3, note = "One bell, six pews, and a door that's never locked.", most = 1 },
         new Item { id = "glasshouse", name = "Glasshouse", w = 6, d = 4, cost = 380, rank = 3, note = "Everything in the fields within 15 m grows a quarter faster.", near = 15 },
         new Item { id = "field", cat = 1, name = "Field", w = 5, d = 5, cost = 15, note = "Sow it, water it, gather it.", solid = false, field = true },
@@ -90,7 +90,7 @@ public static class LuminarHomesteadRules
     };
     public static readonly (string id, string name, int price)[] Goods = { ("wheat", "Wheat", 3), ("barley", "Barley", 3), ("mustard", "Mustard", 3), ("flax", "Flax", 5), ("carrot", "Carrots", 4), ("pumpkin", "Pumpkins", 15), ("apple", "Apples", 3), ("pear", "Pears", 4), ("grape", "Grapes", 4), ("egg", "Eggs", 3), ("wool", "Wool", 9), ("milk", "Milk", 7), ("honey", "Honey", 14), ("fish", "Fish", 6) };
     public static readonly (int at, string name)[] Ranks = { (0, "A clearing in the woods"), (8, "A smallholding"), (18, "A farm"), (30, "The Homestead"), (44, "A little Eden") };
-    public static readonly (string id, string name, int gold)[] Goals = { ("sow", "Sow a field", 30), ("water", "Water it", 20), ("gather", "Gather your first harvest", 40), ("stand", "Put up a farm stand, and sell something", 60), ("hens", "Give some hens a home", 50), ("cave", "Find what your father left behind the falls", 60), ("path", "Lay ten pieces of path", 40), ("orchard", "Plant an orchard: five fruit trees", 80), ("bees", "Keep bees, with blossom near them", 80), ("house", "Raise the farmhouse", 150), ("rest", "Sit somewhere, and do nothing", 50), ("eden", "Make it a little Eden", 300) };
+    public static readonly (string id, string name, int gold)[] Goals = { ("sow", "Sow a field", 30), ("water", "Water it", 20), ("gather", "Gather your first harvest", 40), ("stand", "Put up a farm stand, and sell something", 60), ("hens", "Give some hens a home", 50), ("cave", "Find what your father left behind the falls", 60), ("path", "Lay ten pieces of path", 40), ("orchard", "Plant an orchard: five fruit trees", 80), ("bees", "Keep bees, with blossom near them", 80), ("house", "Raise the farmhouse", 150), ("supper", "Sit down to supper with your family", 60), ("rest", "Sit somewhere, and do nothing", 50), ("eden", "Make it a little Eden", 300) };
     public static readonly string[] Cats = { "Buildings", "Farm", "Animals", "Garden", "Paths", "Keepsakes" };
     static readonly Dictionary<string, Item> byId = Items.ToDictionary(i => i.id); public static Item Get(string k) => byId.TryGetValue(k, out var q) ? q : null;
     public static Crop CropOf(string k) { foreach (var c in Crops) if (c.id == k) return c; return null; }
@@ -112,7 +112,7 @@ public static class LuminarHomesteadRules
 
     public sealed class Farm
     {
-        public double gold = 260, clock = Day * 0.32, rain; public int day = 1, next = 3, top, sow, water, gather, sell, sit, cave; public bool dream;
+        public double gold = 260, clock = Day * 0.32, rain; public int day = 1, next = 3, top, sow, water, gather, sell, sit, cave, sup; public bool dream;
         public List<Thing> items = new List<Thing> { new Thing { i = 1, k = "cottage", x = -8, z = 10 }, new Thing { i = 2, k = "field", x = 7, z = -9 } };
         public readonly SortedDictionary<string, int> bag = new SortedDictionary<string, int>(StringComparer.Ordinal); public readonly HashSet<string> goals = new HashSet<string>(), has = new HashSet<string>(); public readonly List<Event> log = new List<Event>(); readonly Func<double> rnd;
         public Farm(Func<double> random) { rnd = random; }
@@ -184,7 +184,7 @@ public static class LuminarHomesteadRules
             switch (id)
             {
                 case "sow": return sow > 0; case "water": return water > 0; case "gather": return gather > 0; case "stand": return sell > 0; case "hens": return Count("coop") > 0; case "cave": return cave > 0; case "path": return Count("dirt") + Count("stone") >= 10;
-                case "orchard": return Count("apple") + Count("pear") >= 5; case "bees": foreach (var i in items) if (i.k == "hive" && Blossom(i)) return true; return false; case "house": return Count("farmhouse") + Count("manor") > 0; case "rest": return sit > 0; case "eden": return Rank() >= 4;
+                case "orchard": return Count("apple") + Count("pear") >= 5; case "bees": foreach (var i in items) if (i.k == "hive" && Blossom(i)) return true; return false; case "house": return Count("farmhouse") + Count("manor") > 0; case "rest": return sit > 0; case "supper": return sup > 0; case "eden": return Rank() >= 4;
             }
             return false;
         }
@@ -198,17 +198,23 @@ public static class LuminarHomesteadRules
         static string N(double v) => v.ToString("0.####", CultureInfo.InvariantCulture); static double D(string s) => double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out double v) ? v : 0; static int I(string s) => (int)D(s);
         public string Pack()
         {
-            var b = new StringBuilder("1|"); b.Append(string.Join(",", new[] { N(clock), N(rain), day.ToString(), next.ToString(), top.ToString(), sow.ToString(), water.ToString(), gather.ToString(), sell.ToString(), sit.ToString(), cave.ToString() })).Append('|');
+            var b = new StringBuilder("1|"); b.Append(string.Join(",", new[] { N(clock), N(rain), day.ToString(), next.ToString(), top.ToString(), sow.ToString(), water.ToString(), gather.ToString(), sell.ToString(), sit.ToString(), cave.ToString(), sup.ToString() })).Append('|');
             b.Append(string.Join(",", bag.Select(g => g.Key + "=" + g.Value))).Append('|').Append(string.Join(",", goals)).Append('|').Append(string.Join(",", has)).Append('|');
             b.Append(string.Join(";", items.Select(o => string.Join(",", new[] { o.i.ToString(), o.k, N(o.x), N(o.z), o.r.ToString(), o.c, N(o.g), N(o.w), o.n.ToString(), o.d.ToString() })))); return b.ToString();
         }
         public static Farm Unpack(string s, Func<double> random)
         {
             var p = s.Split('|'); if (p.Length < 6 || p[0] != "1") return null; var f = new Farm(random); var a = p[1].Split(','); if (a.Length < 11) return null;
-            f.clock = D(a[0]); f.rain = D(a[1]); f.day = I(a[2]); f.next = I(a[3]); f.top = I(a[4]); f.sow = I(a[5]); f.water = I(a[6]); f.gather = I(a[7]); f.sell = I(a[8]); f.sit = I(a[9]); f.cave = I(a[10]);
+            f.clock = D(a[0]); f.rain = D(a[1]); f.day = I(a[2]); f.next = I(a[3]); f.top = I(a[4]); f.sow = I(a[5]); f.water = I(a[6]); f.gather = I(a[7]); f.sell = I(a[8]); f.sit = I(a[9]); f.cave = I(a[10]); if (a.Length > 11) f.sup = I(a[11]);
             foreach (var g in p[2].Split(',')) { int e = g.IndexOf('='); if (e > 0) f.bag[g.Substring(0, e)] = I(g.Substring(e + 1)); } foreach (var g in p[3].Split(',')) if (g != "") f.goals.Add(g); foreach (var g in p[4].Split(',')) if (g != "") f.has.Add(g);
             f.items.Clear(); foreach (var t in p[5].Split(';')) { var q = t.Split(','); if (q.Length < 10 || Get(q[1]) == null) continue; f.items.Add(new Thing { i = I(q[0]), k = q[1], x = D(q[2]), z = D(q[3]), r = I(q[4]), c = q[5], g = D(q[6]), w = D(q[7]), n = I(q[8]), d = I(q[9]) }); }
             return f.House() == null ? null : f;
         }
     }
+
+    // ---------- the household's hours (Web/homestead/home.js) ----------
+    public const double Wake = 0.275, Out = 0.335, Noon = 0.5, Back = 0.535, Supper = 0.74, After = 0.82, Bed = 0.905;
+    public static string Phase(double f) => f >= Bed || f < Wake ? "bed" : f >= After ? "after" : f >= Supper ? "supper" : f < Out ? "home" : f >= Noon && f < Back ? "home" : f < Noon ? "am" : "pm";
+    // Father, Mother and Tobias in the cottage; the twins and Madison once there's a farmhouse; a friend at the manor one night in three; Hal with a barn
+    public static bool Lives(string who, string house, int day, bool barn) => who == "hal" ? barn : who == "matthew" || who == "joshua" ? house == "manor" && day % 3 == 0 && (who == "joshua") == (day / 3 % 2 == 1) : who == "aldric" || who == "elara" || who == "tobias" || house != "cottage";
 }

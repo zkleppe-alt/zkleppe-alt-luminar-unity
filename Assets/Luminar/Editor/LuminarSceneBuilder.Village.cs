@@ -2261,7 +2261,7 @@ public static partial class LuminarSceneBuilder
             if (lay.ring != null && lay.ring.points != null && lay.ring.points.Length >= 6)
             {
                 HomesteadRing(root, lay.ring, points);
-                var farm = new GameObject("The Homestead (his to build and farm)").AddComponent<LuminarHomestead>(); farm.transform.SetParent(root, false); farm.transform.position = Centre(0, 0); farm.water = vWater;
+                var farm = new GameObject("The Homestead (his to build and farm)").AddComponent<LuminarHomestead>(); farm.transform.SetParent(root, false); farm.transform.position = Centre(0, 0); farm.water = vWater; farm.kin = Household(farm.transform);
             }
             if (lay.forest != null) ForestFinish(root, lay);
             deckLift = 0f; stiltFloor = float.NaN;

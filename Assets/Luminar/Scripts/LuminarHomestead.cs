@@ -22,16 +22,16 @@ public sealed partial class LuminarHomestead : MonoBehaviour
     readonly Dictionary<int, Art.Look> looks = new Dictionary<int, Art.Look>(); readonly Dictionary<int, string> kinds = new Dictionary<int, string>(); GameObject paths; AudioSource tune;
     static readonly System.Random rnd = new System.Random();
 
-    public static bool Busy => Main != null && (Main.building || Main.panel != null);   // (the menu and the bow leave him be)
+    public static bool Busy => Main != null && (Main.building || Main.panel != null || Main.balcony || Main.behindVeil != null);   // (the menu and the bow leave him be)
     void Awake() { Main = this; root = new GameObject("What stands here").transform; root.SetParent(transform, false); LuminarGame.Applied += Again; }
     void OnDestroy() { if (Main == this) Main = null; LuminarGame.Applied -= Again; Usual(); }
-    void Again() { if (building) Leave(); Shut(); loaded = false; }
+    void Again() { if (building) Leave(); if (balcony) InAgain(); if (inn != null) { inn.go.SetActive(false); inn = null; } if (behindVeil != null) { behindVeil = null; if (actor != null) actor.ExternalLock = false; } talking = false; talker = null; Shut(); loaded = false; }
 
     // ---------- where things are ----------
     float Ground(float x, float z) { var p = transform.position; return land != null ? land.SampleHeight(new Vector3(p.x + x, 0, p.z + z)) + land.transform.position.y - p.y : 0f; }
     Vector3 At(double x, double z, float up = 0f) => transform.position + new Vector3((float)x, Ground((float)x, (float)z) + up, (float)z);
     Vector3 Me { get { var d = knight.transform.position - transform.position; return new Vector3(d.x, d.y, d.z); } }
-    bool Home => knight != null && R.Within(Me.x, Me.z) && Me.y > -6f;   // (his father's cave lies under the meadow)
+    bool Home => knight != null && R.Within(Me.x, Me.z) && Me.y > -6f && Me.y < 60f;   // (his father's cave lies under the meadow)
     static Quaternion Turn(int r) => Quaternion.Euler(0, 180f + 90f * r, 0);
     float Low(string k, double x, double z, int r)
     {
@@ -44,7 +44,7 @@ public sealed partial class LuminarHomestead : MonoBehaviour
     void Load()
     {
         loaded = true; owned = LuminarStory.Flags.Contains(Key); F = null; foreach (var f in LuminarStory.Flags) if (f.StartsWith(Kept)) { F = R.Farm.Unpack(f.Substring(Kept.Length), rnd.NextDouble); break; }
-        if (F == null) F = new R.Farm(rnd.NextDouble); lastTime = double.NaN; owing = 0; Refresh();
+        if (F == null) F = new R.Farm(rnd.NextDouble); lastTime = double.NaN; owing = 0; Refresh(); resettle = 3;
     }
     void Keep(bool save = false) { if (!owned || F == null) return; LuminarStory.ClearFlags(Kept); LuminarStory.SetFlag(Kept + F.Pack()); keepIn = 45f; if (save && LuminarGame.Current != null) LuminarGame.Current.Save(); }
     // his purse is the farm's
@@ -70,11 +70,11 @@ public sealed partial class LuminarHomestead : MonoBehaviour
     {
         if (knight == null) { knight = LuminarKnight.Main; if (knight == null) return; actor = knight.interactions != null ? knight.interactions : knight.GetComponent<LuminarInteractor>(); if (actor != null && spot == null) { spot = LuminarHuntSpot.Make(actor, transform, "Look at", "it", 2.1f, _ => Use()); point = spot.GetComponent<LuminarUsePoint>(); point.enabled = false; } }
         if (!loaded) Load(); if (!owned && LuminarStory.Flags.Contains(Key)) { owned = true; lastTime = double.NaN; }
-        var d = Me; bool close = d.x * d.x + d.z * d.z < 170f * 170f; if (root.gameObject.activeSelf != close) root.gameObject.SetActive(close); float dt = Time.deltaTime; bool home = Home && owned; Clock(home); if (!close) { Music(false, dt); return; }
+        var d = Me; bool close = d.x * d.x + d.z * d.z < 170f * 170f; if (root.gameObject.activeSelf != close) root.gameObject.SetActive(close); float dt = Time.deltaTime; bool home = (Home || inn != null) && owned; Clock(home); Unveil(); if (!close) { Music(false, dt); return; }
         if (home) Welcome(); lookIn -= dt; if (lookIn < 0f) { lookIn = 0.5f; foreach (var o in F.items) if (looks.TryGetValue(o.i, out var l)) Age(o, l); Found(); }
-        World(dt); Music(home || building, dt); if (LuminarMenu.IsOpen) { point.enabled = false; return; }
+        Family(dt); if (resettle > 0 && --resettle == 0) Settle(); World(dt); if (balcony) { point.enabled = false; Music(true, dt); Overlook(dt); return; } if (behindVeil != null) { point.enabled = false; return; } Music(home || building, dt); if (LuminarMenu.IsOpen) { point.enabled = false; return; }
         if (building) { Building(dt); point.enabled = false; return; } if (panel != null) { Panelled(); point.enabled = false; return; }
-        bool free = home && actor != null && !actor.ControlsLocked && !actor.ExternalLock && knight.Move == LuminarKnight.Moves.Free && knight.Carried == null; Look(free);
+        bool free = home && actor != null && !actor.ControlsLocked && !actor.ExternalLock && knight.Move == LuminarKnight.Moves.Free && knight.Carried == null; Look(free); if (inn != null) return;
         var k = Keyboard.current; var g = Gamepad.current; if (free && ((k != null && k.oKey.wasPressedThisFrame))) Enter();
     }
     // the farm keeps the world's clock; while he's home the world's days are eight minutes long
@@ -104,17 +104,17 @@ public sealed partial class LuminarHomestead : MonoBehaviour
     void Offer(string v, string l, Action a) { verb = v; label = l; act = a; }
     void Look(bool free)
     {
-        act = null; Vector3 at = knight.transform.position; if (free)
+        act = null; Vector3 at = knight.transform.position; if (free && inn != null) Indoors(); else if (free)
         {
             Vector3 p = Me; double best = 1e9; foreach (var o in F.items)
             {
                 var q = R.Get(o.k); var s = R.Farm.Size(o.k, o.r); double dx = Math.Max(0, Math.Abs(p.x - o.x) - s.w / 2), dz = Math.Max(0, Math.Abs(p.z - o.z) - s.d / 2), d = R.Hyp(dx, dz); if (d > 1.6) continue; double rate = d - (q.field || o.n > 0 ? 0.6 : 0); if (rate >= best) continue; var it = o; var keep = act; act = null;
                 if (q.field) { if (F.Ripe(o)) Offer("Gather", "the " + R.CropOf(o.c).name.ToLower(), () => Gather(it)); else if (o.c == "") Offer("Sow", "the field", () => Sow(it)); else if (o.w <= 0.12) Offer("Water", "the " + R.CropOf(o.c).name.ToLower(), () => Water(it)); }
-                else if (o.n > 0) Offer(q.fruit != null ? "Pick" : "Collect", "the " + R.NameOf(q.fruit ?? q.gives).ToLower(), () => Pick(it)); else if (o.k == "stand") Offer("Sell at", "the farm stand", Stand); else if (q.sit) Offer("Sit at", "the " + q.name.ToLower(), () => Sit(it)); else if (q.home) Offer("Go to", "the house", () => House(it)); else if (o.k == "scripture") Offer("Read", "the stone", () => actor.Say("The stone", new[] { "“And if it seem evil unto you to serve the LORD, choose you this day whom ye will serve; … but as for me and my house, we will serve the LORD.” — Joshua 24:15" }));
+                else if (o.n > 0) Offer(q.fruit != null ? "Pick" : "Collect", "the " + R.NameOf(q.fruit ?? q.gives).ToLower(), () => Pick(it)); else if (o.k == "stand") Offer("Sell at", "the farm stand", Stand); else if (q.sit) Offer("Sit at", "the " + q.name.ToLower(), () => Sit(it)); else if (q.home) Offer("Go to", "the house", () => HousePage(it)); else if (o.k == "smithy") { if (Forge(it)) { rate = -1; } } else if (o.k == "scripture") Offer("Read", "the stone", () => actor.Say("The stone", new[] { "“And if it seem evil unto you to serve the LORD, choose you this day whom ye will serve; … but as for me and my house, we will serve the LORD.” — Joshua 24:15" }));
                 if (act != null) best = rate; else act = keep;
             }
         }
-        point.enabled = act != null; if (act != null) { point.verb = verb; point.label = label; spot.transform.position = at + knight.transform.forward * 0.4f; }
+        if (act != null && verb != "Go" && verb != "Sit to" && Beside(inn != null ? 1.2f : 1.7f)) act = null; point.enabled = act != null; if (act != null) { point.verb = verb; point.label = label; spot.transform.position = at + knight.transform.forward * 0.4f; }
     }
     void Use() { act?.Invoke(); }
     void Work(R.Thing o, LuminarKnight.Chores how, string sound, Action done) { if (knight.Work(how, 0.9f, At(o.x, o.z), () => { done(); if (looks.TryGetValue(o.i, out var l)) Age(o, l); Events(true); Keep(); })) LuminarHuntSound.Play(sound, 0.5f); }
@@ -136,10 +136,10 @@ public sealed partial class LuminarHomestead : MonoBehaviour
         Vector3 front = Turn(o.r) * Vector3.forward, seat = At(o.x, o.z, 0.5f); if (o.k == "fire") { Vector3 u = knight.transform.position - At(o.x, o.z); u.y = 0; seat = At(o.x, o.z, 0.4f) + (u.sqrMagnitude > 0.01f ? u.normalized : front) * 1.3f; } else if (o.k == "pergola") seat += front * -0.4f;
         if (o.k != "fire") LuminarGame.Place(knight, At(o.x + front.x * 0.9, o.z + front.z * 0.9, 0.05f), Quaternion.LookRotation(-front).eulerAngles.y); knight.SitOn(seat, float.NaN, false); F.sit++; LuminarJournal.Toast(Quiet[UnityEngine.Random.Range(0, Quiet.Length)]); Keep();
     }
-    void House(R.Thing o)
+    void HousePage(R.Thing o)
     {
-        string next = o.k == "cottage" ? "farmhouse" : o.k == "farmhouse" ? "manor" : null; var q = next != null ? R.Get(next) : null; bool open = next != null && F.Open(next); var c = new List<Choice> { new Choice { text = "Rest till morning", on = true, act = () => { Shut(); if (knight.Health != null) knight.Health.RestoreFull(); if (clock != null) clock.SkipToMorning(); LuminarJournal.Toast("You sleep under your own roof, and wake to birds. Your strength is full."); Keep(true); } }, new Choice { text = "Build and move things", on = true, act = () => { Shut(); Enter(); } }, new Choice { text = "Father's list", on = true, act = List } };
-        if (next != null) c.Add(new Choice { text = open ? $"Raise {q.name.Substring(0, 1).ToLower() + q.name.Substring(1)}: {F.Cost(next)} gold" : $"{q.name}: when this is {Small(R.Ranks[q.rank].name)}", on = open && knight.gold >= F.Cost(next), act = () => { string y = With(() => F.Rebuild(next)); if (y == null) { Shut(); Refresh(); Clear(); LuminarHuntSound.Play("wood"); LuminarHuntSound.Play("good"); LuminarJournal.Toast(q.name + ". " + q.note); Events(true); Keep(true); } else LuminarJournal.Toast("It's bigger than the old house: " + y.ToLower() + " at its edge. Move things back a little, or move the house."); } });
+        string next = o.k == "cottage" ? "farmhouse" : o.k == "farmhouse" ? "manor" : null; var q = next != null ? R.Get(next) : null; bool open = next != null && F.Open(next); var c = new List<Choice> { new Choice { text = "Go in", on = true, act = () => { Shut(); GoIn(); } }, new Choice { text = "Rest till morning", on = true, act = () => { Shut(); if (knight.Health != null) knight.Health.RestoreFull(); if (clock != null) clock.SkipToMorning(); LuminarJournal.Toast("You sleep under your own roof, and wake to birds. Your strength is full."); Keep(true); } }, new Choice { text = "Build and move things", on = true, act = () => { Shut(); Enter(); } }, new Choice { text = "Father's list", on = true, act = List } };
+        if (next != null) c.Add(new Choice { text = open ? $"Raise {q.name.Substring(0, 1).ToLower() + q.name.Substring(1)}: {F.Cost(next)} gold" : $"{q.name}: when this is {Small(R.Ranks[q.rank].name)}", on = open && knight.gold >= F.Cost(next), act = () => { string y = With(() => F.Rebuild(next)); if (y == null) { Shut(); Refresh(); Clear(); Settle(); if (next == "farmhouse") LuminarJournal.Toast("The twins are home, and Princess Madison with them."); LuminarHuntSound.Play("wood"); LuminarHuntSound.Play("good"); LuminarJournal.Toast(q.name + ". " + q.note); Events(true); Keep(true); } else LuminarJournal.Toast("It's bigger than the old house: " + y.ToLower() + " at its edge. Move things back a little, or move the house."); } });
         Show(R.Get(o.k).name, R.Get(o.k).note, c.ToArray());
     }
     static string Small(string s) => s.Substring(0, 1).ToLower() + s.Substring(1);
@@ -166,7 +166,7 @@ public sealed partial class LuminarHomestead : MonoBehaviour
     static void Styles() { if (head != null) return; white = Texture2D.whiteTexture; head = new GUIStyle(GUI.skin.label) { fontSize = 30, fontStyle = FontStyle.Bold }; head.normal.textColor = Gold; words = new GUIStyle(GUI.skin.label) { fontSize = 22, wordWrap = true, richText = true }; words.normal.textColor = new Color(0.95f, 0.91f, 0.82f); small = new GUIStyle(words) { fontSize = 19 }; tiny = new GUIStyle(words) { fontSize = 16, alignment = TextAnchor.UpperCenter }; button = new GUIStyle(GUI.skin.button) { fontSize = 21, wordWrap = true, richText = true }; }
     void OnGUI()
     {
-        if (F == null || knight == null || LuminarMenu.IsOpen) return; bool home = Home && owned; if (!home && !building && panel == null) return; Styles(); var keep = GUI.matrix; GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(Screen.width / 1920f, Screen.height / 1080f, 1f));
+        if (veil > 0f) { var ink = GUI.color; GUI.color = new Color(0, 0, 0, Mathf.Clamp01(veil)); GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture); GUI.color = ink; } if (F == null || knight == null || LuminarMenu.IsOpen) return; bool home = Home && owned; if (!home && !building && panel == null) return; Styles(); var keep = GUI.matrix; GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(Screen.width / 1920f, Screen.height / 1080f, 1f));
         if (building) DrawBuild(); else if (panel != null)
         {
             float h = 150 + words.CalcHeight(new GUIContent(panelText), 740) + choices.Length * 62 + 40; Rect p = new Rect(560, Mathf.Max(30, 540 - h / 2), 800, h); Fill(p, Dark); Fill(new Rect(p.x, p.y, p.width, 4), Gold); GUI.Label(new Rect(p.x + 30, p.y + 18, 740, 44), panel, head); float y = p.y + 70, t = words.CalcHeight(new GUIContent(panelText), 740); GUI.Label(new Rect(p.x + 30, y, 740, t + 4), panelText, words); y += t + 18; var on = choices;

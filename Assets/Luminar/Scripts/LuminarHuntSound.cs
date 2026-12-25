@@ -31,6 +31,7 @@ public static class LuminarHuntSound
             case "water": b = new Buf(0.9f); for (int i = 0; i < 9; i++) Noise(b, i * 0.07f, 1500 + (float)rnd.NextDouble() * 1500, 3f, 0.12f, 0.35f); break;
             case "dig": b = new Buf(0.8f); for (int i = 0; i < 3; i++) Noise(b, i * 0.22f, 900, 0.9f, 0.16f, 0.6f, 400); break;
             case "coin": b = new Buf(0.8f); for (int i = 0; i < 3; i++) Tone(b, i * 0.07f, new[] { 1180, 1570, 1980 }[i], new[] { 1180, 1570, 1980 }[i], 0.45f, 0.16f); break;
+            case "clang": b = new Buf(1.1f); Tone(b, 0, 1240, 1190, 1.0f, 0.4f); Tone(b, 0, 2710, 2650, 0.7f, 0.22f); Tone(b, 0, 4130, 4080, 0.4f, 0.14f); Noise(b, 0, 3000, 1.5f, 0.06f, 0.9f); break;
             case "hen": b = new Buf(0.9f); for (int i = 0; i < 4; i++) Tone(b, i * 0.18f, 680, 430, 0.1f, 0.3f); break;
             case "duck": b = new Buf(0.6f); for (int i = 0; i < 3; i++) Tone(b, i * 0.16f, 310, 250, 0.1f, 0.35f); break;
             case "sheep": b = new Buf(0.8f); for (int i = 0; i < 7; i++) Tone(b, i * 0.075f, 410 + i % 2 * 40, 380, 0.12f, 0.35f); break;

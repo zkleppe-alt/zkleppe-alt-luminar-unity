@@ -10,7 +10,7 @@ using Art = LuminarHomesteadArt;
 public sealed partial class LuminarHomestead
 {
     sealed class Animal { public string id, k; public R.Thing home; public Art.Beast b; public LuminarCharger horse; public Transform t; public float x, z, tx, tz, a, wait, y, r = 1f, speed; public bool graze; public int n; }
-    readonly List<Animal> animals = new List<Animal>(); sealed class Mote { public SpriteRenderer s; public Vector3 from; public float at, x, z; public int kind; } readonly List<Mote> motes = new List<Mote>(); readonly List<Vector4> lamps = new List<Vector4>(); Light[] lit; float night; GameObject rill;
+    readonly List<Animal> animals = new List<Animal>(); sealed class Mote { public SpriteRenderer s; public Vector3 from; public float at, x, z; public int kind; public bool room; } readonly List<Mote> motes = new List<Mote>(); readonly List<Vector4> lamps = new List<Vector4>(); Light[] lit; float night; GameObject rill; Vector3? forgeAt;   // the smithy's fire lights the shop by day as well
 
     void Herd()
     {
@@ -48,16 +48,17 @@ public sealed partial class LuminarHomestead
     // where the lamps, the hearths and the chimneys are, whenever something is built or moved
     void Lights()
     {
-        lamps.Clear(); foreach (var m in motes) if (m.s != null) Destroy(m.s.gameObject); motes.Clear(); if (rill == null) LayRill();
+        lamps.Clear(); forgeAt = null; foreach (var o in F.items) if (o.k == "smithy" && looks.TryGetValue(o.i, out var shop)) forgeAt = shop.go.transform.TransformPoint(new Vector3(-1.6f, 1.9f, -0.5f)); foreach (var m in motes) if (m.s != null && !m.room) Destroy(m.s.gameObject); motes.RemoveAll(m => !m.room); if (rill == null) LayRill();
         foreach (var o in F.items) { if (!looks.TryGetValue(o.i, out var l)) continue; foreach (var q in l.lights) { Vector3 p = l.go.transform.TransformPoint(q); lamps.Add(new Vector4(p.x, p.y, p.z, q.w)); } if (l.flame) for (int i = 0; i < 9; i++) Add(0, l.go.transform.TransformPoint(l.flameAt), i / 9f); if (l.smoke || l.flame) for (int i = 0; i < 6; i++) Add(1, l.go.transform.TransformPoint(l.smoke ? l.smokeAt : l.flameAt + Vector3.up * 0.8f), i / 6f); }
         for (int i = 0; i < 34; i++) { float x = UnityEngine.Random.Range(-52f, 52f), z = UnityEngine.Random.Range(-52f, 52f); Add(2, At(x, z, 0.9f), UnityEngine.Random.value * 9f); }
     }
-    void Add(int kind, Vector3 from, float at) { var g = new GameObject(kind == 0 ? "Flame" : kind == 1 ? "Smoke" : "Firefly"); g.transform.SetParent(root, false); var s = g.AddComponent<SpriteRenderer>(); s.sprite = Art.Puff; motes.Add(new Mote { s = s, from = from, at = at, kind = kind }); }
+    void Add(int kind, Vector3 from, float at, Transform under = null) { var g = new GameObject(kind == 0 ? "Flame" : kind == 1 ? "Smoke" : "Firefly"); g.transform.SetParent(under != null ? under : root, false); var s = g.AddComponent<SpriteRenderer>(); s.sprite = Art.Puff; motes.Add(new Mote { s = s, from = from, at = at, kind = kind, room = under != null }); }
     void World(float dt)
     {
         float f = clock != null ? clock.Fraction : 0.4f; night = f > 0.5f ? Mathf.InverseLerp(0.74f, 0.82f, f) : 1f - Mathf.InverseLerp(0.24f, 0.31f, f); Art.Night(night); foreach (var a in animals) Roam(a, dt); foreach (var l in looks.Values) { if (l.spin != null) l.spin.Rotate(0, 0, -32f * dt, Space.Self); if (l.swing != null) l.swing.localRotation = Quaternion.Euler(9f * Mathf.Sin(Time.time * 1.3f), 0, 0); }
         var cam = Camera.main; if (cam != null) foreach (var m in motes)
         {
+            if (!m.s.gameObject.activeInHierarchy) continue;
             Vector3 p = m.from; float size, alpha; Color c; if (m.kind == 0) { m.at += dt * 1.3f; if (m.at > 1f) { m.at -= 1f; m.x = UnityEngine.Random.Range(-0.16f, 0.16f); m.z = UnityEngine.Random.Range(-0.16f, 0.16f); } p += new Vector3(m.x * (1 - m.at), 0.1f + m.at * 0.9f, m.z * (1 - m.at)); size = 0.55f * (1f - m.at) + 0.12f; c = Color.Lerp(new Color(1f, 0.85f, 0.4f), new Color(0.95f, 0.35f, 0.12f), m.at); alpha = 0.85f * (1f - m.at); }
             else if (m.kind == 1) { m.at += dt * 0.12f; if (m.at > 1f) m.at -= 1f; p += new Vector3(m.at * 1.4f, m.at * 4f, m.at * 0.6f); size = 0.5f + m.at * 1.7f; c = new Color(0.82f, 0.82f, 0.84f); alpha = 0.26f * (1f - m.at) * Mathf.Min(1f, m.at * 6f); }
             else { m.at += dt; p += new Vector3(Mathf.Sin(m.at * 0.4f) * 3f, 0.5f * Mathf.Sin(m.at * 0.7f), Mathf.Cos(m.at * 0.33f) * 3f); size = 0.13f; c = new Color(0.85f, 1f, 0.45f); alpha = Mathf.Max(0f, Mathf.Sin(m.at * 1.6f)) * night; }
@@ -65,7 +66,7 @@ public sealed partial class LuminarHomestead
         }
         // four real lights are enough: they go to whichever lamps are nearest him
         if (lit == null) { lit = new Light[4]; for (int i = 0; i < 4; i++) { lit[i] = new GameObject("Lamplight").AddComponent<Light>(); lit[i].transform.SetParent(root, false); lit[i].type = LightType.Point; lit[i].color = new Color(1f, 0.74f, 0.42f); lit[i].shadows = LightShadows.None; lit[i].range = 13f; } }
-        if (night < 0.02f) { foreach (var l in lit) l.enabled = false; return; } Vector3 at = building ? transform.position + focus : knight.transform.position; var near = lamps.OrderBy(q => ((Vector3)q - at).sqrMagnitude).Take(4).ToList(); for (int i = 0; i < 4; i++) { lit[i].enabled = i < near.Count; if (i < near.Count) { lit[i].transform.position = near[i]; lit[i].intensity = night * (1.1f + near[i].w * 0.7f) * (0.96f + 0.04f * Mathf.Sin(Time.time * 9f + i)); } }
+        if (forgeAt.HasValue && (night < 0.02f)) { for (int i = 1; i < 4; i++) lit[i].enabled = false; lit[0].enabled = true; lit[0].transform.position = forgeAt.Value; lit[0].intensity = 1.2f + 0.12f * Mathf.Sin(Time.time * 9f) * Mathf.Sin(Time.time * 5.3f); return; } if (night < 0.02f) { foreach (var l in lit) l.enabled = false; return; } Vector3 at = building ? transform.position + focus : knight.transform.position; var near = lamps.OrderBy(q => ((Vector3)q - at).sqrMagnitude).Take(4).ToList(); for (int i = 0; i < 4; i++) { lit[i].enabled = i < near.Count; if (i < near.Count) { lit[i].transform.position = near[i]; lit[i].intensity = night * (1.1f + near[i].w * 0.7f) * (0.96f + 0.04f * Mathf.Sin(Time.time * 9f + i)); } }
     }
     // Aldric's rill, from the pool to the pond: pebbled banks, and water a finger deep over the grass
     void LayRill()

@@ -82,7 +82,7 @@ public static class LuminarSurfPrizes
 // A shelf for the trophies he's won (his house: the farmhouse at the Homestead, once it's built). It looks along its own +z.
 public sealed class LuminarPrizeShelf : MonoBehaviour
 {
-    public Material material; public float spacing = 0.42f, size = 1.1f;
+    public Material material; public float spacing = 0.42f, size = 1.1f, upper = 0.55f;
     int shown = -1;
     void Update()
     {
@@ -93,7 +93,7 @@ public sealed class LuminarPrizeShelf : MonoBehaviour
             var p = LuminarSurfPrizes.Trophies[i]; if (!LuminarSurfPrizes.Won(p)) continue;
             var t = LuminarSurfPrizes.Trophy(p.key, transform, material); t.transform.localPosition = new Vector3((i - 2.5f) * spacing, 0f, 0f); t.transform.localScale = Vector3.one * size;
         }
-        for (int c = 0; c < 3; c++) if (LuminarTourney.HasCup(c)) { var t = LuminarTourneyCup.Make(c, transform); t.transform.localPosition = new Vector3((c - 1) * spacing * 1.3f, 0.55f, 0f); t.transform.localScale = Vector3.one * size; }   // the tournament cups, on the shelf above
+        for (int c = 0; c < 3; c++) if (LuminarTourney.HasCup(c)) { var t = LuminarTourneyCup.Make(c, transform); t.transform.localPosition = new Vector3((c - 1) * spacing * 1.3f, upper, 0f); t.transform.localScale = Vector3.one * size; }   // the tournament cups, on the shelf above
     }
 }
 

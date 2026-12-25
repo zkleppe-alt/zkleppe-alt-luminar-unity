@@ -36,6 +36,7 @@ public static class LuminarHomesteadArt
 
     // windows and lamps: the same picture, giving its own light. night: 0..1
     static Material Glow { get { if (glow == null) { var p = LuminarHuntArt.Painted; glow = new Material(p); glow.EnableKeyword("_EMISSION"); if (glow.HasProperty("_EmissionMap")) glow.SetTexture("_EmissionMap", p.mainTexture); Night(0f); } return glow; } }
+    static Material ember; public static Material Ember { get { if (ember == null) { ember = new Material(Glow); if (ember.HasProperty("_EmissionColor")) ember.SetColor("_EmissionColor", Color.white * 1.6f); } return ember; } }   // embers and candles, lit at any hour
     public static void Night(float n) { if (glow != null && glow.HasProperty("_EmissionColor")) glow.SetColor("_EmissionColor", Color.white * Mathf.Lerp(0.05f, 1.5f, n)); }
     public static Sprite Puff { get { if (puff == null) { const int S = 32; var t = new Texture2D(S, S, TextureFormat.RGBA32, false); for (int y = 0; y < S; y++) for (int x = 0; x < S; x++) { float d = new Vector2(x - 15.5f, y - 15.5f).magnitude / 15.5f; t.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01(1 - d) * Mathf.Clamp01(1 - d))); } t.Apply(false); puff = Sprite.Create(t, new Rect(0, 0, S, S), new Vector2(0.5f, 0.5f), S); } return puff; } }
 

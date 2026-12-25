@@ -18,7 +18,7 @@ public sealed partial class LuminarHomestead
 
     void Enter()
     {
-        if (building) return; if (panel == null) cursorWas = Cursor.lockState; Shut(); building = true; openedAt = Time.frameCount; actor.ExternalLock = true; Cursor.lockState = CursorLockMode.None; Cursor.visible = true; orbit = knight.orbit; if (orbit != null) orbit.enabled = false; focus = new Vector3(Me.x, Ground(Me.x, Me.z), Me.z); var cam = Camera.main; if (cam != null) { eyeAt = cam.transform.position; lookAt = knight.transform.position; }
+        if (building || inn != null || behindVeil != null) return; if (panel == null) cursorWas = Cursor.lockState; Shut(); building = true; openedAt = Time.frameCount; actor.ExternalLock = true; Cursor.lockState = CursorLockMode.None; Cursor.visible = true; orbit = knight.orbit; if (orbit != null) orbit.enabled = false; focus = new Vector3(Me.x, Ground(Me.x, Me.z), Me.z); var cam = Camera.main; if (cam != null) { eyeAt = cam.transform.position; lookAt = knight.transform.position; }
         if (trayAt.Count == 0) for (int i = 0; i < R.Items.Length; i++) trayAt[R.Items[i].id] = i; if (tray == null) tray = Resources.Load<Texture2D>("Homestead/tray");
         if (pad == null) { pad = LuminarHuntArt.Put("Footprint", root, null); reach = new GameObject("Reach"); reach.transform.SetParent(root, false); var l = reach.AddComponent<LineRenderer>(); l.useWorldSpace = true; l.loop = true; l.positionCount = 72; l.startWidth = l.endWidth = 0.14f; l.sharedMaterial = new Material(LuminarHuntArt.Painted); l.sharedMaterial.color = new Color(1f, 0.88f, 0.5f); l.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; } pad.SetActive(false); reach.SetActive(false);
     }
@@ -72,7 +72,7 @@ public sealed partial class LuminarHomestead
     string hint = "";
     void LateUpdate()
     {
-        if (!building) return; var cam = Camera.main; if (cam == null) return; float s = 1f - Mathf.Exp(-7f * Time.deltaTime); Vector3 low = transform.position + focus + Vector3.back * high * 0.16f; eyeAt = Vector3.Lerp(eyeAt, low + new Vector3(0, high, -high * 0.86f), s); lookAt = Vector3.Lerp(lookAt, low, s); cam.transform.SetPositionAndRotation(eyeAt, Quaternion.LookRotation(lookAt - eyeAt));
+        if (balcony) { LookOut(); return; } if (!building) return; var cam = Camera.main; if (cam == null) return; float s = 1f - Mathf.Exp(-7f * Time.deltaTime); Vector3 low = transform.position + focus + Vector3.back * high * 0.16f; eyeAt = Vector3.Lerp(eyeAt, low + new Vector3(0, high, -high * 0.86f), s); lookAt = Vector3.Lerp(lookAt, low, s); cam.transform.SetPositionAndRotation(eyeAt, Quaternion.LookRotation(lookAt - eyeAt));
     }
     void DrawBuild()
     {

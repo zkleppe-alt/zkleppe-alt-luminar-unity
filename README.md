@@ -1179,7 +1179,7 @@ regenerated for the three new beach landmarks).
   kept as `surf:suit:<key>`, dragons as `surf:slain:<n>`). The suits are his own body cut into printed panels
   (`Tools/art/knight_suit.py`: `Art/Knight/suit.bytes` and `Web/surf/suit.js`), so a new suit is six colours. The web test also has
   **his house**: suits to try on, a rack for three boards, the mantel of trophies, and his colours for the rug and banner. In
-  Unity the farmhouse isn't built yet: `LuminarPrizeShelf` is ready to stand on its mantel when it is.
+  Unity they stand on the trophy shelf in the Homestead's house (`LuminarPrizeShelf`).
 - **⚔ Slaying the Barrel Dragon** (Zak's): enter a barrel with the special at least half full and he turns to face the wall,
   draws his sword and drags the blade through it, water and gold sparks flying (the web test also leaves a bright cut in the
   wave). It costs nothing from the meter; making it out is worth 130 plus 60 a second.
@@ -1423,8 +1423,20 @@ rules, is `Web/homestead`.
 - **Files:** `LuminarHomestead.cs` (the work), `.Build.cs` (building), `.World.cs` (animals, lamps, smoke, the rill),
   `LuminarHomesteadArt.cs` (the models, from `Resources/Homestead/pieces.bytes`, which `Tools/art/homestead.js` writes out of
   the phone version's own `look.js`; `tray.png` is its tray pictures). The rules were checked against `Web/homestead/rules.js`:
-  40 farms, 28,000 steps, the same to the coin. Saved as one flag, `homestead:farm=...`.
-- **Still to come:** the family and their daily hours, the insides of the houses (with the trophy shelf), folk about the meadow.
+  40 farms, 28,000 steps, the same to the coin; and the household's hours. Saved as one flag, `homestead:farm=...`.
+- **The household** (`LuminarHomestead.Family.cs`; the people are made by menu 6): Sir Aldric, Lady Elara and Tobias in the
+  cottage; Mara, Tobiah and Princess Madison once there's a farmhouse; Squire Matthew or Sir Joshua at the manor one night in
+  three; Hal with a barn. By day they're beside what you've built (Father at the field or the smithy, Mother at the hens, the
+  twins at the swing), in for supper, by the fire, and to bed. Madison lives here once the story sets `wedding`; until it does she
+  comes for the day and goes back before dark. **There is no wedding scene yet**, so nothing sets that flag.
+- **The rooms:** six floors (one, two and three), 150 m over the meadow and only there while he's on them. Sleep, sit by the fire,
+  read, the trophy shelf (`LuminarPrizeShelf`: surf trophies and tournament cups), supper with the family, a balcony over the fields.
+- **The smithy:** open-fronted, to walk into. The anvil can be worked (nothing is made on it yet) and a pattern of each kind of
+  blade hangs on the wall: sword, greatsword, axe, spear, mace, dagger. Waiting for the new weapon system.
+- **One set of plans:** rooms, places, hours and words are `Web/homestead/home.js`, furniture `rooms.js`, the phone's family
+  `folk.js` (`Tools/art/folk_web.py`, from people.bytes). After changing any of them run `Tools/art/homestead.js`, which writes
+  `home.json` and `pieces.bytes` for Unity.
+- **Still to come:** forging, the wedding, and folk about the meadow.
 
 ## Ironhold Keep's war table: Lumenfyre (in place of Vanquish)
 
