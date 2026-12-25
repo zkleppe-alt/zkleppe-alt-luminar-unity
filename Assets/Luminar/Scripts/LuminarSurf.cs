@@ -12,7 +12,9 @@ using S = LuminarSurfRules;
 // Controls. Paddling: the left stick (WASD / arrows) points you, camera-relative; RIDE (Space, left mouse, pad Ⓐ) strokes;
 // tap STALL (Shift, right mouse, pad Ⓑ) heading out to duck-dive under whitewater; hold STALL to come in. Turn for the
 // beach and stroke hard as a steep face lifts you near the peak to catch it. Riding: as before (the stick points the board,
-// down the line is toward the shoulder on screen, RIDE spins in the air, hold STALL to grab or slow into the barrel).
+// down the line is toward the shoulder on screen, RIDE pumps on the face and spins in the air, hold STALL to slow into the
+// barrel). Tricks (stage 3): GRAB (E, pad Ⓧ) and TRICK (Q, pad Ⓨ) with the stick; both together when the SPECIAL meter is
+// full throw the signature move (see LuminarSurfRules).
 public sealed class LuminarSurf : MonoBehaviour
 {
     public Material waveMat, lipMat, foamMat, seaMat, boardMat;
@@ -32,15 +34,15 @@ public sealed class LuminarSurf : MonoBehaviour
 
     // ---------- spray ----------
     class Puff { public Transform t; public Vector3 v; public float life, max, size; }
-    readonly List<Puff> pool = new List<Puff>(); int poolI;
-    void PuffAt(Vector3 at, Vector3 v, float size, float life)
+    readonly List<Puff> pool = new List<Puff>(), glory = new List<Puff>(); int poolI, gloryI;
+    void PuffAt(Vector3 at, Vector3 v, float size, float life, bool gold = false)
     {
-        if (pool.Count == 0) return;
-        var p = pool[poolI = (poolI + 1) % pool.Count]; p.t.position = at; p.v = v; p.life = p.max = life; p.size = size; p.t.gameObject.SetActive(true);
+        var list = gold ? glory : pool; if (list.Count == 0) return;
+        var p = gold ? list[gloryI = (gloryI + 1) % list.Count] : list[poolI = (poolI + 1) % list.Count]; p.t.position = at; p.v = v; p.life = p.max = life; p.size = size; p.t.gameObject.SetActive(true);
     }
     void Puffs(float dt)
     {
-        foreach (var p in pool)
+        foreach (var p in Both())
         {
             if (p.life <= 0) continue;
             p.life -= dt; p.t.position += p.v * dt; p.v.y -= 6f * dt; p.v *= 1f - dt * 1.2f;
@@ -48,6 +50,7 @@ public sealed class LuminarSurf : MonoBehaviour
             if (p.life <= 0) p.t.gameObject.SetActive(false);
         }
     }
+    IEnumerable<Puff> Both() { foreach (var p in pool) yield return p; foreach (var p in glory) yield return p; }
     // a point in a wave's curl frame → the scene (local to this object)
     static Vector3 C(S.Wave w, float x, float y, float z) => new Vector3(w.CurlX + w.dir * x, y, w.crestZ - z);
     Vector3 World(Vector3 local) => transform.TransformPoint(local);
@@ -69,6 +72,13 @@ public sealed class LuminarSurf : MonoBehaviour
             var s = GameObject.CreatePrimitive(PrimitiveType.Sphere); s.name = "Spray"; Destroy(s.GetComponent<Collider>());
             s.transform.SetParent(transform, false); s.GetComponent<Renderer>().sharedMaterial = foamMat; s.SetActive(false);
             pool.Add(new Puff { t = s.transform });
+        }
+        var gold = new Material(foamMat) { color = new Color(1f, 0.84f, 0.38f) }; gold.EnableKeyword("_EMISSION"); if (gold.HasProperty("_EmissionColor")) gold.SetColor("_EmissionColor", new Color(1f, 0.78f, 0.3f) * 2.2f);
+        for (int i = 0; i < 60; i++)
+        {
+            var s = GameObject.CreatePrimitive(PrimitiveType.Sphere); s.name = "Glory"; Destroy(s.GetComponent<Collider>());
+            s.transform.SetParent(transform, false); s.GetComponent<Renderer>().sharedMaterial = gold; s.SetActive(false);
+            glory.Add(new Puff { t = s.transform });
         }
         riderRoot = new GameObject("Rider").transform; riderRoot.SetParent(transform, false);
         tilt = new GameObject("Tilt").transform; tilt.SetParent(riderRoot, false);
@@ -116,6 +126,8 @@ public sealed class LuminarSurf : MonoBehaviour
             p.stall |= kb.leftShiftKey.wasPressedThisFrame || kb.rightShiftKey.wasPressedThisFrame;
             p.stallHeld |= kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed;
         }
+        if (kb != null) { p.grab |= kb.eKey.wasPressedThisFrame; p.grabHeld |= kb.eKey.isPressed; p.trick |= kb.qKey.wasPressedThisFrame; p.trickHeld |= kb.qKey.isPressed; }
+        if (pad != null) { p.grab |= pad.buttonWest.wasPressedThisFrame; p.grabHeld |= pad.buttonWest.isPressed; p.trick |= pad.buttonNorth.wasPressedThisFrame; p.trickHeld |= pad.buttonNorth.isPressed; }
         if (mouse != null) { p.ride |= mouse.leftButton.wasPressedThisFrame; p.stall |= mouse.rightButton.wasPressedThisFrame; p.stallHeld |= mouse.rightButton.isPressed; }
         if (pad != null)
         {
@@ -292,6 +304,7 @@ public sealed class LuminarSurf : MonoBehaviour
     {
         if (rider == null) return;
         var ph = R.phase; var w = R.W;
+        if (board != null && ph != S.Phase.Ride) board.localRotation = Quaternion.identity;
         if (ph == S.Phase.Ride || (ph == S.Phase.Kick && w != null))
         {
             float z = R.ZOf(R.s), y = R.air != null ? R.air.y : R.RiderY();
@@ -310,6 +323,7 @@ public sealed class LuminarSurf : MonoBehaviour
             if (R.air == null && R.floatT <= 0f && Mathf.Abs(R.rail) > 0.5f && R.v > 6f && Random.value < Mathf.Abs(R.rail) * 0.6f)
                 PuffAt(riderRoot.position - riderRoot.forward * 0.8f + Vector3.up * 0.2f, -riderRoot.forward * 2f + riderRoot.right * (R.rail * w.dir * 2.5f) + Vector3.up * (1.5f + Random.value * 2f), 0.45f, 0.7f);
             rider.transform.localPosition = new Vector3(0f, 0.06f, 0f); rider.transform.localRotation = Quaternion.Euler(0f, w.dir > 0 ? -90f : 90f, 0f);   // (facing the wave)
+            TrickPose(w, dt);
         }
         else if (ph == S.Phase.Wipe && w != null)
         {
@@ -338,6 +352,49 @@ public sealed class LuminarSurf : MonoBehaviour
             rider.transform.localRotation = Quaternion.Euler(90f, 0f, 0f); rider.transform.localPosition = new Vector3(0f, 0.14f, -0.35f);
             riderRoot.position = World(at + Vector3.down * (R.duckT > 0.4f ? 0.6f : 0f));
         }
+    }
+
+    // the tricks, as the body and board show them
+    void TrickPose(S.Wave w, float dt)
+    {
+        var a = R.air; Quaternion boardRot = Quaternion.identity;
+        if (a != null)
+        {
+            if (a.grabName != null || a.grab > 0f) rider.surfCrouch = 1f;
+            if (a.flip != null)
+            {
+                float f = Mathf.Clamp01(a.flipP) * 360f;
+                switch (a.flip)
+                {
+                    case "RODEO FLIP": tilt.localRotation *= Quaternion.AngleAxis(f, new Vector3(1f, 0f, 1f).normalized); break;
+                    case "FRONTSIDE FLIP": tilt.localRotation *= Quaternion.Euler(f, 0f, 0f); break;
+                    case "ALLEY-OOP": tilt.localRotation *= Quaternion.Euler(0f, -f, 0f); break;
+                    case "KICK FLIP": boardRot = Quaternion.Euler(0f, 0f, f); break;
+                    case "SUPERMAN": rider.transform.localPosition += new Vector3(0f, 0.5f * Mathf.Sin(a.flipP * Mathf.PI), -0.4f * Mathf.Sin(a.flipP * Mathf.PI)); rider.surfCrouch = 0f; break;
+                }
+            }
+            if (a.special && Random.value < 0.8f) PuffAt(riderRoot.position + Random.insideUnitSphere * 0.6f, Random.insideUnitSphere * 2f + Vector3.up, 0.35f, 1.2f, true);
+        }
+        else if (R.lipTrickT > 0f)
+        {
+            float k = 1f - R.lipTrickT / 0.6f;
+            switch (R.lipTrick)
+            {
+                case "TAIL SLIDE": boardRot = Quaternion.Euler(0f, 70f * Mathf.Sin(k * Mathf.PI), 0f); break;
+                case "FINS-FREE SNAP": boardRot = Quaternion.Euler(0f, 160f * Mathf.Sin(k * Mathf.PI), 0f); break;
+                case "REENTRY": tilt.localRotation *= Quaternion.Euler(-35f * Mathf.Sin(k * Mathf.PI), 0f, 0f); break;
+                default: rider.surfCrouch = 0.8f; break;
+            }
+            if (Random.value < 0.6f) PuffAt(riderRoot.position + Vector3.up * 0.3f, Random.insideUnitSphere * 3f + Vector3.up * 2f, 0.5f, 0.7f);
+        }
+        else if (R.hangT > 0f)
+        {   // walked up to the nose
+            float k = Mathf.Clamp01(R.hangT / 1.2f); rider.transform.localPosition = new Vector3(0f, 0.06f, 0.75f * k); rider.surfCrouch = 0.1f;
+            rider.transform.localRotation = Quaternion.Euler(0f, w.dir > 0 ? -60f : 60f, 0f);
+        }
+        if (R.walkT > 0f) { rider.surfCrouch = 0f; if (Random.value < 0.9f) PuffAt(riderRoot.position + Vector3.up * 0.1f, new Vector3(Random.Range(-1f, 1f), 1.5f, Random.Range(-1f, 1f)), 0.3f, 1.4f, true); }
+        if (R.partT > 0f && Random.value < 0.9f) { float xb = -Random.value * 8f; PuffAt(World(C(w, xb, S.Amp(w, xb) * 1.05f, Random.value * S.LipROf(w, xb))), Random.insideUnitSphere + Vector3.up, 0.4f, 1.2f, true); }
+        if (board != null) board.localRotation = boardRot;
     }
 
     void Camera(float dt)
@@ -400,6 +457,13 @@ public sealed class LuminarSurf : MonoBehaviour
             float f = Mathf.Clamp01(R.v / 17f); Fill(new Rect(540, 78, 840, 14), new Color(1, 1, 1, 0.12f));
             Fill(new Rect(540, 78, 840 * f, 14), R.v > 11f ? new Color(0.56f, 0.94f, 1f) : R.v > 6f ? new Color(0.37f, 0.83f, 0.42f) : new Color(0.88f, 0.63f, 0.25f));
         }
+        // the special meter, gold, down the right side
+        {
+            Rect m = new Rect(1830, 300, 26, 420); Fill(m, new Color(0.03f, 0.08f, 0.14f, 0.7f));
+            float h = (m.height - 8) * Mathf.Clamp01(R.meter); bool full = R.meter >= 1f;
+            Fill(new Rect(m.x + 4, m.y + m.height - 4 - h, m.width - 8, h), full ? Color.Lerp(new Color(1f, 0.84f, 0.38f), Color.white, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8f)) : new Color(1f, 0.78f, 0.3f));
+            GUI.Label(new Rect(1700, 726, 200, 60), full ? "<b>SPECIAL!</b>\nGRAB + TRICK" : "special", small);
+        }
         string tip = "";
         if (ph == S.Phase.Paddle)
         {
@@ -416,10 +480,12 @@ public sealed class LuminarSurf : MonoBehaviour
             Fill(m, new Color(1, 1, 1, 0.12f)); Fill(new Rect(m.x, m.y, m.width * 0.42f, m.height), new Color(0.18f, 0.48f, 0.23f)); Fill(new Rect(m.x + m.width * 0.08f, m.y, m.width * 0.2f, m.height), new Color(0.75f, 0.96f, 0.77f));
             Fill(new Rect(m.x + m.width * r - 3, m.y - 5, 6, m.height + 10), new Color(0.95f, 0.76f, 0.31f));
         }
-        else if (ph == S.Phase.Ride) tip = R.air != null ? "RIDE: spin 180°   ·   hold STALL: grab   ·   land facing down the line"
+        else if (ph == S.Phase.Ride) tip = R.air != null ? "RIDE: spin 180°   ·   GRAB + stick: Indy, Mute, Lien, Stalefish, Tail   ·   TRICK + stick (early): Alley-oop, Rodeo, Superman, flips   ·   land facing down the line"
             : R.tube > 0 ? "<color=#8ef0ff><b>COVERED</b></color> — stay low on the face, keep your line, get out the end"
             : R.floatT > 0f ? "<b>FLOATING</b> on the lip — steer down to land it"
-            : "stick: carve (lean onto the rail)   ·   RIDE: pump, on the way down   ·   up to the lip by the curl: floater   ·   hold STALL: the barrel   ·   mix your moves";
+            : R.hangT > 0f ? "<b>ON THE NOSE</b> — let go of TRICK to step back (don't stay too long)"
+            : R.walkT > 0f ? "<color=#ffd75a><b>✝ WALKING ON WATER</b></color>"
+            : "stick: carve   ·   RIDE: pump   ·   lip by the curl: floater   ·   STALL: barrel   ·   TRICK at the lip: lip trick   ·   hold TRICK: hang ten   ·   GRAB in a carve: rail grab";
         if (tip != "") GUI.Label(new Rect(360, 920, 1200, 76), tip, small);
         if (Time.unscaledTime < callUntil && !string.IsNullOrEmpty(call))
         {

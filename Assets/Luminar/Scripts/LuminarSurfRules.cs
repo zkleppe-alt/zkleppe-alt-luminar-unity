@@ -18,6 +18,13 @@ using System.Collections.Generic;
 //    the rail catches). RIDE on the face pumps (in rhythm, on the way down, it builds speed). Sections: now and then a stretch
 //    of the wave ahead throws all at once (warned a moment before): outrun it, or climb to the lip and float over it.
 //    Up at the lip near the curl without the speed to fly, you float along the breaking lip: steer down to land the floater.
+//  - Stage 3, the tricks: two more buttons, GRAB and TRICK, with the stick. In the air: GRAB + a direction for Indy, Mute,
+//    Lien, Stalefish or a Tail grab (hold it longer for more), TRICK + a direction for a flip (Alley-oop, Rodeo, Superman,
+//    Kick flip; it must finish before you land). At the lip: TRICK + a direction (Fins-free snap, Tail slide, Reentry,
+//    Off the lip). On the face: hold TRICK to walk to the nose (Hang five, Hang ten), GRAB in a hard carve for a Rail grab,
+//    GRAB in the barrel to grab the rail (the barrel scores more). Every trick fills the SPECIAL meter (a wipeout empties it);
+//    full, GRAB and TRICK together throw a signature move: in the air ON WINGS OF EAGLES, in the barrel THE RED SEA PARTS,
+//    on the face WALKING ON WATER.
 //  - A session: five waves ridden, or eight minutes, or hold STALL while paddling to come in.
 //
 // The scene: X along the beach, Z out to sea (the break line at Z = 0, the beach toward -Z). A wave's curl frame sits at
@@ -36,17 +43,18 @@ public class LuminarSurfRules
         public float a0Min, a0Max, fMin, fMax, hollow, peelMin, peelMax, durMin, durMax, approach = 6f, lull = 24f, gap = 10f, jitter, purse = 1f;
         public int setMin = 3, setMax = 5;
         public float sections = 1f;                      // how many sections a wave throws, on average
+        public float waveK = 1f;                         // the judges count bigger waves for more: every banked combo is scaled by this
     }
     public static readonly Spot[] Spots =
     {
         new Spot { key = "thornwood", name = "Thornwood Rivermouth", place = "Thornwood", gate = "Thornwood Rivermouth (the beach)", feel = "soft sandbar peaks where the river meets the sea: lefts and rights, forgiving, a good place to learn",
-                   dir = 0, a0Min = 1.9f, a0Max = 2.6f, fMin = 5.6f, fMax = 6.4f, hollow = 0.2f, peelMin = 5.6f, peelMax = 6.6f, durMin = 14f, durMax = 19f, lull = 20f, gap = 9f, jitter = 14f, purse = 0.6f, sections = 1.2f },
+                   dir = 0, a0Min = 1.9f, a0Max = 2.6f, fMin = 5.6f, fMax = 6.4f, hollow = 0.2f, peelMin = 5.6f, peelMax = 6.6f, durMin = 14f, durMax = 19f, lull = 20f, gap = 9f, jitter = 14f, purse = 0.6f, sections = 1.2f, waveK = 0.65f },
         new Spot { key = "saltmere", name = "Saltmere Point", place = "Saltmere", gate = "The Long Pier (Saltmere)", feel = "a long right peeling off the Gull Head, hollow on the bigger sets",
                    dir = 1, a0Min = 2.7f, a0Max = 3.7f, fMin = 6.2f, fMax = 7.4f, hollow = 0.6f, peelMin = 6.5f, peelMax = 8f, durMin = 19f, durMax = 26f, jitter = 4f, purse = 1f },
         new Spot { key = "sunfall", name = "Sunfall Reef", place = "Sunfall Atoll", gate = "Sunfall Reef (the pass)", feel = "a fast, hollow left over the atoll's coral pass: barrels, and a shallow reef if you fall",
-                   dir = -1, a0Min = 3.3f, a0Max = 4.3f, fMin = 6.0f, fMax = 7.0f, hollow = 0.9f, peelMin = 7.4f, peelMax = 8.6f, durMin = 16f, durMax = 22f, jitter = 3f, purse = 1.5f, sections = 0.5f },
+                   dir = -1, a0Min = 3.3f, a0Max = 4.3f, fMin = 6.0f, fMax = 7.0f, hollow = 0.9f, peelMin = 7.4f, peelMax = 8.6f, durMin = 16f, durMax = 22f, jitter = 3f, purse = 1.5f, sections = 0.5f, waveK = 1.15f },
         new Spot { key = "mistral", name = "Mistral Bluffs", place = "Mistral Isle", gate = "Mistral Bluffs (the cliff path)", feel = "the big-wave point under Mistral's cliffs: huge drops, long walls, long paddles",
-                   dir = 1, a0Min = 4.8f, a0Max = 6.6f, fMin = 9f, fMax = 11f, hollow = 0.45f, peelMin = 6.6f, peelMax = 7.6f, durMin = 22f, durMax = 30f, approach = 7f, lull = 34f, gap = 13f, jitter = 8f, purse = 1.8f, sections = 1.6f },
+                   dir = 1, a0Min = 4.8f, a0Max = 6.6f, fMin = 9f, fMax = 11f, hollow = 0.45f, peelMin = 6.6f, peelMax = 7.6f, durMin = 22f, durMax = 30f, approach = 7f, lull = 34f, gap = 13f, jitter = 8f, purse = 1.8f, sections = 1.6f, waveK = 1.35f },
     };
     public static Spot SpotFor(string key) { foreach (var s in Spots) if (s.key == key) return s; return Spots[1]; }
     static readonly float[] SetSize = { 0.88f, 0.94f, 1.06f, 0.97f, 0.92f };   // the third wave's always the best
@@ -54,10 +62,10 @@ public class LuminarSurfRules
     public class Tier { public int min, gold, sp, xp; public string name, line, col; }
     public static readonly Tier[] Tiers =
     {
-        new Tier { min = 5200, name = "✝ THE NARROW WAY", gold = 400, sp = 1, xp = 120, col = "#8ef0ff", line = "You walked where few dare ride." },
-        new Tier { min = 3500, name = "🏆 GOLDEN BARREL", gold = 250, sp = 1, xp = 80, col = "#ffe04a", line = "The sea itself applauds." },
-        new Tier { min = 2200, name = "🥈 SILVER CURL", gold = 120, sp = 0, xp = 50, col = "#cfd8e6", line = "A rider of real grace." },
-        new Tier { min = 1200, name = "🥉 BRONZE CONCH", gold = 60, sp = 0, xp = 30, col = "#d89a5e", line = "The fishermen nod approvingly." },
+        new Tier { min = 8000, name = "✝ THE NARROW WAY", gold = 400, sp = 1, xp = 120, col = "#8ef0ff", line = "You walked where few dare ride." },
+        new Tier { min = 5000, name = "🏆 GOLDEN BARREL", gold = 250, sp = 1, xp = 80, col = "#ffe04a", line = "The sea itself applauds." },
+        new Tier { min = 3000, name = "🥈 SILVER CURL", gold = 120, sp = 0, xp = 50, col = "#cfd8e6", line = "A rider of real grace." },
+        new Tier { min = 1500, name = "🥉 BRONZE CONCH", gold = 60, sp = 0, xp = 30, col = "#d89a5e", line = "The fishermen nod approvingly." },
         new Tier { min = 0, name = "🪵 DRIFTWOOD", gold = 25, sp = 0, xp = 12, col = "#9a8a78", line = "Even falling is practice." },
     };
     public static Tier TierFor(int score) { foreach (var t in Tiers) if (score >= t.min) return t; return Tiers[Tiers.Length - 1]; }
@@ -65,9 +73,9 @@ public class LuminarSurfRules
 
     // ride/stall: pressed this frame; stallHeld: held. While paddling x,y is the way to paddle in the scene (x → +X,
     // y → +Z, out to sea): LuminarSurf turns the stick by the camera. While riding x,y is the stick (right = down the line).
-    public struct Pad { public float x, y; public bool ride, stallHeld, stall; }
-    public struct Trick { public string name, kind; public int pts; }
-    public class Air { public float t, y, vy, spin, spinT, grab; }
+    public struct Pad { public float x, y; public bool ride, stallHeld, stall, grab, grabHeld, trick, trickHeld; }
+    public struct Trick { public string name, kind, key; public int pts; }
+    public class Air { public float t, y, vy, spin, spinT, grab, grab2, flipP; public string grabName, flip; public bool special; }
 
     // ── a swell ──
     public class Wave
@@ -89,7 +97,8 @@ public class LuminarSurfRules
     public int score, wavesRidden, bestTrick, barrelsMade;
     public float t, sessionT, popT, popRing, x, s, th, v, tube, tubeBank, comboT, speedPts, wipe, lipT, kickT, resT, inHold;
     public bool stall, turnBottom, turnTop, turnBack, Covered;
-    public float rail, pumpT = 9f, pumpPulse, floatT, bogT;   // the board: its lean onto the rail (-1..1), since the last pump, the pump's crouch, floating, bogging
+    public float rail, pumpT = 9f, pumpPulse, floatT, bogT;
+    public bool partWas; public float meter, lipTrickT, hangT, walkT, partT; public string lipTrick; public bool railGrabbed, barrelGrab;   // stage 3: the special meter, a lip trick under way, the nose-ride, the signature moves   // the board: its lean onto the rail (-1..1), since the last pump, the pump's crouch, floating, bogging
     public Air air;
     public readonly List<Trick> combo = new List<Trick>();
     public float fallX, fallY, fallZ, fallVy;
@@ -143,25 +152,26 @@ public class LuminarSurfRules
     public float LipR(float xx) => LipROf(W, xx);
     public static float LipROf(Wave w, float xx) { float k = Clamp01((3.5f - xx) / 4f); return k * k * (3f - 2f * k) * w.F * 0.78f; }
     public static float LipOpenOf(Wave w) => w.hollow && w.broken ? Clamp01(0.55f + 0.45f * (float)Math.Sin(w.tb * 0.45f)) * Clamp01(w.tb / 1.5f) * w.fade : 0f;
-    public float LipOpen() => LipOpenOf(W);
+    public float LipOpen() => partT > 0f ? 1f : LipOpenOf(W);
     public float RiderY() => HAt(x, ZOf(s)) + 0.02f;
     // the ridden wave's frame → the scene
     public float SceneX(float xx) => W.CurlX + W.dir * xx;
     public float SceneZ(float z) => W.crestZ - z;
 
     public int Mult { get { var k = new HashSet<string>(); foreach (var c in combo) k.Add(c.kind); return Math.Min(5, 1 + Math.Max(0, k.Count - 1) / 3 + (k.Count >= 8 ? 1 : 0)); } }   // 4 kinds ×2, 7 ×3, 8 ×5 (of drop, bottom turn, snap, cutback, floater, air, landing, barrel, section)
-    public int Pending { get { int p = 0; foreach (var c in combo) p += c.pts; return (int)Math.Round(p * (float)Mult); } }
+    public int Pending { get { int p = 0; foreach (var c in combo) p += c.pts; return (int)Math.Round(p * (float)Mult * (spot != null ? spot.waveK : 1f)); } }
 
     void Call(string txt, string col = "#f4f8ff") { lastCall = txt; lastCallCol = col; callSerial++; }
     void Spray(float a, float b, float c, int n) { spray?.Invoke(a, b, c, n); }
     // the same move again in one combo is worth a third as much each time (the browser let a steady pump up and down the
     // face run a ×5 combo through the whole wave: thirty thousand points for wiggling the stick). Variety is what scores.
-    void TrickAdd(string name, int pts, string kind = null)
+    void TrickAdd(string name, int pts, string kind = null, string key = null)
     {
-        kind = kind ?? name; int seen = 0; foreach (var c in combo) if (c.kind == kind) seen++;
+        kind = kind ?? name; key = key ?? kind; int seen = 0; foreach (var c in combo) if (c.key == key) seen++;
         if (seen > 0) pts = (int)Math.Round(pts / Math.Pow(3, seen));
         if (pts < 5) { comboT = 2.6f; return; }   // worn out: it keeps the combo alive but adds nothing
-        combo.Add(new Trick { name = name, pts = pts, kind = kind }); comboT = 2.6f; bestTrick = Math.Max(bestTrick, pts);
+        combo.Add(new Trick { name = name, pts = pts, kind = kind, key = key }); comboT = 2.6f; bestTrick = Math.Max(bestTrick, pts);
+        if (kind != "special") { bool was = meter >= 1f; meter = Math.Min(1f, meter + pts / 1100f); if (!was && meter >= 1f) { Call("SPECIAL READY! — GRAB + TRICK", "#ffd75a"); return; } }
         Call(name + " +" + pts + (combo.Count > 1 ? " ×" + Mult : ""), "#fff2c8");
     }
     void Bank(string why) { int p = Pending; if (p > 0) { score += p; if (!string.IsNullOrEmpty(why)) Call(why + " +" + p, "#bff5c4"); } combo.Clear(); comboT = 0; }
@@ -170,7 +180,7 @@ public class LuminarSurfRules
     public void Begin(string spotKey)
     {
         spot = SpotFor(spotKey); waves.Clear(); W = null;
-        score = wavesRidden = bestTrick = barrelsMade = 0; t = sessionT = 0; tier = null; gold = 0;
+        score = wavesRidden = bestTrick = barrelsMade = 0; t = sessionT = 0; tier = null; gold = 0; meter = 0f;
         px = spot.dir == 0 ? 0f : spot.dir * 8f; pz = -6f; heading = 0f; pspeed = 0f; tumble = 0f; inHold = 0f;
         phase = Phase.Paddle; setLeft = 0; nextSet = 2f;
         SpawnSet(); waves[0].crestZ = 55f;   // the first set's already on its way
@@ -255,7 +265,7 @@ public class LuminarSurfRules
                     float e = Math.Abs(r - 0.18f); int q = r <= -0.15f ? 0 : e < 0.1f ? 2 : e < 0.24f ? 1 : 0;
                     // (the curl may have broken and run on while you stood up: you drop in just ahead of it)
                     phase = Phase.Ride; x = Clamp(W.dir * (popX - W.CurlX), 3f, 14f); s = Clamp(1f - popZ / W.F, 0.55f, 0.95f); th = -1.15f; v = q == 2 ? 9f : q == 1 ? 7f : 4.5f;
-                    air = null; tube = tubeBank = 0; rail = 0f; pumpT = 9f; floatT = 0f; bogT = 0f; turnBottom = turnTop = turnBack = false; speedPts = 0; lipT = 0; combo.Clear(); comboT = 0;
+                    air = null; tube = tubeBank = 0; rail = 0f; pumpT = 9f; floatT = 0f; bogT = 0f; lipTrickT = 0f; hangT = 0f; walkT = 0f; partT = 0f; railGrabbed = barrelGrab = false; turnBottom = turnTop = turnBack = false; speedPts = 0; lipT = 0; combo.Clear(); comboT = 0;
                     if (q > 0) TrickAdd(TrDrop, q == 2 ? 80 : 40, "drop"); else Call("A WOBBLY DROP", "#f0a050");
                 }
                 break;
@@ -322,11 +332,34 @@ public class LuminarSurfRules
         }
     }
 
+    // ── the trick list ──
+    // the stick in the ride's frame: x + is down the line, y + is up the face (toward the wave)
+    public static string GrabName(float sx, float sy)
+    {
+        if (Math.Abs(sx) < 0.35f && Math.Abs(sy) < 0.35f) return "TAIL GRAB";
+        if (Math.Abs(sy) >= Math.Abs(sx)) return sy > 0 ? "INDY GRAB" : "STALEFISH";
+        return sx > 0 ? "MUTE GRAB" : "LIEN";
+    }
+    public static string FlipName(float sx, float sy)
+    {
+        if (Math.Abs(sx) < 0.35f && Math.Abs(sy) < 0.35f) return "KICK FLIP";
+        if (Math.Abs(sy) >= Math.Abs(sx)) return sy > 0 ? "ALLEY-OOP" : "RODEO FLIP";
+        return sx > 0 ? "SUPERMAN" : "FRONTSIDE FLIP";
+    }
+    public static int FlipPts(string f) => f == "RODEO FLIP" ? 280 : f == "ALLEY-OOP" ? 240 : f == "FRONTSIDE FLIP" ? 260 : f == "SUPERMAN" ? 210 : 180;
+    public static string LipName(float sx, float sy)
+    {
+        if (Math.Abs(sx) < 0.35f && Math.Abs(sy) < 0.35f) return "OFF THE LIP";
+        if (Math.Abs(sy) >= Math.Abs(sx)) return sy > 0 ? "FINS-FREE SNAP" : "REENTRY";
+        return sx < 0 ? "TAIL SLIDE" : "LIP SLASH";
+    }
+    public static int LipPts(string t) => t == "FINS-FREE SNAP" ? 150 : t == "TAIL SLIDE" ? 140 : t == "REENTRY" ? 120 : t == "LIP SLASH" ? 110 : 100;
+
     // ── the ride's physics (the browser's, in the moving wave's frame) ──
     void Wipeout(string why)
     {
         if (phase != Phase.Ride) return;
-        int lost = Pending; combo.Clear(); comboT = 0; tubeBank = 0; tube = 0; air = null;
+        int lost = Pending; combo.Clear(); comboT = 0; tubeBank = 0; tube = 0; air = null; meter = 0f; lipTrickT = hangT = walkT = partT = 0f;
         phase = Phase.Wipe; wipe = 1.6f; fallX = x; fallY = RiderY(); fallZ = ZOf(s); fallVy = 2f;
         Call(why + (lost > 0 ? " — lost " + lost : ""), "#e0563a"); Spray(x, RiderY() + 0.5f, ZOf(s), 24);
     }
@@ -334,24 +367,57 @@ public class LuminarSurfRules
     void Ride(float dt, Pad p)
     {
         float A = Ax(x) / W.A0, F = W.F, peel = W.CurlSpeed;
+        bool specialGo = meter >= 1f && ((p.grab && (p.trick || p.trickHeld)) || (p.trick && p.grabHeld));
         if (air != null)
         {
-            var a = air; a.t += dt; a.vy -= 16f * dt; a.y += a.vy * dt; x += v * (float)Math.Cos(th) * dt - peel * dt;
-            if (p.ride) a.spinT += PI;
-            a.spin += Clamp(a.spinT - a.spin, 0f, dt * PI * 3.2f);
-            if (p.stallHeld) a.grab += dt;
+            var a = air; a.t += dt; a.vy -= (a.special ? 9f : 16f) * dt; a.y += a.vy * dt; x += v * (float)Math.Cos(th) * dt - peel * dt;
+            if (specialGo && !a.special)
+            {   // ON WINGS OF EAGLES (Isaiah 40:31): he soars, two full turns, and lands it
+                a.special = true; meter = 0f; a.vy = Math.Max(a.vy, 0f) + 5f; a.spinT = a.spin + TAU * 2f; a.flip = null; a.grabName = null;
+                Call("✝ ON WINGS OF EAGLES", "#ffd75a");
+            }
+            if (p.ride && !a.special) a.spinT += PI;
+            a.spin += Clamp(a.spinT - a.spin, 0f, dt * PI * (a.special ? 4.5f : 3.2f));
+            if (p.stallHeld) a.grab += dt;                                   // (STALL: the old tail grab)
+            if (p.grab && a.grabName == null && !a.special) a.grabName = GrabName(p.x, p.y);
+            if (p.grabHeld && a.grabName != null) a.grab2 += dt;
+            if (p.trick && !p.grab && a.flip == null && !a.special && a.vy > -3f) { a.flip = FlipName(p.x, p.y); a.flipP = 0f; Call(a.flip + "!", "#bfe8ff"); }
+            if (a.flip != null && a.flipP < 1f) a.flipP = Math.Min(1f, a.flipP + dt / 0.55f);
             float ground = HAt(x, ZOf(s));
             if (a.y <= ground && a.vy < 0)
             {
+                if (a.special) { a.spin = a.spinT; }
                 float off = Math.Abs(AngD(a.spin % TAU));
                 bool clean = off < 0.6f || (Math.Abs(off - PI) < 0.5f && a.spin >= PI - 0.1f);
                 if (a.spinT - a.spin > 0.3f || !clean) { air = null; Wipeout("OVER-ROTATED"); return; }
+                if (a.flip != null && a.flipP < 1f) { air = null; Wipeout("BAILED THE " + a.flip); return; }
                 int turns = (int)Math.Round(a.spin / PI), pts = 120 + turns * 90 + (int)Math.Round(Math.Min(1.2f, a.grab) * 80f);
                 air = null; s = 0.82f; th = -0.5f; v *= 0.9f;
-                TrickAdd((turns > 0 ? turns * 180 + " " : "") + TrAir + (a.grab > 0.25f ? " · GRAB" : ""), pts, "air"); TrickAdd(TrLand, 40, "land");
+                if (a.special) { TrickAdd("✝ ON WINGS OF EAGLES (720)", 560, "special", "eagles"); Spray(x, RiderY() + 0.4f, ZOf(s), 30); }
+                else TrickAdd((turns > 0 ? turns * 180 + " " : "") + TrAir + (a.grab > 0.25f ? " · GRAB" : ""), pts, "air", "air" + turns);
+                if (a.grabName != null) TrickAdd(a.grabName, 60 + (int)Math.Round(Math.Min(1.2f, a.grab2) * 100f), "grab", a.grabName);
+                if (a.flip != null) TrickAdd(a.flip, FlipPts(a.flip), "flip", a.flip);
+                TrickAdd(TrLand, 40, "land");
             }
             return;
         }
+        // the signature moves on the wave: in or by the barrel THE RED SEA PARTS, anywhere else on the face WALKING ON WATER
+        if (specialGo && floatT <= 0f && lipTrickT <= 0f && walkT <= 0f && partT <= 0f)
+        {
+            meter = 0f; hangT = 0f;
+            if (W.hollow && W.broken && x < 3f && s < 0.9f) { partT = 4f; tube = Math.Max(tube, 0.01f); Call("✝ THE RED SEA PARTS", "#ffd75a"); }
+            else { walkT = 3f; Call("✝ WALKING ON WATER", "#ffd75a"); }
+        }
+        if (walkT > 0f)
+        {   // he walks the face, untroubled: down the line, fast, and no whitewater can take him
+            walkT -= dt; th = AngD(th + Clamp(AngD(-0.15f - th), -2f * dt, 2f * dt)); rail = 0f;
+            v += (12f - v) * 2f * dt; s += (0.45f - s) * 1.5f * dt; x = Math.Max(0.8f, x + (v * (float)Math.Cos(th) - peel) * dt);
+            if (walkT <= 0f) TrickAdd("✝ WALKING ON WATER", 460, "special", "walk");
+            if (comboT > 0) comboT = 2.6f;
+            if (W.tb > W.dur || W.crestZ < -50f) EndWave();
+            return;
+        }
+        if (partT > 0f) { partT -= dt; if (partT <= 0f && tube <= 0f) TrickAdd("✝ THE RED SEA PARTS", 300, "special", "redsea"); }
         // floating along the breaking lip: hold on, steer down to come off it
         if (floatT > 0f)
         {
@@ -367,6 +433,34 @@ public class LuminarSurfRules
             if (comboT > 0) comboT = 2.6f;   // (the combo waits while you're up there)
             return;
         }
+        // a lip trick under way: up on the lip a moment, then back down the face
+        if (lipTrickT > 0f)
+        {
+            lipTrickT -= dt; s = Math.Min(1f, s + dt); v = Math.Max(3f, v - 2f * dt); x += (v * 0.6f - peel) * dt;
+            if (lipTrickT <= 0f) { th = -0.8f; s = 0.85f; v += 1f; TrickAdd(lipTrick, LipPts(lipTrick), "lip", lipTrick); Spray(x, RiderY() + 0.3f, ZOf(s), 16); }
+            else if (x < -1.6f) { lipTrickT = 0f; Wipeout("CAUGHT BY THE WHITEWATER"); return; }
+            if (comboT > 0) comboT = 2.6f;
+            return;
+        }
+        if (p.trick && !p.grab && s > 0.86f && x < 6f && x > -1f && air == null)
+        {
+            lipTrick = LipName(p.x, p.y); lipTrickT = 0.6f; hangT = 0f; Call(lipTrick + "!", "#bfe8ff"); return;
+        }
+        // the nose-ride: hold TRICK on the face (no turning while you're up there)
+        if (p.trickHeld && s < 0.75f && Math.Abs(rail) < 0.45f && !p.grabHeld)
+        {
+            hangT += dt; rail *= 0.8f; v += (9f - v) * 0.8f * dt; th = AngD(th + Clamp(AngD(-0.1f - th), -0.8f * dt, 0.8f * dt));
+            s += v * (float)Math.Sin(th) / F * dt; x += (v * (float)Math.Cos(th) - peel) * dt;
+            if (hangT > 3.5f) { hangT = 0f; Wipeout("NOSE-DIVED"); return; }
+            if (x < -1.6f && W.broken) { hangT = 0f; Wipeout("CAUGHT BY THE WHITEWATER"); return; }
+            if (comboT > 0) comboT = 2.6f;
+            return;
+        }
+        if (hangT > 0f) { if (hangT > 0.5f) TrickAdd(hangT > 1.4f ? "HANG TEN" : "HANG FIVE", 40 + (int)Math.Round(Math.Min(3f, hangT) * 70f), "nose", hangT > 1.4f ? "hang10" : "hang5"); hangT = 0f; }
+        // a rail grab in a hard carve; grabbing the rail in the barrel
+        if (p.grab && Math.Abs(rail) > 0.6f && !railGrabbed && tube <= 0f) { railGrabbed = true; TrickAdd("RAIL GRAB", 60 + (int)Math.Round(v * 3f), "railgrab", "railgrab"); }
+        if (Math.Abs(rail) < 0.3f) railGrabbed = false;
+        if (p.grab && tube > 0f && !barrelGrab) { barrelGrab = true; Call("GRABBING THE RAIL", "#8ef0ff"); }
         // steer: the stick asks for a heading (right is down the line, up is up the face); your weight leans the board onto
         // its rail, and the rail carves the turn: tighter with speed
         float mag = (float)Math.Sqrt(p.x * p.x + p.y * p.y), want;
@@ -420,13 +514,19 @@ public class LuminarSurfRules
         float open = LipOpen();
         bool covered = open > 0.4f && x < 1.2f && x > -8f && s > 0.15f && s < 0.85f && ZOf(s) < LipR(x) * open * 0.95f;
         Covered = covered;
-        if (covered) { if (tube <= 0) Call("COVERED! — hold your line", "#8ef0ff"); tube += dt; tubeBank += dt * (110f + 40f * Math.Max(0f, -x)); }
+        if (covered) { if (tube <= 0) Call("COVERED! — hold your line", "#8ef0ff"); tube += dt; tubeBank += dt * (110f + 40f * Math.Max(0f, -x)) * (barrelGrab ? 1.3f : 1f) * (partT > 0f ? 2f : 1f); }
         else if (tube > 0)
         {
-            if (x >= 0.8f) { int pts = (int)Math.Round(tubeBank) + 60; barrelsMade++; TrickAdd(TrBarrel + " " + tube.ToString("0.0") + "s", pts, "barrel"); Call("MADE IT OUT! " + TrBarrel, "#8ef0ff"); }
-            tube = 0; tubeBank = 0;
+            if (x >= 0.8f)
+            {
+                int pts = (int)Math.Round(tubeBank) + 60; barrelsMade++; TrickAdd(TrBarrel + " " + tube.ToString("0.0") + "s" + (barrelGrab ? " · RAIL GRAB" : ""), pts, "barrel");
+                if (partT > 0f || partWas) TrickAdd("✝ THE RED SEA PARTS", 300, "special", "redsea");
+                Call("MADE IT OUT! " + TrBarrel, "#8ef0ff");
+            }
+            tube = 0; tubeBank = 0; barrelGrab = false; partWas = false;
         }
         // the whitewater: fall behind it and you're taken (deep in the barrel it takes you too)
+        if (partT > 0f) { partWas = true; if (x < -6f) x = -6f; }   // the sea holds back while it's parted
         if (W.broken && x < (covered ? -8f : -1.6f)) { Wipeout(covered ? "THE BARREL CLOSED ON YOU" : "CAUGHT BY THE WHITEWATER"); return; }
         if (x > W.peel * 7f) v -= dt * 3f;   // out on the flat shoulder the wave has nothing left
         // a little score for speed in the pocket (5 a second at speed 10; the browser gave 14)

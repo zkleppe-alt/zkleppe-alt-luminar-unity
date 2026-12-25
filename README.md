@@ -1087,8 +1087,8 @@ The browser game's shop, smith and inn rules and prices (`systems.json`: EQUIP, 
 ## The surf: four breaks to paddle out at (`LuminarSurf`, `LuminarSurfRules`, `LuminarSurfShores`, menu 33)
 
 A surf sim, after TransWorld Surf and the Kelly Slater games, built in stages. **Stage 1:** real sets rolling in,
-free paddling, catching waves, four breaks. **Stage 2:** the board (rails, pumping, floaters, sections). Next: a big trick
-list with stick-and-button combos and a special meter, then heats against rival surfers with judges.
+free paddling, catching waves, four breaks. **Stage 2:** the board (rails, pumping, floaters, sections). **Stage 3:** the trick list
+and the special meter. Next: heats against rival surfers with judges.
 
 Rebuild **menu 33** (the scene `SurfBreaks`) and **menu 6** (the world: the surfers and their beaches; the world files were
 regenerated for the three new beach landmarks).
@@ -1113,18 +1113,37 @@ regenerated for the three new beach landmarks).
   the rail catches: wipeout. **RIDE on the face pumps**: in rhythm (about two a second) and on the way down it builds speed;
   mashing it does little. Up at the lip near the curl without the speed to launch, you **float** along the breaking lip:
   steer down to land the FLOATER (hang on too long and the lip takes you).
+- **Tricks (stage 3):** two more buttons, **GRAB** (E, pad Ⓧ) and **TRICK** (Q, pad Ⓨ), with the stick (up = toward the wave,
+  right = down the line):
+
+  | Where | Button | Neutral | Up | Down | Down the line | Back |
+  |---|---|---|---|---|---|---|
+  | In the air | GRAB (hold for more) | Tail grab | Indy | Stalefish | Mute | Lien |
+  | In the air (press early) | TRICK | Kick flip | Alley-oop | Rodeo flip | Superman | Frontside flip |
+  | At the lip, by the curl | TRICK | Off the lip | Fins-free snap | Reentry | Lip slash | Tail slide |
+
+  RIDE still spins 180° in the air. A flip must finish before you land or you bail. On the face, **hold TRICK** to walk to
+  the nose (Hang five, Hang ten; too long and you nose-dive); **GRAB** in a hard carve is a Rail grab; GRAB in the barrel
+  grabs the rail (the barrel scores 1.3×).
+- **The special meter** (gold, on the right) fills with every trick and empties when you wipe out. Full, press **GRAB and
+  TRICK together** for a signature move: in the air **✝ ON WINGS OF EAGLES** (he soars, a 720, always lands), in or by the
+  barrel **✝ THE RED SEA PARTS** (the lip holds open, the barrel scores double, it can't close on you), anywhere else on
+  the face **✝ WALKING ON WATER** (three seconds walking the face, fast, out of the whitewater's reach).
+- **Repeats** are counted by name now: an Indy then a Mute is two tricks at full points; two Indies is not.
+- **Bigger waves score more:** every banked combo is scaled by the break (Thornwood ×0.65, Saltmere ×1, Sunfall ×1.15,
+  Mistral ×1.35), and the tiers went up for the bigger trick list: Bronze 1500, Silver 3000, Golden Barrel 5000, the Narrow Way 8000.
 - **Sections:** now and then a stretch of wave ahead throws all at once ("SECTION AHEAD!", a moment's warning). Be past its
   end (OUTRAN THE SECTION), or up on the lip (FLOAT THE SECTION); anywhere else the whitewater has you. Thornwood's sandbars
   and Mistral's walls throw the most; Sunfall's reef the fewest.
 - **Riding** is otherwise as before: the stick points the board (down the line is toward the shoulder on screen, so to the left on a
   left), drop, climb, snap, cutback, air (RIDE spins, hold STALL grabs), hold STALL to slow into the barrel. Mix your moves:
   the same move again in one combo scores a third as much each time, and the multiplier counts different moves (4 kinds ×2, 7 ×3, 8 or more ×5, of drop, bottom turn, snap, cutback, floater, air, landing, barrel, section).
-- **A session** is five waves ridden, or eight minutes. Tiers: Driftwood, Bronze Conch 1200, Silver Curl 2200, Golden Barrel 3500
-  (+1 skill point, once), The Narrow Way 5200 (+1 skill point, once); gold is the tier's purse times the break's.
+- **A session** is five waves ridden, or eight minutes. Tiers: Driftwood, Bronze Conch 1500, Silver Curl 3000, Golden Barrel 5000
+  (+1 skill point, once), The Narrow Way 8000 (+1 skill point, once); gold is the tier's purse times the break's.
 - Flags: `surf:best:<break>:<score>`, `surf:tier:<break>:<n>`, `sp:surf:golden`, `sp:surf:narrow` (any `sp:` flag adds a skill point).
 - `Tools/story/surf_odds_check.cs` plays whole sessions at every break with a simple bot. It catches its five waves in four to
-  eight minutes and lands everything from Driftwood to the Narrow Way, mostly Bronze and Silver; Mistral is the hardest for
-  it. Untested in Unity.
+  eight minutes. Riding plainly it lands Bronze and Silver; throwing tricks it reaches Gold and the Narrow Way a quarter of
+  the time, and wipes out with a big combo unbanked about as often. Mistral is the hardest for it. Untested in Unity.
 
 ## The steeplechase: the King's Tourney, four courses (`LuminarRace`, `LuminarRaceRules`, menu 32)
 

@@ -1,7 +1,7 @@
 using System; using System.Collections.Generic;
 class Bot {
   static void Main(string[] a){
-    foreach (var sp in LuminarSurfRules.Spots) foreach (var skill in new[]{0.3f,0.7f,1f}) if(a.Length==0 || (sp.key==a[0] && skill<0.4f) || true) {
+    foreach (var sp in LuminarSurfRules.Spots) foreach (var tricks in new[]{false,true}) foreach (var skill in new[]{0.3f,0.7f,1f}) if(a.Length==0 || (sp.key==a[0] && skill>0.6f && skill<0.8f && tricks) || a.Length==1) {
       int N=80; int[] tiers=new int[5]; long sum=0; float tsum=0; long rid=0; var tal=new Dictionary<string,int>(); int caught=0, inside=0, wipes=0, fl=0, outr=0, rails=0;
       for(int g=0;g<N;g++){
         var r=new Random(g*7+1); var S=new LuminarSurfRules(g+1); S.Begin(sp.key);
@@ -15,7 +15,13 @@ class Bot {
             else { foreach(var ww in S.waves){ float zz=ww.crestZ-S.pz; if(ww.broken && zz>-3f && zz<0.5f && r.NextDouble()<skill*0.5) p.stall=true; } float dx=tx-S.px, dz=tz-S.pz; float m=(float)Math.Sqrt(dx*dx+dz*dz); if(m>1.5f){p.x=dx/m;p.y=dz/m; tapT-=dt; if(tapT<=0 && m>8){p.ride=true;tapT=0.6f;}} else {p.x=0;p.y=0.4f;} }
           } else if(S.phase==LuminarSurfRules.Phase.Pop){ if(S.popT>0.05f && S.popRing<=0.18f+popAim){p.ride=true; popAim=(float)((r.NextDouble()-0.5)*0.5*(1.2-skill));} }
           else if(S.phase==LuminarSurfRules.Phase.Ride){
-            if(S.air!=null){ if(S.air.spinT<=S.air.spin+0.01f && S.air.vy>2f && skill>0.45f && S.air.spinT<LuminarSurfRules.PI) p.ride=true; p.stallHeld=skill>0.7f && S.air.vy<2f; }
+            if(S.meter>=1f && tricks){ p.grab=true; p.trick=true; }
+            else if(S.air!=null){ if(S.air.spinT<=S.air.spin+0.01f && S.air.vy>2f && skill>0.45f && S.air.spinT<LuminarSurfRules.PI) p.ride=true; p.stallHeld=skill>0.7f && S.air.vy<2f;
+              if(tricks){ if(S.air.grabName==null && S.air.t>0.05f){p.grab=true; p.x=(float)(r.NextDouble()*2-1); p.y=(float)(r.NextDouble()*2-1);} else if(S.air.grabName!=null) p.grabHeld=true;
+                if(S.air.flip==null && S.air.t<0.05f && S.air.vy>6.5f && r.NextDouble()<skill){p.trick=true; p.x=0; p.y=1;} } }
+            else if(tricks && S.s>0.88f && S.x<5f && S.lipTrickT<=0 && r.NextDouble()<0.08){ p.trick=true; p.x=(float)(r.NextDouble()*2-1); p.y=(float)(r.NextDouble()*2-1); }
+            else if(tricks && S.hangT>0 && S.hangT<1.6f){ p.trickHeld=true; }
+            else if(tricks && S.s<0.5f && Math.Abs(S.rail)<0.3f && r.NextDouble()<0.01){ p.trickHeld=true; }
             else if(S.floatT>0f){ if(S.floatT>0.35f+(1-skill)*0.8f){p.x=0.5f;p.y=-1f;} else {p.x=1f;p.y=0f;} }
             else {
               pumpT2-=dt; if(pumpT2<=0 && Math.Sin(S.th)<0){p.ride=true; pumpT2=0.5f+(float)r.NextDouble()*0.3f;}
@@ -31,7 +37,7 @@ class Bot {
         int ti=Array.IndexOf(LuminarSurfRules.Tiers,LuminarSurfRules.TierFor(S.score)); tiers[ti]++; sum+=S.score; tsum+=S.sessionT; rid+=S.wavesRidden;
       }
       if(a.Length>2) foreach(var kv in tal) Console.WriteLine($"   {kv.Key}: {kv.Value/N}");
-      Console.WriteLine($"{sp.key,-9} skill {skill}: mean {sum/N} time {tsum/N:0}s rode {rid/(float)N:0.0} inside {inside/(float)N:0.0} wipes {wipes/(float)N:0.0} floaters {fl/(float)N:0.0} outran {outr/(float)N:0.0} rails {rails/(float)N:0.0} | narrow {tiers[0]} gold {tiers[1]} silver {tiers[2]} bronze {tiers[3]} drift {tiers[4]}");
+      Console.WriteLine($"{sp.key,-9} {(tricks?"tricks":"plain ")} skill {skill}: mean {sum/N} time {tsum/N:0}s rode {rid/(float)N:0.0} inside {inside/(float)N:0.0} wipes {wipes/(float)N:0.0} floaters {fl/(float)N:0.0} outran {outr/(float)N:0.0} rails {rails/(float)N:0.0} | narrow {tiers[0]} gold {tiers[1]} silver {tiers[2]} bronze {tiers[3]} drift {tiers[4]}");
     }
   }
 }
