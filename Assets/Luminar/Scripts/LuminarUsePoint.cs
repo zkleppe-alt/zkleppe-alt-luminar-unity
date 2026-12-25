@@ -44,6 +44,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
     public LuminarInnGames games;            // an inn's patron: dice, draughts and Lumenfyre at his table (LuminarInnGames)
     public LuminarEldan eldan;               // Eldan the Sage: his trials, and changing companions (LuminarEldan)
     public LuminarFishing fishing;           // a bank to fish from (LuminarFishing)
+    public LuminarBard bard;                 // an inn's bard: ask for a hymn (LuminarBard)
     public LuminarFlagTalk flagTalk;       // Talk: what they say depends on the story (the woodcutters, the hermit)
     public LuminarTide tide;               // Talk: a bell-post: ring the Tide Bell here and the tide turns
     public LuminarSteed recall;            // Talk: once said, this boat is rowed back round to her mooring
@@ -109,6 +110,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
             if (games != null && !LuminarInnGames.IsOpen && !LuminarShop.IsOpen) { games.Open(actor); return; }   // a game at the inn's table
             if (eldan != null) { eldan.Talk(actor); return; }   // Eldan's trials and his glade's companions
             if (fishing != null) { fishing.Cast(actor); return; }   // sit on the bank and cast
+            if (bard != null) { bard.Talk(actor); return; }   // a song
             if (tide != null) { tide.Ring(actor); return; }
             if (recall != null) recall.ReturnHome();
             if (flagTalk != null && flagTalk.TryTalk(who, actor)) return;   // it depends what has happened

@@ -10,7 +10,7 @@ public sealed class LuminarCompanionMeet : MonoBehaviour
     public Transform door;            // just outside the door, on the step
     public Vector3 outward;           // the way the door faces
     public GameObject stranger;       // a hooded figure, hidden until he comes
-    public string strangerName = "A hooded stranger";
+    public string strangerName = "A green-hooded traveller";
     [TextArea] public string[] hail = {
         "Ho there! Wait! You're the one Tobias took in, aren't you? The knight?",
         "Forgive me. A word, before you go. Over here, out of the lane.",
@@ -91,7 +91,7 @@ public sealed class LuminarCompanionMeet : MonoBehaviour
         var folk = stranger != null ? stranger.GetComponentInChildren<LuminarFolk>() : null; if (folk != null) folk.Talk(6f);
         var l = LuminarCompanion.Current;
         string name = l != null ? l.forms[LuminarCompanion.FormNow].name : "companion";
-        LuminarJournal.Write("pet:chosen", "Hearthvale", $"Outside Tobias's door a hooded stranger came running up the lane and took me aside. The road would be a lonely one, he said, and it helps to have a companion. I chose the {name}. He wished me luck, and when I looked round he was gone: there was no one on the lane at all.");
+        LuminarJournal.Write("pet:chosen", "Hearthvale", $"Outside Tobias's door a green-hooded traveller came running up the lane and took me aside. The road would be a lonely one, he said, and it helps to have a companion. I chose the {name}. He wished me luck, and when I looked round he was gone: there was no one on the lane at all.");
         if (k.interactions != null) k.interactions.Say(strangerName, farewell, () => vanishAt = Time.time + 0.6f);
         else vanishAt = Time.time + 0.6f;
     }

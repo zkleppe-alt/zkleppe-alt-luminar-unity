@@ -384,7 +384,14 @@ NEW_HOMES = {
     "The Miller's House": dict(id="mill", trade="miller", bedrooms=["double", "single"], find="trade",
         folk=[dict(name="Tobias the miller", look="peasant", at="trade", lines=[
             "Asher’s at the mill greasing the gears, I hope. If you hear squeaking, he isn’t.",
-            "The wheel never stops while there’s water. I like that. The stone turns whether I’m watching or not."])],
+            "The wheel never stops while there’s water. I like that. The stone turns whether I’m watching or not."],
+            # the browser's gift: your father's lyre, kept in his chest all these years (LuminarLyre: press L to play)
+            talk=[dict(need=["!lyre"], set="lyre", toast="Your father's lyre is yours. Press L (d-pad right) to play.",
+                       journal="Tobias gave me my father's lyre, kept in his chest all these years. \"Play when you are weary.\"", lines=[
+                "Awake at last! Sit a moment before the road takes you. Wait here.",
+                "…There. This was your father’s lyre. He played it in this very room the night before he rode out, and I have kept it in the chest ever since.",
+                "It will win you no fights, and it is not meant to. When the darkness lay heavy on Saul, David took his lyre and played, and Saul was refreshed, and was well.",
+                "Play when you are weary. And when you meet a bard at an inn, ask him for the old hymns. The whole room will sing."])])],
         findx=dict(kind="wheat", who="A sheaf of wheat", lines=[
             "A small sheaf of wheat tied with red thread, hung over the miller’s bench, the first cut of the harvest. On the thread’s tag:",
             "“Except a corn of wheat fall into the ground and die, it abideth alone: but if it die, it bringeth forth much fruit.” — John 12:24"],

@@ -1112,6 +1112,13 @@ public static partial class LuminarSceneBuilder
                 float yaw = f.root.eulerAngles.y + (who.at == "bar" ? 270 : who.at == "corner" ? 270 : who.at == "guest" ? 0 : 180);
                 points.Add(Person(f.root, who, f.World(p), yaw, false));
             }
+        // the bard on the hearthstone, between the fire and the room: ask him for a hymn (LuminarBard)
+        {
+            var bardFolk = new VFolk { name = "The bard", look = "peasant", lines = new[] { "A song?" } };
+            var bp = Person(f.root, bardFolk, f.World(new Vector3(ix + 1.6f, 0, -0.4f)), f.root.eulerAngles.y + 90f, false);
+            var bard = bp.gameObject.AddComponent<LuminarBard>(); bard.who = "The bard"; bp.bard = bard; bp.verb = "Ask";
+            points.Add(bp);
+        }
     }
 
     // The valley cottages: a fieldstone plinth, plaster and timber walls, a terracotta roof along the front,
@@ -2041,7 +2048,7 @@ public static partial class LuminarSceneBuilder
         mark.transform.position = d;
         var meet = mark.AddComponent<LuminarCompanionMeet>();
         meet.door = mark.transform; meet.outward = o;
-        var who = MakeFolk("elder", "A hooded stranger", mark.transform, 7);
+        var who = MakeFolk("elder", "A green-hooded traveller", mark.transform, 7);
         if (who != null)
         {
             who.transform.position = d + o * 4f;

@@ -1084,6 +1084,33 @@ The browser game's shop, smith and inn rules and prices (`systems.json`: EQUIP, 
   - Ash-Mary in Hellgate still sells her draughts through her talk.
 - **Not yet:** the gear doesn't change how the knight looks. KLK's light and heavy weapons and their specials (Holy Slash, Earthshaker…) are kept in the data for the combat revamp. The 3D game's town armour sets and skill-tree sets, the tonics, the stylist and Reuben are still to come.
 
+## Music: the bard's hymns and your father's lyre (`LuminarSynth`, `LuminarMusic`, `LuminarBard`, `LuminarLyre`)
+
+The first sound in the Unity game. It's all made in code with nothing recorded, the browser's minstrels.js and lyre.js voices rendered ahead into clips.
+
+- **The band (`LuminarSynth`, pure C#):**
+  - A recorder plays the tune.
+  - A lute strikes and breaks the chords; a harp ripples the second time through.
+  - A hurdy-gurdy drones with its buzzing trompette, and a frame drum plays.
+  - All of it goes through a stone-hall reverb.
+  - Each hymn renders in about three seconds on a worker thread and is kept after.
+- **The hymns:** Old Hundredth, Amazing Grace and What Child Is This, with two verses of words each. All are public domain. `Tools/music/export_hymns.js` writes `Resources/Music/hymns.json` from the browser's minstrels.js and innlife.js.
+- **The bard:** every inn has a bard on the hearthstone ("Ask The bard"). Ask for a hymn and he plays it twice through, heard from his corner. The words come up at the bottom of the screen as the verse goes, verse 1 then verse 2, while you're in the room.
+- **Your father's lyre:** Tobias gives it to you the first time you speak with him (the flag `lyre`).
+  - **Take it out:** **L** (d-pad right).
+  - **Chords:** **1 2 3 4** (Y X B A) play I, IV, V and vi; Space (RT) strums again.
+  - **Strings:** **Z X C V B N M ,** (d-pad 1 3 5 8) are the eight strings.
+  - **Key:** **Q / E** (LB / RB) move the key down or up.
+  - **Put it away:** L, Esc or Start.
+  - It's only for rest; nothing it does wins a fight.
+- **Not yet:**
+  - The songwriter and songbook.
+  - Teaching the bard your own song, and the room swaying.
+  - The throne hall's minstrels.
+  - A lyre in the knight's hands, and his playing pose.
+  - Any other sound (footsteps, swords, the world).
+- **Rebuild:** menu 6 puts the bards in the inns and Tobias's gift in place.
+
 ## Eldan's trials and the other companions (`LuminarEldan`, `LuminarFishing`)
 
 Eldan the Sage, in his glade in the Forest of Disillusionment, is the hooded stranger from Tobias's door, and both now wear his look: a green hood and robe, a long white beard, and a staff with a lit head. He lets on that you've met, and smiles about it.
@@ -1159,8 +1186,8 @@ Checked against both on Dec 24, 2026. The world, the ten towns, every dungeon, n
 - **Gear and the economy:** the town armour sets and skill-tree sets, the tonics, the stylist, and Reuben the wandering merchant. (Shops, forges, inns and gear slots are in; see above.)
 - **Companions:** the Unicorn, naming it, its ribbons, and the pet tournament. (The companion, its fights, command, tree and riding are in; see above.)
 - **Pastimes and mini-games:**
-  - the lyre and songbook; campfires, the hunt and cooking;
-  - Stormgate's Lumenfyre pavilion and the Lumenfyre Cup (the game itself is at every inn now), Vanquish at Ironhold's war table, the bard's hymns at the inns;
+  - the lyre's songwriter and songbook (the lyre and the bard's hymns are in); campfires, the hunt and cooking;
+  - Stormgate's Lumenfyre pavilion and the Lumenfyre Cup (the game itself is at every inn now), Vanquish at Ironhold's war table;
   - the lists (joust), the steeplechase and Saltmere's surf.
 - **The Tower School:** Mario's lessons (Greek, Church History) and the Spear of Phineas; the full Bible reader, the library and codex.
 - **The after-game:**
