@@ -17,7 +17,7 @@ public sealed class LuminarDuel : MonoBehaviour, ILuminarTalk
     const float Gap = 1.78f, Out = 1.62f;   // Out: the camera stands out to your left, so your back never hides his sword arm or his shield
     enum Phase { Off, Pick, Ready, Fight, After, Result } Phase phase; R.Duel B; int foe; float pt, slow = 1f, hold, cheer, noise, angle, turn, side = 1f, hurt, shake; bool fresh;
     LuminarDuelist me, him; int dressed = -1; LuminarKnight knight; LuminarOrbit orbit; readonly List<Renderer> hidden = new List<Renderer>(); readonly System.Random rnd = new System.Random(); float[] crowdY; string resultText = "", wonText = ""; LuminarDuelSound sound;
-    string call = "", sub = "", tip = ""; Color callCol; float callUntil, tipUntil; int lesson, guard = -1; Vector2 flick; bool flicking, stickOut; bool winded;
+    string call = "", sub = "", tip = ""; Color callCol; float callUntil, tipUntil; int lesson, tries, guard = -1; Vector2 flick; bool flicking, stickOut; bool winded;
     public static bool Running { get; private set; }
     static readonly Color Cream = new Color(1f, 0.95f, 0.8f), Bright = new Color(1f, 0.89f, 0.48f), Sore = new Color(1f, 0.6f, 0.48f);
 
@@ -61,7 +61,7 @@ public sealed class LuminarDuel : MonoBehaviour, ILuminarTalk
     }
     void NextFall()
     {
-        phase = Phase.Ready; pt = 0f; slow = 1f; hold = 0f; guard = -1; fresh = true; side = Random.value < 0.5f ? 1f : -1f; turn = side * 7f; flicking = false; lesson = 0; me.back = 0f; me.fallen = him.fallen = false; Place(); me.Stand(); him.Stand(); int n = B.round;
+        phase = Phase.Ready; pt = 0f; slow = 1f; hold = 0f; guard = -1; fresh = true; side = Random.value < 0.5f ? 1f : -1f; turn = side * 7f; flicking = false; lesson = tries = 0; me.back = 0f; me.fallen = him.fallen = false; Place(); me.Stand(); him.Stand(); int n = B.round;
         Call(B.practice ? "Practice" : n == 1 ? B.f.name : n == 2 ? "Second fall" : "The deciding fall", n == 1 ? B.f.says : "", Cream, 2.2f); Tip(B.practice ? Lessons[0] : n == 1 && foe == 1 ? "Watch his shield: cut where it isn't. Hold a guard where he's winding up to strike." : "", 8f);
     }
     Vector3 Along => Quaternion.Euler(0, angle, 0) * Vector3.forward; Vector3 Left => Quaternion.Euler(0, angle, 0) * Vector3.left;   // from you to him; and your left
@@ -70,6 +70,12 @@ public sealed class LuminarDuel : MonoBehaviour, ILuminarTalk
     void Tip(string s, float secs) { tip = s; tipUntil = Time.unscaledTime + secs; }
     // the master-at-arms teaches one thing at a time, and moves on when you've done it
     static readonly string[] Lessons = { "Cut: press the left button and flick up for high, across for level, down for low. (Or the arrow keys, or the right stick.)", "The little blue shield shows where he's guarding. Cut along a line it isn't on.", "Now defend. Hold W for high, A or D for level, S for low (or the left stick), to match the mark over his head.", "Now a parry: wait, and press the guard just as the mark turns gold.", "That's a parry! He's wide open. Cut, cut, cut!", "A red mark is a crushing blow. No shield stops it: Space (A) to step back as the ring closes.", "Good. Watch your blue bar: when your breath is gone your cuts are slow and soft. Finish him!" };
+    // nobody loses at practice: whoever's nearly beaten before the lessons are done gets a breather, and is told so
+    void Practise(R.Man h)
+    {
+        B.teach = lesson < 5 ? 1 : lesson == 5 ? 2 : 0; if (lesson == 5) h.breath = System.Math.Max(h.breath, 60);
+        if (h.hp < 25 && lesson < 6) { h.hp = h.max; Call("Ha! Good. Again, from fresh.", "", Bright, 1.8f); Tip(Lessons[lesson], 60f); } if (B.me.hp < 25) { B.me.hp = B.me.max; Call("Breathe. Start again.", "", Cream, 1.8f); Tip(Lessons[lesson], 60f); }
+    }
     void Learn(int n) { if (B != null && B.practice && lesson == n) { lesson++; Tip(Lessons[lesson], 60f); } }
 
     void Update()
@@ -84,7 +90,7 @@ public sealed class LuminarDuel : MonoBehaviour, ILuminarTalk
         {
             Hands(kb, pad); B.Tick(dt * slow, guard); var h = B.him; if (h.st != R.St.Open) him.puffed = false; if (B.me.st != R.St.Open) me.puffed = false;
             if (B.Coming && !him.said && B.Left < 0.15) { him.said = true; sound.Play("swish", 0.5f, h.crush ? 0.7f : 0.9f); } if (B.log.Count > 0) Events();
-            if (B.practice && B.fell == 0) { if (lesson == 6) B.me.hp = System.Math.Max(B.me.hp, 60); else { B.me.hp = System.Math.Max(B.me.hp, 40); h.hp = System.Math.Max(h.hp, 45); if (lesson == 5) h.breath = System.Math.Max(h.breath, 60); } }
+            if (B.practice && B.fell == 0) Practise(h);
         }
         else if (phase == Phase.After && pt > (B.over ? 4.6f : 3f)) { if (B.over) Finish(); else { B.Begin(); NextFall(); } }
         float g = dt * slow; turn += (Mathf.Sin(Time.time * 0.23f) * 12.6f - turn) * dt * 0.4f; if (phase == Phase.Ready || phase == Phase.Fight) angle += turn * g * (phase == Phase.Ready ? 0.3f : 1f); bool stepping = B.me.st == R.St.Step; me.back += ((stepping ? 0.85f : 0f) - me.back) * (1f - Mathf.Exp(-(stepping ? 13f : 5f) * g)); Place();
@@ -116,7 +122,7 @@ public sealed class LuminarDuel : MonoBehaviour, ILuminarTalk
                     if (o.me) Call("He turned it!", "", Sore, 0.8f); else { LuminarGear.Add("duel:parries"); Call("Parried!", "", Bright, 0.8f); cheer = Mathf.Max(cheer, 0.7f); sound.Play("cheer", 0.3f); if (lesson == 2) lesson = 3; Learn(3); } break;
                 case "block": case "broken":
                     a.stop = true; Sparks(d.shield.position, 8, 2.4f, new Color(1f, 0.85f, 0.45f), 0.7f); sound.Play("shield", o.me ? 0.55f : 0.75f); sound.Play("clash", 0.28f); d.jolt = 0.8f; shake = Mathf.Max(shake, 0.16f);
-                    if (o.e == "broken") { d.puffed = true; Call(o.me ? "His guard is broken!" : "Your guard is broken!", "", o.me ? Bright : Sore, 1f); } if (!o.me) Learn(2); break;
+                    if (o.e == "broken") { d.puffed = true; Call(o.me ? "His guard is broken!" : "Your guard is broken!", "", o.me ? Bright : Sore, 1f); } if (!o.me) { Learn(2); if (B.practice && lesson == 3 && ++tries > 5) { lesson = 5; Tip("Parrying takes time, and you'll get it. Now: " + Lessons[5], 60f); } } break;
                 case "hit":
                     Vector3 chest = d.rig.chest.position; Sparks(Vector3.Lerp(a.tip, chest, 0.35f), o.me ? 12 : 9, 3f, o.me ? new Color(1f, 0.95f, 0.7f) : new Color(1f, 0.4f, 0.25f), o.open ? 1.3f : 0.9f); sound.Play("hit", o.crush || o.open ? 1f : 0.75f); if (o.open || o.crush) sound.Play("clash", 0.4f, 0.9f);
                     d.rock = Mathf.Min(1f, 0.35f + (float)o.dmg / 40f); hold = o.open || o.crush ? 0.10f : 0.055f; slow = 0.06f; shake = Mathf.Max(shake, o.me ? 0.28f : 0.5f + (float)o.dmg / 60f);

@@ -41,7 +41,8 @@
   function Man(hp) { this.max = hp; this.fresh(); }
   Man.prototype.fresh = function () { this.hp = this.max; this.breath = 100; this.st = "ready"; this.t = 0; this.dur = 0; this.line = 1; this.w = 0; this.rec = 0; this.hit = false; this.crush = false; this.chain = 0; this.guard = -1; this.gt = 9; this.raised = 9; this.sharp = false; this.idle = 0; this.taken = 0; this.last = -1; this.same = 0; this.soft = false; this.turnTo = -1; };
 
-  function Duel(foe, sword, rnd) { this.f = FOES[foe]; this.practice = foe === 0; this.S = SWORDS[sword || 0]; this.r = rnd || Math.random; this.me = new Man(100); this.him = new Man(this.f.hp); this.falls = [0, 0]; this.parries = 0; this.landed = 0; this.over = false; this.won = false; this.log = []; this.round = 0; this.begin(); }
+  function Duel(foe, sword, rnd) { this.f = FOES[foe]; this.practice = foe === 0; this.S = SWORDS[sword || 0]; this.r = rnd || Math.random; this.me = new Man(100); this.him = new Man(this.f.hp); this.falls = [0, 0]; this.parries = 0; this.landed = 0; this.over = false; this.won = false; this.log = []; this.teach = 0; this.round = 0;   // teach: in practice, 1 no crushing blows yet, 2 nothing but
+     this.begin(); }
   Duel.prototype = {
     begin: function () { this.round++; this.me.fresh(); this.him.fresh(); this.t = 0; this.fell = 0; this.buf = -1; this.bufT = 0; this.left = 0; this.think = 1.6 + this.r() * 0.6; this.swap = 0.8; this.him.guard = 1; this.see = -1; this.seeT = 0; this.quick = false; this.held = -1; },
     say: function (e, o) { o = o || {}; o.e = e; this.log.push(o); },
@@ -66,7 +67,7 @@
       this.swap -= dt; if (this.swap <= 0 && this.see < 0) { h.guard = Math.floor(r() * 3); h.gt = 1; h.sharp = false; this.swap = 0.8 + r() * 1.1; }
       this.think -= dt; if (this.think > 0 || (m.st === "cut" && !m.hit && this.left <= 0)) return;
       if (h.breath < 14) { this.left = 0; h.st = "open"; h.t = 0; h.dur = 1.7; h.guard = -1; this.say("puffed"); this.think = 0.7; return; }   // blown: he drops his guard to breathe
-      var first = this.left <= 0; if (first) this.left = 1 + Math.floor(r() * f.flurry); var crush = this.left === 1 && r() < f.crush, L = Math.floor(r() * 3), w = (crush ? 1.15 : this.quick ? Math.max(0.5, f.wind * 0.72) : first ? f.wind : f.next) * (0.94 + r() * 0.12); if (this.quick) crush = false; this.quick = false;
+      var first = this.left <= 0; if (first) this.left = 1 + Math.floor(r() * f.flurry); var crush = this.left === 1 && r() < f.crush, L = Math.floor(r() * 3); if (this.teach) crush = this.teach === 2; var w = (crush ? 1.15 : this.quick ? Math.max(0.5, f.wind * 0.72) : first ? f.wind : f.next) * (0.94 + r() * 0.12); if (this.quick) crush = false; this.quick = false;
       this.swing(h, L, w, crush ? 0.75 : 0.40, crush); if (!crush && first && r() < f.feint) { h.turnTo = L; h.line = (L + 1 + Math.floor(r() * 2)) % 3; } this.spend(h, (crush ? 24 : 15) / f.breath); this.left--; this.think = this.left > 0 ? 0.02 : f.rest * (0.7 + r() * 0.7); this.say("tell", { line: h.line, crush: crush });
     },
     // ── a blow arrives ──

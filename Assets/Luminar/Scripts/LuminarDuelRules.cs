@@ -51,7 +51,8 @@ public static class LuminarDuelRules
 
     public sealed class Duel
     {
-        public readonly Foe f; public readonly Sword S; public readonly bool practice; public readonly Man me, him; public readonly int[] falls = new int[2]; public int parries, landed, round; public bool over, won; public double time; public int fell; public readonly List<Event> log = new List<Event>();
+        public readonly Foe f; public readonly Sword S; public readonly bool practice; public readonly Man me, him; public readonly int[] falls = new int[2]; public int parries, landed, round, teach;   // teach: in practice, 1 no crushing blows yet, 2 nothing but
+         public bool over, won; public double time; public int fell; public readonly List<Event> log = new List<Event>();
         readonly Func<double> r; int buf, left, see, held; double bufT, think, swap, seeT; bool quick, sharp;
         public Duel(int foe, int sword, Func<double> random) { f = Foes[foe]; practice = foe == 0; S = Swords[sword]; r = random; me = new Man(100); him = new Man(f.hp); Begin(); }
         public void Begin() { round++; me.Fresh(); him.Fresh(); time = 0; fell = 0; buf = -1; bufT = 0; left = 0; think = 1.6 + r() * 0.6; swap = 0.8; him.guard = 1; see = -1; seeT = 0; quick = false; held = -1; }
@@ -85,7 +86,7 @@ public static class LuminarDuelRules
             swap -= dt; if (swap <= 0 && see < 0) { h.guard = (int)Math.Floor(r() * 3); h.gt = 1; h.sharp = false; swap = 0.8 + r() * 1.1; }
             think -= dt; if (think > 0 || (m.st == St.Cut && !m.hit && left <= 0)) return;
             if (h.breath < 14) { left = 0; h.st = St.Open; h.t = 0; h.dur = 1.7; h.guard = -1; Say("puffed"); think = 0.7; return; }   // blown: he drops his guard to breathe
-            bool first = left <= 0; if (first) left = 1 + (int)Math.Floor(r() * f.flurry); bool crush = left == 1 && r() < f.crush; int L = (int)Math.Floor(r() * 3); double w = (crush ? 1.15 : quick ? Math.Max(0.5, f.wind * 0.72) : first ? f.wind : f.next) * (0.94 + r() * 0.12); if (quick) crush = false; quick = false;
+            bool first = left <= 0; if (first) left = 1 + (int)Math.Floor(r() * f.flurry); bool crush = left == 1 && r() < f.crush; int L = (int)Math.Floor(r() * 3); if (teach != 0) crush = teach == 2; double w = (crush ? 1.15 : quick ? Math.Max(0.5, f.wind * 0.72) : first ? f.wind : f.next) * (0.94 + r() * 0.12); if (quick) crush = false; quick = false;
             Swing(h, L, w, crush ? 0.75 : 0.40, crush); if (!crush && first && r() < f.feint) { h.turnTo = L; h.line = (L + 1 + (int)Math.Floor(r() * 2)) % 3; } Spend(h, (crush ? 24 : 15) / f.breath); left--; think = left > 0 ? 0.02 : f.rest * (0.7 + r() * 0.7); Say("tell", false, h.line, crush);
         }
 
