@@ -1300,38 +1300,37 @@ Zak: in the browser game the joust was near impossible to win. This one is built
 
 The herald by the near pavilion takes your challenge. The gate behind him goes back to Elspeth.
 
-**A pass:**
+**A pass** (the same rules play on a phone in `Web/joust`):
 
-- The horses come on from either end, and the world slows as they close.
-- **Aim:** the mouse, WASD or the left stick put a gold ring on his shield. It stays where you put it; his shield sways a little (more for the better riders).
-- **Strike:** Space, left click, A or RT, once, while the timing bar's marker is in the green, best in the gold.
-- **Brace:** hold Shift, right click, LB or LT as you meet.
-- The lances follow your aim, a shattered lance flies to splinters, and an unhorsed rider goes down in the sand.
+- **Spur:** while the horses gather, a ring closes on the beat. Space (A) on it, and your horse runs faster: a harder blow.
+- **Guard:** as he comes on, a red mark by his lance shows where it's aimed: high, level or low. W and S (left stick) put your shield there and it glances off. Cordelia and the Champion change their minds.
+- **Lance:** hold the left mouse button (RT) to lower it, bring the ring onto his shield (mouse, or right stick), and let go as you meet, when the ring turns gold. Hold on and it still lands, only weaker.
+- The world slows as they close, and the camera goes out to the side to see the blow.
 
-**Scoring** (`LuminarJoustRules`, pure C#):
+**Scoring** (`LuminarJoustRules`, pure C#, and `Web/joust/rules.js`; they agree to six decimals):
 
-- Off the shield: 0 points. On the shield: 1. On the boss: 2. On the boss in the gold: 3, a shattered lance, and he may be unhorsed for an outright win.
-- His lance scores by his skill.
-- Bracing turns his blow a point lighter about half the time and stops you being unhorsed. But a braced lance can't shatter, and only a blow in the gold on the boss counts for two.
+- A blow's strength is where it struck × when you drove it × how fast you rode. It earns 1, 2 or 3 points (3: the lance shatters).
+- It also shakes him in the saddle (the bars). Shake him right out and he's in the sand: the bout is yours at once. There's no hidden luck in it.
 - Three passes; the most points wins, with more passes if level (up to six).
+- From Percival on, the helm can be struck too: a smaller mark, a harder blow.
 
-**Opponents:** the quintain (practice), Squire Bartholomew, Ser Percival, Dame Cordelia and the Grand Champion, each opened by beating the one before.
+**Opponents:** the quintain (practice), Squire Bartholomew, Ser Percival, Dame Cordelia and the Grand Champion, each opened by beating the one before. Rewards: 20/40/70/150 gold and 30/50/70/120 XP the first time, a third of that after. Beating the Champion makes you **Champion of the Lists** (`joust:champion`).
 
-- Rewards: 20/40/70/150 gold and 30/50/70/120 XP the first time, a third of that after.
-- Beating the Champion makes you **Champion of the Lists** (`joust:champion`). Other flags: `joust:beat:<n>`.
+**The career:** three stars each (win; put them in the sand; win breaking two lances), twelve in all, with ranks, four lances (ash, pine, oak, the Champion's) and six sets of colours for you and your horse. Flags: `joust:beat:<n>`, `joust:star:<n>:<0..2>`, `joust:lance=<i>`, `joust:cloth=<i>`.
 
-**Checked by playing it out** 20,000 times per opponent with model players (percentages are against Bartholomew / Percival / Cordelia / Champion):
+**What it's made of:** the horses are Quaternius's (CC0) in a caparison made by `Tools/art/horse.py` (`LuminarCharger`). The march "Lances at Noon", the crowd, hooves and lances are made by `Tools/audio/joust.py` (`LuminarJoustSound`). Rebuild menu 31: the run is longer now.
+
+**Checked by playing it out** 2,500 times per opponent with model players (percentage won):
 
 | Player | Bartholomew | Percival | Cordelia | Champion |
 |---|---|---|---|---|
-| A first-timer | 56% | 17% | 8% | 4% |
-| Getting the hang of it | 86% | 47% | 27% | 13% |
-| Good | 96% | 72% | 50% | 30% |
-| Good and bracing | 97% | 76% | 55% | 35% |
+| A first-timer | 65% | 19% | 13% | 4% |
+| Getting the hang of it | 97% | 83% | 72% | 43% |
+| Good | 100% | 100% | 98% | 93% |
 
-The Champion stays hard, but a good rider beats him about one time in three.
+An expert puts the Champion in the sand a little over half the time.
 
-**Rebuild:** menu 31 builds the lists; menu 6 puts Dame Elspeth in the Training Yard. A plan is in `Tools/dungeons/stormgate-lists-plan.png`.
+**Rebuild:** menu 31 builds the lists; menu 6 puts Dame Elspeth in the Training Yard.
 
 ## Ironhold Keep's war table: Lumenfyre (in place of Vanquish)
 

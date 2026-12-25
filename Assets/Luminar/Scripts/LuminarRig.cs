@@ -9,7 +9,7 @@ using UnityEngine;
 //   swings a limb toward the body's right.
 public sealed class LuminarRig : MonoBehaviour
 {
-    public enum Pose { Stand, Sit, SitGround, Lie, Work, Ride, Surf, Paddle }   // Ride: astride a horse (the joust's riders), lance couched under the right arm
+    public enum Pose { Stand, Sit, SitGround, Lie, Work, Ride, Surf, Paddle, Tumble }   // Ride: astride a horse (the joust's riders), lance couched under the right arm
     public Pose pose = Pose.Stand;          // villagers: what they do when they're not walking
     public float seatHeight = 0.45f;
     public bool elder;                      // a stoop and a shorter step
@@ -76,7 +76,10 @@ public sealed class LuminarRig : MonoBehaviour
         hips.localPosition = hipsPos;
         hips.localRotation = hipsRot;
         if (knight != null && knight.Hunt != null && knight.Hunt.Out && !knight.Traversing && handL != null && handR != null) BowArms();
+        after?.Invoke();
     }
+    public System.Action after;          // called once the body has settled this frame (the joust's shield and lance: LuminarJoust)
+    public float rideLean, flail;        // the joust: leaning into the charge (or rocked back by a blow), degrees; and how wildly he throws his limbs as he falls
 
     // ---------- the knight ----------
 
@@ -143,7 +146,7 @@ public sealed class LuminarRig : MonoBehaviour
         hunt.Hold(grip, Quaternion.Slerp(transform.rotation * Quaternion.Euler(60f, 8f, 0f), Quaternion.LookRotation(dir, Vector3.up + side * 0.16f), Mathf.Clamp01(a * 1.6f)));
     }
     // bend a limb so its end comes to a point, the elbow out toward the pole
-    static void Reach(Transform up, Transform low, Transform end, Vector3 to, Vector3 pole)
+    internal static void Reach(Transform up, Transform low, Transform end, Vector3 to, Vector3 pole)
     {
         Vector3 s = up.position, d = to - s; float a = (low.position - s).magnitude, b = (end.position - low.position).magnitude, L = Mathf.Clamp(d.magnitude, 0.05f, (a + b) * 0.998f); d.Normalize();
         float c = Mathf.Clamp((a * a + L * L - b * b) / (2f * a * L), -1f, 1f), h = a * Mathf.Sqrt(1f - c * c); Vector3 pp = (pole - d * Vector3.Dot(pole, d)).normalized, e = s + d * (a * c) + pp * h;
@@ -155,6 +158,7 @@ public sealed class LuminarRig : MonoBehaviour
     void FolkPose(float speed, float dt)
     {
         if (pose == Pose.Ride) { RideFolk(); return; }
+        if (pose == Pose.Tumble) { TumbleFolk(); return; }
         if (pose == Pose.Surf) { SurfFolk(); return; }
         if (pose == Pose.Paddle) { PaddleFolk(); return; }
         if (speed > 0.25f) { Locomotion(speed, dt, false); CapeFollow(speed); return; }
@@ -381,8 +385,14 @@ public sealed class LuminarRig : MonoBehaviour
         Set(B.FootL, -10f); Set(B.FootR, -10f);
         Set(B.ArmL, -42f, 0f, -4f); Set(B.ForeL, -48f, 0f, 14f);       // the reins
         Set(B.ArmR, -14f, 0f, 22f); Set(B.ForeR, -78f, 0f, -10f);      // the lance, couched
-        Set(B.Spine, 10f + rideBob * 40f);
+        Set(B.Spine, 10f + rideBob * 40f + rideLean); Set(B.Head, -rideLean * 0.6f);
         CapeFollow(10f);
+    }
+    void TumbleFolk()   // thrown from the saddle (LuminarJoust turns the whole of him over): arms and legs every way, then still
+    {
+        float f = flail, s = Mathf.Sin(t * 13f) * 22f * f; hipsPosTgt = hipsRest;
+        Set(B.ArmL, -60f * f, 0f, -30f - s); Set(B.ArmR, -60f * f, 0f, 30f - s); Set(B.ForeL, -25f); Set(B.ForeR, -25f); Set(B.Spine, -10f * f);
+        Set(B.ThighL, -30f * f - 6f + s, 0f, -10f); Set(B.ThighR, -46f * f - 14f - s, 0f, 10f); Set(B.ShinL, 40f * f + 10f); Set(B.ShinR, 50f * f + 24f);
     }
 
     // on a surfboard: side-on, knees bent, arms out for balance (crouch deepens it: stalling, in the barrel); and lying on

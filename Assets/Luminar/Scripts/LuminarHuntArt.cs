@@ -16,13 +16,13 @@ public static class LuminarHuntArt
     static Material Lit() { var sh = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"); var m = new Material(sh); if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.12f); return m; }
     public static Material Painted { get { if (painted == null) { slot.Clear(); palette = new Texture2D(Side, Side, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp }; painted = Lit(); painted.mainTexture = palette; } return painted; } }
     static Material Pale { get { if (pale == null) { pale = new Material(Painted); pale.EnableKeyword("_EMISSION"); if (pale.HasProperty("_EmissionColor")) pale.SetColor("_EmissionColor", new Color(0.30f, 0.32f, 0.30f)); } return pale; } }
-    static Vector2 Uv(Color c)
+    internal static Vector2 Uv(Color c)
     {
         var _ = Painted; int r = Mathf.RoundToInt(Mathf.Clamp01(c.r) * 31), g = Mathf.RoundToInt(Mathf.Clamp01(c.g) * 31), b = Mathf.RoundToInt(Mathf.Clamp01(c.b) * 31), k = r << 10 | g << 5 | b;
         if (!slot.TryGetValue(k, out int i)) { i = Mathf.Min(slot.Count, Side * Side - 1); slot[k] = i; palette.SetPixel(i % Side, i / Side, new Color(r / 31f, g / 31f, b / 31f)); dirty = true; }
         return new Vector2((i % Side + 0.5f) / Side, (i / Side + 0.5f) / Side);
     }
-    static void Settle() { if (dirty && palette != null) { palette.Apply(false); dirty = false; } }
+    internal static void Settle() { if (dirty && palette != null) { palette.Apply(false); dirty = false; } }
 
     // ---------- simple shapes, glued into one mesh ----------
     public sealed class Shape

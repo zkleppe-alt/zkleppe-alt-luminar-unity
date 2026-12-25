@@ -6,7 +6,7 @@ public sealed class LuminarSurfAudioImport : AssetPostprocessor
 {
     void OnPreprocessAudio()
     {
-        if (!assetPath.Contains("/Resources/Surf/")) return;
+        if (!assetPath.Contains("/Resources/Surf/") && !assetPath.Contains("/Resources/Joust/")) return;
         var im = (AudioImporter)assetImporter; bool tune = assetPath.Contains("-") ; var s = im.defaultSampleSettings;
         s.loadType = tune ? AudioClipLoadType.Streaming : AudioClipLoadType.DecompressOnLoad; im.defaultSampleSettings = s;
     }

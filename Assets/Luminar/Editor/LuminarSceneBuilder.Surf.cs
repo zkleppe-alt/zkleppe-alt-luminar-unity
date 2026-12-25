@@ -81,10 +81,10 @@ public static partial class LuminarSceneBuilder
     }
 
     // the hero himself, 1.8 m to the top of his helm as everywhere, with his sword, staff and shield left on the beach
-    static GameObject SurfHero()
+    static GameObject SurfHero(string name = "You (surfing)", bool suit = true)
     {
-        if (Hero() == null) { var stand = Npc("You (surfing)", Vector3.zero, null, 1f, "knight"); var col = stand.GetComponent<Collider>(); if (col != null) Object.DestroyImmediate(col); return stand; }
-        var go = new GameObject("You (surfing)");
+        if (Hero() == null) { var stand = Npc(name, Vector3.zero, null, 1f, "knight"); var col = stand.GetComponent<Collider>(); if (col != null) Object.DestroyImmediate(col); return stand; }
+        var go = new GameObject(name);
         LuminarRig rig = BuildKnight(go.transform);
         DressBrowserHero(go.transform, rig);
         foreach (GameObject g in new[] { rig.sword, rig.staff, rig.broom, rig.axe }) if (g != null) g.SetActive(false);
@@ -95,7 +95,7 @@ public static partial class LuminarSceneBuilder
             if (h.piv != "shield" && h.piv != "shieldMount") continue;
             foreach (Transform t in go.GetComponentsInChildren<Transform>(true)) if (t.name == n) t.gameObject.SetActive(false);
         }
-        Wetsuit(go, d);
+        if (suit) Wetsuit(go, d);
         return go;
     }
 
