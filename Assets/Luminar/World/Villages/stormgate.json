@@ -611,11 +611,7 @@
    "yaw": 200.0,
    "w": 24.96,
    "d": 12.48,
-   "style": "stone",
-   "resident": "The Stablemaster",
-   "lines": [
-    "The King's own horses, and they bite no less than any other."
-   ]
+   "style": "stone"
   },
   {
    "kind": "gate",
@@ -1647,6 +1643,20 @@
     -12.39
    ],
    "face": 41.5
+  },
+  {
+   "name": "The Stablemaster",
+   "look": "peasant",
+   "at": "The Royal Stables",
+   "lines": [
+    "The King's own horses, and they bite no less than any other."
+   ],
+   "work": true,
+   "offset": [
+    -2.39,
+    -6.58
+   ],
+   "face": 200.0
   },
   {
    "name": "Dame Elspeth, Marshal of the Lists",

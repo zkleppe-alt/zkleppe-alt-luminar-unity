@@ -2001,6 +2001,12 @@ public static partial class LuminarSceneBuilder
             var gate = new GameObject(ListsGateWorld); gate.transform.SetParent(parent, true);
             gate.transform.SetPositionAndRotation(at + Quaternion.Euler(0, yaw, 0) * new Vector3(0, 0.05f, 1.6f), Quaternion.Euler(0, yaw + 180f, 0));
         }
+        if (who.name == "The Stablemaster" && villageNow == "Stormgate")   // out to the Royal Park (the steeplechase), and back to him
+        {
+            var ms = talk.AddComponent<LuminarListsMarshal>(); ms.who = who.name; ms.racecourse = true; ms.scene = RaceScene; ms.arriveAt = "The Royal Park (arrival)"; point.custom = ms;
+            var gate = new GameObject(RaceGateWorld); gate.transform.SetParent(parent, true);
+            gate.transform.SetPositionAndRotation(at + Quaternion.Euler(0, yaw, 0) * new Vector3(0, 0.05f, 1.6f), Quaternion.Euler(0, yaw + 180f, 0));
+        }
         if (who.name == "Eldan the Sage")   // his trials, and the companions he keeps in his glade (LuminarEldan)
         {
             EldanDress(actor.transform);

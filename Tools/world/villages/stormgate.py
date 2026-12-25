@@ -117,8 +117,7 @@ add("cottage", "The Guildhall", *P(125.0, 250.0), in_yaw(250), 12.0, 8.0, style=
 add("arch", "The Royal Arch", *P(93.0, ROYAL_FOOT + 4.0), tan_yaw(ROYAL_FOOT + 4.0), 6.0, 2.0, lines=[
     "A triumphal arch at the foot of the Royal Stair, carved with the realm's ten shields.",
     "Over it, where another king might have cut his victories: “He hath shewed thee, O man, what is good… to do justly, and to love mercy, and to walk humbly with thy God.” — Micah 6:8"])
-add("cottage", "The Royal Stables", *P(126.0, 20.0), in_yaw(20), 12.0, 6.0, style="stone", resident="The Stablemaster",
-    lines=["The King's own horses, and they bite no less than any other."])
+add("cottage", "The Royal Stables", *P(126.0, 20.0), in_yaw(20), 12.0, 6.0, style="stone")
 add("gate", "The North Gate", *P(RADII[0], 0.0), out_yaw(0), 7.0, 6.0)
 add("gate", "The East Gate", *P(RADII[0], 45.0), out_yaw(45), 7.0, 6.0)
 
@@ -205,6 +204,9 @@ v.RAMPS = [[(0.0, -146.0), (0.0, -160.0), (0.0, QL + 6.0)]]
 # ---------------- folk ----------------
 v.folk("Sir Wallace", "soldier", "The North Gate", near=P(132.0, 4.0), face_to=(0, 200), work=True, lines=["I guard the gate at dawn. The sunrise makes it a fair trade."])
 v.folk("Sir Gareth", "soldier", "The East Gate", near=P(132.0, 49.0), face_to=(200, 200), work=True, lines=["Barracks rule one: never wake the Captain. Rule two: see rule one."])
+# the Stablemaster out in front of the Royal Stables: he sends you out to the Royal Park (the steeplechase: menu 32)
+v.folk("The Stablemaster", "peasant", "The Royal Stables", near=P(119.0, 20.0), face_to=P(100.0, 20.0), work=True, lines=[
+    "The King's own horses, and they bite no less than any other."])
 # the Marshal of the Lists at the Training Yard: she sends you out to the tiltyard (the joust: menu 31, LuminarListsMarshal)
 v.folk("Dame Elspeth, Marshal of the Lists", "soldier", "The Training Yard", near=P(97.0, 112.0), face_to=P(100.0, 110.0), work=True, lines=[
     "The lists are open, knight, and the crowd is restless. Fancy a lance?"])

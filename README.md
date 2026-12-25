@@ -1084,6 +1084,45 @@ The browser game's shop, smith and inn rules and prices (`systems.json`: EQUIP, 
   - Ash-Mary in Hellgate still sells her draughts through her talk.
 - **Not yet:** the gear doesn't change how the knight looks. KLK's light and heavy weapons and their specials (Holy Slash, Earthshaker…) are kept in the data for the combat revamp. The 3D game's town armour sets and skill-tree sets, the tonics, the stylist and Reuben are still to come.
 
+## The steeplechase: the King's Tourney at the Royal Park (`LuminarRace`, `LuminarRaceRules`, menu 32)
+
+The browser's race.js, remade to be winnable. In the browser, the rivals on the Royal Park ran at or above your top speed, so only a near-perfect rider ever won.
+
+**Getting there:** the Stablemaster, out in front of Stormgate's Royal Stables, sends you out to the Royal Park, a park under the city walls.
+
+- **In the park:** a meadow, a pond in the middle, oaks and topiary, a grandstand by the finish with the King's box, four horses with their jockeys in silks, and the Clerk of the Course.
+- **The course:** three laps of 387 m, with five fences in this order: hedge, rails, water, hedge, rails. It is laid when the scene plays, from the rules' own line, so what you ride is what is scored: the turf, its white rails, the fences and wings, the take-off lines and the finish post.
+- See `Tools/dungeons/royal-park-course.png`.
+
+**Riding:**
+
+- **Lane:** A / D or the stick picks your lane; the horse follows the turf itself.
+- **Urge:** Space, left click or A, once a stride, as the gold mark meets the beat.
+  - A perfect stride gives +15% of top speed, a good one +10%, and an off-beat one breaks stride.
+  - Urging costs breath. Ease off and it comes back, twice as fast when drafting close behind a rival.
+- **Jump:** Shift, right click or B, as you cross the white line before each fence.
+  - Unasked, a horse refuses a hedge or rails, splashes through the water, or stumbles in a ditch.
+  - Too early and you can jump again.
+
+**Races** (the Clerk enters you), with mounts Tempest, Ember, Psalm and Raven, or your companion once it reaches its final form:
+
+- **The Novice Plate:** a first-timer usually wins it.
+- **The King's Cup:** opens once you've won the Novice Plate. It wants a good, steady rhythm and clean fences.
+- **Prizes:** 80/40/20 gold for the Plate, 250/140/75 for the Cup, plus XP. Your best times are kept, and winning the Cup sets `race:cup`.
+
+**Checked** by riding each race out with model riders (`Tools/story/race_odds_check.cs`):
+
+| Rider | Novice Plate | King's Cup |
+|---|---|---|
+| First try | wins 57–81% | — |
+| Getting the hang of it | — | 9–33% |
+| Good | — | 40–81% |
+| Great | — | 71–97% |
+
+The range in each cell depends on the horse.
+
+**Rebuild:** menu 32 builds the park; menu 6 puts the Stablemaster in front of the stables.
+
 ## The joust: Stormgate's lists (`LuminarJoust`, `LuminarJoustRules`, menu 31)
 
 Zak: in the browser game the joust was near impossible to win. This one is built to be winnable, fairly. The browser's version had three problems:
@@ -1248,7 +1287,7 @@ Checked against both on Dec 24, 2026. The world, the ten towns, every dungeon, n
 - **Pastimes and mini-games:**
   - the lyre's songwriter and songbook (the lyre and the bard's hymns are in); campfires, the hunt and cooking;
   - Stormgate's Lumenfyre pavilion and the Lumenfyre Cup (the game is at every inn and Ironhold's war table now);
-  - the lists' other contests (duel, melee, the Grand Tournament; the joust is in), the steeplechase and Saltmere's surf.
+  - the lists' other contests (duel, melee, the Grand Tournament; the joust is in), and Saltmere's surf (the steeplechase is in).
 - **The Tower School:** Mario's lessons (Greek, Church History) and the Spear of Phineas; the full Bible reader, the library and codex.
 - **The after-game:**
   - Sir Aldric at home; the Demon Hunt, the bounties and the Pretender King;
