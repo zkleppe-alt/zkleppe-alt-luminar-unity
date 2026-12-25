@@ -1,0 +1,39 @@
+// The forge's rules, apart from anything on screen (Zak's plan, Dec 2026). Kept in step with Assets/Luminar/Forge.
+//   HIT     a weapon's kind gives the base; its material multiplies only that; then +3 a level and what he has learned.
+//   MATERIAL  timber, scrap iron, iron, steel, and one rare find. The step up is small on purpose: he matters more than the metal.
+//   STYLE   guard, wrap and pommel are looks alone, and changing them is free. So is its shape: three to each kind, all one in a fight.
+// Sword to Bow are the plan's draft numbers; Hammer, Mace and Staff are added after them (saves keep a kind by its place here).
+(function (root) {
+  "use strict";
+  var TIER = [["Wood", 0.60, 5, "timber", "Timber"], ["Rusty", 0.92, 6, "scrap_iron", "Scrap iron"], ["Iron", 1.00, 9, "iron", "Iron"], ["Steel", 1.08, 16, "steel", "Steel"], ["Rare", 1.16, 48, "forge_peak", "Rare material"]];
+  // kind: base hit, units, reach (tiles), half arc (degrees), when it lands and how long it takes (s), what its material makes, its three looks
+  var KINDS = [
+    { id: "sword", shapes: ["Sword", "Falchion", "Leaf sword"], name: "Sword", base: 13, units: 2, reach: 2.4, arc: 86.4, hit: 11 / 60, swing: 24 / 60, slot: "Blade", note: "Quick and sure. A shield goes with it." },
+    { id: "longsword", shapes: ["Longsword", "Flamberge", "Claymore"], name: "Longsword", base: 16, units: 3, reach: 2.7, arc: 90, hit: 0.23, swing: 0.58, slot: "Blade", two: 1, note: "Two hands, a long reach, a wide cut." },
+    { id: "spear", shapes: ["Spear", "Partisan", "Trident"], name: "Spear", base: 14, units: 3, reach: 3.1, arc: 28, hit: 0.20, swing: 0.52, slot: "Spearhead", two: 1, note: "The longest reach, straight ahead." },
+    { id: "axe", shapes: ["Axe", "Double axe", "Crescent axe"], name: "Axe", base: 17, units: 3, reach: 2.2, arc: 68, hit: 0.27, swing: 0.64, slot: "Axe head", note: "Short, and it bites." },
+    { id: "bow", shapes: ["Bow", "Longbow", "Horn bow"], name: "Bow", base: 12, units: 2, reach: 24, arc: 4, hit: 0.75, swing: 1.05, slot: "Bow stave", two: 1, ranged: 1, note: "Draw, breathe, let go." },
+    { id: "hammer", shapes: ["Hammer", "Barrel maul", "Beaked hammer"], name: "Hammer", base: 18, units: 4, reach: 2.3, arc: 60, hit: 0.32, swing: 0.72, slot: "Hammer head", two: 1, note: "The hardest blow there is, and the slowest." },
+    { id: "mace", shapes: ["Mace", "Morning star", "Knobbed mace"], name: "Mace", base: 15, units: 3, reach: 2.1, arc: 78, hit: 0.21, swing: 0.48, slot: "Mace head", note: "One hand, close in, and heavy for its size." },
+    { id: "staff", shapes: ["Bo staff", "Knobbed staff", "Shepherd's crook"], name: "Bo staff", base: 12, units: 2, reach: 2.9, arc: 110, hit: 0.17, swing: 0.42, slot: "Staff caps", two: 1, note: "Both ends of it. Quick, and it sweeps wide." }];
+  var START = [2, 2, 2, 0, 0], STALL = [6, 4, 4, 2, 0], PEAK = 4;
+  function clamp2(n) { return Math.max(-2, Math.min(2, n)); }
+  function hit(base, tier, level, skill) { return base * TIER[tier][1] + (Math.max(1, level) - 1) * 3 + Math.max(0, skill); }
+  function crit(player, spirit) { return Math.max(0, Math.min(0.75, player + (spirit ? 0.12 : 0))); }
+  function quote(t, aff, civic) { return Math.max(2, TIER[t][2] - clamp2(aff) - clamp2(civic)); } function sale(t) { return Math.max(1, Math.floor((TIER[t][2] - 4) / 2)); } function open(aff, civic) { return aff > -2 && civic > -2; }
+  // what he has: purse is {gold} (his own, shared with everything else); S is what's kept
+  function Stock(purse, saved) { this.purse = purse; this.S = saved || { bag: START.slice(), stall: STALL.slice(), own: [], n: 1, held: 0 }; }
+  Stock.prototype = {
+    count: function (t) { return this.S.bag[t]; }, get: function (i) { return this.S.own.filter(function (w) { return w.i === i; })[0] || null; }, held: function () { return this.get(this.S.held); },
+    cost: function (k, t, refit) { return refit && refit.t === t ? 0 : Math.max(1, KINDS[k].units); },
+    trade: function (t, buy, shown, aff, civic) {
+      if (!open(aff, civic)) return "This stall is closed to you."; if (buy && t === PEAK) return "Find the rare material in the world."; var p = buy ? quote(t, aff, civic) : sale(t); if (shown !== p) return "The quote changed. Review the new price.";
+      if (buy) { if (!this.S.stall[t] || this.purse.gold < p) return "Sold out or not enough gold."; this.S.stall[t]--; this.purse.gold -= p; this.S.bag[t]++; return "Bought one unit."; } if (!this.S.bag[t]) return "No units to sell."; this.S.bag[t]--; this.purse.gold += p; if (t !== PEAK) this.S.stall[t]++; return "Sold one unit."; },
+    // make one, or (refit) make one over. look: 1 guard, 2 wrap, 4 pommel, and which shape times 8. free: the dream, where nothing costs. → {w} or {why}
+    commit: function (k, t, look, refit, free) { if (refit && (!this.get(refit.i) || refit.u || refit.k !== k)) return { why: "Only a regular weapon you own can be refitted in its own class." }; var c = free ? 0 : this.cost(k, t, refit); if (this.S.bag[t] < c) return { why: "Not enough material. Nothing spent." }; this.S.bag[t] -= c; var w = refit ? this.get(refit.i) : { i: this.S.n++, k: k }; w.t = t; w.l = look; if (!refit) this.S.own.push(w); return { w: w, paid: c }; },
+    grant: function (t, n) { if (n > 0) this.S.bag[t] += n; }, spirit: function () { if (this.S.own.some(function (w) { return w.u === "sword_spirit"; })) return null; var w = { i: this.S.n++, k: 0, t: PEAK, l: 0, u: "sword_spirit" }; this.S.own.push(w); return w; },
+    restock: function () { for (var t = 0; t < 5; t++) this.S.stall[t] = Math.max(this.S.stall[t], STALL[t]); }   // each morning the stall fills again
+  };
+  function name(w) { return w.u ? "Sword of the Spirit" : TIER[w.t][0] + " " + KINDS[w.k].shapes[w.l >> 3 & 3].toLowerCase(); }
+  root.FORGE = { TIER: TIER, KINDS: KINDS, PEAK: PEAK, STALL: STALL, hit: hit, crit: crit, quote: quote, sale: sale, open: open, Stock: Stock, name: name }; if (typeof module !== "undefined") module.exports = { FORGE: root.FORGE };
+})(typeof window !== "undefined" ? window : global);

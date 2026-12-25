@@ -26,7 +26,7 @@
   add(0, "stand", "Farm stand", 3, 2, 40, 0, "Sell what you've grown.", { most: 2 });
   add(0, "mill", "Windmill", 6, 6, 420, 2, "Wheat and barley gathered within 30 m are worth half as much again.", { most: 2, near: 30 });
   add(0, "stable", "Stable", 9, 6, 260, 1, "Your white charger lives here.", { most: 1 });
-  add(0, "smithy", "Smithy", 8, 6, 300, 1, "Walk in. The forge is hot, and the anvil's yours.", { most: 1 }); add(0, "chapel", "Little chapel", 6, 9, 500, 3, "One bell, six pews, and a door that's never locked.", { most: 1 });
+  add(0, "smithy", "Smithy", 8, 6, 300, 1, "Walk in and forge your own weapons. A straw man stands ready.", { most: 1 }); add(0, "chapel", "Little chapel", 6, 9, 500, 3, "One bell, six pews, and a door that's never locked.", { most: 1 });
   add(0, "glasshouse", "Glasshouse", 6, 4, 380, 3, "Everything in the fields within 15 m grows a quarter faster.", { near: 15 });
   add(1, "field", "Field", 5, 5, 15, 0, "Sow it, water it, gather it.", { solid: false, field: 1 });
   add(1, "well", "Well", 2, 2, 60, 0, "Waters every field within 14 m.", { near: 14 }); add(1, "scarecrow", "Scarecrow", 1, 1, 20, 0, "Fields within 14 m give one more. No share for the crows.", { near: 14 });
