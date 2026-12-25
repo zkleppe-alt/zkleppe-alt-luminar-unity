@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
 // Stormgate's lists (the browser's lists.js joust, remade to be winnable: LuminarJoust, LuminarJoustRules). A long sanded
-// run with the striped tilt down its middle; stands either side three tiers high, full of the city in its colours; the
+// run with the striped tilt down its middle, and beside it the ring for the sword duel (LuminarDuel); stands either side three tiers high, full of the city in its colours; the
 // royal box with its canopy at the middle of the tilt; the knights' pavilions at either end; banners all along; the
 // quintain on its post for practice. The herald stands by the near pavilion; the gate back to the city is behind him.
 // Reached from the Training Yard in the Lower City, where Dame Elspeth, the Marshal of the Lists, sends you through.
@@ -15,7 +15,7 @@ public static partial class LuminarSceneBuilder
 {
     public const string ListsScene = "StormgateLists";
 
-    [MenuItem("Luminar/31. Build Stormgate's Lists (the joust)", priority = 31)]
+    [MenuItem("Luminar/31. Build Stormgate's Lists (the joust and the duel)", priority = 31)]
     public static void BuildStormgateLists()
     {
         if (!TmpReady()) return;
@@ -116,6 +116,31 @@ public static partial class LuminarSceneBuilder
         foreach (var r in new[] { me, him }) { var col = r.GetComponent<Collider>(); if (col != null) Object.DestroyImmediate(col); r.transform.SetParent(root, false); }
         var myRig = me.GetComponent<LuminarRig>(); var hisRig = him.GetComponent<LuminarRig>();
 
+        // the ring, west of the pavilions: a round of sand railed about, benches all round it, a gate toward the lists. Its
+        // fighters, swords and shields are LuminarDuel's; Godric, the master-at-arms, stands by the gate
+        Vector3 rc = new Vector3(-34f, 0f, 72f); var ringCrowd = new List<Transform>(); const int Bays = 24; Vector3 Round(float a, float rad, float y) => rc + new Vector3(Mathf.Sin(a) * rad, y, Mathf.Cos(a) * rad);
+        var ringSand = Prim(PrimitiveType.Cylinder, "The Ring", root, rc + new Vector3(0, 0.012f, 0), new Vector3(14.9f, 0.012f, 14.9f), sand); ringSand.isStatic = true;
+        Block("Path to the Ring", root, new Vector3(-16.5f, 0.006f, 72f), new Vector3(20f, 0.012f, 3f), sand, false);
+        for (int i = 0; i < Bays; i++)
+        {
+            float a = i * Mathf.PI * 2f / Bays, deg = a * Mathf.Rad2Deg; bool gate = i == 6, royal = i == 18; var rot = Quaternion.Euler(0, deg, 0); float Wide(float rad) => rad * 2f * Mathf.Tan(Mathf.PI / Bays) + 0.04f;
+            Block("Ring Post", root, Round(a + Mathf.PI / Bays, 7.6f, 0.57f), new Vector3(0.14f, 1.15f, 0.14f), timber, false); if (gate) continue;
+            Block("Ring Rail", root, Round(a, 7.5f, 0.58f), new Vector3(Wide(7.5f), 0.95f, 0.08f), i % 4 == 0 ? red : i % 4 == 2 ? blue : i % 4 == 1 ? goldM : white, true, rot); Block("Ring Rail Top", root, Round(a, 7.5f, 1.08f), new Vector3(Wide(7.5f), 0.09f, 0.14f), timber, false, rot);
+            for (int k = 0; k < 4; k++)
+            {
+                float rad = 9f + k * 1.05f, y = 0.5f + k * 0.55f; Block("Ring Bench", root, Round(a, rad, y / 2f), new Vector3(Wide(rad + 0.5f), y, 1.05f), k % 2 == 0 ? timber : Matte("Lists Timber Pale", new Color(0.56f, 0.42f, 0.26f)), true, rot); if (royal && k < 2) continue; int n = Mathf.FloorToInt(Wide(rad) / 0.85f);
+                for (int j = 0; j < n; j++) { if (rnd.NextDouble() < 0.12) continue; float da = ((j + 0.5f) / n - 0.5f) * Mathf.PI * 2f / Bays * 0.96f; var person = new GameObject("Spectator").transform; person.SetParent(root, false); person.SetPositionAndRotation(Round(a + da, rad, y), Quaternion.Euler(0, deg + 180f, 0)); Prim(PrimitiveType.Cube, "Body", person, person.position + new Vector3(0, 0.3f, 0), new Vector3(0.4f, 0.55f, 0.34f), crowdM[rnd.Next(crowdM.Length)], person.rotation); Prim(PrimitiveType.Sphere, "Head", person, person.position + new Vector3(0, 0.72f, 0), Vector3.one * 0.26f, skin); ringCrowd.Add(person); }
+            }
+            Block("Ring Awning", root, Round(a, 11.4f, 5f), new Vector3(Wide(13f), 0.08f, 4.7f), royal ? blue : i % 2 == 1 ? white : i % 4 == 0 ? red : blue, false, Quaternion.Euler(0, deg, 0) * Quaternion.Euler(-9f, 0, 0)); Block("Awning Pole", root, Round(a + Mathf.PI / Bays, 13.3f, 2.65f), new Vector3(0.14f, 5.3f, 0.14f), timber, false); if (i % 2 == 1) Block("Awning Pole", root, Round(a, 9.3f, 2.35f), new Vector3(0.12f, 4.7f, 0.12f), timber, false);
+            if (i % 3 == 1) { Block("Ring Banner Pole", root, Round(a, 8.3f, 3.2f), new Vector3(0.09f, 6.4f, 0.09f), white, false); Block("Ring Banner", root, Round(a, 8.3f, 5.6f) + rot * new Vector3(0.5f, 0, 0), new Vector3(0.9f, 1.6f, 0.04f), i % 2 == 0 ? red : blue, false, rot); }
+        }
+        Block("Judge's Chair", root, Round(18 * Mathf.PI * 2f / Bays, 10.4f, 1.9f), new Vector3(0.9f, 1.5f, 0.8f), goldM, false, Quaternion.Euler(0, 270f, 0));
+        var duelMe = SurfHero("You (duelling)", false); var duelHim = Npc("Your Opponent (duelling)", Vector3.zero, null, 1f, "knight"); foreach (var q in new[] { duelMe, duelHim }) { var col = q.GetComponent<Collider>(); if (col != null) Object.DestroyImmediate(col); q.transform.SetParent(root, false); }
+        var duel = new GameObject("The Duel").AddComponent<LuminarDuel>(); duel.transform.SetParent(root, false); duel.transform.position = rc + new Vector3(0, 0.024f, 0); duel.myRig = duelMe.GetComponent<LuminarRig>(); duel.foeRig = duelHim.GetComponent<LuminarRig>(); duel.crowd = ringCrowd.ToArray();
+        var godric = Npc("Godric, Master-at-Arms", new Vector3(-18.4f, 0, 74.6f), null, 1f, "soldier"); godric.transform.SetParent(root, true); godric.transform.rotation = Quaternion.Euler(0, 100f, 0);
+        var gTalk = new GameObject("Talk"); gTalk.transform.SetParent(godric.transform, false); var gp = gTalk.AddComponent<LuminarUsePoint>(); gp.action = LuminarUsePoint.ActionKind.Talk; gp.label = "Godric, Master-at-Arms (the duel)"; gp.reach = 2.6f; gp.lines = new[] { "This is the ring." }; gp.custom = duel;
+        var after = new GameObject("After the Duel"); after.transform.SetParent(root, false); after.transform.SetPositionAndRotation(new Vector3(-16.6f, 0.05f, 73.4f), Quaternion.Euler(0, 300f, 0)); duel.knightReturn = after.transform;
+
         // the herald, the way back to the city, the knight
         var herald = Npc("The Herald", new Vector3(-6f, 0, 71f), null, 1f, "soldier"); herald.transform.SetParent(root, true); herald.transform.rotation = Quaternion.Euler(0, 150f, 0);
         Prim(PrimitiveType.Cylinder, "Herald's Trumpet", herald.transform, herald.transform.position + new Vector3(0.25f, 1.35f, -0.2f), new Vector3(0.05f, 0.35f, 0.05f), goldM, Quaternion.Euler(70, 0, 0));
@@ -138,12 +163,12 @@ public static partial class LuminarSceneBuilder
         knight.enemy = null; knight.showDebugHud = false;
         var interactor = knight.gameObject.AddComponent<LuminarInteractor>(); interactor.walls = 1 << cWall; knight.interactions = interactor;
         Wire(knight, new List<LuminarClaw>(), cWall); knight.enemy = null;
-        interactor.points = new[] { hp, exit };
+        interactor.points = new[] { hp, gp, exit };
         new GameObject("Luminar Game (save)").AddComponent<LuminarGame>();
         BuildHud(knight, interactor, null);
         var place = root.gameObject.AddComponent<LuminarPlace>(); place.placeName = "The Lists of Stormgate"; place.radius = 110f;
         Save(scene, ListsScene);
-        Debug.Log("[Luminar] Stormgate's lists built: the tilt, the stands, the royal box, the quintain, the herald and the joust.");
+        Debug.Log("[Luminar] Stormgate's lists built: the tilt, the stands, the royal box, the quintain, the herald and the joust, and the ring with Godric and the duel.");
     }
 
     public const string ListsGateWorld = "The Lists Gate (Stormgate)";

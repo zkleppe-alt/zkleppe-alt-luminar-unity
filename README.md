@@ -1332,6 +1332,37 @@ An expert puts the Champion in the sand two times in three.
 
 **Rebuild:** menu 31 builds the lists; menu 6 puts Dame Elspeth in the Training Yard.
 
+## The sword duel: the ring at Stormgate's lists (`LuminarDuel`, `LuminarDuelRules`, menu 31)
+
+One against one, on foot, blunted swords, best of three falls. The ring is west of the pavilions in the lists scene; Godric, the Master-at-Arms, stands at its gate. The same rules play on a phone in `Web/duel` (the two agree to six decimals over 200 bouts).
+
+**Everything goes by three lines:** high, level and low.
+
+- **Cut:** press the left mouse button and flick up, across or down (or the arrow keys, or the right stick). If his shield is on that line it's turned, and he may answer quickly; if not, it lands, and up to three flow together, the third the hardest.
+- **Guard:** hold W (high), A or D (level) or S (low), or the left stick that way.
+- **Parry:** press the guard (or move it) in the last 0.26 s, when the mark over his head turns gold. He's thrown wide open. A shield already held there only blocks.
+- **Step back:** Space (A). The only answer to a crushing blow (the red mark), which leaves him off balance.
+- **Breath:** the blue bar. Cuts, blocks and steps spend it; without it your cuts are slow and soft. His runs out too.
+
+**Opponents:** Godric (practice, one lesson at a time), Squire Aldous (cautious), Brannoc the Red (wild, soon out of breath), Lady Isolde (feints: her line changes part way) and Ser Lionel, the King's Champion. Rewards: 20/40/70/150 gold and 30/50/70/120 XP the first time, a third after. Beating Ser Lionel sets `duel:champion`.
+
+**The career:** three stars each (win; win without losing a fall; win with five parries), ranks, four swords, and six crests for your shield, in the colours you fly at the joust. Flags: `duel:beat:<n>`, `duel:star:<n>:<0..2>`, `duel:sword=<i>`, `duel:crest=<i>`.
+
+**What it's made of:** `LuminarDuelist` poses each fighter from the rules: planted feet that step when he moves on from them, a shield held on its line, a sword arm carried through each cut (`LuminarRig.Pose.Duel`). "Steel and Courtesy" and the blades are made by `Tools/audio/duel.py` (`LuminarDuelSound`).
+
+**Checked by playing it out** 500 times per opponent with model players (percentage won):
+
+| Player | Aldous | Brannoc | Isolde | Lionel |
+|---|---|---|---|---|
+| Swinging at anything | 2% | 0% | 0% | 0% |
+| A first-timer | 98% | 65% | 6% | 0% |
+| Getting the hang of it | 100% | 100% | 87% | 57% |
+| Good | 100% | 100% | 100% | 100% |
+
+**Rebuild:** menu 31.
+
+`Web/nozoom.js` keeps the phone games from zooming on an iPhone (Safari reads two thumbs as a pinch). Every page in `Web` loads it.
+
 ## Ironhold Keep's war table: Lumenfyre (in place of Vanquish)
 
 Zak's call: the browser's war table (Vanquish, a friend's game) becomes a Lumenfyre table, on a plainer board than Stormgate's will be.
@@ -1458,7 +1489,7 @@ Checked against both on Dec 24, 2026. The world, the ten towns, every dungeon, n
 - **Pastimes and mini-games:**
   - the lyre's songwriter and songbook (the lyre and the bard's hymns are in); snares (the campfire, the hunt and cooking are in);
   - Stormgate's Lumenfyre pavilion and the Lumenfyre Cup (the game is at every inn and Ironhold's war table now);
-  - the lists' other contests (duel, melee, the Grand Tournament; the joust, the steeplechase and the surf's first stage are in).
+  - the lists' other contests (melee, the Grand Tournament; the joust, the duel, the steeplechase and the surf's first stage are in).
 - **The Tower School:** Mario's lessons (Greek, Church History) and the Spear of Phineas; the full Bible reader, the library and codex.
 - **The after-game:**
   - Sir Aldric at home; the Demon Hunt, the bounties and the Pretender King;

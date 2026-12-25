@@ -9,7 +9,7 @@ using UnityEngine;
 //   swings a limb toward the body's right.
 public sealed class LuminarRig : MonoBehaviour
 {
-    public enum Pose { Stand, Sit, SitGround, Lie, Work, Ride, Surf, Paddle, Tumble }   // Ride: astride a horse (the joust's riders), lance couched under the right arm
+    public enum Pose { Stand, Sit, SitGround, Lie, Work, Ride, Surf, Paddle, Tumble, Duel }   // Ride: astride a horse (the joust's riders), lance couched under the right arm
     public Pose pose = Pose.Stand;          // villagers: what they do when they're not walking
     public float seatHeight = 0.45f;
     public bool elder;                      // a stoop and a shorter step
@@ -159,6 +159,7 @@ public sealed class LuminarRig : MonoBehaviour
     {
         if (pose == Pose.Ride) { RideFolk(); return; }
         if (pose == Pose.Tumble) { TumbleFolk(); return; }
+        if (pose == Pose.Duel) { DuelFolk(speed); return; }
         if (pose == Pose.Surf) { SurfFolk(); return; }
         if (pose == Pose.Paddle) { PaddleFolk(); return; }
         if (speed > 0.25f) { Locomotion(speed, dt, false); CapeFollow(speed); return; }
@@ -393,6 +394,14 @@ public sealed class LuminarRig : MonoBehaviour
         float f = flail, s = Mathf.Sin(t * 13f) * 22f * f; hipsPosTgt = hipsRest;
         Set(B.ArmL, -60f * f, 0f, -30f - s); Set(B.ArmR, -60f * f, 0f, 30f - s); Set(B.ForeL, -25f); Set(B.ForeR, -25f); Set(B.Spine, -10f * f);
         Set(B.ThighL, -30f * f - 6f + s, 0f, -10f); Set(B.ThighR, -46f * f - 14f - s, 0f, 10f); Set(B.ShinL, 40f * f + 10f); Set(B.ShinR, 50f * f + 24f);
+    }
+
+    // sword in hand in the ring: only the trunk is set here; LuminarDuelist plants the feet and carries the arms (after)
+    [System.NonSerialized] public float duelLean, duelTwist, duelCrouch, duelNod;   // degrees forward; degrees, his left +; metres; degrees the head is knocked back
+    void DuelFolk(float speed)
+    {
+        float turn = -duelTwist; hipsPosTgt = hipsRest + new Vector3(0, -duelCrouch, 0); hipsRotTgt = Quaternion.Euler(duelLean * 0.2f, 14f + turn * 0.25f, 0);
+        Set(B.Spine, duelLean * 0.45f, -8f + turn * 0.4f); Set(B.Chest, duelLean * 0.35f, -6f + turn * 0.35f); Set(B.Head, -duelLean * 0.8f - duelNod, -turn * 0.85f); CapeFollow(speed); snap = true;
     }
 
     // on a surfboard: side-on, knees bent, arms out for balance (crouch deepens it: stalling, in the barrel); and lying on

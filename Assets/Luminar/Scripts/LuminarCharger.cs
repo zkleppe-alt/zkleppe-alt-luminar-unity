@@ -55,16 +55,16 @@ public sealed class LuminarCharger
 
     static int Rgb(string h) { var c = Hex(h); return Mathf.RoundToInt(c.r * 255) << 16 | Mathf.RoundToInt(c.g * 255) << 8 | Mathf.RoundToInt(c.b * 255); }
     // a heater shield: curved, quartered in his colours, a gold rim and boss; its face looks along its +z
-    public static GameObject Shield(Transform under, string a, string b)
+    public static GameObject Shield(Transform under, string a, string b, bool plain = false)   // plain: one colour and no boss, for the duel's crests
     {
         const float W = 0.33f, H = 0.42f; const int n = 12; var v = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>(); Vector2 A = LuminarHuntArt.Uv(Hex(a)), B = LuminarHuntArt.Uv(Hex(b)), G = LuminarHuntArt.Uv(Hex("#d8b24a")); LuminarHuntArt.Settle();
         Vector3 At(float x, float y) { float half = y > -0.1f ? W : W * Mathf.Pow(Mathf.Max(0f, 1f - Mathf.Pow((-0.1f - y) / 0.9f, 1.7f)), 0.8f); return new Vector3(x * half, y * H, 0.07f * (1f - x * x)); }
         for (int i = 0; i < n; i++) for (int j = 0; j < n; j++)
         {
-            float x0 = i / (float)n * 2 - 1, x1 = (i + 1f) / n * 2 - 1, y0 = j / (float)n * 2 - 1, y1 = (j + 1f) / n * 2 - 1; bool edge = Mathf.Max(Mathf.Abs(x0 + x1) / 2, Mathf.Abs(y0 + y1) / 2) > 0.88f; Vector2 c = edge ? G : Mathf.Abs(x0 + x1) < 0.34f || Mathf.Abs(y0 + y1 - 0.4f) < 0.3f ? B : A;
+            float x0 = i / (float)n * 2 - 1, x1 = (i + 1f) / n * 2 - 1, y0 = j / (float)n * 2 - 1, y1 = (j + 1f) / n * 2 - 1; bool edge = Mathf.Max(Mathf.Abs(x0 + x1) / 2, Mathf.Abs(y0 + y1) / 2) > 0.88f; Vector2 c = edge ? G : !plain && (Mathf.Abs(x0 + x1) < 0.34f || Mathf.Abs(y0 + y1 - 0.4f) < 0.3f) ? B : A;
             for (int back = 0; back < 2; back++) { int s = v.Count; v.Add(At(x0, y0)); v.Add(At(x1, y0)); v.Add(At(x0, y1)); v.Add(At(x1, y1)); for (int k = 0; k < 4; k++) uv.Add(c); if (back == 0) t.AddRange(new[] { s, s + 1, s + 2, s + 1, s + 3, s + 2 }); else t.AddRange(new[] { s, s + 2, s + 1, s + 1, s + 2, s + 3 }); }
         }
-        var m = new Mesh { name = "Shield", vertices = v.ToArray(), uv = uv.ToArray(), triangles = t.ToArray() }; m.RecalculateNormals(); m.RecalculateBounds(); var g = LuminarHuntArt.Put("Shield", under, m); LuminarHuntArt.Put("Boss", g.transform, new LuminarHuntArt.Shape().Ball(0xffe08a, new Vector3(0, 0, 0.075f), new Vector3(0.12f, 0.12f, 0.05f)).Mesh("Boss")); return g;
+        var m = new Mesh { name = "Shield", vertices = v.ToArray(), uv = uv.ToArray(), triangles = t.ToArray() }; m.RecalculateNormals(); m.RecalculateBounds(); var g = LuminarHuntArt.Put("Shield", under, m); if (!plain) LuminarHuntArt.Put("Boss", g.transform, new LuminarHuntArt.Shape().Ball(0xffe08a, new Vector3(0, 0, 0.075f), new Vector3(0.12f, 0.12f, 0.05f)).Mesh("Boss")); return g;
     }
     // a lance along +z from the hand: grip, steel guard, the striped shaft and its crown; and what's left when it breaks
     public const float LanceLength = 2.75f;
