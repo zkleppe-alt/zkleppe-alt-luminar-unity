@@ -319,7 +319,7 @@ public class LuminarSurfRules
         if (p.stallHeld) { inHold += dt; if (inHold > 1.5f) { Results(); return; } } else inHold = 0f;   // come in: hold STALL a moment (in a heat: the rest of it goes on without you)
         Nearest = null; float nd = 1e9f;
         foreach (var w in waves) { if (w.dead || w.fade < 0.5f) continue; float z = w.crestZ - pz; if (z > -2f && z < nd) { nd = z; Nearest = w; } }
-        if (tumble > 0f) { tumble -= dt; pz -= 4f * dt; pspeed = 0f; return; }   // under the whitewater: tumbled shoreward
+        if (tumble > 0f) { tumble -= dt; pz -= 3f * dt; pspeed = 0f; return; }   // under the whitewater: tumbled shoreward
         // a duck-dive: tap STALL heading out, just before the whitewater reaches you, and push under it
         if (duckT > 0f) duckT -= dt;
         if (p.stall && Math.Cos(heading) > 0.4f) duckT = 0.8f;
@@ -344,7 +344,7 @@ public class LuminarSurfRules
             {
                 w.tumbledYou = true;
                 if (duckT > 0f) { Call("DUCK DIVE", "#bfe8ff"); pspeed *= 0.6f; continue; }
-                tumble = 1.8f; Call("CAUGHT INSIDE!", "#e0563a"); return;
+                tumble = 1.3f; Call("CAUGHT INSIDE!", "#e0563a"); return;
             }
             float shore = -(float)Math.Cos(heading) * pspeed;   // speed toward the beach
             if (w.g > 0.85f && relX > -2.5f && relX < 16f && z > w.F * 0.1f && z < w.F * 0.8f && shore >= 2.4f && -Math.Cos(heading) > 0.55f)

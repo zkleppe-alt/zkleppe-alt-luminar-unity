@@ -1,0 +1,11 @@
+# Luminar Surf — the browser test build
+
+A phone-playable test of the Unity surf sim (stages 1–4: sets and paddling, the board, the trick list, the contests).
+`rules.js` is a line-for-line port of `Assets/Luminar/Scripts/LuminarSurfRules.cs`: change one, change the other.
+`index.html` draws it with three.js (r128, from cdnjs) and adds touch controls.
+
+Play it: https://raw.githack.com/zkleppe-alt/zkleppe-alt-luminar-unity/main/Web/surf/index.html
+(add `?auto=1` to watch the test bot surf).
+
+Turn the phone sideways. Left thumb anywhere on the left half is the stick; the four buttons are RIDE, STALL, GRAB, TRICK.
+The menu has the how-to. Progress (champion trophies, best scores) is kept in the browser.
