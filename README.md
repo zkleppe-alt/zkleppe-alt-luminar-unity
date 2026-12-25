@@ -1151,6 +1151,9 @@ regenerated for the three new beach landmarks).
   `LuminarSurf`; `spring`, `cameraTick` on the web), and holds nearly square on until he's picked a side (`R.chose`). The wave opens
   gently (`Run`), so there are about 1.6 s after it breaks to go the other way. Waiting for a rider, the lip heaves (`LipClock`); it
   used to freeze. Lefts and rights are named as surfers do, facing the beach: `dir` +1 (right on screen) is a left (`GoingName`).
+- **A live wave (Dec 25):** while he rides, the water runs up the face and over the lip (`flow`), his wake with it; hands off he draws
+  easy lines. More than 17 m ahead of the curl for 2.6 s loses the wave, STALL on an open face for 2.8 s stalls out, and digging in
+  as the barrel shuts wipes him out; each is warned first (`farT`, `slowT`, SHE'S CLOSING).
 - **Sound (Dec 25):** all our own, made from scratch by `python3 Tools/audio/songs.py` (`band.c` is the instruments, `songs.py` the
   tunes as notes and the sea): six tunes for lute, recorder, shawm, hurdy-gurdy and drums (surf, punk, reggae, rock, ska, and a
   quiet one), the sea's loops and the splashes. `LuminarSurfSound` mixes them from what the game's doing (`Web/surf/sound.js` is the

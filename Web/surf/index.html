@@ -100,7 +100,8 @@
     <b>Speed:</b> it comes from going <b>down</b> the face, staying close to the curl, and holding <b>JUMP</b> to crouch on the way down. Climbing, hard turns and STALL use it up.<br>
     <b>Jump:</b> once you're up, RIDE becomes <b>JUMP</b>. Hold it going down for speed, aim up, let go near the lip to fly. In the air it's <b>SPIN</b>. <b>GRAB</b> + stick: Indy, Mute, Lien, Stalefish, Tail. <b>TRICK</b> + stick, early: Alley-oop, Rodeo, Superman, flips.<br>
     <b>Floater:</b> ride up to the lip by the curl and hold up; steer down to land.<br>
-    <b>Barrels:</b> on a hollow wave pull the stick back (or hold <b>STALL</b>) near the curl and the lip throws right over you. Back = deeper, down the line = drive for the exit, hands off = hold your line. When she pinches shut she spits you out: full points, or half if you were still digging in deep.<br>
+    <b>Barrels:</b> on a hollow wave pull the stick back (or hold <b>STALL</b>) near the curl and the lip throws right over you. Back = deeper, down the line = drive for the exit, hands off = hold your line. Watch for <b>SHE'S CLOSING</b>: let go or drive out and she spits you into the open. Still digging in deep when she shuts, and you go down with her.<br>
+    <b>Staying on:</b> keep near the curl. Run too far out in front and you lose the wave; hold STALL too long and she runs you over. You get a warning both times.<br>
     <b>On the wave:</b> TRICK at the lip: lip tricks. Hold TRICK: hang ten. GRAB in a hard carve: rail grab.<br>
     <b>Special</b> (gold bar full): GRAB + TRICK together. ✝ On Wings of Eagles, ✝ The Red Sea Parts, ✝ Walking on Water.<br>
     <b>Your board's own move</b> (gold bar <b>full</b>): a gold button lights up. Tap it, and it uses the whole bar. Save it for a good wave: every board has a different one.<br>
@@ -124,7 +125,7 @@
 </div><button class="go" id="shDone">That's the one</button></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="rules.js?v=17"></script>
+<script src="rules.js?v=18"></script>
 <script src="boards.js?v=2"></script>
 <script src="prizes.js?v=1"></script>
 <script src="sound.js?v=1"></script>
@@ -216,7 +217,7 @@
     for (i = 0; i < 16; i++) { var a = 2 + Math.floor(Math.random() * 13), b = 2 + Math.floor(Math.random() * 13); w.push([a * (Math.random() < 0.5 ? -1 : 1), b, Math.random() * 6.3, 1 / Math.sqrt(a * a + b * b)]); }
     for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
       var v = 0; for (i = 0; i < w.length; i++) v += (1 - 2 * Math.abs(Math.sin((w[i][0] * x + w[i][1] * y) * k * 0.5 * 2 + w[i][2]))) * w[i][3];
-      v = Math.max(0, Math.min(255, 226 + v * 34)); i = (y * N + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255;
+      v = Math.max(0, Math.min(255, 208 + v * 58)); i = (y * N + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255;
     }
     g.putImageData(im, 0, 0); var t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
@@ -540,6 +541,9 @@
   function seaNormal(X, Z) { var e = 0.25, n = new THREE.Vector3(-(S.seaHeight(X + e, Z) - S.seaHeight(X - e, Z)) / (2 * e), 1, -(S.seaHeight(X, Z + e) - S.seaHeight(X, Z - e)) / (2 * e)); n.normalize(); n.z = -n.z; return n; }
   function bez(a, b, c, d, u) { var m = 1 - u; return m * m * m * a + 3 * m * m * u * b + 3 * m * u * u * c + u * u * u * d; }
   // the water's colour at a spot on a wave: darker in the trough, lit through near the lip, drawn-up streaks on the face, foam
+  // The wave is always running in under the water, so the water's always running up the wave: from the flat, up the face and over the
+  // lip. "flow" is how far it's run (the wave itself hardly moves in the scene; this is what makes it live).
+  var flow = 0, flowV = 0;
   var tint = { r: 0, g: 0, b: 0, foam: 0 };
   function wash(w, other, x, rz) {   // the foam on one shoulder, x from its own curl
     var L = SR.tubeLen(w, other), back = 0.8 - L - x, f = 0, R = SR.lipROf(w, x) * lipVis(w, other);
@@ -552,7 +556,8 @@
     var shade = 0.74 + 0.32 * Math.min(1, h / 3.5), glow = 0, foam = 0, t = S.t;
     if (w) {
       var q = rz >= 0 ? Math.max(0, 1 - rz / w.F) : Math.max(0, 1 + rz / 5), st = SR.steepAt(w, rx), wx = w.dir * rx + w.curlX(), wz = w.crestZ - rz;
-      shade += 0.035 * Math.min(1, h) * Math.sin(wx * 1.9 + 1.4 * Math.sin(wz * 0.5));
+      var fz = wz - flow, run = Math.sin(wx * 1.35 + 1.5 * Math.sin(fz * 0.42)) * Math.sin(fz * 1.25 + 1.3 * Math.sin(wx * 0.55)); shade += 0.1 * Math.min(1, h * 1.5) * run;
+      var fleck = w.broken && rz > -1 ? 0.5 * Math.max(0, run - 0.62) / 0.38 * Math.min(1, h) * Math.max(0, 1 - Math.max(0, rx) / 26) : 0;   // scraps of foam, carried up with it
       glow = Math.min(0.8, q * q * (0.2 + 0.55 * st) * Math.min(1, h / 1.5));
       if (w.broken) {
         var k = SR.side(w, rx); foam = (k > 0 ? wash(w, false, rx, rz) * k : 0) + (k < 1 ? wash(w, true, -rx - w.span(), rz) * (1 - k) : 0);
@@ -561,14 +566,14 @@
         foam *= foam > 0.75 ? 0.86 + 0.14 * lace : 0.45 + 0.55 * lace;
         if (rz < -2 && rx < 0 && rx > -w.span()) foam = Math.max(foam, 0.5 * lace * Math.max(0, 1 + (rz + 2) / 14));
       } else if (w.g > 0.75) foam = 0.45 * (w.g - 0.75) / 0.25 * Math.max(0, 1 - Math.abs(rz) / 0.5) * Math.max(0, 1 - Math.abs(rx) / 14);
-      foam *= w.fade;
+      foam = Math.max(foam, fleck) * w.fade;
       // round a barrel the water's drawn up in bright streaks that run along the tube
-      if (w.broken && rx < 7 && rz >= 0) { var tb1 = SR.lipOpenOf(w) * Math.min(1, (7 - rx) / 5) * (rx > -14 ? 1 : 0); if (tb1 > 0.05) { var sk = Math.sin(q * 21 - wx * w.dir * 0.75 + 1.3 * Math.sin(q * 6 + wx * 0.31)); sk = Math.max(0, sk); glow = Math.min(0.95, glow + tb1 * 0.5 * sk * sk); foam = Math.max(foam, tb1 * 0.42 * Math.pow(sk, 5) * Math.min(1, q * 4)); } }
+      if (w.broken && rx < 7 && rz >= 0) { var tb1 = SR.lipOpenOf(w) * Math.min(1, (7 - rx) / 5) * (rx > -14 ? 1 : 0); if (tb1 > 0.05) { var sk = Math.sin(q * 21 - wx * w.dir * 0.75 - S.t * 3.2 + 1.3 * Math.sin(q * 6 + wx * 0.31)); sk = Math.max(0, sk); glow = Math.min(0.95, glow + tb1 * 0.5 * sk * sk); foam = Math.max(foam, tb1 * 0.42 * Math.pow(sk, 5) * Math.min(1, q * 4)); } }
     }
     tint.r = (seaCol.r * shade * (1 - glow) + lipCol.r * 0.95 * glow) * (1 - foam) + 0.9 * foam; tint.g = (seaCol.g * shade * (1 - glow) + lipCol.g * 0.95 * glow) * (1 - foam) + 0.93 * foam; tint.b = (seaCol.b * shade * (1 - glow) + lipCol.b * 0.95 * glow) * (1 - foam) + 0.95 * foam; tint.foam = foam;
   }
   function lipVis(w, other) { return (!other && w === S.W && S.partT > 0) ? 1 : Math.max(SR.lipOpenOf(w, other), w.broken ? 0.16 * w.fade * Math.min(1, w.tb / 1.5) : 0); }   // a soft wave only spills
-  function put(m, k, x, y, z, v) { m.p[k] = x; m.p[k + 1] = y; m.p[k + 2] = -z; m.c[k] = tint.r; m.c[k + 1] = tint.g; m.c[k + 2] = tint.b; var u = k / 3 * 2; m.uv[u] = x * 0.05 + z * 0.013; m.uv[u + 1] = v === undefined ? z * 0.05 - x * 0.011 : v; }
+  function put(m, k, x, y, z, v) { m.p[k] = x; m.p[k + 1] = y; m.p[k + 2] = -z; m.c[k] = tint.r; m.c[k + 1] = tint.g; m.c[k + 2] = tint.b; var u = k / 3 * 2; m.uv[u] = x * 0.05 + (z - flow) * 0.013; m.uv[u + 1] = v === undefined ? (z - flow) * 0.05 - x * 0.011 : v; }
   function done(m) { m.g.attributes.position.needsUpdate = true; m.g.attributes.color.needsUpdate = true; m.g.attributes.uv.needsUpdate = true; m.g.computeVertexNormals(); m.m.visible = true; }
   function shapeSea(fx, fz, near) {
     var ox = Math.round(fx / STEP) * STEP - NX * STEP * 0.5, oz = Math.round(fz / STEP) * STEP - NZ * STEP * 0.42, k = 0, i, j, q, w;
@@ -612,7 +617,7 @@
   function orient(root, fwd, up, k) { fwd = fwd.clone().addScaledVector(up, -fwd.dot(up)).normalize(); tmpR.crossVectors(up, fwd).normalize(); mtx.makeBasis(tmpR, up, fwd); qa.setFromRotationMatrix(mtx); root.quaternion.slerp(qa, k); }
   var lastTh = 0;
   function draw(dt) {
-    var ph = S.phase, w = S.W, focus;
+    var ph = S.phase, w = S.W, focus; flowV += ((w && ph !== "paddle" && ph !== "results" ? 5 : 0) - flowV) * Math.min(1, dt * 2); flow += flowV * dt;
     if (w && ph !== "paddle" && ph !== "results") focus = C(w, ph === "wipe" ? S.fallX : S.x, 0, ph === "wipe" ? S.fallZ : S.ZOf(S.s)); else focus = U(S.px, 0, S.pz);
     var fz = -focus.z, near = S.waves.filter(function (v) { return !v.dead && v.fade > 0.02 && v.hush < 0.98; }).sort(function (u, v) { return (u === w ? -99 : Math.abs(u.crestZ - fz)) - (v === w ? -99 : Math.abs(v.crestZ - fz)); }).slice(0, skins.length);
     shapeSea(focus.x, fz, near);
@@ -660,7 +665,7 @@
   var wakeR = ribbon(lace(3, true)), fanR = ribbon(lace(8, false));
   function wakeTick(dt) {
     var w = S.W, on = w && S.phase === "ride", i, q, k; wkT += dt;
-    for (i = wkPts.length - 1; i >= 0; i--) { wkPts[i].t += dt; if (wkPts[i].t > 2.3 || wkPts[i].w !== w) wkPts.splice(i, 1); }
+    for (i = wkPts.length - 1; i >= 0; i--) { wkPts[i].t += dt; wkPts[i].Z += flowV * dt; if (wkPts[i].t > 2.3 || wkPts[i].w !== w) wkPts.splice(i, 1); }
     if (on && (wkT > 0.028 || !wkPts.length)) {
       wkT = 0; var hx = w.dir * Math.cos(S.th), hz = Math.sin(S.th), z = w.crestZ - S.ZOf(S.s) + S.off[2], T = me.board.userData.shape.len - me.board.userData.shape.N, wet = !S.air && S.tube <= 0.05, hard = Math.max(0, Math.abs(S.rail) - 0.22) / 0.6;
       wkPts.unshift({ X: w.curlX() + w.dir * S.x + S.off[0] - hx * T * 0.6, Z: z - hz * T * 0.6 * 0.7, nx: -hz, nz: hx, t: 0, w: w, wet: wet ? Math.min(1, S.v / 7) : 0, d: (wkPts.length ? wkPts[0].d : 0) + S.v * 0.03, fan: wet && S.v > 5 ? hard * Math.min(1.25, S.v / 10) : 0, out: -(S.rail >= 0 ? 1 : -1) * w.dir });
@@ -915,7 +920,7 @@
       tip = S.sigOn() ? "" : S.sigReady() && !store("surf:sig:" + S.bd.key) ? "<b style='color:#ffd75a'>your board's own move is ready:</b> tap the gold " + S.sig().button + " button" : S.air ? "tap <b>SPIN</b> · GRAB or TRICK + stick" : S.tube > 0 ? (S.dragon ? "<b style='color:#ffd75a'>⚔ stay in to deal more</b> — " : "<b style='color:#8ef0ff'>COVERED</b> — ") + "STALL or stick back: deeper · stick down the line: out"
         : S.floatT > 0 ? "<b>FLOATING</b> — steer down to land it" : S.hangT > 0 ? "<b>ON THE NOSE</b> — let go of TRICK to step back"
         : S.loading ? (S.s > 0.6 && S.th > 0 ? "<b style='color:#fff2c8'>LET GO — JUMP!</b>" : S.load < 1.4 ? "<b>picking up speed…</b> now aim up at the lip" : "aim up and let go to jump")
-        : S.x > 17 && S.W && S.W.broken ? "<b style='color:#ffd27a'>way out ahead!</b> stick back toward the curl" + (S.W.hollow ? ", then keep it back (or STALL) for the barrel" : "")
+        : S.x > 17 && S.W && S.W.broken ? "<b style='color:#ffd27a'>too far out!</b> stick back toward the curl, or you'll lose the wave"
         : S.v < 5.2 && S.W.tb > 2.5 ? "<b style='color:#ffd27a'>slow?</b> aim down the face and hold JUMP" : S.wavesRidden <= 3 ? "down the face for speed (hold JUMP for more) · up to the lip · let go to jump" : "";
     }
     if (S.phase !== "pop") { barEl.firstChild.style.left = "0"; }

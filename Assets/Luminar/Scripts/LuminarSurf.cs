@@ -168,6 +168,7 @@ public sealed class LuminarSurf : MonoBehaviour
         if (R.callSerial != seenCall) { seenCall = R.callSerial; call = R.free ? System.Text.RegularExpressions.Regex.Replace(R.lastCall, @"( \+\d+( ×\d+)?| — lost \d+)$", "") : R.lastCall; ColorUtility.TryParseHtmlString(R.lastCallCol, out callCol); callUntil = Time.unscaledTime + 1.4f; }
         if (R.phase == S.Phase.Results && !awarded) Award();
         if (done) Leave();
+        flowV += ((R.W != null && R.phase != S.Phase.Paddle && R.phase != S.Phase.Results ? 5f : 0f) - flowV) * Mathf.Min(1f, dt * 2f); flow += flowV * dt;
         if (sound == null) sound = new GameObject("Surf Sound").AddComponent<LuminarSurfSound>(); sound.Tick(R, dt);
         Draw(Mathf.Min(dt, 0.05f));
     }
@@ -304,13 +305,17 @@ public sealed class LuminarSurf : MonoBehaviour
     }
     // the water at a spot on a wave: darker in the trough, lit through near the lip, ripples that stay put in the sea while the
     // wave runs through them, and foam (lacy where it's spreading, left lying on the water behind)
+    // The wave is always running in under the water, so the water's always running up the wave: from the flat, up the face and over
+    // the lip. "flow" is how far it's run (the wave itself hardly moves in the scene; this is what makes it live).
+    float flow, flowV;
     Vector2 Water(S.Wave w, float rx, float rz, float h)
     {
         float shade = 0.74f + 0.32f * Mathf.Min(1f, h / 3.5f), glow = 0f, foam = 0f, t = R.t;
         if (w != null)
         {
             float q = rz >= 0f ? Mathf.Max(0f, 1f - rz / w.F) : Mathf.Max(0f, 1f + rz / 5f), st = S.SteepAt(w, rx), wx = w.dir * rx + w.CurlX, wz = w.crestZ - rz;
-            shade += Mathf.Min(1f, h) * (0.04f * Mathf.Sin(wx * 1.9f + 1.4f * Mathf.Sin(wz * 0.5f)) + 0.03f * Mathf.Sin(wx * 4.7f + wz * 1.3f));
+            float fz = wz - flow, run = Mathf.Sin(wx * 1.35f + 1.5f * Mathf.Sin(fz * 0.42f)) * Mathf.Sin(fz * 1.25f + 1.3f * Mathf.Sin(wx * 0.55f)); shade += Mathf.Min(1f, h * 1.5f) * (0.13f * run + 0.03f * Mathf.Sin(wx * 4.7f + fz * 1.3f));
+            float fleck = w.broken && rz > -1f ? 0.5f * Mathf.Max(0f, run - 0.62f) / 0.38f * Mathf.Min(1f, h) * Mathf.Max(0f, 1f - Mathf.Max(0f, rx) / 26f) : 0f;   // scraps of foam, carried up with it
             glow = Mathf.Min(0.8f, q * q * (0.2f + 0.55f * st) * Mathf.Min(1f, h / 1.5f));
             if (w.broken)
             {
@@ -320,12 +325,12 @@ public sealed class LuminarSurf : MonoBehaviour
                 if (rz < -2f && rx < 0f && rx > -w.Span) foam = Mathf.Max(foam, 0.5f * lace * Mathf.Max(0f, 1f + (rz + 2f) / 14f));
             }
             else if (w.g > 0.75f) foam = 0.45f * (w.g - 0.75f) / 0.25f * Mathf.Max(0f, 1f - Mathf.Abs(rz) / 0.5f) * Mathf.Max(0f, 1f - Mathf.Abs(rx) / 14f);
-            foam *= w.fade;
+            foam = Mathf.Max(foam, fleck) * w.fade;
             // round a barrel the water's drawn up in bright streaks that run along the tube
             if (w.broken && rx < 7f && rx > -14f && rz >= 0f)
             {
                 float tb = S.LipOpenOf(w) * Mathf.Min(1f, (7f - rx) / 5f);
-                if (tb > 0.05f) { float sk = Mathf.Max(0f, Mathf.Sin(q * 21f - wx * w.dir * 0.75f + 1.3f * Mathf.Sin(q * 6f + wx * 0.31f))); glow = Mathf.Min(0.95f, glow + tb * 0.5f * sk * sk); foam = Mathf.Max(foam, tb * 0.42f * Mathf.Pow(sk, 5f) * Mathf.Min(1f, q * 4f)); }
+                if (tb > 0.05f) { float sk = Mathf.Max(0f, Mathf.Sin(q * 21f - wx * w.dir * 0.75f - t * 3.2f + 1.3f * Mathf.Sin(q * 6f + wx * 0.31f))); glow = Mathf.Min(0.95f, glow + tb * 0.5f * sk * sk); foam = Mathf.Max(foam, tb * 0.42f * Mathf.Pow(sk, 5f) * Mathf.Min(1f, q * 4f)); }
             }
         }
         return new Vector2(Mathf.Clamp01(foam), Mathf.Clamp01((shade - 0.6f) / 0.92f * (1f - glow) + glow));
@@ -579,7 +584,7 @@ public sealed class LuminarSurf : MonoBehaviour
     void Wake(float dt)
     {
         var w = R.W; bool on = w != null && R.phase == S.Phase.Ride; wkT += dt;
-        for (int i = wk.Count - 1; i >= 0; i--) { var q = wk[i]; q.t += dt; if (q.t > 2.3f || q.w != w) wk.RemoveAt(i); else wk[i] = q; }
+        for (int i = wk.Count - 1; i >= 0; i--) { var q = wk[i]; q.t += dt; q.at.y += flowV * dt; if (q.t > 2.3f || q.w != w) wk.RemoveAt(i); else wk[i] = q; }
         if (on && (wkT > 0.028f || wk.Count == 0))
         {
             wkT = 0f; float hx = w.dir * Mathf.Cos(R.th), hz = Mathf.Sin(R.th), T = R.bd is LuminarSurfBoards.Shape b ? b.len - b.N : 1.1f, hard = Mathf.Max(0f, Mathf.Abs(R.rail) - 0.22f) / 0.6f; bool wet = R.air == null && R.tube <= 0.05f;
@@ -902,7 +907,7 @@ public sealed class LuminarSurf : MonoBehaviour
             : R.hangT > 0f ? "<b>ON THE NOSE</b> — let go of TRICK to step back (don't stay too long)"
             : R.walkT > 0f ? "<color=#ffd75a><b>✝ WALKING ON WATER</b></color>"
             : R.loading ? (R.s > 0.6f && R.th > 0f ? "<color=#fff2c8><b>LET GO — JUMP!</b></color>" : R.load < 1.4f ? "<b>picking up speed…</b>  now aim up at the lip" : "aim up and let go to jump")
-            : R.x > 17f && R.W != null && R.W.broken ? "<color=#ffd27a><b>way out ahead!</b></color>  stick back toward the curl" + (R.W.hollow ? ", then keep it back (or STALL) for the barrel" : "")
+            : R.x > 17f && R.W != null && R.W.broken ? "<color=#ffd27a><b>too far out!</b></color>  stick back toward the curl, or you'll lose the wave"
             : R.v < 5.2f && R.W != null && R.W.tb > 2.5f ? "<color=#ffd27a><b>slow?</b></color>  aim down the face and hold JUMP (Space, left mouse, pad Ⓐ)"
             : R.wavesRidden <= 3 ? "down the face for speed (hold JUMP for more)   ·   up to the lip   ·   let go to jump" : "";
         if (tip != "") GUI.Label(new Rect(360, 920, 1200, 76), tip, small);

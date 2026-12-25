@@ -269,7 +269,7 @@
       if (this.pickOk && p.x < -0.45 && W.tb < 1.6) this.goOther();
       if ((p.ride && this.popT > 0.25) || r <= 0) {
         var q = r > 0 && Math.abs(r - 0.2) < 0.14 * this.bd.ease ? 2 : 1;
-        this.phase = "ride"; this.load = 0; this.loading = false; this.lipTurn = 0; this.turnSign = 0; this.rebound = false; this.foamT = 0; this.exitT = 0; this.sigT = 0; this.dragon = false; this.stopGlide(); this.pickT = 0; this.th = -1.0; this.v = q === 2 ? 10 : 8.5;
+        this.phase = "ride"; this.load = 0; this.loading = false; this.lipTurn = 0; this.turnSign = 0; this.rebound = false; this.foamT = 0; this.exitT = 0; this.sigT = 0; this.farT = 0; this.slowT = 0; this.dragon = false; this.stopGlide(); this.pickT = 0; this.th = -1.0; this.v = q === 2 ? 10 : 8.5;
         this.air = null; this.tube = 0; this.tubeBank = 0; this.rail = 0; this.pumpT = 9; this.floatT = 0; this.bogT = 0; this.lipTrickT = 0; this.hangT = 0; this.walkT = 0; this.partT = 0; this.railGrabbed = false; this.barrelGrab = false;
         this.turnBottom = this.turnTop = this.turnBack = false; this.speedPts = 0; this.lipT = 0; this.combo = []; this.comboT = 0;
         this.trickAdd(TR.drop, q === 2 ? 80 : 40, "drop");
@@ -583,7 +583,7 @@
     if (hands) {
       want = Math.atan2(p.y, p.x + (p.x > -0.3 * mag ? 0.28 * mag : 0));
       if (Math.cos(want) >= 0) want = Math.max(want, -1.33 * clamp01(this.s / 0.28));   // at the bottom he runs out flat instead of digging in
-    } else want = clamp(((this.Covered || (p.stallHeld && canTube) ? 0.6 : 0.5) - this.s) * 1.4, -0.6, 0.6);   // hands off: he trims along mid-face
+    } else want = clamp(((this.Covered || (p.stallHeld && canTube) ? 0.6 : 0.5 + 0.17 * Math.sin(W.tb * 1.15)) - this.s) * 1.5, -0.6, 0.6);   // hands off: he trims along, drawing easy lines up and down the face
     // the barrel: STALL, or just pulling the stick back by an open one, lets it come over him and sits him deeper. Pushing on
     // down the line (or JUMP) drives him out; left alone he drifts slowly toward the light. Up and down still move him on the face.
     var drive = this.Covered && (p.x > 0.35 || this.loading), slot = !drive && (p.stallHeld || (canTube && this.x < 3 && p.x < -0.35 && Math.cos(this.th) > 0.3 && !this.rebound));
@@ -622,7 +622,7 @@
     if (peel > 0) {
       if (this.stall && this.Covered) this.v += (peel + (-3.5 - this.x) * 0.7 - this.v) * 2.5 * dt;
       else if (this.Covered) this.v += (peel + (drive ? 5 : 1.6) - this.v * Math.cos(this.th)) * 3 * dt;
-      else if (this.exitT <= 0 && !hands && !this.stall && !this.loading) this.v += (Math.max(W.tb < 2 ? 5 : 0, peel + (4 - this.x) * 0.7) - this.v) * 2.5 * dt;
+      else if (this.exitT <= 0 && !hands && !this.stall && !this.loading) this.v += (Math.max(W.tb < 2 ? 5 : 0, peel + (4.5 + 2 * Math.sin(W.tb * 0.6) - this.x) * 0.7) - this.v) * 2.5 * dt;
       var edge = this.stall ? (canTube ? -99 : 2.2) : 2;
       if (this.x < edge && !this.Covered && this.exitT <= 0 && Math.cos(this.th) > -0.2) { this.v += 7 * (edge - this.x) * dt; this.x += Math.min(1, edge - this.x) * (1.6 + 0.9 * Math.max(0, peel - this.v * Math.cos(this.th))) * dt; }
     }
@@ -631,6 +631,9 @@
     this.v = clamp(this.v, 1.5, 17 * clamp(zip, 0.92, 1.12));
     if (Math.abs(this.rail) > 0.85 && this.v < 3.2) { this.bogT += dt; if (this.bogT > 0.6) { this.bogT = 0; this.rail = 0; this.v = 4.5; this.call("A WOBBLE", "#f0a050"); } } else this.bogT = Math.max(0, this.bogT - dt);
     this.s += this.v * Math.sin(this.th) / face * dt; this.x += (this.v * Math.cos(this.th) - peel) * dt; if (W.broken) this.x = Math.min(this.x, 32);
+    // run too far out in front and the wave goes flat under him; stall too long and she runs him over. Both give fair warning.
+    if (peel > 0 && this.x > 17 && W.tb > 2.5 && this.exitT <= 0) { if (this.farT <= 0) this.call("TOO FAR OUT — back to the curl!", "#ffd27a"); this.farT += dt; if (this.farT > 2.6) { this.wipeout("LOST THE WAVE"); return; } } else this.farT = Math.max(0, this.farT - 2 * dt);
+    if (p.stallHeld && this.stall && !this.Covered && !canTube && W.tb > 1.5) { var was = this.slowT; this.slowT += dt; if (was < 1.3 && this.slowT >= 1.3) this.call("TOO SLOW — let go of STALL!", "#ffd27a"); if (this.slowT > 2.8) { this.wipeout("STALLED OUT"); return; } } else this.slowT = Math.max(0, this.slowT - 2 * dt);
     if (this.s < 0) { this.s = 0; if (Math.sin(this.th) < 0 && !this.turnSign) this.th = angD(this.th + angD((Math.cos(this.th) >= 0 ? 0 : PI) - this.th) * Math.min(1, dt * 9)); }
     if (this.s >= 1) {
       var up = this.v * Math.sin(this.th); this.s = 1;
@@ -654,6 +657,7 @@
     if (this.tube > 0 && (!covered || W.tb > W.dur || W.crestZ < -50)) {   // (the wave dying under him lets him out too)
       // on his way out as she closes: the barrel spits him out the end in a blast of spray
       var late = this.stall && W.tb <= W.dur && W.crestZ >= -50, spat = this.x < 0.8, slipped = spat && W.tb <= W.dur && W.crestZ >= -50 && !pinch;   // (held on till she shut: half the points; slid off his line: out he comes, but no barrel)
+      if (late && spat && pinch && this.tube > 0.4) { this.wipeout("SHE SHUT ON YOU"); return; }   // (still digging in deep when she closed)
       if (this.tube > 0.4 || spat) { this.exitT = 1.6; this.loading = false; this.sprayAt(0.5, this.RiderY() + 0.6, this.ZOf(this.s), 30); }
       if (this.tube > 0.4 && !slipped) {
         var bp = Math.round((this.tubeBank + 60) * (spat && late ? 0.5 : 1)); this.barrelsMade++; this.trickAdd(TR.barrel + " " + this.tube.toFixed(1) + "s" + (this.barrelGrab ? " · RAIL GRAB" : ""), bp, "barrel");

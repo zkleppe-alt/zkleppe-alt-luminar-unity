@@ -147,6 +147,7 @@ public class LuminarSurfRules
     public bool chose;   // he's picked his side himself (the camera waits to see)
     // Surfers name a wave from the water, facing the beach: one that runs to the right of your screen is a left.
     public static string GoingName(int d) => d > 0 ? "GOING LEFT ▶" : "◀ GOING RIGHT";
+    public float farT, slowT;   // how long he's been too far out in front, or stalled
     public float sigT; public int slams;   // time left of one on the face; how many he's slammed down from the air
     public const float Lineup = 5f, PopTime = 1.3f;
     public Tier tier; public int gold;
@@ -393,7 +394,7 @@ public class LuminarSurfRules
                 if ((p.ride && popT > 0.25f) || r <= 0f)
                 {
                     int q = r > 0f && Math.Abs(r - 0.2f) < 0.14f * bd.ease ? 2 : 1;
-                    phase = Phase.Ride; load = 0f; loading = false; lipTurn = 0f; turnSign = 0; rebound = false; foamT = exitT = sigT = 0f; dragon = false; StopGlide(); pickT = 0f; th = -1f; v = q == 2 ? 10f : 8.5f;
+                    phase = Phase.Ride; load = 0f; loading = false; lipTurn = 0f; turnSign = 0; rebound = false; foamT = exitT = sigT = farT = slowT = 0f; dragon = false; StopGlide(); pickT = 0f; th = -1f; v = q == 2 ? 10f : 8.5f;
                     air = null; tube = tubeBank = 0; rail = 0f; floatT = 0f; bogT = 0f; lipTrickT = 0f; hangT = 0f; walkT = 0f; partT = 0f; railGrabbed = barrelGrab = false; turnBottom = turnTop = turnBack = false; speedPts = 0; lipT = 0; combo.Clear(); comboT = 0;
                     TrickAdd(TrDrop, q == 2 ? 80 : 40, "drop");
                 }
@@ -821,7 +822,7 @@ public class LuminarSurfRules
             want = (float)Math.Atan2(p.y, p.x + (p.x > -0.3f * mag ? 0.28f * mag : 0f));
             if (Math.Cos(want) >= 0) want = Math.Max(want, -1.33f * Clamp01(s / 0.28f));   // at the bottom he runs out flat instead of digging in
         }
-        else want = Clamp(((Covered || (p.stallHeld && canTube) ? 0.6f : 0.5f) - s) * 1.4f, -0.6f, 0.6f);   // hands off: he trims along mid-face
+        else want = Clamp(((Covered || (p.stallHeld && canTube) ? 0.6f : 0.5f + 0.17f * (float)Math.Sin(W.tb * 1.15f)) - s) * 1.5f, -0.6f, 0.6f);   // hands off: he trims along, drawing easy lines up and down the face
         // the barrel: STALL, or just pulling the stick back by an open one, lets it come over him and sits him deeper. Pushing on
         // down the line (or JUMP) drives him out; left alone he drifts slowly toward the light. Up and down still move him on the face.
         bool drive = Covered && (p.x > 0.35f || loading), slot = !drive && (p.stallHeld || (canTube && x < 3f && p.x < -0.35f && Math.Cos(th) > 0.3 && !rebound));
@@ -865,7 +866,7 @@ public class LuminarSurfRules
         {
             if (stall && Covered) v += (peel + (-3.5f - x) * 0.7f - v) * 2.5f * dt;
             else if (Covered) v += (peel + (drive ? 5f : 1.6f) - v * (float)Math.Cos(th)) * 3f * dt;
-            else if (exitT <= 0f && !hands && !stall && !loading) v += (Math.Max(W.tb < 2f ? 5f : 0f, peel + (4f - x) * 0.7f) - v) * 2.5f * dt;
+            else if (exitT <= 0f && !hands && !stall && !loading) v += (Math.Max(W.tb < 2f ? 5f : 0f, peel + (4.5f + 2f * (float)Math.Sin(W.tb * 0.6f) - x) * 0.7f) - v) * 2.5f * dt;
             float edge = stall ? (canTube ? -99f : 2.2f) : 2f;
             if (x < edge && !Covered && exitT <= 0f && Math.Cos(th) > -0.2) { v += 7f * (edge - x) * dt; x += Math.Min(1f, edge - x) * (1.6f + 0.9f * Math.Max(0f, peel - v * (float)Math.Cos(th))) * dt; }
         }
@@ -875,6 +876,9 @@ public class LuminarSurfRules
         // all the way over at a crawl, the rail catches
         if (Math.Abs(rail) > 0.85f && v < 3.2f) { bogT += dt; if (bogT > 0.6f) { bogT = 0f; rail = 0f; v = 4.5f; Call("A WOBBLE", "#f0a050"); } } else bogT = Math.Max(0f, bogT - dt);
         s += v * (float)Math.Sin(th) / face * dt; x += (v * (float)Math.Cos(th) - peel) * dt; if (W.broken) x = Math.Min(x, 32f);
+        // run too far out in front and the wave goes flat under him; stall too long and she runs him over. Both give fair warning.
+        if (peel > 0f && x > 17f && W.tb > 2.5f && exitT <= 0f) { if (farT <= 0f) Call("TOO FAR OUT — back to the curl!", "#ffd27a"); farT += dt; if (farT > 2.6f) { Wipeout("LOST THE WAVE"); return; } } else farT = Math.Max(0f, farT - 2f * dt);
+        if (p.stallHeld && stall && !Covered && !canTube && W.tb > 1.5f) { float was = slowT; slowT += dt; if (was < 1.3f && slowT >= 1.3f) Call("TOO SLOW — let go of STALL!", "#ffd27a"); if (slowT > 2.8f) { Wipeout("STALLED OUT"); return; } } else slowT = Math.Max(0f, slowT - 2f * dt);
         if (s < 0f) { s = 0f; if (Math.Sin(th) < 0 && turnSign == 0) th = AngD(th + AngD((Math.Cos(th) >= 0 ? 0f : PI) - th) * Math.Min(1f, dt * 9f)); }
         // up at the lip: loaded, you fly; holding up by the curl, you float along it; else it turns you back down the face
         if (s >= 1f)
@@ -905,6 +909,7 @@ public class LuminarSurfRules
         {
             // on his way out as she closes: the barrel spits him out the end in a blast of spray
             bool late = stall && !dying, spat = x < 0.8f, slipped = spat && !dying && !pinch;   // (held on till she shut: half the points; slid off his line: out he comes, but no barrel)
+            if (late && spat && pinch && tube > 0.4f) { Wipeout("SHE SHUT ON YOU"); return; }   // (still digging in deep when she closed)
             if (tube > 0.4f || spat) { exitT = 1.6f; loading = false; Spray(0.5f, RiderY() + 0.6f, ZOf(s), 30); }
             if (tube > 0.4f && !slipped)
             {
