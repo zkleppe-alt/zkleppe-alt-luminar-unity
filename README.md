@@ -1324,11 +1324,11 @@ The herald by the near pavilion takes your challenge. The gate behind him goes b
 
 | Player | Bartholomew | Percival | Cordelia | Champion |
 |---|---|---|---|---|
-| A first-timer | 65% | 19% | 13% | 4% |
-| Getting the hang of it | 97% | 83% | 72% | 43% |
-| Good | 100% | 100% | 98% | 93% |
+| A first-timer | 83% | 32% | 21% | 7% |
+| Getting the hang of it | 99% | 91% | 80% | 59% |
+| Good | 100% | 100% | 99% | 97% |
 
-An expert puts the Champion in the sand a little over half the time.
+An expert puts the Champion in the sand two times in three.
 
 **Rebuild:** menu 31 builds the lists; menu 6 puts Dame Elspeth in the Training Yard.
 

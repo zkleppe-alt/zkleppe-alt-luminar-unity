@@ -34,7 +34,7 @@ public static class LuminarJoustRules
     public static string Rank(int stars) { string r = Ranks[0].name; foreach (var q in Ranks) if (stars >= q.n) r = q.name; return r; }
     public static readonly string[] Stars = { "Win the bout", "Put them in the sand", "Win, breaking two lances in the bout" };
 
-    public const double Run = 104, Beat = 0.62, SlowAt = 30, Slow = 0.36, Boss = 0.13, Shield = 0.37, Helm = 0.16, HelmY = 0.62, SpurTo = 44, GoldNear = 0.9, GoldFar = 4.6, GreenNear = 0.2, GreenFar = 9.0;
+    public const double Run = 104, Beat = 0.62, SlowAt = 30, Slow = 0.36, Boss = 0.15, Shield = 0.42, Helm = 0.16, HelmY = 0.62, SpurTo = 44, GoldNear = 0.9, GoldFar = 4.6, GreenNear = 0.2, GreenFar = 9.0;
     static double Clamp(double v, double a, double b) => v < a ? a : v > b ? b : v;
 
     public struct Input { public bool hold; public double dx, dy; public int guard; }
@@ -48,7 +48,7 @@ public static class LuminarJoustRules
         public Bout(int foe, int lance, Func<double> rnd) { f = Foes[foe]; practice = foe == 0; L = Lances[lance]; r = rnd; Next(); }
         public void Next()
         {
-            pass++; gap = practice ? Run / 2 : Run; t = 0; v = 0; hv = 0; cap = 9.5; good = 0; low = 0; held = 0; ax = -0.1; ay = 0.05; guard = 1; let = null; met = false; lastSpur = -9; wx = wy = 0;
+            pass++; gap = practice ? Run / 2 : Run; t = 0; v = 0; hv = 0; cap = 9.5; good = 0; low = 0; held = 0; ax = r() < 0.5 ? -0.55 : 0.55; ay = -0.35; guard = 1; let = null; met = false; lastSpur = -9; wx = wy = 0;
             if (pass > 1) { mySeat = Math.Min(100, mySeat + 12); foeSeat = Math.Min(100, foeSeat + 12); }
             aim = (int)Math.Floor(r() * 3); show = aim; if (r() < f.feint) show = (aim + 1 + (int)Math.Floor(r() * 2)) % 3;   // a feint: the point shows one way, then turns
             shieldTo = r() < f.shift ? (r() < 0.5 ? 0 : 2) : 1; shiftAt = 26 - r() * 10; sh = 0; force = f.lo + (f.hi - f.lo) * r(); ph = r() * 6;
@@ -67,6 +67,8 @@ public static class LuminarJoustRules
             if (i.hold && let == null) { low = Math.Min(1, low + real * 1.5 * L.quick); held += real; } else if (let == null) { low = Math.Max(0, low - real * 2); held = Math.Max(0, held - real * 1.5); }
             double tire = Clamp(held - 4.5, 0, 3) / 3 * 0.12 * L.steady; wx = Math.Sin(t * 2.3) * tire; wy = Math.Sin(t * 3.1 + 1) * tire;
             if (let == null) { ax = Clamp(ax + i.dx, -0.7, 0.7); ay = Clamp(ay + i.dy, -0.6, 0.95); }
+            ShieldAt(out double sx, out double sy); double ox = sx - ax, oy = sy - ay;   // near his shield, a still hand settles toward its middle (and only then: the point never wanders off by itself)
+            if (let == null && i.hold && ox * ox + oy * oy < 0.12 && Math.Abs(i.dx) + Math.Abs(i.dy) < 0.25 * real) { double st = 1 - Math.Exp(-1.5 * real); ax += ox * st; ay += oy * st; }
             if (gap < shiftAt) sh += Clamp((shieldTo - 1) * 0.24 - sh, -0.35 * dt * 2, 0.35 * dt * 2);
             gap -= (v + hv) * dt; if (gap <= 0) Meet();
         }

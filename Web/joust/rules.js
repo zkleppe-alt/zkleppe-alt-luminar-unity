@@ -30,7 +30,7 @@
   var RANKS = [[0, "Newcomer to the lists"], [2, "Squire of the lists"], [4, "Knight of the lists"], [7, "Lance of Stormgate"], [10, "Terror of the tilt"], [12, "Champion of champions"]];
   var STARS = ["Win the bout", "Put them in the sand", "Win, breaking two lances in the bout"];
 
-  var RUN = 104, BEAT = 0.62, SLOWAT = 30, SLOW = 0.36, BOSS = 0.13, SHIELD = 0.37, HELM = 0.16, HELMY = 0.62, SPURTO = 44;
+  var RUN = 104, BEAT = 0.62, SLOWAT = 30, SLOW = 0.36, BOSS = 0.15, SHIELD = 0.42, HELM = 0.16, HELMY = 0.62, SPURTO = 44;
   var GOLD = [0.9, 4.6], GREEN = [0.2, 9.0];
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function rank(n) { var r = RANKS[0][1]; RANKS.forEach(function (q) { if (n >= q[0]) r = q[1]; }); return r; }
@@ -38,7 +38,7 @@
   function Bout(foe, lance, rnd) { this.f = FOES[foe]; this.practice = foe === 0; this.L = LANCES[lance || 0]; this.r = rnd || Math.random; this.pass = 0; this.mine = this.his = 0; this.mySeat = this.foeSeat = 100; this.turned = 0; this.broke = 0; this.over = false; this.won = false; this.log = []; this.next(); }
   Bout.prototype = {
     next: function () {
-      var r = this.r, f = this.f; this.pass++; this.gap = this.practice ? RUN / 2 : RUN; this.t = 0; this.v = 0; this.hv = 0; this.cap = 9.5; this.good = 0; this.low = 0; this.held = 0; this.ax = -0.1; this.ay = 0.05; this.guard = 1; this.let = null; this.met = false; this.lastSpur = -9; this.bob = 0;
+      var r = this.r, f = this.f; this.pass++; this.gap = this.practice ? RUN / 2 : RUN; this.t = 0; this.v = 0; this.hv = 0; this.cap = 9.5; this.good = 0; this.low = 0; this.held = 0; this.ax = r() < 0.5 ? -0.55 : 0.55; this.ay = -0.35; this.guard = 1; this.let = null; this.met = false; this.lastSpur = -9; this.bob = 0;
       if (this.pass > 1) { this.mySeat = Math.min(100, this.mySeat + 12); this.foeSeat = Math.min(100, this.foeSeat + 12); }
       this.aim = Math.floor(r() * 3); this.show = this.aim; if (r() < f.feint) this.show = (this.aim + 1 + Math.floor(r() * 2)) % 3;   // a feint: the point shows one way, then turns
       this.shieldTo = r() < f.shift ? (r() < 0.5 ? 0 : 2) : 1; this.shiftAt = 26 - r() * 10; this.sh = 0; this.force = f.lo + (f.hi - f.lo) * r(); this.ph = r() * 6;
@@ -57,6 +57,8 @@
       if (inp.hold && !this.let) { this.low = Math.min(1, this.low + real * 1.5 * this.L.quick); this.held += real; } else if (!this.let) { this.low = Math.max(0, this.low - real * 2); this.held = Math.max(0, this.held - real * 1.5); }
       var tire = clamp(this.held - 4.5, 0, 3) / 3 * 0.12 * this.L.steady, T = this.t; this.wx = Math.sin(T * 2.3) * tire; this.wy = Math.sin(T * 3.1 + 1) * tire;
       if (!this.let) { this.ax = clamp(this.ax + (inp.dx || 0), -0.7, 0.7); this.ay = clamp(this.ay + (inp.dy || 0), -0.6, 0.95); }
+      var S0 = this.shield(), ox = S0.x - this.ax, oy = S0.y - this.ay;   // near his shield, a still hand settles toward its middle (and only then: the point never wanders off by itself)
+      if (!this.let && inp.hold && ox * ox + oy * oy < 0.12 && Math.abs(inp.dx || 0) + Math.abs(inp.dy || 0) < 0.25 * real) { var st = 1 - Math.exp(-1.5 * real); this.ax += ox * st; this.ay += oy * st; }
       if (this.gap < this.shiftAt) this.sh += clamp((this.shieldTo - 1) * 0.24 - this.sh, -0.35 * dt * 2, 0.35 * dt * 2);
       this.gap -= (this.v + this.hv) * dt; if (this.gap <= 0) this.meet();
     },

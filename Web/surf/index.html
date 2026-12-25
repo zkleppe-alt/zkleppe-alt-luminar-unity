@@ -227,7 +227,7 @@
   }
   var hemi = new THREE.HemisphereLight(0xcfe6ff, 0x30505c, 0.7); scene.add(hemi);
   var sun = new THREE.DirectionalLight(0xfff2d8, 0.72); sun.position.set(-40, 60, 30); scene.add(sun);
-  function resize() { var w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  var seenW = 0, seenH = 0; function resize() { var w = seenW = window.innerWidth, h = seenH = window.innerHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
   window.addEventListener("resize", resize); resize();
   function U(x, y, z) { return new THREE.Vector3(x, y, -z); }   // the rules' scene (Z out to sea) → three's
   // How the water takes the light: the sky lies on it where you look along it, the sun breaks up on it in sparks, and its foam is
@@ -1185,7 +1185,7 @@
   var slowN = 0, slowS = 0, ratio = Math.min(window.devicePixelRatio || 1, 2);
   function pace(ms) { if (ms > 200) return; slowS += ms; if (++slowN < 120) return; var avg = slowS / slowN; slowN = slowS = 0; if (avg > 23 && ratio > 1) { ratio = Math.max(1, ratio - 0.35); renderer.setPixelRatio(ratio); resize(); } }
   function frame(now) {
-    requestAnimationFrame(frame); if (running) pace(now - last);
+    requestAnimationFrame(frame); if (window.innerWidth !== seenW || window.innerHeight !== seenH) resize(); if (running) pace(now - last);
     var dt = Math.min(0.05, (now - last) / 1000); last = now;
     rot.style.display = "";
     SN.tick(S, dt, house ? "house" : running && !shop ? "game" : "menu");

@@ -16,7 +16,6 @@
   #call { top: 25%; left: 0; right: 0; text-align: center; font-size: 31px; font-weight: bold; text-shadow: 0 2px 7px #000, 0 0 2px #000; opacity: 0; transition: opacity .2s; padding: 0 20px; } #call small { display: block; font-size: 16px; font-weight: normal; margin-top: 4px; }
   #tip { bottom: calc(10px + env(safe-area-inset-bottom)); left: 170px; right: 170px; text-align: center; font-size: 13.5px; } #tip span { background: rgba(28,16,8,.68); padding: 5px 13px; border-radius: 10px; display: inline-block; }
   #pause { width: 38px; height: 38px; border-radius: 10px; left: max(8px, env(safe-area-inset-left)); top: max(8px, env(safe-area-inset-top)); }
-  #ret, #tell { left: 0; top: 0; width: 0; height: 0; display: none; } #ret svg, #tell svg { position: absolute; overflow: visible; }
   #menu { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: rgba(34,20,12,.84); overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: max(10px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 24px max(18px, env(safe-area-inset-left)); text-align: center; }
   h1 { font-size: 27px; margin: 2px 0; color: #ffe6a4; } h2 { font-size: 16px; color: #ffdc90; margin: 14px 0 5px; } p { font-size: 14px; line-height: 1.45; margin: 5px auto; max-width: 640px; }
   .foe { display: flex; align-items: center; max-width: 660px; margin: 6px auto; padding: 7px 12px; background: rgba(70,46,26,.9); border-left: 8px solid; border-radius: 8px; text-align: left; } .foe .n { flex: 1; font-size: 13px; } .foe b { font-size: 16px; } .foe.no { opacity: .45; } .st { color: #ffd860; font-size: 17px; letter-spacing: 2px; margin: 0 10px; white-space: nowrap; }
@@ -26,10 +25,8 @@
   #rot { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: #2a1c14; display: none; align-items: center; justify-content: center; font-size: 19px; z-index: 9; text-align: center; } @media (orientation: portrait) { #rot { display: flex; } }
 </style></head><body><canvas id="c"></canvas><div id="right" class="h"></div>
 <div id="score" class="h"><div class="side"><span>You</span><div class="bar"><i id="s1"></i></div></div><div id="pts">0 : 0</div><div class="side r"><span id="fname"></span><div class="bar"><i id="s2"></i></div></div><div id="passn"></div></div>
-<div id="ret" class="h"><svg><circle id="rO" fill="none" stroke="#fff" stroke-width="2.5" opacity=".9"/><circle id="rI" r="11" fill="none" stroke="#fff" stroke-width="3"/><circle r="2.4" fill="#fff" id="rD"/></svg></div>
-<div id="tell" class="h"><svg><path id="tP" fill="#ff5a3c" stroke="#fff" stroke-width="2"/></svg></div>
 <div id="call" class="h"></div><div id="tip" class="h"><span></span></div>
 <div id="spur" class="b">SPUR<div id="spurR"></div></div><div id="guard" class="h"><div data-g="2">&#9650; High</div><div data-g="1">Level</div><div data-g="0">&#9660; Low</div></div>
 <div id="lanceB" class="b"></div><div id="pause" class="b">II</div><div id="menu"></div><div id="rot">Turn your phone on its side to joust.</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="rules.js?v=1"></script><script src="horse.js?v=1"></script><script src="../hunt/beasts.js?v=1"></script><script src="look.js?v=1"></script><script src="sound.js?v=1"></script><script src="../surf/knight.js?v=5"></script><script src="game.js?v=1"></script></body></html>
+<script src="rules.js?v=3"></script><script src="horse.js?v=1"></script><script src="../hunt/beasts.js?v=1"></script><script src="look.js?v=1"></script><script src="sound.js?v=1"></script><script src="../surf/knight.js?v=5"></script><script src="game.js?v=3"></script></body></html>
