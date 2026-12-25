@@ -35,7 +35,7 @@
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function rank(n) { var r = RANKS[0][1]; RANKS.forEach(function (q) { if (n >= q[0]) r = q[1]; }); return r; }
 
-  function Bout(foe, lance, rnd) { this.f = FOES[foe]; this.practice = foe === 0; this.L = LANCES[lance || 0]; this.r = rnd || Math.random; this.pass = 0; this.mine = this.his = 0; this.mySeat = this.foeSeat = 100; this.turned = 0; this.broke = 0; this.over = false; this.won = false; this.log = []; this.next(); }
+  function Bout(foe, lance, rnd) { this.f = typeof foe === "object" ? foe : FOES[foe]; this.practice = foe === 0; this.L = LANCES[lance || 0]; this.r = rnd || Math.random; this.pass = 0; this.mine = this.his = 0; this.mySeat = this.foeSeat = 100; this.turned = 0; this.broke = 0; this.over = false; this.won = false; this.log = []; this.next(); }
   Bout.prototype = {
     next: function () {
       var r = this.r, f = this.f; this.pass++; this.gap = this.practice ? RUN / 2 : RUN; this.t = 0; this.v = 0; this.hv = 0; this.cap = 9.5; this.good = 0; this.low = 0; this.held = 0; this.ax = r() < 0.5 ? -0.55 : 0.55; this.ay = -0.35; this.guard = 1; this.let = null; this.met = false; this.lastSpur = -9; this.bob = 0;

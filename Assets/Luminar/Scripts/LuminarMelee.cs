@@ -70,7 +70,8 @@ public sealed class LuminarMelee : MonoBehaviour, ILuminarTalk
         else if (phase == Phase.Fight)
         {
             Hands(kb, pad); B.Tick(g, guard); foreach (var h in B.men) { var d = men[h.i]; if (h.b.st != D.St.Open) d.puffed = false; if (h.i > 0 && h.b.st == D.St.Cut && !h.b.hit) { if (!d.said && h.b.w - h.b.t < 0.15) { d.said = true; d.stop = false; sound.Play("swish", h.at == 0 ? 0.5f : 0.18f * Loud(d), h.b.crush ? 0.7f : 0.9f); } } else d.said = false; }
-            if (B.log.Count > 0) Events(); if (B.practice && !B.over) Practise();
+            if (B.log.Count > 0 || B.over) Events();   // (it can end with no blow struck: you down, and no friend left to pull you up)
+             if (B.practice && !B.over) Practise();
         }
         else if (phase == Phase.After) { B.Tick(g, -1); if (pt > 5f) Finish(); }
         Place(); for (int i = 0; i < B.men.Count; i++) { var m = B.men[i]; men[i].mood = phase == Phase.Ready && pt > 0.3f && pt < 1.7f ? "salute" : (phase == Phase.After && pt > 0.8f || phase == Phase.Result) && (m.team == 0) == B.won && !m.Down ? "cheer" : ""; men[i].Tick(m.b, g); }

@@ -41,7 +41,7 @@
   function Man(hp) { this.max = hp; this.fresh(); }
   Man.prototype.fresh = function () { this.hp = this.max; this.breath = 100; this.st = "ready"; this.t = 0; this.dur = 0; this.line = 1; this.w = 0; this.rec = 0; this.hit = false; this.crush = false; this.chain = 0; this.guard = -1; this.gt = 9; this.raised = 9; this.sharp = false; this.idle = 0; this.taken = 0; this.last = -1; this.same = 0; this.soft = false; this.turnTo = -1; };
 
-  function Duel(foe, sword, rnd) { this.f = FOES[foe]; this.practice = foe === 0; this.S = SWORDS[sword || 0]; this.r = rnd || Math.random; this.me = new Man(100); this.him = new Man(this.f.hp); this.falls = [0, 0]; this.parries = 0; this.landed = 0; this.over = false; this.won = false; this.log = []; this.teach = 0; this.round = 0;   // teach: in practice, 1 no crushing blows yet, 2 nothing but
+  function Duel(foe, sword, rnd) { this.f = typeof foe === "object" ? foe : FOES[foe]; this.practice = foe === 0; this.S = SWORDS[sword || 0]; this.r = rnd || Math.random; this.me = new Man(100); this.him = new Man(this.f.hp); this.falls = [0, 0]; this.parries = 0; this.landed = 0; this.over = false; this.won = false; this.log = []; this.teach = 0; this.round = 0;   // teach: in practice, 1 no crushing blows yet, 2 nothing but
      this.begin(); }
   Duel.prototype = {
     begin: function () { this.round++; this.me.fresh(); this.him.fresh(); this.t = 0; this.fell = 0; this.buf = -1; this.bufT = 0; this.left = 0; this.think = 1.6 + this.r() * 0.6; this.swap = 0.8; this.him.guard = 1; this.see = -1; this.seeT = 0; this.quick = false; this.held = -1; },

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Luminar Grand Tournament - test</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #2a1c14; font-family: Georgia, "Times New Roman", serif; color: #f9efd8; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; }
+  canvas { display: block; position: fixed; left: 0; top: 0; }
+  #menu { position: fixed; left: 0; top: 0; bottom: 0; width: 61%; box-sizing: border-box; background: linear-gradient(90deg, rgba(34,20,12,.93) 88%, rgba(34,20,12,0)); overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: max(10px, env(safe-area-inset-top)) 58px 22px max(20px, env(safe-area-inset-left)); }
+  #menu.low { top: auto; width: auto; right: 0; bottom: 0; max-height: 52%; text-align: center; padding: 26px 30px max(12px, env(safe-area-inset-bottom)); background: linear-gradient(0deg, rgba(34,20,12,.92) 70%, rgba(34,20,12,0)); }
+  h1 { font-size: 25px; margin: 0 0 2px; color: #ffe6a4; } h2 { font-size: 15px; color: #ffdc90; margin: 11px 0 4px; } p { font-size: 14px; line-height: 1.4; margin: 4px 0; }
+  .cup { display: flex; align-items: center; margin: 7px 0; padding: 8px 12px; background: rgba(70,46,26,.9); border-left: 8px solid; border-radius: 8px; } .cup .n { flex: 1; font-size: 12.5px; } .cup b { font-size: 16px; } .cup.no { opacity: .45; } .st { color: #ffd860; font-size: 16px; letter-spacing: 1px; margin: 0 8px; white-space: nowrap; }
+  .go { font: bold 15.5px Georgia, serif; padding: 10px 17px; border-radius: 9px; border: 0; background: #e0b04a; color: #2a1804; margin: 3px 6px 3px 0; } .go.q { background: #5a3e24; color: #f9efd8; font-size: 13px; padding: 9px 13px; }
+  .next { padding: 9px 13px; border-radius: 9px; background: rgba(86,56,28,.95); border: 1px solid #a87a3c; margin: 7px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; } td { padding: 3.5px 6px; border-bottom: 1px solid rgba(255,230,170,.14); } td:last-child { text-align: right; font-weight: bold; color: #ffd860; } tr.me td { background: rgba(224,176,64,.2); font-weight: bold; } tr.cut td { border-bottom: 2px solid #e0b04a; } i.s { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; margin-right: 6px; border: 1px solid #0006; }
+  .days { display: flex; margin: 6px 0; } .days span { flex: 1; text-align: center; font-size: 12px; padding: 4px 0; margin-right: 4px; border-radius: 6px; background: rgba(70,46,26,.8); opacity: .6; } .days .on { opacity: 1; background: #a87a3c; } .days .won { opacity: 1; background: #4a7a3a; } .days .lost { opacity: 1; background: #7a3426; }
+  #rot { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: #2a1c14; display: none; align-items: center; justify-content: center; font-size: 19px; z-index: 9; text-align: center; } @media (orientation: portrait) { #rot { display: flex; } }
+</style></head><body><canvas id="c"></canvas><div id="menu"></div><div id="rot">Turn your phone on its side.</div>
+<script src="../nozoom.js?v=1"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../joust/rules.js?v=4"></script><script src="../duel/rules.js?v=3"></script><script src="../melee/rules.js?v=2"></script><script src="rules.js?v=1"></script><script src="link.js?v=1"></script>
+<script src="../hunt/beasts.js?v=1"></script><script src="../joust/look.js?v=2"></script><script src="../duel/look.js?v=1"></script><script>window.SND_DIR = "../joust/audio/";</script><script src="../joust/sound.js?v=2"></script><script src="../surf/knight.js?v=5"></script><script src="page.js?v=1"></script></body></html>
