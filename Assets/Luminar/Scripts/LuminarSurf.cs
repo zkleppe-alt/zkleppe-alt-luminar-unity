@@ -579,7 +579,7 @@ public sealed class LuminarSurf : MonoBehaviour
         if (R.returns != camReturns) { camReturns = R.returns; camInit = false; }   // (cut under the fade)
         if (!camInit) { camP = p; camL = l; camInit = true; }
         camP = Vector3.Lerp(camP, p, k); camL = Vector3.Lerp(camL, l, k);
-        cam.transform.position = camP; roll += ((ph == S.Phase.Ride && w != null && R.air == null ? -R.rail * w.dir * 4f : 0f) - roll) * Mathf.Min(1f, dt * 5f);   // leans a touch with him
+        cam.transform.position = camP; if (sea != null) { Vector3 sp = sea.transform.localPosition; sp.x = transform.InverseTransformPoint(camP).x; sea.transform.localPosition = sp; } roll += ((ph == S.Phase.Ride && w != null && R.air == null ? -R.rail * w.dir * 4f : 0f) - roll) * Mathf.Min(1f, dt * 5f);   // leans a touch with him
         cam.transform.rotation = Quaternion.LookRotation(camL - camP) * Quaternion.Euler(0f, 0f, roll);
         cam.fieldOfView += (58f + (ph == S.Phase.Ride ? Mathf.Max(0f, R.v - 8f) * 0.9f : 0f) + camT * 10f - cam.fieldOfView) * Mathf.Min(1f, dt * 3f);
         var lf = transform.InverseTransformDirection(camL - camP); camYaw = Mathf.Atan2(lf.x, lf.z) * Mathf.Rad2Deg;
@@ -666,7 +666,7 @@ public sealed class LuminarSurf : MonoBehaviour
             var n = R.Nearest; float d = n != null ? n.crestZ - R.pz : 99f;
             string Way(int dir) => dir > 0 ? "right ▶" : "◀ left";
             tip = R.commit != null ? $"<b>going {Way(R.commit.dir)}</b>{(R.commit.better ? "" : "  (the short side)")}   ·   push the stick {(R.commit.dir > 0 ? "left" : "right")} to go the other way"
-                : R.offer != null ? $"<color=#fff2c8><size=34><b>This one's yours — tap RIDE</b></size></color>   best to the {Way(R.offer.dir)}"
+                : R.offer != null ? $"<color=#fff2c8><size=34><b>This one's yours — tap RIDE</b></size></color>   best to the {Way(R.offer.dir)}{(R.offer.isLong ? "  ·  <b>a long one</b>" : "")}"
                 : R.taken != null && d < 34f ? R.taken.name + "'s on this one. The next is yours"
                 : d < 60f ? "a swell's on its way…" : "sit back. The next set's coming   ·   hold STALL to paddle in";
         }
@@ -683,6 +683,7 @@ public sealed class LuminarSurf : MonoBehaviour
             : R.hangT > 0f ? "<b>ON THE NOSE</b> — let go of TRICK to step back (don't stay too long)"
             : R.walkT > 0f ? "<color=#ffd75a><b>✝ WALKING ON WATER</b></color>"
             : R.loading ? (R.s > 0.6f && R.th > 0f ? "<color=#fff2c8><b>LET GO — JUMP!</b></color>" : R.load < 1.4f ? "<b>picking up speed…</b>  now aim up at the lip" : "aim up and let go to jump")
+            : R.x > 11f && R.W != null && R.W.broken ? "<color=#ffd27a><b>way out ahead!</b></color>  stick back toward the curl" + (R.W.hollow ? ", then hold STALL for the barrel" : "")
             : R.v < 5.2f ? "<color=#ffd27a><b>slow?</b></color>  aim down the face and hold JUMP (Space, left mouse, pad Ⓐ)"
             : R.wavesRidden <= 3 ? "down the face for speed (hold JUMP for more)   ·   up to the lip   ·   let go to jump" : "";
         if (tip != "") GUI.Label(new Rect(360, 920, 1200, 76), tip, small);

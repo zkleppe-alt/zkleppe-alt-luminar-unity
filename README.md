@@ -1122,6 +1122,13 @@ regenerated for the three new beach landmarks).
   warns you; if you're on your way out as it shuts, it spits you out with the points).
 - **The surfer is the hero:** the same knight as everywhere (`SurfHero`: `hero.bytes`, no sword, staff or shield). The web test wears
   him too, slimmed to 21,000 triangles by `Tools/art/knight_web.py` (`Web/surf/knight.js`); run it again if the knight changes.
+- **Long ones:** a quarter of Thornwood's waves, a third of Sunfall's and nearly half of Saltmere's and Mistral's run about 60%
+  longer, along a longer wall, and stay further out while they do. The screen says "a long one" when it's offered. (Saltmere's
+  pier moved to the left, clear of the rights.)
+- **Too far ahead, and the foam:** out ahead the shoulder goes flat and holds him to the wave's pace (about 20 m on at most); the
+  tip says to turn back, and on a hollow wave the lip waits open for him. Pulling back with STALL held slots him in. He's never
+  left sitting in the whitewater: half a second and it carries him out in front. If the barrel shuts on him it blows him out
+  the front: full points if he'd let go of STALL, half if he held on.
 - **How it's drawn:** a plain grid for the sea; the three nearest swells wear a finer skin plus a two-sided lip, all coloured
   through one small palette texture (U foam, V deep water to sunlit lip). From inside the barrel the camera looks out of the mouth.
 - **The stick:** how far you push is how hard he leans, eased in; a nudge draws a long line. `LuminarSurf.stick` (0.7 mellow,
@@ -1157,7 +1164,7 @@ regenerated for the three new beach landmarks).
   the face **✝ WALKING ON WATER** (three seconds walking the face, fast, out of the whitewater's reach).
 - **Repeats** are counted by name now: an Indy then a Mute is two tricks at full points; two Indies is not.
 - **Bigger waves score more:** every banked combo is scaled by the break (Thornwood ×0.65, Saltmere ×1, Sunfall ×1.15,
-  Mistral ×1.35), and the tiers went up for the bigger trick list: Bronze 1000, Silver 3500, Golden Barrel 9000, the Narrow Way 16000.
+  Mistral ×1.35), and the tiers went up for the bigger trick list: Bronze 1000, Silver 3500, Golden Barrel 9000, the Narrow Way 20000.
 - **The contests (stage 4):** each break's surfer offers a free surf or the contest: **Round 1, the Semifinal, the Final**.
   A heat is four surfers and five minutes; ride as many waves as you like. Five judges mark each of your waves 0–10 from its
   points (the top and bottom marks are dropped; the call shows all five), and your **best two** count. The top two go through
@@ -1174,7 +1181,7 @@ regenerated for the three new beach landmarks).
   left), drop, climb, snap, cutback, air (RIDE spins, hold STALL grabs), hold STALL to slow into the barrel. Mix your moves:
   the same move again in one combo scores a third as much each time, and the multiplier counts different moves (4 kinds ×2, 7 ×3, 8 or more ×5, of drop, bottom turn, snap, cutback, floater, air, landing, barrel, section).
 - **A session** is five waves ridden, or eight minutes. Tiers: Driftwood, Bronze Conch 1000, Silver Curl 3500, Golden Barrel 9000
-  (+1 skill point, once), The Narrow Way 16000 (+1 skill point, once); gold is the tier's purse times the break's.
+  (+1 skill point, once), The Narrow Way 20000 (+1 skill point, once); gold is the tier's purse times the break's.
 - Flags: `surf:best:<break>:<score>`, `surf:tier:<break>:<n>`, `sp:surf:golden`, `sp:surf:narrow` (any `sp:` flag adds a skill point).
 - `Tools/story/surf_odds_check.cs` plays every break and heat with five simple players. They catch every wave they go for; hands off they never fall but score little;
   jumping and tricks are what reach Gold and the Narrow Way. Untested in Unity.

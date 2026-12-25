@@ -91,7 +91,7 @@
 <div id="res" style="display:none"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="rules.js?v=5"></script>
+<script src="rules.js?v=7"></script>
 <script src="knight.js?v=4"></script>
 <script>
 (function () {
@@ -284,7 +284,7 @@
   // the shores
   var shore = null;
   function buildShore(key) {
-    if (shore) scene.remove(shore); shore = new THREE.Group(); scene.add(shore);
+    if (shore) { scene.remove(shore); shore.traverse(function (o) { if (o.geometry) o.geometry.dispose(); }); } shore = new THREE.Group(); scene.add(shore);
     var M = function (c) { return new THREE.MeshLambertMaterial({ color: c }); };
     var box = function (x, y, z, w, h, dd, mat, ry, rz) { var b = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), mat); b.position.copy(U(x, y, z)); b.rotation.y = ry || 0; b.rotation.z = rz || 0; shore.add(b); return b; };
     var cyl = function (x, y, z, r, h, mat) { var b = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 10), mat); b.position.copy(U(x, y, z)); shore.add(b); return b; };
@@ -293,31 +293,45 @@
     farSea.material.color.setHex(cols[0]); seaCol.setHex(cols[1]); lipCol.setHex(cols[2]);
     paintSky(cols[4]); scene.fog = new THREE.Fog(new THREE.Color(cols[4]).lerp(new THREE.Color(0xffffff), 0.35).getHex(), 90, 420);
     var sand = M(cols[3]);
-    box(0, -0.35, -60, 500, 0.6, 8, M(new THREE.Color(cols[3]).multiplyScalar(0.8).getHex()));
-    var bch = box(0, 0.6, -82, 500, 2.4, 40, sand); bch.rotation.x = 0.08;
+    box(0, -0.35, -60, 1500, 0.6, 8, M(new THREE.Color(cols[3]).multiplyScalar(0.8).getHex()));
+    var bch = box(0, 0.6, -82, 1500, 2.4, 40, sand); bch.rotation.x = 0.08;
     var rnd = 1; var R = function () { rnd = (rnd * 16807) % 2147483647; return rnd / 2147483647; };
     if (key === "saltmere") {
       var rock = M(0x6a6660), grass = M(0x66904c);
       for (var i = 0; i < 10; i++) { var u = i / 9, h = 7 + 10 * Math.sin(u * Math.PI * 0.8 + 0.3) + R() * 3; box(-118 + u * 22, h / 2 - 1, -70 + u * 150, 16 + R() * 6, h, 18 + R() * 6, rock, R()); box(-118 + u * 22, h - 0.8, -70 + u * 150, 14, 0.6, 16, grass, R()); }
       for (var b = 0; b < 5; b++) cyl(-96, 15.4 + b * 2.8, 84, 1.6 - b * 0.11, 2.8, M(b % 2 ? 0xb22a22 : 0xf0eee6));
       cyl(-96, 29.4, 84, 0.8, 0.8, new THREE.MeshBasicMaterial({ color: 0xffdc88 }));
-      box(90, 3.4, -47, 4, 0.3, 70, M(0x9e8058)); for (i = 0; i < 14; i++) { cyl(88.2, 1, -80 + i * 5, 0.18, 2.4, M(0x765636)); cyl(91.8, 1, -80 + i * 5, 0.18, 2.4, M(0x765636)); }
-      for (i = 0; i < 9; i++) { var x = -70 + i * 18; box(x, 3.4, -92, 7, 4.4, 6, M(0xe6dcc2)); box(x, 6.4, -92, 5, 5, 6.4, M(0x5c7a9e), 0, Math.PI / 4); }
+      box(-62, 3.4, -57, 4, 0.3, 50, M(0x9e8058)); for (i = 0; i < 10; i++) { cyl(-63.8, 1, -80 + i * 5, 0.18, 2.4, M(0x765636)); cyl(-60.2, 1, -80 + i * 5, 0.18, 2.4, M(0x765636)); }   // (the pier stands clear of the long rights)
+      for (i = 0; i < 32; i++) { var x = -70 + i * 18 + (i > 9 ? R() * 9 : 0); box(x, 3.4, -92, 7, 4.4, 6, M(0xe6dcc2)); box(x, 6.4, -92, 5, 5, 6.4, M(0x5c7a9e), 0, Math.PI / 4); }
     } else if (key === "thornwood") {
       var fir = M(0x29522d), bark = M(0x573d24);
       box(-24, 0.95, -84, 16, 0.2, 44, M(0x3a6666));
       for (i = 0; i < 4; i++) sph(-30 + i * 22, -0.9, -40 + R() * 10, 18, 1.4, 6, M(0xb09e78));
-      for (i = 0; i < 70; i++) { x = -130 + R() * 260; if (Math.abs(x + 24) < 12) continue; var z = -104 - R() * 40, s = 0.8 + R() * 0.8; cyl(x, 2 + 1.2 * s, z, 0.25 * s, 2.4 * s, bark); var cone = new THREE.Mesh(new THREE.ConeGeometry(1.6 * s, 7 * s, 7), fir); cone.position.copy(U(x, 2 + 5 * s, z)); shore.add(cone); }
+      for (i = 0; i < 200; i++) { x = -370 + R() * 740; if (Math.abs(x + 24) < 12) continue; var z = -104 - R() * 40, s = 0.8 + R() * 0.8; cyl(x, 2 + 1.2 * s, z, 0.25 * s, 2.4 * s, bark); var cone = new THREE.Mesh(new THREE.ConeGeometry(1.6 * s, 7 * s, 7), fir); cone.position.copy(U(x, 2 + 5 * s, z)); shore.add(cone); }
     } else if (key === "sunfall") {
       var palm = M(0x8e7050), frond = M(0x3e8e42), coral = [M(0xdc8474), M(0xbca86a)];
-      box(0, 0.3, -140, 500, 0.2, 60, M(0x52cccc));
-      for (i = 0; i < 60; i++) { x = -150 + R() * 300; z = -78 - R() * 22; var hh = 5 + R() * 4; cyl(x, 1.4 + hh / 2, z, 0.2, hh, palm); for (var f = 0; f < 6; f++) { var fr = box(x + Math.cos(f) * 1.3, 1.4 + hh, z + Math.sin(f) * 1.3, 0.6, 0.08, 3, frond, f); fr.rotation.x = 0.3; } }
-      for (i = 0; i < 30; i++) sph(-90 + R() * 180, -1.2 + R() * 0.5, -50 + R() * 70, 2 + R() * 3, 1 + R(), 2 + R() * 3, coral[i % 2]);
+      box(0, 0.3, -140, 1500, 0.2, 60, M(0x52cccc));
+      for (i = 0; i < 125; i++) { x = -480 + R() * 630; z = -78 - R() * 22; var hh = 5 + R() * 4; cyl(x, 1.4 + hh / 2, z, 0.2, hh, palm); for (var f = 0; f < 6; f++) { var fr = box(x + Math.cos(f) * 1.3, 1.4 + hh, z + Math.sin(f) * 1.3, 0.6, 0.08, 3, frond, f); fr.rotation.x = 0.3; } }
+      for (i = 0; i < 62; i++) sph(-420 + R() * 540, -1.2 + R() * 0.5, -66 + R() * 8, 2 + R() * 3, 1 + R(), 2 + R() * 3, coral[i % 2]);
     } else {
       rock = M(0x75706a); var turf = M(0x6a8f50);
-      for (i = 0; i < 16; i++) { x = -200 + i * 26 + R() * 8; var hb = 28 + R() * 18; box(x, hb / 2 - 2, -104 - R() * 6, 28 + R() * 8, hb, 24, rock, (R() - .5) * 0.2); box(x, hb - 1.6, -104, 30, 1.2, 26, turf); }
-      for (i = 0; i < 12; i++) sph(-150 + R() * 300, 0.3, -66 - R() * 10, 1.5 + R() * 3, 1.5 + R() * 3, 1.5 + R() * 3, rock);
+      for (i = 0; i < 34; i++) { x = -230 + i * 26 + R() * 8; var hb = 28 + R() * 18; box(x, hb / 2 - 2, -104 - R() * 6, 28 + R() * 8, hb, 24, rock, (R() - .5) * 0.2); box(x, hb - 1.6, -104, 30, 1.2, 26, turf); }
+      for (i = 0; i < 32; i++) sph(-200 + R() * 760, 0.3, -66 - R() * 10, 1.5 + R() * 3, 1.5 + R() * 3, 1.5 + R() * 3, rock);
     }
+    bakeShore();
+  }
+  // the whole shore as one mesh, so the phone draws it in one go however long the beach is
+  function bakeShore() {
+    var P = [], N = [], K = [], gone = [], v = new THREE.Vector3(), nm = new THREE.Matrix3(); shore.updateMatrixWorld(true);
+    shore.children.forEach(function (m) {
+      if (!m.isMesh || !m.material.isMeshLambertMaterial) return; gone.push(m); nm.getNormalMatrix(m.matrixWorld);
+      var g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry, a = g.attributes.position, b = g.attributes.normal, c = m.material.color;
+      for (var i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld); P.push(v.x, v.y, v.z); v.fromBufferAttribute(b, i).applyMatrix3(nm).normalize(); N.push(v.x, v.y, v.z); K.push(c.r, c.g, c.b); }
+      m.geometry.dispose();
+    });
+    gone.forEach(function (m) { shore.remove(m); });
+    var G = new THREE.BufferGeometry(); G.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); G.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); G.setAttribute("color", new THREE.Float32BufferAttribute(K, 3));
+    var M1 = new THREE.Mesh(G, new THREE.MeshLambertMaterial({ vertexColors: true })); M1.frustumCulled = false; shore.add(M1);
   }
 
   // ---------- input ----------
@@ -481,7 +495,7 @@
       for (n = 0; n < 2; n++) if (Math.random() < 0.55 * wv.fade) { var xc = Math.random() * 5, xx = n ? -xc - sp : xc; puff(C(wv, xx, SR.amp(wv, xx) * 1.03, -0.1), new THREE.Vector3(0, 1.4, -2.2), 0.5, 0.7); }   // blown back off the crest
       if (wv.left > 0) for (n = 0; n < 5; n++) { var xs = Math.random() * 5 - 1; puff(C(wv, xs, SR.amp(wv, xs) * (0.4 + Math.random() * 0.7), Math.random() * wv.F * 0.7), new THREE.Vector3((Math.random() - .5) * 4, 2 + Math.random() * 4, 1 + Math.random() * 3), 1.3, 1.0); }
     });
-    drawMe(dt); drawRivals(dt); cameraTick(dt);
+    drawMe(dt); drawRivals(dt); cameraTick(dt); farSea.position.x = camera.position.x;
   }
   function drawMe(dt) {
     var ph = S.phase, w = S.W, f = me;
@@ -582,7 +596,7 @@
       var n = S.nearest, dd = n ? n.crestZ - S.pz : 99;
       var side = function (d) { return d > 0 ? "right ▶" : "◀ left"; };
       tip = S.commit ? "<b style='font-size:17px'>going " + side(S.commit.dir) + "</b>" + (S.commit.better ? "" : " (the short side)") + "<br>push the stick " + (S.commit.dir > 0 ? "left" : "right") + " to go the other way"
-        : S.offer ? "<b style='color:#fff2c8;font-size:19px'>This one's yours — tap RIDE</b><br>best to the " + side(S.offer.dir) : S.taken && dd < 34 ? S.taken.name + "'s on this one. The next is yours"
+        : S.offer ? "<b style='color:#fff2c8;font-size:19px'>This one's yours — tap RIDE</b><br>best to the " + side(S.offer.dir) + (S.offer.long ? " · <b>a long one</b>" : "") : S.taken && dd < 34 ? S.taken.name + "'s on this one. The next is yours"
         : dd < 60 ? "a swell's on its way…" : "sit back. The next set's coming";
     } else if (S.phase === "pop") {
       tip = "tap RIDE in the green for a cleaner drop";
@@ -591,6 +605,7 @@
       tip = S.air ? "tap <b>SPIN</b> · GRAB or TRICK + stick" : S.tube > 0 ? "<b style='color:#8ef0ff'>COVERED</b> — hold STALL to stay deep, let go to come out"
         : S.floatT > 0 ? "<b>FLOATING</b> — steer down to land it" : S.hangT > 0 ? "<b>ON THE NOSE</b> — let go of TRICK to step back"
         : S.loading ? (S.s > 0.6 && S.th > 0 ? "<b style='color:#fff2c8'>LET GO — JUMP!</b>" : S.load < 1.4 ? "<b>picking up speed…</b> now aim up at the lip" : "aim up and let go to jump")
+        : S.x > 11 && S.W && S.W.broken ? "<b style='color:#ffd27a'>way out ahead!</b> stick back toward the curl" + (S.W.hollow ? ", then hold STALL for the barrel" : "")
         : S.v < 5.2 ? "<b style='color:#ffd27a'>slow?</b> aim down the face and hold JUMP" : S.wavesRidden <= 3 ? "down the face for speed (hold JUMP for more) · up to the lip · let go to jump" : "";
     }
     if (S.phase !== "pop") { barEl.firstChild.style.left = "0"; }
