@@ -81,7 +81,7 @@
     <b>Speed:</b> it comes from going <b>down</b> the face, staying close to the curl, and holding <b>JUMP</b> to crouch on the way down. Climbing, hard turns and STALL use it up.<br>
     <b>Jump:</b> once you're up, RIDE becomes <b>JUMP</b>. Hold it going down for speed, aim up, let go near the lip to fly. In the air it's <b>SPIN</b>. <b>GRAB</b> + stick: Indy, Mute, Lien, Stalefish, Tail. <b>TRICK</b> + stick, early: Alley-oop, Rodeo, Superman, flips.<br>
     <b>Floater:</b> ride up to the lip by the curl and hold up; steer down to land.<br>
-    <b>Barrels:</b> on a hollow wave hold <b>STALL</b> near the curl and the lip throws right over you. Let go to come out, before she closes.<br>
+    <b>Barrels:</b> on a hollow wave pull the stick back (or hold <b>STALL</b>) near the curl and the lip throws right over you. Back = deeper, down the line = drive for the exit, hands off = hold your line. When she pinches shut she spits you out: full points, or half if you were still digging in deep.<br>
     <b>On the wave:</b> TRICK at the lip: lip tricks. Hold TRICK: hang ten. GRAB in a hard carve: rail grab.<br>
     <b>Special</b> (gold bar full): GRAB + TRICK together. ✝ On Wings of Eagles, ✝ The Red Sea Parts, ✝ Walking on Water.<br>
     Mix your moves: repeats score less, variety raises the multiplier. A wipeout loses the combo you hadn't banked.<br>
@@ -91,7 +91,7 @@
 <div id="res" style="display:none"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="rules.js?v=8"></script>
+<script src="rules.js?v=9"></script>
 <script src="knight.js?v=4"></script>
 <script>
 (function () {
@@ -184,7 +184,7 @@
   for (i = 0; i < 40; i++) { pm = new THREE.Sprite(goldMat); pm.visible = false; scene.add(pm); gold.push({ m: pm, v: new THREE.Vector3(), life: 0, max: 1, size: 1 }); }
   var pI = 0, gI = 0;
   function puff(at, v, size, life, isGold) { var l = isGold ? gold : puffs, p = isGold ? l[gI = (gI + 1) % l.length] : l[pI = (pI + 1) % l.length]; p.m.position.copy(at); p.v.copy(v); p.life = p.max = life; p.size = size; p.m.visible = true; }
-  function puffsTick(dt) { [puffs, gold].forEach(function (l) { l.forEach(function (p) { if (p.life <= 0) return; p.life -= dt; p.m.position.addScaledVector(p.v, dt); p.v.y -= 6 * dt; p.v.multiplyScalar(1 - dt * 1.2); var f = Math.max(0, p.life / p.max); p.m.scale.setScalar(p.size * 1.7 * (0.5 + 1.1 * (1 - f)) * Math.min(1, f * 2) + 0.001); if (p.life <= 0) p.m.visible = false; }); }); }
+  function puffsTick(dt) { [puffs, gold].forEach(function (l) { l.forEach(function (p) { if (p.life <= 0) return; p.life -= dt; p.m.position.addScaledVector(p.v, dt); p.v.y -= 6 * dt; p.v.multiplyScalar(1 - dt * 1.2); var f = Math.max(0, p.life / p.max); p.m.visible = p.m.position.distanceToSquared(camera.position) > 7; p.m.scale.setScalar(p.size * 1.7 * (0.5 + 1.1 * (1 - f)) * Math.min(1, f * 2) + 0.001); if (p.life <= 0) p.m.visible = false; }); }); }
   function rv3(n) { return new THREE.Vector3((Math.random() - .5) * n, (Math.random() - .5) * n, (Math.random() - .5) * n); }
 
   // a board: 2.3 m, drawn-in nose, squash tail, a stringer down the middle, three fins
@@ -521,7 +521,8 @@
       if (S.walkT > 0 && Math.random() < 0.9) puff(f.root.position.clone(), rv3(2).setY(1.5), 0.25, 1.4, true);
       if (S.partT > 0 && Math.random() < 0.8) { var xb = -Math.random() * 8; puff(C(w, xb, SR.amp(w, xb) * 1.05, Math.random() * SR.lipROf(w, xb)), rv3(2).setY(1), 0.35, 1.2, true); }
       if (!a && S.floatT <= 0 && Math.abs(S.rail) > 0.5 && S.v > 6 && Math.random() < Math.abs(S.rail) * 0.6) { tmpF.set(0, 0, -1).applyQuaternion(f.root.quaternion); puff(f.root.position.clone().addScaledVector(tmpF, 0.9).setY(f.root.position.y + 0.2), tmpF.clone().multiplyScalar(2).setY(2), 0.45, 0.7); }
-      if (S.Covered && Math.random() < 0.6) puff(C(w, 1.5 + Math.random(), SR.amp(w, 0) * 0.55 + Math.random() * 0.6, w.F * 0.4 + Math.random()), U(w.dir * 6, 0.5, -0.5), 0.5, 0.6);
+      if (S.tube > 0) for (var fb = 0; fb < 2; fb++) { var bx = S.x - 1.8 - Math.random() * 4; puff(C(w, bx, SR.height(w, bx, w.F * 0.35) + 0.3 + Math.random() * 0.9, w.F * (0.5 + Math.random() * 0.25)), U(w.dir * (w.curlSpeed() + 1), 0.6 * Math.random(), -0.5), 0.3 + Math.random() * 0.3, 0.45); }   // the foam ball, chasing him down the barrel
+      if (S.exitT > 0.75 && S.x < 5) for (fb = 0; fb < 3; fb++) puff(C(w, -1 + Math.random() * 2.5, SR.amp(w, 0) * (0.25 + Math.random() * 0.45), w.F * (0.2 + Math.random() * 0.35)), U(w.dir * (w.curlSpeed() + 9 + Math.random() * 6), 0.5 + Math.random(), -1 - Math.random() * 2), 0.35 + Math.random() * 0.35, 0.55);   // the spit: the air it shut in, blown out as mist
     } else if (ph === "wipe" && w) {
       f.root.position.copy(C(w, S.fallX, Math.max(S.HAt(S.fallX, S.fallZ) - 0.4, S.fallY), S.fallZ)); f.tilt.rotation.x += dt * 3; f.tilt.rotation.z += dt * 6;
     } else if (ph === "pop" && w) {
@@ -555,7 +556,7 @@
       if (sp.z > 1 || sp.z < -1) el.style.display = "none"; else { el.style.left = ((sp.x + 1) / 2 * window.innerWidth) + "px"; el.style.top = ((1 - sp.y) / 2 * window.innerHeight) + "px"; el.textContent = rv.name; }
     }
   }
-  var camP = new THREE.Vector3(), camL = new THREE.Vector3(), camInit = false, camReturns = 0, camT = 0, roll = 0;
+  var camP = new THREE.Vector3(), camL = new THREE.Vector3(), camInit = false, camReturns = 0, camT = 0, roll = 0, camCurl = null;
   function cameraTick(dt) {
     var k = Math.min(1, dt * 3.2), p, l, ph = S.phase, w = S.W;
     if (ph === "results") { p = U(S.px * 0.3, 6, -66); l = U(S.px * 0.3, 1.5, 10); }
@@ -573,12 +574,20 @@
       p = C(w, rx + mx(ahead - 4.6 * big, 1.5), mx(ry * 0.72 + 1.4, ry * 0.62 + 1.6) + air * 0.35, mx(rz * 0.8 + w.F * 0.2 + 3.4 * big, rz + 6.4 + 0.28 * w.A0)); l = C(w, rx + mx(3, -0.6), ry * 0.8 + 1.7 + air * 0.75, rz - 1);
       if (ph === "pop") { p = C(w, S.x - 4.5, 2.6, w.F + 7.5); l = C(w, S.x + 3, 1.8, 1); }
       p.y = Math.max(p.y, S.seaHeight(p.x, -p.z) + 0.8);
-      camT = Math.max(0, Math.min(1, camT + (S.tube > 0 && ph === "ride" ? dt * 1.8 : -dt * 1.6))); var e = camT * camT * (3 - 2 * camT);
-      if (e > 0) { var mid = Math.max(rz + 0.4, S.LipR(Math.min(0, rx)) * Math.max(0.6, S.LipOpen()) * 0.48); p.lerp(C(w, rx - 3.7, Math.max(ry + 1.0, SR.height(w, rx - 3.7, mid) + 0.7), mid), e); l.lerp(C(w, rx + 6, ry + 0.75, mid + 0.5), e); k = Math.min(1, dt * (3.2 + 6 * e)); }
+      camT = Math.max(0, Math.min(1, camT + (ph === "ride" && !S.air && (S.tube > 0 || (S.exitT > 0 && camT > 0.3)) ? dt * 1.8 : -dt * 1.5))); var e = camT * camT * (3 - 2 * camT);
+      // in the barrel: low behind him, inside the curve of it, looking out of the mouth. It follows him right out through the
+      // mouth before it swings away, and rides along with the wave so it never lags back into the water.
+      if (e > 0) {
+        var cxr = rx - 3.6 + 0.9 * Math.min(1, Math.max(0, rx / 6)), op = Math.max(0.62, S.LipOpen()), mid = Math.max(rz + 0.25, S.LipR(Math.min(0, cxr)) * op * 0.46), low = Math.min(1, Math.max(0, (cxr + 1) / 2));
+        p.lerp(C(w, cxr, Math.max(ry + 0.95 - 0.35 * low, SR.height(w, cxr, mid) + 0.55), mid), e); l.lerp(C(w, rx + 6, ry + 0.75, mid + 0.4), e); k = Math.min(1, dt * (3.2 + 8 * e));
+        if (camCurl !== null && camInit) { var dc = (w.curlX() - camCurl) * e; if (Math.abs(dc) < 3) { camP.x += dc; camL.x += dc; } }
+      }
+      camCurl = w.curlX();
     }
+    p.y = Math.max(p.y, S.seaHeight(p.x, -p.z) + 0.6);
     if (S.returns !== camReturns) { camReturns = S.returns; camInit = false; }   // (cut under the fade)
     if (!camInit) { camP.copy(p); camL.copy(l); camInit = true; }
-    camP.lerp(p, k); camL.lerp(l, k); camera.position.copy(camP); camera.lookAt(camL);
+    camP.lerp(p, k); camL.lerp(l, k); if (S.phase !== "results") camP.y = Math.max(camP.y, S.seaHeight(camP.x, -camP.z) + 0.5); camera.position.copy(camP); camera.lookAt(camL);
     roll += ((ph === "ride" && w && !S.air ? -S.rail * w.dir * 0.07 : 0) - roll) * Math.min(1, dt * 5); camera.rotateZ(roll);
     var fov = 58 + (ph === "ride" ? Math.max(0, S.v - 8) * 0.9 : 0) + camT * 10; if (Math.abs(fov - camera.fov) > 0.05) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix(); }
     var d = camL.clone().sub(camP); camYaw = Math.atan2(d.x, -d.z);
@@ -609,10 +618,10 @@
       tip = "tap RIDE in the green for a cleaner drop";
       barEl.style.display = "block"; var r = Math.max(0, S.popRing); bi = barEl.firstChild; bi.style.width = "28%"; bi.style.left = "6%"; bi.style.background = "#bff5c4"; barEl.lastChild.style.left = (r * 100) + "%";
     } else if (S.phase === "ride") {
-      tip = S.air ? "tap <b>SPIN</b> · GRAB or TRICK + stick" : S.tube > 0 ? "<b style='color:#8ef0ff'>COVERED</b> — hold STALL to stay deep, let go to come out"
+      tip = S.air ? "tap <b>SPIN</b> · GRAB or TRICK + stick" : S.tube > 0 ? "<b style='color:#8ef0ff'>COVERED</b> — STALL or stick back: deeper · stick down the line: out"
         : S.floatT > 0 ? "<b>FLOATING</b> — steer down to land it" : S.hangT > 0 ? "<b>ON THE NOSE</b> — let go of TRICK to step back"
         : S.loading ? (S.s > 0.6 && S.th > 0 ? "<b style='color:#fff2c8'>LET GO — JUMP!</b>" : S.load < 1.4 ? "<b>picking up speed…</b> now aim up at the lip" : "aim up and let go to jump")
-        : S.x > 11 && S.W && S.W.broken ? "<b style='color:#ffd27a'>way out ahead!</b> stick back toward the curl" + (S.W.hollow ? ", then hold STALL for the barrel" : "")
+        : S.x > 11 && S.W && S.W.broken ? "<b style='color:#ffd27a'>way out ahead!</b> stick back toward the curl" + (S.W.hollow ? ", then keep it back (or STALL) for the barrel" : "")
         : S.v < 5.2 ? "<b style='color:#ffd27a'>slow?</b> aim down the face and hold JUMP" : S.wavesRidden <= 3 ? "down the face for speed (hold JUMP for more) · up to the lip · let go to jump" : "";
     }
     if (S.phase !== "pop") { barEl.firstChild.style.left = "0"; }

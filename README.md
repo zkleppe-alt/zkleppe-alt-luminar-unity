@@ -1118,8 +1118,13 @@ regenerated for the three new beach landmarks).
 - **The wave's shape:** `SteepAt` blends a soft slope into a hollow quarter-round wall, by break (`steep`), by wave (`st`) and
   by how near the curl you are; it breathes as the wave runs. Every face is sized against the knight (1.8 m, `LuminarSurfRules.Knight`):
   about 1-2.5 of him at Thornwood (7-14 ft), 2-4 at Saltmere (11-23), 2.5-4.5 at Sunfall (13-26) and 4-7 at Mistral (22-43). Bigger and steeper means faster, and a longer climb. Hollow waves throw their lip in stretches of about
-  nine seconds: hold STALL near the curl and it covers you, keep holding to sit deep, let go to come out ("SHE'S CLOSING"
-  warns you; if you're on your way out as it shuts, it spits you out with the points).
+  nine seconds.
+- **The barrel (Dec 25, from reading up on real ones and on how the pro-surfer games steer them):** pull the stick back by an open
+  lip (or hold STALL) and it comes over you. Inside: back sits you deeper (more points a second), down the line or JUMP drives
+  you out, up and down shift you on the face, hands off you drift slowly toward the light. The foam ball chases behind. She
+  pinches shut in about a second ("SHE'S CLOSING"), then the barrel spits: mist out of the mouth and you with it, clear of the
+  lip onto the open face (`exitT`). Full points, or half if you were still digging in when she shut. The lip hangs open and no
+  section throws until you're out, and the camera follows you through the mouth before it swings away.
 - **The surfer is the hero:** the same knight as everywhere (`SurfHero`: `hero.bytes`, no sword, staff or shield). The web test wears
   him too, slimmed to 21,000 triangles by `Tools/art/knight_web.py` (`Web/surf/knight.js`); run it again if the knight changes.
 - **Long ones:** a quarter of Thornwood's waves, a third of Sunfall's and nearly half of Saltmere's and Mistral's run about 60%
@@ -1127,8 +1132,7 @@ regenerated for the three new beach landmarks).
   pier moved to the left, clear of the rights.)
 - **Too far ahead, and the foam:** out ahead the shoulder goes flat and holds him to the wave's pace (about 20 m on at most); the
   tip says to turn back, and on a hollow wave the lip waits open for him. Pulling back with STALL held slots him in. He's never
-  left sitting in the whitewater: half a second and it carries him out in front. If the barrel shuts on him it blows him out
-  the front: full points if he'd let go of STALL, half if he held on.
+  left sitting in the whitewater: half a second and it carries him out in front.
 - **Dropping back to the curl:** the broken wave rolls down gradually behind the curl (`Slump`, longer the taller it is) and stays
   nearly half its height, and the camera swings round in front of the wave, so you see him, the curl and the white water.
 - **How it's drawn:** a plain grid for the sea; the three nearest swells wear a finer skin plus a two-sided lip, all coloured

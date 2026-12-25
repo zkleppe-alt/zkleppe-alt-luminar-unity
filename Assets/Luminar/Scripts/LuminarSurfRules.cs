@@ -231,7 +231,7 @@ public class LuminarSurfRules
 
     // ── the session ──
     // heatRound: -2 just surf (no score, no clock, as long as you like), -1 a scored session, 0..2 a contest heat
-    public bool free, warned, loading, rebound; public float load, lipTurn, pickT; int turnSign; float foamT, spitT; bool pickOk;   // JUMP held, and how long; the lip turning him down; a cutback rebounding; picking the other way; which way round he's turning
+    public bool free, warned, loading, rebound; public float load, lipTurn, pickT; int turnSign; float foamT; public float exitT; bool pickOk;   // JUMP held, and how long; the lip turning him down; a cutback rebounding; picking the other way; which way round he's turning
     public float sens = 1f;   // sens: the stick, 0.7 mellow .. 1.4 sharp
     public void Begin(string spotKey, int heatRound = -1)
     {
@@ -280,7 +280,9 @@ public class LuminarSurfRules
     // the lip opens and shuts on its own clock, but it waits for a rider who's run on ahead: open when he turns back for it
     float LipClock(Wave w, float dt)
     {
-        if (w != W || phase != Phase.Ride || !w.hollow || x < 3.5f) return dt;
+        if (w != W || phase != Phase.Ride || !w.hollow) return dt;
+        if (exitT > 0f) return 0f;   // (it hangs open while he shoots out of it)
+        if (x < 3.5f) return dt;
         double sl = Math.Sin(w.lp * 0.45f); return sl > 0.96 ? 0f : x > 6f && Math.Cos(w.lp * 0.45f) < 0.3 && sl < 0.5 ? dt * 2.5f : dt;
     }
     void Swells(float dt)
@@ -302,6 +304,7 @@ public class LuminarSurfRules
                 w.tb += dt; w.lp += LipClock(w, dt); w.crestZ -= w.drift * dt; if (w.left > 0f) RunSection(w, dt);
                 foreach (var sec in w.sections)
                 {
+                    if (w == W && phase == Phase.Ride && sec[2] < 2f && (tube > 0 || exitT > 0f) && w.tb >= sec[0] - 1.7f) { sec[0] += dt; continue; }   // (never on top of a man in the barrel)
                     if (sec[2] == 0f && w.tb >= sec[0] - 1.6f) { sec[2] = 1f; if (w == W && phase == Phase.Ride) Call("SECTION AHEAD! — outrun it or float it", "#ffd27a"); }
                     if (sec[2] == 1f && w.tb >= sec[0]) { sec[2] = 2f; Section(w, sec[1]); }
                 }
@@ -364,7 +367,7 @@ public class LuminarSurfRules
                 if ((p.ride && popT > 0.25f) || r <= 0f)
                 {
                     int q = r > 0f && Math.Abs(r - 0.2f) < 0.14f ? 2 : 1;
-                    phase = Phase.Ride; load = 0f; loading = false; lipTurn = 0f; turnSign = 0; rebound = false; foamT = spitT = 0f; pickT = 0f; th = -1f; v = q == 2 ? 10f : 8.5f;
+                    phase = Phase.Ride; load = 0f; loading = false; lipTurn = 0f; turnSign = 0; rebound = false; foamT = exitT = 0f; pickT = 0f; th = -1f; v = q == 2 ? 10f : 8.5f;
                     air = null; tube = tubeBank = 0; rail = 0f; floatT = 0f; bogT = 0f; lipTrickT = 0f; hangT = 0f; walkT = 0f; partT = 0f; railGrabbed = barrelGrab = false; turnBottom = turnTop = turnBack = false; speedPts = 0; lipT = 0; combo.Clear(); comboT = 0;
                     TrickAdd(TrDrop, q == 2 ? 80 : 40, "drop");
                 }
@@ -720,8 +723,11 @@ public class LuminarSurfRules
             if (Math.Cos(want) >= 0) want = Math.Max(want, -1.33f * Clamp01(s / 0.28f));   // at the bottom he runs out flat instead of digging in
         }
         else want = Clamp(((Covered || (p.stallHeld && canTube) ? 0.6f : 0.5f) - s) * 1.4f, -0.6f, 0.6f);   // hands off: he trims along mid-face
-        // slotting in: near an open barrel with STALL held, pulling back means "let it come over me", not "turn round"
-        if (p.stallHeld && canTube && x < 3f && p.x < 0.3f && Math.Cos(th) > 0.3) { want = Clamp((0.55f - s) * 1.6f, -0.7f, 0.7f); hands = false; }
+        // the barrel: STALL, or just pulling the stick back by an open one, lets it come over him and sits him deeper. Pushing on
+        // down the line (or JUMP) drives him out; left alone he drifts slowly toward the light. Up and down still move him on the face.
+        bool drive = Covered && (p.x > 0.35f || loading), slot = !drive && (p.stallHeld || (canTube && x < 3f && p.x < -0.35f && Math.Cos(th) > 0.3 && !rebound));
+        if ((Covered && !rebound) || (slot && canTube && x < 3f && p.x < 0.3f && Math.Cos(th) > 0.3)) { want = Clamp((0.52f + 0.16f * p.y - s) * 1.6f, -0.7f, 0.7f); hands = false; }
+        if (exitT > 0f) { want = Clamp((0.45f - s) * 1.2f, -0.4f, 0.4f); hands = false; rebound = false; }
         if (lipTurn > 0f) { lipTurn -= dt; want = -1f; hands = true; push = 1f; }   // off the top: the lip turns him back down
         // a cutback runs back to the foam and rebounds off it by itself
         if (Math.Cos(th) < 0.2 && x < 1.4f + 0.26f * (peel - v * (float)Math.Cos(th))) rebound = true;
@@ -750,16 +756,17 @@ public class LuminarSurfRules
         pumpPulse = loading ? Math.Min(1f, load / 0.5f) : Math.Max(0f, pumpPulse - dt * 4f);
         if (loading && !p.rideHeld) { loading = false; if (!Covered) { Leap(); return; } }
         // speed: down the face is free speed, up costs it; near the curl the wave drives you; stalling sheds it; a hard carve scrubs it
-        stall = p.stallHeld; float st = SteepAt(W, x), big = Clamp((float)Math.Sqrt(W.A0 / 4.5f), 0.85f, 1.35f), steep = A * (0.8f + 0.55f * st * s) * big, near = Exp(-Math.Max(0f, x) / 10f);
+        stall = slot && exitT <= 0f; float st = SteepAt(W, x), big = Clamp((float)Math.Sqrt(W.A0 / 4.5f), 0.85f, 1.35f), steep = A * (0.8f + 0.55f * st * s) * big, near = Exp(-Math.Max(0f, x) / 10f);
         v += (-(float)Math.Sin(th) * 9.5f * steep + 3.2f * near * A - (v - 4f) * 0.35f - (stall && !Covered ? 6f : 0f) - rail * rail * Math.Max(0f, v - 3f) * 0.3f) * dt;
         // the wave looks after you: hands off, he keeps pace just ahead of the curl; steering, a push if it's about to catch you
         // (STALL in the barrel: he sits deep and stays there; let go and he comes out)
         if (peel > 0f)
         {
             if (stall && Covered) v += (peel + (-3.5f - x) * 0.7f - v) * 2.5f * dt;
-            else if (!hands && !stall && !loading) v += (peel + (4f - x) * 0.7f - v) * 2.5f * dt;
+            else if (Covered) v += (peel + (drive ? 5f : 1.6f) - v * (float)Math.Cos(th)) * 3f * dt;
+            else if (exitT <= 0f && !hands && !stall && !loading) v += (peel + (4f - x) * 0.7f - v) * 2.5f * dt;
             float edge = stall ? (canTube ? -99f : 2.2f) : 2f;
-            if (x < edge && !Covered && Math.Cos(th) > -0.2) { v += 7f * (edge - x) * dt; x += Math.Min(1f, edge - x) * (1.6f + 0.9f * Math.Max(0f, peel - v * (float)Math.Cos(th))) * dt; }
+            if (x < edge && !Covered && exitT <= 0f && Math.Cos(th) > -0.2) { v += 7f * (edge - x) * dt; x += Math.Min(1f, edge - x) * (1.6f + 0.9f * Math.Max(0f, peel - v * (float)Math.Cos(th))) * dt; }
         }
         // out ahead of the wave the shoulder goes flat: it lets him run on a way, then holds him to its own pace
         if (peel > 0f && x > 13f && v * Math.Cos(th) > peel) v -= Math.Min((x - 13f) * 0.9f, 12f) * dt;
@@ -786,17 +793,18 @@ public class LuminarSurfRules
         if (cs < -0.45f && x > 2f) turnBack = true;
         if (turnBack && cs > 0.45f) { turnBack = false; TrickAdd(TrCutback, 90 + (int)Math.Round(v * 4f), "cutback"); }
         // the barrel: covered when the lip is thrown over you
-        bool covered = open > 0.32f && x < 1.2f && x > -8f && s > 0.15f && s < 0.85f && ZOf(s) < LipR(x) * open * 0.95f;
+        bool pinch = open < 0.72f && Math.Cos(W.lp * 0.45f) < 0 && partT <= 0f;
+        bool covered = !pinch && exitT <= 0f && open > 0.32f && x < 1.2f && x > -8f && s > 0.15f && s < 0.85f && ZOf(s) < LipR(x) * open * 0.95f;
         Covered = covered;
         bool dying = W.tb > W.dur || W.crestZ < -50f;
-        if (covered && open < 0.72f && Math.Cos(W.lp * 0.45f) < 0 && partT <= 0f && !warned) { warned = true; Call("SHE'S CLOSING — let go, get out!", "#ffd27a"); }
+        if (covered && open < 0.9f && Math.Cos(W.lp * 0.45f) < 0 && partT <= 0f && !warned) { warned = true; Call("SHE'S CLOSING — drive for the light!", "#ffd27a"); }
         if (!covered) warned = false;
-        if (covered) { if (tube <= 0) Call("COVERED! — hold your line", "#8ef0ff"); tube += dt; tubeBank += dt * (110f + 40f * Math.Max(0f, -x)) * (barrelGrab ? 1.3f : 1f) * (partT > 0f ? 2f : 1f); }
+        if (covered) { if (tube <= 0) Call("COVERED! — hold your line", "#8ef0ff"); tube += dt; tubeBank += dt * (80f + 35f * Math.Max(0f, -x)) * (barrelGrab ? 1.3f : 1f) * (partT > 0f ? 2f : 1f); }
         if (tube > 0 && (!covered || dying))   // (the wave dying under him lets him out too)
         {
             // on his way out as she closes: the barrel spits him out the end in a blast of spray
-            bool late = stall && !dying, spat = x < 0.8f, slipped = spat && !dying && !(open <= 0.32f || (late && open < 0.7f));   // (held on till she shut: half the points; slid off his line: out he comes, but no barrel)
-            if (spat) { spitT = 0.45f; v = Math.Max(v, peel + 3f); Spray(0.5f, RiderY() + 0.6f, ZOf(s), 30); }
+            bool late = stall && !dying, spat = x < 0.8f, slipped = spat && !dying && !pinch;   // (held on till she shut: half the points; slid off his line: out he comes, but no barrel)
+            if (tube > 0.4f || spat) { exitT = 1.6f; loading = false; Spray(0.5f, RiderY() + 0.6f, ZOf(s), 30); }
             if (tube > 0.4f && !slipped)
             {
                 int pts = (int)Math.Round((tubeBank + 60f) * (spat && late ? 0.5f : 1f)); barrelsMade++; TrickAdd(TrBarrel + " " + tube.ToString("0.0") + "s" + (barrelGrab ? " · RAIL GRAB" : ""), pts, "barrel");
@@ -805,14 +813,15 @@ public class LuminarSurfRules
             }
             tube = 0; tubeBank = 0; barrelGrab = false; partWas = false;
         }
-        if (spitT > 0f) { spitT -= dt; x += Math.Max(0f, 1.6f - x) * Math.Min(1f, dt * 9f); s += (0.45f - s) * dt * 4f; th *= 1f - Math.Min(1f, dt * 6f); foamT = 0f; }   // blown out the front
+        // out he comes: the barrel spits, and it blows him clear of the lip onto the open face with all that speed
+        if (exitT > 0f) { exitT -= dt; x += Clamp((8f - x) * 2.2f, 0f, 7.5f) * dt; v = Math.Max(v, peel + 1.5f); v += (peel + 3.5f - v) * 3f * dt; foamT = 0f; if (x > 7.2f) exitT = 0f; }
         // the whitewater: fall behind it and you're taken (deep in the barrel it takes you too)
         if (partT > 0f) { partWas = true; if (x < -6f) x = -6f; }   // the sea holds back while it's parted
         if (rebound && x < -1f) x = -1f;
         // in the foam and not in the barrel: it's never left at that, it carries him back out in front
         if (W.broken && W.left <= 0f && !covered && tube <= 0 && x < 0.6f && !(canTube && stall && s > 0.15f)) foamT += dt; else foamT = Math.Max(0f, foamT - dt * 3f);
         if (foamT > 0.5f) { foamT = 0f; rebound = false; turnSign = 0; x = Math.Max(x, 0.8f); s = Math.Max(s, 0.35f); th = 0.2f; rail = 0f; v = Math.Max(v, peel + 4f); Spray(0.5f, RiderY() + 0.4f, ZOf(s), 18); Call("THROUGH THE WHITEWATER", "#bfe8ff"); }
-        if (W.broken && W.left <= 0f && spitT <= 0f && x < (covered ? -8f : -1.6f)) { Wipeout(covered ? "THE BARREL CLOSED ON YOU" : "CAUGHT BY THE WHITEWATER"); return; }
+        if (W.broken && W.left <= 0f && exitT <= 0f && x < (covered ? -8f : -1.6f)) { Wipeout(covered ? "THE BARREL CLOSED ON YOU" : "CAUGHT BY THE WHITEWATER"); return; }
         // a little score for speed in the pocket (5 a second at speed 10; the browser gave 14)
         if (x > -1f && x < 7f && v > 7f) { speedPts += dt * 5f * (v / 10f); if (speedPts >= 1f) { int k = (int)speedPts; score += k; speedPts -= k; } }
         if (comboT > 0) { comboT -= dt; if (comboT <= 0) Bank(combo.Count > 1 ? "COMBO ×" + Mult : ""); }

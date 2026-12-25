@@ -192,6 +192,7 @@
         w.tb += dt; w.lp += this.lipClock(w, dt); w.crestZ -= w.drift * dt; if (w.left > 0) this.runSection(w, dt);
         for (var j = 0; j < w.sections.length; j++) {
           var sec = w.sections[j];
+          if (w === this.W && this.phase === "ride" && sec[2] < 2 && (this.tube > 0 || this.exitT > 0) && w.tb >= sec[0] - 1.7) { sec[0] += dt; continue; }   // (never on top of a man in the barrel)
           if (sec[2] === 0 && w.tb >= sec[0] - 1.6) { sec[2] = 1; if (w === this.W && this.phase === "ride") this.call("SECTION AHEAD! — outrun it or float it", "#ffd27a"); }
           if (sec[2] === 1 && w.tb >= sec[0]) { sec[2] = 2; this.section(w, sec[1]); }
         }
@@ -205,7 +206,9 @@
   };
   // the lip opens and shuts on its own clock, but it waits for a rider who's run on ahead: open when he turns back for it
   P.lipClock = function (w, dt) {
-    if (w !== this.W || this.phase !== "ride" || !w.hollow || this.x < 3.5) return dt;
+    if (w !== this.W || this.phase !== "ride" || !w.hollow) return dt;
+    if (this.exitT > 0) return 0;   // (it hangs open while he shoots out of it)
+    if (this.x < 3.5) return dt;
     var s = Math.sin(w.lp * 0.45); return s > 0.96 ? 0 : this.x > 6 && Math.cos(w.lp * 0.45) < 0.3 && s < 0.5 ? dt * 2.5 : dt;
   };
   // a section throws: a stretch of the wave ahead goes over in about half a second (never a jump), and the curl runs on with it
@@ -247,7 +250,7 @@
       if (this.pickOk && p.x < -0.45 && W.tb < 1) this.goOther();
       if ((p.ride && this.popT > 0.25) || r <= 0) {
         var q = r > 0 && Math.abs(r - 0.2) < 0.14 ? 2 : 1;
-        this.phase = "ride"; this.load = 0; this.loading = false; this.lipTurn = 0; this.turnSign = 0; this.rebound = false; this.foamT = 0; this.spitT = 0; this.pickT = 0; this.th = -1.0; this.v = q === 2 ? 10 : 8.5;
+        this.phase = "ride"; this.load = 0; this.loading = false; this.lipTurn = 0; this.turnSign = 0; this.rebound = false; this.foamT = 0; this.exitT = 0; this.pickT = 0; this.th = -1.0; this.v = q === 2 ? 10 : 8.5;
         this.air = null; this.tube = 0; this.tubeBank = 0; this.rail = 0; this.pumpT = 9; this.floatT = 0; this.bogT = 0; this.lipTrickT = 0; this.hangT = 0; this.walkT = 0; this.partT = 0; this.railGrabbed = false; this.barrelGrab = false;
         this.turnBottom = this.turnTop = this.turnBack = false; this.speedPts = 0; this.lipT = 0; this.combo = []; this.comboT = 0;
         this.trickAdd(TR.drop, q === 2 ? 80 : 40, "drop");
@@ -504,8 +507,11 @@
       want = Math.atan2(p.y, p.x + (p.x > -0.3 * mag ? 0.28 * mag : 0));
       if (Math.cos(want) >= 0) want = Math.max(want, -1.33 * clamp01(this.s / 0.28));   // at the bottom he runs out flat instead of digging in
     } else want = clamp(((this.Covered || (p.stallHeld && canTube) ? 0.6 : 0.5) - this.s) * 1.4, -0.6, 0.6);   // hands off: he trims along mid-face
-    // slotting in: near an open barrel with STALL held, pulling back means "let it come over me", not "turn round"
-    if (p.stallHeld && canTube && this.x < 3 && p.x < 0.3 && Math.cos(this.th) > 0.3) { want = clamp((0.55 - this.s) * 1.6, -0.7, 0.7); hands = false; }
+    // the barrel: STALL, or just pulling the stick back by an open one, lets it come over him and sits him deeper. Pushing on
+    // down the line (or JUMP) drives him out; left alone he drifts slowly toward the light. Up and down still move him on the face.
+    var drive = this.Covered && (p.x > 0.35 || this.loading), slot = !drive && (p.stallHeld || (canTube && this.x < 3 && p.x < -0.35 && Math.cos(this.th) > 0.3 && !this.rebound));
+    if ((this.Covered && !this.rebound) || (slot && canTube && this.x < 3 && p.x < 0.3 && Math.cos(this.th) > 0.3)) { want = clamp((0.52 + 0.16 * p.y - this.s) * 1.6, -0.7, 0.7); hands = false; }
+    if (this.exitT > 0) { want = clamp((0.45 - this.s) * 1.2, -0.4, 0.4); hands = false; this.rebound = false; }
     if (this.lipTurn > 0) { this.lipTurn -= dt; want = -1.0; hands = true; push = 1; }   // off the top: the lip turns him back down
     // a cutback runs back to the foam and rebounds off it by itself
     if (Math.cos(this.th) < 0.2 && this.x < 1.4 + 0.26 * (peel - this.v * Math.cos(this.th)) ) this.rebound = true;
@@ -530,15 +536,16 @@
     }
     this.pumpPulse = this.loading ? Math.min(1, this.load / 0.5) : Math.max(0, this.pumpPulse - dt * 4);
     if (this.loading && !p.rideHeld) { this.loading = false; if (!this.Covered) { this.leap(); return; } }
-    this.stall = p.stallHeld; var st = steepAt(W, this.x), big = clamp(Math.sqrt(W.A0 / 4.5), 0.85, 1.35), steep = A * (0.8 + 0.55 * st * this.s) * big, near = Math.exp(-Math.max(0, this.x) / 10);
+    this.stall = slot && this.exitT <= 0; var st = steepAt(W, this.x), big = clamp(Math.sqrt(W.A0 / 4.5), 0.85, 1.35), steep = A * (0.8 + 0.55 * st * this.s) * big, near = Math.exp(-Math.max(0, this.x) / 10);
     this.v += (-Math.sin(this.th) * 9.5 * steep + 3.2 * near * A - (this.v - 4) * 0.35 - (this.stall && !this.Covered ? 6 : 0) - this.rail * this.rail * Math.max(0, this.v - 3) * 0.3) * dt;
     // the wave looks after you: hands off, he keeps pace just ahead of the curl; steering, a push if it's about to catch you
     // (STALL in the barrel: he sits deep and stays there; let go and he comes out)
     if (peel > 0) {
       if (this.stall && this.Covered) this.v += (peel + (-3.5 - this.x) * 0.7 - this.v) * 2.5 * dt;
-      else if (!hands && !this.stall && !this.loading) this.v += (peel + (4 - this.x) * 0.7 - this.v) * 2.5 * dt;
+      else if (this.Covered) this.v += (peel + (drive ? 5 : 1.6) - this.v * Math.cos(this.th)) * 3 * dt;
+      else if (this.exitT <= 0 && !hands && !this.stall && !this.loading) this.v += (peel + (4 - this.x) * 0.7 - this.v) * 2.5 * dt;
       var edge = this.stall ? (canTube ? -99 : 2.2) : 2;
-      if (this.x < edge && !this.Covered && Math.cos(this.th) > -0.2) { this.v += 7 * (edge - this.x) * dt; this.x += Math.min(1, edge - this.x) * (1.6 + 0.9 * Math.max(0, peel - this.v * Math.cos(this.th))) * dt; }
+      if (this.x < edge && !this.Covered && this.exitT <= 0 && Math.cos(this.th) > -0.2) { this.v += 7 * (edge - this.x) * dt; this.x += Math.min(1, edge - this.x) * (1.6 + 0.9 * Math.max(0, peel - this.v * Math.cos(this.th))) * dt; }
     }
     // out ahead of the wave the shoulder goes flat: it lets him run on a way, then holds him to its own pace
     if (peel > 0 && this.x > 13 && this.v * Math.cos(this.th) > peel) this.v -= Math.min((this.x - 13) * 0.9, 12) * dt;
@@ -560,15 +567,15 @@
     if (this.s < 0.3 && sn > 0) this.turnTop = false;
     if (cs < -0.45 && this.x > 2) this.turnBack = true;
     if (this.turnBack && cs > 0.45) { this.turnBack = false; this.trickAdd(TR.cutback, 90 + Math.round(this.v * 4), "cutback"); }
-    var covered = open > 0.32 && this.x < 1.2 && this.x > -8 && this.s > 0.15 && this.s < 0.85 && this.ZOf(this.s) < this.LipR(this.x) * open * 0.95;
+    var pinch = open < 0.72 && Math.cos(W.lp * 0.45) < 0 && this.partT <= 0, covered = !pinch && this.exitT <= 0 && open > 0.32 && this.x < 1.2 && this.x > -8 && this.s > 0.15 && this.s < 0.85 && this.ZOf(this.s) < this.LipR(this.x) * open * 0.95;
     this.Covered = covered;
-    if (covered && open < 0.72 && Math.cos(W.lp * 0.45) < 0 && this.partT <= 0 && !this.warned) { this.warned = true; this.call("SHE'S CLOSING — let go, get out!", "#ffd27a"); }
+    if (covered && open < 0.9 && Math.cos(W.lp * 0.45) < 0 && this.partT <= 0 && !this.warned) { this.warned = true; this.call("SHE'S CLOSING — drive for the light!", "#ffd27a"); }
     if (!covered) this.warned = false;
-    if (covered) { if (this.tube <= 0) this.call("COVERED! — hold your line", "#8ef0ff"); this.tube += dt; this.tubeBank += dt * (110 + 40 * Math.max(0, -this.x)) * (this.barrelGrab ? 1.3 : 1) * (this.partT > 0 ? 2 : 1); }
+    if (covered) { if (this.tube <= 0) this.call("COVERED! — hold your line", "#8ef0ff"); this.tube += dt; this.tubeBank += dt * (80 + 35 * Math.max(0, -this.x)) * (this.barrelGrab ? 1.3 : 1) * (this.partT > 0 ? 2 : 1); }
     if (this.tube > 0 && (!covered || W.tb > W.dur || W.crestZ < -50)) {   // (the wave dying under him lets him out too)
       // on his way out as she closes: the barrel spits him out the end in a blast of spray
-      var late = this.stall && W.tb <= W.dur && W.crestZ >= -50, spat = this.x < 0.8, slipped = spat && W.tb <= W.dur && W.crestZ >= -50 && !(open <= 0.32 || (late && open < 0.7));   // (held on till she shut: half the points; slid off his line: out he comes, but no barrel)
-      if (spat) { this.spitT = 0.45; this.v = Math.max(this.v, peel + 3); this.sprayAt(0.5, this.RiderY() + 0.6, this.ZOf(this.s), 30); }
+      var late = this.stall && W.tb <= W.dur && W.crestZ >= -50, spat = this.x < 0.8, slipped = spat && W.tb <= W.dur && W.crestZ >= -50 && !pinch;   // (held on till she shut: half the points; slid off his line: out he comes, but no barrel)
+      if (this.tube > 0.4 || spat) { this.exitT = 1.6; this.loading = false; this.sprayAt(0.5, this.RiderY() + 0.6, this.ZOf(this.s), 30); }
       if (this.tube > 0.4 && !slipped) {
         var bp = Math.round((this.tubeBank + 60) * (spat && late ? 0.5 : 1)); this.barrelsMade++; this.trickAdd(TR.barrel + " " + this.tube.toFixed(1) + "s" + (this.barrelGrab ? " · RAIL GRAB" : ""), bp, "barrel");
         if (this.partT > 0 || this.partWas) this.trickAdd("✝ THE RED SEA PARTS", 300, "special", "redsea");
@@ -576,13 +583,14 @@
       }
       this.tube = 0; this.tubeBank = 0; this.barrelGrab = false; this.partWas = false;
     }
-    if (this.spitT > 0) { this.spitT -= dt; this.x += Math.max(0, 1.6 - this.x) * Math.min(1, dt * 9); this.s += (0.45 - this.s) * dt * 4; this.th *= 1 - Math.min(1, dt * 6); this.foamT = 0; }   // blown out the front
+    // out he comes: the barrel spits, and it blows him clear of the lip onto the open face with all that speed
+    if (this.exitT > 0) { this.exitT -= dt; this.x += clamp((8 - this.x) * 2.2, 0, 7.5) * dt; this.v = Math.max(this.v, peel + 1.5); this.v += (peel + 3.5 - this.v) * 3 * dt; this.foamT = 0; if (this.x > 7.2) this.exitT = 0; }
     if (this.partT > 0) { this.partWas = true; if (this.x < -6) this.x = -6; }
     if (this.rebound && this.x < -1) this.x = -1;
     // in the foam and not in the barrel: it's never left at that, it carries him back out in front
     if (W.broken && W.left <= 0 && !covered && this.tube <= 0 && this.x < 0.6 && !(canTube && this.stall && this.s > 0.15)) this.foamT += dt; else this.foamT = Math.max(0, this.foamT - dt * 3);
     if (this.foamT > 0.5) { this.foamT = 0; this.rebound = false; this.turnSign = 0; this.x = Math.max(this.x, 0.8); this.s = Math.max(this.s, 0.35); this.th = 0.2; this.rail = 0; this.v = Math.max(this.v, peel + 4); this.sprayAt(0.5, this.RiderY() + 0.4, this.ZOf(this.s), 18); this.call("THROUGH THE WHITEWATER", "#bfe8ff"); }
-    if (W.broken && W.left <= 0 && this.spitT <= 0 && this.x < (covered ? -8 : -1.6)) { this.wipeout(covered ? "THE BARREL CLOSED ON YOU" : "CAUGHT BY THE WHITEWATER"); return; }
+    if (W.broken && W.left <= 0 && this.exitT <= 0 && this.x < (covered ? -8 : -1.6)) { this.wipeout(covered ? "THE BARREL CLOSED ON YOU" : "CAUGHT BY THE WHITEWATER"); return; }
     if (this.x > -1 && this.x < 7 && this.v > 7) { this.speedPts += dt * 5 * (this.v / 10); if (this.speedPts >= 1) { var kk = Math.floor(this.speedPts); this.score += kk; this.speedPts -= kk; } }
     if (this.comboT > 0) { this.comboT -= dt; if (this.comboT <= 0) this.bank(this.combo.length > 1 ? "COMBO ×" + this.mult() : ""); }
     if (W.tb > W.dur || W.crestZ < -50) this.endWave();
