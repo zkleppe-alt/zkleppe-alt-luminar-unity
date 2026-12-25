@@ -127,6 +127,10 @@ public class LuminarSurfRules
     // paddling, in the scene: where you are, the way you face (0 = out to sea, +Z; π/2 = +X), how fast you go
     public float px, pz, heading, pspeed, popX, backT;
     public Wave commit, offer; public Rival taken; public int returns;   // the swell you're going for; the one that's yours for a tap of RIDE; who has this one; times back to the line-up
+    // how a board rides: its drive on small waves and on big ones, how it turns, jumps, holds a nose-ride, and how kind the take-off is.
+    // This one, like the Pilgrim, changes nothing (LuminarSurfBoards has the shapes)
+    public class Board { public float small = 1f, big = 1f, turn = 1f, air = 1f, hang = 1f, ease = 1f; }
+    public Board bd = new Board(); public int dragons;
     public const float Lineup = 5f, PopTime = 1.3f;
     public Tier tier; public int gold;
     public string lastCall; public string lastCallCol = "#f4f8ff"; public int callSerial;
@@ -237,7 +241,7 @@ public class LuminarSurfRules
     {
         heat = heatRound >= 0; free = heatRound == -2; round = Math.Max(0, heatRound); myWaves.Clear(); interfered = false; standings.Clear(); place = 0; rivals.Clear();
         spot = SpotFor(spotKey); waves.Clear(); W = null;
-        score = wavesRidden = bestTrick = barrelsMade = 0; t = sessionT = 0; tier = null; gold = 0; meter = 0f;
+        score = wavesRidden = bestTrick = barrelsMade = dragons = 0; t = sessionT = 0; tier = null; gold = 0; meter = 0f;
         px = spot.dir * 5f; pz = Lineup; commit = offer = null; taken = null; backT = 9f; returns = 0; heading = 0f; pspeed = 0f; inHold = 0f;
         phase = Phase.Paddle; setLeft = 0; nextSet = 2f;
         SpawnSet(); waves[0].crestZ = 55f;   // the first set's already on its way
@@ -368,7 +372,7 @@ public class LuminarSurfRules
                 if (pickOk && p.x < -0.45f && W.tb < 1f) GoOther();
                 if ((p.ride && popT > 0.25f) || r <= 0f)
                 {
-                    int q = r > 0f && Math.Abs(r - 0.2f) < 0.14f ? 2 : 1;
+                    int q = r > 0f && Math.Abs(r - 0.2f) < 0.14f * bd.ease ? 2 : 1;
                     phase = Phase.Ride; load = 0f; loading = false; lipTurn = 0f; turnSign = 0; rebound = false; foamT = exitT = 0f; dragon = false; StopGlide(); pickT = 0f; th = -1f; v = q == 2 ? 10f : 8.5f;
                     air = null; tube = tubeBank = 0; rail = 0f; floatT = 0f; bogT = 0f; lipTrickT = 0f; hangT = 0f; walkT = 0f; partT = 0f; railGrabbed = barrelGrab = false; turnBottom = turnTop = turnBack = false; speedPts = 0; lipT = 0; combo.Clear(); comboT = 0;
                     TrickAdd(TrDrop, q == 2 ? 80 : 40, "drop");
@@ -602,7 +606,7 @@ public class LuminarSurfRules
     void Leap()
     {
         float ld = Math.Min(1f, load / 0.9f), up = v * (float)Math.Sin(th); bool high = s > 0.68f && th > 0.1f && Math.Cos(th) > -0.3; load = 0f;
-        air = new Air { vy = high ? Clamp(up * 0.8f + 3.2f + 2.6f * ld, 5f, 10.5f) : 2.4f + 1.5f * ld, small = !high };
+        air = new Air { vy = high ? Clamp(up * 0.8f + 3.2f + 2.6f * ld, 5f, 10.5f) * bd.air : 2.4f + 1.5f * ld, small = !high };
         if (high) { s = 1f; Call("AIR! tap to spin", "#bfe8ff"); Spray(x, RiderY() + 0.2f, ZOf(1f), 12); }
         air.y = RiderY() + 0.05f; rail = 0f; lipTurn = 0f;
     }
@@ -719,12 +723,12 @@ public class LuminarSurfRules
         {
             hangT += dt; rail *= 0.8f; v += (9f - v) * 0.8f * dt; th = AngD(th + Clamp(AngD(-0.1f - th), -0.8f * dt, 0.8f * dt));
             s += v * (float)Math.Sin(th) / F * dt; x += (v * (float)Math.Cos(th) - peel) * dt;
-            if (hangT > 3.5f) { hangT = 0f; Wipeout("NOSE-DIVED"); return; }
+            if (hangT > 3.5f * bd.hang) { hangT = 0f; Wipeout("NOSE-DIVED"); return; }
             if (x < -1.6f && W.broken) { hangT = 0f; Wipeout("CAUGHT BY THE WHITEWATER"); return; }
             if (comboT > 0) comboT = 2.6f;
             return;
         }
-        if (hangT > 0f) { if (hangT > 0.5f) TrickAdd(hangT > 1.4f ? "HANG TEN" : "HANG FIVE", 40 + (int)Math.Round(Math.Min(3f, hangT) * 70f), "nose", hangT > 1.4f ? "hang10" : "hang5"); hangT = 0f; }
+        if (hangT > 0f) { if (hangT > 0.5f) TrickAdd(hangT > 1.4f ? "HANG TEN" : "HANG FIVE", 40 + (int)Math.Round(Math.Min(3f * bd.hang, hangT) * 70f * Math.Min(1.5f, bd.hang)), "nose", hangT > 1.4f ? "hang10" : "hang5"); hangT = 0f; }
         // a rail grab in a hard carve; grabbing the rail in the barrel
         if (p.grab && Math.Abs(rail) > 0.6f && !railGrabbed && tube <= 0f) { railGrabbed = true; TrickAdd("RAIL GRAB", 60 + (int)Math.Round(v * 3f), "railgrab", "railgrab"); }
         if (Math.Abs(rail) < 0.3f) railGrabbed = false;
@@ -765,7 +769,9 @@ public class LuminarSurfRules
         else turnSign = 0;
         float leanT = hands ? Clamp(err * 1.9f, -1f, 1f) * (0.35f + 0.65f * push) : Clamp(err * 1.2f, -0.6f, 0.6f);
         rail += (leanT - rail) * (1f - Exp(-(hands ? 8.5f : 6f) * sens * dt));   // the weight goes over smoothly, never in a jerk
-        float turnK = (1.5f + 2.7f * Clamp01(v / 12f)) * (0.6f + 0.4f * sens), d = rail * turnK * dt;
+        // how the board suits the wave: some come alive on small ones, some need a giant
+        float fit = Clamp01((W.A0 - 2.5f) / 6f), zip = bd.small + (bd.big - bd.small) * fit;
+        float turnK = (1.5f + 2.7f * Clamp01(v / 12f)) * (0.6f + 0.4f * sens) * bd.turn, d = rail * turnK * dt;
         if (Math.Sign(d) == Math.Sign(err) && Math.Abs(d) > Math.Abs(err)) d = err;
         th = AngD(th + d);
         // JUMP (the same button as RIDE): hold it and he crouches, which picks up speed (most of it going down the face, and only
@@ -774,13 +780,13 @@ public class LuminarSurfRules
         if (loading && p.rideHeld)
         {
             load += dt; float fresh = load < 1.4f ? 1f : 0.25f, down = Math.Sin(th) < 0.1 ? 1f : 0.35f;
-            v += 6.5f * fresh * down * Math.Max(0f, 1f - v / 17f) * dt;
+            v += 6.5f * zip * fresh * down * Math.Max(0f, 1f - v / 17f) * dt;
         }
         pumpPulse = loading ? Math.Min(1f, load / 0.5f) : Math.Max(0f, pumpPulse - dt * 4f);
         if (loading && !p.rideHeld) { loading = false; if (!Covered) { Leap(); return; } }
         // speed: down the face is free speed, up costs it; near the curl the wave drives you; stalling sheds it; a hard carve scrubs it
         stall = slot && exitT <= 0f; float st = SteepAt(W, x), big = Clamp((float)Math.Sqrt(W.A0 / 4.5f), 0.85f, 1.35f), steep = A * (0.8f + 0.55f * st * s) * big, near = Exp(-Math.Max(0f, x) / 10f);
-        v += (-(float)Math.Sin(th) * 9.5f * steep + 3.2f * near * A - (v - 4f) * 0.35f - (stall && !Covered ? 6f : 0f) - rail * rail * Math.Max(0f, v - 3f) * 0.3f) * dt;
+        v += (-(float)Math.Sin(th) * 9.5f * steep * (Math.Sin(th) < 0 ? zip : 1f) + 3.2f * zip * near * A - (v - 4f) * 0.35f - (stall && !Covered ? 6f : 0f) - rail * rail * Math.Max(0f, v - 3f) * 0.3f) * dt;
         // the wave looks after you: hands off, he keeps pace just ahead of the curl; steering, a push if it's about to catch you
         // (STALL in the barrel: he sits deep and stays there; let go and he comes out)
         if (peel > 0f)
@@ -793,7 +799,7 @@ public class LuminarSurfRules
         }
         // out ahead of the wave the shoulder goes flat: it lets him run on a way, then holds him to its own pace
         if (peel > 0f && x > 19f && v * Math.Cos(th) > peel) v -= Math.Min((x - 19f) * 0.9f, 12f) * dt;
-        v = Clamp(v, 1.5f, 17f);
+        v = Clamp(v, 1.5f, 17f * Clamp(zip, 0.92f, 1.12f));
         // all the way over at a crawl, the rail catches
         if (Math.Abs(rail) > 0.85f && v < 3.2f) { bogT += dt; if (bogT > 0.6f) { bogT = 0f; rail = 0f; v = 4.5f; Call("A WOBBLE", "#f0a050"); } } else bogT = Math.Max(0f, bogT - dt);
         s += v * (float)Math.Sin(th) / face * dt; x += (v * (float)Math.Cos(th) - peel) * dt; if (W.broken) x = Math.Min(x, 32f);
@@ -831,6 +837,7 @@ public class LuminarSurfRules
             if (tube > 0.4f && !slipped)
             {
                 int pts = (int)Math.Round((tubeBank + 60f) * (spat && late ? 0.5f : 1f)); barrelsMade++; TrickAdd(TrBarrel + " " + tube.ToString("0.0") + "s" + (barrelGrab ? " · RAIL GRAB" : ""), pts, "barrel");
+                if (dragon) dragons++;
                 if (dragon) TrickAdd("⚔ SLAYING THE BARREL DRAGON", 130 + (int)Math.Round(60f * Math.Min(6f, tube)), "special", "dragon");
                 if (partT > 0f || partWas) TrickAdd("✝ THE RED SEA PARTS", 300, "special", "redsea");
                 Call((spat ? late ? "SHE SHUT — SPAT OUT! " : "SPAT OUT! " : "MADE IT OUT! ") + (dragon ? "⚔ THE DRAGON IS SLAIN" : TrBarrel), dragon ? "#ffd75a" : "#8ef0ff");

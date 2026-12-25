@@ -19,7 +19,7 @@ public sealed class LuminarSurf : MonoBehaviour
 {
     public Material waveMat, lipMat, foamMat, seaMat, boardMat;
     public LuminarRig rider;          // the knight's stand-in on the board
-    public Transform board;
+    public Transform board; float boardNose = 1.18f, boardLift = 1f;
     public Renderer sea;              // the far sea, out past the moving water
     public string backScene = "LuminarWorld";
     public static string NextSpot = "saltmere";
@@ -124,6 +124,8 @@ public sealed class LuminarSurf : MonoBehaviour
         var body = FindFirstObjectByType<LuminarCompanionBody>();   // the companion waits on the beach (out of sight)
         if (body != null) foreach (var r in body.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; hidden.Add(r); }
         Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
+        var mine = LuminarSurfBoards.Mine(); R.bd = mine.Board; boardNose = mine.Board.N; boardLift = mine.Board.len * mine.Board.len / 5.29f;
+        if (board != null && boardMat != null) { foreach (Transform q in board) q.gameObject.SetActive(false); LuminarSurfBoards.Build(mine, boardMat, board); }   // his own board, as he chose it
         R.sens = stick; R.Begin(NextSpot, NextHeat); Running = true;
         for (int i = 0; i < rivalRoots.Length; i++) if (rivalRoots[i] != null) rivalRoots[i].gameObject.SetActive(i < R.rivals.Count);
     }
@@ -160,6 +162,7 @@ public sealed class LuminarSurf : MonoBehaviour
         if (leaving) return;
         float dt = Time.deltaTime;
         bool done = R.Tick(dt, Read());
+        if (R.dragons > 0 && !LuminarStory.Flags.Contains("surf:dragon")) { LuminarStory.SetFlag("surf:dragon"); LuminarJournal.Toast("New board design: Dragon Scales"); }
         if (R.callSerial != seenCall) { seenCall = R.callSerial; call = R.free ? System.Text.RegularExpressions.Regex.Replace(R.lastCall, @"( \+\d+( ×\d+)?| — lost \d+)$", "") : R.lastCall; ColorUtility.TryParseHtmlString(R.lastCallCol, out callCol); callUntil = Time.unscaledTime + 1.4f; }
         if (R.phase == S.Phase.Results && !awarded) Award();
         if (done) Leave();
@@ -457,7 +460,7 @@ public sealed class LuminarSurf : MonoBehaviour
             Vector3 at = C(w, R.x, y, z); riderRoot.position = World(at + new Vector3(R.offX, R.offY, R.offZ));
             Vector3 up = R.air != null ? Vector3.up : Vector3.Lerp(SeaNormal(at.x, at.z), Vector3.up, 0.3f).normalized;
             Vector3 fw = new Vector3(w.dir * Mathf.Cos(R.th), 0f, Mathf.Sin(R.th));   // up the face is toward the lip: out to sea, +Z
-            if (R.air == null) riderRoot.position += transform.rotation * up * (0.05f + 0.2f * S.SteepAt(w, R.x));   // (a flat board on a hollow face: up on it, not through it)
+            if (R.air == null) riderRoot.position += transform.rotation * up * ((0.05f + 0.2f * S.SteepAt(w, R.x)) * boardLift);   // (a flat board on a hollow face: up on it, not through it)
             fw = (fw - up * Vector3.Dot(fw, up)).normalized;
             riderRoot.rotation = Quaternion.Slerp(riderRoot.rotation, transform.rotation * Quaternion.LookRotation(fw, up), Mathf.Min(1f, dt * 10f));
             float spin = R.air != null ? R.air.spin * Mathf.Rad2Deg : 0f;
@@ -563,7 +566,7 @@ public sealed class LuminarSurf : MonoBehaviour
         }
         else if (R.hangT > 0f)
         {   // walked up to the nose
-            float k = Mathf.Clamp01(R.hangT / 1.2f); rider.transform.localPosition = new Vector3(0f, 0.06f, 0.75f * k); rider.surfCrouch = 0.1f;
+            float k = Mathf.Clamp01(R.hangT / 1.2f); rider.transform.localPosition = new Vector3(0f, 0.06f, (boardNose - 0.42f) * k); rider.surfCrouch = 0.1f;
             rider.transform.localRotation = Quaternion.Euler(0f, w.dir > 0 ? -60f : 60f, 0f);
         }
         if (R.walkT > 0f) { rider.surfCrouch = 0f; if (Random.value < 0.9f) PuffAt(riderRoot.position + Vector3.up * 0.1f, new Vector3(Random.Range(-1f, 1f), 1.5f, Random.Range(-1f, 1f)), 0.3f, 1.4f, true); }
@@ -771,11 +774,16 @@ public sealed class LuminarSurfer : MonoBehaviour, ILuminarTalk
         bool champ = LuminarStory.Flags.Contains("surf:champ:" + spot);
         string contest = champ ? "Ride the Final again" : "The contest: " + LuminarSurfRules.RoundName(reached);
         actor.Say(who, say, () =>
+            actor.Ask($"{sp.name}. Ready?", new[] { "Paddle out", "Choose a board", "Not now" }, first =>
+            {
+            if (first == 1) { LuminarBoardShack.Open(actor); return; }
+            if (first != 0) return;
             actor.Ask($"Paddle out at {sp.name}?", new[] { "Just surf", "A scored session", contest, "Not now" }, pick =>
             {
                 if (pick == 3) return;
                 LuminarSurf.NextSpot = spot; LuminarSurf.NextHeat = pick == 2 ? (champ ? 2 : reached) : pick == 1 ? -1 : -2;
                 if (LuminarGame.Current != null) LuminarGame.Current.Travel(scene, arriveAt); else UnityEngine.SceneManagement.SceneManager.LoadScene(scene);
+            });
             }));
     }
 }

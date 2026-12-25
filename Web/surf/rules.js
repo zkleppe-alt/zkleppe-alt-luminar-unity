@@ -37,6 +37,7 @@
     mistral: [["Old Bran of the Bluffs", 5.6], ["Rhiannon of the Cliffs", 5.3], ["Gareth Stormbreak", 5.0], ["Idris the Gull", 5.1]],
     saltmere: [["Surfer Zeb", 4.6], ["Netmender Dara", 4.2], ["Jonah of the Strand", 3.9], ["Ruth, Fisher Abner's girl", 4.0]]
   };
+  var PLAIN = { small: 1, big: 1, turn: 1, air: 1, hang: 1, ease: 1 };   // how a board rides (boards.js); this one, like the Pilgrim, changes nothing
   function roundName(r) { return r === 0 ? "Round 1" : r === 1 ? "the Semifinal" : "the Final"; }
   var LINEUP = 5, X1 = 88, HEAT_TIME = 300, POP_TIME = 1.3, WAVES = 5, SESSION_TIME = 480;
 
@@ -141,7 +142,7 @@
   // heatRound: -2 just surf (no score, no clock, as long as you like), -1 a scored session, 0..2 a contest heat
   P.begin = function (spotKey, heatRound) {
     if (heatRound === undefined) heatRound = -1;
-    this.heat = heatRound >= 0; this.free = heatRound === -2; this.sens = this.sens || 1; this.round = Math.max(0, heatRound); this.myWaves = []; this.interfered = false; this.standings = []; this.place = 0; this.rivals = [];
+    this.heat = heatRound >= 0; this.free = heatRound === -2; this.sens = this.sens || 1; this.bd = this.bd || PLAIN; this.dragons = 0; this.round = Math.max(0, heatRound); this.myWaves = []; this.interfered = false; this.standings = []; this.place = 0; this.rivals = [];
     this.spot = spotFor(spotKey); this.waves = []; this.W = null;
     this.score = 0; this.wavesRidden = 0; this.bestTrick = 0; this.barrelsMade = 0; this.t = 0; this.sessionT = 0; this.tier = null; this.gold = 0; this.meter = 0;
     this.px = this.spot.dir * 5; this.pz = LINEUP; this.commit = null; this.offer = null; this.taken = null; this.backT = 9; this.returns = 0; this.heading = 0; this.pspeed = 0; this.inHold = 0;
@@ -251,7 +252,7 @@
       if (Math.abs(p.x) < 0.25) this.pickOk = true;
       if (this.pickOk && p.x < -0.45 && W.tb < 1) this.goOther();
       if ((p.ride && this.popT > 0.25) || r <= 0) {
-        var q = r > 0 && Math.abs(r - 0.2) < 0.14 ? 2 : 1;
+        var q = r > 0 && Math.abs(r - 0.2) < 0.14 * this.bd.ease ? 2 : 1;
         this.phase = "ride"; this.load = 0; this.loading = false; this.lipTurn = 0; this.turnSign = 0; this.rebound = false; this.foamT = 0; this.exitT = 0; this.dragon = false; this.stopGlide(); this.pickT = 0; this.th = -1.0; this.v = q === 2 ? 10 : 8.5;
         this.air = null; this.tube = 0; this.tubeBank = 0; this.rail = 0; this.pumpT = 9; this.floatT = 0; this.bogT = 0; this.lipTrickT = 0; this.hangT = 0; this.walkT = 0; this.partT = 0; this.railGrabbed = false; this.barrelGrab = false;
         this.turnBottom = this.turnTop = this.turnBack = false; this.speedPts = 0; this.lipT = 0; this.combo = []; this.comboT = 0;
@@ -411,7 +412,7 @@
   };
   P.leap = function () {
     var load = Math.min(1, this.load / 0.9), up = this.v * Math.sin(this.th), high = this.s > 0.68 && this.th > 0.1 && Math.cos(this.th) > -0.3; this.load = 0;
-    this.air = { t: 0, y: 0, vy: high ? clamp(up * 0.8 + 3.2 + 2.6 * load, 5, 10.5) : 2.4 + 1.5 * load, spin: 0, spinT: 0, grab: 0, grab2: 0, flipP: 0, grabName: null, flip: null, special: false, small: !high };
+    this.air = { t: 0, y: 0, vy: high ? clamp(up * 0.8 + 3.2 + 2.6 * load, 5, 10.5) * this.bd.air : 2.4 + 1.5 * load, spin: 0, spinT: 0, grab: 0, grab2: 0, flipP: 0, grabName: null, flip: null, special: false, small: !high };
     if (high) { this.s = 1; this.call("AIR! tap to spin", "#bfe8ff"); this.sprayAt(this.x, this.RiderY() + 0.2, this.ZOf(1), 12); }
     this.air.y = this.RiderY() + 0.05; this.rail = 0; this.lipTurn = 0;
   };
@@ -503,12 +504,12 @@
     if (p.trickHeld && this.s < 0.75 && Math.abs(this.rail) < 0.45 && !p.grabHeld) {
       this.hangT += dt; this.rail *= 0.8; this.v += (9 - this.v) * 0.8 * dt; this.th = angD(this.th + clamp(angD(-0.1 - this.th), -0.8 * dt, 0.8 * dt));
       this.s += this.v * Math.sin(this.th) / F * dt; this.x += (this.v * Math.cos(this.th) - peel) * dt;
-      if (this.hangT > 3.5) { this.hangT = 0; this.wipeout("NOSE-DIVED"); return; }
+      if (this.hangT > 3.5 * this.bd.hang) { this.hangT = 0; this.wipeout("NOSE-DIVED"); return; }
       if (this.x < -1.6 && W.broken) { this.hangT = 0; this.wipeout("CAUGHT BY THE WHITEWATER"); return; }
       if (this.comboT > 0) this.comboT = 2.6;
       return;
     }
-    if (this.hangT > 0) { if (this.hangT > 0.5) this.trickAdd(this.hangT > 1.4 ? "HANG TEN" : "HANG FIVE", 40 + Math.round(Math.min(3, this.hangT) * 70), "nose", this.hangT > 1.4 ? "hang10" : "hang5"); this.hangT = 0; }
+    if (this.hangT > 0) { if (this.hangT > 0.5) this.trickAdd(this.hangT > 1.4 ? "HANG TEN" : "HANG FIVE", 40 + Math.round(Math.min(3 * this.bd.hang, this.hangT) * 70 * Math.min(1.5, this.bd.hang)), "nose", this.hangT > 1.4 ? "hang10" : "hang5"); this.hangT = 0; }
     if (p.grab && Math.abs(this.rail) > 0.6 && !this.railGrabbed && this.tube <= 0) { this.railGrabbed = true; this.trickAdd("RAIL GRAB", 60 + Math.round(this.v * 3), "railgrab", "railgrab"); }
     if (Math.abs(this.rail) < 0.3) this.railGrabbed = false;
     if (p.grab && this.tube > 0 && !this.barrelGrab) { this.barrelGrab = true; this.call("GRABBING THE RAIL", "#8ef0ff"); }
@@ -542,7 +543,9 @@
     } else this.turnSign = 0;
     var leanT = hands ? clamp(err * 1.9, -1, 1) * (0.35 + 0.65 * push) : clamp(err * 1.2, -0.6, 0.6);
     this.rail += (leanT - this.rail) * (1 - Math.exp(-(hands ? 8.5 : 6) * this.sens * dt));   // the weight goes over smoothly, never in a jerk
-    var turnK = (1.5 + 2.7 * clamp01(this.v / 12)) * (0.6 + 0.4 * this.sens), d = this.rail * turnK * dt;
+    // how the board suits the wave: some come alive on small ones, some need a giant
+    var fit = clamp01((W.A0 - 2.5) / 6), zip = this.bd.small + (this.bd.big - this.bd.small) * fit;
+    var turnK = (1.5 + 2.7 * clamp01(this.v / 12)) * (0.6 + 0.4 * this.sens) * this.bd.turn, d = this.rail * turnK * dt;
     if (sign(d) === sign(err) && Math.abs(d) > Math.abs(err)) d = err;
     this.th = angD(this.th + d);
     // JUMP: hold it and he crouches, which picks up speed (most of it going down the face, and only for a second or so);
@@ -550,12 +553,12 @@
     if (p.ride) { this.loading = true; this.load = 0; }
     if (this.loading && p.rideHeld) {
       this.load += dt; var fresh = this.load < 1.4 ? 1 : 0.25, down = Math.sin(this.th) < 0.1 ? 1 : 0.35;
-      this.v += 6.5 * fresh * down * Math.max(0, 1 - this.v / 17) * dt;
+      this.v += 6.5 * zip * fresh * down * Math.max(0, 1 - this.v / 17) * dt;
     }
     this.pumpPulse = this.loading ? Math.min(1, this.load / 0.5) : Math.max(0, this.pumpPulse - dt * 4);
     if (this.loading && !p.rideHeld) { this.loading = false; if (!this.Covered) { this.leap(); return; } }
     this.stall = slot && this.exitT <= 0; var st = steepAt(W, this.x), big = clamp(Math.sqrt(W.A0 / 4.5), 0.85, 1.35), steep = A * (0.8 + 0.55 * st * this.s) * big, near = Math.exp(-Math.max(0, this.x) / 10);
-    this.v += (-Math.sin(this.th) * 9.5 * steep + 3.2 * near * A - (this.v - 4) * 0.35 - (this.stall && !this.Covered ? 6 : 0) - this.rail * this.rail * Math.max(0, this.v - 3) * 0.3) * dt;
+    this.v += (-Math.sin(this.th) * 9.5 * steep * (Math.sin(this.th) < 0 ? zip : 1) + 3.2 * zip * near * A - (this.v - 4) * 0.35 - (this.stall && !this.Covered ? 6 : 0) - this.rail * this.rail * Math.max(0, this.v - 3) * 0.3) * dt;
     // the wave looks after you: hands off, he keeps pace just ahead of the curl; steering, a push if it's about to catch you
     // (STALL in the barrel: he sits deep and stays there; let go and he comes out)
     if (peel > 0) {
@@ -567,7 +570,7 @@
     }
     // out ahead of the wave the shoulder goes flat: it lets him run on a way, then holds him to its own pace
     if (peel > 0 && this.x > 19 && this.v * Math.cos(this.th) > peel) this.v -= Math.min((this.x - 19) * 0.9, 12) * dt;
-    this.v = clamp(this.v, 1.5, 17);
+    this.v = clamp(this.v, 1.5, 17 * clamp(zip, 0.92, 1.12));
     if (Math.abs(this.rail) > 0.85 && this.v < 3.2) { this.bogT += dt; if (this.bogT > 0.6) { this.bogT = 0; this.rail = 0; this.v = 4.5; this.call("A WOBBLE", "#f0a050"); } } else this.bogT = Math.max(0, this.bogT - dt);
     this.s += this.v * Math.sin(this.th) / face * dt; this.x += (this.v * Math.cos(this.th) - peel) * dt; if (W.broken) this.x = Math.min(this.x, 32);
     if (this.s < 0) { this.s = 0; if (Math.sin(this.th) < 0 && !this.turnSign) this.th = angD(this.th + angD((Math.cos(this.th) >= 0 ? 0 : PI) - this.th) * Math.min(1, dt * 9)); }
@@ -596,6 +599,7 @@
       if (this.tube > 0.4 || spat) { this.exitT = 1.6; this.loading = false; this.sprayAt(0.5, this.RiderY() + 0.6, this.ZOf(this.s), 30); }
       if (this.tube > 0.4 && !slipped) {
         var bp = Math.round((this.tubeBank + 60) * (spat && late ? 0.5 : 1)); this.barrelsMade++; this.trickAdd(TR.barrel + " " + this.tube.toFixed(1) + "s" + (this.barrelGrab ? " · RAIL GRAB" : ""), bp, "barrel");
+        if (this.dragon) this.dragons++;
         if (this.dragon) this.trickAdd("⚔ SLAYING THE BARREL DRAGON", 130 + Math.round(60 * Math.min(6, this.tube)), "special", "dragon");
         if (this.partT > 0 || this.partWas) this.trickAdd("✝ THE RED SEA PARTS", 300, "special", "redsea");
         this.call((spat ? late ? "SHE SHUT — SPAT OUT! " : "SPAT OUT! " : "MADE IT OUT! ") + (this.dragon ? "⚔ THE DRAGON IS SLAIN" : TR.barrel), this.dragon ? "#ffd75a" : "#8ef0ff");

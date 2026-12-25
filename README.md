@@ -1135,6 +1135,18 @@ regenerated for the three new beach landmarks).
   left sitting in the whitewater: half a second and it carries him out in front.
 - **Dropping back to the curl:** the broken wave rolls down gradually behind the curl (`Slump`, longer the taller it is) and stays
   nearly half its height, and the camera swings round in front of the wave, so you see him, the curl and the white water.
+- **Boards (Dec 25):** talk to any surfer and "Choose a board" (`LuminarBoardShack`; the web test has "Your board" on its menu,
+  with the knight standing by it on the sand). Five shapes, ten colours for the board and ten for the design, ten designs drawn by
+  formula (`LuminarSurfBoards`, the same numbers as `Web/surf/boards.js`). Kept in the save as `surf:board:...`. Two designs are
+  earned: Dragon Scales (slay the Barrel Dragon, `surf:dragon`) and the Champion's Shield (win any Final).
+
+  | Board | Small / big waves | Turns | Airs | Nose rides | Take-off |
+  |---|---|---|---|---|---|
+  | The Pilgrim, 7'6" all-rounder | 1 / 1 | 1 | 1 | 1 | 1 |
+  | The Squire, 6'2" shortboard | 0.96 / 1 | 1.2 | 1.15 | 0.7 | 0.9 |
+  | Loaves & Fish, 5'8" fish | 1.18 / 0.88 | 1.1 | 1.05 | 0.8 | 1 |
+  | The Jonah, 9'4" longboard | 1.08 / 0.92 | 0.78 | 0.82 | 1.8 | 1.6 |
+  | The Goliath, 9'8" gun | 0.84 / 1.2 | 0.86 | 0.95 | 1 | 1.2 |
 - **⚔ Slaying the Barrel Dragon** (Zak's): enter a barrel with the special at least half full and he turns to face the wall,
   draws his sword and drags the blade through it, water and gold sparks flying (the web test also leaves a bright cut in the
   wave). It costs nothing from the meter; making it out is worth 130 plus 60 a second.
