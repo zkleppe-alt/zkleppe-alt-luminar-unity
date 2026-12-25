@@ -1,0 +1,31 @@
+// The Homestead's pieces for Unity: every building, tree, crop and animal the phone's game draws (Web/homestead/look.js), written
+// as plain meshes to Assets/Luminar/Resources/Homestead/pieces.bytes. Run after changing look.js:
+//   THREE_JS=<path to three r128's three.min.js> node Tools/art/homestead.js
+// Layout (little-endian): "HOM1", mesh count; each: name (u16 length, ascii), points u32, corners u32, scale f32, then points as
+// i16 x3 (x, y, z in Unity's sense: z north, so three's -z), normals i8 x3, colours u8 x3, corners u16. Then a text of json: what each
+// piece has besides its mesh (lights, where the sails turn, the animals' joints).
+const fs = require("fs"), path = require("path"), root = path.join(__dirname, "../..");
+global.window = global; global.THREE = require(process.env.THREE_JS || "three"); global.document = { createElement: () => ({ getContext: () => new Proxy({}, { get: () => () => ({ addColorStop() { }, data: [] }) }) }) };
+const load = f => (0, eval)(fs.readFileSync(path.join(root, f), "utf8")); load("Web/homestead/rules.js"); load("Web/hunt/beasts.js"); load("Web/homestead/look.js");
+const H = global.HOMESTEAD, L = global.HL, V = global.HV, meshes = [], info = { pieces: [], beasts: [] };
+function put(name, g) {
+  if (!g.attributes) g = V.glue(g); const p = g.attributes.position.array, n = g.attributes.normal.array, c = g.attributes.color.array, ix = g.index ? Array.from(g.index.array) : Array.from({ length: p.length / 3 }, (_, i) => i), seen = new Map(), P = [], N = [], C = [], T = []; let lim = 0.01; for (const v of p) lim = Math.max(lim, Math.abs(v));
+  const q = v => Math.round(v / lim * 32767), b = v => Math.max(-127, Math.min(127, Math.round(v * 127))), u = v => Math.max(0, Math.min(255, Math.round(v * 255)));
+  for (const i of ix) { const a = [q(p[i * 3]), q(p[i * 3 + 1]), q(-p[i * 3 + 2])], m = [b(n[i * 3]), b(n[i * 3 + 1]), b(-n[i * 3 + 2])], k = [u(c[i * 3]), u(c[i * 3 + 1]), u(c[i * 3 + 2])], id = a.concat(m, k).join(); let at = seen.get(id); if (at === undefined) { at = P.length / 3; seen.set(id, at); P.push(...a); N.push(...m); C.push(...k); } T.push(at); }
+  for (let i = 0; i < T.length; i += 3) { const t = T[i + 1]; T[i + 1] = T[i + 2]; T[i + 2] = t; }   // mirrored, so wound the other way
+  if (P.length / 3 > 65535) throw new Error(name + " is too big"); meshes.push({ name, lim, P, N, C, T });
+}
+let seed = 20261225; const trees = V.treeShapes(() => (seed = (seed * 16807) % 2147483647) / 2147483647), flip = a => a ? [a[0], a[1], -a[2]] : null;
+for (const k of Object.keys(L.M)) {
+  const d = L.M[k](), o = { id: k }; if (d.tree !== undefined) { const s = trees[d.tree].clone(); s.scale(d.s, d.s, d.s); put(k, s); } else put(k, d.m); if (d.g && d.g.length) { put(k + ":glow", d.g); o.glow = true; } if (d.glass) { put(k + ":glass", d.glass); o.glass = true; }
+  if (d.spin) { put(k + ":spin", d.spin.p); o.spin = flip(d.spin.at); } if (d.swing) { put(k + ":swing", d.swing.p); o.swing = flip(d.swing.at); } if (d.flame) o.flame = flip(d.flame); if (d.smoke) o.smoke = flip(d.smoke); o.lights = [].concat(...(d.lights || []).map(l => [l[0], l[1], -l[2], l[3]])); info.pieces.push(o);
+}
+put("soil", L.soil(false)); put("soil:wet", L.soil(true)); for (const c of H.ORDER) for (let s = 0; s < 5; s++) put(`crop:${c}:${s}`, L.crop(c, s)); for (const k of ["apple", "pear", "vine"]) { for (let s = 0; s < 4; s++) put(`fruit:${k}:${s}`, L.fruit(k, s / 3, 0)); put(`fruit:${k}:4`, L.fruit(k, 1, 1)); }
+const rnd = Math.random; for (const [k, v] of [["hen", 4], ["duck", 1], ["sheep", 1], ["cow", 2], ["dog", 1], ["dove", 1]]) for (let i = 0; i < v; i++) {
+  Math.random = () => (i + 0.5) / v; const b = new L.Beast(k), id = `beast:${k}:${i}`, o = { id: k, kind: i, speed: b.sp, dip: b.dip || 0, legs: [], head: flip(b.head.position.toArray()) }; let n = 0; if (b.hm) put(id + ":head", b.hm.geometry); b.legs.forEach((l, j) => { put(`${id}:leg${j}`, l.geometry); o.legs.push(l.position.x, l.position.y, -l.position.z); }); (b.wings || []).forEach((w, j) => put(`${id}:wing${j}`, w.geometry)); o.wings = (b.wings || []).length;
+  const body = b.g.children.filter(c => c.isMesh && !b.legs.includes(c) && !(b.wings || []).includes(c) && c !== b.tail); if (b.tail) { put(id + ":tail", b.tail.geometry); o.tail = flip(b.tail.position.toArray()); } body.forEach(c => { if (n++) throw new Error("two bodies: " + k); put(id, c.geometry); }); info.beasts.push(o);
+} Math.random = rnd;
+const out = [Buffer.from("HOM1")], u32 = v => { const b = Buffer.alloc(4); b.writeUInt32LE(v); return b; }; out.push(u32(meshes.length));
+for (const m of meshes) { const nm = Buffer.from(m.name, "ascii"), h = Buffer.alloc(2), f = Buffer.alloc(4); h.writeUInt16LE(nm.length); f.writeFloatLE(m.lim); out.push(h, nm, u32(m.P.length / 3), u32(m.T.length), f, Buffer.from(new Int16Array(m.P).buffer), Buffer.from(new Int8Array(m.N).buffer), Buffer.from(new Uint8Array(m.C).buffer), Buffer.from(new Uint16Array(m.T).buffer)); }
+const js = Buffer.from(JSON.stringify(info)); out.push(u32(js.length), js); const all = Buffer.concat(out); fs.writeFileSync(path.join(root, "Assets/Luminar/Resources/Homestead/pieces.bytes"), all); let c = new Set(); meshes.forEach(m => { for (let i = 0; i < m.C.length; i += 3) c.add((m.C[i] * 31 / 255 + .5 | 0) + "," + (m.C[i + 1] * 31 / 255 + .5 | 0) + "," + (m.C[i + 2] * 31 / 255 + .5 | 0)); });
+console.log(meshes.length, "meshes", all.length, "bytes", c.size, "colours", js.toString().slice(0, 900));

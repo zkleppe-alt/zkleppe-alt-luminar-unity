@@ -27,6 +27,15 @@ public static class LuminarHuntSound
             case "good": b = new Buf(1.6f); for (int i = 0; i < 4; i++) { float f = 392f * Mathf.Pow(2f, new[] { 0, 4, 7, 12 }[i] / 12f); Tone(b, i * 0.09f, f, f, 1.2f, 0.16f); } break;
             case "fire": b = new Buf(4f); for (int i = 0; i < 34; i++) Noise(b, (float)rnd.NextDouble() * 3.9f, 1200 + (float)rnd.NextDouble() * 2600, 3f, 0.05f, 0.5f * (float)rnd.NextDouble()); Bed(b, 700, 0.05f); break;
             case "sizzle": b = new Buf(3f); for (int i = 0; i < 60; i++) Noise(b, (float)rnd.NextDouble() * 2.9f, 3500 + (float)rnd.NextDouble() * 3000, 4f, 0.03f, 0.3f); Bed(b, 4200, 0.10f); break;
+            // the Homestead's
+            case "water": b = new Buf(0.9f); for (int i = 0; i < 9; i++) Noise(b, i * 0.07f, 1500 + (float)rnd.NextDouble() * 1500, 3f, 0.12f, 0.35f); break;
+            case "dig": b = new Buf(0.8f); for (int i = 0; i < 3; i++) Noise(b, i * 0.22f, 900, 0.9f, 0.16f, 0.6f, 400); break;
+            case "coin": b = new Buf(0.8f); for (int i = 0; i < 3; i++) Tone(b, i * 0.07f, new[] { 1180, 1570, 1980 }[i], new[] { 1180, 1570, 1980 }[i], 0.45f, 0.16f); break;
+            case "hen": b = new Buf(0.9f); for (int i = 0; i < 4; i++) Tone(b, i * 0.18f, 680, 430, 0.1f, 0.3f); break;
+            case "duck": b = new Buf(0.6f); for (int i = 0; i < 3; i++) Tone(b, i * 0.16f, 310, 250, 0.1f, 0.35f); break;
+            case "sheep": b = new Buf(0.8f); for (int i = 0; i < 7; i++) Tone(b, i * 0.075f, 410 + i % 2 * 40, 380, 0.12f, 0.35f); break;
+            case "cow": b = new Buf(1.6f); Tone(b, 0, 150, 116, 1.5f, 0.7f); break;
+            case "dog": b = new Buf(0.5f); Tone(b, 0, 380, 200, 0.13f, 0.6f); Tone(b, 0.24f, 400, 210, 0.13f, 0.6f); break;
             default: b = new Buf(0.1f); break;
         }
         for (int i = 0; i < b.s.Length; i++) b.s[i] = (float)Math.Tanh(b.s[i]);

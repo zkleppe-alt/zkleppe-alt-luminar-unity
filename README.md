@@ -410,7 +410,7 @@ closes in under the trees and lifts in the meadow and the hidden places (`Lumina
 - **The Homestead meadow** is ringed by old trees with a wall behind them you can't see, and Aldric's bluff along its
   north side. The only way in is one lane off the south trail, under two old oaks grown into an arch, through a gate
   of silvered oak. It stays locked (nothing gets over it, not a climb, not a vault) until the story sets
-  `homestead:key`: King Karl gives it when you bring Madison home (Stormgate, not built yet). Inside: Aldric's pool and
+  `homestead:key`: King Karl gives it when you bring Madison home (in Stormgate, after the finale). Inside: Aldric's pool and
   falls, and his cave behind them (desk, straw man, sword rack, scrolls, his cedar chest with the wooden practice sword,
   the scripture stone, the little shrine and the flat stone by the still pool: both rest you). The meadow pond.
 - **Streams:** the Ford Beck in the north (the woodcutters' timber bridge on the trail, the ford of stepping stones to
@@ -1403,6 +1403,28 @@ Eight knights, four days: the joust, the sword, the melee, then the final betwee
 **Rebuild:** menu 31.
 
 `Web/nozoom.js` keeps the phone games from zooming on an iPhone (Safari reads two thumbs as a pinch). Every page in `Web` loads it.
+
+## The Homestead: his to build and farm (`LuminarHomestead`, `LuminarHomesteadRules`, menu 6)
+
+The hidden meadow, once King Karl has given the key (`homestead:key`). A phone version of the same thing, with the same
+rules, is `Web/homestead`.
+
+- **Work:** walk up to anything and press E: sow, water, gather, pick, collect, sell at a stand, sit, or go to the house
+  (rest till morning, Father's list, a bigger house: cottage, farmhouse, manor).
+- **Build:** O anywhere in the meadow (on a pad, from the house). Seen from above: choose from the tray, move, click to set
+  down; click a standing thing to pick it up; R turns, X puts it away and gives back what it cost. 57 pieces in six pages.
+  Nothing blocks the lane, the water or the old trees.
+- **Neighbours matter:** a well waters fields within 14 m; a scarecrow saves the crows' share; bees near blossom make twice
+  the honey; a mill makes grain within 30 m worth half as much again; a glasshouse hurries what's near it.
+- **A home:** every different thing placed counts, from "A clearing in the woods" to "A little Eden", and opens more to build.
+- **Time:** the world's day is eight minutes long while he's home, and its usual length elsewhere; the farm goes on either way.
+- **Ties to the rest:** his purse is the farm's; growing wheat gives the wheat Eldan asks for; the stand can put grain by for
+  the campfire; the wooden sword from Aldric's cave and the tournament cups can be set out as keepsakes; the pond has fish.
+- **Files:** `LuminarHomestead.cs` (the work), `.Build.cs` (building), `.World.cs` (animals, lamps, smoke, the rill),
+  `LuminarHomesteadArt.cs` (the models, from `Resources/Homestead/pieces.bytes`, which `Tools/art/homestead.js` writes out of
+  the phone version's own `look.js`; `tray.png` is its tray pictures). The rules were checked against `Web/homestead/rules.js`:
+  40 farms, 28,000 steps, the same to the coin. Saved as one flag, `homestead:farm=...`.
+- **Still to come:** the family and their daily hours, the insides of the houses (with the trophy shelf), folk about the meadow.
 
 ## Ironhold Keep's war table: Lumenfyre (in place of Vanquish)
 

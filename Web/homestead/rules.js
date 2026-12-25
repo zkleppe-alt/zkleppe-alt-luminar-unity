@@ -79,7 +79,7 @@
     water: function (o) { if (!o.c || o.w > 0.45) return false; o.w = 0.6; this.S.did.water++; return true; },
     gather: function (o) { if (!this.ripe(o)) return null; var q = CROPS[o.c], n = q.many + (this.by(o, "scarecrow") ? 1 : 0), what = o.c, k = q.grain && this.by(o, "mill") ? what + "+" : what; this.S.bag[k] = (this.S.bag[k] || 0) + n; o.c = ""; o.g = 0; o.w = 0; this.S.did.gather++; return { what: what, n: n }; },
     pick: function (o) { var q = K[o.k], w = q.fruit || q.gives; if (!w || !o.n) return null; var n = o.n; o.n = 0; this.S.bag[w] = (this.S.bag[w] || 0) + n; return { what: w, n: n }; },
-    price: function (k) { var b = k.replace("+", ""); return PRICE[b] * (k !== b ? 1.5 : 1) * (this.count("barn") ? 1.1 : 1); }, worth: function () { var t = 0, self = this, B = this.S.bag; Object.keys(B).forEach(function (k) { t += B[k] * self.price(k); }); return Math.round(t); },
+    price: function (k) { var b = k.replace("+", ""); return PRICE[b] * (k !== b ? 1.5 : 1) * (this.count("barn") ? 1.1 : 1); }, worth: function () { var t = 0, self = this, B = this.S.bag; Object.keys(B).forEach(function (k) { t += B[k] * self.price(k); }); return Math.floor(t + 0.500001); },
     sell: function () { var g = this.worth(); if (!g) return 0; this.S.gold += g; this.S.bag = {}; this.S.did.sell++; return g; },
     // ── time ── one day is eight minutes. dt in seconds
     tick: function (dt) {

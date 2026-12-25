@@ -2258,7 +2258,11 @@ public static partial class LuminarSceneBuilder
             if (desertWalls) { tStone = keepS; tStoneDark = keepD; squareTowers = false; }
             if (lay.look == "capital") CapitalDress(root, lay, terrain, points);   // Stormgate: one look for the whole city (StormgateDress.cs)
             if (lay.rails != null) foreach (VLane r in lay.rails) Rails(root, r, terrain);
-            if (lay.ring != null && lay.ring.points != null && lay.ring.points.Length >= 6) HomesteadRing(root, lay.ring, points);
+            if (lay.ring != null && lay.ring.points != null && lay.ring.points.Length >= 6)
+            {
+                HomesteadRing(root, lay.ring, points);
+                var farm = new GameObject("The Homestead (his to build and farm)").AddComponent<LuminarHomestead>(); farm.transform.SetParent(root, false); farm.transform.position = Centre(0, 0); farm.water = vWater;
+            }
             if (lay.forest != null) ForestFinish(root, lay);
             deckLift = 0f; stiltFloor = float.NaN;
             if (lay.palisade != null && lay.palisade.radius > 0) Palisade(root, lay.palisade, terrain, out gateInside);
