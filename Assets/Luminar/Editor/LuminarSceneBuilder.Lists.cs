@@ -15,7 +15,7 @@ public static partial class LuminarSceneBuilder
 {
     public const string ListsScene = "StormgateLists";
 
-    [MenuItem("Luminar/31. Build Stormgate's Lists (the joust, the duel and the melee)", priority = 31)]
+    [MenuItem("Luminar/31. Build Stormgate's Lists (the joust, the duel, the melee and the tournament)", priority = 31)]
     public static void BuildStormgateLists()
     {
         if (!TmpReady()) return;
@@ -148,12 +148,21 @@ public static partial class LuminarSceneBuilder
         var wTalk = new GameObject("Talk"); wTalk.transform.SetParent(wynn.transform, false); var wp = wTalk.AddComponent<LuminarUsePoint>(); wp.action = LuminarUsePoint.ActionKind.Talk; wp.label = "Wynn (the melee)"; wp.reach = 2.6f; wp.lines = new[] { "We need a third!" }; wp.custom = melee;
         var afterM = new GameObject("After the Melee"); afterM.transform.SetParent(root, false); afterM.transform.SetPositionAndRotation(new Vector3(-16.6f, 0.05f, 70.0f), Quaternion.Euler(0, 250f, 0)); melee.knightReturn = afterM.transform;
 
+        // the Grand Tournament: the Lord Steward at his table on the path between the lists and the ring; two stand-ins for the giving of the cup
+        var tourney = new GameObject("The Grand Tournament").AddComponent<LuminarTourney>(); tourney.transform.SetParent(root, false); tourney.transform.position = duel.transform.position; tourney.duel = duel; tourney.melee = melee;
+        GameObject StandIn(string n, bool hero) { var q = hero ? SurfHero(n, false) : Npc(n, Vector3.zero, null, 1f, "knight"); var col = q.GetComponent<Collider>(); if (col != null) Object.DestroyImmediate(col); q.transform.SetParent(root, false); return q; }
+        tourney.myRig = StandIn("You (with the cup)", true).GetComponent<LuminarRig>(); tourney.champRig = StandIn("The Champion (with the cup)", false).GetComponent<LuminarRig>();
+        Block("Steward's Table", root, new Vector3(-12.6f, 0.45f, 74.4f), new Vector3(1.9f, 0.9f, 0.8f), timber); Block("Table Cloth", root, new Vector3(-12.6f, 0.92f, 74.4f), new Vector3(2.0f, 0.04f, 0.9f), red, false); for (int i = 0; i < 3; i++) Prim(PrimitiveType.Cylinder, "Cup on Show", root, new Vector3(-13.2f + i * 0.6f, 1.1f, 74.4f), new Vector3(0.16f, 0.15f, 0.16f), i == 2 ? goldM : i == 1 ? steel : timber);
+        var steward = Npc("The Lord Steward", new Vector3(-12.6f, 0, 75.4f), null, 1f, "elder"); steward.transform.SetParent(root, true); steward.transform.rotation = Quaternion.Euler(0, 180f, 0);
+        var sTalk = new GameObject("Talk"); sTalk.transform.SetParent(steward.transform, false); var sp = sTalk.AddComponent<LuminarUsePoint>(); sp.action = LuminarUsePoint.ActionKind.Talk; sp.label = "The Lord Steward (the Grand Tournament)"; sp.reach = 3.2f; sp.lines = new[] { "Eight knights, four days." }; sp.custom = tourney;
+        var afterT = new GameObject("After the Tournament"); afterT.transform.SetParent(root, false); afterT.transform.SetPositionAndRotation(new Vector3(-12.6f, 0.05f, 72.6f), Quaternion.identity); tourney.knightReturn = afterT.transform;
+
         // the herald, the way back to the city, the knight
         var herald = Npc("The Herald", new Vector3(-6f, 0, 71f), null, 1f, "soldier"); herald.transform.SetParent(root, true); herald.transform.rotation = Quaternion.Euler(0, 150f, 0);
         Prim(PrimitiveType.Cylinder, "Herald's Trumpet", herald.transform, herald.transform.position + new Vector3(0.25f, 1.35f, -0.2f), new Vector3(0.05f, 0.35f, 0.05f), goldM, Quaternion.Euler(70, 0, 0));
         var talk = new GameObject("Talk"); talk.transform.SetParent(herald.transform, false);
         var hp = talk.AddComponent<LuminarUsePoint>(); hp.action = LuminarUsePoint.ActionKind.Talk; hp.label = "The Herald"; hp.reach = 2.6f; hp.lines = new[] { "Hear ye!" };
-        var joust = new GameObject("The Joust").AddComponent<LuminarJoust>(); joust.transform.SetParent(root, false);
+        var joust = new GameObject("The Joust").AddComponent<LuminarJoust>(); joust.transform.SetParent(root, false); tourney.joust = joust;
         hp.custom = joust;
         joust.myRider = myRig; joust.foeRider = hisRig; joust.crowd = crowd.ToArray();
         var back = new GameObject("After the Joust"); back.transform.SetParent(root, false); back.transform.SetPositionAndRotation(new Vector3(-4.6f, 0.05f, 70f), Quaternion.Euler(0, 160f, 0));
@@ -170,7 +179,7 @@ public static partial class LuminarSceneBuilder
         knight.enemy = null; knight.showDebugHud = false;
         var interactor = knight.gameObject.AddComponent<LuminarInteractor>(); interactor.walls = 1 << cWall; knight.interactions = interactor;
         Wire(knight, new List<LuminarClaw>(), cWall); knight.enemy = null;
-        interactor.points = new[] { hp, gp, wp, exit };
+        interactor.points = new[] { hp, gp, wp, sp, exit };
         new GameObject("Luminar Game (save)").AddComponent<LuminarGame>();
         BuildHud(knight, interactor, null);
         var place = root.gameObject.AddComponent<LuminarPlace>(); place.placeName = "The Lists of Stormgate"; place.radius = 110f;

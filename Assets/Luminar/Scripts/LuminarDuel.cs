@@ -28,7 +28,7 @@ public sealed class LuminarDuel : MonoBehaviour, ILuminarTalk
     static void Choose(string what, int i) { LuminarStory.ClearFlags(what + "="); LuminarStory.SetFlag(what + "=" + i); }
     static LuminarJoustRules.Cloth Colours => LuminarJoustRules.Cloths[Chosen("joust:cloth", LuminarJoustRules.Cloths.Length)];   // the colours you won at the joust
     static R.Crest Crest(string id) { foreach (var c in R.Crests) if (c.id == id) return c; return null; }
-    bool Her => B != null && B.f.id == "isolde"; static readonly int[] Steel = { 0, 0, 2, 1, 3 };
+    bool Her => B != null && (B.f.id == "isolde" || B.f.id == "cordelia"); static readonly int[] Steel = { 0, 0, 2, 1, 3 };
 
     void Start()
     {
@@ -53,11 +53,18 @@ public sealed class LuminarDuel : MonoBehaviour, ILuminarTalk
     void OpenPick() { DressMe(); me.Show(false); phase = Phase.Pick; Running = true; if (knight != null && knight.interactions != null) knight.interactions.ExternalLock = true; Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
     void ClosePick() { phase = Phase.Off; Running = false; if (knight != null && knight.interactions != null) knight.interactions.ExternalLock = false; Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
 
+    // ---------- the tournament ---------- a match arranged by LuminarTourney: against a rival of his choosing, no career and no purse, and then back to him: won, and whether in style (or, losing, with a good showing)
+    R.Foe drawn; System.Action<bool, bool> onDone;
+    public void Enter(LuminarKnight who, R.Foe against, System.Action<bool, bool> done) { if (phase != Phase.Off || who == null || me == null) return; knight = who; drawn = against; onDone = done; if (knight.interactions != null) knight.interactions.ExternalLock = true; Running = true; Begin(-1); }
+    bool HandBack(bool won, bool extra) { if (onDone == null) return false; var d = onDone; onDone = null; drawn = null; End(); d(won, extra); return true; }
+
+    public void Cheer(float much) => cheer = Mathf.Max(cheer, much); public void Sound(string name, float volume) => sound.Play(name, volume);
+
     // ---------- a bout ----------
     void Begin(int which)
     {
-        foe = which; B = new R.Duel(which, Chosen("duel:sword", R.Swords.Length), () => rnd.NextDouble()); orbit = knight.orbit; if (orbit != null) orbit.enabled = false; hidden.Clear(); foreach (var r in knight.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; hidden.Add(r); }
-        if (dressed != which) { dressed = which; var f = B.f; him.Arm(R.Swords[Steel[which]], f.col, f.second, Crest(f.crest)); } Show(true); Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; angle = -40f; winded = false; NextFall(); sound.Play("fanfare", 0.6f);
+        foe = which; B = new R.Duel(which < 0 ? drawn : R.Foes[which], Chosen("duel:sword", R.Swords.Length), () => rnd.NextDouble()); orbit = knight.orbit; if (orbit != null) orbit.enabled = false; hidden.Clear(); foreach (var r in knight.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; hidden.Add(r); }
+        if (which < 0 || dressed != which) { dressed = which; var f = B.f; him.Arm(R.Swords[which < 0 ? 0 : Steel[which]], f.col, f.second, Crest(f.crest)); } Show(true); Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; angle = -40f; winded = false; NextFall(); sound.Play("fanfare", 0.6f);
     }
     void NextFall()
     {
@@ -162,6 +169,7 @@ public sealed class LuminarDuel : MonoBehaviour, ILuminarTalk
     static readonly string[] Kind = { "", "Sorry! Are you all right?", "HA! Again! Again!", "You watched my sword. Watch my shoulder.", "Well fought. Come back when you've your breath." };
     void Finish()
     {
+        if (HandBack(B.won, B.won ? B.falls[1] == 0 : B.falls[0] > 0)) return;
         phase = Phase.Result; Cursor.lockState = CursorLockMode.None; Cursor.visible = true; wonText = ""; string name = B.f.name; if (B.practice) { resultText = B.won ? "“Good. Your feet are honest and your eyes are open. The rest is patience. Go and try the squire.”" : "“Again. Watch my arm, not my face.”"; return; }
         int n0 = Stars(); bool first = B.won && !Beat(foe); var got = new List<string>(); for (int i = 0; i < 3; i++) if (B.Star(i)) { if (!Has(foe, i)) got.Add(R.Stars[i]); LuminarStory.SetFlag($"duel:star:{foe}:{i}"); } int n = Stars(); sound.Play(B.won ? "win" : "lose", 0.75f);
         if (B.won)

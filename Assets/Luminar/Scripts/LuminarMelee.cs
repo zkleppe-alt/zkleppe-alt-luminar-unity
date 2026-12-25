@@ -45,11 +45,16 @@ public sealed class LuminarMelee : MonoBehaviour, ILuminarTalk
     void OpenPick() { phase = Phase.Pick; Running = true; if (knight != null && knight.interactions != null) knight.interactions.ExternalLock = true; Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
     void ClosePick() { phase = Phase.Off; Running = false; if (knight != null && knight.interactions != null) knight.interactions.ExternalLock = false; Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
 
+    // ---------- the tournament ---------- a match arranged by LuminarTourney: against a rival's company, no career and no purse, and then back to him: won, and whether in style (or, losing, with a good showing)
+    R.Side drawn; System.Action<bool, bool> onDone;
+    public void Enter(LuminarKnight who, R.Side against, System.Action<bool, bool> done) { if (phase != Phase.Off || who == null || men.Count == 0) return; knight = who; drawn = against; onDone = done; if (knight.interactions != null) knight.interactions.ExternalLock = true; Running = true; Begin(-1); }
+    bool HandBack(bool won, bool extra) { if (onDone == null) return false; var d = onDone; onDone = null; drawn = null; End(); d(won, extra); return true; }
+
     // ---------- a battle ----------
     void Begin(int which)
     {
-        side = which; int fa = FriendA, fb = FriendB == FriendA ? (FriendA + 1) % 2 : FriendB, mine = Chosen("duel:sword", D.Swords.Length); B = new R.Melee(which, mine, fa, fb, () => rnd.NextDouble()); orbit = knight.orbit; if (orbit != null) orbit.enabled = false; hidden.Clear(); foreach (var r in knight.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; hidden.Add(r); }
-        var c = Colours(Chosen("melee:banner", R.Banners.Length)); var s = B.f; for (int i = 0; i < men.Count; i++) { bool on = i < B.men.Count; men[i].Show(on); if (!on) continue; var m = B.men[i]; if (i == 0) men[i].Arm(D.Swords[mine], c.a, c.b, D.Crests[Chosen("duel:crest", D.Crests.Length - 1)]); else if (i < 3) { int f = i == 1 ? fa : fb; men[i].Arm(D.Swords[Kit[f]], c.a, c.b, Crest(FriendCrest[f])); } else men[i].Arm(D.Swords[m.cap ? CapSword[which] : 0], m.cap ? s.second : s.col, m.cap ? s.col : s.second, Crest(s.crest)); }
+        side = which; int fa = FriendA, fb = FriendB == FriendA ? (FriendA + 1) % 2 : FriendB, mine = Chosen("duel:sword", D.Swords.Length); B = new R.Melee(which < 0 ? drawn : R.Sides[which], mine, fa, fb, () => rnd.NextDouble()); orbit = knight.orbit; if (orbit != null) orbit.enabled = false; hidden.Clear(); foreach (var r in knight.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; hidden.Add(r); }
+        var c = Colours(Chosen("melee:banner", R.Banners.Length)); var s = B.f; for (int i = 0; i < men.Count; i++) { bool on = i < B.men.Count; men[i].Show(on); if (!on) continue; var m = B.men[i]; if (i == 0) men[i].Arm(D.Swords[mine], c.a, c.b, D.Crests[Chosen("duel:crest", D.Crests.Length - 1)]); else if (i < 3) { int f = i == 1 ? fa : fb; men[i].Arm(D.Swords[Kit[f]], c.a, c.b, Crest(FriendCrest[f])); } else men[i].Arm(D.Swords[!m.cap ? 0 : which < 0 ? 1 : CapSword[which]], m.cap ? s.second : s.col, m.cap ? s.col : s.second, Crest(s.crest)); }
         Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; phase = Phase.Ready; pt = 0f; slow = 1f; hold = 0f; guard = -1; fresh = true; flicking = winded = false; angle = 0f; sweep = Random.value < 0.5f ? 1f : -1f; lesson = 0; for (int i = 0; i < B.men.Count; i++) men[i].fallen = false; Place(); for (int i = 0; i < B.men.Count; i++) men[i].Stand();
         Call(s.name, s.says, Cream, 2.6f); Tip(B.practice ? Lessons[0] : which == 1 ? "Strike the ones busy with your friends: they can't see you coming." : "", 8f); sound.Play("fanfare", 0.6f);
     }
@@ -136,6 +141,7 @@ public sealed class LuminarMelee : MonoBehaviour, ILuminarTalk
     // ---------- the end of it ----------
     void Finish()
     {
+        if (HandBack(B.won, B.won ? B.falls == 0 : B.downs > 1)) return;
         phase = Phase.Result; Cursor.lockState = CursorLockMode.None; Cursor.visible = true; wonText = ""; var f = B.f; if (B.practice) { resultText = "“That's how it's done. Look out for each other, and the rest looks after itself.”"; return; }
         int n0 = Stars(); bool first = B.won && !Beat(side); var got = new List<string>(); for (int i = 0; i < 3; i++) if (B.Star(i)) { if (!Has(side, i)) got.Add(R.Stars[i]); LuminarStory.SetFlag($"melee:star:{side}:{i}"); } int n = Stars(); sound.Play(B.won ? "win" : "lose", 0.75f); string beside = ""; for (int i = 1; i < 3; i++) if (!B.men[i].Down) beside += (beside == "" ? "" : " and ") + B.men[i].name;
         if (B.won)

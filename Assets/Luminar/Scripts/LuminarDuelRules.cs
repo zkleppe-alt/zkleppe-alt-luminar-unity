@@ -54,7 +54,8 @@ public static class LuminarDuelRules
         public readonly Foe f; public readonly Sword S; public readonly bool practice; public readonly Man me, him; public readonly int[] falls = new int[2]; public int parries, landed, round, teach;   // teach: in practice, 1 no crushing blows yet, 2 nothing but
          public bool over, won; public double time; public int fell; public readonly List<Event> log = new List<Event>();
         readonly Func<double> r; int buf, left, see, held; double bufT, think, swap, seeT; bool quick, sharp;
-        public Duel(int foe, int sword, Func<double> random) { f = Foes[foe]; practice = foe == 0; S = Swords[sword]; r = random; me = new Man(100); him = new Man(f.hp); Begin(); }
+        public Duel(int foe, int sword, Func<double> random) : this(Foes[foe], sword, random) { }
+        public Duel(Foe who, int sword, Func<double> random) { f = who; practice = who == Foes[0]; S = Swords[sword]; r = random; me = new Man(100); him = new Man(f.hp); Begin(); }
         public void Begin() { round++; me.Fresh(); him.Fresh(); time = 0; fell = 0; buf = -1; bufT = 0; left = 0; think = 1.6 + r() * 0.6; swap = 0.8; him.guard = 1; see = -1; seeT = 0; quick = false; held = -1; }
         void Say(string e, bool mine = false, int line = 0, bool crush = false, double dmg = 0, bool open = false) => log.Add(new Event { e = e, me = mine, line = line, crush = crush, dmg = dmg, open = open });
         static void Spend(Man m, double n) { m.breath = Math.Max(0, m.breath - n); m.idle = 0; }

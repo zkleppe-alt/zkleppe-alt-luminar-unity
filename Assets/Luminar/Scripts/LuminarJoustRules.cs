@@ -45,7 +45,8 @@ public static class LuminarJoustRules
     {
         public readonly Foe f; public readonly bool practice; public readonly Lance L; readonly Func<double> r;
         public int pass, mine, his, turned, broke, guard, aim, show, shieldTo, good; public double mySeat = 100, foeSeat = 100, gap, t, v, hv, cap, low, held, ax, ay, sh, force, ph, shiftAt, wx, wy, lastSpur; public bool over, won, met; public Drive let; public Blow last;
-        public Bout(int foe, int lance, Func<double> rnd) { f = Foes[foe]; practice = foe == 0; L = Lances[lance]; r = rnd; Next(); }
+        public Bout(int foe, int lance, Func<double> rnd) : this(Foes[foe], lance, rnd) { }
+        public Bout(Foe who, int lance, Func<double> rnd) { f = who; practice = who == Foes[0]; L = Lances[lance]; r = rnd; Next(); }
         public void Next()
         {
             pass++; gap = practice ? Run / 2 : Run; t = 0; v = 0; hv = 0; cap = 9.5; good = 0; low = 0; held = 0; ax = r() < 0.5 ? -0.55 : 0.55; ay = -0.35; guard = 1; let = null; met = false; lastSpur = -9; wx = wy = 0;

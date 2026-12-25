@@ -51,9 +51,10 @@ public static class LuminarMeleeRules
     {
         public readonly Side f; public readonly bool practice; public readonly LuminarDuelRules.Sword S; public readonly List<Man> men = new List<Man>(); public readonly List<Event> log = new List<Event>(); public double time, rally; public bool over, won; public int parries, downs, falls, calls;
         readonly Func<double> r; int buf = -1, held = -1; double bufT;
-        public Melee(int side, int sword, int friendA, int friendB, Func<double> random)
+        public Melee(int side, int sword, int friendA, int friendB, Func<double> random) : this(Sides[side], sword, friendA, friendB, random) { }
+        public Melee(Side who, int sword, int friendA, int friendB, Func<double> random)
         {
-            f = Sides[side]; practice = side == 0; S = LuminarDuelRules.Swords[sword]; r = random; men.Add(new Man(0, 0, "You", null, 100));
+            f = who; practice = who == Sides[0]; S = LuminarDuelRules.Swords[sword]; r = random; men.Add(new Man(0, 0, "You", null, 100));
             for (int n = 0; n < 2; n++) { var q = Friends[n == 0 ? friendA : friendB]; men.Add(new Man(n + 1, 0, q.name, q.man, q.man.hp) { draw = q.draw, mend = q.mend }); }
             for (int n = 0; n < f.men; n++) { bool c = n == 0 && f.cap != null; var k = c ? f.cap : f.man; men.Add(new Man(3 + n, 1, c ? f.captain : "", k, k.hp) { cap = c }); }
             for (int n = 0; n < men.Count; n++) { var m = men[n]; int many = m.team == 1 ? f.men : 3, j = m.team == 1 ? n - 3 : n == 0 ? 1 : n == 1 ? 0 : 2; m.x = (j - (many - 1) / 2.0) * 1.9; m.z = m.team == 1 ? 3.2 + (j % 2) * 0.7 : -3.2 - (j % 2) * 0.4; m.yaw = m.team == 1 ? Math.PI : 0; m.think = 1.2 + r() * 1.4; m.b.guard = m.i != 0 ? 1 : -1; }

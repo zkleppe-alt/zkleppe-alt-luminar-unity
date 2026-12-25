@@ -1388,6 +1388,20 @@ The swordplay is the duel's (`LuminarDuelist` poses everyone). What's new:
 
 "Shoulder to Shoulder" and the rally horn are made by `Tools/audio/melee.py`. **Rebuild:** menu 31.
 
+## The Grand Tournament (`LuminarTourney`, `LuminarTourneyRules`, menu 31)
+
+Eight knights, four days: the joust, the sword, the melee, then the final between the top two before the King, on horse or on foot as you choose. The Lord Steward keeps the table, on the path between the lists and the ring. The same thing plays on a phone in `Web/tourney` (the two agree over 400 tournaments).
+
+- **The field:** Squires Bartholomew and Aldous, Brannoc, Ser Percival, Lady Isolde, Dame Cordelia and Ser Lionel, each riding for a town. Each has a skill on horse and on foot; the cup raises or lowers it, and the opponent is blended from the joust's and the duel's own.
+- **Points:** 3 for a win, 1 more for style (unhorsed him, lost no fall, never knocked down); 1 for a good showing in defeat (broke a lance, took a fall, put two down). The others' matches are played out by skill each day.
+- **Three cups:** the Townsman's (bronze), the Knights' (silver), the King's (gold), each opened by the one before. 100/250/600 gold and 100/200/400 XP the first time, a third after. The cup itself is given in the ring (`LuminarTourneyCup`) and stands on `LuminarPrizeShelf` at home. Three stars each, nine in all.
+- You bring the lance, sword, crest, colours and friends chosen in the other three. `LuminarJoust`, `LuminarDuel` and `LuminarMelee` each have `Enter(knight, opponent, done)` for this.
+- A tournament half-ridden stays in the save. Flags: `tourney:now=<...>`, `tourney:cup:<id>`, `tourney:star:<c>:<0..2>`, `tourney:champion`.
+
+**Checked by playing it out** 4,000 times per cup with model players (percentage who win the cup): a first-timer 45/7/0, getting the hang of it 97/84/39, good 100/100/97.
+
+**Rebuild:** menu 31.
+
 `Web/nozoom.js` keeps the phone games from zooming on an iPhone (Safari reads two thumbs as a pinch). Every page in `Web` loads it.
 
 ## Ironhold Keep's war table: Lumenfyre (in place of Vanquish)
@@ -1516,7 +1530,6 @@ Checked against both on Dec 24, 2026. The world, the ten towns, every dungeon, n
 - **Pastimes and mini-games:**
   - the lyre's songwriter and songbook (the lyre and the bard's hymns are in); snares (the campfire, the hunt and cooking are in);
   - Stormgate's Lumenfyre pavilion and the Lumenfyre Cup (the game is at every inn and Ironhold's war table now);
-  - the lists' other contests (the Grand Tournament; the joust, the duel, the melee, the steeplechase and the surf's first stage are in).
 - **The Tower School:** Mario's lessons (Greek, Church History) and the Spear of Phineas; the full Bible reader, the library and codex.
 - **The after-game:**
   - Sir Aldric at home; the Demon Hunt, the bounties and the Pretender King;

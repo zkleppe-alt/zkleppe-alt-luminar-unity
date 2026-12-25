@@ -33,6 +33,7 @@ public sealed class LuminarListsMarshal : MonoBehaviour, ILuminarTalk
         var lines = champ ? new[] { "The Champion of the Lists! The heralds won't stop singing about you, you know. Another tilt?" }
                           : new[] { "The lists are open, knight, and the crowd is restless. Three passes down the tilt: points for every blow on the shield, more on the boss.",
                                     "Or if you'd sooner keep your feet on the ground, Godric has the ring open for the sword.",
+                                    "And when you think you can do all of it, there's a Lord Steward out there with a very long list and a very fine cup.",
                                     "Try the quintain first, if you've never held a lance at a gallop. There's no shame in it." };
         actor.Say(who, lines, () =>
             actor.Ask("Ride out to the lists?", new[] { "To the lists!", "Not now" }, pick =>

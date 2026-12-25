@@ -55,11 +55,16 @@ public sealed class LuminarJoust : MonoBehaviour, ILuminarTalk
     void OpenPick() { phase = Phase.Pick; Running = true; if (knight != null && knight.interactions != null) knight.interactions.ExternalLock = true; Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
     void ClosePick() { phase = Phase.Off; if (knight != null && knight.interactions != null) knight.interactions.ExternalLock = false; Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
 
+    // ---------- the tournament ---------- a match arranged by LuminarTourney: against a rival of his choosing, no career and no purse, and then back to him: won, and whether in style (or, losing, with a good showing)
+    R.Foe drawn; System.Action<bool, bool> onDone;
+    public void Enter(LuminarKnight who, R.Foe against, System.Action<bool, bool> done) { if (phase != Phase.Off || who == null) return; knight = who; drawn = against; onDone = done; if (knight.interactions != null) knight.interactions.ExternalLock = true; Running = true; Begin(-1); }
+    bool HandBack(bool won, bool extra) { if (onDone == null) return false; var d = onDone; onDone = null; drawn = null; End(); d(won, extra); return true; }
+
     // ---------- a bout ----------
     void Begin(int which)
     {
-        foe = which; B = new R.Bout(which, Chosen("lance", R.Lances.Length), () => rnd.NextDouble()); orbit = knight.orbit; if (orbit != null) orbit.enabled = false; hidden.Clear(); foreach (var r in knight.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; hidden.Add(r); }
-        if (dressed != which && which > 0) { dressed = which; var f = B.f; him.horse.Dress(f.coat, f.col, f.second); Arm(him, f.col, f.second, "#e8dcc0"); } Show(true); quintain.gameObject.SetActive(B.practice); Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; NextPass(); sound.Play("fanfare", 0.7f);
+        foe = which; B = new R.Bout(which < 0 ? drawn : R.Foes[which], Chosen("lance", R.Lances.Length), () => rnd.NextDouble()); orbit = knight.orbit; if (orbit != null) orbit.enabled = false; hidden.Clear(); foreach (var r in knight.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; hidden.Add(r); }
+        if (which < 0 || (dressed != which && which > 0)) { dressed = which; var f = B.f; him.horse.Dress(f.coat, f.col, f.second); Arm(him, f.col, f.second, "#e8dcc0"); } Show(true); quintain.gameObject.SetActive(B.practice); Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; NextPass(); sound.Play("fanfare", 0.7f);
     }
     void NextPass()
     {
@@ -124,7 +129,7 @@ public sealed class LuminarJoust : MonoBehaviour, ILuminarTalk
     // ---------- the blow ----------
     void Meet()
     {
-        var L = B.last; hitZ = z1 + 1.9f; phase = Phase.After; pt = 0f; slow = 0.16f; fresh = true; side = Random.value < 0.5f ? 1f : -1f; shake = (float)(L.P + L.H); Vector3 at = B.practice ? World(Lane * 2f, 1.75f, hitZ) : him.shield.transform.position; string name = B.f.name; bool her = B.f.id == "cordelia";
+        var L = B.last; hitZ = z1 + 1.9f; phase = Phase.After; pt = 0f; slow = 0.16f; fresh = true; side = Random.value < 0.5f ? 1f : -1f; shake = (float)(L.P + L.H); Vector3 at = B.practice ? World(Lane * 2f, 1.75f, hitZ) : him.shield.transform.position; string name = B.f.name; bool her = B.f.id == "cordelia" || B.f.id == "isolde";
         if (L.pts == 3) { Break(me, true); Burst(at, 26, -3f); sound.Play("shatter", 1f); LuminarGear.Add("joust:broken"); } else if (L.pts > 0) { Burst(at, 6, -1f); sound.Play("blow", 0.9f); } if (L.hp == 3) { Break(him, true); Burst(me.shield.transform.position, 20, 3f); sound.Play("shatter", 0.8f, 0.9f); } else if (L.hp > 0) sound.Play("blow", 0.6f, 0.85f); if (L.turned) sound.Play("glance", 0.8f);
         him.rock = (float)L.P * 1.15f; me.rock = (float)L.H * 0.9f; if (B.practice && L.pts > 0) spin = 5f + (float)L.P * 13f; if (L.foeFell) Throw(him, -3.2f); if (L.iFell) Throw(me, 3.2f);
         string a = L.foeFell ? name + " is in the sand!" : L.iFell ? "You are unhorsed!" : L.pts == 3 ? (L.at == "helm" ? "Square on the helm! Your lance shatters!" : "Your lance shatters!") : L.pts == 2 ? "A good blow!" : L.pts == 1 ? "On the shield" : L.when == "none" ? "Your lance was never down" : Wide(her), b = B.practice ? "" : L.turned ? (her ? "You turned her lance aside" : "You turned his lance aside") + (L.hp > 0 ? ", but it still told" : "") : L.hp == 0 ? (her ? "Her lance slid off" : "His lance slid off") : L.hp == 3 ? (her ? "Her lance broke on you" : "His lance broke on you") : (her ? "She" : "He") + " struck you for " + L.hp;
@@ -166,6 +171,7 @@ public sealed class LuminarJoust : MonoBehaviour, ILuminarTalk
     // ---------- the end of it ----------
     void Finish()
     {
+        if (HandBack(B.won, B.won ? B.last.foeFell : B.broke > 0)) return;
         phase = Phase.Result; pt = 9f; v1 = v2 = 0f; Cursor.lockState = CursorLockMode.None; Cursor.visible = true; wonText = ""; var L = B.last; scroll = Vector2.zero;
         if (B.practice) { resultText = L.pts == 3 ? "It spun like a top. You're ready." : L.pts > 0 ? "You struck it. Put the ring on the middle, and let go when it turns gold." : "The quintain is unmoved. Keep the ring on the shield, and don't let go too soon."; return; }
         int n0 = Stars(); bool first = B.won && !Beat(foe); var got = new List<string>(); for (int i = 0; i < 3; i++) if (B.Star(i) && !Has(foe, i)) got.Add(R.Stars[i]); for (int i = 0; i < 3; i++) if (B.Star(i)) LuminarStory.SetFlag($"joust:star:{foe}:{i}"); int n = Stars(); sound.Play(B.won ? "win" : "lose", 0.75f); string name = B.f.name;

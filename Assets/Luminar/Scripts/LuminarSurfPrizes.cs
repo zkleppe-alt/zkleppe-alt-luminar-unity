@@ -86,13 +86,14 @@ public sealed class LuminarPrizeShelf : MonoBehaviour
     int shown = -1;
     void Update()
     {
-        int n = LuminarSurfPrizes.AllWon().Count; if (n == shown || material == null) return; shown = n;
+        int n = LuminarSurfPrizes.AllWon().Count; for (int c = 0; c < 3; c++) if (LuminarTourney.HasCup(c)) n += 100 << c; if (n == shown || material == null) return; shown = n;
         for (int i = transform.childCount - 1; i >= 0; i--) Destroy(transform.GetChild(i).gameObject);
         for (int i = 0; i < LuminarSurfPrizes.Trophies.Length; i++)
         {
             var p = LuminarSurfPrizes.Trophies[i]; if (!LuminarSurfPrizes.Won(p)) continue;
             var t = LuminarSurfPrizes.Trophy(p.key, transform, material); t.transform.localPosition = new Vector3((i - 2.5f) * spacing, 0f, 0f); t.transform.localScale = Vector3.one * size;
         }
+        for (int c = 0; c < 3; c++) if (LuminarTourney.HasCup(c)) { var t = LuminarTourneyCup.Make(c, transform); t.transform.localPosition = new Vector3((c - 1) * spacing * 1.3f, 0.55f, 0f); t.transform.localScale = Vector3.one * size; }   // the tournament cups, on the shelf above
     }
 }
 
