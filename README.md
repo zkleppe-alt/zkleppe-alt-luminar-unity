@@ -1107,8 +1107,8 @@ regenerated for the three new beach landmarks).
 - **Just surf, or a scored session:** the surfer offers both. Just surf has no score, no clock and no end (hold STALL to
   come in; no gold either). A scored session is five waves, with the tiers and purses below.
 - **The wave's shape:** `SteepAt` blends a soft slope into a hollow quarter-round wall, by break (`steep`), by wave (`st`) and
-  by how near the curl you are; it breathes as the wave runs. Faces are 6-9 ft at Thornwood, 9-14 at Saltmere, 11-16 at Sunfall
-  and 18-26 at Mistral. Bigger and steeper means faster, and a longer climb. Hollow waves throw their lip in stretches of about
+  by how near the curl you are; it breathes as the wave runs. Faces run about 5-10 ft at Thornwood, 8-17 at Saltmere, 10-20 at Sunfall
+  and 16-30 at Mistral. Bigger and steeper means faster, and a longer climb. Hollow waves throw their lip in stretches of about
   nine seconds: hold STALL near the curl and it covers you, keep holding to sit deep, let go to come out ("SHE'S CLOSING"
   warns you; if you're on your way out as it shuts, it spits you out with the points).
 - **How it's drawn:** a plain grid for the sea; the three nearest swells wear a finer skin plus a two-sided lip, all coloured
