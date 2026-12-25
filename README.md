@@ -1151,6 +1151,10 @@ regenerated for the three new beach landmarks).
   `LuminarSurf`; `spring`, `cameraTick` on the web), and holds nearly square on until he's picked a side (`R.chose`). The wave opens
   gently (`Run`), so there are about 1.6 s after it breaks to go the other way. Waiting for a rider, the lip heaves (`LipClock`); it
   used to freeze. Lefts and rights are named as surfers do, facing the beach: `dir` +1 (right on screen) is a left (`GoingName`).
+- **Sound (Dec 25):** all our own, made from scratch by `python3 Tools/audio/songs.py` (`band.c` is the instruments, `songs.py` the
+  tunes as notes and the sea): six tunes for lute, recorder, shawm, hurdy-gurdy and drums (surf, punk, reggae, rock, ska, and a
+  quiet one), the sea's loops and the splashes. `LuminarSurfSound` mixes them from what the game's doing (`Web/surf/sound.js` is the
+  same mix); the music goes far off while he waits, and under with him when he falls. N: next tune, M: music on or off.
 - **The feel (Dec 25), learned from watching the classic surf games:** he stays near the middle of a nearly square-on shot (the camera
   is told his climbing and dropping speed too); the board draws a wake on the face and throws a lacy fan off a hard turn (`Wake`);
   streaks run round the barrel (`Water`). Zak's aim: every mini-game good enough to stand as a game of its own.

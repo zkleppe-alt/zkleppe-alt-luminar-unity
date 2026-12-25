@@ -37,6 +37,7 @@
   #bGrab { right: 130px; bottom: 70px; background: rgba(90,160,240,.35); }
   #bSig { right: 134px; bottom: 146px; width: 74px; height: 74px; display: none; background: radial-gradient(circle, #ffe9a0, #d99a22); border-color: #fff6d0; color: #3a2204; font-size: 11px; animation: sig 1.1s infinite; } #bSig.show { display: flex; }
   @keyframes sig { 0%, 100% { box-shadow: 0 0 8px 2px rgba(255,215,90,.6); } 50% { box-shadow: 0 0 20px 8px rgba(255,215,90,.95); } }
+  #tune { left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 4px 12px; border-radius: 12px; background: rgba(20,14,8,.7); color: #ffe9a8; font-size: 12px; opacity: 0; transition: opacity .6s; white-space: nowrap; }
   #bTrick { right: 60px; bottom: 118px; background: rgba(255,200,74,.35); }
   #menu, #res { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(6,18,30,.94); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; overflow-y: auto; padding: max(18px, env(safe-area-inset-top)) 16px 30px; box-sizing: border-box; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
   h1 { font-size: 26px; margin: 6px 0 2px; color: #fff2c8; } h2 { font-size: 15px; margin: 14px 0 6px; color: #9fc4dc; font-weight: 600; }
@@ -70,6 +71,7 @@
 <div id="top" class="hud"><span id="topText"></span><div id="speed"><i></i></div><div id="mph"></div></div>
 <div id="call" class="hud"></div>
 <div id="tip" class="hud"></div>
+<div id="tune" class="hud"></div>
 <div id="bar" class="hud"><i></i><b></b></div>
 <div id="meter" class="hud"><i></i></div>
 <div id="heat" class="hud"></div>
@@ -88,6 +90,7 @@
   <h2>The session</h2><div class="row" id="modes"></div>
   <h2>Your board and your house</h2><div class="row"><div class="row" id="mine"></div><div class="row" id="home"></div></div>
   <h2>The stick</h2><div class="row" id="feels"></div>
+  <h2>The minstrels</h2><div class="row" id="band"></div>
   <button class="go" id="go">Paddle out</button>
   <h2>How to surf</h2>
   <div class="help">
@@ -103,6 +106,7 @@
     <b>Your board's own move</b> (gold bar <b>full</b>): a gold button lights up. Tap it, and it uses the whole bar. Save it for a good wave: every board has a different one.<br>
     <b>⚔ Slaying the Barrel Dragon:</b> enter a barrel with the gold bar at least half full and he draws his sword and drags it through the wall. The longer you stay in, the more it's worth.<br>
     Mix your moves: repeats score less, variety raises the multiplier. A wipeout loses the combo you hadn't banked.<br>
+    <b>Sound:</b> if you hear nothing on an iPhone, turn off silent mode (the switch or Action button on its side) and turn the volume up.<br>
     Keyboard: WASD/arrows, Space = RIDE / JUMP, Shift = STALL, E = GRAB, Q = TRICK, F = your board's own move.
   </div>
 </div>
@@ -123,6 +127,7 @@
 <script src="rules.js?v=17"></script>
 <script src="boards.js?v=2"></script>
 <script src="prizes.js?v=1"></script>
+<script src="sound.js?v=1"></script>
 <script src="knight.js?v=5"></script>
 <script src="suit.js?v=1"></script>
 <script>
@@ -172,7 +177,15 @@
     var m = document.getElementById("home"), n = PZ.TROPHIES.filter(won).length, w = PZ.SUITS.filter(function (q) { return q.need.length && won(q); }).length, d = document.createElement("div"); m.innerHTML = ""; d.className = "opt";
     d.innerHTML = "<b>🏠 Your house</b><small>" + n + " of " + PZ.TROPHIES.length + " trophies · " + w + " of " + (PZ.SUITS.length - 1) + " wetsuits</small>"; d.onclick = function () { openHouse(); }; m.appendChild(d);
   }
-  buildMenu(); buildFeels(); buildMine(); buildHome();
+  // the music and the sound
+  var SN = window.SurfSound, tuneEl = document.getElementById("tune"), tuneT = 0;
+  function buildBand() {
+    var m = document.getElementById("band"); m.innerHTML = "";
+    [["🎵 Music", SN.set.music ? "on" : "off", function () { SN.toggle("music"); }, SN.set.music], ["🌊 Sea and splashes", SN.set.sound ? "on" : "off", function () { SN.toggle("sound"); }, SN.set.sound], ["⏭ Next tune", SN.title() || "tap to hear the band", function () { if (!SN.set.music) SN.toggle("music"); SN.next(); }, false]].forEach(function (q) {
+      var d = document.createElement("div"); d.className = "opt" + (q[3] ? " sel" : ""); d.innerHTML = q[0] + "<small>" + q[1] + "</small>"; d.onclick = function () { q[2](); buildBand(); }; m.appendChild(d); });
+  }
+  SN.onTune(function (t) { tuneEl.textContent = "♪ " + t; tuneEl.style.opacity = 1; clearTimeout(tuneT); tuneT = setTimeout(function () { tuneEl.style.opacity = 0; }, 4500); buildBand(); });
+  buildMenu(); buildFeels(); buildMine(); buildHome(); buildBand();
   document.getElementById("go").onclick = function () { start(); };
   document.getElementById("pause").onclick = function () { running = false; document.getElementById("menu").style.display = "flex"; buildMenu(); buildHome(); };
   var rot = document.getElementById("rotate"); rot.className = "need";
@@ -1069,7 +1082,7 @@
   function toast(t) { var e = document.createElement("div"); e.className = "hud"; e.style.cssText = "left:50%;transform:translateX(-50%);bottom:16px;background:rgba(3,12,22,.85);border:1px solid #ffd75a;color:#ffe9a8;padding:9px 16px;border-radius:9px;font-size:14px;font-weight:700"; e.textContent = t; document.body.appendChild(e); setTimeout(function () { e.remove(); }, 5000); }
   var slainSeen = 0;
   function start() {
-    slainSeen = 0;
+    slainSeen = 0; SN.ride();
     S = new SR.Surf(); S.sens = sens; S.bd = BD.shape(myBoard.shape); camera.fov = 58; camera.updateProjectionMatrix(); buildShore(spotKey); S.begin(spotKey, mode);
     S.spray = function (x, y, z, n) { if (!S.W) return; for (var i = 0; i < n; i++) puff(C(S.W, x, y, z), rv3(4).setY(2 + Math.random() * 4), 0.7, 0.9); };
     camInit = false; seen = 0; resultsShown = false;
@@ -1080,6 +1093,7 @@
     requestAnimationFrame(frame);
     var dt = Math.min(0.05, (now - last) / 1000); last = now;
     rot.style.display = "";
+    SN.tick(S, dt, house ? "house" : running && !shop ? "game" : "menu");
     if (house) { houseTick(dt); renderer.render(house.scene, camera); return; }
     if (shop) { shopTick(dt); renderer.render(scene, camera); return; }
     if (!S) { renderer.render(scene, camera); return; }

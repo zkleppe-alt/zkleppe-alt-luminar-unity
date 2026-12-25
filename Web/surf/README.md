@@ -18,3 +18,6 @@ browser as `surf:home`, Finals won as `surf:champ:<break>`, Barrel Dragons as `s
 
 **Signature moves.** `SIGS` in `rules.js`, one per board (keep in step with `LuminarSurfRules.cs`); `sigPose` and `creatures` in
 `index.html` draw them.
+
+**Sound.** `sound.js` (keep in step with `LuminarSurfSound.cs`) plays `audio/*.mp3`, made by `Tools/audio/songs.py`. Music and sound
+switches are kept in the browser as `surf:sound`. After remaking the audio, raise `V` in `sound.js`.

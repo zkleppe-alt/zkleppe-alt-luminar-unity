@@ -168,8 +168,10 @@ public sealed class LuminarSurf : MonoBehaviour
         if (R.callSerial != seenCall) { seenCall = R.callSerial; call = R.free ? System.Text.RegularExpressions.Regex.Replace(R.lastCall, @"( \+\d+( ×\d+)?| — lost \d+)$", "") : R.lastCall; ColorUtility.TryParseHtmlString(R.lastCallCol, out callCol); callUntil = Time.unscaledTime + 1.4f; }
         if (R.phase == S.Phase.Results && !awarded) Award();
         if (done) Leave();
+        if (sound == null) sound = new GameObject("Surf Sound").AddComponent<LuminarSurfSound>(); sound.Tick(R, dt);
         Draw(Mathf.Min(dt, 0.05f));
     }
+    LuminarSurfSound sound;
 
     void Award()
     {
@@ -876,6 +878,7 @@ public sealed class LuminarSurf : MonoBehaviour
             GUI.Label(new Rect(1700, 726, 200, 60), full ? "<b>SPECIAL!</b>\nGRAB + TRICK" : "special", small);
         }
         if (R.heat && ph != S.Phase.Results) HeatPanel();
+        if (sound != null && Time.unscaledTime < sound.TitleUntil) GUI.Label(new Rect(560, 1036, 800, 34), "<color=#ffe9a8>♪ " + sound.Title + "</color>   <size=16>N: next   M: music</size>", small);
         string tip = "";
         if (ph == S.Phase.Paddle)
         {
