@@ -47,13 +47,23 @@ public sealed class LuminarSurf : MonoBehaviour
     }
     void Puffs(float dt)
     {
+        var cam = UnityEngine.Camera.main;
         foreach (var p in Both())
         {
             if (p.life <= 0) continue;
             p.life -= dt; p.t.position += p.v * dt; p.v.y -= 6f * dt; p.v *= 1f - dt * 1.2f;
-            float f = Mathf.Max(0f, p.life / p.max); p.t.localScale = Vector3.one * p.size * (0.4f + 0.8f * (1f - f)) * f;
+            float f = Mathf.Max(0f, p.life / p.max); p.t.localScale = Vector3.one * p.size * 1.7f * (0.5f + 1.1f * (1f - f)) * Mathf.Min(1f, f * 2f); if (cam != null) p.t.rotation = cam.transform.rotation;
             if (p.life <= 0) p.t.gameObject.SetActive(false);
         }
+    }
+    static Sprite Dot(Color c)
+    {
+        const int N = 64; var t = new Texture2D(N, N); t.wrapMode = TextureWrapMode.Clamp;
+        for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
+        {
+            float d = Mathf.Clamp01(new Vector2(x - 31.5f, y - 31.5f).magnitude / 31f); c.a = d < 0.45f ? Mathf.Lerp(0.85f, 0.42f, d / 0.45f) : Mathf.Lerp(0.42f, 0f, (d - 0.45f) / 0.55f); t.SetPixel(x, y, c);
+        }
+        t.Apply(); return Sprite.Create(t, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f), N);
     }
     IEnumerable<Puff> Both() { foreach (var p in pool) yield return p; foreach (var p in glory) yield return p; }
     // a point in a wave's curl frame → the scene (local to this object)
@@ -66,19 +76,13 @@ public sealed class LuminarSurf : MonoBehaviour
         R.spray = (x, y, z, n) => { if (R.W == null) return; for (int i = 0; i < n; i++) PuffAt(World(C(R.W, x, y, z)), new Vector3(Random.Range(-2f, 2f), 2f + Random.value * 4f, Random.Range(-2f, 2f)), 0.7f, 0.9f); };
         waveMat = new Material(waveMat); lipMat = new Material(lipMat);   // (our own copies: the palette goes on them below)
         seaSkin = MakeSkin("The Moving Sea", NX, NZ, waveMat);
-        for (int i = 0; i < skins.Length; i++) { skins[i] = MakeSkin("A Wave", WX.Length, WB.Length + WS + 1, waveMat); lips[i] = MakeSkin("A Thrown Lip", 34, 15, lipMat, true); }
-        for (int i = 0; i < 140; i++)
+        for (int i = 0; i < skins.Length; i++) skins[i] = MakeSkin("A Wave", WC, WB.Length + WS + 1, waveMat);
+        for (int i = 0; i < lips.Length; i++) lips[i] = MakeSkin("A Thrown Lip", 34, 15, lipMat, true);
+        Sprite foamDot = Dot(new Color(0.98f, 0.99f, 1f)), goldDot = Dot(new Color(1f, 0.84f, 0.43f));
+        for (int i = 0; i < 230; i++)
         {
-            var s = GameObject.CreatePrimitive(PrimitiveType.Sphere); s.name = "Spray"; Destroy(s.GetComponent<Collider>());
-            s.transform.SetParent(transform, false); s.GetComponent<Renderer>().sharedMaterial = foamMat; s.SetActive(false);
-            pool.Add(new Puff { t = s.transform });
-        }
-        var gold = new Material(foamMat) { color = new Color(1f, 0.84f, 0.38f) }; gold.EnableKeyword("_EMISSION"); if (gold.HasProperty("_EmissionColor")) gold.SetColor("_EmissionColor", new Color(1f, 0.78f, 0.3f) * 2.2f);
-        for (int i = 0; i < 60; i++)
-        {
-            var s = GameObject.CreatePrimitive(PrimitiveType.Sphere); s.name = "Glory"; Destroy(s.GetComponent<Collider>());
-            s.transform.SetParent(transform, false); s.GetComponent<Renderer>().sharedMaterial = gold; s.SetActive(false);
-            glory.Add(new Puff { t = s.transform });
+            bool gold = i >= 170; var s = new GameObject(gold ? "Glory" : "Spray"); s.transform.SetParent(transform, false);
+            s.AddComponent<SpriteRenderer>().sprite = gold ? goldDot : foamDot; s.SetActive(false); (gold ? glory : pool).Add(new Puff { t = s.transform });
         }
         riderRoot = new GameObject("Rider").transform; riderRoot.SetParent(transform, false);
         tilt = new GameObject("Tilt").transform; tilt.SetParent(riderRoot, false);
@@ -133,25 +137,21 @@ public sealed class LuminarSurf : MonoBehaviour
         {
             p.x += (kb.dKey.isPressed || kb.rightArrowKey.isPressed ? 1 : 0) - (kb.aKey.isPressed || kb.leftArrowKey.isPressed ? 1 : 0);
             p.y += (kb.wKey.isPressed || kb.upArrowKey.isPressed ? 1 : 0) - (kb.sKey.isPressed || kb.downArrowKey.isPressed ? 1 : 0);
-            p.ride |= kb.spaceKey.wasPressedThisFrame;
+            p.ride |= kb.spaceKey.wasPressedThisFrame; p.rideHeld |= kb.spaceKey.isPressed;
             p.stall |= kb.leftShiftKey.wasPressedThisFrame || kb.rightShiftKey.wasPressedThisFrame;
             p.stallHeld |= kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed;
         }
         if (kb != null) { p.grab |= kb.eKey.wasPressedThisFrame; p.grabHeld |= kb.eKey.isPressed; p.trick |= kb.qKey.wasPressedThisFrame; p.trickHeld |= kb.qKey.isPressed; }
         if (pad != null) { p.grab |= pad.buttonWest.wasPressedThisFrame; p.grabHeld |= pad.buttonWest.isPressed; p.trick |= pad.buttonNorth.wasPressedThisFrame; p.trickHeld |= pad.buttonNorth.isPressed; }
-        if (mouse != null) { p.ride |= mouse.leftButton.wasPressedThisFrame; p.stall |= mouse.rightButton.wasPressedThisFrame; p.stallHeld |= mouse.rightButton.isPressed; }
+        if (mouse != null) { p.ride |= mouse.leftButton.wasPressedThisFrame; p.rideHeld |= mouse.leftButton.isPressed; p.stall |= mouse.rightButton.wasPressedThisFrame; p.stallHeld |= mouse.rightButton.isPressed; }
         if (pad != null)
         {
             var st = pad.leftStick.ReadValue(); p.x += st.x; p.y += st.y;
-            p.ride |= pad.buttonSouth.wasPressedThisFrame; p.stall |= pad.buttonEast.wasPressedThisFrame; p.stallHeld |= pad.buttonEast.isPressed;
+            p.ride |= pad.buttonSouth.wasPressedThisFrame; p.rideHeld |= pad.buttonSouth.isPressed; p.stall |= pad.buttonEast.wasPressedThisFrame; p.stallHeld |= pad.buttonEast.isPressed;
         }
         p.x = Mathf.Clamp(p.x, -1f, 1f); p.y = Mathf.Clamp(p.y, -1f, 1f);
-        if (R.phase == S.Phase.Paddle)
-        {   // the stick, turned by the camera, into a way to paddle in the scene
-            float yaw = camYaw * Mathf.Deg2Rad, sx = p.x, sy = p.y;
-            p.x = sx * Mathf.Cos(yaw) + sy * Mathf.Sin(yaw); p.y = -sx * Mathf.Sin(yaw) + sy * Mathf.Cos(yaw);
-        }
-        else if (R.W != null && R.W.dir < 0) p.x = -p.x;   // a left: down the line is to the left on screen
+        // in the line-up the camera always looks out to sea, so the stick is simply the way you want to go
+        if (R.phase != S.Phase.Paddle && R.W != null && R.W.dir < 0) p.x = -p.x;   // a left: down the line is to the left on screen
         return p;
     }
 
@@ -247,7 +247,7 @@ public sealed class LuminarSurf : MonoBehaviour
     // round the curl, and up the face from trough to lip), and a lip. Everything is coloured through one small palette
     // (texture U = foam, V = deep water .. sunlit lip), so no special shader's needed.
     class Skin { public Mesh mesh; public MeshRenderer show; public int nx, nz, dir; public bool twoSided; public readonly List<Vector3> v = new List<Vector3>(); public readonly List<Vector2> uv = new List<Vector2>(); }
-    Skin seaSkin; readonly Skin[] skins = new Skin[3], lips = new Skin[3];
+    Skin seaSkin; readonly Skin[] skins = new Skin[3], lips = new Skin[5];
     Skin MakeSkin(string n, int nx, int nz, Material m, bool twoSided = false)
     {
         var go = new GameObject(n); go.transform.SetParent(transform, false);
@@ -285,36 +285,51 @@ public sealed class LuminarSurf : MonoBehaviour
         }
         tx.Apply(); return tx;
     }
-    float LipVis(S.Wave w) => w == R.W && R.partT > 0f ? 1f : Mathf.Max(S.LipOpenOf(w), w.broken ? 0.2f * w.fade * Mathf.Min(1f, w.tb / 1.5f) : 0f);   // a soft wave only spills
-    // the water at a spot on a wave: darker in the trough, lit through near the lip, drawn-up streaks on the face, and foam
+    float LipVis(S.Wave w, bool other = false) => !other && w == R.W && R.partT > 0f ? 1f : Mathf.Max(S.LipOpenOf(w, other), w.broken ? 0.16f * w.fade * Mathf.Min(1f, w.tb / 1.5f) : 0f);   // a soft wave only spills
+    float Wash(S.Wave w, bool other, float x, float rz)   // the foam on one shoulder, x from its own curl
+    {
+        float L = S.TubeLen(w, other), back = 0.8f - L - x, f = 0f, land = S.LipROf(w, x) * LipVis(w, other);
+        if (back > 0f && rz > -2.5f) f = Mathf.Min(1f, back / 2.4f) * 0.95f * (rz < w.F * 0.8f ? 1f : Mathf.Max(0f, 1f - (rz - w.F * 0.8f) / (w.F * 0.6f)));
+        if (L > 1f && x < 3f && rz > land * 0.8f) f = Mathf.Max(f, 0.95f * Mathf.Max(0f, 1f - Mathf.Abs(rz - land * 1.12f) / 1.7f) * Mathf.Min(1f, (3f - x) / 2f));   // where the lip lands
+        if (x > -L && x < 12f) f = Mathf.Max(f, 0.7f * Mathf.Max(0f, 1f - Mathf.Abs(rz + 0.1f) / 0.5f) * (1f - Mathf.Max(0f, x) / 12f));   // the crest, feathering
+        return f;
+    }
+    // the water at a spot on a wave: darker in the trough, lit through near the lip, ripples that stay put in the sea while the
+    // wave runs through them, and foam (lacy where it's spreading, left lying on the water behind)
     Vector2 Water(S.Wave w, float rx, float rz, float h)
     {
-        float shade = 0.72f + 0.34f * Mathf.Min(1f, h / 3.5f), glow = 0f, foam = 0f, t = R.t;
+        float shade = 0.74f + 0.32f * Mathf.Min(1f, h / 3.5f), glow = 0f, foam = 0f, t = R.t;
         if (w != null)
         {
-            float q = rz >= 0f ? Mathf.Max(0f, 1f - rz / w.F) : Mathf.Max(0f, 1f + rz / 5f), st = S.SteepAt(w, rx), L = S.TubeLen(w);
-            shade += 0.09f * Mathf.Min(1f, h) * Mathf.Sin(rx * 2.6f + 1.4f * Mathf.Sin(rz * 0.9f + rx * 0.3f) + (w.broken ? w.Broken * 2.6f : 0f));   // streaks: they stand in the water, so the wave runs past them
-            glow = Mathf.Min(0.85f, q * q * (0.25f + 0.55f * st) * Mathf.Min(1f, h / 1.5f));
+            float q = rz >= 0f ? Mathf.Max(0f, 1f - rz / w.F) : Mathf.Max(0f, 1f + rz / 5f), st = S.SteepAt(w, rx), wx = w.dir * rx + w.CurlX, wz = w.crestZ - rz;
+            shade += Mathf.Min(1f, h) * (0.04f * Mathf.Sin(wx * 1.9f + 1.4f * Mathf.Sin(wz * 0.5f)) + 0.03f * Mathf.Sin(wx * 4.7f + wz * 1.3f));
+            glow = Mathf.Min(0.8f, q * q * (0.2f + 0.55f * st) * Mathf.Min(1f, h / 1.5f));
             if (w.broken)
             {
-                float back = 0.8f - L - rx;   // the whitewater, behind the barrel
-                if (back > 0f && rx > -(w.Broken + 6f) && rz > -2.5f) foam = Mathf.Min(1f, back / 2.2f) * 0.95f * (rz < w.F * 0.75f ? 1f : Mathf.Max(0f, 1f - (rz - w.F * 0.75f) / (w.F * 0.5f)));
-                float land = S.LipROf(w, rx) * LipVis(w);
-                if (L > 1f && rx < 3f && rz > land * 0.8f) foam = Mathf.Max(foam, 0.95f * Mathf.Max(0f, 1f - Mathf.Abs(rz - land * 1.12f) / 1.7f) * Mathf.Min(1f, (3f - rx) / 2f));   // where the lip lands
-                if (rx > -L && rx < 13f) foam = Mathf.Max(foam, 0.75f * Mathf.Max(0f, 1f - Mathf.Abs(rz + 0.1f) / 0.55f) * (1f - Mathf.Max(0f, rx) / 13f));   // the crest, feathering
+                float k = S.Side(w, rx); foam = (k > 0f ? Wash(w, false, rx, rz) * k : 0f) + (k < 1f ? Wash(w, true, -rx - w.Span, rz) * (1f - k) : 0f);
+                float lace = 0.5f + 0.5f * Mathf.Sin(wx * 2.3f + Mathf.Sin(wz * 1.7f + t) * 1.6f) * Mathf.Sin(wz * 2.1f + Mathf.Sin(wx * 1.3f - t * 0.8f) * 1.8f);
+                foam *= foam > 0.75f ? 0.86f + 0.14f * lace : 0.45f + 0.55f * lace;
+                if (rz < -2f && rx < 0f && rx > -w.Span) foam = Mathf.Max(foam, 0.5f * lace * Mathf.Max(0f, 1f + (rz + 2f) / 14f));
             }
-            else if (w.g > 0.75f) foam = 0.5f * (w.g - 0.75f) / 0.25f * Mathf.Max(0f, 1f - Mathf.Abs(rz) / 0.6f) * Mathf.Max(0f, 1f - Mathf.Abs(rx) / 18f);
-            foam *= w.fade * (0.78f + 0.22f * Mathf.Sin(rx * 3.7f + rz * 2.9f + t * 5f) * Mathf.Sin(rz * 4.1f - rx * 1.3f - t * 3f));
+            else if (w.g > 0.75f) foam = 0.45f * (w.g - 0.75f) / 0.25f * Mathf.Max(0f, 1f - Mathf.Abs(rz) / 0.5f) * Mathf.Max(0f, 1f - Mathf.Abs(rx) / 14f);
+            foam *= w.fade;
         }
         return new Vector2(Mathf.Clamp01(foam), Mathf.Clamp01((shade - 0.6f) / 0.92f * (1f - glow) + glow));
     }
     const int NX = 72, NZ = 64; const float Step = 2f;
-    static readonly float[] WX = BuildWX(), WB = { -15f, -10.5f, -7f, -4.6f, -2.8f, -1.5f, -0.6f }; const int WS = 20;
-    static float[] BuildWX()
+    static readonly float[] WB = { -15f, -10.5f, -7f, -4.6f, -2.8f, -1.5f, -0.6f }; const int WS = 20, WC = 92;
+    // the columns of a wave's skin are dealt out afresh each frame, close-set round both curls
+    readonly float[] cols = new float[WC], dens = new float[181];
+    void Columns(S.Wave w)
     {
-        var l = new List<float>(); for (float x = -13f; x <= 13.01f; x += 0.65f) l.Add(x);
-        float d = 0.9f; for (float x = 13f + d; x < 68f; x += d) { l.Add(x); l.Insert(0, -x); d *= 1.16f; }
-        l.Add(69f); l.Insert(0, -69f); return l.ToArray();
+        float sp = w.Span, sum = 0f, acc = 0f; int n = 0;
+        for (int i = 0; i <= 180; i++) { float a = (i - 110f) / 9f, b = (i - 110f + sp) / 8f; dens[i] = 0.13f + 1.3f * Mathf.Exp(-a * a) + (w.broken ? 0.9f * Mathf.Exp(-b * b) : 0f); sum += dens[i]; }
+        for (int i = 0; i <= 180 && n < WC; i++)
+        {
+            float lo = acc / sum * (WC - 1); acc += dens[i]; float hi = acc / sum * (WC - 1);
+            while (n < WC && n <= hi + 1e-4f) { cols[n] = -110f + i + (n - lo) / (hi - lo); n++; }
+        }
+        while (n < WC) cols[n++] = 71f;
     }
     readonly List<S.Wave> near = new List<S.Wave>();
     void ShapeSea(Vector3 focus)
@@ -333,40 +348,42 @@ public sealed class LuminarSurf : MonoBehaviour
             seaSkin.uv.Add(Water(top, top != null ? top.dir * (X - top.CurlX) : 0f, top != null ? top.crestZ - Z : 0f, h));
         }
         Finish(seaSkin, 1);
+        int ln = 0;
         for (int k = 0; k < skins.Length; k++)
         {
-            if (k >= near.Count) { skins[k].show.enabled = false; lips[k].show.enabled = false; continue; }
-            var w = near[k]; ShapeSkin(skins[k], w); float open = LipVis(w);
-            if (open > 0.05f) ShapeLip(lips[k], w, open); else lips[k].show.enabled = false;
+            if (k >= near.Count) { skins[k].show.enabled = false; continue; }
+            var w = near[k]; ShapeSkin(skins[k], w);
+            for (int o = 0; o < 2; o++) { float open = LipVis(w, o == 1); if (open > 0.05f && ln < lips.Length && (o == 0 || w.Span < 90f)) ShapeLip(lips[ln++], w, open, o == 1); }
         }
+        for (; ln < lips.Length; ln++) lips[ln].show.enabled = false;
     }
     void ShapeSkin(Skin k, S.Wave w)
     {
-        k.v.Clear(); k.uv.Clear();
-        foreach (float x in WX) for (int j = 0; j < k.nz; j++)
+        k.v.Clear(); k.uv.Clear(); Columns(w);
+        foreach (float x in cols) for (int j = 0; j < k.nz; j++)
         {
             float z = j < WB.Length ? WB[j] : S.ZFace(w, 1f - (j - WB.Length) / (float)WS, x), h = S.Height(w, x, z);
             var c = Water(w, x, z, h);
-            float y = h + 0.09f * Mathf.Min(1f, h * 4f) + (c.x > 0.3f && z > -3f ? c.x * (0.28f + 0.24f * Mathf.Sin(x * 2.1f + R.t * 6f) * Mathf.Sin(z * 1.7f - R.t * 4f)) : 0f);
+            float y = h + 0.09f * Mathf.Min(1f, h * 4f) + (c.x > 0.3f && z > -3f ? c.x * (0.3f + 0.2f * Mathf.Sin((w.CurlX + w.dir * x) * 2.1f + R.t * 3f) * Mathf.Sin(z * 1.7f - R.t * 4f) + 0.12f * Mathf.Sin((w.CurlX + w.dir * x) * 4.7f - R.t * 5f)) : 0f);
             k.v.Add(C(w, x, y, z)); k.uv.Add(c);
         }
         Finish(k, w.dir);
     }
-    void ShapeLip(Skin k, S.Wave w, float open)
+    void ShapeLip(Skin k, S.Wave w, float open, bool other)
     {
-        k.v.Clear(); k.uv.Clear(); float L = S.TubeLen(w), Rr = w.F * 0.64f * open;
+        k.v.Clear(); k.uv.Clear(); float L = S.TubeLen(w, other), sp = w.Span;
         for (int i = 0; i < k.nx; i++)
-        {
-            float x = -L - 2.5f + i * (L + 6f) / (k.nx - 1), A = S.Amp(w, x), land = S.Height(w, x, Rr), fell = Mathf.Clamp((3.5f - x) / 4.6f, 0.03f, 1f);   // fell: at the front it's only just been thrown and hangs in the air; further back it has landed
-            float shade = Water(w, x, w.F * 0.3f, A).y * 0.9f;
+        {   // fell: at the front the lip's only just been thrown and hangs in the air; further back it has landed
+            float xl = -L - 2.5f + i * (L + 6f) / (k.nx - 1), x = other ? -xl - sp : xl, wx = w.CurlX + w.dir * x, A = S.Amp(w, x), rag = 1f + 0.07f * Mathf.Sin(wx * 2.7f) + 0.05f * Mathf.Sin(wx * 6.1f + R.t * 3f),
+                  Rr = w.F * 0.64f * open * rag, land = S.Height(w, x, Rr), fell = Mathf.Clamp((3.5f - xl) / 4.6f, 0.03f, 1f) * (xl > 0f ? rag : 1f), shade = Water(w, x, w.F * 0.3f, A).y * 0.95f;
             for (int j = 0; j < k.nz; j++)
             {   // thrown forward off the crest, then falling away: an almond of air under it
-                float n = j / (float)(k.nz - 1), u = n * fell, z = Rr * (Mathf.Sin(u * Mathf.PI / 2f) * 0.55f + u * 0.45f), y = A + 0.16f * A * Mathf.Sin(u * Mathf.PI) * open - (A - land) * Mathf.Pow(u, 2.4f);
-                float f = Mathf.Max(0f, (n - 0.74f) / 0.26f) * 0.9f + Mathf.Max(0f, (-L + 1f - x) / 2f) + 0.2f * Mathf.Max(0f, n - 0.3f) * (1f + Mathf.Sin(x * 4.3f + u * 3f)) + 0.06f * Mathf.Sin(x * 5f + u * 9f + R.t * 8f);
+                float n = j / (float)(k.nz - 1), u = Mathf.Min(1f, n * fell), z = Rr * (Mathf.Sin(u * Mathf.PI / 2f) * 0.55f + u * 0.45f), y = A + 0.16f * A * Mathf.Sin(u * Mathf.PI) * open - (A - land) * Mathf.Pow(u, 2.4f);
+                float f = Mathf.Max(0f, (n - 0.76f) / 0.24f) * 0.9f + Mathf.Max(0f, (-L + 1f - xl) / 2f) + 0.22f * Mathf.Max(0f, n - 0.35f) * (1f + Mathf.Sin(wx * 4.3f + u * 3f));
                 k.v.Add(C(w, x, y + 0.1f, z)); k.uv.Add(new Vector2(Mathf.Clamp01(f), shade));
             }
         }
-        Finish(k, w.dir);
+        Finish(k, other ? -w.dir : w.dir);
     }
 
     Vector3 SeaNormal(float X, float Z)
@@ -375,7 +392,7 @@ public sealed class LuminarSurf : MonoBehaviour
         return new Vector3(-(R.SeaHeight(X + e, Z) - R.SeaHeight(X - e, Z)) / (2 * e), 1f, -(R.SeaHeight(X, Z + e) - R.SeaHeight(X, Z - e)) / (2 * e)).normalized;
     }
 
-    float lastTh; readonly Dictionary<S.Wave, float> lastJump = new Dictionary<S.Wave, float>();
+    float lastTh;
     void Draw(float dt)
     {
         var ph = R.phase;
@@ -383,23 +400,18 @@ public sealed class LuminarSurf : MonoBehaviour
         ShapeSea(focus);
         if (sea != null) sea.material.mainTextureOffset = new Vector2(R.t * 0.02f, -R.t * 0.19f);
         Puffs(dt);
-        // whitewater along every broken wave near you, and the feathering lips
+        // whitewater boiling along every broken wave near you, thickest by the two curls; the crests blown back; sections going over
         foreach (var w in R.waves)
         {
-            if (!w.broken || w.fade < 0.2f || Mathf.Abs(w.CurlX - focus.x) > 80f) continue;
-            float a0 = S.Amp(w, 0f), len = Mathf.Min(40f, w.Broken + 6f);
-            if (Random.value < 0.9f * w.fade) { float xb = -1f - Random.value * (len - 1f); PuffAt(World(C(w, xb, S.Amp(w, xb) * 0.7f + Random.value * 0.8f, w.F * (0.2f + Random.value * 0.6f))), new Vector3(Random.Range(-1f, 1f), 1f + Random.value * 2f, -(1.5f + Random.value * 2f)), 0.9f + Random.value * 0.6f, 0.9f); }
-            if (Random.value < 0.5f * w.fade) PuffAt(World(C(w, Random.value * 4f, a0 * 1.02f, 0.2f)), new Vector3(Random.Range(-0.5f, 0.5f), 1.5f, 1.2f), 0.45f, 0.6f);
-        }
-        // a section throwing: the whole stretch goes at once
-        foreach (var w in R.waves)
-        {
-            if (w.jumpT < 0f) continue;
-            if (!lastJump.TryGetValue(w, out float seen) || seen != w.jumpT)
+            if (!w.broken || w.fade < 0.2f || Mathf.Abs(w.CurlX - focus.x) > 110f) continue;
+            float sp = w.Span;
+            for (int n = 0; n < 2; n++)
             {
-                lastJump[w] = w.jumpT;
-                for (int i = 0; i < 40; i++) { float xb = -Random.value * 13f; PuffAt(World(C(w, xb, S.Amp(w, xb) * (0.6f + Random.value * 0.6f), Random.value * w.F * 0.6f)), new Vector3(Random.Range(-2f, 2f), 2f + Random.value * 4f, -(1f + Random.value * 3f)), 1.0f + Random.value * 0.8f, 1.2f); }
+                float d = Mathf.Min(sp / 2f, Mathf.Pow(Random.value, 1.8f) * 26f), xb = Random.value < 0.5f ? -d : d - sp, zb = w.F * (0.45f + Random.value * 0.6f);
+                if (Random.value < 0.75f * w.fade) PuffAt(World(C(w, xb, S.Height(w, xb, zb) + 0.3f + Random.value * 0.5f, zb)), new Vector3(Random.Range(-1f, 1f), 1.2f + Random.value * 2.2f, -(1.5f + Random.value * 2f)), 0.7f + Random.value * 0.7f, 0.8f);
+                if (Random.value < 0.55f * w.fade) { float xc = Random.value * 5f, xx = n == 1 ? -xc - sp : xc; PuffAt(World(C(w, xx, S.Amp(w, xx) * 1.03f, -0.1f)), new Vector3(0f, 1.4f, 2.2f), 0.5f, 0.7f); }
             }
+            if (w.left > 0f) for (int n = 0; n < 5; n++) { float xs = Random.value * 5f - 1f; PuffAt(World(C(w, xs, S.Amp(w, xs) * (0.4f + Random.value * 0.7f), Random.value * w.F * 0.7f)), new Vector3(Random.Range(-2f, 2f), 2f + Random.value * 4f, -(1f + Random.value * 3f)), 1.3f, 1f); }
         }
         if (R.Covered && Random.value < 0.7f) { var w = R.W; float a0 = S.Amp(w, 0f); PuffAt(World(C(w, 1.5f + Random.value, a0 * 0.55f + Random.value * 0.6f, w.F * 0.4f + Random.value)), new Vector3(w.dir * (5f + Random.value * 3f), Random.Range(-0.3f, 1.2f), -0.5f), 0.5f, 0.6f); }
         DrawRider(dt); DrawRivals(dt);
@@ -541,8 +553,8 @@ public sealed class LuminarSurf : MonoBehaviour
         }
         else if (ph == S.Phase.Paddle || w == null)
         {   // behind you, low over the water; facing out it looks at the swells coming
-            Vector3 at = new Vector3(R.px, R.SeaHeight(R.px, R.pz), R.pz), fw = new Vector3(Mathf.Sin(R.heading), 0f, Mathf.Cos(R.heading));
-            p = at - fw * 7.5f + Vector3.up * 3.2f; l = at + fw * 12f + Vector3.up * 1.0f;
+            Vector3 at = new Vector3(R.px, R.SeaHeight(R.px, R.pz), R.pz);
+            p = at + new Vector3(0f, 3.2f, -7.5f); l = at + new Vector3(0f, 1f, 12f);   // always looking out to sea, so the stick never turns under your thumb
             p.y = Mathf.Max(p.y, R.SeaHeight(p.x, p.z) + 1.4f);
             if (R.commit != null) { float cd = R.commit.dir; p = new Vector3(R.px - cd * 3f, 3.4f, R.pz - 10f); l = new Vector3(R.px + cd * 2f, 1.6f, R.pz + 4f); }   // from the beach side, the swell rising behind you
             camT = 0f;
@@ -652,8 +664,9 @@ public sealed class LuminarSurf : MonoBehaviour
         if (ph == S.Phase.Paddle)
         {
             var n = R.Nearest; float d = n != null ? n.crestZ - R.pz : 99f;
-            tip = R.commit != null ? "here it comes…   (STALL to let it go)"
-                : R.offer != null ? "<color=#fff2c8><size=34><b>This one's yours — tap RIDE</b></size></color>"
+            string Way(int dir) => dir > 0 ? "right ▶" : "◀ left";
+            tip = R.commit != null ? $"<b>going {Way(R.commit.dir)}</b>{(R.commit.better ? "" : "  (the short side)")}   ·   push the stick {(R.commit.dir > 0 ? "left" : "right")} to go the other way"
+                : R.offer != null ? $"<color=#fff2c8><size=34><b>This one's yours — tap RIDE</b></size></color>   best to the {Way(R.offer.dir)}"
                 : R.taken != null && d < 34f ? R.taken.name + "'s on this one. The next is yours"
                 : d < 60f ? "a swell's on its way…" : "sit back. The next set's coming   ·   hold STALL to paddle in";
         }
@@ -664,12 +677,14 @@ public sealed class LuminarSurf : MonoBehaviour
             Fill(m, new Color(1, 1, 1, 0.12f)); Fill(new Rect(m.x + m.width * 0.06f, m.y, m.width * 0.28f, m.height), new Color(0.75f, 0.96f, 0.77f));
             Fill(new Rect(m.x + m.width * r - 3, m.y - 5, 6, m.height + 10), new Color(0.95f, 0.76f, 0.31f));
         }
-        else if (ph == S.Phase.Ride) tip = R.air != null ? "RIDE: spin 180°   ·   GRAB + stick: Indy, Mute, Lien, Stalefish, Tail   ·   TRICK + stick (early): Alley-oop, Rodeo, Superman, flips   ·   land facing down the line"
+        else if (ph == S.Phase.Ride) tip = R.air != null ? "<b>SPIN</b>: tap JUMP   ·   GRAB + stick: Indy, Mute, Lien, Stalefish, Tail   ·   TRICK + stick (early): flips"
             : R.tube > 0 ? "<color=#8ef0ff><b>COVERED</b></color> — hold STALL to stay deep, let go to come out"
             : R.floatT > 0f ? "<b>FLOATING</b> on the lip — steer down to land it"
             : R.hangT > 0f ? "<b>ON THE NOSE</b> — let go of TRICK to step back (don't stay too long)"
             : R.walkT > 0f ? "<color=#ffd75a><b>✝ WALKING ON WATER</b></color>"
-            : "stick: carve, or let go and cruise   ·   RIDE: pump   ·   lip by the curl: floater   ·   STALL: barrel   ·   TRICK at the lip: lip trick   ·   hold TRICK: hang ten   ·   GRAB in a carve: rail grab";
+            : R.loading ? (R.s > 0.6f && R.th > 0f ? "<color=#fff2c8><b>LET GO — JUMP!</b></color>" : R.load < 1.4f ? "<b>picking up speed…</b>  now aim up at the lip" : "aim up and let go to jump")
+            : R.v < 5.2f ? "<color=#ffd27a><b>slow?</b></color>  aim down the face and hold JUMP (Space, left mouse, pad Ⓐ)"
+            : R.wavesRidden <= 3 ? "down the face for speed (hold JUMP for more)   ·   up to the lip   ·   let go to jump" : "";
         if (tip != "") GUI.Label(new Rect(360, 920, 1200, 76), tip, small);
         if (Time.unscaledTime < callUntil && !string.IsNullOrEmpty(call))
         {

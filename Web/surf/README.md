@@ -7,5 +7,5 @@ A phone-playable test of the Unity surf sim (stages 1–4: sets and paddling, th
 Play it: https://raw.githack.com/zkleppe-alt/zkleppe-alt-luminar-unity/main/Web/surf/index.html
 (add `?auto=1` to watch the test bot surf).
 
-Turn the phone sideways. Left thumb anywhere on the left half is the stick; the four buttons are RIDE, STALL, GRAB, TRICK.
+Turn the phone sideways. Left thumb anywhere on the left half is the stick; the four buttons are RIDE (JUMP once you're up), STALL, GRAB, TRICK.
 The menu has the how-to. Progress (champion trophies, best scores) is kept in the browser.

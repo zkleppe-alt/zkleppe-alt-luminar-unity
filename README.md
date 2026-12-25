@@ -1106,6 +1106,15 @@ regenerated for the three new beach landmarks).
   Each swell rises as it nears the break, stands up at its peak and peels along the line while it rolls toward the beach.
 - **Just surf, or a scored session:** the surfer offers both. Just surf has no score, no clock and no end (hold STALL to
   come in; no gold either). A scored session is five waves, with the tiers and purses below.
+- **Either way:** a wave breaks at its peak and runs off both ways (`Wave.Flip` swaps the two shoulders). The screen says which
+  side's best: longer, steeper, the barrels. The other is quicker to close, about half as long and seldom hollow. Push the
+  stick left or right while taking off to choose.
+- **Jump and speed:** once he's up, RIDE is JUMP. Hold it and he crouches, picking up speed (most of it going down the face, for
+  about a second and a half); let go and he jumps: high on the face an air, low down a hop. In the air it spins. Speed also
+  comes from dropping down the face and staying near the curl; climbing, hard turns and STALL use it up.
+- **Turning round:** he goes one way about a turn and sticks to it, and a cutback rebounds off the foam by itself. At the lip
+  he turns back down; hold up by the curl to float it. In the line-up the camera always looks out to sea.
+- **Sections** go over in about half a second and carry the curl along, never a jump.
 - **The wave's shape:** `SteepAt` blends a soft slope into a hollow quarter-round wall, by break (`steep`), by wave (`st`) and
   by how near the curl you are; it breathes as the wave runs. Faces run about 5-10 ft at Thornwood, 8-17 at Saltmere, 10-20 at Sunfall
   and 16-30 at Mistral. Bigger and steeper means faster, and a longer climb. Hollow waves throw their lip in stretches of about
@@ -1126,8 +1135,7 @@ regenerated for the three new beach landmarks).
   back into the whitewater, land a flip unfinished, or stay on the nose too long.
 - **The board (stage 2):** the stick asks for a heading and your weight leans the board onto its rail; the rail carves the
   turn, tighter the faster you go, and a hard carve scrubs speed (with spray off the tail). Lean it right over at a crawl and
-  the rail catches: a wobble. **RIDE on the face pumps**: in rhythm (about two a second) and on the way down it builds speed;
-  mashing it does little. Up at the lip near the curl without the speed to launch, you **float** along the breaking lip:
+  the rail catches: a wobble. Holding JUMP on the way down picks up speed. Up at the lip near the curl, holding up, you **float** along the breaking lip:
   steer down to land the FLOATER (hang on and he comes down by himself).
 - **Tricks (stage 3):** two more buttons, **GRAB** (E, pad Ⓧ) and **TRICK** (Q, pad Ⓨ), with the stick (up = toward the wave,
   right = down the line):
@@ -1147,7 +1155,7 @@ regenerated for the three new beach landmarks).
   the face **✝ WALKING ON WATER** (three seconds walking the face, fast, out of the whitewater's reach).
 - **Repeats** are counted by name now: an Indy then a Mute is two tricks at full points; two Indies is not.
 - **Bigger waves score more:** every banked combo is scaled by the break (Thornwood ×0.65, Saltmere ×1, Sunfall ×1.15,
-  Mistral ×1.35), and the tiers went up for the bigger trick list: Bronze 1000, Silver 3000, Golden Barrel 6500, the Narrow Way 11000.
+  Mistral ×1.35), and the tiers went up for the bigger trick list: Bronze 1000, Silver 3500, Golden Barrel 9000, the Narrow Way 16000.
 - **The contests (stage 4):** each break's surfer offers a free surf or the contest: **Round 1, the Semifinal, the Final**.
   A heat is four surfers and five minutes; ride as many waves as you like. Five judges mark each of your waves 0–10 from its
   points (the top and bottom marks are dropped; the call shows all five), and your **best two** count. The top two go through
@@ -1163,12 +1171,11 @@ regenerated for the three new beach landmarks).
 - **Riding** is otherwise as before: the stick points the board (down the line is toward the shoulder on screen, so to the left on a
   left), drop, climb, snap, cutback, air (RIDE spins, hold STALL grabs), hold STALL to slow into the barrel. Mix your moves:
   the same move again in one combo scores a third as much each time, and the multiplier counts different moves (4 kinds ×2, 7 ×3, 8 or more ×5, of drop, bottom turn, snap, cutback, floater, air, landing, barrel, section).
-- **A session** is five waves ridden, or eight minutes. Tiers: Driftwood, Bronze Conch 1000, Silver Curl 3000, Golden Barrel 6500
-  (+1 skill point, once), The Narrow Way 11000 (+1 skill point, once); gold is the tier's purse times the break's.
+- **A session** is five waves ridden, or eight minutes. Tiers: Driftwood, Bronze Conch 1000, Silver Curl 3500, Golden Barrel 9000
+  (+1 skill point, once), The Narrow Way 16000 (+1 skill point, once); gold is the tier's purse times the break's.
 - Flags: `surf:best:<break>:<score>`, `surf:tier:<break>:<n>`, `sp:surf:golden`, `sp:surf:narrow` (any `sp:` flag adds a skill point).
-- `Tools/story/surf_odds_check.cs` plays every break and heat with three simple players. All three catch every wave they go
-  for; one that only taps RIDE never falls in a free surf but scores little; plain carving lands Silver to Gold; the Narrow
-  Way wants tricks. Untested in Unity.
+- `Tools/story/surf_odds_check.cs` plays every break and heat with five simple players. They catch every wave they go for; hands off they never fall but score little;
+  jumping and tricks are what reach Gold and the Narrow Way. Untested in Unity.
 
 ## The steeplechase: the King's Tourney, four courses (`LuminarRace`, `LuminarRaceRules`, menu 32)
 

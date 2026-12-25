@@ -20,9 +20,9 @@
   function spotFor(k) { for (var i = 0; i < SPOTS.length; i++) if (SPOTS[i].key === k) return SPOTS[i]; return SPOTS[1]; }
   var SET_SIZE = [0.88, 0.94, 1.06, 0.97, 0.92];
   var TIERS = [
-    { min: 11000, name: "✝ THE NARROW WAY", gold: 400, sp: 1, xp: 120, col: "#8ef0ff", line: "You walked where few dare ride." },
-    { min: 6500, name: "🏆 GOLDEN BARREL", gold: 250, sp: 1, xp: 80, col: "#ffe04a", line: "The sea itself applauds." },
-    { min: 3000, name: "🥈 SILVER CURL", gold: 120, sp: 0, xp: 50, col: "#cfd8e6", line: "A rider of real grace." },
+    { min: 16000, name: "✝ THE NARROW WAY", gold: 400, sp: 1, xp: 120, col: "#8ef0ff", line: "You walked where few dare ride." },
+    { min: 9000, name: "🏆 GOLDEN BARREL", gold: 250, sp: 1, xp: 80, col: "#ffe04a", line: "The sea itself applauds." },
+    { min: 3500, name: "🥈 SILVER CURL", gold: 120, sp: 0, xp: 50, col: "#cfd8e6", line: "A rider of real grace." },
     { min: 1000, name: "🥉 BRONZE CONCH", gold: 60, sp: 0, xp: 30, col: "#d89a5e", line: "The fishermen nod approvingly." },
     { min: 0, name: "🪵 DRIFTWOOD", gold: 25, sp: 0, xp: 12, col: "#9a8a78", line: "Even falling is practice." }
   ];
@@ -38,21 +38,35 @@
   var LINEUP = 5, X1 = 60, HEAT_TIME = 300, POP_TIME = 1.3, WAVES = 5, SESSION_TIME = 480;
 
   // a wave
-  function Wave(o) { for (var k in o) this[k] = o[k]; this.tb = 0; this.fade = 1; this.g = 0; this.broken = false; this.dead = false; this.jump = 0; this.jumpT = -9; this.rise = 0; this.sections = []; }
+  function Wave(o) { for (var k in o) this[k] = o[k]; this.tb = 0; this.fade = 1; this.g = 0; this.broken = false; this.dead = false; this.jump = 0; this.jumpT = -9; this.rise = 0; this.jump2 = 0; this.left = 0; this.left2 = 0; this.sections2 = []; this.better = true; this.sections = []; }
+  // A wave breaks at its peak and runs off both ways. "dir" is the side being ridden (or the better one, until someone picks);
+  // the other side has its own speed, length, steepness and barrel (peel2, dur2, st2, hollow2). flip() swaps the two over.
   Wave.prototype.brokenLen = function () { return this.peel * this.tb + this.jump; };
+  Wave.prototype.span = function () { return this.broken ? this.brokenLen() + this.peel2 * this.tb + this.jump2 : 0; };   // curl to curl
   Wave.prototype.curlX = function () { return this.peakX + this.dir * (this.broken ? this.brokenLen() : 0); };
   Wave.prototype.curlSpeed = function () { return this.broken ? this.peel : 0; };
   Wave.prototype.grow = function () { return (this.broken ? 1 : 0.3 + 0.7 * Math.pow(this.g, 1.4)) * this.rise; };
-  // ── the wave's shape ──
-  // How hollow the face stands at x (0 a soft slope .. 1 a wall curling to vertical at the lip): steepest in the pocket,
-  // easing off down the shoulder, breathing as the wave runs over shallow and deep.
-  function steepAt(w, x) {
-    if (!w.broken) return w.st * 0.5 * clamp01((w.g - 0.7) / 0.3);
+  Wave.prototype.flip = function () {
+    var me = this; [["peel", "peel2"], ["dur", "dur2"], ["st", "st2"], ["hollow", "hollow2"], ["jump", "jump2"], ["left", "left2"], ["sections", "sections2"]].forEach(function (q) { var v = me[q[0]]; me[q[0]] = me[q[1]]; me[q[1]] = v; });
+    this.dir = -this.dir; this.better = !this.better;
+  };
+  // ── the wave's shape ──  (x: along the wave from the ridden curl, + down the line; past the middle of the whitewater it's
+  // the other shoulder's, measured from its own curl)
+  function side(w, x) { return clamp01((x + w.span() / 2) / 7 + 0.5); }   // 1 on the ridden side, 0 on the other, blended in the foam between
+  function lipOpen1(w, hollow) { return hollow && w.broken ? clamp01(0.55 + 0.45 * Math.sin(w.tb * 0.45)) * clamp01(w.tb / 1.5) * w.fade : 0; }
+  function lipOpenOf(w, other) { return lipOpen1(w, other ? w.hollow2 : w.hollow); }
+  function tubeLen(w, other) { return Math.min(9 * lipOpenOf(w, other), w.span() / 2); }   // the face stands this far back behind the curl while the lip's thrown: the barrel
+  // how hollow the face stands (0 a soft slope .. 1 a wall curling to vertical at the lip): steepest in the pocket, easing off
+  // down the shoulder, breathing as the wave runs over shallow and deep
+  function steep1(w, st, x) {
     var pocket = x > 2 ? Math.exp(-(x - 2) / 15) : 1, breathe = 0.87 + 0.13 * Math.sin(w.tb * 0.6 + w.peakX);
-    return clamp01(w.st * (0.5 + 0.5 * clamp01(w.tb / 1.2)) * (0.3 + 0.7 * pocket) * breathe);
+    return clamp01(st * (0.5 + 0.5 * clamp01(w.tb / 1.2)) * (0.3 + 0.7 * pocket) * breathe);
   }
-  function lipOpenOf(w) { return w.hollow && w.broken ? clamp01(0.55 + 0.45 * Math.sin(w.tb * 0.45)) * clamp01(w.tb / 1.5) * w.fade : 0; }
-  function tubeLen(w) { return 9 * lipOpenOf(w); }   // the face stands this far back behind the curl while the lip's thrown: the barrel
+  function steepAt(w, x) {
+    var k = side(w, x);
+    if (!w.broken) return (w.st * k + w.st2 * (1 - k)) * 0.5 * clamp01((w.g - 0.7) / 0.3);
+    return (k > 0 ? steep1(w, w.st, x) * k : 0) + (k < 1 ? steep1(w, w.st2, -x - w.span()) * (1 - k) : 0);
+  }
   // across the wave, z from the lip's line (0) to the trough (F): a soft slope blended into a quarter-round hollow
   function faceP(w, z, x) {
     if (z < 0) return Math.exp(-(z / 7) * (z / 7));
@@ -62,14 +76,14 @@
   }
   // where on the face s is (0 trough .. 1 lip), out from the lip's line
   function zFace(w, s, x) { var st = steepAt(w, x); return w.F * ((1 - s) * (1 - st) + (1 - Math.sin(clamp01(s) * PI / 2)) * st); }
+  function ax1(x, L) { return x >= 0 ? (0.32 + 0.68 * Math.exp(-x / 24)) * clamp01((X1 - x) / 30) : x >= -L ? 1 : 0.36 + 0.64 * Math.exp((x + L) / 2.2); }
   function axBroken(w, x) {
-    var x0 = -Math.min(40, w.brokenLen() + 6), L = tubeLen(w);
-    var A = w.A0 * clamp01((x - x0) / 12) * clamp01((X1 - x) / 30);
-    return x >= 0 ? A * (0.32 + 0.68 * Math.exp(-x / 24)) : x >= -L ? A : A * (0.36 + 0.64 * Math.exp((x + L) / 2.2));
+    var k = side(w, x);
+    return w.A0 * ((k > 0 ? ax1(x, tubeLen(w)) * k : 0) + (k < 1 ? ax1(-x - w.span(), tubeLen(w, true)) * (1 - k) : 0)) * clamp01((x + 108) / 14);
   }
   function axSwell(w, x) { return w.A0 * (0.35 + 0.65 * Math.exp(-(x / 22) * (x / 22))) * clamp01((70 - Math.abs(x)) / 30); }
   function height(w, x, z) {
-    var b = w.broken ? clamp01(w.tb / 1.2) : 0, ax = b < 1 ? axSwell(w, x) * (1 - b) : 0;
+    var b = w.broken ? clamp01(w.tb / 1.2) : 0, ax = b < 1 ? axSwell(w, x + (w.broken ? w.brokenLen() : 0)) * (1 - b) : 0;
     if (b > 0) ax += axBroken(w, x) * b;
     return ax < 1e-4 ? 0 : ax * faceP(w, z, x) * w.grow() * w.fade;
   }
@@ -80,7 +94,7 @@
   function flipPts(f) { return f === "RODEO FLIP" ? 280 : f === "ALLEY-OOP" ? 240 : f === "FRONTSIDE FLIP" ? 260 : f === "SUPERMAN" ? 210 : 180; }
   function lipName(sx, sy) { if (Math.abs(sx) < 0.35 && Math.abs(sy) < 0.35) return "OFF THE LIP"; if (Math.abs(sy) >= Math.abs(sx)) return sy > 0 ? "FINS-FREE SNAP" : "REENTRY"; return sx < 0 ? "TAIL SLIDE" : "LIP SLASH"; }
   function lipPts(t) { return t === "FINS-FREE SNAP" ? 150 : t === "TAIL SLIDE" ? 140 : t === "REENTRY" ? 120 : t === "LIP SLASH" ? 110 : 100; }
-  function mark(pts) { return 10 * (1 - Math.exp(-Math.max(0, pts) / 2200)); }
+  function mark(pts) { return 10 * (1 - Math.exp(-Math.max(0, pts) / 4300)); }
   function bestTwo(w) { var l = w.slice().sort(function (a, b) { return b - a; }); return [l.length > 0 ? l[0] : 0, l.length > 1 ? l[1] : 0]; }
 
   function Surf(seed) {
@@ -147,6 +161,8 @@
     var d = sp.dir !== 0 ? sp.dir : (this.R() < 0.5 ? -1 : 1);
     var nw = new Wave({ A0: this.Rr(sp.a0Min, sp.a0Max) * k, F: this.Rr(sp.fMin, sp.fMax), peel: this.Rr(sp.peelMin, sp.peelMax), dur: this.Rr(sp.durMin, sp.durMax),
       hollow: this.R() < sp.hollow || (this.setIdx === 2 && sp.hollow >= 0.5), dir: d, peakX: this.Rr(-sp.jitter, sp.jitter), crestZ: 120 });
+    // the other shoulder: quicker to close, shorter, not so steep, seldom hollow
+    nw.peel2 = nw.peel * this.Rr(1.08, 1.25); nw.dur2 = nw.dur * this.Rr(0.45, 0.65); nw.hollow2 = nw.hollow && this.R() < 0.3; nw.st2 = clamp01(sp.steep * 0.75 + this.Rr(-0.1, 0.1));
     nw.st = clamp01(sp.steep + this.Rr(-0.15, 0.15)); if (nw.hollow) nw.st = Math.max(nw.st, 0.85);   // a hollow wave stands up straight
     this.waves.push(nw);
     var n = 0, want = sp.sections * (0.6 + 0.8 * this.R());
@@ -164,7 +180,7 @@
       w.rise = Math.min(1, w.rise + dt / 2.5);
       if (!w.broken) { w.crestZ -= sp.approach * dt; w.g = clamp01(1 - w.crestZ / 110); if (w.crestZ <= 0) { w.broken = true; w.tb = 0; w.g = 1; } }
       else {
-        w.tb += dt; w.crestZ -= 1.6 * dt;
+        w.tb += dt; w.crestZ -= 1.6 * dt; if (w.left > 0) this.runSection(w, dt);
         for (var j = 0; j < w.sections.length; j++) {
           var sec = w.sections[j];
           if (sec[2] === 0 && w.tb >= sec[0] - 1.6) { sec[2] = 1; if (w === this.W && this.phase === "ride") this.call("SECTION AHEAD! — outrun it or float it", "#ffd27a"); }
@@ -178,17 +194,28 @@
     }
     var me = this; this.waves = this.waves.filter(function (w) { return !(w.dead && w !== me.W); });
   };
-  P.section = function (w, len) {
-    w.jump += len; w.jumpT = w.tb;
-    if (w !== this.W || this.phase !== "ride" || this.air) { if (w === this.W && this.phase === "ride") this.x -= len; return; }
-    if (this.floatT > 0 || (this.s > 0.8 && this.x < len + 1 && this.x > -1)) {
-      this.floatT = 0; this.x = 0.8; this.s = 0.78; this.th = -0.7; this.v = Math.max(this.v, 8);
+  // a section throws: a stretch of the wave ahead goes over in about half a second (never a jump), and the curl runs on with it
+  P.section = function (w, len) { w.left += len; w.secRate = len / 0.6; w.jumpT = w.tb; };
+  P.runSection = function (w, dt) {
+    var d = Math.min(w.left, w.secRate * dt); w.left -= d; w.jump += d;
+    if (w !== this.W || (this.phase !== "ride" && this.phase !== "pop")) return;
+    this.x = Math.max(this.x - d, this.phase === "pop" ? 3 : -1);
+    if (w.left > 0 || this.phase !== "ride" || this.air) return;
+    if (this.floatT > 0 || this.s > 0.82) {
+      this.floatT = 0; this.x = Math.max(this.x, 0.8); this.s = 0.78; this.th = -0.7; this.v = Math.max(this.v, 8);
       this.trickAdd("FLOAT THE SECTION", 120, "section"); this.sprayAt(0.8, this.RiderY() + 0.4, this.ZOf(this.s), 18);
-    } else if (this.x >= len) { this.x -= len; this.trickAdd("OUTRAN THE SECTION", 90, "outran"); }
+    } else if (this.x > 0.5) this.trickAdd("OUTRAN THE SECTION", 90, "outran");
     else {   // caught in it: it carries you through, on your feet (in a contest it costs you the combo)
       this.x = 1.2; this.s = 0.4; this.v = Math.max(this.v, 7.5); if (this.heat) { this.combo = []; this.comboT = 0; }
       this.call("THROUGH THE WHITEWATER", "#bfe8ff");
     }
+  };
+  // ── which way ── the other shoulder, while the wave's young enough to choose
+  P.goOther = function () {
+    var w = this.W || this.commit; if (!w) return;
+    var sp = w.span(); w.flip();
+    if (this.W) { this.x = -this.x - sp; this.th = angD(PI - this.th); this.rail = -this.rail; this.turnSign = 0; }
+    this.call((w.dir > 0 ? "GOING RIGHT" : "GOING LEFT") + (w.better ? "" : " — the short side"), "#bff5c4");
   };
   P.tick = function (dt, p) {
     dt = Math.min(dt, 0.05); this.t += dt;
@@ -201,10 +228,11 @@
       // he stands up by himself; a tap in the green is only a bonus
       this.popT += dt; var r = 1 - this.popT / POP_TIME; this.popRing = r;
       var ease = Math.min(1, dt * 5);
-      this.x += (clamp(W.dir * (this.popX - W.curlX()), 4.5, 14) - this.x) * ease; this.s += (0.85 - this.s) * ease;
+      this.x += (clamp(W.dir * (this.popX - W.curlX()), 4, 14) - this.x) * ease; this.s += (0.85 - this.s) * ease;
+      if (p.x < -0.45 && W.tb < 1) this.goOther();
       if ((p.ride && this.popT > 0.25) || r <= 0) {
         var q = r > 0 && Math.abs(r - 0.2) < 0.14 ? 2 : 1;
-        this.phase = "ride"; this.th = -1.0; this.v = q === 2 ? 10 : 8.5;
+        this.phase = "ride"; this.load = 0; this.loading = false; this.lipTurn = 0; this.turnSign = 0; this.rebound = false; this.pickT = 0; this.th = -1.0; this.v = q === 2 ? 10 : 8.5;
         this.air = null; this.tube = 0; this.tubeBank = 0; this.rail = 0; this.pumpT = 9; this.floatT = 0; this.bogT = 0; this.lipTrickT = 0; this.hangT = 0; this.walkT = 0; this.partT = 0; this.railGrabbed = false; this.barrelGrab = false;
         this.turnBottom = this.turnTop = this.turnBack = false; this.speedPts = 0; this.lipT = 0; this.combo = []; this.comboT = 0;
         this.trickAdd(TR.drop, q === 2 ? 80 : 40, "drop");
@@ -258,8 +286,9 @@
     }
     if (this.commit && (this.commit.dead || this.commit.broken || p.stall)) this.commit = null;
     if (this.commit) {
+      if (Math.abs(p.x) > 0.45 && sign(p.x) !== this.commit.dir) this.goOther();   // lean the way you want to go
       w = this.commit; d = w.crestZ - this.pz;
-      var left = Math.max(0.3, (d - w.F * 0.6) / this.spot.approach), tx = w.peakX + w.dir * 5;
+      var left = Math.max(0.3, (d - w.F * 0.6) / this.spot.approach), tx = w.peakX + w.dir * 1.5;
       this.heading = angD(this.heading + clamp(angD(PI - this.heading), -2.6 * dt, 2.6 * dt));
       this.pspeed += (3.2 - this.pspeed) * 2 * dt;
       this.px += clamp((tx - this.px) / left, -9, 9) * dt; this.pz += clamp((LINEUP - this.pz) / left, -5, 5) * dt;
@@ -268,14 +297,14 @@
     }
     // is this one yours?
     w = this.nearest; d = w.crestZ - this.pz; this.taken = this.riderOn(w);
-    this.offer = d < 34 && this.pz > -9 && Math.abs(w.peakX + w.dir * 5 - this.px) < 30 && !this.taken ? w : null;
+    this.offer = d < 34 && this.pz > -9 && Math.abs(w.peakX - this.px) < 30 && !this.taken ? w : null;
     if (this.offer && p.ride) { this.commit = w; this.call("GOING…", "#bff5c4"); return; }
 
     var mag = Math.sqrt(p.x * p.x + p.y * p.y), cruise = 0;
     if (mag > 0.3) { this.heading = angD(this.heading + clamp(angD(Math.atan2(p.x, p.y) - this.heading), -2.4 * dt, 2.4 * dt)); cruise = 2.2 * Math.min(1, mag); }
     else {   // left alone: he faces the swells and drifts to the spot
       this.heading = angD(this.heading + clamp(angD(0 - this.heading), -1.2 * dt, 1.2 * dt));
-      this.px += clamp((w.peakX + w.dir * 5 - this.px) * 0.5, -1.6, 1.6) * dt; this.pz += clamp((LINEUP - this.pz) * 0.5, -2.5, 2.5) * dt;
+      this.px += clamp((w.peakX + w.dir * 1.5 - this.px) * 0.5, -1.6, 1.6) * dt; this.pz += clamp((LINEUP - this.pz) * 0.5, -2.5, 2.5) * dt;
     }
     if (p.ride) this.pspeed = Math.min(4.4, this.pspeed + 1.0);
     this.pspeed += (cruise - this.pspeed) * (this.pspeed > cruise ? 0.7 : 1.5) * dt;
@@ -284,8 +313,8 @@
       w = this.waves[i]; if (w.dead || w.fade < 0.5) continue;
       var relX = w.dir * (this.px - w.curlX()), z = w.crestZ - this.pz;
       if (z < 0 || z > w.F) continue;
-      if (w.broken && relX < -1.5 && relX > -(w.brokenLen() + 6)) { this.pz = Math.max(-58, this.pz - 1.2 * dt); continue; }   // whitewater: it only rocks you
-      if (w.g > 0.8 && relX > -4 && relX < 18 && z < w.F * 0.8 && Math.cos(this.heading) < -0.3 && this.pspeed > 1.2) { this.take(w); return; }   // caught by hand
+      if (w.broken && relX < -1.5 && relX > -w.span() + 1.5) { this.pz = Math.max(-58, this.pz - 1.2 * dt); continue; }   // whitewater: it only rocks you
+      if (w.g > 0.8 && relX > -4 && relX < 18 && !this.riderOn(w) && z < w.F * 0.8 && Math.cos(this.heading) < -0.3 && this.pspeed > 1.2) { this.take(w); return; }   // caught by hand
     }
   };
   // the soft fade between a ride and the line-up (0..1)
@@ -358,13 +387,19 @@
     this.phase = "wipe"; this.wipe = 1.6; this.fallX = this.x; this.fallY = this.RiderY(); this.fallZ = this.ZOf(this.s); this.fallVy = 2;
     this.call(why + (lost > 0 ? " — lost " + lost : ""), "#e0563a"); this.sprayAt(this.x, this.RiderY() + 0.5, this.ZOf(this.s), 24);
   };
+  P.leap = function () {
+    var load = Math.min(1, this.load / 0.9), up = this.v * Math.sin(this.th), high = this.s > 0.68 && this.th > 0.1 && Math.cos(this.th) > -0.3; this.load = 0;
+    this.air = { t: 0, y: 0, vy: high ? clamp(up * 0.8 + 3.2 + 2.6 * load, 5, 10.5) : 2.4 + 1.5 * load, spin: 0, spinT: 0, grab: 0, grab2: 0, flipP: 0, grabName: null, flip: null, special: false, small: !high };
+    if (high) { this.s = 1; this.call("AIR! tap to spin", "#bfe8ff"); this.sprayAt(this.x, this.RiderY() + 0.2, this.ZOf(1), 12); }
+    this.air.y = this.RiderY() + 0.05; this.rail = 0; this.lipTurn = 0;
+  };
   P.endWave = function () { this.bank("RODE IT OUT"); this.phase = "kick"; this.kickT = 1.2; };
   P.ride = function (dt, p) {
     var W = this.W, A = this.Ax(this.x) / W.A0, F = W.F, face = Math.sqrt(F * F + W.A0 * W.A0) * 0.9, peel = W.curlSpeed();   // (face: how far it is up the face, so a big wave takes longer to climb)
     var specialGo = this.meter >= 1 && ((p.grab && (p.trick || p.trickHeld)) || (p.trick && p.grabHeld));
     var a = this.air;
     if (a) {
-      a.t += dt; a.vy -= (a.special ? 9 : 16) * dt; a.y += a.vy * dt; this.x += this.v * Math.cos(this.th) * dt - peel * dt;
+      a.t += dt; a.vy -= (a.special ? 9 : 16) * dt; a.y += a.vy * dt; this.x += (this.x < 3 ? Math.max(0, this.v * Math.cos(this.th) - peel) : this.v * Math.cos(this.th) - peel) * dt;   // (the wave carries him along with it: he never comes down behind the curl)
       if (specialGo && !a.special) { a.special = true; this.meter = 0; a.vy = Math.max(a.vy, 0) + 5; a.spinT = a.spin + TAU * 2; a.flip = null; a.grabName = null; this.call("✝ ON WINGS OF EAGLES", "#ffd75a"); }
       if (p.ride && !a.special) {   // a spin only starts if there's time left in the air to finish it
         var up0 = Math.max(0, a.y - this.HAt(this.x, this.ZOf(this.s))), airLeft = (a.vy + Math.sqrt(Math.max(0, a.vy * a.vy + 32 * up0))) / 16;
@@ -384,12 +419,14 @@
         if (a.spinT - a.spin > 0.3 || !clean) { this.air = null; this.wipeout("OVER-ROTATED"); return; }
         if (a.flip && a.flipP < 0.75) { this.air = null; this.wipeout("BAILED THE " + a.flip); return; }
         var turns = Math.round(a.spin / PI), pts = 120 + turns * 90 + Math.round(Math.min(1.2, a.grab) * 80);
-        this.air = null; this.s = 0.82; this.th = -0.5; this.v *= 0.9;
+        var small = a.small; this.air = null; this.loading = false; this.load = 0;
+        if (small) { this.v *= 0.97; if (turns > 0 || a.grabName || a.flip) this.trickAdd((turns > 0 ? turns * 180 + " " : "") + "HOP", 30 + turns * 70, "hop", "hop" + turns); }
+        else { this.s = 0.82; this.th = -0.5; this.v *= 0.94; }
         if (a.special) { this.trickAdd("✝ ON WINGS OF EAGLES (720)", 560, "special", "eagles"); this.sprayAt(this.x, this.RiderY() + 0.4, this.ZOf(this.s), 30); }
-        else this.trickAdd((turns > 0 ? turns * 180 + " " : "") + TR.air + (a.grab > 0.25 ? " · GRAB" : ""), pts, "air", "air" + turns);
+        else if (!small) this.trickAdd((turns > 0 ? turns * 180 + " " : "") + TR.air + (a.grab > 0.25 ? " · GRAB" : ""), pts, "air", "air" + turns);
         if (a.grabName) this.trickAdd(a.grabName, 60 + Math.round(Math.min(1.2, a.grab2) * 100), "grab", a.grabName);
         if (a.flip) this.trickAdd(a.flip, flipPts(a.flip), "flip", a.flip);
-        this.trickAdd(TR.land, 40, "land");
+        if (!small) this.trickAdd(TR.land, 40, "land");
       }
       return;
     }
@@ -443,36 +480,57 @@
     // Straight up or down still runs a little down the line, so a turn always flows on into the next.
     var open = this.LipOpen(), canTube = W.hollow && open > 0.45;
     var mag = Math.min(1, Math.sqrt(p.x * p.x + p.y * p.y)), hands = mag > 0.14, push = hands ? Math.pow((mag - 0.14) / 0.86, 1.35) : 0, want;
-    if (hands) want = Math.atan2(p.y, p.x + (p.x > -0.3 * mag ? 0.28 * mag : 0));
-    else want = clamp(((this.Covered || (p.stallHeld && canTube) ? 0.6 : 0.5) - this.s) * 1.4, -0.6, 0.6);   // hands off: he trims along mid-face
-    var err = angD(want - this.th), leanT = hands ? clamp(err * 1.9, -1, 1) * (0.3 + 0.7 * push) : clamp(err * 1.2, -0.6, 0.6);
-    if (hands && Math.abs(err) > 2.6 && Math.abs(this.rail) > 0.2) leanT = sign(this.rail) * (0.3 + 0.7 * push);   // halfway round a cutback he doesn't change his mind
+    // the first moments, while the wave's just breaking: hold the stick the other way and you take the other shoulder
+    this.pickT = p.x < -0.6 && W.tb < 1 && -this.x - W.span() > -5 ? this.pickT + dt : 0;
+    if (this.pickT > 0.2) { this.pickT = 0; this.goOther(); return; }
+    if (hands) {
+      want = Math.atan2(p.y, p.x + (p.x > -0.3 * mag ? 0.28 * mag : 0));
+      if (Math.cos(want) >= 0) want = Math.max(want, -1.33 * clamp01(this.s / 0.28));   // at the bottom he runs out flat instead of digging in
+    } else want = clamp(((this.Covered || (p.stallHeld && canTube) ? 0.6 : 0.5) - this.s) * 1.4, -0.6, 0.6);   // hands off: he trims along mid-face
+    if (this.lipTurn > 0) { this.lipTurn -= dt; want = -1.0; hands = true; push = 1; }   // off the top: the lip turns him back down
+    // a cutback runs back to the foam and rebounds off it by itself
+    if (Math.cos(this.th) < 0.2 && this.x < 1.4 + 0.26 * (peel - this.v * Math.cos(this.th)) && !this.stall) this.rebound = true;
+    if (this.rebound) { if (Math.cos(this.th) > 0.6) this.rebound = false; else { want = 0; hands = true; push = 1; } }
+    // turning right round, he goes one way about it and sticks to it: over the shoulder you lean on, else down the face from high, up it from low
+    var err = angD(want - this.th);
+    if (Math.abs(err) > 1.9) {
+      if (!this.turnSign) { var viaDown = Math.abs(p.y) > 0.3 ? p.y < 0 : this.s > 0.45; this.turnSign = (Math.cos(this.th) >= 0) === viaDown ? -1 : 1; }
+      err = Math.abs(err) * this.turnSign;
+    } else this.turnSign = 0;
+    var leanT = hands ? clamp(err * 1.9, -1, 1) * (0.35 + 0.65 * push) : clamp(err * 1.2, -0.6, 0.6);
     this.rail += (leanT - this.rail) * (1 - Math.exp(-(hands ? 8.5 : 6) * this.sens * dt));   // the weight goes over smoothly, never in a jerk
     var turnK = (1.5 + 2.7 * clamp01(this.v / 12)) * (0.6 + 0.4 * this.sens), d = this.rail * turnK * dt;
     if (sign(d) === sign(err) && Math.abs(d) > Math.abs(err)) d = err;
     this.th = angD(this.th + d);
-    this.pumpT += dt; this.pumpPulse = Math.max(0, this.pumpPulse - dt * 3);
-    if (p.ride) { var q2 = this.pumpT < 0.28 ? 0.3 : this.pumpT < 0.95 ? 1 : 0.65, down = Math.sin(this.th) < 0.2 ? 1 : 0.4; this.v += (0.9 + 1.0 * q2) * down * Math.max(0, 1 - this.v / 17) * 1.4; this.pumpT = 0; this.pumpPulse = 1; }
+    // JUMP: hold it and he crouches, which picks up speed (most of it going down the face, and only for a second or so);
+    // let go and he jumps. High on the face that's an air, low down a hop.
+    if (p.ride) { this.loading = true; this.load = 0; }
+    if (this.loading && p.rideHeld) {
+      this.load += dt; var fresh = this.load < 1.4 ? 1 : 0.25, down = Math.sin(this.th) < 0.1 ? 1 : 0.35;
+      this.v += 6.5 * fresh * down * Math.max(0, 1 - this.v / 17) * dt;
+    }
+    this.pumpPulse = this.loading ? Math.min(1, this.load / 0.5) : Math.max(0, this.pumpPulse - dt * 4);
+    if (this.loading && !p.rideHeld) { this.loading = false; if (!this.Covered) { this.leap(); return; } }
     this.stall = p.stallHeld; var st = steepAt(W, this.x), big = clamp(Math.sqrt(W.A0 / 3.4), 0.85, 1.35), steep = A * (0.8 + 0.55 * st * this.s) * big, near = Math.exp(-Math.max(0, this.x) / 10);
     this.v += (-Math.sin(this.th) * 9.5 * steep + 3.2 * near * A - (this.v - 4) * 0.35 - (this.stall && !this.Covered ? 6 : 0) - this.rail * this.rail * Math.max(0, this.v - 3) * 0.3) * dt;
     // the wave looks after you: hands off, he keeps pace just ahead of the curl; steering, a push if it's about to catch you
     // (STALL in the barrel: he sits deep and stays there; let go and he comes out)
     if (peel > 0) {
       if (this.stall && this.Covered) this.v += (peel + (-3.5 - this.x) * 0.7 - this.v) * 2.5 * dt;
-      else if (!hands && !this.stall) this.v += (peel + (4 - this.x) * 0.7 - this.v) * 2.5 * dt;
+      else if (!hands && !this.stall && !this.loading) this.v += (peel + (4 - this.x) * 0.7 - this.v) * 2.5 * dt;
       var edge = this.stall ? (canTube ? -99 : 0.8) : 2;
       if (this.x < edge && !this.Covered && Math.cos(this.th) > -0.2) { this.v += 7 * (edge - this.x) * dt; this.x += Math.min(1, edge - this.x) * (1.6 + 0.9 * Math.max(0, peel - this.v * Math.cos(this.th))) * dt; }
     }
     this.v = clamp(this.v, 1.5, 17);
     if (Math.abs(this.rail) > 0.85 && this.v < 3.2) { this.bogT += dt; if (this.bogT > 0.6) { this.bogT = 0; this.rail = 0; this.v = 4.5; this.call("A WOBBLE", "#f0a050"); } } else this.bogT = Math.max(0, this.bogT - dt);
     this.s += this.v * Math.sin(this.th) / face * dt; this.x += (this.v * Math.cos(this.th) - peel) * dt;
-    if (this.s < 0) { this.s = 0; if (Math.sin(this.th) < 0) this.th *= 0.9; this.v -= dt * 2; }
+    if (this.s < 0) { this.s = 0; if (Math.sin(this.th) < 0) this.th = angD(this.th + angD((Math.cos(this.th) >= 0 ? 0 : PI) - this.th) * Math.min(1, dt * 9)); }
     if (this.s >= 1) {
-      var up = this.v * Math.sin(this.th);
-      if (up > 5.5 && !(W.hollow && this.x < 2)) { this.s = 1; this.air = { t: 0, y: this.RiderY() + 0.1, vy: up * 0.9, spin: 0, spinT: 0, grab: 0, grab2: 0, flipP: 0, grabName: null, flip: null, special: false }; this.call("AIRBORNE! RIDE spins · STALL grabs", "#bfe8ff"); this.sprayAt(this.x, this.RiderY() + 0.2, this.ZOf(1), 12); return; }
-      if (W.broken && this.x < 4 && this.x > -1 && up > 1.2) { this.s = 1; this.floatT = 0.001; this.rail = 0; this.call("ON THE LIP — steer down to land it", "#bfe8ff"); return; }
-      this.s = 1; this.th = Math.min(this.th, 0.2); this.v -= dt * 4; this.lipT += dt; if (this.lipT > 0.9) { this.lipT = 0; this.call(TR.missLip, "#cfe0ff"); }
-    } else this.lipT = 0;
+      var up = this.v * Math.sin(this.th); this.s = 1;
+      if (this.loading && up > 2.5 && !this.Covered) { this.loading = false; this.leap(); return; }   // hit the lip loaded and you fly
+      if (W.broken && this.x < 4 && this.x > -1 && up > 1.2 && hands && p.y > 0.3) { this.floatT = 0.001; this.rail = 0; this.loading = false; this.call("ON THE LIP — steer down to land it", "#bfe8ff"); return; }
+      if (up > 0.5 && this.lipTurn <= 0) this.lipTurn = 0.4;
+    }
     var sn = Math.sin(this.th), cs = Math.cos(this.th);
     if (this.s < 0.3 && sn < -0.3) this.turnBottom = true;
     if (this.turnBottom && sn > 0.35) { this.turnBottom = false; if (this.v > 6) this.trickAdd("BOTTOM TURN", 30 + Math.round(this.v * 2), "bottom"); }
@@ -498,12 +556,13 @@
       this.tube = 0; this.tubeBank = 0; this.barrelGrab = false; this.partWas = false;
     }
     if (this.partT > 0) { this.partWas = true; if (this.x < -6) this.x = -6; }
-    if (W.broken && this.x < (covered ? -8 : -1.6)) { this.wipeout(covered ? "THE BARREL CLOSED ON YOU" : "CAUGHT BY THE WHITEWATER"); return; }
+    if (this.rebound && this.x < -1) this.x = -1;
+    if (W.broken && W.left <= 0 && this.x < (covered ? -8 : -1.6)) { this.wipeout(covered ? "THE BARREL CLOSED ON YOU" : "CAUGHT BY THE WHITEWATER"); return; }
     if (this.x > W.peel * 7) this.v -= dt * 3;
     if (this.x > -1 && this.x < 7 && this.v > 7) { this.speedPts += dt * 5 * (this.v / 10); if (this.speedPts >= 1) { var kk = Math.floor(this.speedPts); this.score += kk; this.speedPts -= kk; } }
     if (this.comboT > 0) { this.comboT -= dt; if (this.comboT <= 0) this.bank(this.combo.length > 1 ? "COMBO ×" + this.mult() : ""); }
     if (W.tb > W.dur || W.crestZ < -50) this.endWave();
   };
 
-  root.SurfRules = { Surf: Surf, SPOTS: SPOTS, TIERS: TIERS, spotFor: spotFor, height: height, zFace: zFace, steepAt: steepAt, tubeLen: tubeLen, amp: amp, lipROf: lipROf, lipOpenOf: lipOpenOf, roundName: roundName, bestTwo: bestTwo, POP_TIME: POP_TIME, HEAT_TIME: HEAT_TIME, SESSION_TIME: SESSION_TIME, WAVES: WAVES };
+  root.SurfRules = { Surf: Surf, SPOTS: SPOTS, TIERS: TIERS, spotFor: spotFor, height: height, zFace: zFace, steepAt: steepAt, tubeLen: tubeLen, amp: amp, lipROf: lipROf, lipOpenOf: lipOpenOf, side: side, roundName: roundName, bestTwo: bestTwo, POP_TIME: POP_TIME, HEAT_TIME: HEAT_TIME, SESSION_TIME: SESSION_TIME, WAVES: WAVES };
 })(typeof window !== "undefined" ? window : global);
