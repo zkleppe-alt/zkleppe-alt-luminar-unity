@@ -31,8 +31,14 @@ public sealed partial class LuminarKnight : MonoBehaviour
     public enum DefenseResult { Miss, Hit, Block, Parry }
 
     const float JumpVelocity = 4.9f * LuminarScale.Tile, Gravity = 17f * LuminarScale.Tile; // core.js, same airtime
-    const float HitAt = 11f / 60f, SwingTime = 24f / 60f;        // combat.js: effective light timings
-    const float Reach = 2.4f * LuminarScale.Tile, ArcHalf = 86.4f;                   // combat.js: 1.5 + 0.9; pi * 0.48 radians
+    // the blow he's in the middle of: a sword's one quick cut (combat.js: 11/60 and 24/60 s, 2.4 tiles, 86.4 degrees), or whatever the weapon in
+    // his hand does (LuminarForgeRules.Next): the longsword's three in a row, or its great cut from a held press
+    LuminarForgeRules.Blow blow = LuminarForgeRules.Next(ForgeClass.Sword, 0); int chain; float chainAt = -9f, charge = -1f, power = 1f; bool full;
+    float HitAt => blow.at; float SwingTime => blow.swing; float Reach => blow.reach * LuminarScale.Tile; float ArcHalf => blow.arc;
+    ForgeClass InHand => forgeLoadout != null ? forgeLoadout.Kind : ForgeClass.Sword;
+    public float SecondGrip => LuminarForgeRules.Kinds[(int)InHand].second;
+    public bool TwoHanded => LuminarForgeRules.TwoHanded(InHand);
+    public bool Charging => charge >= 0f && swingLeft > 0f; public float Charged => charge; public string BlowId => blow.id; public float BlowAt => blow.at; public float BlowTime => swingLeft > 0f ? blow.swing - swingLeft : -1f; public float BlowSwing => blow.swing; public bool MoreToCome => bufferUntil > Time.time;
     const float DodgeTime = 9f / 60f, DodgeCooldown = 32f / 60f; // combat.js
 
     CharacterController motor;
@@ -100,9 +106,9 @@ public sealed partial class LuminarKnight : MonoBehaviour
         guarding = guardInput && Carried == null;   // hands full: no shield
 
         bool dodge = Carried == null && ((k != null && (k.leftAltKey.wasPressedThisFrame || k.cKey.wasPressedThisFrame)) || (g != null && g.buttonEast.wasPressedThisFrame));
-        if (dodge && now >= nextDodge && dodgeLeft <= 0f && swingLeft <= SwingTime / 2f)
+        if (dodge && now >= nextDodge && dodgeLeft <= 0f && (Charging || swingLeft <= SwingTime / 2f))
         {
-            swingLeft = 0f; hitPending = false;
+            swingLeft = 0f; charge = -1f; hitPending = false;
             bool moving = wish.sqrMagnitude > 0.1f * 0.1f;
             dodgeDir = moving ? wish.normalized : -transform.forward;
             if (moving) transform.rotation = Quaternion.LookRotation(dodgeDir);
@@ -132,10 +138,11 @@ public sealed partial class LuminarKnight : MonoBehaviour
         if (bowOut) swing = false;
         if (Carried != null) { if (swing) Throw(wish); swing = false; }   // hands full: the strike button throws it
         if (swing && swingLeft <= SwingTime * 0.6f) bufferUntil = now + 20f / 60f;
-        if (swingLeft <= 0f && dodgeLeft <= 0f && bufferUntil > now) { swingLeft = SwingTime; hitPending = true; bufferUntil = 0f; }
+        if (swingLeft <= 0f && dodgeLeft <= 0f && bufferUntil > now) { if (now - chainAt > LuminarForgeRules.Gap) chain = 0; blow = LuminarForgeRules.Next(InHand, chain++); power = blow.power; charge = -1f; full = false; swingLeft = SwingTime; hitPending = true; bufferUntil = 0f; }
+        if (swingLeft > 0f) { chainAt = now; HeldBlow(k, m, g, guarding, dt); }
 
         // core.js walking uses the chapel speed and actor scale; combat.js slows guard and a swing.
-        float mul = swingLeft > 0f ? (swingLeft > SwingTime * 0.35f ? 0.25f : 0.6f) : guarding ? 0.6f : 1f;
+        float mul = Charging ? 0.45f : swingLeft > 0f ? (swingLeft > SwingTime * 0.35f ? 0.25f : 0.6f) : guarding ? 0.6f : 1f;
         mul *= LuminarMeals.Speed; if (bowOut && Hunt.Aiming) { sprint = false; mul *= crouch ? 0.8f : 0.55f; }
         if (Carried != null && Carried.heavy) { sprint = false; mul *= 0.6f; jumpPressed = false; }   // a heavy load: slow, and no jumping
         Vector3 move = wish * (baseSpeed * actorPace * (crouch ? 0.45f : sprint ? 1f : 0.66f) * mul * dt);
@@ -162,9 +169,19 @@ public sealed partial class LuminarKnight : MonoBehaviour
         MoveWithGravity(move, jumpPressed && !rolledThisFrame, dt);
         if (!rolledThisFrame && swingLeft <= 0f && TryTraverse(wish)) return;
 
-        if (swingLeft <= 0f) return;
+        if (swingLeft <= 0f || Charging) return;
         swingLeft = Mathf.Max(0f, swingLeft - dt);
         if (hitPending && SwingTime - swingLeft >= HitAt) { hitPending = false; ResolveSwing(); }
+    }
+
+    // the longsword's great cut: still pressed as the blade comes back, he holds it there, and it falls when he lets go. Guard or roll lets it down.
+    void HeldBlow(Keyboard k, Mouse m, Gamepad g, bool guard, float dt)
+    {
+        var h = LuminarForgeRules.Held(InHand); if (h == null || blow == h || !hitPending) return; bool down = (m != null && m.leftButton.isPressed) || (k != null && k.jKey.isPressed) || (g != null && (g.buttonWest.isPressed || g.rightTrigger.isPressed));
+        if (charge < 0f) { if (down && SwingTime - swingLeft >= h.least) charge = 0f; return; }
+        if (guard) { charge = -1f; swingLeft = 0f; hitPending = false; bufferUntil = 0f; return; }
+        charge += dt; bufferUntil = 0f; if (down && charge < 3f) return;
+        float held = charge + h.least; full = held >= h.most; blow = h; power = LuminarForgeRules.Charge(h, held) * (1f + LuminarSkills.Sum(b => b.heavyK)); charge = -1f; chain = 0; swingLeft = SwingTime;   // + Whirlwind
     }
 
     void DrinkPotion()
@@ -179,7 +196,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
 
     void LateUpdate()
     {
-        bool show = guarding && Health != null && Health.Alive;
+        bool show = guarding && !TwoHanded && Health != null && Health.Alive;
         if (guardVisual != null && guardVisual.activeSelf != show) guardVisual.SetActive(show);
     }
 
@@ -240,7 +257,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
         if (!boss && !claw && straw == null) { feedback = "Miss"; return; }
 
         bool forged = forgeLoadout != null && forgeLoadout.Equipped != null;   // a sword of his own making: its metal, then his level and learning (LuminarForgeRules)
-        int damage = Mathf.Max(1, Mathf.RoundToInt((forged ? forgeLoadout.Clean : attack) + Random.Range(-2, 3)));            // combat.js: light x1.0, jitter -2 to +2
+        int damage = Mathf.Max(1, Mathf.RoundToInt(((forged ? forgeLoadout.Clean : attack) + Random.Range(-2, 3)) * power));            // combat.js: light x1.0, jitter -2 to +2; then the blow's own power
         float chance = 0.06f + LuminarSkills.Sum(b => b.crit) + LuminarGear.Crit + LuminarMeals.Crit; if (forged) chance = LuminarForgeRules.CritChance(chance, forgeLoadout.SpiritEquipped);
         bool crit = punishReady || Random.value < chance;   // base crit + Keen Edge, Battle Fury...
         if (crit) damage = Mathf.RoundToInt(damage * (1.8f + LuminarSkills.Sum(b => b.critMult)));
@@ -250,6 +267,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
 
         if (boss && (!claw || bossDistance <= clawDistance))
         {
+            if (chapel.Reeling && forgeLoadout != null && forgeLoadout.Boost == "sent") damage = Mathf.RoundToInt(damage * 1.25f);   // Gideon's sword
             int applied = chapel.ReceiveSword(damage);
             if (applied > 0) LuminarFx.Pop(chapel.Guardian.gameObject, applied.ToString(), LuminarFx.Damage, true);
             else LuminarFx.Pop(chapel.Guardian.gameObject, chapel.MissWord, LuminarFx.Muted, false);
@@ -261,9 +279,11 @@ public sealed partial class LuminarKnight : MonoBehaviour
         foreach (var c in struck)
         {
             int dmg = c.Staggered ? Mathf.RoundToInt(damage * (1.5f + LuminarSkills.Sum(b => b.openDmg))) : damage;   // parry opening (+ Opening Strike, Riposte)
+            if (c.Staggered && forgeLoadout != null && forgeLoadout.Boost == "sent") dmg = Mathf.RoundToInt(dmg * 1.25f);   // Gideon's sword
             LuminarFx.Pop(c.gameObject, dmg.ToString(), LuminarFx.Damage, true); // before it can vanish
             c.ReceiveSword(dmg);
-            if (!c.Health.Alive) anyDown = true;
+            if (!c.Health.Alive) { anyDown = true; if (forgeLoadout != null && forgeLoadout.Boost == "mend" && Health.HP < Health.maxHP) LuminarFx.Pop(gameObject, $"+{Health.Heal(8)}", LuminarFx.Heal, false); }   // General Aiden's
+            else if (full) c.Stagger();   // the great cut, held to its full
         }
         feedback = !anyDown ? $"Sword hit: {damage}{(struck.Count > 1 ? $" (x{struck.Count})" : "")}"
                  : LuminarClaw.Remaining == 0 ? "Room clear!" : $"Demon down. {LuminarClaw.Remaining} left.";
@@ -281,7 +301,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
             if (Time.time - rollAt < 0.35f && !perfectThisRoll) { perfectThisRoll = true; OnTurnedBlow("Perfect dodge!"); if (LuminarSkills.Sum(b => b.punish) > 0) punishReady = true; }
             return DefenseResult.Miss;
         }
-        float parryWindow = 0.2f + LuminarSkills.Sum(b => b.parryMs) / 1000f;   // base 200 ms (+ Sure Guard, Watchful)
+        float parryWindow = 0.2f + (TwoHanded ? 0.04f : 0f) + LuminarSkills.Sum(b => b.parryMs) / 1000f;   // base 200 ms (+ Sure Guard, Watchful)
         if (!unblockable && guarding && Time.time - guardSince < parryWindow)
         {
             safeUntil = Time.time + 16f / 60f;
@@ -293,7 +313,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
         }
         bool holdsRed = unblockable && guarding && LuminarSkills.Sum(b => b.redBlock) > 0;   // Unbroken
         bool blocked = (!unblockable && guarding) || holdsRed;
-        if (blocked) damage = holdsRed ? Mathf.Max(1, damage / 2) : Mathf.Max(1, Mathf.CeilToInt(damage * Mathf.Max(0.02f, 0.1f - LuminarSkills.Sum(b => b.blockK))));
+        if (blocked) damage = holdsRed ? Mathf.Max(1, damage / 2) : Mathf.Max(1, Mathf.CeilToInt(damage * Mathf.Max(0.02f, (TwoHanded ? 0.22f : 0.1f) - LuminarSkills.Sum(b => b.blockK))));
         damage = Mathf.Max(1, Mathf.RoundToInt(damage * (1f - Mathf.Min(0.6f, LuminarSkills.Sum(b => b.dmgReduce)))));   // Stand Firm, Iron Will...
         // the companion: the turtle's shell takes a blow now and then; under the Shell Wall they land light
         int soaked = LuminarCompanion.Soak(damage, unblockable, out string shell);

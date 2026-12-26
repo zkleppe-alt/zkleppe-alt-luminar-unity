@@ -12,7 +12,7 @@ public sealed class ForgeWeapon
     internal ForgeWeapon(int id, LuminarWeaponClass kind, ForgeTier tier, ForgeLook look, string uniqueId = null)
     { Id = id; Class = kind; Tier = tier; Look = look; UniqueId = uniqueId; }
     public string Name => UniqueId != null ? "Sword of the Spirit" : tierName(Tier) + " " + Class.Shapes[Look.Shape].ToLowerInvariant();
-    static string tierName(ForgeTier t) => t == ForgeTier.Peak ? "Rare" : t.ToString();
+    static string tierName(ForgeTier t) => t == ForgeTier.Peak ? "Light stone" : t.ToString();
 }
 
 // What the forge holds: the stall's shelf and what he has made. On its own (the editor checks) it keeps its own small purse and bag, as
@@ -43,7 +43,7 @@ public sealed class LuminarForgeStock
     public string Trade(ForgeTier tier, bool buy, int shownPrice, int affinity, int civicTrust)
     {
         if (!Open(affinity, civicTrust)) return "This stall is closed to you.";
-        if (buy && tier == ForgeTier.Peak) return "Find the rare material in the world.";
+        if (buy && tier == ForgeTier.Peak) return "Light stone is never sold. Look where a star has come down, or deep in a mine.";
         int i = (int)tier;
         int price = buy ? Quote(tier, affinity, civicTrust) : Sale(tier);
         if (shownPrice != price) return "The quote changed. Review the new price.";

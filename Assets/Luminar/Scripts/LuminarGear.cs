@@ -9,7 +9,7 @@ using UnityEngine;
 // The generals' gifts are gear like the rest now: the old "gear:..." flags of an earlier save become them (Migrate).
 public static class LuminarGear
 {
-    [Serializable] public class Item { public string id, name, slot, note, kind, type, special, suit, sold; public int price, atk, defence, hp, heal; public float crit; public bool gift; }
+    [Serializable] public class Item { public string id, name, slot, note, kind, type, special, suit, sold; public int price, atk, defence, hp, heal; public float crit; public bool gift; public string arm, boost; public float quality; public int metal, look; }   // arm..: a weapon's kind, how good its metal is, how it looks, and a general's gift's own virtue (LuminarForgeRules)
     [Serializable] class Data { public Item[] items; public string[] slots; }
 
     static Data data;
@@ -45,7 +45,7 @@ public static class LuminarGear
         LuminarStory.Flags.Add("wear:" + it.slot + "=" + id);
     }
     public static void TakeOff(string slot) { LuminarStory.Flags.RemoveWhere(f => f.StartsWith("wear:" + slot + "=")); LuminarStory.Flags.Add("wear:" + slot + "="); }
-    static int Score(Item i) => i == null ? -1 : i.atk * 3 + i.defence * 2 + i.hp + Mathf.RoundToInt(i.crit * 100f);
+    static int Score(Item i) => i == null ? -1 : Mathf.RoundToInt(LuminarForgeLoadout.Worth(i) * 3f) + i.atk * 3 + i.defence * 2 + i.hp + Mathf.RoundToInt(i.crit * 100f);
     // a new piece: kept, and put on at once if it is better than what is worn in its slot
     public static void Give(string id)
     {

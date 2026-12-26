@@ -16,7 +16,7 @@ public sealed class LuminarForgeStation : MonoBehaviour
     ForgeLook look;
     LuminarForgeStock Stock => loadout.Stock;
     LuminarWeaponClass Kind => classes[classIndex];
-    static string TierName(ForgeTier t) => t == ForgeTier.Peak ? "Rare material" : t.ToString();
+    static string TierName(ForgeTier t) => t == ForgeTier.Peak ? "Light stone" : t.ToString();
     static ForgeTier Next(ForgeTier t) => (ForgeTier)(((int)t + 1) % 5);
     bool Ready => actor != null && actor.isActiveAndEnabled && loadout != null && isActiveAndEnabled;
 
@@ -48,9 +48,9 @@ public sealed class LuminarForgeStation : MonoBehaviour
     void Design()
     {
         string type = refit == null ? "Next kind" : "Back to owned weapons"; Show(classIndex, tier, look);
-        float hit = LuminarForgeRules.CleanHit(Kind.baseHit, tier, loadout.level, loadout.skillAttack);
+        float hit = LuminarForgeRules.CleanHit(Kind.baseHit, tier, loadout.level, loadout.skillAttack) * LuminarForgeRules.Kinds[classIndex].power;
         int cost = refit != null && refit.Tier == tier ? 0 : Mathf.Max(1, Kind.materialUnits);
-        actor.Ask($"{Kind.Name}: {Kind.Shapes[look.Shape].ToLowerInvariant()}, {Kind.MaterialSlot.ToLowerInvariant()} of {TierName(tier).ToLowerInvariant()}\nClean hit {hit:0.0} | Need {cost} / Have {Stock.Count(tier)}",
+        actor.Ask($"{Kind.Name}: {Kind.Shapes[look.Shape].ToLowerInvariant()}, {Kind.MaterialSlot.ToLowerInvariant()} of {TierName(tier).ToLowerInvariant()}\nA blow {hit:0.0} | Need {cost} / Have {Stock.Count(tier)}",
             new[] { type, "Next shape", "Next material", "Style & review" }, i => {
                 if (!Ready) return;
                 if (i == 0 && refit != null) { Browse(); return; }
@@ -104,7 +104,7 @@ public sealed class LuminarForgeStation : MonoBehaviour
         actor.Ask(title, new[] { held ? "Put it by" : "Equip", "Refit", "Next weapon", "Back" }, i => {
             if (!Ready) return;
             if (i == 0 && held) { LuminarForgeLoadout.PutBy(); Home("Put by. You take up your old sword."); return; }
-            if (i == 0) Home(loadout.Equip(item) ? "Equipped." : "It's yours, but only a sword goes into a fight for now.");
+            if (i == 0) Home(loadout.Equip(item) ? "Equipped." : "It's yours, but he hasn't learned to fight with one yet. Swords, longswords and hammers for now.");
             if (i == 1 && item.UniqueId != null) { Home("Relics keep their original form."); return; }
             if (i == 1) { refit = item; classIndex = (int)item.Class.kind; tier = item.Tier; look = item.Look; Design(); }
             if (i == 2) { browseIndex = (browseIndex + 1) % Stock.Owned.Count; Browse(); }

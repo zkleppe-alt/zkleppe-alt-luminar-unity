@@ -150,7 +150,7 @@ public static class LuminarProgress
         LuminarGear.Migrate();   // an earlier save's gift flags become gear
         k.attack = 12 + 3 * (level - 1) + LuminarGear.Atk + Mathf.RoundToInt(LuminarSkills.Sum(b => b.atk));
         k.attack = Mathf.RoundToInt(k.attack * LuminarMeals.Attack);   // a good meal in him
-        if (k.forgeLoadout != null && k.forgeLoadout.Equipped != null) k.attack = Mathf.RoundToInt(k.forgeLoadout.Clean);   // a forged sword in hand goes by the forge's own rule
+        if (k.forgeLoadout != null) k.attack = Mathf.RoundToInt(k.forgeLoadout.Clean);   // whatever is in his hand goes by the forge's rule: its metal is a small part of it, his level and his skills the rest
         k.defense = Mathf.FloorToInt(1.5f * (level - 1)) + LuminarGear.Def + Mathf.RoundToInt(LuminarSkills.Sum(b => b.def));
         k.defense = Mathf.RoundToInt(k.defense * LuminarMeals.Defence);
         k.potionHeal = Mathf.RoundToInt(40f * (1f + LuminarSkills.Sum(b => b.healMult)));

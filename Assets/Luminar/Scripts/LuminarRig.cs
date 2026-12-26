@@ -76,6 +76,7 @@ public sealed class LuminarRig : MonoBehaviour
         hips.localPosition = hipsPos;
         hips.localRotation = hipsRot;
         if (knight != null && knight.Hunt != null && knight.Hunt.Out && !knight.Traversing && handL != null && handR != null) BowArms();
+        if (knight != null) TwoHands(dt);
         after?.Invoke();
     }
     public System.Action after;          // called once the body has settled this frame (the joust's shield and lance: LuminarJoust)
@@ -119,14 +120,15 @@ public sealed class LuminarRig : MonoBehaviour
         // the arms over whatever the legs are doing: the sword and the shield
         Set(B.ForeR, -18f);                                         // the sword held ready
         float s = knight.SwingT;
-        if (s >= 0f)
+        if (Both) { float turn = s < 0f ? 0f : knight.Charging ? 24f : Mathf.Sin(Mathf.Clamp01(knight.BlowTime / knight.BlowAt) * Mathf.PI * 0.5f); if (s >= 0f && !knight.Charging) turn = Mathf.Lerp(24f, -20f, turn) * (1f - Mathf.Clamp01((s - 0.6f) / 0.4f)); if (knight.BlowId == "return") turn = -turn; Add(B.Chest, 0f, turn, 0f); if (s >= 0f) rate = 26f; }
+        else if (s >= 0f)
         {
             float x = s < 0.3f ? Mathf.Lerp(-20f, -165f, s / 0.3f) : s < 0.55f ? Mathf.Lerp(-165f, -35f, (s - 0.3f) / 0.25f) : Mathf.Lerp(-35f, -20f, (s - 0.55f) / 0.45f);
             Set(B.ArmR, x, 0f, 14f); Set(B.ForeR, -25f);
             Add(B.Chest, 0f, s < 0.3f ? Mathf.Lerp(0f, 22f, s / 0.3f) : Mathf.Lerp(22f, -24f, Mathf.Clamp01((s - 0.3f) / 0.3f)) * (1f - Mathf.Clamp01((s - 0.6f) / 0.4f)), 0f);
             snap = true;
         }
-        if (knight.Guarding) { Set(B.ArmL, -78f, 0f, 30f); Set(B.ForeL, -75f, 0f, 0f); }
+        if (knight.Guarding && !Both) { Set(B.ArmL, -78f, 0f, 30f); Set(B.ForeL, -75f, 0f, 0f); }
         if (knight.Carrying)   // both hands under it, held out in front
         { Set(B.ArmL, -72f, 0f, 14f); Set(B.ArmR, -72f, 0f, -14f); Set(B.ForeL, -38f, 0f, 10f); Set(B.ForeR, -38f, 0f, -10f); Add(B.Spine, -4f); }
         CapeFollow(speed);
@@ -134,6 +136,42 @@ public sealed class LuminarRig : MonoBehaviour
         {
             float a = knight.Hunt.Aim, turn = 54f * a; hipsRotTgt = hipsRotTgt * Quaternion.Euler(0, turn, 0); tgt[(int)B.Spine] *= 1f - 0.6f * a; Set(B.Head, Mathf.Lerp(tgt[(int)B.Head].x, Mathf.Asin(-knight.Hunt.AimDirection.y) * Mathf.Rad2Deg * 0.7f, a), -turn * 0.95f, 0f);
         }
+    }
+
+    // ---------- both hands on it (the longsword, the hammer) ----------
+    // where the grip is and which way the weapon points, in his own space (x his left, y up, z before him), the same numbers as the phone's
+    // (Web/forge/bench.js): how he carries it, then for each blow: drawn back, landing, and through. Turn: what the edge swings about.
+    static readonly float[] Rest = { -0.24f, 0.95f, 0.3f, 0.12f, 0.75f, 0.65f }, Ward = { -0.08f, 1.16f, 0.42f, 0.62f, 0.74f, 0.22f };
+    static readonly System.Collections.Generic.Dictionary<string, (float[] back, float[] land, float[] through, Vector3 turn)> Blows = new System.Collections.Generic.Dictionary<string, (float[], float[], float[], Vector3)> {
+        { "sweep", (new[] { -0.24f, 1.22f, 0.2f, -0.62f, 0.42f, -0.66f }, new[] { -0.06f, 1.16f, 0.5f, -0.05f, 0.02f, 1f }, new[] { 0.27f, 1.08f, 0.27f, 0.95f, -0.12f, 0.12f }, Vector3.up) },
+        { "return", (new[] { 0.24f, 1.2f, 0.12f, 0.86f, 0.3f, -0.4f }, new[] { -0.02f, 1.14f, 0.5f, 0.05f, 0f, 1f }, new[] { -0.38f, 1.02f, 0.22f, -0.95f, -0.14f, 0.14f }, Vector3.down) },
+        { "cleave", (new[] { -0.05f, 1.52f, 0.24f, -0.05f, 0.7f, -0.71f }, new[] { 0f, 1.16f, 0.5f, 0f, 0.16f, 0.98f }, new[] { 0.02f, 0.84f, 0.44f, 0.05f, -0.5f, 0.86f }, Vector3.right) },
+        { "great", (new[] { -0.17f, 1.42f, 0.2f, -0.32f, 0.74f, -0.6f }, new[] { -0.04f, 1.16f, 0.52f, 0.02f, 0.02f, 1f }, new[] { 0.24f, 0.8f, 0.34f, 0.76f, -0.5f, 0.42f }, new Vector3(0.72f, 0.69f, 0f)) },
+        { "slam", (new[] { -0.08f, 1.6f, 0.16f, 0f, 0.62f, -0.78f }, new[] { 0f, 1.02f, 0.5f, 0f, 0.12f, 0.99f }, new[] { 0f, 0.82f, 0.46f, 0f, -0.3f, 0.95f }, Vector3.right) } };
+    readonly float[] grip = (float[])Rest.Clone(), from = new float[6]; Vector3 turnOn = Vector3.right; string wasBlow = ""; float wasTime = -1f; bool held2, known, posed; Vector3 swordAt; Quaternion swordTurn; Renderer[] shieldBits;
+    bool Both => knight != null && knight.TwoHanded && sword != null && sword.activeSelf && handL != null && handR != null;
+    static void Mix(float[] to, float[] a, float[] b, float u) { u = Mathf.Clamp01(u); u = u * u * (3f - 2f * u); for (int i = 0; i < 6; i++) to[i] = a[i] + (b[i] - a[i]) * u; }
+    void Ease(float[] to, float u) { u = Mathf.Clamp01(u); for (int i = 0; i < 6; i++) grip[i] += (to[i] - grip[i]) * u; }
+    void TwoHands(float dt)
+    {
+        bool on = Both && !knight.Traversing && !knight.Vaulting && knight.RollT < 0f && (knight.Move == LuminarKnight.Moves.Free);
+        if (knight.TwoHanded != held2) { held2 = knight.TwoHanded; if (shieldBits == null) shieldBits = foreL == null ? new Renderer[0] : System.Array.FindAll(foreL.GetComponentsInChildren<Renderer>(true), r => r.name.IndexOf("shield", System.StringComparison.OrdinalIgnoreCase) >= 0); foreach (var r in shieldBits) if (r != null) r.forceRenderingOff = held2; }   // no arm for the shield
+        if (!on) { if (posed && sword != null) { sword.transform.localPosition = swordAt; sword.transform.localRotation = swordTurn; Rest.CopyTo(grip, 0); } posed = false; return; }   // back as he usually holds it
+        if (!known) { known = true; swordAt = sword.transform.localPosition; swordTurn = sword.transform.localRotation; } if (!posed) { posed = true; wasTime = -1f; }
+        float u = knight.BlowTime, at = knight.BlowAt; Vector3 want = Vector3.right;
+        if (u >= 0f && Blows.TryGetValue(knight.BlowId, out var b))
+        {
+            if (u < wasTime || wasTime < 0f || wasBlow != knight.BlowId) { grip.CopyTo(from, 0); wasBlow = knight.BlowId; } want = b.turn; bool great = wasBlow == "great";
+            if (knight.Charging) { want = Blows["great"].turn; Ease(Blows["great"].back, dt * 10f); }
+            else if (great && u < at) Mix(grip, from, b.land, u / at);
+            else if (u < at * 0.62f) Mix(grip, from, b.back, u / (at * 0.62f)); else if (u < at) Mix(grip, b.back, b.land, (u - at * 0.62f) / (at * 0.38f)); else if (u < at + 0.1f) Mix(grip, b.land, b.through, (u - at) / 0.1f);
+            else Ease(knight.MoreToCome ? b.through : Rest, dt * (knight.MoreToCome ? 2f : 3.2f / Mathf.Max(0.1f, knight.BlowSwing - at - 0.05f)));
+        }
+        else Ease(knight.Guarding ? Ward : Rest, dt * (knight.Guarding ? 18f : 9f));
+        wasTime = u; turnOn = Vector3.Lerp(turnOn, want, 1f - Mathf.Exp(-14f * dt)); Vector3 d = new Vector3(grip[3], grip[4], grip[5]), e = Vector3.Cross(turnOn, d); if (e.sqrMagnitude < 0.0001f) e = Vector3.forward; Vector3 W(Vector3 v) => transform.TransformDirection(new Vector3(-v.x, v.y, v.z)).normalized;   // his left is Unity's -x
+        float low = hips.localPosition.y - hipsRest.y; Vector3 g = transform.TransformPoint(new Vector3(-grip[0], grip[1] + low, grip[2])), dw = W(d), left = -transform.right, down = -transform.up, back = -transform.forward;
+        Reach(armR, foreR, handR, g, down * 0.8f - left * 0.5f + back * 0.35f); Reach(armL, foreL, handL, g + dw * knight.SecondGrip, down * 0.8f + left * 0.5f + back * 0.35f);
+        sword.transform.SetPositionAndRotation(g, Quaternion.LookRotation(dw, -W(e)));   // the blade lies along its +z, the edge toward its -y
     }
 
     // the bow in his left hand and the string in his right, worked out after everything else has settled

@@ -238,6 +238,7 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
         if (showOnDefeat != null) foreach (var g in showOnDefeat) if (g != null) g.SetActive(true);
     }
 
+    public bool Reeling => beat == Beat.Stagger;
     public int ReceiveSword(int damage)
     {
         if (!CanTarget || beat == Beat.Roar || Time.time < nextSword) return 0;

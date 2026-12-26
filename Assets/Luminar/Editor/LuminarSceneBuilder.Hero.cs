@@ -197,7 +197,7 @@ public static partial class LuminarSceneBuilder
         int k = 0;
         foreach (HMesh h in d.meshes)
         {
-            var go = new GameObject($"Hero {k++} {h.part}");
+            var go = new GameObject($"Hero {k++} {h.part}{(h.piv == "shield" || h.piv == "shieldMount" ? " (shield)" : "")}");   // (the rig puts the shield by for a two-handed weapon)
             go.transform.SetParent(root, false);   // its points are in the knight's own space ...
             if (h.kind == "skin")
             {

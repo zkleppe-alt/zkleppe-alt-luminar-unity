@@ -14,7 +14,9 @@ public static class LuminarForgeArt
     }
     static Material Shiny(float smooth, float metal) { var m = new Material(LuminarHuntArt.Painted); if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smooth); if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", metal); return m; }
     static readonly float[] Polish = { 0.12f, 0.2f, 0.45f, 0.65f, 0.78f };
-    static Material Metal(ForgeTier t) { int i = (int)t; if (metals[i] == null) metals[i] = Shiny(Polish[i], i < 2 ? 0f : 0.35f); return metals[i]; }
+    static Material Metal(ForgeTier t) { int i = (int)t; if (metals[i] == null) { metals[i] = Shiny(Polish[i], i < 2 ? 0f : 0.35f); if (i == 4) Lit(metals[i], new Color(0.42f, 0.62f, 0.95f) * 0.9f); } return metals[i]; }
+    static void Lit(Material m, Color c) { m.EnableKeyword("_EMISSION"); if (m.HasProperty("_EmissionMap")) m.SetTexture("_EmissionMap", LuminarHuntArt.Painted.mainTexture); if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", c); }
+    static Material stone; public static Material LightStone { get { if (stone == null) { stone = Shiny(0.6f, 0f); Lit(stone, new Color(0.6f, 0.82f, 1.15f) * 1.9f); } return stone; } }
     static Material Trim { get { if (trim == null) trim = Shiny(0.5f, 0.3f); return trim; } }
 
     public static GameObject Make(string id, ForgeTier tier, ForgeLook look, Transform under)

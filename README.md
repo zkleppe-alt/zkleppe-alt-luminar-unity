@@ -1446,22 +1446,32 @@ is `Web/homestead`; adding `?forge` to its address starts beside a finished smit
 
 - **Kinds** (hit / units): Sword 13/2, Longsword 16/3, Spear 14/3, Axe 17/3, Bow 12/2 are the plan's; Hammer 18/4, Mace 15/3 and Bo staff
   12/2 were added after it. All draft numbers, in one table (`LuminarForgeRules.Kinds`, the same as `Web/forge/rules.js`).
-- **Materials:** wood x0.60, rusty 0.92, iron 1.00, steel 1.08, rare 1.16, on the weapon's own hit only; then +3 a level and learned attack.
+- **Materials:** wood x0.60, rusty 0.92, iron 1.00, steel 1.08, light stone 1.16, on the weapon's own hit only; then +3 a level and learned attack.
 - **Shapes:** three for each kind (falchion, flamberge, trident, morning star, shepherd's crook...). Shape, guard, wrap and pommel are
   looks alone and free to change.
 - **One purse, one bag:** his gold, and materials carried like anything else (`timber`, `scrap_iron`, `iron`, `steel`, `forge_peak`; see
-  `gear.json`). He starts with two each of the first three. The stall in the same panel fills again each morning. Rare is never sold.
+  `gear.json`). He starts with two each of the first three. The stall in the same panel fills again each morning. Light stone is never sold.
 - **Saved** as four flags, by id: `forge:own=`, `forge:held=`, `forge:stall=`, `forge:day=`.
-- **In a fight** only Swords can be equipped so far; the rest can be made and kept. With no forged sword in hand, combat is as it was.
-  Choosing another weapon in the menu puts the forged one by.
-- **Relics:** the six pieces of the Armor of God are in `LuminarForgeRelics` as given. The Sword of the Spirit has the rare sword's hit and
+- **In a fight** swords, longswords and (simply) hammers can be equipped so far; the rest can be made and kept. Choosing another weapon in
+  the menu puts the forged one by.
+- **Longsword:** both hands, the shield put by. Three cuts in a row (sweep, return, cleave); hold the strike button to raise the blade and let
+  go for a great cut, and held to its full, what it strikes reels. The skill Whirlwind (+25% to charged blows) now does something. Guarding
+  with it lets more through than a shield (22%, not 10%), and gives a little longer to parry. Roll or guard to let the blade down.
+- **Power:** each blow multiplies the whole hit, level and skills too, so slow weapons keep pace as he grows. Metal matters less and less:
+  light stone is 16% better than iron at level 1 and 2% at level 20. Sword and longsword stay within a few percent from level 6 on.
+- **Bought and given weapons** go by the same rule (`ARMS` in `Tools/story/export_gear.py`): Short Sword 0.96, Iron Sword 1.00, War Hammer a
+  steel hammer, Greatsword a steel longsword. The generals' swords are as good as light stone with something of their own: Aiden's gives back
+  8 health for each demon felled, Gideon's hits 25% harder on a foe that reels. They're seen in his hand as well.
+- **Light stone** (`LuminarLightStone`; its id is still `forge_peak`): two pieces at each of eight fallen stars about the world, each a little
+  way off a road with a faint light standing over it, and a vein in the Deepcut's Bottom Heading and the Crystal Mine's Old Stope. Another
+  star comes down at a place twelve days later. They make themselves when a scene starts, so nothing needs rebuilding for them.
+- **Relics:** the six pieces of the Armor of God are in `LuminarForgeRelics` as given. The Sword of the Spirit has the light stone sword's hit and
   +12% critical, and can't be refitted. Nothing in the game awards it yet, and no test grant is shipped.
 - **Checks:** *Luminar > Run forge checks* (the supplied ones). Run outside Unity they pass, and 200 random runs of the stall and anvil
   (12,000 steps) come out the same as the phone's.
 - **Models:** `Web/forge/arms.js`, written for Unity by `Tools/art/homestead.js` to `Resources/Forge/arms.bytes`. Placeholders, not final art.
-- **Not wired yet:** ways of fighting for the other seven kinds; the standing that moves the stall's prices (set by hand on the station);
-  where the rare material is found, and its name; the armour's buffs and livery. Shop and gift swords still add their old flat attack
-  (Iron Sword +11, Gideon's +12), so they hit harder than a forged one until they're moved onto the new scale.
+- **Not wired yet:** ways of fighting for the spear, axe, bow, mace and staff, and the hammer's own; the standing that moves the stall's prices (set by hand on the station);
+  the armour's buffs and livery. Scenes built before this keep the shield on his arm with a longsword until they're built again.
 
 ## Ironhold Keep's war table: Lumenfyre (in place of Vanquish)
 

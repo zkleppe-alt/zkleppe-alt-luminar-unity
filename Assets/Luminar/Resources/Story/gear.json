@@ -5,72 +5,92 @@
    "name": "Short Sword",
    "slot": "weapon",
    "price": 30,
-   "atk": 6,
+   "atk": 0,
    "defence": 0,
    "hp": 0,
    "crit": 0.02,
-   "note": "+6 attack, +2% crit",
+   "note": "A plain little blade, quick in the hand. +2% crit",
    "kind": "gear",
    "heal": 0,
    "type": "light",
    "special": "holyslash",
    "suit": "",
    "gift": false,
-   "sold": "smith,store"
+   "sold": "smith,store",
+   "arm": "sword",
+   "quality": 0.96,
+   "metal": 2,
+   "look": 0,
+   "boost": ""
   },
   {
    "id": "ironsword",
    "name": "Iron Sword",
    "slot": "weapon",
    "price": 80,
-   "atk": 11,
+   "atk": 0,
    "defence": 0,
    "hp": 0,
    "crit": 0.03,
-   "note": "+11 attack, +3% crit",
+   "note": "Good iron, well balanced. +3% crit",
    "kind": "gear",
    "heal": 0,
    "type": "light",
    "special": "holyslash",
    "suit": "",
    "gift": false,
-   "sold": "smith"
+   "sold": "smith",
+   "arm": "sword",
+   "quality": 1.0,
+   "metal": 2,
+   "look": 1,
+   "boost": ""
   },
   {
    "id": "warhammer",
    "name": "War Hammer",
    "slot": "weapon",
    "price": 110,
-   "atk": 18,
+   "atk": 0,
    "defence": 0,
    "hp": 0,
    "crit": 0.0,
-   "note": "+18 attack",
+   "note": "Two hands, slow, and the hardest blow there is.",
    "kind": "gear",
    "heal": 0,
    "type": "heavy",
    "special": "earthshaker",
    "suit": "",
    "gift": false,
-   "sold": "smith"
+   "sold": "smith",
+   "arm": "hammer",
+   "quality": 1.08,
+   "metal": 3,
+   "look": 0,
+   "boost": ""
   },
   {
    "id": "greatsword",
    "name": "Greatsword",
    "slot": "weapon",
    "price": 220,
-   "atk": 24,
+   "atk": 0,
    "defence": 0,
    "hp": 0,
    "crit": 0.04,
-   "note": "+24 attack, +4% crit",
+   "note": "A steel longsword: three cuts in a row, or hold for a great cut. +4% crit",
    "kind": "gear",
    "heal": 0,
    "type": "heavy",
    "special": "earthshaker",
    "suit": "",
    "gift": false,
-   "sold": "smith:late"
+   "sold": "smith:late",
+   "arm": "longsword",
+   "quality": 1.08,
+   "metal": 3,
+   "look": 16,
+   "boost": ""
   },
   {
    "id": "leather",
@@ -88,7 +108,12 @@
    "special": "",
    "suit": "leather",
    "gift": false,
-   "sold": "smith,store"
+   "sold": "smith,store",
+   "arm": "",
+   "quality": 0.0,
+   "metal": -1,
+   "look": 0,
+   "boost": ""
   },
   {
    "id": "leather_cap",
@@ -106,7 +131,12 @@
    "special": "",
    "suit": "leather",
    "gift": false,
-   "sold": "smith,store"
+   "sold": "smith,store",
+   "arm": "",
+   "quality": 0.0,
+   "metal": -1,
+   "look": 0,
+   "boost": ""
   },
   {
    "id": "leather_legs",
@@ -124,7 +154,12 @@
    "special": "",
    "suit": "leather",
    "gift": false,
-   "sold": "smith,store"
+   "sold": "smith,store",
+   "arm": "",
+   "quality": 0.0,
+   "metal": -1,
+   "look": 0,
+   "boost": ""
   },
   {
    "id": "buckler",
@@ -142,7 +177,12 @@
    "special": "",
    "suit": "leather",
    "gift": false,
-   "sold": "smith,store"
+   "sold": "smith,store",
+   "arm": "",
+   "quality": 0.0,
+   "metal": -1,
+   "look": 0,
+   "boost": ""
   },
   {
    "id": "chainmail",
@@ -160,7 +200,12 @@
    "special": "",
    "suit": "chainmail",
    "gift": false,
-   "sold": "smith"
+   "sold": "smith",
+   "arm": "",
+   "quality": 0.0,
+   "metal": -1,
+   "look": 0,
+   "boost": ""
   },
   {
    "id": "chain_coif",
@@ -178,7 +223,12 @@
    "special": "",
    "suit": "chainmail",
    "gift": false,
-   "sold": "smith"
+   "sold": "smith",
+   "arm": "",
+   "quality": 0.0,
+   "metal": -1,
+   "look": 0,
+   "boost": ""
   },
   {
    "id": "chain_legs",
@@ -196,7 +246,12 @@
    "special": "",
    "suit": "chainmail",
    "gift": false,
-   "sold": "smith"
+   "sold": "smith",
+   "arm": "",
+   "quality": 0.0,
+   "metal": -1,
+   "look": 0,
+   "boost": ""
   },
   {
    "id": "kite",
@@ -214,7 +269,12 @@
    "special": "",
    "suit": "chainmail",
    "gift": false,
-   "sold": "smith"
+   "sold": "smith",
+   "arm": "",
+   "quality": 0.0,
+   "metal": -1,
+   "look": 0,
+   "boost": ""
   },
   {
    "id": "platemail",
@@ -232,7 +292,12 @@
    "special": "",
    "suit": "platemail",
    "gift": false,
-   "sold": "smith:late"
+   "sold": "smith:late",
+   "arm": "",
+   "quality": 0.0,
+   "metal": -1,
+   "look": 0,
+   "boost": ""
   },
   {
    "id": "plate_helm",
@@ -250,7 +315,12 @@
    "special": "",
    "suit": "platemail",
    "gift": false,
-   "sold": "smith:late"
+   "sold": "smith:late",
+   "arm": "",
+   "quality": 0.0,
+   "metal": -1,
+   "look": 0,
+   "boost": ""
   },
   {
    "id": "plate_legs",
@@ -268,7 +338,12 @@
    "special": "",
    "suit": "platemail",
    "gift": false,
-   "sold": "smith:late"
+   "sold": "smith:late",
+   "arm": "",
+   "quality": 0.0,
+   "metal": -1,
+   "look": 0,
+   "boost": ""
   },
   {
    "id": "tower",
@@ -286,43 +361,58 @@
    "special": "",
    "suit": "platemail",
    "gift": false,
-   "sold": "smith:late"
+   "sold": "smith:late",
+   "arm": "",
+   "quality": 0.0,
+   "metal": -1,
+   "look": 0,
+   "boost": ""
   },
   {
    "id": "blade_aiden",
    "name": "General Aiden's blade",
    "slot": "weapon",
    "price": 0,
-   "atk": 6,
+   "atk": 0,
    "defence": 0,
    "hp": 0,
    "crit": 0.0,
-   "note": "His own sword, kept bright all those years.",
+   "note": "His own sword, as keen as light stone. A demon felled gives you back 8 health.",
    "kind": "gear",
    "heal": 0,
    "type": "",
    "special": "",
    "suit": "",
    "gift": true,
-   "sold": ""
+   "sold": "",
+   "arm": "sword",
+   "quality": 1.16,
+   "metal": 3,
+   "look": 6,
+   "boost": "mend"
   },
   {
    "id": "sword_gideon",
    "name": "Gideon's Sword",
    "slot": "weapon",
    "price": 0,
-   "atk": 12,
+   "atk": 0,
    "defence": 0,
    "hp": 0,
    "crit": 0.0,
-   "note": "Plain steel, a ram's horn on the pommel. Swing it when you're sent, and not before.",
+   "note": "A ram's horn on the pommel, as keen as light stone. Swing it when you're sent: 25% harder on a foe that reels.",
    "kind": "gear",
    "heal": 0,
    "type": "",
    "special": "",
    "suit": "",
    "gift": true,
-   "sold": ""
+   "sold": "",
+   "arm": "sword",
+   "quality": 1.16,
+   "metal": 3,
+   "look": 5,
+   "boost": "sent"
   },
   {
    "id": "shield_ruth",
@@ -340,7 +430,12 @@
    "special": "",
    "suit": "",
    "gift": true,
-   "sold": ""
+   "sold": "",
+   "arm": "",
+   "quality": 0.0,
+   "metal": -1,
+   "look": 0,
+   "boost": ""
   },
   {
    "id": "armor_miriam",
@@ -358,7 +453,12 @@
    "special": "",
    "suit": "",
    "gift": true,
-   "sold": ""
+   "sold": "",
+   "arm": "",
+   "quality": 0.0,
+   "metal": -1,
+   "look": 0,
+   "boost": ""
   },
   {
    "id": "armor_michael",
@@ -376,7 +476,12 @@
    "special": "",
    "suit": "",
    "gift": true,
-   "sold": ""
+   "sold": "",
+   "arm": "",
+   "quality": 0.0,
+   "metal": -1,
+   "look": 0,
+   "boost": ""
   },
   {
    "id": "helm_deborah",
@@ -394,7 +499,12 @@
    "special": "",
    "suit": "",
    "gift": true,
-   "sold": ""
+   "sold": "",
+   "arm": "",
+   "quality": 0.0,
+   "metal": -1,
+   "look": 0,
+   "boost": ""
   },
   {
    "id": "gaunt_caleb",
@@ -412,7 +522,12 @@
    "special": "",
    "suit": "",
    "gift": true,
-   "sold": ""
+   "sold": "",
+   "arm": "",
+   "quality": 0.0,
+   "metal": -1,
+   "look": 0,
+   "boost": ""
   },
   {
    "id": "cloak_josiah",
@@ -430,7 +545,12 @@
    "special": "",
    "suit": "",
    "gift": true,
-   "sold": ""
+   "sold": "",
+   "arm": "",
+   "quality": 0.0,
+   "metal": -1,
+   "look": 0,
+   "boost": ""
   },
   {
    "id": "ring_lydia",
@@ -448,7 +568,12 @@
    "special": "",
    "suit": "",
    "gift": true,
-   "sold": ""
+   "sold": "",
+   "arm": "",
+   "quality": 0.0,
+   "metal": -1,
+   "look": 0,
+   "boost": ""
   },
   {
    "id": "bow_samuel",
@@ -466,7 +591,12 @@
    "special": "",
    "suit": "",
    "gift": true,
-   "sold": ""
+   "sold": "",
+   "arm": "",
+   "quality": 0.0,
+   "metal": -1,
+   "look": 0,
+   "boost": ""
   },
   {
    "id": "rusty",
@@ -484,7 +614,12 @@
    "special": "",
    "suit": "",
    "gift": false,
-   "sold": ""
+   "sold": "",
+   "arm": "sword",
+   "quality": 0.92,
+   "metal": -1,
+   "look": 0,
+   "boost": ""
   },
   {
    "id": "knight_shield",
@@ -502,7 +637,12 @@
    "special": "",
    "suit": "",
    "gift": false,
-   "sold": ""
+   "sold": "",
+   "arm": "",
+   "quality": 0.0,
+   "metal": -1,
+   "look": 0,
+   "boost": ""
   },
   {
    "id": "knight_plate",
@@ -520,7 +660,12 @@
    "special": "",
    "suit": "",
    "gift": false,
-   "sold": ""
+   "sold": "",
+   "arm": "",
+   "quality": 0.0,
+   "metal": -1,
+   "look": 0,
+   "boost": ""
   },
   {
    "id": "knight_helm",
@@ -538,7 +683,12 @@
    "special": "",
    "suit": "",
    "gift": false,
-   "sold": ""
+   "sold": "",
+   "arm": "",
+   "quality": 0.0,
+   "metal": -1,
+   "look": 0,
+   "boost": ""
   },
   {
    "id": "potion",
@@ -556,7 +706,12 @@
    "special": "",
    "suit": "",
    "gift": false,
-   "sold": "inn,store,smith"
+   "sold": "inn,store,smith",
+   "arm": "",
+   "quality": 0.0,
+   "metal": -1,
+   "look": 0,
+   "boost": ""
   },
   {
    "id": "bread",
@@ -574,7 +729,12 @@
    "special": "",
    "suit": "",
    "gift": false,
-   "sold": "inn,store"
+   "sold": "inn,store",
+   "arm": "",
+   "quality": 0.0,
+   "metal": -1,
+   "look": 0,
+   "boost": ""
   },
   {
    "id": "greaterPotion",
@@ -592,7 +752,12 @@
    "special": "",
    "suit": "",
    "gift": false,
-   "sold": "store"
+   "sold": "store",
+   "arm": "",
+   "quality": 0.0,
+   "metal": -1,
+   "look": 0,
+   "boost": ""
   },
   {
    "id": "elixir",
@@ -610,7 +775,12 @@
    "special": "",
    "suit": "",
    "gift": false,
-   "sold": "store"
+   "sold": "store",
+   "arm": "",
+   "quality": 0.0,
+   "metal": -1,
+   "look": 0,
+   "boost": ""
   },
   {
    "id": "timber",
@@ -686,14 +856,14 @@
   },
   {
    "id": "forge_peak",
-   "name": "Rare material",
+   "name": "Light stone",
    "slot": "",
    "price": 0,
    "atk": 0,
    "defence": 0,
    "hp": 0,
    "crit": 0.0,
-   "note": "for the forge: found, never sold",
+   "note": "for the forge: fallen from the sky, and faintly glowing. Found where stars have come down, and deep in the mines",
    "kind": "raw",
    "heal": 0,
    "type": "",

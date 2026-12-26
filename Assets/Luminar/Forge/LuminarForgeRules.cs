@@ -10,16 +10,16 @@ public static class LuminarForgeRules
     // The eight kinds, the same table as the phone's (Web/forge/rules.js). Sword to Bow are the plan's draft numbers; Hammer, Mace and
     // Staff were added after it and are drafts too. Reach is in browser tiles, the arc is half of it in degrees, times are seconds.
     // Shapes are looks alone.
-    public sealed class Kind { public ForgeClass kind; public string id, name, part, note; public string[] shapes; public int hit, units; public float reach, arc, at, swing, second; }
+    public sealed class Kind { public ForgeClass kind; public string id, name, part, note; public string[] shapes; public int hit, units; public float reach, arc, at, swing, second, power; }
     public static readonly Kind[] Kinds = {
-        new Kind { kind = ForgeClass.Sword, id = "sword", name = "Sword", hit = 13, units = 2, reach = 2.4f, arc = 86.4f, at = 11f / 60f, swing = 24f / 60f, part = "Blade", shapes = new[] { "Sword", "Falchion", "Leaf sword" }, note = "Quick and sure. A shield goes with it." },
-        new Kind { kind = ForgeClass.Longsword, id = "longsword", name = "Longsword", hit = 16, units = 3, reach = 2.7f, arc = 90f, at = 0.23f, swing = 0.58f, second = -0.15f, part = "Blade", shapes = new[] { "Longsword", "Flamberge", "Claymore" }, note = "Two hands, a long reach, a wide cut." },
-        new Kind { kind = ForgeClass.Spear, id = "spear", name = "Spear", hit = 14, units = 3, reach = 3.1f, arc = 28f, at = 0.20f, swing = 0.52f, second = 0.5f, part = "Spearhead", shapes = new[] { "Spear", "Partisan", "Trident" }, note = "The longest reach, straight ahead." },
-        new Kind { kind = ForgeClass.Axe, id = "axe", name = "Axe", hit = 17, units = 3, reach = 2.2f, arc = 68f, at = 0.27f, swing = 0.64f, part = "Axe head", shapes = new[] { "Axe", "Double axe", "Crescent axe" }, note = "Short, and it bites." },
-        new Kind { kind = ForgeClass.Bow, id = "bow", name = "Bow", hit = 12, units = 2, reach = 24f, arc = 4f, at = 0.75f, swing = 1.05f, part = "Bow stave", shapes = new[] { "Bow", "Longbow", "Horn bow" }, note = "Draw, breathe, let go." },
-        new Kind { kind = ForgeClass.Hammer, id = "hammer", name = "Hammer", hit = 18, units = 4, reach = 2.3f, arc = 60f, at = 0.32f, swing = 0.72f, second = -0.24f, part = "Hammer head", shapes = new[] { "Hammer", "Barrel maul", "Beaked hammer" }, note = "The hardest blow there is, and the slowest." },
-        new Kind { kind = ForgeClass.Mace, id = "mace", name = "Mace", hit = 15, units = 3, reach = 2.1f, arc = 78f, at = 0.21f, swing = 0.48f, part = "Mace head", shapes = new[] { "Mace", "Morning star", "Knobbed mace" }, note = "One hand, close in, and heavy for its size." },
-        new Kind { kind = ForgeClass.Staff, id = "staff", name = "Bo staff", hit = 12, units = 2, reach = 2.9f, arc = 110f, at = 0.17f, swing = 0.42f, second = 0.42f, part = "Staff caps", shapes = new[] { "Bo staff", "Knobbed staff", "Shepherd's crook" }, note = "Both ends of it. Quick, and it sweeps wide." } };
+        new Kind { kind = ForgeClass.Sword, id = "sword", power = 1f, name = "Sword", hit = 13, units = 2, reach = 2.4f, arc = 86.4f, at = 11f / 60f, swing = 24f / 60f, part = "Blade", shapes = new[] { "Sword", "Falchion", "Leaf sword" }, note = "Quick and sure. A shield goes with it." },
+        new Kind { kind = ForgeClass.Longsword, id = "longsword", power = 1.35f, name = "Longsword", hit = 16, units = 3, reach = 2.7f, arc = 90f, at = 0.23f, swing = 0.58f, second = -0.15f, part = "Blade", shapes = new[] { "Longsword", "Flamberge", "Claymore" }, note = "Two hands, three cuts in a row. Hold for a great cut." },
+        new Kind { kind = ForgeClass.Spear, id = "spear", power = 1.25f, name = "Spear", hit = 14, units = 3, reach = 3.1f, arc = 28f, at = 0.20f, swing = 0.52f, second = 0.5f, part = "Spearhead", shapes = new[] { "Spear", "Partisan", "Trident" }, note = "The longest reach, straight ahead." },
+        new Kind { kind = ForgeClass.Axe, id = "axe", power = 1.55f, name = "Axe", hit = 17, units = 3, reach = 2.2f, arc = 68f, at = 0.27f, swing = 0.64f, part = "Axe head", shapes = new[] { "Axe", "Double axe", "Crescent axe" }, note = "Short, and it bites." },
+        new Kind { kind = ForgeClass.Bow, id = "bow", power = 2.4f, name = "Bow", hit = 12, units = 2, reach = 24f, arc = 4f, at = 0.75f, swing = 1.05f, part = "Bow stave", shapes = new[] { "Bow", "Longbow", "Horn bow" }, note = "Draw, breathe, let go." },
+        new Kind { kind = ForgeClass.Hammer, id = "hammer", power = 1.75f, name = "Hammer", hit = 18, units = 4, reach = 2.3f, arc = 60f, at = 0.32f, swing = 0.72f, second = -0.24f, part = "Hammer head", shapes = new[] { "Hammer", "Barrel maul", "Beaked hammer" }, note = "The hardest blow there is, and the slowest." },
+        new Kind { kind = ForgeClass.Mace, id = "mace", power = 1.2f, name = "Mace", hit = 15, units = 3, reach = 2.1f, arc = 78f, at = 0.21f, swing = 0.48f, part = "Mace head", shapes = new[] { "Mace", "Morning star", "Knobbed mace" }, note = "One hand, close in, and heavy for its size." },
+        new Kind { kind = ForgeClass.Staff, id = "staff", power = 1.05f, name = "Bo staff", hit = 12, units = 2, reach = 2.9f, arc = 110f, at = 0.17f, swing = 0.42f, second = 0.42f, part = "Staff caps", shapes = new[] { "Bo staff", "Knobbed staff", "Shepherd's crook" }, note = "Both ends of it. Quick, and it sweeps wide." } };
     public static float Quality(ForgeTier tier) => tier switch
     {
         ForgeTier.Wood => 0.60f, ForgeTier.Rusty => 0.92f,
@@ -27,11 +27,34 @@ public static class LuminarForgeRules
         ForgeTier.Peak => Peak, _ => throw new ArgumentOutOfRangeException(nameof(tier))
     };
     public static float CleanHit(float classBase, ForgeTier tier, int level, int skillAttack)
-        => classBase * Quality(tier) + (Math.Max(1, level) - 1) * 3f + Math.Max(0, skillAttack);
+        => CleanHit(classBase, Quality(tier), level, skillAttack);
+    public static float CleanHit(float classBase, float quality, int level, int skillAttack)
+        => classBase * quality + (Math.Max(1, level) - 1) * 3f + Math.Max(0, skillAttack);
     public static float SwordOfSpiritHit(float swordBase, int level, int skillAttack)
         => CleanHit(swordBase, ForgeTier.Peak, level, skillAttack);
     public static float CritChance(float playerCrit, bool spiritEquipped)
         => Math.Max(0f, Math.Min(0.75f, playerCrit + (spiritEquipped ? 0.12f : 0f)));
+
+    // A blow: when it lands and how long it takes (s), reach (tiles), half arc (degrees), and its power, which multiplies the whole of it, his
+    // strength and skill as well: a slow weapon must earn its time, or it would fall behind as he grows. The same numbers as the phone's.
+    public sealed class Blow { public string id, name; public float at, swing, reach, arc, power, full, least, most; }
+    // a kind with moves of its own: its chain, one after another while he keeps on, and what a held press does
+    static readonly Blow[] Long = {
+        new Blow { id = "sweep", name = "Sweep", at = 0.23f, swing = 0.58f, reach = 2.7f, arc = 90f, power = 1.35f }, new Blow { id = "return", name = "Return", at = 0.20f, swing = 0.52f, reach = 2.7f, arc = 90f, power = 1.35f },
+        new Blow { id = "cleave", name = "Cleave", at = 0.32f, swing = 0.80f, reach = 2.8f, arc = 42f, power = 1.9f } };
+    static readonly Blow Great = new Blow { id = "great", name = "Great cut", at = 0.13f, swing = 0.62f, reach = 3.0f, arc = 100f, power = 1.6f, full = 3.4f, least = 0.18f, most = 0.95f };   // least: held this long, it's raised; most: as strong as it gets, and what it strikes reels
+    public const float Gap = 0.35f;   // rest longer than this between blows and he begins again
+    static readonly Blow[] single = new Blow[8];
+    public static Blow Next(ForgeClass k, int n)
+    {
+        if (k == ForgeClass.Longsword) return Long[n % Long.Length]; int i = (int)k; var q = Kinds[i];
+        return single[i] ?? (single[i] = new Blow { id = k == ForgeClass.Hammer ? "slam" : "cut", name = q.name, at = q.at, swing = q.swing, reach = q.reach, arc = q.arc, power = q.power });
+    }
+    public static Blow Held(ForgeClass k) => k == ForgeClass.Longsword ? Great : null;
+    public static float Charge(Blow h, float held) => h.power + (h.full - h.power) * Math.Max(0f, Math.Min(1f, (held - h.least) / (h.most - h.least)));
+    // which kinds he knows how to fight with so far (the hammer only simply), and which take both his hands
+    public static bool Fights(ForgeClass k) => k == ForgeClass.Sword || k == ForgeClass.Longsword || k == ForgeClass.Hammer;
+    public static bool TwoHanded(ForgeClass k) => Kinds[(int)k].second != 0f;
 
     public static int BuyPrice(int baseline, int affinity, int civicTrust)
         => Math.Max(2, baseline - ClampStanding(affinity) - ClampStanding(civicTrust));

@@ -55,9 +55,21 @@ add("potion", POT["potion"]["name"].replace("Potion", "Draught"), "", SHOP["poti
 add("bread", SHOP["bread"]["name"], "", SHOP["bread"]["price"], note="+15 health", kind="food", heal=15, sold="inn,store")
 add("greaterPotion", "Greater Healing Draught", "", SHOP["greaterPotion"]["price"], note="+100 health", kind="potion", heal=100, sold="store")
 add("elixir", POT["elixir"]["name"], "", SHOP["elixir"]["price"], note="all your health", kind="potion", heal=9999, sold="store")
+# weapons go by the forge's rule (LuminarForgeRules): a kind, how good its metal is, and what it looks like (metal 0..4, look bits); no flat attack.
+# The generals' swords are as good as light stone, and each has something of its own (Zak, Dec 2026). The shops' keep their little crit.
+ARMS = {"rusty": ("sword", 0.92, -1, 0, "", "It has seen better days."),
+        "shortsword": ("sword", 0.96, 2, 0, "", "A plain little blade, quick in the hand. +2% crit"),
+        "ironsword": ("sword", 1.00, 2, 1, "", "Good iron, well balanced. +3% crit"),
+        "warhammer": ("hammer", 1.08, 3, 0, "", "Two hands, slow, and the hardest blow there is."),
+        "greatsword": ("longsword", 1.08, 3, 16, "", "A steel longsword: three cuts in a row, or hold for a great cut. +4% crit"),
+        "blade_aiden": ("sword", 1.16, 3, 6, "mend", "His own sword, as keen as light stone. A demon felled gives you back 8 health."),
+        "sword_gideon": ("sword", 1.16, 3, 5, "sent", "A ram's horn on the pommel, as keen as light stone. Swing it when you're sent: 25% harder on a foe that reels.")}
+for i in items:
+    i.update(arm="", quality=0.0, metal=-1, look=0, boost="")
+    if i["id"] in ARMS: i["atk"] = 0; i["arm"], i["quality"], i["metal"], i["look"], i["boost"], i["note"] = ARMS[i["id"]]
 # the forge's materials (Zak's plan, Dec 2026): bought and sold at the anvil's own stall, not in the shops; forge_peak is only ever found
 for (id_, name, note) in [("timber", "Timber", "for the forge: wood"), ("scrap_iron", "Scrap iron", "for the forge: rusty, but it'll serve"), ("iron", "Iron", "for the forge"),
-                          ("steel", "Steel", "for the forge"), ("forge_peak", "Rare material", "for the forge: found, never sold")]:
+                          ("steel", "Steel", "for the forge"), ("forge_peak", "Light stone", "for the forge: fallen from the sky, and faintly glowing. Found where stars have come down, and deep in the mines")]:
     add(id_, name, "", 0, note=note, kind="raw")
 # what was added to gear.json since by other hands (the hunt's bow, meat and pantry) stays
 GEAR = os.path.join(ROOT, "Assets", "Luminar", "Resources", "Story", "gear.json"); mine = {i["id"] for i in items}
