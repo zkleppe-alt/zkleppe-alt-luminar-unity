@@ -32,6 +32,9 @@
   .mk { text-align: left; max-width: 420px; margin: 0 auto; font-size: 14px; line-height: 1.55; } .mk b { color: #ffd76a; }
   #rot { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: #16241a; display: none; align-items: center; justify-content: center; font-size: 19px; text-align: center; padding: 30px; z-index: 9; } @media (orientation: portrait) { #rot { display: flex; } }
   #lead { width: 20px; height: 20px; margin: -10px 0 0 -10px; box-sizing: border-box; border: 2.5px solid #ffd23c; border-radius: 50%; box-shadow: 0 0 4px #000; } #lead.hot { background: rgba(255,210,60,.55); } #feather { width: 60px; margin: -30px 0 0 -30px; text-align: center; font-size: 12px; text-shadow: 0 1px 3px #000; } #feather svg, #feather span { display: block; margin: 0 auto; }
+  #hp { left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); width: 190px; height: 9px; margin-left: -95px; border-radius: 6px; background: rgba(10,8,4,.6); border: 1px solid rgba(255,244,214,.5); transition: opacity .5s; } #hp i, #foe i { display: block; height: 100%; border-radius: 5px; background: #6cc85a; } #hp.low i { background: #e8604a; }
+  #foe { top: calc(78px + env(safe-area-inset-top)); left: 50%; width: 170px; margin-left: -85px; text-align: center; font-size: 13px; text-shadow: 0 1px 3px #000; transition: opacity .4s; } #foe span { display: block; height: 6px; margin-top: 3px; border-radius: 5px; background: rgba(10,8,4,.6); } #foe i { background: #e0644a; }
+  #near { width: 34px; height: 34px; margin: -17px 0 0 -17px; font-size: 27px; line-height: 34px; text-align: center; color: #ff7a5a; text-shadow: 0 0 5px #000; } #hurt { left: 0; top: 0; right: 0; bottom: 0; opacity: 0; background: radial-gradient(ellipse at center, rgba(150,10,0,0) 45%, rgba(150,10,0,.75) 100%); }
   #veil { left: 0; top: 0; right: 0; bottom: 0; background: #000; opacity: 0; transition: opacity .8s; }
 </style></head><body>
 <canvas id="c"></canvas>
@@ -41,7 +44,7 @@
 <div id="lead" class="h" style="display:none"></div><div id="feather" class="h" style="display:none"><svg viewBox="-10 -14 20 28" width="22" height="30"><path d="M-3 13C-3 4-8-2-4-11C4-9 8 0 1 6L-3 13Z" fill="#fff4d8" stroke="#3a2a14" stroke-width="1.2"/><path d="M-3 13L-1-6" stroke="#8a6a3a" stroke-width="1.2"/></svg><span></span></div><div id="top" class="h"><svg id="eye" viewBox="-30 -16 60 32"><path id="eL" d="" fill="rgba(20,16,8,.55)" stroke="#fff4d8" stroke-width="2"/><circle id="eP" r="6" fill="#fff4d8"/></svg></div>
 <div id="tip" class="h"><span></span></div>
 <div id="wind" class="h"><svg viewBox="-20 -20 40 40"><circle r="18" fill="rgba(20,16,8,.45)" stroke="rgba(255,244,214,.5)"/><g id="wA"><path d="M0-13L6 1H2V12H-2V1H-6Z" fill="#d8f0ff"/></g></svg>wind</div>
-<div id="bag" class="h"></div>
+<div id="bag" class="h"></div><div id="hp" class="h" style="opacity:0"><i></i></div><div id="foe" class="h" style="opacity:0"><b></b><span><i></i></span></div><div id="near" class="h" style="display:none">&#9650;&#xFE0E;</div><div id="hurt" class="h"></div>
 <div id="call" class="h"></div>
 <div id="bUse" class="b"></div><div id="bEase" class="b">Ease<br>off</div><div id="bCrouch" class="b">Creep</div><div id="bDraw" class="b">Hold to<br>draw</div>
 <div id="pause" class="b">II</div>
@@ -49,6 +52,6 @@
 <div id="panel"></div><div id="menu"></div>
 <div id="rot">Turn your phone on its side to hunt.</div>
 <script src="../nozoom.js?v=1"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="../forge/hands.js?v=1"></script>
-<script src="rules.js?v=2"></script><script src="animals.js?v=1"></script><script src="beasts.js?v=2"></script><script src="sound.js?v=2"></script><script src="../surf/knight.js?v=6"></script>
-<script src="game.js?v=4"></script>
+<script src="rules.js?v=3"></script><script src="animals.js?v=1"></script><script src="predators.js?v=1"></script><script src="beasts.js?v=3"></script><script src="sound.js?v=3"></script><script src="../surf/knight.js?v=6"></script>
+<script src="game.js?v=5"></script>
 </body></html>

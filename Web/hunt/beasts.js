@@ -27,7 +27,7 @@
   }
   var skinM = null;
   function Deer(kind) {
-    var white = kind === "hart", S = deerShape(kind === "doe" ? "doe" : "stag"), bones = [], i, self = this; skinM = skinM || new THREE.MeshLambertMaterial({ vertexColors: true, skinning: true });
+    var white = kind === "hart", S = deerShape(white ? "stag" : kind), bones = [], i, self = this; skinM = skinM || new THREE.MeshLambertMaterial({ vertexColors: true, skinning: true });
     var m = this.mesh = new THREE.SkinnedMesh(white ? S.pale : S.g, white ? new THREE.MeshLambertMaterial({ vertexColors: true, skinning: true, emissive: 0x5a5e58 }) : skinM); m.frustumCulled = false; for (i = 0; i < S.joints; i++) bones.push(new THREE.Bone());
     var sk = new THREE.Skeleton(bones); m.bindMode = "detached"; m.bind(sk, new THREE.Matrix4()); this.S = S; this.M = sk.boneMatrices; sk.computeBoneTexture && 0; this.a = { c: "idle", t: Math.random() * 3 }; this.b = null; this.w = 1; this.rate = 1;
     sk.update = function () { self.pose(); if (sk.boneTexture) sk.boneTexture.needsUpdate = true; }; this.sk = sk;
@@ -67,10 +67,11 @@
     var dab = b.st === "graze" && b.act === "eat" && Math.sin(t * 0.7 + b.id) > 0.5; this.neck.rotation.x = up ? 1.35 * a : drop ? 1.7 : down ? 1.9 : dab ? 2.1 : b.st === "alert" ? -0.05 : 0.18 + 0.08 * Math.sin(t * 1.3 + b.id); this.body.rotation.x = up ? -0.06 : drop ? 1.1 : dab ? 0.35 : 0; this.body.rotation.z = drop ? (b.spin || 0) * 7 : down ? 2.6 : 0; this.body.rotation.y = drop ? (b.spin || 0) * 3 : 0; this.body.position.y = down ? 0.13 * this.s : up || drop ? 0 : -0.028 + 0.008 * Math.sin(t * 2.2 + b.id); };
 
   // one look for one animal, driven by what the rules say it's doing
-  function Look(b) { var d = b.kind === "doe" || b.kind === "stag" || b.kind === "hart"; this.b = b; this.v = d ? new Deer(b.kind) : b.kind === "rabbit" ? new Rabbit() : b.kind === "grouse" ? new Grouse() : new Fowl(b.kind, b.hen); this.deer = d; this.mesh = this.v.mesh; this.t = Math.random() * 9; this.pitch = 0; }
+  var SIZE = { hart: 1.1, wolf: 1, bear: 1.62, fox: 0.56 }, GAIT = { doe: [9, 1.1, 3.2], stag: [11, 1.1, 3.2], hart: [11, 1.1, 3.2], wolf: [8.2, 1.25, 3.4], bear: [9.5, 1.5, 3.4], fox: [5.6, 0.85, 2.6] };   // how fast a gallop and a walk carry each, and where one becomes the other
+  function Look(b) { var d = !!GAIT[b.kind]; this.b = b; this.v = d ? new Deer(b.kind) : b.kind === "rabbit" ? new Rabbit() : b.kind === "grouse" ? new Grouse() : new Fowl(b.kind, b.hen); this.deer = d; this.mesh = this.v.mesh; this.t = Math.random() * 9; this.pitch = 0; }
   Look.prototype.tick = function (dt, W) {
-    var b = this.b, m = this.mesh, v = this.v, big = b.kind === "hart" ? 1.1 : 1; this.t += dt; m.position.set(b.x, b.y + b.up, b.z); m.rotation.y = b.h; m.scale.setScalar(big);
-    if (this.deer) { if (b.st === "down") v.play("die", 1, true); else if (b.v > 3.2) v.play("run", b.v / (b.kind === "doe" ? 9 : 11)); else if (b.v > 0.15) v.play("walk", b.v / 1.1); else if (b.act === "eat") v.play("eat"); else v.play(b.st === "alert" ? "idle" : "look"); v.tick(dt);
+    var b = this.b, m = this.mesh, v = this.v, big = SIZE[b.kind] || 1, gt = GAIT[b.kind]; this.t += dt; m.position.set(b.x, b.y + b.up, b.z); m.rotation.y = b.h; m.scale.setScalar(big);
+    if (this.deer) { if (b.st === "down") v.play("die", 1, true); else if (b.act === "bite") v.play("bite", 1.5, true); else if (b.act === "flinch") v.play("hit", 1, true); else if (b.v > gt[2]) v.play("run", b.v / gt[0]); else if (b.v > 0.15) v.play("walk", b.v / gt[1]); else if (b.act === "growl") v.play("low"); else if (b.act === "eat") v.play("eat"); else v.play(b.st === "alert" ? "idle" : "look"); v.tick(dt);
       var gx = W.o.ground(b.x + Math.sin(b.h) * 0.5, b.z + Math.cos(b.h) * 0.5) - W.o.ground(b.x - Math.sin(b.h) * 0.5, b.z - Math.cos(b.h) * 0.5); this.pitch += (Math.atan2(-gx, 1) - this.pitch) * Math.min(1, dt * 6); m.rotation.order = "YXZ"; m.rotation.x = this.pitch; }
     else if (v.neck) v.tick(b, this.t, dt);
     else if (b.kind === "rabbit") { var run = b.st === "flee", hop = b.v > 0.1 ? Math.abs(Math.sin(this.t * (run ? 13 : 7))) : 0, up = b.st === "alert" || b.act === "look"; v.body.position.y = hop * (run ? 0.16 : 0.06); v.body.rotation.x = b.v > 0.1 ? -Math.sin(this.t * (run ? 26 : 14)) * 0.22 : up ? -0.45 : 0; v.head.rotation.x = b.st === "down" ? 0.3 : up ? 0.4 : b.act === "eat" ? 0.45 + Math.sin(this.t * 14) * 0.06 : 0; if (b.st === "down") { v.body.rotation.z = 1.5; v.body.rotation.x = 0; v.body.position.y = 0.05; } }

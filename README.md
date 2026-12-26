@@ -1561,6 +1561,7 @@ is `Web/homestead`; adding `?forge` to its address starts beside a finished smit
   free) share. The arena's menu lists only his outfits. The metal gives a little defense; the rest is looks. Draft numbers.
   Thirteen helms (three of them masks, for going hooded, so his face is always hidden), ten kinds of pauldron, nine breastplates, six belts and eight clasps.
   Cloth and skins are laid over whatever pauldrons he has on (`under`, `drape`) and pinned at the breast (`clasp`); a hood's brow hangs forward over the face (`hoodAt`).
+- **Cloth that moves** (`Web/forge/cloth.js`): capes, the skirts of a tabard and the pelts on his back are small nets of weighted points, pinned at the seam, with drag, his own body, the shield on his back and the ground to push on them; what's drawn rides on the net. About a millisecond a frame on a desktop. In Unity its own Cloth component should do this job.
 - **The Armor of God** (`ARMOUR.GOD`) isn't forged; its helm is the browser game's own shape (aog.js `corinth`, redrawn as `spartan`): white and gold, each piece with its Greek name, gold wings wrought on the pauldrons, wings of light on a full
   heavy blow. It brings the Sword of the Spirit (`masters.js`) and the Shield of Faith (`shields.js`, `faith`), which quenches what's spat at a raised guard. Stand
   Firm is the browser game's: +6 defense, +10 health, a tenth off every blow. Earning it is still to do. The joust, duel, melee and surf still use the old armor.
