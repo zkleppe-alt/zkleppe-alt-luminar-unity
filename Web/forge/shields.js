@@ -54,5 +54,7 @@
   function swing(S, a, b, u, J) { u = u * u * (3 - 2 * u); S.position.lerpVectors(a.p, b.p, u); S.quaternion.copy(a.q).slerp(b.q, u); var k = Math.sin(u * PI); if (k > 0.01) { var o = new THREE.Vector3(0.42, 0.22, -0.08).applyQuaternion(J.pelvis.getWorldQuaternion(new THREE.Quaternion())); S.position.addScaledVector(o, k); } }
   // the arms as a picture for a page; any <img class="larms"> already up gets it when it's ready
   var pic = ""; function picture() { if (!pic) art(function (M) { pic = paint(M, GOLD).toDataURL(); [].forEach.call(document.querySelectorAll("img.larms"), function (i) { i.src = pic; }); }); return pic || "data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="; }
-  root.SHIELDS = { picture: picture, back: back, swing: swing,  KINDS: KINDS, through: through, make: make }; if (typeof module !== "undefined") module.exports = root.SHIELDS;
+  // the arms by themselves, for his breast and his cape: gold, no field
+  var bdg = null; function badge() { if (bdg) return bdg; var c = document.createElement("canvas"); c.width = c.height = 8; bdg = new THREE.CanvasTexture(c); bdg.anisotropy = 4; art(function (M) { var p = paint(M, null), k = document.createElement("canvas"); k.width = k.height = 512; k.getContext("2d").drawImage(p, 0, 0, 512, 512); bdg.image = k; bdg.needsUpdate = true; }); return bdg; }
+  root.SHIELDS = { badge: badge, picture: picture, back: back, swing: swing,  KINDS: KINDS, through: through, make: make }; if (typeof module !== "undefined") module.exports = root.SHIELDS;
 })(typeof window !== "undefined" ? window : global);

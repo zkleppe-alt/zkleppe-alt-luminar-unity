@@ -1552,12 +1552,16 @@ is `Web/homestead`; adding `?forge` to its address starts beside a finished smit
   - **Blows** drive them back by weight and power, throw them past 1.75 m, and hurt them again on a wall. Never off an edge: a key could go with them.
   - **The knight** reaches a demon in metres now, not tiles, and steps into his blows; he turns to the one he means. Guardians keep the old, wider reach.
   - **Still the phone's alone:** the better lock-on (flick to change, circling, his footwork, the arrows).
-- **Armor** (`Web/forge/armour.js`, phone only, waiting with the rest). His body stays as it is; thirteen suits of plate, cloth and light are built over it as
-  skinned sheets tied to his joints (`ARMOUR.wear(rider, key)`, `ARMOUR.tick`): the plain knight's, the browser game's liveries by name and colour with new
-  shapes, and the Armor of God (white and gold, each piece with its Greek name, winged shoulders and heels, a ring of light, wings that open on a full heavy
-  blow, light left where he treads). It brings the Sword of the Spirit (`masters.js`, `spirit`) and the Shield of Faith (`shields.js`, `faith`: the arms of
-  Luminar in white and gold). `Web/armory` shows them all; the choice (`luminar.armor` on the phone) is worn in the arena and the homestead. Looks only so far:
-  the Armor's buffs, and earning each suit, are still to do. The joust, duel, melee and surf still use the old armour.
+- **Armor, made at the smithy** (phone only, waiting with the rest). His body stays as it is; plate, cloth, fur and light are built over it as skinned sheets tied
+  to his joints (`Web/forge/armour.js`: `ARMOUR.wear(rider, suit)`, `ARMOUR.tick`). It comes in three pieces, each forged whole: a **helm** with its crest, a
+  **breastplate** with its pauldrons, belt and badge (arms and legs match), and a **cloak**: a cowl (its hood up or down) with one of seven capes, or a beast's
+  skin to the middle of his back, as the browser game's bearskin (its head on his shoulder, or worn). `ARMOUR.OPT` has every part; `ARMOUR.LIST` fourteen patterns
+  made from them, the browser game's liveries among them. `Web/forge/suits.js` keeps what he's had made, what he has on and his named outfits (`luminar.suits` on
+  the phone), what each costs (metal; hides from the hunt's save; gold for cloth) and the order sheet, which the homestead's anvil and `Web/armory` (everything
+  free) share. The arena's menu lists only his outfits. The metal gives a little defense; the rest is looks. Draft numbers.
+- **The Armor of God** (`ARMOUR.GOD`) isn't forged: white and gold, each piece with its Greek name, gold wings wrought on the pauldrons, wings of light on a full
+  heavy blow. It brings the Sword of the Spirit (`masters.js`) and the Shield of Faith (`shields.js`, `faith`), which quenches what's spat at a raised guard. Stand
+  Firm is the browser game's: +6 defense, +10 health, a tenth off every blow. Earning it is still to do. The joust, duel, melee and surf still use the old armor.
 - **The great weapons' gifts** (`gift` in `masters.js`; worked out in `Web/arena/rules.js`, `P.gift` and `P.great9`; drawn by `arena/gifts.js`): Daybreak, Roar,
   Aftershock, Six Wings, Kindled, Falling Star, Chain Lightning, New Life, and the Living Word for the Sword of the Spirit. Draft numbers, in `GIFT`.
 - **Relics:** the six pieces of the Armor of God are in `LuminarForgeRelics` as given. The Sword of the Spirit has the light stone sword's hit and
