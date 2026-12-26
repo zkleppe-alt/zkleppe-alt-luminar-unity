@@ -1555,11 +1555,13 @@ is `Web/homestead`; adding `?forge` to its address starts beside a finished smit
 - **Armor, made at the smithy** (phone only, waiting with the rest). His body stays as it is; plate, cloth, fur and light are built over it as skinned sheets tied
   to his joints (`Web/forge/armour.js`: `ARMOUR.wear(rider, suit)`, `ARMOUR.tick`). It comes in three pieces, each forged whole: a **helm** with its crest, a
   **breastplate** with its pauldrons, belt and badge (arms and legs match), and a **cloak**: a cowl (its hood up or down) with one of seven capes, or a beast's
-  skin to the middle of his back, as the browser game's bearskin (its head on his shoulder, or worn). `ARMOUR.OPT` has every part; `ARMOUR.LIST` fourteen patterns
+  skin to the middle of his back, as the browser game's bearskin (its head on his shoulder, or worn). `ARMOUR.OPT` has every part; `ARMOUR.LIST` sixteen patterns
   made from them, the browser game's liveries among them. `Web/forge/suits.js` keeps what he's had made, what he has on and his named outfits (`luminar.suits` on
   the phone), what each costs (metal; hides from the hunt's save; gold for cloth) and the order sheet, which the homestead's anvil and `Web/armory` (everything
   free) share. The arena's menu lists only his outfits. The metal gives a little defense; the rest is looks. Draft numbers.
-- **The Armor of God** (`ARMOUR.GOD`) isn't forged: white and gold, each piece with its Greek name, gold wings wrought on the pauldrons, wings of light on a full
+  Thirteen helms (three of them masks, for going hooded, so his face is always hidden), ten kinds of pauldron, nine breastplates, six belts and eight clasps.
+  Cloth and skins are laid over whatever pauldrons he has on (`under`, `drape`) and pinned at the breast (`clasp`); a hood's brow hangs forward over the face (`hoodAt`).
+- **The Armor of God** (`ARMOUR.GOD`) isn't forged; its helm is the browser game's own shape (aog.js `corinth`, redrawn as `spartan`): white and gold, each piece with its Greek name, gold wings wrought on the pauldrons, wings of light on a full
   heavy blow. It brings the Sword of the Spirit (`masters.js`) and the Shield of Faith (`shields.js`, `faith`), which quenches what's spat at a raised guard. Stand
   Firm is the browser game's: +6 defense, +10 health, a tenth off every blow. Earning it is still to do. The joust, duel, melee and surf still use the old armor.
 - **The great weapons' gifts** (`gift` in `masters.js`; worked out in `Web/arena/rules.js`, `P.gift` and `P.great9`; drawn by `arena/gifts.js`): Daybreak, Roar,
