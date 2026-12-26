@@ -128,10 +128,11 @@ public static class LuminarProgress
     public static void GainXp(LuminarKnight k, int amount)
     {
         if (k == null || amount <= 0) return;
+        amount = Mathf.RoundToInt(amount * (1f + LuminarSkills.Sum(b => b.xpK)));   // Student of the Word
         k.xp += amount;
         bool up = false;
         while (k.xp >= XpNext(k.level)) { k.xp -= XpNext(k.level); SetLevel(k, k.level + 1); up = true; }
-        if (up) LuminarJournal.Toast($"Level {k.level}!  A skill point to spend (I, then Skills).  Attack {k.attack}, defence {k.defense}, health {k.Health.maxHP}.");
+        if (up) LuminarJournal.Toast($"Level {k.level}!  Two skill points to spend (I, then Skills).  Attack {k.attack}, defence {k.defense}, health {k.Health.maxHP}.");
     }
 
     // gold, with the Psalmist's Provision
@@ -146,7 +147,7 @@ public static class LuminarProgress
     // attack, defence and health from the level, the gear and the skills learned (heal: fill up to the new most)
     public static void Recalc(LuminarKnight k, bool heal = false)
     {
-        int level = Mathf.Max(1, k.level);
+        int level = Mathf.Max(1, k.level); LuminarSkills.Rearmed();
         LuminarGear.Migrate();   // an earlier save's gift flags become gear
         k.attack = 12 + 3 * (level - 1) + LuminarGear.Atk + Mathf.RoundToInt(LuminarSkills.Sum(b => b.atk));
         k.attack = Mathf.RoundToInt(k.attack * LuminarMeals.Attack);   // a good meal in him

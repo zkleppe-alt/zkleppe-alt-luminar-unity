@@ -29,8 +29,8 @@ public static class LuminarMeals
     public static string Eat(string id, LuminarKnight k)
     {
         if (k == null || LuminarGear.Count(id) <= 0 || !Parse(id, out var d, out int q)) return ""; LuminarGear.Add(id, -1); var D = R.DishOf(d); int got = k.Health.Heal(R.MealHeal(d, q));
-        if (D.fx != "") { Fx = D.fx; until = Time.time + R.MealSeconds(d, q); LuminarProgress.Recalc(k); }
-        return $"{R.MealName(d, q)}: +{got} health" + (D.fx != "" ? $", and {Note(D.fx)} for {R.MealSeconds(d, q) / 60f:0.#} minutes." : ".");
+        if (D.fx != "") { Fx = D.fx; until = Time.time + R.MealSeconds(d, q) * (1f + LuminarSkills.Sum(b => b.mealK)); LuminarProgress.Recalc(k); }
+        return $"{R.MealName(d, q)}: +{got} health" + (D.fx != "" ? $", and {Note(D.fx)} for {Left / 60f:0.#} minutes." : ".");
     }
     public static void Tick(LuminarKnight k) { if (Fx == "" || Time.time < until) return; Fx = ""; if (k != null) LuminarProgress.Recalc(k); LuminarJournal.Toast("The good of that meal has worn off."); }
 }

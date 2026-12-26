@@ -244,39 +244,38 @@ public sealed class LuminarMenu : MonoBehaviour
             $"Small keys: {LuminarDungeon.SmallKeys(d)}     Great key: {(LuminarDungeon.Has(d, "bosskey") ? "yes" : "no")}     Map: {(LuminarDungeon.Has(d, "map") ? "yes" : "no")}     Compass: {(LuminarDungeon.Has(d, "compass") ? "yes" : "no")}", label);
     }
 
+    int way;
     void Skills(Rect b)
     {
-        var tree = LuminarSkills.All;   // the knight's three ways, and the companion's tree
+        var tree = LuminarSkills.All;   // the knight's three ways, the weapons, and the companion's
         int pts = LuminarSkills.Points(knight);
-        GUI.Label(new Rect(b.x, b.y, 1100, 34), $"<color=#DDAA4C>{pts}</color> skill point{(pts == 1 ? "" : "s")} to spend  ·  {LuminarSkills.Spent} spent  ·  one point every level; learn each way in order", label);
+        GUI.Label(new Rect(b.x, b.y, 1100, 34), $"<color=#DDAA4C>{pts}</color> skill point{(pts == 1 ? "" : "s")} to spend  ·  {LuminarSkills.Spent} spent  ·  two points every level; follow the lines", label);
         int rc = LuminarSkills.RespecCost(knight);
         if (GUI.Button(new Rect(b.xMax - 300, b.y - 6, 300, 44), $"Give them all back ({(rc > 0 ? rc + " gold" : "free")})", button)) note = LuminarSkills.Respec(knight);
         if (tree.Length == 0) { GUI.Label(new Rect(b.x, b.y + 50, b.width, 40), "(No skills found: Resources/Story/skills.json is missing.)", label); return; }
-        float colW = (b.width - 2 * 20) / tree.Length, top = b.y + 50, nodeH = 40, gap = 6;
-        LuminarSkills.Node sel = null;
+        way = Mathf.Clamp(way, 0, tree.Length - 1); float ww = b.width / tree.Length; var ts = new GUIStyle(label) { alignment = TextAnchor.MiddleCenter };
         for (int c = 0; c < tree.Length; c++)
         {
-            var br = tree[c];
-            ColorUtility.TryParseHtmlString(br.color, out Color bc);
-            float x = b.x + c * (colW + 20);
-            int got = 0; foreach (var n in br.nodes) if (LuminarSkills.Has(n.id)) got++;
-            var hs = new GUIStyle(head); hs.normal.textColor = bc;
-            GUI.Label(new Rect(x, top, colW, 34), $"{br.name}  {got}/{br.nodes.Length}", hs);
-            GUI.Label(new Rect(x, top + 32, colW, 30), br.style, small);
-            for (int i = 0; i < br.nodes.Length; i++)
-            {
-                var n = br.nodes[i];
-                bool has = LuminarSkills.Has(n.id), can = LuminarSkills.CanLearn(n, knight);
-                Rect r = new Rect(x, top + 70 + i * (nodeH + gap), colW, nodeH);
-                Fill(r, has ? new Color(bc.r * 0.55f, bc.g * 0.55f, bc.b * 0.55f, 1f) : can ? new Color(0.24f, 0.21f, 0.16f) : new Color(0.12f, 0.11f, 0.10f));
-                if (n.id == selected) Fill(new Rect(r.x, r.y, 5, r.height), Gold);
-                var ls = new GUIStyle(label) { fontSize = 19 };
-                ls.normal.textColor = has ? Color.white : can ? Ink : Dim;
-                GUI.Label(new Rect(r.x + 14, r.y + 6, r.width - 90, r.height), (has ? "✓ " : "") + n.name, ls);
-                GUI.Label(new Rect(r.xMax - 70, r.y + 6, 64, r.height), $"{n.cost}★", ls);
-                if (GUI.Button(r, GUIContent.none, GUIStyle.none)) selected = n.id;
-                if (n.id == selected) sel = n;
-            }
+            int got = 0; foreach (var n in tree[c].nodes) if (LuminarSkills.Has(n.id)) got++; ColorUtility.TryParseHtmlString(tree[c].color, out Color wc); Rect r = new Rect(b.x + c * ww, b.y + 46, ww - 8, 44);
+            Fill(r, c == way ? new Color(wc.r * 0.42f, wc.g * 0.42f, wc.b * 0.42f, 1f) : Box); if (c == way) Fill(new Rect(r.x, r.yMax - 4, r.width, 4), wc); GUI.Label(r, $"{tree[c].name.Split('·')[0].Trim()}  {got}/{tree[c].nodes.Length}", ts); if (GUI.Button(r, GUIContent.none, GUIStyle.none)) { way = c; selected = null; }
+        }
+        var br = tree[way]; ColorUtility.TryParseHtmlString(br.color, out Color bc); bool arms = br.key == "arms"; int lo = 0, hi = 0, wide = 0; foreach (var n in br.nodes) { lo = Mathf.Min(lo, n.row); hi = Mathf.Max(hi, n.row); wide = Mathf.Max(wide, Col(n)); }
+        float x0 = b.x + (arms ? 190f : 0f), y0 = b.y + (lo < 0 ? 158f : 140f), cw = Mathf.Min(250f, (b.width - (x0 - b.x)) / (wide + 1)), nw = cw - 22f, nh = 62f, rh = Mathf.Min(142f, 460f / Mathf.Max(1, hi - lo + 1));
+        Rect Of(LuminarSkills.Node n) => new Rect(x0 + Col(n) * cw, y0 + (n.row - lo) * rh, nw, nh);
+        GUI.Label(new Rect(b.x, b.y + 98, b.width, 30), br.style, small);
+        foreach (var n in br.nodes)   // the lines between them
+        {
+            var from = LuminarSkills.Previous(n); if (from == null || System.Array.IndexOf(br.nodes, from) < 0) continue; Rect a = Of(from), to = Of(n); Color lc = LuminarSkills.Has(n.id) ? bc : new Color(0.36f, 0.29f, 0.18f);
+            if (from.row == n.row) Fill(new Rect(a.xMax, a.center.y - 2, to.x - a.xMax, 4), lc); else { float vx = a.x + nw * 0.8f; Fill(new Rect(vx - 2, Mathf.Min(a.center.y, to.center.y), 4, Mathf.Abs(to.center.y - a.center.y)), lc); Fill(new Rect(vx - 2, to.center.y - 2, to.x - vx + 2, 4), lc); }
+        }
+        LuminarSkills.Node sel = null; var ls = new GUIStyle(label) { fontSize = 17, alignment = TextAnchor.MiddleCenter }; var cs = new GUIStyle(small) { fontSize = 14, alignment = TextAnchor.MiddleCenter }; var hs = new GUIStyle(head) { fontSize = 19 }; hs.normal.textColor = bc;
+        foreach (var n in br.nodes)
+        {
+            bool has = LuminarSkills.Has(n.id), can = LuminarSkills.CanLearn(n, knight); Rect r = Of(n); if (!string.IsNullOrEmpty(n.line)) GUI.Label(arms ? new Rect(b.x, r.y + 16, 180, 30) : new Rect(r.x, n.row < 0 ? r.y - 28 : r.yMax + 16, 300, 28), n.line, hs);
+            if (n.id == selected) Fill(new Rect(r.x - 5, r.y - 5, r.width + 10, r.height + 10), Gold); Fill(new Rect(r.x - 2, r.y - 2, r.width + 4, r.height + 4), has ? bc : can ? new Color(0.62f, 0.49f, 0.25f) : new Color(0.24f, 0.20f, 0.13f)); Fill(r, has ? new Color(bc.r * 0.42f, bc.g * 0.42f, bc.b * 0.42f, 1f) : can ? new Color(0.22f, 0.17f, 0.10f) : new Color(0.13f, 0.11f, 0.08f));
+            ls.normal.textColor = has ? Color.white : can ? Ink : Dim; GUI.Label(new Rect(r.x + 4, r.y, r.width - 8, r.height - 6), n.name, ls); Fill(new Rect(r.center.x - 34, r.yMax - 9, 68, 20), new Color(0.09f, 0.07f, 0.04f)); GUI.Label(new Rect(r.center.x - 40, r.yMax - 11, 80, 24), has ? "learned" : $"{n.cost} ★", cs);
+            if (GUI.Button(r, GUIContent.none, GUIStyle.none)) selected = n.id;
+            if (n.id == selected) sel = n;
         }
         // the one chosen: what it does, and learn it
         Rect d = new Rect(b.x, b.yMax - 110, b.width, 104);
@@ -291,6 +290,7 @@ public sealed class LuminarMenu : MonoBehaviour
         if (GUI.Button(new Rect(d.xMax - 380, d.y + 24, 360, 56), why, button) && LuminarSkills.Learn(sel, knight)) note = $"Learned {sel.name}.";
         GUI.enabled = true;
     }
+    static int Col(LuminarSkills.Node n) => n.col > 0 ? n.col : n.tier;   // (the companions' trees have only their order)
 
     void Companion(Rect b)
     {

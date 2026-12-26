@@ -1,6 +1,7 @@
 """
 Reads the browser game's skill tree (3dlumi/src/data/systems.json: SKILL_TREE, read only) and writes
-Assets/Luminar/Resources/Story/skills.json for Unity's menu (LuminarSkills): three ways of the knight, ten skills each.
+Assets/Luminar/Resources/Story/skills.json for Unity's menu (LuminarSkills): three ways of the knight, with the wider trees of
+skills_more.json (Zak, Dec 2026) grown on to them; and Web/skills/tree.js, the same for the phone.
 
 Usage:  python3 export_skills.py [path/to/3dlumi]      (default: ../../../zkleppe-alt/3dlumi, then ~/3dlumi)
 """
@@ -23,6 +24,18 @@ for key, b in sysdata["SKILL_TREE"].items():
         node = dict(id=n["id"], tier=n["tier"], name=n["name"], cost=n["cost"], desc=n["desc"], bonus=n.get("bonus", {}))
         nodes.append(node)
     branches.append(dict(key=key, name=b["name"], color=b.get("color", "#ffffff"), style=b.get("style", ""), nodes=nodes))
+# the wider trees: side lines that grow off each way's trunk, and a fourth way, the weapons'
+MORE = json.load(open(os.path.join(HERE, "skills_more.json"), encoding="utf-8"))
+for b in branches:
+    for n in b["nodes"]: n.update(after="", line="", arm="", row=0, col=n["tier"])
+    b["nodes"] += [dict(n, tier=n["col"]) for n in MORE["more"].get(b["key"], [])]
+branches.append(dict(key="arms", nodes=[dict(n, tier=n["col"]) for n in MORE["more"]["arms"]], **MORE["arms"]))
+ids = [n["id"] for b in branches for n in b["nodes"]]; assert len(ids) == len(set(ids)); assert all(not n["after"] or n["after"] in ids for b in branches for n in b["nodes"])
+for b in branches: assert len({(n["row"], n["col"]) for n in b["nodes"]}) == len(b["nodes"]), b["key"]
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
-json.dump(dict(source="3dlumi src/data/systems.json SKILL_TREE", branches=branches), open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+json.dump(dict(source="3dlumi src/data/systems.json SKILL_TREE, and Tools/story/skills_more.json", branches=branches), open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("skills.json:", ", ".join(f'{b["key"]} ({len(b["nodes"])})' for b in branches))
+
+# the phone's page draws the same trees
+open(os.path.join(HERE, "..", "..", "Web", "skills", "tree.js"), "w", encoding="utf-8").write("// written by Tools/story/export_skills.py\nwindow.SKILLS = " + json.dumps(branches, ensure_ascii=False) + ";\n")
+print(len(ids), "skills,", sum(n["cost"] for b in branches for n in b["nodes"]), "points in all")

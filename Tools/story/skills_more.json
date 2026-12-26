@@ -1,0 +1,806 @@
+{
+ "note": "Zak's wider trees (Dec 2026), added to the browser's thirty by export_skills.py. after: the skill it grows from; row and col: where it stands on the page; arm: only while that weapon is in his hand.",
+ "arms": {
+  "name": "Master-at-Arms · the Weapon",
+  "color": "#c9925a",
+  "style": "Each weapon has its own craft. A line counts only while that weapon is in your hand."
+ },
+ "more": {
+  "striker": [
+   {
+    "id": "sa0",
+    "line": "The Duelist",
+    "after": "st1",
+    "row": -1,
+    "col": 2,
+    "arm": "",
+    "name": "Quick Hands",
+    "cost": 2,
+    "desc": "Every weapon swings 6% faster",
+    "bonus": {
+     "swingK": 0.06
+    }
+   },
+   {
+    "id": "sa1",
+    "line": "",
+    "after": "sa0",
+    "row": -1,
+    "col": 3,
+    "arm": "",
+    "name": "Flow",
+    "cost": 3,
+    "desc": "Each blow you land in a row hits 4% harder, up to five; being struck ends it",
+    "bonus": {
+     "flow": 0.04
+    }
+   },
+   {
+    "id": "sa2",
+    "line": "",
+    "after": "sa1",
+    "row": -1,
+    "col": 4,
+    "arm": "",
+    "name": "Finish the Fight",
+    "cost": 4,
+    "desc": "+30% damage to a foe below a third of its health",
+    "bonus": {
+     "execute": 0.3
+    }
+   },
+   {
+    "id": "sb0",
+    "line": "The Vanguard",
+    "after": "st2",
+    "row": 1,
+    "col": 3,
+    "arm": "",
+    "name": "First Strike",
+    "cost": 2,
+    "desc": "+25% damage to a foe not yet hurt",
+    "bonus": {
+     "first": 0.25
+    }
+   },
+   {
+    "id": "sb1",
+    "line": "",
+    "after": "sb0",
+    "row": 1,
+    "col": 4,
+    "arm": "",
+    "name": "Into the Midst",
+    "cost": 3,
+    "desc": "+10% damage for each further foe the same blow strikes",
+    "bonus": {
+     "crowd": 0.1
+    }
+   },
+   {
+    "id": "sb2",
+    "line": "",
+    "after": "sb1",
+    "row": 1,
+    "col": 5,
+    "arm": "",
+    "name": "Thirst for Righteousness",
+    "cost": 4,
+    "desc": "A demon felled gives back 4% of your health",
+    "bonus": {
+     "thirst": 0.04
+    }
+   },
+   {
+    "id": "sc0",
+    "line": "The Zealous",
+    "after": "st5",
+    "row": -1,
+    "col": 6,
+    "arm": "",
+    "name": "Light on His Feet",
+    "cost": 2,
+    "desc": "You can roll again 25% sooner",
+    "bonus": {
+     "rollK": 0.25
+    }
+   },
+   {
+    "id": "sc1",
+    "line": "",
+    "after": "sc0",
+    "row": -1,
+    "col": 7,
+    "arm": "",
+    "name": "Valiant Heart",
+    "cost": 4,
+    "desc": "The nearer you are to falling, the harder you strike: up to +30%",
+    "bonus": {
+     "valor": 0.3
+    }
+   },
+   {
+    "id": "sc2",
+    "line": "",
+    "after": "sc1",
+    "row": -1,
+    "col": 8,
+    "arm": "",
+    "name": "Day of Battle",
+    "cost": 6,
+    "desc": "+10% damage, +5% Crit",
+    "bonus": {
+     "dmgK": 0.1,
+     "crit": 0.05
+    }
+   },
+   {
+    "id": "sd0",
+    "line": "The Giant-Slayer",
+    "after": "st6",
+    "row": 1,
+    "col": 7,
+    "arm": "",
+    "name": "Sling and Stone",
+    "cost": 3,
+    "desc": "Criticals strike 0.2x harder",
+    "bonus": {
+     "critMult": 0.2
+    }
+   },
+   {
+    "id": "sd1",
+    "line": "",
+    "after": "sd0",
+    "row": 1,
+    "col": 8,
+    "arm": "",
+    "name": "Giant-Slayer",
+    "cost": 4,
+    "desc": "+15% damage to the guardians of the chapels and to wardens",
+    "bonus": {
+     "bossK": 0.15
+    }
+   },
+   {
+    "id": "sd2",
+    "line": "",
+    "after": "sd1",
+    "row": 1,
+    "col": 9,
+    "arm": "",
+    "name": "Five Smooth Stones",
+    "cost": 6,
+    "desc": "Every fifth blow you land is a certain critical",
+    "bonus": {
+     "fifth": 1
+    }
+   }
+  ],
+  "guardian": [
+   {
+    "id": "ga0",
+    "line": "The Wall",
+    "after": "gd1",
+    "row": -1,
+    "col": 2,
+    "arm": "",
+    "name": "Marching Shield",
+    "cost": 2,
+    "desc": "You walk at your full pace with your guard up",
+    "bonus": {
+     "guardMove": 1
+    }
+   },
+   {
+    "id": "ga1",
+    "line": "",
+    "after": "ga0",
+    "row": -1,
+    "col": 3,
+    "arm": "",
+    "name": "Answer in Kind",
+    "cost": 3,
+    "desc": "A blow caught on your guard gives back 40% of your attack",
+    "bonus": {
+     "thorn": 0.4
+    }
+   },
+   {
+    "id": "ga2",
+    "line": "",
+    "after": "ga1",
+    "row": -1,
+    "col": 4,
+    "arm": "",
+    "name": "Immovable",
+    "cost": 4,
+    "desc": "+10 Defense; a guarded blow costs less",
+    "bonus": {
+     "def": 10,
+     "blockK": 0.03
+    }
+   },
+   {
+    "id": "gb0",
+    "line": "The Watchman",
+    "after": "gd2",
+    "row": 1,
+    "col": 3,
+    "arm": "",
+    "name": "Ready Eye",
+    "cost": 2,
+    "desc": "A little longer to parry",
+    "bonus": {
+     "parryMs": 30
+    }
+   },
+   {
+    "id": "gb1",
+    "line": "",
+    "after": "gb0",
+    "row": 1,
+    "col": 4,
+    "arm": "",
+    "name": "Off Their Feet",
+    "cost": 3,
+    "desc": "Foes reel 25% longer",
+    "bonus": {
+     "staggerK": 0.25
+    }
+   },
+   {
+    "id": "gb2",
+    "line": "",
+    "after": "gb1",
+    "row": 1,
+    "col": 5,
+    "arm": "",
+    "name": "Steadfast",
+    "cost": 4,
+    "desc": "After a parry your next blow hits 40% harder still",
+    "bonus": {
+     "counter": 0.4
+    }
+   },
+   {
+    "id": "gc0",
+    "line": "The Enduring",
+    "after": "gd5",
+    "row": -1,
+    "col": 6,
+    "arm": "",
+    "name": "Hearty",
+    "cost": 2,
+    "desc": "+30 Max HP",
+    "bonus": {
+     "maxHp": 30
+    }
+   },
+   {
+    "id": "gc1",
+    "line": "",
+    "after": "gc0",
+    "row": -1,
+    "col": 7,
+    "arm": "",
+    "name": "Grit",
+    "cost": 4,
+    "desc": "Below a third of your health, blows do 15% less",
+    "bonus": {
+     "grit": 0.15
+    }
+   },
+   {
+    "id": "gc2",
+    "line": "",
+    "after": "gc1",
+    "row": -1,
+    "col": 8,
+    "arm": "",
+    "name": "Rise Up",
+    "cost": 5,
+    "desc": "After you're struck, nothing can touch you for a moment longer",
+    "bonus": {
+     "safe": 0.35
+    }
+   },
+   {
+    "id": "ge0",
+    "line": "The Strong Tower",
+    "after": "gd6",
+    "row": 1,
+    "col": 7,
+    "arm": "",
+    "name": "Hold the Line",
+    "cost": 3,
+    "desc": "+8 Defense",
+    "bonus": {
+     "def": 8
+    }
+   },
+   {
+    "id": "ge1",
+    "line": "",
+    "after": "ge0",
+    "row": 1,
+    "col": 8,
+    "arm": "",
+    "name": "Rearguard",
+    "cost": 4,
+    "desc": "6% damage reduction",
+    "bonus": {
+     "dmgReduce": 0.06
+    }
+   },
+   {
+    "id": "ge2",
+    "line": "",
+    "after": "ge1",
+    "row": 1,
+    "col": 9,
+    "arm": "",
+    "name": "Strong Tower",
+    "cost": 6,
+    "desc": "For four seconds after a parry, blows do 30% less",
+    "bonus": {
+     "aegis": 0.3
+    }
+   }
+  ],
+  "psalmist": [
+   {
+    "id": "pa0",
+    "line": "The Healer",
+    "after": "ps0",
+    "row": -1,
+    "col": 1,
+    "arm": "",
+    "name": "Deep Cup",
+    "cost": 2,
+    "desc": "+20% Healing",
+    "bonus": {
+     "healMult": 0.2
+    }
+   },
+   {
+    "id": "pa1",
+    "line": "",
+    "after": "pa0",
+    "row": -1,
+    "col": 2,
+    "arm": "",
+    "name": "Daily Bread",
+    "cost": 2,
+    "desc": "The good of a cooked meal lasts half as long again",
+    "bonus": {
+     "mealK": 0.5
+    }
+   },
+   {
+    "id": "pa2",
+    "line": "",
+    "after": "pa1",
+    "row": -1,
+    "col": 3,
+    "arm": "",
+    "name": "Strength Renewed",
+    "cost": 4,
+    "desc": "A healing draught also gives +20% damage for twelve seconds",
+    "bonus": {
+     "renew": 0.2
+    }
+   },
+   {
+    "id": "pb0",
+    "line": "The Pilgrim",
+    "after": "ps1",
+    "row": 1,
+    "col": 2,
+    "arm": "",
+    "name": "Beautiful Feet",
+    "cost": 2,
+    "desc": "You move 6% faster",
+    "bonus": {
+     "moveK": 0.06
+    }
+   },
+   {
+    "id": "pb1",
+    "line": "",
+    "after": "pb0",
+    "row": 1,
+    "col": 3,
+    "arm": "",
+    "name": "Student of the Word",
+    "cost": 3,
+    "desc": "+15% experience",
+    "bonus": {
+     "xpK": 0.15
+    }
+   },
+   {
+    "id": "pb2",
+    "line": "",
+    "after": "pb1",
+    "row": 1,
+    "col": 4,
+    "arm": "",
+    "name": "Good Measure",
+    "cost": 3,
+    "desc": "+20% Gold, +20 Max HP",
+    "bonus": {
+     "goldMult": 0.2,
+     "maxHp": 20
+    }
+   },
+   {
+    "id": "pc0",
+    "line": "The Lamp",
+    "after": "ps5",
+    "row": -1,
+    "col": 6,
+    "arm": "",
+    "name": "Light unto My Path",
+    "cost": 2,
+    "desc": "The Holy Burst reaches half as far again",
+    "bonus": {
+     "burstR": 0.5
+    }
+   },
+   {
+    "id": "pc1",
+    "line": "",
+    "after": "pc0",
+    "row": -1,
+    "col": 7,
+    "arm": "",
+    "name": "Blinding Light",
+    "cost": 4,
+    "desc": "Foes the Holy Burst strikes reel",
+    "bonus": {
+     "burstReel": 1
+    }
+   },
+   {
+    "id": "pc2",
+    "line": "",
+    "after": "pc1",
+    "row": -1,
+    "col": 8,
+    "arm": "",
+    "name": "Radiant Blade",
+    "cost": 6,
+    "desc": "Every fifth blow you land looses a Holy Burst at half strength",
+    "bonus": {
+     "radiant": 0.5
+    }
+   },
+   {
+    "id": "pd0",
+    "line": "The Singer",
+    "after": "ps6",
+    "row": 1,
+    "col": 7,
+    "arm": "",
+    "name": "Morning Mercies",
+    "cost": 3,
+    "desc": "At full health you strike 12% harder",
+    "bonus": {
+     "fullK": 0.12
+    }
+   },
+   {
+    "id": "pd1",
+    "line": "",
+    "after": "pd0",
+    "row": 1,
+    "col": 8,
+    "arm": "",
+    "name": "Songs in the Night",
+    "cost": 4,
+    "desc": "In a fight you mend twice as fast",
+    "bonus": {
+     "regen": 0.01
+    }
+   },
+   {
+    "id": "pd2",
+    "line": "",
+    "after": "pd1",
+    "row": 1,
+    "col": 9,
+    "arm": "",
+    "name": "Hands Together",
+    "cost": 5,
+    "desc": "Your companion strikes 30% harder; its command is ready 15% sooner",
+    "bonus": {
+     "petDmg": 0.3,
+     "cmdCd": 0.15
+    }
+   }
+  ],
+  "arms": [
+   {
+    "id": "wa0",
+    "line": "Sword",
+    "after": "",
+    "row": 0,
+    "col": 0,
+    "arm": "sword",
+    "name": "Sword Practice",
+    "cost": 1,
+    "desc": "+5% damage",
+    "bonus": {
+     "dmgK": 0.05
+    }
+   },
+   {
+    "id": "wa1",
+    "line": "",
+    "after": "wa0",
+    "row": 0,
+    "col": 1,
+    "arm": "sword",
+    "name": "Quick Wrist",
+    "cost": 2,
+    "desc": "Swings 8% faster",
+    "bonus": {
+     "swingK": 0.08
+    }
+   },
+   {
+    "id": "wa2",
+    "line": "",
+    "after": "wa1",
+    "row": 0,
+    "col": 2,
+    "arm": "sword",
+    "name": "Shield and Steel",
+    "cost": 3,
+    "desc": "Longer to parry",
+    "bonus": {
+     "parryMs": 40
+    }
+   },
+   {
+    "id": "wa3",
+    "line": "",
+    "after": "wa2",
+    "row": 0,
+    "col": 3,
+    "arm": "sword",
+    "name": "Press the Opening",
+    "cost": 4,
+    "desc": "+20% damage to a foe that is reeling",
+    "bonus": {
+     "openDmg": 0.2
+    }
+   },
+   {
+    "id": "wa4",
+    "line": "",
+    "after": "wa3",
+    "row": 0,
+    "col": 4,
+    "arm": "sword",
+    "name": "Master of the Sword",
+    "cost": 6,
+    "desc": "Every third blow you land hits half as hard again",
+    "bonus": {
+     "third": 0.5
+    }
+   },
+   {
+    "id": "wb0",
+    "line": "Longsword",
+    "after": "",
+    "row": 1,
+    "col": 0,
+    "arm": "longsword",
+    "name": "Both Hands",
+    "cost": 1,
+    "desc": "+5% damage",
+    "bonus": {
+     "dmgK": 0.05
+    }
+   },
+   {
+    "id": "wb1",
+    "line": "",
+    "after": "wb0",
+    "row": 1,
+    "col": 1,
+    "arm": "longsword",
+    "name": "Long Measure",
+    "cost": 2,
+    "desc": "Reaches 10% further",
+    "bonus": {
+     "reachK": 0.1
+    }
+   },
+   {
+    "id": "wb2",
+    "line": "",
+    "after": "wb1",
+    "row": 1,
+    "col": 2,
+    "arm": "longsword",
+    "name": "Quick to the Shoulder",
+    "cost": 3,
+    "desc": "The great cut gathers its strength a third faster",
+    "bonus": {
+     "chargeK": 0.35
+    }
+   },
+   {
+    "id": "wb3",
+    "line": "",
+    "after": "wb2",
+    "row": 1,
+    "col": 3,
+    "arm": "longsword",
+    "name": "Through the Line",
+    "cost": 4,
+    "desc": "The third cut, the cleave, hits 35% harder",
+    "bonus": {
+     "cleaveK": 0.35
+    }
+   },
+   {
+    "id": "wb4",
+    "line": "",
+    "after": "wb3",
+    "row": 1,
+    "col": 4,
+    "arm": "longsword",
+    "name": "Master of the Longsword",
+    "cost": 6,
+    "desc": "The great cut hits 35% harder",
+    "bonus": {
+     "heavyK": 0.35
+    }
+   },
+   {
+    "id": "wc0",
+    "line": "Hammer",
+    "after": "",
+    "row": 2,
+    "col": 0,
+    "arm": "hammer",
+    "name": "Heavy Hand",
+    "cost": 1,
+    "desc": "+5% damage",
+    "bonus": {
+     "dmgK": 0.05
+    }
+   },
+   {
+    "id": "wc1",
+    "line": "",
+    "after": "wc0",
+    "row": 2,
+    "col": 1,
+    "arm": "hammer",
+    "name": "Long Haft",
+    "cost": 2,
+    "desc": "Reaches 10% further",
+    "bonus": {
+     "reachK": 0.1
+    }
+   },
+   {
+    "id": "wc2",
+    "line": "",
+    "after": "wc1",
+    "row": 2,
+    "col": 2,
+    "arm": "hammer",
+    "name": "Ringing Blow",
+    "cost": 3,
+    "desc": "One blow in four leaves a foe reeling",
+    "bonus": {
+     "reelK": 0.25
+    }
+   },
+   {
+    "id": "wc3",
+    "line": "",
+    "after": "wc2",
+    "row": 2,
+    "col": 3,
+    "arm": "hammer",
+    "name": "Shake the Earth",
+    "cost": 4,
+    "desc": "Foes close by the one you strike take 40% of the blow",
+    "bonus": {
+     "splash": 0.4
+    }
+   },
+   {
+    "id": "wc4",
+    "line": "",
+    "after": "wc3",
+    "row": 2,
+    "col": 4,
+    "arm": "hammer",
+    "name": "Master of the Hammer",
+    "cost": 6,
+    "desc": "+20% damage",
+    "bonus": {
+     "dmgK": 0.2
+    }
+   },
+   {
+    "id": "wd0",
+    "line": "Bow",
+    "after": "",
+    "row": 3,
+    "col": 0,
+    "arm": "bow",
+    "name": "Practised Draw",
+    "cost": 1,
+    "desc": "You draw 15% faster",
+    "bonus": {
+     "drawK": 0.15
+    }
+   },
+   {
+    "id": "wd1",
+    "line": "",
+    "after": "wd0",
+    "row": 3,
+    "col": 1,
+    "arm": "bow",
+    "name": "Fletcher",
+    "cost": 2,
+    "desc": "Arrows hit 10% harder",
+    "bonus": {
+     "dmgK": 0.1
+    }
+   },
+   {
+    "id": "wd2",
+    "line": "",
+    "after": "wd1",
+    "row": 3,
+    "col": 2,
+    "arm": "bow",
+    "name": "Waste Not",
+    "cost": 3,
+    "desc": "Three arrows in ten come back to the quiver",
+    "bonus": {
+     "arrowSave": 0.3
+    }
+   },
+   {
+    "id": "wd3",
+    "line": "",
+    "after": "wd2",
+    "row": 3,
+    "col": 3,
+    "arm": "bow",
+    "name": "Sharp Eye",
+    "cost": 4,
+    "desc": "+12% Crit",
+    "bonus": {
+     "crit": 0.12
+    }
+   },
+   {
+    "id": "wd4",
+    "line": "",
+    "after": "wd3",
+    "row": 3,
+    "col": 4,
+    "arm": "bow",
+    "name": "Master of the Bow",
+    "cost": 6,
+    "desc": "An arrow goes on through the first demon it strikes",
+    "bonus": {
+     "pierce": 1
+    }
+   }
+  ]
+ }
+}

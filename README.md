@@ -1438,6 +1438,19 @@ rules, is `Web/homestead`.
   `home.json` and `pieces.bytes` for Unity.
 - **Still to come:** the wedding, and folk about the meadow.
 
+## The skill trees (`LuminarSkills`, the menu's Skills page)
+
+86 skills where there were 30, and every one does something in the fight. Two points come with each level (one before): 58 by level 30,
+against 339 to learn it all, so no two knights need be alike. `Web/skills` is the same trees on the phone, with what each would do to his numbers.
+
+- **Three ways**, their ten skills as they were, each now with four side lines of three: Striker (Duelist, Vanguard, Zealous, Giant-Slayer),
+  Guardian (Wall, Watchman, Enduring, Strong Tower), Psalmist (Healer, Pilgrim, Lamp, Singer).
+- **Master-at-Arms:** a line of five for each weapon he can fight with (sword, longsword, hammer, bow). A line counts only while that weapon
+  is in his hand. The other weapons' lines come with their moves.
+- **The numbers and words** are `Tools/story/skills_more.json`; `export_skills.py` joins them to the browser's thirty and writes `skills.json`
+  for Unity and `Web/skills/tree.js` for the phone. Draft balance. Old saves keep what they'd learned, and have the extra points to spend.
+- **What does the most** is level and skills: metal is a small part of a blow (see the Forge).
+
 ## The Forge (`Assets/Luminar/Forge`, menus 6 and 34)
 
 Zak's plan and starter code, merged into the working game. Weapons are made from a kind, a material and a style, at the anvil in the

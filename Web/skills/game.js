@@ -1,0 +1,32 @@
+(function () {
+  "use strict";
+  var W = window.SKILLS, F = window.FORGE, $ = function (i) { return document.getElementById(i); }, KEY = "luminar.skills", S = { level: 12, has: {}, way: 0, arm: 1 }, sel = null, all = {}, PER = 2;
+  try { var o = JSON.parse(localStorage.getItem(KEY)); if (o && o.has) S = o; } catch (e) { } function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+  W.forEach(function (w) { var prev = null; w.nodes.forEach(function (n) { n.way = w; if (!n.after && n.row === 0 && w.key !== "arms") { n.after = prev || ""; prev = n.id; } all[n.id] = n; }); });
+  function spent() { return Object.keys(S.has).reduce(function (a, k) { return a + (all[k] ? all[k].cost : 0); }, 0); } function points() { return (S.level - 1) * PER - spent(); } function open(n) { return !n.after || S.has[n.after]; } function can(n) { return !S.has[n.id] && open(n) && points() >= n.cost; }
+  function sum(f, plus) { var a = F.KINDS[S.arm].id, t = 0; Object.keys(all).forEach(function (k) { var n = all[k]; if ((S.has[k] || n === plus) && (!n.arm || n.arm === a)) t += n.bonus[f] || 0; }); return t; }
+  // what comes of it: the forge's rule for a steel weapon, then his skills
+  function stats(p) { var q = F.KINDS[S.arm], g = function (f) { return sum(f, p); }, hit = F.hit(q.base, 3, S.level, g("atk")), one = hit * (1 + g("dmgK")), n = 0, t = 0, i; for (i = 0; i < 3; i++) { var b = F.blow(S.arm, i); n += b.power * (i === 2 && q.id === "longsword" ? 1 + g("cleaveK") : 1); t += b.swing * (q.id === "bow" ? 1 - g("drawK") : 1 - g("swingK")); }
+    var crit = Math.min(0.75, 0.06 + g("crit")), h = F.held(S.arm), r = { "A blow": one * F.blow(S.arm, 0).power, "Damage a second": one * n / t * (1 + crit * (0.8 + g("critMult"))) }; if (h) r["Great cut"] = one * h.full * (1 + g("heavyK")); r["Critical"] = crit * 100; r["Health"] = 100 + 12 * (S.level - 1) + g("maxHp"); r["Defence"] = Math.floor(1.5 * (S.level - 1)) + g("def"); r["Damage turned aside"] = Math.min(0.6, g("dmgReduce")) * 100; r["Parry window"] = 200 + g("parryMs") + (q.two && q.id !== "bow" ? 40 : 0); return r; }
+  var UNIT = { "Critical": "%", "Damage turned aside": "%", "Parry window": " ms" }; function num(k, v) { return (k === "A blow" ? v.toFixed(1) : Math.round(v)) + (UNIT[k] || ""); }
+  var CW = 124, NW = 108;
+  function tree() {
+    var w = W[S.way], lo = Math.min.apply(0, w.nodes.map(function (n) { return n.row; })), arms = w.key === "arms", RH = arms ? 74 : 94, X = function (n) { return 14 + n.col * CW + (arms ? 84 : 0); }, Y = function (n) { return (arms ? 12 : 26) + (n.row - lo) * RH; }, h = "", sv = "", mw = 0, mh = 0;
+    w.nodes.forEach(function (n) { var x = X(n), y = Y(n), has = S.has[n.id]; mw = Math.max(mw, x + NW + 20); mh = Math.max(mh, y + 80); if (n.after && all[n.after].way === w) { var a = all[n.after], c = has ? w.color : "#5a4728", ax = X(a), ay = Y(a); sv += a.row === n.row ? "<path d='M" + (ax + NW) + " " + (ay + 25) + "H" + x + "' stroke='" + c + "'/>" : "<path d='M" + (ax + NW * 0.8) + " " + (n.row < a.row ? ay : ay + 50) + "C" + (ax + NW * 0.8) + " " + (y + 25) + " " + (ax + NW * 0.8) + " " + (y + 25) + " " + x + " " + (y + 25) + "' stroke='" + c + "'/>"; }
+      if (n.line) h += "<div class='ln' style='color:" + w.color + ";left:" + (arms ? 12 : x) + "px;top:" + (arms ? y + 16 : n.row < 0 ? y - 20 : y + 62) + "px" + (arms && F.KINDS[S.arm].id !== n.arm ? ";opacity:.55" : "") + "'>" + n.line + "</div>";
+      h += "<div class='n" + (has ? " has" : can(n) ? " can" : "") + (sel === n.id ? " sel" : "") + "' data-n='" + n.id + "' style='left:" + x + "px;top:" + y + "px;" + (has ? "background:" + shade(w.color) + ";border-color:" + w.color : "") + "'>" + n.name + "<i>" + (has ? "learned" : n.cost + " &#9733;") + "</i></div>"; });
+    $("tree").style.width = mw + "px"; $("tree").style.height = mh + "px"; $("tree").innerHTML = "<svg width='" + mw + "' height='" + mh + "' fill='none' stroke-width='3'>" + sv + "</svg>" + h;
+  }
+  function shade(c) { var v = parseInt(c.slice(1), 16), k = 0.45; return "rgb(" + [v >> 16, v >> 8 & 255, v & 255].map(function (q) { return Math.round(q * k); }).join() + ")"; }
+  function side() {
+    var n = sel && all[sel], h = "", a = stats(), b = n && !S.has[n.id] ? stats(n) : a, q = F.KINDS[S.arm];
+    if (n) { h += "<h2>" + n.name + "</h2><p>" + n.desc.replace(/^ULT: /, "") + "</p>"; if (n.arm && n.arm !== q.id) h += "<p class='dim'>Counts only with a " + F.KINDS.filter(function (k) { return k.id === n.arm; })[0].name.toLowerCase() + " in hand.</p>"; h += "<div class='b go" + (can(n) ? "" : " off") + "' id='learn'>" + (S.has[n.id] ? "Learned" : !open(n) ? "Needs " + all[n.after].name : points() < n.cost ? "Needs " + n.cost + " points" : "Learn (" + n.cost + ")") + "</div>"; } else h += "<h2>" + W[S.way].name.split(" · ")[0] + "</h2><p>" + W[S.way].style + "</p><p class='dim'>Tap a skill to read it.</p>";
+    h += "<div class='b' id='arm' style='margin:6px 0'>With a steel " + q.name.toLowerCase() + " &#8635;</div>"; Object.keys(a).forEach(function (k) { var up = Math.abs(b[k] - a[k]) > 0.05; h += "<div class='st'><span>" + k + "</span><b>" + num(k, a[k]) + (up ? " <span class='up'>&rarr; " + num(k, b[k]) + "</span>" : "") + "</b></div>"; }); $("side").innerHTML = h;
+  }
+  function draw() { $("lvl").textContent = "Level " + S.level; var p = points(); $("pts").textContent = p + (p === 1 ? " point" : " points"); $("back").classList.toggle("off", !spent()); $("ways").innerHTML = W.map(function (w, i) { return "<span class='b" + (i === S.way ? " on" : "") + "' data-w='" + i + "' style='" + (i === S.way ? "background:" + shade(w.color) + ";border-color:" + w.color : "") + "'>" + w.name.split(" · ")[0].replace("Master-at-Arms", "Weapons") + "</span>"; }).join(""); tree(); side(); }
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-l],[data-w],[data-n],#learn,#arm,#back"); if (!t) return; var d = t.dataset;
+    if (d.l) { S.level = Math.max(1, Math.min(40, S.level + +d.l)); if (points() < 0) S.level -= +d.l; } else if (d.w) { S.way = +d.w; sel = null; $("main").scrollLeft = $("main").scrollTop = 0; } else if (d.n) sel = d.n; else if (t.id === "learn") { if (sel && can(all[sel])) S.has[sel] = 1; } else if (t.id === "arm") { do S.arm = (S.arm + 1) % F.KINDS.length; while (["sword", "longsword", "hammer", "bow"].indexOf(F.KINDS[S.arm].id) < 0); } else if (t.id === "back") S.has = {};
+    save(); draw(); });
+  draw(); window.GAME = { S: S, all: all, points: points, stats: stats };
+})();

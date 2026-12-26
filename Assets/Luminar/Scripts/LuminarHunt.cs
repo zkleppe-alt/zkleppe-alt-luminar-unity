@@ -105,7 +105,7 @@ public sealed class LuminarHunt : MonoBehaviour
         if (press && cool <= 0f) { if (Arrows <= 0) LuminarJournal.Toast("Your quiver is empty. Pick up shafts, or buy a sheaf at an inn or a store."); else { holding = true; held = 0f; if (zoom < 0.2f && orbit != null) orbit.Level(); LuminarHuntSound.Play("draw", 0.5f); } }
         if (holding && (!can || ease)) { holding = false; held = 0f; }
         else if (holding && !hold) { holding = false; if (held >= 0.22f) Loose(); held = 0f; }
-        if (holding) { held += dt; Draw = 1f - Mathf.Pow(1f - Mathf.Min(1f, held / (float)R.Full), 1.7f); } else Draw *= Mathf.Exp(-18f * dt);
+        if (holding) { held += dt / (1f - Mathf.Min(0.5f, LuminarSkills.Sum(b => b.drawK))); Draw = 1f - Mathf.Pow(1f - Mathf.Min(1f, held / (float)R.Full), 1.7f); } else Draw *= Mathf.Exp(-18f * dt);
         zoom = Mathf.MoveTowards(Mathf.Lerp(zoom, holding || cool > 0.35f ? 1f : 0f, 1f - Mathf.Exp(-(holding ? 9f : 5f) * dt)), holding || cool > 0.35f ? 1f : 0f, 0.02f * dt * 60f);
         if (orbit != null) { orbit.aim = zoom; orbit.pull = Mathf.Clamp01(held / (float)R.Full); float past = held - (float)R.Full, s = zoom * (past > 0f && past < 3f ? 0.07f : 0.16f + Mathf.Clamp(past - 3f, 0f, 3f) * 0.14f) * (knight.Crouching ? 0.6f : 1f) * LuminarMeals.Steady, T = Time.time; orbit.sway = new Vector2(Mathf.Sin(T * 1.3f) + Mathf.Sin(T * 2.9f) * 0.4f, Mathf.Cos(T * 1.05f) + Mathf.Sin(T * 3.3f) * 0.3f) * s; orbit.slow = onGame ? 0.55f : 1f; }
 
@@ -131,21 +131,24 @@ public sealed class LuminarHunt : MonoBehaviour
         return m;
     }
     static bool Alive(LuminarClaw c) => c != null && c.isActiveAndEnabled && c.Health != null && c.Health.Alive;
+    readonly Dictionary<R.Arrow, LuminarClaw> through = new Dictionary<R.Arrow, LuminarClaw>();
     readonly Dictionary<R.Arrow, float> power = new Dictionary<R.Arrow, float>();
     void Loose()
     {
         var m = Mark(); Vector3 from = bow.go.transform.position; float draw = Mathf.Clamp(held / (float)R.Full, 0.2f, 1f); if (new Vector2((float)m.x - from.x, (float)m.z - from.z).magnitude < 0.8f) { Vector3 f = AimDirection; m.x = from.x + f.x * 20f; m.y = from.y + f.y * 20f; m.z = from.z + f.z * 20f; }
         var a = wood.Loose(from.x, from.y, from.z, m.x, m.y, m.z, draw, BowPower); shafts.Add(new Shaft { a = a, go = LuminarHuntArt.Put("Arrow", null, LuminarHuntArt.ArrowMesh()) }); power[a] = 0.7f + 0.6f * draw; LuminarGear.Add("arrow", -1); cool = 0.75f; Draw = 0f; if (orbit != null) orbit.Kick(-0.7f); LuminarHuntSound.Play("loose", 0.5f + 0.3f * draw);
-        if (shafts.Count > 24) { Destroy(shafts[0].go); wood.arrows.Remove(shafts[0].a); power.Remove(shafts[0].a); shafts.RemoveAt(0); }
+        if (shafts.Count > 24) { Destroy(shafts[0].go); wood.arrows.Remove(shafts[0].a); power.Remove(shafts[0].a); through.Remove(shafts[0].a); shafts.RemoveAt(0); }
     }
     bool StrikeOther(R.Arrow a, double qx, double qy, double qz)   // demons, and anything solid
     {
         Vector3 p = new Vector3((float)a.x, (float)a.y, (float)a.z), q = new Vector3((float)qx, (float)qy, (float)qz), d = q - p; float len = d.magnitude; if (len < 1e-5f) return false; d /= len;
         foreach (var c in LuminarClaw.Live)
         {
-            if (!Alive(c)) continue; Vector3 mid = c.transform.position + Vector3.up * 0.9f; float s = Mathf.Clamp(Vector3.Dot(mid - p, d), 0f, len); Vector3 off = p + d * s - mid; off.y *= 0.6f; if (off.magnitude > 0.62f) continue;
-            int dmg = Mathf.Max(1, Mathf.RoundToInt(knight.attack * (power.TryGetValue(a, out float w) ? w : 1f)) + Random.Range(-2, 3)); bool crit = Random.value < 0.06f + LuminarGear.Crit + LuminarMeals.Crit; if (crit) dmg = Mathf.RoundToInt(dmg * 1.8f);
-            LuminarFx.Pop(c.gameObject, dmg.ToString(), LuminarFx.Damage, true); c.ReceiveSword(dmg); LuminarHuntSound.Play("hit"); a.gone = true; return true;
+            if (!Alive(c) || (through.TryGetValue(a, out var past) && past == c)) continue; Vector3 mid = c.transform.position + Vector3.up * 0.9f; float s = Mathf.Clamp(Vector3.Dot(mid - p, d), 0f, len); Vector3 off = p + d * s - mid; off.y *= 0.6f; if (off.magnitude > 0.62f) continue;
+            int dmg = Mathf.Max(1, Mathf.RoundToInt(knight.attack * (power.TryGetValue(a, out float w) ? w : 1f) * (knight.Zeal(false) + LuminarKnight.Mark(c.Health, 1))) + Random.Range(-2, 3)); bool crit = Random.value < 0.06f + LuminarSkills.Sum(b => b.crit) + LuminarGear.Crit + LuminarMeals.Crit; if (crit) dmg = Mathf.RoundToInt(dmg * 1.8f);
+            LuminarFx.Pop(c.gameObject, dmg.ToString(), LuminarFx.Damage, true); c.ReceiveSword(dmg); LuminarHuntSound.Play("hit"); if (Random.value < LuminarSkills.Sum(b => b.arrowSave)) LuminarGear.Add("arrow", 1);   // Waste Not
+            if (!through.ContainsKey(a) && LuminarSkills.Sum(b => b.pierce) > 0f) { through[a] = c; continue; }   // Master of the Bow: on through the first
+            a.gone = true; return true;
         }
         float best = float.MaxValue; foreach (var h in Physics.RaycastAll(p, d, len, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) if (h.collider != null && !h.collider.transform.IsChildOf(transform) && h.distance < best) best = h.distance;
         if (best == float.MaxValue) return false; a.x = p.x + d.x * best; a.y = p.y + d.y * best; a.z = p.z + d.z * best; a.wood = a.y > GroundAt(a.x, a.z) + 0.15; return true;

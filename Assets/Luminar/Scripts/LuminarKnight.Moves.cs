@@ -839,13 +839,17 @@ public sealed partial class LuminarKnight
         if (!string.IsNullOrEmpty(say)) { feedback = say; LuminarFx.Pop(gameObject, say, LuminarFx.Gold, false); }
         float mend = LuminarSkills.Sum(b => b.mend);
         if (mend > 0f) { int healed = Health.Heal(Mathf.Max(1, Mathf.RoundToInt(Health.maxHP * mend))); if (healed > 0) LuminarFx.Pop(gameObject, $"+{healed}", LuminarFx.Heal, false); }
-        float burst = LuminarSkills.Sum(b => b.burst);
-        if (burst > 0f)
+        Burst(LuminarSkills.Sum(b => b.burst));
+    }
+    // the Holy Burst: light on every foe near him
+    void Burst(float burst)
+    {
+        if (burst <= 0f) return; float wide = 3.2f * (1f + LuminarSkills.Sum(b => b.burstR)); bool reel = LuminarSkills.Sum(b => b.burstReel) > 0f;
         {
             int hurt = Mathf.Max(1, Mathf.RoundToInt(attack * 0.5f * burst));
             foreach (var c in new System.Collections.Generic.List<LuminarClaw>(LuminarClaw.Live))
-                if (c != null && c.Health != null && c.Health.Alive && Vector3.Distance(c.transform.position, transform.position) < 3.2f)
-                { LuminarFx.Pop(c.gameObject, hurt.ToString(), LuminarFx.Damage, true); c.ReceiveSword(hurt); }
+                if (c != null && c.Health != null && c.Health.Alive && Vector3.Distance(c.transform.position, transform.position) < wide)
+                { LuminarFx.Pop(c.gameObject, hurt.ToString(), LuminarFx.Damage, true); c.ReceiveSword(hurt); if (reel) c.Stagger(); }
         }
     }
 
