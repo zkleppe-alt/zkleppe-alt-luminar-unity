@@ -17,7 +17,7 @@
   function crest(id) { return D.CRESTS.filter(function (c) { return c.id === id; })[0]; }
   function strip(f) { if (f) scene.remove(f.K.root, f.S, f.H, f.trail); }
   function wire(f) { f.onStep = function (p) { bits.dust(p.x, 0.08, p.z, 0.5); if (mode === "play") DS.play("step", 0.22); }; f.K.onLand = function () { DS.play("fall", 0.9); bits.dust(this.F.p.x, 0.15, this.F.p.z, 2.0); bits.dust(this.F.p.x, 0.15, this.F.p.z, 1.6); C.shake = 0.5; }; f.onDrop = function () { DS.play("clash", 0.3, 0.8); }; return f; }
-  function dressMe() { var c = colours(); strip(me); me = wire(new V.Fighter(scene, c.a, c.b, D.SWORDS[S.sword], D.CRESTS[S.crest])); me.tint = [0.75, 0.9, 1]; }
+  function dressMe() { var c = colours(); strip(me); me = wire(new V.Fighter(scene, c.a, c.b, D.SWORDS[S.sword], D.CRESTS[S.crest])); me.tint = [0.75, 0.9, 1]; window.DRESS.me(me.K, c !== window.JOUST.CLOTHS[0]); }
   var STEEL = [0, 0, 2, 1, 3]; function dressHim(i) { if (his === i) return; his = i; var f = foeOf(i); strip(him); him = wire(new V.Fighter(scene, f.col, f.second, D.SWORDS[i === 9 ? (TR.final ? 3 : 0) : STEEL[i]], crest(f.crest))); him.tint = [1, 0.55, 0.35]; }
 
   // ── a bout ──
@@ -106,7 +106,7 @@
   }
   function draw(real) {
     T += real; var dt = real * slow, f = ph === "fight" && B; if (mode === "play") { spin += (sin(T * 0.23) * 0.22 - spin) * real * 0.4; if (ph !== "after") A += spin * dt * (ph === "ready" ? 0.3 : 1); var m = B.me, want = m.st === "step" ? 0.85 : 0; back += (want - back) * (1 - Math.exp(-(m.st === "step" ? 13 : 5) * dt)); place(); }
-    if (me) { me.pose(dt, T, mode === "play" ? B.me : null, mode === "menu" ? "" : ph === "ready" && pt < 1.5 && B.round === 1 ? "salute" : ph === "after" && B.over && B.won && pt > 1.3 ? "cheer" : ""); sh1.position.set(me.pos.x, 0.02, me.pos.z); } var hv = him && mode === "play"; sh2.visible = !!hv; if (hv) { him.pose(dt, T, B.him, ph === "ready" && pt < 1.5 && B.round === 1 ? "salute" : ph === "after" && B.over && !B.won && pt > 1.3 ? "cheer" : ""); sh2.position.set(him.K.F ? him.K.F.p.x : him.pos.x, 0.02, him.K.F ? him.K.F.p.z : him.pos.z); }
+    if (me) { me.pose(dt, T, mode === "play" ? B.me : null, mode === "menu" ? "" : ph === "ready" && pt < 1.5 && B.round === 1 ? "salute" : ph === "after" && B.over && B.won && pt > 1.3 ? "cheer" : ""); window.DRESS.tick(me.K, T, dt); sh1.position.set(me.pos.x, 0.02, me.pos.z); } var hv = him && mode === "play"; sh2.visible = !!hv; if (hv) { him.pose(dt, T, B.him, ph === "ready" && pt < 1.5 && B.round === 1 ? "salute" : ph === "after" && B.over && !B.won && pt > 1.3 ? "cheer" : ""); sh2.position.set(him.K.F ? him.K.F.p.x : him.pos.x, 0.02, him.K.F ? him.K.F.p.z : him.pos.z); }
     bits.tick(dt); sparks.tick(dt); cheer *= Math.exp(-0.7 * real); crowd.t.value = T; crowd.c.value += (clamp(cheer + (f ? 0.08 : 0), 0, 1) - crowd.c.value) * Math.min(1, real * 5); camera(dt, real); hurt *= Math.exp(-4 * real); $("hurt").style.opacity = hurt * 0.6;
     DS.level("murmur", 0.28 + 0.4 * crowd.c.value); DS.level("steel-and-courtesy", mode === "menu" ? 0.26 : ph === "fight" ? 0.30 : 0.18, 0.35);
     if (tipT > 0 && (tipT -= real) <= 0) $("tip").style.display = "none"; if (callT > 0 && (callT -= real) <= 0) $("call").style.opacity = 0;
