@@ -257,4 +257,5 @@ if __name__=='__main__':
         if k in CAPED|{'guardian','winter'}: b=as9('back',F['back'],True); o=F['front']; F['front']=as9('front',o,False); r=int(o[3]-1.215/o[4])
         if k in('guardian','winter'): a,m=F['front'][0].copy(),F['front'][1].copy(); a[r:]=o[0][r:]; m[r:]=o[1][r:]; F['front']=(a,m,*o[2:])   # below his belt, the picture without the pelt
         if k in CAPED|{'guardian','winter'}: F['back' if k in CAPED else 'hback']=b
-        J,atlas=make(i,F); cv2.imwrite(f'{out}/{k}.jpg',atlas,[1,90]); open(f'{out}/{k}.bin','wb').write(J)
+        J,atlas=make(i,F); jpg=cv2.imencode('.jpg',atlas,[1,90])[1].tobytes()   # as scripts: the page he tries things on won't hand over other kinds of file
+        for n,b in (('shape',J),('paint',jpg)): open(f'{out}/{k}_{n}.js','w').write(f'(window.WRAP9=window.WRAP9||{{}})["{k}_{n}"]="{base64.b64encode(b).decode()}";\n')
