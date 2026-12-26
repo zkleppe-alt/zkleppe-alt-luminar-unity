@@ -210,6 +210,7 @@ public sealed class LuminarHunt : MonoBehaviour
     }
     void LateUpdate() { if (bow == null) return; if (bow.go.activeSelf != Out) bow.go.SetActive(Out); if (Out && (rig == null || rig.handL == null)) bow.go.transform.SetPositionAndRotation(transform.position + Vector3.up * 1.4f + transform.forward * 0.6f, Quaternion.LookRotation(AimDirection)); }
     // LuminarRig puts it in his hand once his arms are where they'll be this frame
+    public Transform BowAt => bow != null && bow.go != null ? bow.go.transform : null;
     public void Hold(Vector3 at, Quaternion turn) { if (bow == null) return; bow.go.transform.SetPositionAndRotation(at, turn); bow.Set(Draw, Arrows > 0 && !Between && zoom > 0.4f); }
     public float NockBack => -0.17f - Draw * 0.50f;
 

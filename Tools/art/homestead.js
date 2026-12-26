@@ -6,7 +6,7 @@
 // piece has besides its mesh (lights, where the sails turn, the animals' joints).
 const fs = require("fs"), path = require("path"), root = path.join(__dirname, "../..");
 global.window = global; global.THREE = require(process.env.THREE_JS || "three"); global.document = { createElement: () => ({ getContext: () => new Proxy({}, { get: () => () => ({ addColorStop() { }, data: [] }) }) }) };
-const load = f => (0, eval)(fs.readFileSync(path.join(root, f), "utf8")); load("Web/homestead/rules.js"); load("Web/hunt/beasts.js"); load("Web/homestead/look.js"); load("Web/homestead/home.js"); load("Web/homestead/rooms.js"); load("Web/forge/rules.js"); load("Web/forge/arms.js");
+const load = f => (0, eval)(fs.readFileSync(path.join(root, f), "utf8")); load("Web/homestead/rules.js"); load("Web/hunt/beasts.js"); load("Web/homestead/look.js"); load("Web/homestead/home.js"); load("Web/homestead/rooms.js"); load("Web/forge/rules.js"); load("Web/forge/arms.js"); load("Web/forge/moves.js");
 const AR = global.ARMS; const H = global.HOMESTEAD, L = global.HL, V = global.HV, meshes = [], info = { pieces: [], beasts: [] };
 function put(name, g) {
   if (!g.attributes) g = V.glue(g); const p = g.attributes.position.array, n = g.attributes.normal.array, c = g.attributes.color.array, ix = g.index ? Array.from(g.index.array) : Array.from({ length: p.length / 3 }, (_, i) => i), seen = new Map(), P = [], N = [], C = [], T = []; let lim = 0.01; for (const v of p) lim = Math.max(lim, Math.abs(v));
@@ -40,3 +40,5 @@ write("Assets/Luminar/Resources/Homestead/pieces.bytes", info);
 // the forge's weapons (Web/forge/arms.js): arm:<kind>:<b blade or head, g guard, w wrap, p pommel>:<shape>:<metal, or plain 0 / decorated 1>
 for (const k of global.FORGE.KINDS) for (let s = 0; s < 3; s++) for (const [w, m] of [["b", 5], ["g", 2], ["w", 2], ["p", 2]]) { if (w === "w" && s) continue; for (let v = 0; v < m; v++) put(`arm:${k.id}:${w}:${s}:${v}`, AR.part(k.id, w, v, s)); }
 write("Assets/Luminar/Resources/Forge/arms.bytes", { pieces: [], beasts: [] });
+// and how each kind is carried and swung (Web/forge/moves.js)
+{ const M = global.FMOVES, seven = a => a.concat(Array(7 - a.length).fill(0)); fs.writeFileSync(path.join(root, "Assets/Luminar/Resources/Forge/moves.json"), JSON.stringify({ kinds: Object.keys(M.M).map(k => { const m = M.M[k]; return { id: k, heft: m.heft, slide: m.slide || 0, rest: m.rest, blows: Object.keys(m.blows).map(b => Object.assign({ id: b }, m.blows[b])) }; }), ward: seven(M.WARD.two) }, null, 1)); }

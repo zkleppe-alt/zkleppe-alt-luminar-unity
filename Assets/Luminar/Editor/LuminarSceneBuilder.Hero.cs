@@ -139,8 +139,10 @@ public static partial class LuminarSceneBuilder
         rig.chest.position = W("hips") + up * 0.28f * S;
         rig.neck.position = W("head") - up * 0.06f * S;
         rig.head.position = W("head");
-        rig.armL.position = W("shL"); rig.foreL.position = W("elL"); rig.handL.position = W("handL");
-        rig.armR.position = W("shR"); rig.foreR.position = W("elR"); rig.handR.position = W("handR");
+        // the arms' joints where his arms really are (the browser's lay 11 cm lower, so what he held was never quite in his hand)
+        Vector3 At(string bone, string piv) { foreach (var q in d.bones) if (q.name == bone) return root.TransformPoint(q.p); return W(piv); }
+        rig.armL.position = At("upperarm_l", "shL"); rig.foreL.position = At("lowerarm_l", "elL"); rig.handL.position = At("hand_l", "handL");
+        rig.armR.position = At("upperarm_r", "shR"); rig.foreR.position = At("lowerarm_r", "elR"); rig.handR.position = At("hand_r", "handR");
         rig.thighL.position = W("hipL"); rig.shinL.position = W("kneeL"); rig.footL.position = W("kneeL") - up * 0.37f * S;
         rig.thighR.position = W("hipR"); rig.shinR.position = W("kneeR"); rig.footR.position = W("kneeR") - up * 0.37f * S;
         if (rig.cape != null) rig.cape.position = W("cape");
@@ -197,6 +199,7 @@ public static partial class LuminarSceneBuilder
         int k = 0;
         foreach (HMesh h in d.meshes)
         {
+            if (h.kind != "skin" && (h.piv == "handL" || h.piv == "handR")) { k++; continue; }   // an older model's small gloves, hidden inside the gauntlets: they showed whenever he held anything
             var go = new GameObject($"Hero {k++} {h.part}{(h.piv == "shield" || h.piv == "shieldMount" ? " (shield)" : "")}");   // (the rig puts the shield by for a two-handed weapon)
             go.transform.SetParent(root, false);   // its points are in the knight's own space ...
             if (h.kind == "skin")

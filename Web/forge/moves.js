@@ -1,5 +1,5 @@
 // How each kind of weapon is carried and swung. Unity has the same numbers (Tools/art/homestead.js writes them to Resources/Forge/moves.json)
-// and the same sums (Assets/Luminar/Forge/LuminarMoves.cs).
+// and the same sums (Assets/Luminar/Forge/LuminarSwing.cs).
 //   A POSE   where the middle of his right fist is and which way the weapon points from it, in his own space (x his left, y up, z before
 //            him, metres), and for two hands how far up the weapon the left one holds: [x, y, z, dx, dy, dz, left].
 //   A BLOW   drawn back, landing, and through; turn: the axis its edge swings about; side: which way his body winds (+ his right).

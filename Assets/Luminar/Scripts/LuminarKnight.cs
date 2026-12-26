@@ -37,7 +37,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
     float HitAt => blow.at * pace; float SwingTime => blow.swing * pace; float Reach => blow.reach * LuminarScale.Tile * stretch; float ArcHalf => blow.arc;
     float pace = 1f, stretch = 1f, renewUntil = -9f, aegisUntil = -9f; int flowing, landed;   // his skills: quicker swings, a longer reach; Strength Renewed, Strong Tower; blows in a row, and blows in all
     ForgeClass InHand => forgeLoadout != null ? forgeLoadout.Kind : ForgeClass.Sword;
-    public float SecondGrip => LuminarForgeRules.Kinds[(int)InHand].second;
+    public string WeaponId => LuminarForgeRules.Kinds[(int)InHand].id; public bool Met { get; private set; }   // Met: this blow has struck something (it checks on it)
     public bool TwoHanded => LuminarForgeRules.TwoHanded(InHand);
     public bool Charging => charge >= 0f && swingLeft > 0f; public float Charged => charge; public string BlowId => blow.id; public float BlowAt => HitAt; public float BlowTime => swingLeft > 0f ? SwingTime - swingLeft : -1f; public float BlowSwing => SwingTime; public bool MoreToCome => bufferUntil > Time.time;
     const float DodgeTime = 9f / 60f, DodgeCooldown = 32f / 60f; // combat.js
@@ -139,7 +139,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
         if (bowOut) swing = false;
         if (Carried != null) { if (swing) Throw(wish); swing = false; }   // hands full: the strike button throws it
         if (swing && swingLeft <= SwingTime * 0.6f) bufferUntil = now + 20f / 60f;
-        if (swingLeft <= 0f && dodgeLeft <= 0f && bufferUntil > now) { if (now - chainAt > LuminarForgeRules.Gap) chain = 0; blow = LuminarForgeRules.Next(InHand, chain++); power = blow.power * (blow.id == "cleave" ? 1f + LuminarSkills.Sum(b => b.cleaveK) : 1f); pace = 1f - Mathf.Min(0.4f, LuminarSkills.Sum(b => b.swingK)); stretch = 1f + LuminarSkills.Sum(b => b.reachK); charge = -1f; full = false; swingLeft = SwingTime; hitPending = true; bufferUntil = 0f; }
+        if (swingLeft <= 0f && dodgeLeft <= 0f && bufferUntil > now) { if (now - chainAt > LuminarForgeRules.Gap) chain = 0; blow = LuminarForgeRules.Next(InHand, chain++); power = blow.power * (blow.id == "cleave" ? 1f + LuminarSkills.Sum(b => b.cleaveK) : 1f); pace = 1f - Mathf.Min(0.4f, LuminarSkills.Sum(b => b.swingK)); stretch = 1f + LuminarSkills.Sum(b => b.reachK); charge = -1f; full = false; Met = false; swingLeft = SwingTime; hitPending = true; bufferUntil = 0f; }
         if (swingLeft > 0f) { chainAt = now; HeldBlow(k, m, g, guarding, dt); }
 
         // core.js walking uses the chapel speed and actor scale; combat.js slows guard and a swing.
@@ -196,7 +196,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
         if (charge < 0f) { if (down && SwingTime - swingLeft >= h.least) charge = 0f; return; }
         if (guard) { charge = -1f; swingLeft = 0f; hitPending = false; bufferUntil = 0f; return; }
         charge += dt * (1f + LuminarSkills.Sum(b => b.chargeK)); bufferUntil = 0f; if (down && charge < 4f) return;
-        float held = charge + h.least; full = held >= h.most; blow = h; power = LuminarForgeRules.Charge(h, held) * (1f + LuminarSkills.Sum(b => b.heavyK)); charge = -1f; chain = 0; swingLeft = SwingTime;   // + Whirlwind
+        float held = charge + h.least; full = held >= h.most; blow = h; power = LuminarForgeRules.Charge(h, held) * (1f + LuminarSkills.Sum(b => b.heavyK)); charge = -1f; chain = 0; Met = false; swingLeft = SwingTime;   // + Whirlwind
     }
 
     void DrinkPotion()
@@ -277,7 +277,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
         bool crit = punishReady || Random.value < chance || (landed % 5 == 4 && LuminarSkills.Sum(b => b.fifth) > 0f);   // base crit + Keen Edge, Battle Fury...
         if (crit) damage = Mathf.RoundToInt(damage * (1.8f + LuminarSkills.Sum(b => b.critMult)));
         if (counterReady) damage = Mathf.RoundToInt(damage * (1f + LuminarSkills.Sum(b => b.counter)));   // Counter, after a parry
-        punishReady = counterReady = false;
+        punishReady = counterReady = false; Met = true;
         if (landed % 3 == 2) damage = Mathf.RoundToInt(damage * (1f + LuminarSkills.Sum(b => b.third)));   // Master of the Sword
         landed++; flowing = Mathf.Min(5, flowing + 1); if (landed % 5 == 0) Burst(LuminarSkills.Sum(b => b.radiant));   // Flow; Radiant Blade
         if (straw != null) { straw.Struck(damage, transform.forward); feedback = $"The straw man: {damage}"; return; }

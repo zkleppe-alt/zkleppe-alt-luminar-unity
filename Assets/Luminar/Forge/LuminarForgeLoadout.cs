@@ -14,7 +14,7 @@ public sealed class LuminarForgeLoadout : MonoBehaviour
     public static LuminarForgeLoadout Main { get; private set; }
     LuminarKnight knight; LuminarForgeStock stock; GameObject shape; string shown = ""; LuminarRig rig;
 
-    void Awake() { Main = this; knight = GetComponent<LuminarKnight>(); LuminarGame.Applied += Again; }
+    void Awake() { Main = this; knight = GetComponent<LuminarKnight>(); LuminarGame.Applied += Again; if (GetComponent<LuminarGrip>() == null) gameObject.AddComponent<LuminarGrip>(); }
     void Start() => LuminarLightStone.Wake(GetComponent<LuminarInteractor>());   // the fallen stars, and the veins in the mines
     void OnDestroy() { if (Main == this) Main = null; LuminarGame.Applied -= Again; }
     void Again() { stock = null; }   // a save was put on: read it afresh (his numbers are worked out again just after)

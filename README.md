@@ -1470,6 +1470,15 @@ is `Web/homestead`; adding `?forge` to its address starts beside a finished smit
 - **Longsword:** both hands, the shield put by. Three cuts in a row (sweep, return, cleave); hold the strike button to raise the blade and let
   go for a great cut, and held to its full, what it strikes reels. The skill Whirlwind (+25% to charged blows) now does something. Guarding
   with it lets more through than a shield (22%, not 10%), and gives a little longer to parry. Roll or guard to let the blade down.
+- **His hands** (`LuminarGrip`): his fists close on the grip and the weapon lies through them, worked out on the hands you see. (Before, it hung
+  from the rig's own hand joint, 11 cm below them, and an older model's small gloves were hidden in the gauntlets and showed through: both gone.)
+  Where an arm can't reach, the weapon comes to him, so no hand leaves the grip. The bow as well.
+- **Weight** (`LuminarSwing`, from `Web/forge/moves.js`): each kind has a *heft*. A light weapon starts at once, led by the arm, and is back
+  soon. A heavy one takes a long pull back and hangs there; hips and shoulders lead and its head trails the hands; it checks on what it
+  strikes, carries on past, takes his knees with it, and is slow to return. Each is carried its own way too: sword low and forward, axe at the
+  hip, mace up by the shoulder, longsword out before him, hammer across his body.
+- **Speeds** sit about where Skyrim's do (sword 1, axe 0.9, mace 0.8, greatsword 0.7, warhammer 0.6). Zak: the axe is the light one-handed
+  weapon and the mace the heavy one, so their hits have changed places from the plan: axe 15, mace 17.
 - **Power:** each blow multiplies the whole hit, level and skills too, so slow weapons keep pace as he grows. Metal matters less and less:
   light stone is 16% better than iron at level 1 and 2% at level 20. Sword and longsword stay within a few percent from level 6 on.
 - **Bought and given weapons** go by the same rule (`ARMS` in `Tools/story/export_gear.py`): Short Sword 0.96, Iron Sword 1.00, War Hammer a

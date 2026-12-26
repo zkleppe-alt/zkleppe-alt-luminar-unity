@@ -1,0 +1,80 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+// The knight's hands on what he holds: his fists close on the grip, the weapon lies through them, and his arms bend to it. It works on the
+// bones you see (LuminarBody), after they have taken their pose from the rig: the rig's own hand joints lie 11 cm lower than the hands do,
+// so a thing hung from them never sat in his palm. Where an arm can't stretch so far the weapon comes to him; no hand leaves the grip.
+// LuminarForgeLoadout puts it on him. The same sums as the phone's (Web/forge/bench.js).
+[DefaultExecutionOrder(60)]
+public sealed class LuminarGrip : MonoBehaviour
+{
+    sealed class Arm { public Transform up, low, hand; public Quaternion rest; public float side; }   // rest: how the hand's bone is turned when he stands with his arms down; side: -1 right, 1 left
+    static readonly Vector3 Palm = new Vector3(0.032f, -0.074f, 0.022f);   // from his wrist to the middle of his fist: inward, down, toward the thumb
+    LuminarKnight knight; LuminarRig rig; LuminarBody body; Arm right, left; bool ready, posed, wasTwo; Vector3 swordAt; Quaternion swordTurn; Renderer[] shield;
+    readonly float[] grip = new float[7], from = new float[7], home = new float[7]; string kindWas = "", blowWas = ""; float timeWas = -1f, speed; Vector3 turnOn = Vector3.right, last;
+
+    void Awake() { knight = GetComponent<LuminarKnight>(); last = transform.position; }
+    bool Ready()
+    {
+        if (ready) return true; if (rig == null) rig = GetComponentInChildren<LuminarRig>(); if (rig == null || rig.sword == null || rig.handR == null || rig.handL == null) return false; body = GetComponentInChildren<LuminarBody>();
+        Arm Make(string n, float s, Transform u, Transform l, Transform h) { int a = Find("upperarm_" + n), b = Find("lowerarm_" + n), c = Find("hand_" + n); return a >= 0 && b >= 0 && c >= 0 ? new Arm { up = body.bones[a], low = body.bones[b], hand = body.bones[c], rest = body.offsets[c], side = s } : new Arm { up = u, low = l, hand = h, rest = Quaternion.identity, side = s }; }
+        right = Make("r", -1f, rig.armR, rig.foreR, rig.handR); left = Make("l", 1f, rig.armL, rig.foreL, rig.handL); swordAt = rig.sword.transform.localPosition; swordTurn = rig.sword.transform.localRotation;
+        shield = rig.foreL == null ? new Renderer[0] : Array.FindAll(rig.foreL.GetComponentsInChildren<Renderer>(true), r => r.name.IndexOf("shield", StringComparison.OrdinalIgnoreCase) >= 0); return ready = true;
+    }
+    int Find(string bone) => body == null || body.bones == null || body.offsets == null ? -1 : Array.FindIndex(body.bones, b => b != null && b.name == bone);
+    Vector3 W(float x, float y, float z) => transform.TransformDirection(new Vector3(-x, y, z));   // his left is Unity's -x
+
+    void LateUpdate()
+    {
+        if (!Ready()) return; float dt = Mathf.Max(Time.deltaTime, 1e-4f); Vector3 v = (transform.position - last) / dt; last = transform.position; v.y = 0f; speed = Mathf.Lerp(speed, Mathf.Min(v.magnitude, 12f), 1f - Mathf.Exp(-10f * dt));
+        bool two = knight.TwoHanded; if (two != wasTwo) { wasTwo = two; foreach (var r in shield) if (r != null) r.forceRenderingOff = two; }   // no arm for the shield
+        if (knight.Hunt != null && knight.Hunt.Out && !knight.Traversing) { Rest(); BowHands(); return; }
+        var kind = LuminarSwing.Of(knight.WeaponId); bool on = kind != null && rig.sword.activeInHierarchy && !knight.Traversing && !knight.Vaulting && knight.RollT < 0f && !knight.IsSliding && knight.Move == LuminarKnight.Moves.Free;
+        if (!on) { Rest(); return; }
+        if (!posed || kindWas != kind.id) { posed = true; kindWas = kind.id; kind.rest.CopyTo(grip, 0); timeWas = -1f; blowWas = ""; }
+        float h = kind.heft, u = knight.BlowTime, at = knight.BlowAt; kind.rest.CopyTo(home, 0); Vector3 turn = Vector3.right;
+        if (speed > 0.3f) { float run = Mathf.Clamp01(speed / 4f), s = Time.time * (6f + speed * 1.3f); home[1] += ((0.012f + 0.014f * h) * Mathf.Sin(s) - 0.03f) * run; home[0] += 0.012f * run * Mathf.Sin(s * 0.5f); }
+        if (u >= 0f)
+        {
+            var b = kind.Of(knight.Charging ? "great" : knight.BlowId); turn = b.Turn; if (u < timeWas || timeWas < 0f || blowWas != knight.BlowId) { grip.CopyTo(from, 0); blowWas = knight.BlowId; }
+            if (knight.Charging) Ease(b.back, 1f - Mathf.Exp(-10f * dt));
+            else if (!LuminarSwing.Pose(grip, b, h, u, at, from, knight.Met, knight.BlowId == "great")) Ease(knight.MoreToCome ? b.through : home, 1f - Mathf.Exp(-dt * (knight.MoreToCome ? 2f : 4.2f / Mathf.Max(0.12f, knight.BlowSwing - at - LuminarSwing.Past(h) - LuminarSwing.Stop(h)))));
+        }
+        else if (knight.Guarding && two) { var w = LuminarSwing.Ward; w.CopyTo(home, 0); home[6] = kind.rest[6]; Ease(home, 1f - Mathf.Exp(-18f * dt)); }
+        else Ease(home, 1f - Mathf.Exp(-(12f - 6f * h) * dt));
+        timeWas = u; turnOn = Vector3.Lerp(turnOn, turn, 1f - Mathf.Exp(-14f * dt));
+
+        Vector3 d0 = new Vector3(grip[3], grip[4], grip[5]), e0 = Vector3.Cross(turnOn, d0); if (e0.sqrMagnitude < 0.0001f) e0 = Vector3.forward; Vector3 d = W(d0.x, d0.y, d0.z).normalized, e = W(e0.x, e0.y, e0.z).normalized, g = transform.TransformPoint(new Vector3(-grip[0], grip[1] + rig.HipDrop * 0.6f, grip[2]));
+        Vector3 poleR = W(-0.62f, -0.72f, -0.25f + 0.9f * Mathf.Clamp01((grip[0] + 0.28f) / 0.3f)), poleL = W(0.62f, -0.6f, -0.25f + Mathf.Clamp01((0.3f - grip[0] - grip[3] * grip[6]) / 0.3f));
+        for (int n = 0; n < 4; n++)
+        {
+            Grab(right, g, d, poleR, two ? 0.95f : 0.6f); Vector3 off = Fist(right) - g; if (two) { Vector3 l = g + d * grip[6]; Grab(left, l, d, poleL, 0.95f); off += Fist(left) - l; } if (off.magnitude < 0.004f) break; g += off;
+        }
+        Close(right, 1f); if (two) Close(left, 1f); if (body != null) body.Pauldrons();
+        rig.sword.transform.SetPositionAndRotation(g + d * kind.slide, Quaternion.LookRotation(d, -e));   // the blade lies along its +z, the edge toward its -y
+    }
+    void Ease(float[] to, float u) { for (int i = 0; i < 7; i++) grip[i] += (to[i] - grip[i]) * u; }
+    void Rest() { if (posed && rig.sword != null) { rig.sword.transform.localPosition = swordAt; rig.sword.transform.localRotation = swordTurn; } posed = false; }
+
+    // the bow in his left fist, the string in his right fingers, where the rig worked out they should be
+    void BowHands()
+    {
+        var bow = knight.Hunt.BowAt; if (bow == null) return; Vector3 g = bow.position, up = bow.up; Grab(left, g, up, W(0.6f, -0.7f, -0.2f), 0.95f); Close(left, 1f); bow.position = Fist(left);
+        if (knight.Hunt.Aim > 0.02f) { Vector3 to = rig.Nock; LuminarRig.Reach(right.up, right.low, right.hand, Vector3.Lerp(right.hand.position, to - knight.Hunt.AimDirection * 0.09f, knight.Hunt.Aim), W(-0.9f, 0.1f, -0.3f)); Close(right, 0.55f); } if (body != null) body.Pauldrons();
+    }
+
+    Vector3 Fist(Arm a) => a.hand.position + a.hand.rotation * Quaternion.Inverse(a.rest) * Vector3.Scale(new Vector3(Palm.x * a.side, Palm.y, Palm.z), transform.lossyScale);
+    // one hand on it: the middle of the fist to `at`, the weapon through it along d, thumb toward its head. bend: how far his wrist will turn (radians)
+    void Grab(Arm a, Vector3 at, Vector3 d, Vector3 pole, float bend)
+    {
+        Vector3 fore = (at - a.up.position).normalized; Quaternion hand = Quaternion.identity;
+        for (int i = 0; i < 3; i++)
+        {
+            Vector3 f = fore - transform.up * 0.18f; f = (f - d * Vector3.Dot(f, d)).normalized; float t = Vector3.Angle(fore, f) * Mathf.Deg2Rad; if (t > 0.0001f) f = Vector3.Lerp(fore, f, Mathf.Min(1f, bend / t)).normalized;
+            hand = Quaternion.LookRotation((d - f * Vector3.Dot(d, f)).normalized, -f); LuminarRig.Reach(a.up, a.low, a.hand, at - hand * Vector3.Scale(new Vector3(Palm.x * a.side, Palm.y, Palm.z), transform.lossyScale), pole); fore = (a.hand.position - a.low.position).normalized;
+        }
+        a.hand.rotation = hand * a.rest;
+    }
+    void Close(Arm a, float u) { if (body != null) body.Fist(a.side < 0f, u); }
+}
