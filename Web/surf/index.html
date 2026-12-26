@@ -137,7 +137,7 @@
 <script src="sky.js?v=1"></script>
 <script src="road.js?v=1"></script>
 <script src="knight.js?v=6"></script>
-<script src="suit.js?v=1"></script><script src="body.js?v=1"></script>
+<script src="suit.js?v=1"></script><script src="body.js?v=2"></script>
 <script src="../forge/cloth.js?v=5"></script><script src="../forge/armour.js?v=12"></script><script src="../forge/wraps.js?v=16"></script>
 <script>
 (function () {
@@ -482,9 +482,9 @@
   var tipV = new THREE.Vector3(), tipW = new THREE.Vector3();
   function slay(dt, w) {
     var on = !!(w && S.dragon && S.Covered), side = w && w.dir > 0 ? "l" : "r";   // (his back hand, facing the wall)
-    var key = S.sigOn() ? S.bd.key : "", aloft = key === "pilgrim" || key === "squire" || key === "goliath"; if (aloft) me.aloft = true; else if (on || me.drawn <= 0) me.aloft = false; if (me.aloft) side = "r";   // (his signature: always the right hand)
-    me.drawn = Math.max(0, Math.min(1, me.drawn + (on || aloft ? dt * 4 : -dt * 5)));
-    ["l", "r"].forEach(function (q) { var sw = me.swords[q]; sw.visible = me.drawn > 0.02 && (q === side || !w); sw.scale.set(1, Math.max(0.05, me.drawn), 1);
+    var key = S.sigOn() ? S.bd.key : "", hold = me.B && me.B.hold && w ? me.B.hold.key : "", aloft = key === "pilgrim" || key === "squire" || key === "goliath" || hold === "squire" || hold === "goliath", won9 = hold === "dragon"; if (won9) side = me.B.hold.side || side; if (aloft) me.aloft = true; else if (on || me.drawn <= 0) me.aloft = false; if (me.aloft) side = "r";   // (his signature: always the right hand)
+    me.drawn = Math.max(0, Math.min(1, me.drawn + (on || aloft || won9 ? dt * (aloft ? 9 : 4) : -dt * 5)));
+    ["l", "r"].forEach(function (q) { var sw = me.swords[q]; sw.visible = me.drawn > 0.02 && (q === side || !w); if (w && q !== side) sw.visible = false; sw.scale.set(1, Math.max(0.05, me.drawn), 1);
       // the hilt in his fist: the wrist turns up along it and the sword turns back by as much, so the blade goes where the pose has it
       var u = sw.visible ? Math.min(1, me.drawn * 2) : 0, h = me.J["hand_" + q].quaternion, O = window.HANDS.OFF; if (me.held && me.held[q] && h.equals(me.held[q].now)) h.copy(me.held[q].was); var was = h.clone(); qA.setFromAxisAngle(vA.set(1, 0, 0), 0.9 * u); h.multiply(qA); sw.quaternion.copy(qA).invert(); sw.position.set(O[0] * (q === "l" ? -1 : 1), O[1], O[2]); window.HANDS.fist(me.J, q, u); me.held = me.held || {}; me.held[q] = { was: was, now: h.clone() }; });
     for (var i = cut.pts.length - 1; i >= 0; i--) { cut.pts[i].t += dt; if (cut.pts[i].t > 0.9 || cut.pts[i].w !== w) cut.pts.splice(i, 1); }
@@ -831,7 +831,7 @@
     var g = new THREE.Group(), m = new THREE.MeshPhongMaterial({ color: [0xb8d0dc, 0xe8b04a, 0x7fb6c8, 0xe07a4a][i % 4], shininess: 90, specular: 0xffffff }), b = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), m), t = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 4), m), d = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 4), m);
     b.scale.set(0.05, 0.095, 0.27); g.add(b); t.scale.set(0.03, 0.22, 0.15); t.rotation.x = Math.PI / 2; t.position.z = -0.36; g.tail = t; g.add(t); d.scale.set(0.02, 0.14, 0.12); d.position.set(0, 0.14, -0.02); g.add(d); g.visible = false; scene.add(g); return { g: g, on: false };
   }
-  var whale = null, shoal = [], whT = -1, whW = null, whX = 0, slamSeen = 0, sigWas = null;
+  var whale = null, shoal = [], whT = -1, whW = null, whX = 0, catch9 = null, slamSeen = 0, sigWas = null;
   function creatures(dt) {
     var w = S.W, on = S.sigOn() && w ? S.bd.key : null, i, q, at, p;
     if (on && on !== sigWas) { store("surf:sig:" + on, "1"); if (on === "jonah") { whT = 0; whW = w; whX = S.x + 4.5; } } sigWas = on;
@@ -856,6 +856,8 @@
       if (p >= 1) { puff(pos(1), rv3(1.5).setY(2), 0.3, 0.5); q.on = false; q.g.visible = false; continue; }
       q.g.visible = true; q.g.position.copy(pos(p)); q.g.lookAt(pos(p + 0.05)); q.g.tail.rotation.y = 0.6 * Math.sin(S.t * 30 + i);
     }
+    // the last of the catch, held up for all to see
+    if (me.B && me.B.fish) { if (!catch9) { catch9 = makeFish(1); catch9.g.scale.setScalar(1.5); } catch9.g.visible = true; me.root.updateMatrixWorld(true); catch9.g.position.copy(window.HANDS.palm(me.J, "r")); catch9.g.position.y += 0.20; catch9.g.rotation.set(-1.35 + 0.18 * Math.sin(S.t * 17), S.t * 0.6, 0.25 * Math.sin(S.t * 21)); catch9.g.tail.rotation.y = 0.7 * Math.sin(S.t * 34); if (Math.random() < 0.3) puff(catch9.g.position.clone(), rv3(1).setY(0.5), 0.1, 0.5); } else if (catch9) catch9.g.visible = false;
     if (on === "pilgrim" || on === "squire" || on === "goliath") {
       var sw = me.swords.r; me.root.updateMatrixWorld(true); tipV.set(0, on === "pilgrim" ? 0.1 : -1.02, 0); sw.localToWorld(tipV);
       if (on === "pilgrim") { if (Math.random() < 0.75) puff(me.root.position.clone().add(rv3(1.6)).setY(me.root.position.y + 0.2), U(w.dir * w.curlSpeed(), 4 + Math.random() * 3, 0), 0.2, 1.5, true); }   // a column of light going up
@@ -874,7 +876,18 @@
     var t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
     var m = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 11), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.k = 0; m.visible = false; scene.add(m); return m;
   })();
-  function drawMe(dt) { if (S.phase !== "ride" && S.phase !== "kick") me.yaw = null; rideMe(dt); clad(dt); slay(dt, S.phase === "ride" || S.phase === "kick" ? S.W : null); creatures(dt); shadowTick(); wakeTick(dt); }
+  // the light a drawn sword leaves on the air behind it
+  var RB = 48, rib = (function () { var g = new THREE.BufferGeometry(), a = new Float32Array(RB * 6), c = new Float32Array(RB * 6), ix = [], i; for (i = 0; i < RB - 1; i++) { var q = i * 2; ix.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } g.setIndex(ix); g.setAttribute("position", new THREE.BufferAttribute(a, 3)); g.setAttribute("color", new THREE.BufferAttribute(c, 3)); var m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); m.frustumCulled = false; m.visible = false; scene.add(m); return { g: g, a: a, c: c, m: m, p: [] }; })();
+  function bladeLight(dt) {
+    var sw = me.swords.r.visible ? me.swords.r : me.swords.l.visible ? me.swords.l : null, P = rib.p, w = S.W, go = w ? w.dir * w.curlSpeed() * dt : 0, i, k, f; P.forEach(function (q) { q.t += dt; q.a.x += go; q.b.x += go; q.h.x += go; }); while (P.length && P[P.length - 1].t > 0.22) P.pop();   // (it's carried along with him, so it shows his swing and not his speed)
+    if (sw && w && me.drawn > 0.5 && !(S.dragon && S.Covered)) { me.root.updateMatrixWorld(true); var na = sw.localToWorld(new THREE.Vector3(0, -0.60, 0)), nb = sw.localToWorld(new THREE.Vector3(0, -1.06, 0)), hl = sw.localToWorld(new THREE.Vector3(0, 0, 0)), l0 = P[0];
+      if (l0 && l0.h) for (i = 1; i < 4; i++) { k = i / 4; var hh = l0.h.clone().lerp(hl, k), md = function (u, v, o) { var x = u.clone().sub(l0.h).lerp(v.clone().sub(hl), k); return x.setLength(o).add(hh); }; P.unshift({ t: l0.t * (1 - k), a: md(l0.a, na, 0.60), b: md(l0.b, nb, 1.06), h: hh }); }   // (filled in between, along the arc)
+      P.unshift({ t: 0, a: na, b: nb, h: hl }); while (P.length > RB) P.pop(); }
+    rib.m.visible = P.length > 2; if (!rib.m.visible) return; for (i = 0; i < RB; i++) { var q = P[Math.min(i, P.length - 1)]; k = i * 6; f = Math.pow(Math.max(0, 1 - q.t / 0.22), 1.6) * (i < P.length ? 1 : 0); q.a.toArray(rib.a, k); q.b.toArray(rib.a, k + 3); rib.c.set([0, 0, 0, 0.75 * f, 0.55 * f, 0.22 * f], k); } rib.g.attributes.position.needsUpdate = rib.g.attributes.color.needsUpdate = true;
+  }
+  // time hangs a moment at the top of a great leap, and catches when the giant lands
+  var slam9 = 0, slams9 = 0; function tempo(dt) { if (S.slams > slams9 && S.bd.key === "goliath") slam9 = 0.16; slams9 = S.slams; if (slam9 > 0) { slam9 -= dt; return 0.22; } if (S.phase === "ride" && S.air && S.air.sig) { var k = Math.max(0, 1 - Math.abs(S.air.vy - 0.6) / 2.4); return 1 - 0.55 * k * k * (3 - 2 * k); } return 1; }
+  function drawMe(dt) { if (S.phase !== "ride" && S.phase !== "kick") me.yaw = null; rideMe(dt); clad(dt); slay(dt, S.phase === "ride" || S.phase === "kick" ? S.W : null); bladeLight(dt); creatures(dt); shadowTick(); wakeTick(dt); }
   var cladT = 0, seenP = null; function clad(dt) {   // his armour's cape and skirt (they hang from him, and the wind of his going carries them out behind)
     if (!me.suit) return; cladT += dt; me.root.updateMatrixWorld(true); window.ARMOUR.tick(me, cladT, Math.max(0.001, dt), 0);
   }
@@ -883,7 +896,8 @@
     f.board.rotation.set(0, 0, 0);
     if ((ph === "ride" || ph === "kick") && w) {
       var z = S.ZOf(S.s), y = S.air ? S.air.y : S.RiderY(); if (ph === "kick") y -= (1.2 - S.kickT) * 0.6;
-      var at = C(w, S.x, y, z); at.x += S.off[0]; at.y += S.off[1]; at.z -= S.off[2]; f.root.position.copy(at);
+      var at = C(w, S.x, y, z); at.x += S.off[0]; at.y += S.off[1]; at.z -= S.off[2]; if (f.B && f.B.hold && (f.B.hold.key === "goliath" || f.B.hold.key === "squire")) at.y = Math.max(at.y, S.seaHeight(at.x, -at.z) + 0.04);   // (he comes down on the wave, not into it)
+      f.root.position.copy(at);
       var up = S.air ? new THREE.Vector3(0, 1, 0) : seaNormal(w.curlX() + w.dir * S.x, w.crestZ - z).lerp(new THREE.Vector3(0, 1, 0), 0.3).normalize();
       if (!S.air) f.root.position.addScaledVector(up, (0.05 + 0.2 * SR.steepAt(w, S.x)) * Math.pow(f.board.userData.shape.len / 2.3, 2));   // (a flat board on a hollow face: up on it, not through it)
       orient(f.root, U(w.dir * Math.cos(S.th), 0, Math.sin(S.th)), up, Math.min(1, dt * 10));
@@ -891,8 +905,8 @@
       var sg = S.sigOn() ? S.bd.key : null, sp = S.sigP(); if (sg === "loaves") spin += Math.PI * 6 * sp * sp * (3 - 2 * sp) * w.dir;
       f.tilt.rotation.set(0, spin, lean);
       var crouch = S.stall || S.tube > 0 ? 1 : S.air && (S.air.grab > 0 || S.air.grabName) ? 1 : S.floatT > 0 ? 0.6 : 0.15 + 0.5 * S.pumpPulse + 0.25 * Math.abs(S.rail);
-      var fac = (w.dir > 0 ? -1 : 1) * Math.PI / 2, slays = S.dragon && S.Covered; if (slays) fac = -fac; if (sg === "pilgrim") fac = 0;   // (he turns to face the wall for it)
-      var free = !slays && !sg; if (free) window.SurfBody.ride(f, S, w, dt, fac); else poseStand(f, slays ? 0.75 : crouch, fac, S.t); if (f.B) f.B.live = free; if (slays) dragonPose(f, fac < 0 ? 1 : -1, S.t); if (sg) sigPose(f, sg, sp, fac < 0 ? 1 : -1);
+      var fac = (w.dir > 0 ? -1 : 1) * Math.PI / 2, slays = S.dragon && S.Covered; if (slays) fac = -fac; if (sg === "pilgrim" && sp > 0.02 && sp < 0.9) fac = 0;   // (he turns to face the wall for it)
+      var sf = sg === "pilgrim" ? (w.dir > 0 ? -1 : 1) * Math.PI / 2 : fac, act = window.SurfBody.track(f, S, dt, sg || (slays ? "dragon" : null)); if (act) window.SurfBody.sig(f, S, w, dt, act, sp, sf, { look: whT >= 0 && whale ? whale.position : null }); else window.SurfBody.ride(f, S, w, dt, fac); f.B.live = true;
       if (f.yaw === null) f.yaw = fac; f.yaw += (fac - f.yaw) * (1 - Math.exp(-9 * dt)); f.body.rotation.y = f.yaw; ease(f, dt);
       var a = S.air;
       if (a && a.flip) { var fp = Math.min(1, a.flipP) * Math.PI * 2; if (a.flip === "RODEO FLIP") f.tilt.rotateOnAxis(new THREE.Vector3(1, 0, 1).normalize(), fp); else if (a.flip === "FRONTSIDE FLIP") f.tilt.rotateX(fp); else if (a.flip === "ALLEY-OOP") f.tilt.rotateY(-fp); else if (a.flip === "KICK FLIP") f.board.rotation.z = fp; }
@@ -900,7 +914,7 @@
       if (S.lipTrickT > 0) { window.SurfBody.lip(f, S, w.dir); if (Math.random() < 0.6) puff(f.root.position.clone().setY(f.root.position.y + 0.3), rv3(5).setY(2), 0.5, 0.7); }
       if (sg === "jonah") f.body.position.z = (f.board.userData.shape.N - 0.42) * Math.min(1, sp * 5, (1 - sp) * 7);
       if (S.hangT > 0) f.body.position.z = (f.board.userData.shape.N - 0.42) * Math.min(1, S.hangT / 1.2);
-      window.SurfBody.after(f, S, w, dt, fac, !free);
+      window.SurfBody.after(f, S, w, dt, sf);
       if (S.walkT > 0 && Math.random() < 0.9) puff(f.root.position.clone(), rv3(2).setY(1.5), 0.25, 1.4, true);
       if (S.partT > 0 && Math.random() < 0.8) { var xb = -Math.random() * 8; puff(C(w, xb, SR.amp(w, xb) * 1.05, Math.random() * SR.lipROf(w, xb)), rv3(2).setY(1), 0.35, 1.2, true); }
       if (!a && S.floatT <= 0 && Math.abs(S.rail) > 0.5 && S.v > 6 && Math.random() < Math.abs(S.rail)) { tmpF.set(0, 0, -1).applyQuaternion(f.root.quaternion); for (var dr = 0; dr < 2; dr++) puff(f.root.position.clone().addScaledVector(tmpF, 0.8 + Math.random() * 0.5).setY(f.root.position.y + 0.15), tmpF.clone().multiplyScalar(1.5 + Math.random() * 2).add(rv3(1.6)).setY(2 + Math.random() * 2.5), 0.07 + Math.random() * 0.16, 0.65); }
@@ -912,7 +926,7 @@
       var k2 = Math.min(1, S.popT / 0.9), x2 = S.x, z2 = S.ZOf(S.s);
       f.root.position.copy(C(w, x2, SR.height(w, x2, z2) + 0.02, z2)); f.tilt.rotation.set(0, 0, 0);
       orient(f.root, U(w.dir * 0.8 * k2, 0, -1), seaNormal(w.curlX() + w.dir * x2, w.crestZ - z2), Math.min(1, dt * 6));
-      var pf = w.dir > 0 ? -Math.PI / 2 : Math.PI / 2, stood = window.SurfBody.pop(f, S, w, dt, k2, pf); f.board.rotation.set(0, 0, 0); ease(f, dt); if (stood) { var bz9 = f.body.position.z; f.body.position.z = 0; f.body.position.z = bz9; if (f.B.pop > 0.45) window.SurfBody.after(f, S, w, dt, pf, false); }
+      var pf = w.dir > 0 ? -Math.PI / 2 : Math.PI / 2, stood = window.SurfBody.pop(f, S, w, dt, k2, pf); f.board.rotation.set(0, 0, 0); ease(f, dt); if (stood) { var bz9 = f.body.position.z; f.body.position.z = 0; f.body.position.z = bz9; if (f.B.pop > 0.45) window.SurfBody.after(f, S, w, dt, pf); }
     } else {
       var Y = S.seaHeight(S.px, S.pz) + 0.03; f.root.position.copy(U(S.px, Y, S.pz));
       orient(f.root, U(Math.sin(S.heading), 0, Math.cos(S.heading)), seaNormal(S.px, S.pz), Math.min(1, dt * 6));
@@ -1218,7 +1232,7 @@
     if (shop) { shopTick(dt); renderer.render(scene, camera); return; }
     if (!S) { renderer.render(scene, camera); return; }
     if (running) {
-      var done = S.tick(dt, readPad());
+      dt *= tempo(dt); var done = S.tick(dt, readPad());
       if (S.dragons > slainSeen) { store("surf:slain", "" + (slain() + S.dragons - slainSeen)); slainSeen = S.dragons; if (slain() === 10) toast("🏆 Ten dragons slain: the Dragon's Fang is on your mantel"); }
       if (S.dragons > 0 && !store("surf:dragon")) { store("surf:dragon", "1"); toast("🔓 New board design: Dragon Scales"); }
       if (S.phase === "results" && !resultsShown && S.resT > 1.2) { resultsShown = true; showResults(); running = false; }
