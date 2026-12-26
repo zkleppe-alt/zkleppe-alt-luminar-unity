@@ -129,7 +129,7 @@
   <h2>Design colour</h2><div class="strip" id="shSecond"></div>
 </div><button class="go" id="shDone">That's the one</button></div>
 
-<script src="../nozoom.js?v=1"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../nozoom.js?v=1"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="../forge/hands.js?v=1"></script>
 <script src="rules.js?v=19"></script>
 <script src="boards.js?v=3"></script>
 <script src="prizes.js?v=2"></script>
@@ -404,6 +404,7 @@
   // every joint eases into its pose, so he never snaps from one to the next
   function ease(f, dt) {
     var k = 1 - Math.exp(-13 * dt), q; if (!f.last) f.last = {};
+    if (f.held) ["l", "r"].forEach(function (s) { var h = f.J["hand_" + s].quaternion; if (f.held[s] && h.equals(f.held[s].now)) h.copy(f.held[s].was); });   // (his grip's turn of the wrist is put on afresh each time: slay)
     for (var n in f.J) { q = f.last[n]; if (!q) f.last[n] = f.J[n].quaternion.clone(); else { q.slerp(f.J[n].quaternion, k); f.J[n].quaternion.copy(q); } }
   }
   function makeSword() {   // the blade runs down from the grip (the hand's own "down")
@@ -465,7 +466,9 @@
     var on = !!(w && S.dragon && S.Covered), side = w && w.dir > 0 ? "l" : "r";   // (his back hand, facing the wall)
     var key = S.sigOn() ? S.bd.key : "", aloft = key === "pilgrim" || key === "squire" || key === "goliath"; if (aloft) me.aloft = true; else if (on || me.drawn <= 0) me.aloft = false; if (me.aloft) side = "r";   // (his signature: always the right hand)
     me.drawn = Math.max(0, Math.min(1, me.drawn + (on || aloft ? dt * 4 : -dt * 5)));
-    ["l", "r"].forEach(function (q) { var sw = me.swords[q]; sw.visible = me.drawn > 0.02 && (q === side || !w); sw.scale.set(1, Math.max(0.05, me.drawn), 1); });
+    ["l", "r"].forEach(function (q) { var sw = me.swords[q]; sw.visible = me.drawn > 0.02 && (q === side || !w); sw.scale.set(1, Math.max(0.05, me.drawn), 1);
+      // the hilt in his fist: the wrist turns up along it and the sword turns back by as much, so the blade goes where the pose has it
+      var u = sw.visible ? Math.min(1, me.drawn * 2) : 0, h = me.J["hand_" + q].quaternion, O = window.HANDS.OFF; if (me.held && me.held[q] && h.equals(me.held[q].now)) h.copy(me.held[q].was); var was = h.clone(); qA.setFromAxisAngle(vA.set(1, 0, 0), 0.9 * u); h.multiply(qA); sw.quaternion.copy(qA).invert(); sw.position.set(O[0] * (q === "l" ? -1 : 1), O[1], O[2]); window.HANDS.fist(me.J, q, u); me.held = me.held || {}; me.held[q] = { was: was, now: h.clone() }; });
     for (var i = cut.pts.length - 1; i >= 0; i--) { cut.pts[i].t += dt; if (cut.pts[i].t > 0.9 || cut.pts[i].w !== w) cut.pts.splice(i, 1); }
     if (on && me.drawn > 0.9 && Math.abs(Math.abs(me.yaw) - Math.PI / 2) < 0.35) {
       // where the blade goes in: run down it from the guard till it's under the water

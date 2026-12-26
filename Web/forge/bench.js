@@ -48,13 +48,7 @@ window.FBENCH = function (api) {
   // after his body is posed: his fists close on the grip (one or both) and the weapon lies through them (moves.js says where)
   var g3 = new V3(), d3 = new V3(), e3 = new V3(), x3 = new V3(), M = new THREE.Matrix4(), pole = new V3(), hq = new THREE.Quaternion(), pq = new THREE.Quaternion(), OFF = [0.032, -0.074, 0.022], sh = new V3(), fo = new V3(), f1 = new V3(), z1 = new V3(), y1 = new V3(), wr = new V3();
   function world(R, x, y, z) { return new V3(x, y, z).transformDirection(R.matrixWorld); }
-  // one hand on it: s 1 his left, -1 his right. The middle of the fist to `at`, the weapon through it along d, thumb toward its head
-  function grab(J, n, s, at, d, pl, R, loose) {
-    var up = J["upperarm_" + n], low = J["lowerarm_" + n], h = J["hand_" + n], i, a; up.updateWorldMatrix(true, false); up.getWorldPosition(sh); fo.copy(at).sub(sh).normalize(); for (i = 0; i < 3; i++) {
-      f1.copy(fo).addScaledVector(R.up3, -0.18); f1.addScaledVector(d, -f1.dot(d)).normalize(); a = fo.angleTo(f1); if (a > 0.0001) f1.lerpVectors(fo, f1, Math.min(1, (loose ? 0.6 : 0.95) / a)).normalize(); z1.copy(d).addScaledVector(f1, -d.dot(f1)).normalize(); y1.copy(f1).negate(); x3.crossVectors(y1, z1); M.makeBasis(x3, y1, z1); hq.setFromRotationMatrix(M);
-      wr.set(OFF[0] * -s, OFF[1], OFF[2]).applyQuaternion(hq).negate().add(at); JV.reach(up, low, h, wr, pl); fo.copy(h.getWorldPosition(x3)).sub(low.getWorldPosition(y1)).normalize(); }
-    h.parent.getWorldQuaternion(pq).invert(); h.quaternion.copy(pq).multiply(hq); fist(J, n, s, 1); h.updateMatrixWorld(true); }
-  function fist(J, n, s, u) { if (!J["fing_" + n]) return; J["fing_" + n].rotation.set(0, 0, -s * 1.30 * u); J["tip_" + n].rotation.set(0, 0, -s * 1.75 * u); J["thumb_" + n].rotation.set(0.62 * u, 0, s * 0.42 * u); }
+  var HN = window.HANDS; function grab(J, n, s, at, d, pl, R, loose) { return HN.grab(J, n, at, d, pl, { up: R.up3, bend: loose ? 0.6 : 0.95 }); } function fist(J, n, s, u) { HN.fist(J, n, u); } function palm(J, n) { return HN.palm(J, n); }
   self.carry = function (dt, man, show) {
     if (!fly) arrow.visible = false; if (blow && blow.w !== held()) blow = null;
     var w = held(), on = !!w && show && !self.on && !!near(), id = on ? w.k + ":" + w.t + ":" + w.l : ""; if (id !== handId) { if (hand) scene.remove(hand); hand = on ? AR.make(w.k, w.t, w.l) : null; handId = id; self.last = null; if (hand) scene.add(hand); } if (!hand) { blow = null; return; }
@@ -77,7 +71,6 @@ window.FBENCH = function (api) {
     // both fists on it; where an arm can't stretch so far the weapon comes to him, so no hand ever leaves the grip
     for (var n = 0; n < 4; n++) { var short = new V3(), t1 = g3.clone(); grab(J, "r", -1, t1, d3.clone(), pr, R, !k.two); short.add(palm(J, "r", -1).sub(t1)); if (hand.two) { t1 = g3.clone().addScaledVector(d3, q[6]); var lx = q[0] + q[3] * q[6]; grab(J, "l", 1, t1, d3.clone(), world(R, 0.62, -0.6, -0.25 + 1.0 * over((0.3 - lx) / 0.3)), R); short.add(palm(J, "l", 1).sub(t1)); } if (short.length() < 0.004) break; g3.add(short); }
     lay(mv); };
-  function palm(J, n, s) { return J["hand_" + n].localToWorld(new V3(OFF[0] * -s, OFF[1], OFF[2])); }
   function lay(mv) { x3.crossVectors(d3, e3); M.makeBasis(x3, d3, e3); hand.quaternion.setFromRotationMatrix(M); hand.position.copy(g3).addScaledVector(d3, mv && mv.slide || 0); }
   // what his body does with a blow, for the pose (degrees, metres); at rest with a heavy one he stands a little wider
   self.gun = function () { return hand; };
