@@ -3,7 +3,7 @@
 // Built on the same joints as everything else, so every move, blow and cloth he already has works in them.   SHEETS.LIST[i]: give one to ARMOUR.wear
 (function () {
   "use strict"; var T, PI = Math.PI, sin = Math.sin, cos = Math.cos, abs = Math.abs, pow = Math.pow, exp = Math.exp;
-  var base = { sheet: 1, crest: [], chest: "sheet", paul: "sheet", cowl: "none", cape: "none", cross: false, mask: 0, eyes: 0, up: 0, gem: "#5a8ae8", pl: "#ffffff" };
+  var base = { sheet: 1, crest: [], chest: "sheet", paul: "sheet", cowl: "none", cape: "none", cross: false, mask: 0, eyes: 0, up: 0, gem: "#5a8ae8", pl: "#ffffff", bare: 0.88 };
   function suit(o) { return Object.assign({}, base, o); }
   var LIST = [
     suit({ key: "sheet_knight", sheet: "knight", name: "Luminar Knight", st: "#d3d6e0", hst: "#d9dce5", hand: "#7f818c", tr: "#d9a63c", htr: "#d9a63c", cl: "#2f55b4", cd: "#24428e", kl: "#2f55b4", un: "#35333c", lt: "#6b4a32", lg: "#ffe0a0", helm: "knight", leg: 1.17 }),
