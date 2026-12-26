@@ -1534,6 +1534,10 @@ is `Web/homestead`; adding `?forge` to its address starts beside a finished smit
   scabbard on the left hip, axe and mace in a ring on the right, anything two-handed or the bow across his back under the shield. The hunt has a pond with
   ducks (38, 22) and flights of geese, ducks and wood pigeons (`flight`, `aloft` in `hunt/rules.js`), two more of Esau's marks, and he can aim 69 degrees up.
   `LuminarHuntRules.cs` has none of this yet.
+- **Drawing and sheathing** (phone only, waiting with the rest). The sword's two moves are Zak's browser-game clips ("drawBack" and "sheath" in 3dlumi's
+  anim_base.js, which are really the full draw and put-away at the left hip), read by `Tools/art/sheath.js` into `Web/forge/sheath.js` and bent by
+  `CARRY.Stow` (`Web/forge/carry.js`) so his hand meets the scabbard he's wearing. Two-handed weapons, the bow, axe and mace have their own there, over the
+  shoulder or up out of the ring. A blow, the guard or a drawn bow hurries it five times over, so a fight never waits for it.
 - **The demons in Unity** (from the arena; nothing here has been run in Unity yet). Every demon in every scene is one of the five kinds when the game
   starts: no scene needs rebuilding for it. `LuminarClaw` is what it does, `LuminarDemon` what it looks like and how it moves (the browser game's own
   hides and joints, `Resources/Demons/demons.bytes` from `Tools/art/demons.js`, and `demons2.js`'s own movement: 800 poses checked against it, every joint
