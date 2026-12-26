@@ -10,9 +10,12 @@ def straight():   # the pose the pieces are laid out in: standing tall, legs tog
     for n in AT: M[n]=up
     for q in 'lr': H=AT['thigh_'+q]; K=np.eye(4); K[1,1]=LEG; G=up@T_(H)@K@T_(-H); M['thigh_'+q]=M['calf_'+q]=G; F=AT['foot_'+q]; M['foot_'+q]=T_((G@np.r_[F,1])[:3])@T_(-F)
     return M
+HOLE=0   # near-black cloth on a near-black page: 1, a gap is one only if it runs off the page; 2, nor then, between the two edges of a cloth
 def cutout(a,open_=0.,big=700):   # what's piece, what's behind it, and what's the dark inside of it seen through an opening
     a16=a.astype(np.int16); bg=np.median(np.vstack([a[2:14,2:-2].reshape(-1,3),a[-14:-2,2:-2].reshape(-1,3)]),0); d=np.abs(a16-bg).max(2); m=(d>9).astype(np.uint8); m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((3,3),np.uint8)); n,l,st,_=cv2.connectedComponentsWithStats(m); m=np.isin(l,[k for k in range(1,n) if st[k,4]>400]).astype(np.uint8)
-    inv=1-m; n,l,st,_=cv2.connectedComponentsWithStats(inv); hole=np.isin(l,[k for k in range(1,n) if st[k,4]>big]); m=np.where((inv>0)&~hole,1,m).astype(np.uint8); ins=np.zeros_like(m)
+    inv=1-m; n,l,st,_=cv2.connectedComponentsWithStats(inv); hole=np.isin(l,[k for k in range(1,n) if (st[k,0]==0 or st[k,1]==0 or st[k,0]+st[k,2]==m.shape[1] or st[k,1]+st[k,3]==m.shape[0] if HOLE else st[k,4]>big)]); m=np.where((inv>0)&~hole,1,m).astype(np.uint8)
+    if HOLE==2: x=np.arange(m.shape[1]); any_=m.any(1); m=(any_[:,None]&(x>=m.argmax(1)[:,None])&(x<=(m.shape[1]-1-m[:,::-1].argmax(1))[:,None])).astype(np.uint8)
+    ins=np.zeros_like(m)
     if open_:
         f=a.astype(np.float32)/255; lum=f@np.array([.11,.59,.30],np.float32); sat=(f.max(2)-f.min(2)); dk=((lum<open_)&(sat<.10)).astype(np.uint8); dk=cv2.morphologyEx(dk,cv2.MORPH_OPEN,np.ones((7,7),np.uint8)); n,l,st,_=cv2.connectedComponentsWithStats(dk); ins=np.isin(l,[k for k in range(1,n) if st[k,4]>big]).astype(np.uint8); ins=cv2.dilate(ins,np.ones((5,5),np.uint8))*m
     return m,ins
@@ -33,7 +36,7 @@ class Pic:   # a picture with a place: (h, t) in metres, across and up, to pixel
 def folder(set_,n): return set_+'/'+next(f for f in sorted(os.listdir(SRC+set_)) if f.startswith(n))
 K9=0.; CACHE={}   # K9: his build, 0 lean to 1 mighty. The second time through, every piece is cut exactly as it was the first
 def by(lean,mighty): return lean+(mighty-lean)*K9
-def load9(set_,p,turn=0): a=cv2.imread(SRC+set_+'/'+p+'.png'); return np.ascontiguousarray(np.rot90(a,turn)) if turn else a
+def load9(set_,p,turn=0): a=cv2.imread(next(f for f in (SRC+set_+'/'+q+'.png' for q in (p,p+'-panel',p+'-flat','back','front-panel')) if os.path.exists(f))); return np.ascontiguousarray(np.rot90(a,turn)) if turn else a
 def place(a,open_,top,bot,flip=1,hc=0,scale=None,crop=None,big=700):   # its topmost pixel at height `top` and its lowest at `bot` (or of a given scale, from the top); its middle at hc
     m,ins=cutout(a,open_,big); 
     if crop: m=crop(m)*m; ins=ins*m
@@ -106,7 +109,7 @@ def tube(O,name,ts,front,side,back,W,na=40,ex=2.2,cx=0.,cz=0.,inner='mirror',pai
     finish(O,name,V2,N2,uv2,I2,edge,W,pair,th); return R
 def ids_of(i,ids): return ids[i] if i<len(ids) else None
 
-def undersuit(O,set_,rad=1.0):   # the man under it all, from his own three pictures in the T-pose
+def undersuit(O,set_,rad=1.0,hw=1.):   # the man under it all, from his own three pictures in the T-pose
     F={}
     for v,flip in (('front',False),('side',False),('back',True)): a=load9(folder(set_,'13'),v); a=np.ascontiguousarray(a[:,::-1]) if flip else a; m,_=cutout(a); F[v]=(a,m)
     fy,ay,cx,x0,x1,s=frame(F['front'][1]); k=1/s; f=Pic(*F['front'],0*F['front'][1],[[k,0,cx],[0,-k,fy]]); byy,bay,bcx,_,_,bs=frame(F['back'][1]); b=Pic(*F['back'],0*F['back'][1],[[1/bs,0,bcx],[0,-1/bs,byy]]); m=F['side'][1]; r=np.where(m.sum(1)>8)[0]; rf=np.where(F['front'][1].sum(1)>8)[0]; ss=s*(rf[-1]-rf[0])/(r[-1]-r[0]); an=np.where(m[int(r[-1]-.27/ss)])[0]; ft=np.where(m[int(r[-1]-20):int(r[-1]-6)].any(0))[0]; left=((an[0]+an[-1])/2-ft[0])>(ft[-1]-(an[0]+an[-1])/2); g=-1 if left else 1; heel=ft[-1] if left else ft[0]; sd=Pic(*F['side'],0*m,[[g/ss,0,heel+g*.095/ss],[0,-1/ss,r[-1]]])
@@ -123,13 +126,13 @@ def undersuit(O,set_,rad=1.0):   # the man under it all, from his own three pict
     arm=lambda P:Pic(P.a,P.m,0*P.m,P.A@np.array([[0,-1,.2+1.5606],[1,0,1.5606],[0,0,1]])); af,ab=arm(f),arm(b); aW=lambda x,y,z:(lambda d:(lambda u,e:{'half_l':1-u+1e-5,'upperarm_l':u*(1-e)+1e-5,'lowerarm_l':u*e+1e-5})(sm((d-.06)/.08),sm((d-.24)/.10)))(1.5606-y)
     def as_(ts,R): a=np.interp(1.5606-ts,[0,.1,.28,.5,.56],[.050,.040,.036,.036,.034]); R[:,0]=np.maximum(R[:,0],-a); R[:,1]=np.minimum(R[:,1],a); R[:,2]=-a; R[:,3]=a; return R
     tube(O,'uarm',np.arange(1.015,1.60,.022)[::-1],af,None,ab,aW,na=18,near=True,mid=True,spans=lambda ts,R:(lambda a:np.c_[-a,a,-a,a])(np.interp(1.5606-ts,[0,.1,.28,.5,.56],by(np.array([.050,.040,.036,.036,.034]),np.array([.062,.054,.047,.044,.038])))),cx=.250,th=0,deep=.002,ppm=300,mincut=-9,pair=True,even=.3)
-    d=Pic(*F['front'],0*F['front'][1],[[1/s,0,cx],[0,-1/s,fy]]); hs=lambda ts,R:np.array([[-w,w,-w*1.12,w*1.12] for w in [.080*np.sqrt(max(.01,1-((t-1.80)/.115)**2)) if t>1.80 else .080*(1-.12*(1.80-t)/.12) for t in ts]])
+    d=Pic(*F['front'],0*F['front'][1],[[1/s,0,cx],[0,-1/s,fy]]); hs=lambda ts,R:hw*np.array([[-w,w,-w*1.12,w*1.12] for w in [.080*np.sqrt(max(.01,1-((t-1.80)/.115)**2)) if t>1.80 else .080*(1-.12*(1.80-t)/.12) for t in ts]])
     tube(O,'uhead',np.r_[1.912,np.arange(1.64,1.905,.02)[::-1]],d,None,b,lambda x,y,z:{'Head':1.},na=18,spans=hs,th=0,deep=0,ppm=260,mincut=-9,even=0)
 
 def luminar(set_,key):
-    O=Set(straight()); undersuit(O,set_); S=lambda p:folder(set_,p); st=.0115; C=CFG.get(key,{})
+    O=Set(straight()); undersuit(O,set_,hw=CFG.get(key,{}).get('hw',1.)); S=lambda p:folder(set_,p); st=.0115; C=CFG.get(key,{}); dk=lambda v:C.get('dk',v)
     # ── chest and back ──
-    p=S('04'); top,bot=1.690,1.232; f,s,b=place(load9(p,'front'),.17,top,bot),place(load9(p,'side'),.17,top,bot,flip=-1),place(load9(p,'back'),0,top,bot,flip=-1)
+    p=S('04'); top,bot=1.690,1.232; f,s,b=place(load9(p,'front'),dk(.17),top,bot),place(load9(p,'side'),dk(.17),top,bot,flip=-1),place(load9(p,'back'),0,top,bot,flip=-1)
     cW=lambda x,y,z:(lambda y:(lambda u,v:{'spine_02':1-v+1e-4,'spine_03':v*u+1e-4})(1,sm((y-1.12)/.14)))(y-L)
     tube(O,'chest',np.arange(bot,top,st)[::-1],f,s,b,cW,na=56,ex=2.5,hold=(.035,.035),deep=.004,cz=by(-.005,.002),dep=by(1.06,1.26),wid=by(1.02,1.22),th=.006,seam=58)
     # ── belt ──
@@ -139,11 +142,11 @@ def luminar(set_,key):
         sc=by(.405,.452)/ (lambda m:(lambda r:r.max()-r.min())(np.where(m[int(np.where(m.any(1))[0][0]+60)])[0]))(cutout(load9(p,'front'))[0]); f,s,b=[place(load9(p,v),0,1.292,0,flip=g,scale=sc) for v,g in (('front',1),('side',-1),('back',-1))]
         hb=(lambda r:(r[-1]-r[0])*sc)(np.where(f.m.any(1))[0]); tube(O,'belt',np.linspace(1.284,1.292-hb,24),f,s,b,beltW,na=60,ex=2.5,deep=.002,gap=.006,th=.005)
     # ── shoulder ──
-    p=S('01'); H=by(.285,.318)*C.get('sh',1); top=by(1.690,1.708)+C.get('shy',0); f,s,b=place(load9(p,'front'),.20,top,top-H),place(load9(p,'outside'),.20,top,top-H,flip=-1),place(load9(p,'back'),.20,top,top-H,flip=-1)
+    p=S('01'); H=by(.285,.318)*C.get('sh',1); top=by(1.690,1.708)+C.get('shy',0); ld=(lambda v:nospikes(load9(p,v),load9(S('18'),'back'))) if C.get('spikes') else (lambda v:load9(p,v)); f,s,b=place(ld('front'),dk(.20),top,top-H),place(ld('outside'),dk(.20),top,top-H,flip=-1),place(ld('back'),dk(.20),top,top-H,flip=-1)
     tube(O,'shoulder',np.r_[top-.001,top-.004,np.linspace(top-.010,top-H,32)],f,s,b,lambda x,y,z:{'spine_03':.22,'half_l':.78},na=44,ex=2.1,cx=by(.250,.252)+C.get('shx',0),cz=-.004,wid=by(.95,1.00)*C.get('shw',1),dep=by(.90,1.00)*C.get('shd',1),inner='edge',pair=True,hold=(0,H*C.get('shh',.236)),deep=.004,cap=C.get('shcap',True),th=.006,seam=50)
     # ── upper arm and elbow ── drawn lying along; stood on end
     p=S('02'); ax9=.253; el=1.2726; Ln=.292; top=el+.85*Ln
-    pick=lambda v,t:load9(p,v,t); f,s,b=place(pick('front',-1),.17,top,top-Ln),place(pick('outside',-1),.17,top,top-Ln,flip=-1),place(pick('back',1),.17,top,top-Ln,flip=-1)
+    pick=lambda v,t:load9(p,v,t); f,s,b=place(pick('front',-1),dk(.17),top,top-Ln),place(pick('outside',-1),dk(.17),top,top-Ln,flip=-1),place(pick('back',1),dk(.17),top,top-Ln,flip=-1)
     def sym(lim):   # the flap that hangs from the elbow is left off: as far out as it goes on the good side
         def g(ts,R):
             m=np.median((R[:,0]+R[:,1])[:len(ts)//2])/2; r=np.minimum(R[:,1]-m,lim); q=np.minimum(m-R[:,0],r*1.05); R[:,0]=m-q; R[:,1]=m+r; mz=np.median((R[:,2]+R[:,3])[:len(ts)//2])/2; e=np.minimum(np.minimum(R[:,3]-mz,mz-R[:,2]),lim); R[:,2]=mz-e; R[:,3]=mz+e; return R
@@ -151,37 +154,106 @@ def luminar(set_,key):
     uW=lambda x,y,z:(lambda e:{'upperarm_l':1-e*.5,'lowerarm_l':e*.5+1e-5})(sm((el+.055-y)/.03))
     tube(O,'upperarm',np.arange(top-Ln,top,st)[::-1],f,s,b,uW,na=36,cx=ax9-.0,wid=by(1.24,1.52),dep=by(1.24,1.52),mid=True,spans=sym(.082),pair=True,deep=.004,hold=(.025,.02),th=.005)
     # ── forearm, and the plate on the back of his hand ──
-    p=S('03'); top=1.222; full=.415; f,s,b=place(pick('front',-1),.17,top,top-full),place(pick('outside',-1),.17,top,top-full,flip=-1),place(pick('back',1),.17,top,top-full,flip=-1); bot=top-.222
+    p=S('03'); top=1.222; full=.415; f,s,b=place(pick('front',-1),dk(.17),top,top-full),place(pick('outside',-1),dk(.17),top,top-full,flip=-1),place(pick('back',1),dk(.17),top,top-full,flip=-1); bot=top-.222
     tube(O,'forearm',np.arange(bot,top,st)[::-1],f,s,b,lambda x,y,z:{'lowerarm_l':1.},na=36,cx=.260,cz=.012,wid=by(1.,1.20),dep=by(1.,1.20),mid=True,spans=sym(.074),pair=True,deep=.004,hold=(.03,.0),th=.005)
     a=load9(p,'outside'); a=np.ascontiguousarray(np.rot90(a,-1)); hm,_=cutout(a); q8=np.where(hm.any(1))[0]; k8=(q8[-1]-q8[0])/full; y8=lambda t:int(q8[0]+(top-t)*k8); f8=a.astype(np.float32)/255; brown=((f8[...,2]-f8[...,0])/(f8.max(2)+1e-3)>.40)&(f8.max(2)<.60); hm=(hm*(~brown)).astype(np.uint8); hm[:y8(top-.500*full)]=0; hm[y8(top-.765*full):]=0; hm=cv2.morphologyEx(hm,cv2.MORPH_OPEN,np.ones((9,9),np.uint8)); n,l,st9,_=cv2.connectedComponentsWithStats(hm); hm=(l==1+np.argmax(st9[1:,4])).astype(np.uint8); hm=cv2.morphologyEx(hm,cv2.MORPH_CLOSE,np.ones((25,25),np.uint8)); c8=np.where(hm.any(0))[0]
     sheet(O,'handplate',Pic(a,hm,0*hm,[[-k8,0,(c8[0]+c8[-1])/2],[0,-k8,q8[0]+k8*top]]),lambda h,t:.309-.10*(1.0-t),span=0,W=lambda x,y,z:{'hand_l':1.},z0=.028,bend=.055,th=.004,grid=(18,16))
     # ── hip plate: a curved sheet over the outside of his hip ──
-    p=S('06'); top,bot=1.175,.765; f=place(load9(p,'outside'),0,top,bot,flip=-1); hW=lambda x,y,z:{'pelvis':.45,'thigh_l':.55}
+    p=S('06'); top,bot=C.get('hip',(1.175,.765)); f=place(load9(p,'outside'),0,top,bot,flip=-1); hW=lambda x,y,z:{'pelvis':.45,'thigh_l':.55}
     if C.get('hips'):
-        for n9,(v9,rot,out9,t0,t1) in enumerate(C['hips']): f=place(load9(p,v9),.17,t0,t1,flip=-1 if v9=='outside' else 1); f=f if v9=='outside' else Pic(f.a[:,::-1].copy(),f.m[:,::-1].copy(),0*f.m,[[f.A[0,0],0,1023-f.A[0,2]],f.A[1]]); f=Pic(f.a,f.m,0*f.m,f.A); sheet(O,'hipplate'+str(n9),f,lambda h,t:by(.192,.218)+out9+.16*(1.20-t),span=0,W=hW,z0=.006,bend=by(.165,.19),rot=rot)
-    else: sheet(O,'hipplate',f,lambda h,t:by(.215,.242)+.10*(1.175-t),span=.62,W=hW,z0=.006)
+        for n9,(v9,rot,out9,t0,t1) in enumerate(C['hips']): f=place(load9(p,v9),dk(.17),t0,t1,flip=-1 if v9=='outside' else 1); f=f if v9=='outside' else Pic(f.a[:,::-1].copy(),f.m[:,::-1].copy(),0*f.m,[[f.A[0,0],0,1023-f.A[0,2]],f.A[1]]); f=Pic(f.a,f.m,0*f.m,f.A); sheet(O,'hipplate'+str(n9),f,lambda h,t:by(.192,.218)+out9+.16*(1.20-t),span=0,W=hW,z0=.006,bend=by(.165,.19),rot=rot)
+    else: sheet(O,'hipplate',f,lambda h,t:by(.215,.242)+.10*(top-t),span=.62,W=hW,z0=.006)
     # ── thigh and knee, shin, boot ──
-    p=S('07'); top=.985; Hh=.435; f,s,b=place(load9(p,'front'),.20,top,top-Hh),place(load9(p,'outside'),.20,top,top-Hh,flip=-1),place(load9(p,'back'),.22,top,top-Hh,flip=-1)
+    p=S('07'); top=.985; Hh=.435; f,s,b=place(load9(p,'front'),dk(.20),top,top-Hh),place(load9(p,'outside'),dk(.20),top,top-Hh,flip=-1),place(load9(p,'back'),dk(.22),top,top-Hh,flip=-1)
     def noskew(ts,R): return R
     tube(O,'thigh',np.arange(top-Hh,top,st)[::-1],f,s,b,lambda x,y,z:(lambda k:{'thigh_l':1-k*.5,'calf_l':k*.5+1e-5})(sm((.735-y)/.03)),na=36,cx=.108,cz=.010,wid=by(1.04,1.24),dep=by(1.,1.20),pair=True,hold=(.03,.075),deep=.004,th=.005,seam=48,mid=True,spans=strapless(.012))
-    p=S('08'); top=.612; Hh=.447; f,s,b=place(load9(p,'front'),.20,top,top-Hh),place(load9(p,'outside'),.20,top,top-Hh,flip=-1),place(load9(p,'back'),.22,top,top-Hh,flip=-1)
+    p=S('08'); top=.612; Hh=.447; f,s,b=place(load9(p,'front'),dk(.20),top,top-Hh),place(load9(p,'outside'),dk(.20),top,top-Hh,flip=-1),place(load9(p,'back'),dk(.22),top,top-Hh,flip=-1)
     tube(O,'shin',np.arange(top-Hh,top,st)[::-1],f,s,b,lambda x,y,z:{'calf_l':1.},na=36,cx=.105,cz=by(0,-.004),wid=by(1.08,1.30),dep=by(1.12,1.34),pair=True,hold=(.045,.035),deep=.004,th=.005,seam=48,mid=True,spans=strapless(.010))
     if C.get('cowl'): cowl(O,S('15'))
-    boot(O,S('09')); helm(O,S('10'),S('11'),C); O.ch['uhead']=(O.ch['uhead']*.45).astype(np.uint8); gear(O,S('12')); (halo(O,S('16'),C['halo']) if C.get('halo') else None)
+    boot(O,S('09')); (C['head'](O,S,C) if C.get('head') else helm(O,S('10'),S('11'),C)); O.ch['uhead']=(O.ch['uhead']*C.get('dim',.45)).astype(np.uint8); gear(O,S('12')); (halo(O,S('16'),C['halo']) if C.get('halo') else None)
+    if C.get('spikes'): spikes(O,S('17'),S('18'),C)
+    if C.get('wing'): wing(O,S('15'))
     return O
 beltW=lambda x,y,z:(lambda k:{'pelvis':1-k*.35,'thigh_l':k*.35*sm(.5+x/.2)+1e-5,'thigh_r':k*.35*sm(.5-x/.2)+1e-5})(sm((1.20-y)/.15))
-def hoop(O,p,width,top,h):   # straighten the curve it's drawn with, and leave off the far side of the hoop
+def hoop(O,p,width,top,h,mid=0,by9=None):   # straighten the curve it's drawn with, and leave off the far side of the hoop
     P9={}
     for v,g in (('front',1),('back',-1),('side',-1)):
         a=load9(p,v); m,_=cutout(a); c=np.where(m.sum(0)>20)[0]; bot=np.array([np.where(m[:,x])[0].max() for x in range(c[0],c[-1]+1)],float); xs=np.arange(c[0],c[-1]+1); xc,W=(c[0]+c[-1])/2,(c[-1]-c[0])/2+1; q=np.sqrt(np.maximum(0,1-((xs-xc)/W)**2)); ok=(np.abs(xs-xc)<W*.93); f8=a.astype(int); 
         for _ in range(6): B1,A1=np.polyfit(q[ok],bot[ok],1); e=bot-(A1+B1*q); ok=(np.abs(xs-xc)<W*.95)&(np.abs(e)<max(4,np.median(np.abs(e[ok]))*2.2))
         if v=='side': ok=(xs>xc)&(np.abs(xs-xc)<W*.93); B1,A1=np.polyfit(q[ok],bot[ok],1)
-        side=[np.ptp(np.where(m[:,int(xc+W*t)])[0]) for t in ((.955,.965,.975) if v=='side' else (.955,.965,.975,-.955,-.965,-.975))]; hB=np.median(side); u,w=np.meshgrid(np.arange(1024,dtype=np.float32),np.arange(1024,dtype=np.float32)); sh=(B1*np.sqrt(np.maximum(0,1-((u-xc)/W)**2))).astype(np.float32); a2=cv2.remap(a,u,w+sh,cv2.INTER_LINEAR); m2=cv2.remap(m,u,w+sh,cv2.INTER_NEAREST); f8=a2.astype(int); gold=((f8[...,2]>120)&(f8[...,2]-f8[...,0]>50)); lim=A1-hB
+        side=[np.ptp(np.where(m[:,int(xc+W*t)])[0]) for t in ((.955,.965,.975) if v=='side' else (.955,.965,.975,-.955,-.965,-.975))]; hB=np.median(side); A1,B1,hB=(by9[v][0]+by9[v][2],by9[v][1],by9[v][2]) if by9 else (A1,B1,hB); u,w=np.meshgrid(np.arange(1024,dtype=np.float32),np.arange(1024,dtype=np.float32)); sh=(B1*np.sqrt(np.maximum(0,1-((u-xc)/W)**2))).astype(np.float32); a2=cv2.remap(a,u,w+sh,cv2.INTER_LINEAR); m2=cv2.remap(m,u,w+sh,cv2.INTER_NEAREST); f8=a2.astype(int); gold=((f8[...,2]>120)&(f8[...,2]-f8[...,0]>50)); lim=A1-hB
+        if mid: gold=np.abs(u-xc)<W*mid if v=='front' else u<c[0]+W*mid*.9
         if v=='back': gold[:]=False
         m2=np.where((w<lim)&~gold,0,m2).astype(np.uint8); m2=cv2.morphologyEx(m2,cv2.MORPH_OPEN,np.ones((5,5),np.uint8)); k=2*W/width if v!='side' else hB/h; kv=hB/h; P9[v]=Pic(a2,m2,0*m2,[[g*k,0,xc],[0,-kv,A1+kv*(top-h)]])
     w0,d0=width/2,width/2*.80
     tube(O,'belt',np.linspace(top+.018,top-h-.075,26),P9['front'],P9['side'],P9['back'],beltW,na=60,ex=2.5,deep=.002,gap=.006,th=.005,spans=lambda ts,R:np.tile([[-w0,w0,-P9['side'].m.any(0).sum()/2/P9['side'].k,P9['side'].m.any(0).sum()/2/P9['side'].k]],(len(ts),1)),dep=d0/(P9['side'].m.any(0).sum()/2/P9['side'].k))
-CFG=dict(azure=dict(cowl=True),glory=dict(hoop=(1.262,.072),sh=.98,shy=-.004,shx=.020,shw=1.06,shd=1.05,shh=.22,shcap=False,face=.105,hips=(('outside',-.25,.012,1.205,.775),('front',.78,.004,1.205,.795)),crest=dict(H=.325,low=1.862,z=.045,full=.034),halo=dict(R=.142,y=1.905,z=-.158),flaps=False,panels=((1.262,.665),(1.262,.80))))
+CFG=dict(sable=dict(hips=(('outside',-.22,.010,1.236,.800),('front',.80,.006,1.236,.815)),capetop=1.618,dim=.12,head=lambda O,S,C:hooded(O,S,C),hole=1,clothhole=2,dk=.055,hw=.84,hoop=(1.268,.066,.18),sh=.90,shy=-.082,shx=.024,flaps=False,panels=((1.262,.690),(1.262,.690))),
+    robby=dict(hips=(('outside',-.22,.010,1.236,.800),('front',.80,.006,1.236,.815)),clothhole=2,head=lambda O,S,C:skull(O,S,C),spikes=True,wing=True,cape=False,dk=.055,hoop=(1.268,.060,.20,dict(front=(402,35,151),side=(422,30,146),back=(434,38,150))),sh=.90,shy=.004,shx=.012,panel=(.112,.165,.70)),
+    azure=dict(cowl=True),glory=dict(hoop=(1.262,.072),sh=.98,shy=-.004,shx=.020,shw=1.06,shd=1.05,shh=.22,shcap=False,face=.105,hips=(('outside',-.25,.012,1.205,.775),('front',.78,.004,1.205,.795)),crest=dict(H=.325,low=1.862,z=.045,full=.034),halo=dict(R=.142,y=1.905,z=-.158),flaps=False,panels=((1.262,.665),(1.262,.80))))
+# ── what sticks out ──
+def sweep(O,name,a,c2,w2,C3,R3,W,pair,na=12,ns=24,flat=1.):   # a horn: the drawing straightened along the line c2 (pixels, half as wide as w2), wrapped round a tapering tube along C3 (metres)
+    cu=lambda P,n:np.array([np.interp(np.linspace(0,1,n),np.linspace(0,1,len(P)),np.array(P,float)[:,k]) for k in range(np.array(P).shape[1])]).T; sm9=lambda Q:gaussian_filter1d(Q,len(Q)/len(C3)*.45,axis=0,mode='nearest')
+    if name not in O.ch:
+        n=300; c=sm9(cu(c2,n)); w=np.interp(np.linspace(0,1,n),np.linspace(0,1,len(w2)),w2); t=np.gradient(c,axis=0); t/=np.linalg.norm(t,axis=1,keepdims=True); m,_=cutout(a); f=fill(a,cv2.erode(m,np.ones((5,5),np.uint8))).astype(np.float32); q=np.linspace(-.94,.94,110); X=(c[:,None,0]-t[:,None,1]*q*w[:,None]).astype(np.float32); Y=(c[:,None,1]+t[:,None,0]*q*w[:,None]).astype(np.float32)
+        O.ch[name],_,B.BUMP[name]=B.shape(cv2.remap(f,X,Y,cv2.INTER_LINEAR).clip(0,255).astype(np.uint8),700,.002,ring=False); B.BUMP[name][...,1]*=.25
+    C=sm9(cu(C3,ns*4))[np.linspace(0,ns*4-1,ns).astype(int)]; C[0]=C3[0]; C[-1]=C3[-1]; r=np.interp(np.linspace(0,1,ns),np.linspace(0,1,len(R3)),R3); T=np.gradient(C,axis=0); T/=np.linalg.norm(T,axis=1,keepdims=True); e=np.cross(T[0],[0,0,1.]); e/=np.linalg.norm(e); E=[]
+    for k in range(ns): e=e-T[k]*(e@T[k]); e/=np.linalg.norm(e); E.append(e)
+    E=np.array(E); G=np.cross(T,E); th=np.arange(na+1)/na*2*np.pi; N=E[:,None]*np.sin(th)[None,:,None]+G[:,None]*np.cos(th)[None,:,None]*flat; V=C[:,None]+N*r[:,None,None]; uv=[((1+np.sin(x))/2,k/(ns-1)) for k in range(ns) for x in th]; I=[]
+    for k in range(ns-1):
+        for i in range(na): A=k*(na+1)+i; I+=[(A,A+1,A+na+2),(A,A+na+2,A+na+1)]
+    P=V.reshape(-1,3); NN=N.reshape(-1,3); I=np.array(I); g=np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]]); I=I[:,::-1] if np.sum(g*NN[I[:,0]])<0 else I; O.put(P,NN,uv,I.tolist(),W,name,pair)
+HEAD=lambda x,y,z:{'Head':1.}; SHO=lambda x,y,z:{'spine_03':.22,'half_l':.78}
+def unlit(a):   # black cloth without the orange light painted along its edge
+    f=a.astype(int); o=((f[...,2]-f[...,0]>26)&(f[...,2]>f[...,1]*1.18)).astype(np.uint8); o=cv2.GaussianBlur(cv2.dilate(o,np.ones((9,9),np.uint8)).astype(np.float32),(0,0),2)[...,None]; return (a*(1-o)+np.array([58,52,62])*o).astype(np.uint8)
+def nospikes(a,fur):   # the shoulder without its spikes and their rings: bone and brass painted out
+    f=a.astype(int); b=((f[...,2]>105)&(f[...,1]>f[...,2]*.52)&(f[...,2]-f[...,0]>34)).astype(np.uint8); b=cv2.morphologyEx(b,cv2.MORPH_OPEN,np.ones((5,5),np.uint8)); n,l,st,_=cv2.connectedComponentsWithStats(b); b=np.isin(l,[k for k in range(1,n) if st[k,4]>900]).astype(np.uint8); b=cv2.dilate(cv2.morphologyEx(b,cv2.MORPH_CLOSE,np.ones((21,21),np.uint8)),np.ones((13,13),np.uint8))
+    m,_=cutout(a); k=(m&(1-b)).astype(np.uint8); k=cv2.morphologyEx(k,cv2.MORPH_OPEN,np.ones((25,25),np.uint8)); n,l,st,_=cv2.connectedComponentsWithStats(k); k=(l==1+np.argmax(st[1:,4])).astype(np.uint8); h,_=cv2.findContours(k,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE); hull=np.zeros_like(k); cv2.fillPoly(hull,[cv2.convexHull(h[0])],1); y=np.where(k.any(1))[0]; hull[int(y[0]+(y[-1]-y[0])*.55):]=0; full=((k|hull)&m).astype(np.uint8); full=cv2.morphologyEx(full,cv2.MORPH_OPEN,np.ones((25,25),np.uint8)); g=fill(a,cv2.erode(k,np.ones((29,29),np.uint8))); pt=cv2.resize(fur[330:700,300:724],(1024,900)); pt=np.vstack([pt,pt])[:1024]; mx=cv2.GaussianBlur(k.astype(np.float32),(0,0),4)[...,None]; g=np.where(k[...,None]>0,a*mx+pt*(1-mx),pt); bg=np.median(a[2:14,2:-2].reshape(-1,3),0); return np.where(full[...,None]>0,np.maximum(g,0),bg).astype(np.uint8)
+def spikes(O,p,fur,C):
+    a=load9(p,'front'); t=lambda P:[((x-506)*2.048,(y-2)*2.048) for x,y in P]; c2=t([(819,316),(821,270),(826,210),(824,150),(811,100),(794,54)]); w2=[v*2.048 for v in (59,50,43,34,20,2)]
+    c=np.array([by(.262,.270),by(1.585,1.592),-.004]); r=np.array([by(.098,.116),by(.098,.104),by(.100,.112)])
+    n9=[i for i,u in enumerate(O.U) if u[0]=='shoulder']; Vs=np.array(O.P)[n9]; Vs=Vs[Vs[:,0]>0]; Vs=Vs+[0,L,0] if Vs[:,1].max()<1.66 else Vs; q9=Vs-c; l9=np.linalg.norm(q9,axis=1); q9=q9/l9[:,None]; reach=lambda d:(lambda w:float(np.sum(w*l9)/np.sum(w)))(np.exp(-((1-q9@(d/np.linalg.norm(d)))/.006)))
+    for an,az,ln,ra in ((4,.10,.205,.0300),(34,.42,.180,.0270),(60,.10,.150,.0235),(84,.45,.120,.0190),(38,-.75,.150,.0225)):   # how far over from straight up, how far to the front, how long, how thick
+        A=np.radians(an); d=np.array([np.sin(A)*np.cos(az)+.0,np.cos(A),np.sin(az)*max(.45,np.sin(A))]); d/=np.linalg.norm(d); b=c+d*(reach(d)-.010); e=d*.45+np.array([.10,.95,0]); e/=np.linalg.norm(e); o=np.array([.30*np.cos(az),-.10,.30*np.sin(az)]); P=[b,b+d*ln*.26,b+d*ln*.46+o*ln*.16,b+d*ln*.56+e*ln*.26+o*ln*.16,b+d*ln*.58+e*ln*.52]; sweep(O,'spike',a,c2,w2,P,[ra*1.12,ra*.95,ra*.78,ra*.45,.0008],SHO,True,na=10,ns=14)
+    # fur: tufts lying outward and down all over the top of it
+    a=load9(fur,'back'); m,_=cutout(a); q=np.where(m.any(0))[0]; w=np.where(m.any(1))[0]; f=fill(a,cv2.erode(m,np.ones((61,61),np.uint8))); O.ch['fur']=cv2.resize(f[w[0]:w[-1],q[0]:q[-1]],(300,240),interpolation=cv2.INTER_AREA); B.BUMP['fur']=np.dstack([np.full((240,300),.5),np.zeros((240,300)),np.ones((240,300))]); rng=np.random.RandomState(5)
+    for ring,(el,cnt,ln) in enumerate(((10,8,.054),(26,17,.060),(42,23,.066),(58,27,.068),(74,28,.070),(90,28,.064))):
+        for i in range(cnt):
+            A=np.radians(el+rng.uniform(-5,5)); az=(i+rng.uniform(-.3,.3)+ring*.5)/cnt*2*np.pi; d=np.array([np.sin(A)*np.cos(az),np.cos(A),np.sin(A)*np.sin(az)]); dn=np.array([np.cos(A)*np.cos(az),-np.sin(A),np.cos(A)*np.sin(az)]); l=ln*rng.uniform(.8,1.2); b=c+d*(reach(d)+.001); tw=np.cross(d,dn)*rng.uniform(-.3,.3); g=dn+tw; ns=4; tt=np.linspace(0,1,ns); K=b+np.outer(tt*l,g)+np.outer(.018*np.sin(tt*2.6)*rng.uniform(.7,1.3)-.010*tt*0,d); X=np.cross(d,g); X/=np.linalg.norm(X); wd=.0098*rng.uniform(.8,1.3)*np.array([.7,1.,.72,.02]); V=[];N=[];uv=[];I=[]; u0,v0=rng.uniform(.18,.82),rng.uniform(.12,.40)
+            for k in range(ns):
+                for h,(x,y) in enumerate(((-1,0),(-.5,.55),(.5,.55),(1,0))): V.append(K[k]+X*x*wd[k]+d*y*wd[k]*.9); n=X*x*.6+d; N.append(n/np.linalg.norm(n)); uv.append((u0+x*.045,v0+tt[k]*.42))
+            for k in range(ns-1):
+                for h in range(3): z=k*4+h; I+=[(z,z+1,z+5),(z,z+5,z+4)]
+            V=np.array(V);N=np.array(N);J=np.array(I); G=np.cross(V[J[:,1]]-V[J[:,0]],V[J[:,2]]-V[J[:,0]]); J=J[:,::-1] if np.sum(G*N[J[:,0]])<0 else J; O.put(V,N,uv,J.tolist(),SHO,'fur',True)
+def wing(O,p):   # one torn wing of hide behind his right shoulder. It trails and stirs (sway)
+    a=load9(p,'front'); m,_=cutout(a); r=np.where(m.any(1))[0]; k=(r[-1]-r[0])/1.215; v=type('V',(),{})(); v.f=fill(a,m).astype(np.float32); v.s=1/k; v.cx=(1712-1516)*2.048; v.fy=r[0]+k*2.035; n0=O.n
+    def pp(X,Y,t,s): x=X+.03; far=np.clip(x/.35,0,1); dn=np.clip((1.93-Y)/1.1,0,1); return np.c_[-(.235+x*.94),Y,-.205-.10*far-.055*np.sin(np.clip(x/.33,-.3,1)*np.pi)*dn-.035*dn+t],np.tile([0,0,s*1.],(len(X),1))
+    relief(O,O.ch,'wing',v,m,pp,lambda x,y,z:{'spine_03':1.},step=13,thick=.0085,maxw=900); V=np.array(O.P[n0:]); q=lambda y:y.max()-y; d=q(V[:,1]); O.sw=getattr(O,'sw',[])+[(n0,np.clip((d-.10)/1.0,0,1)*.85)]
+def skull(O,S,C):   # a beast's skull for a helm: the mouth stands open, the eyes lie deep, horns from the sockets and a crest of bone
+    p=S('10'); top,bot=1.985,1.632; f,s,b=place(load9(p,'front'),0,top,bot),place(load9(p,'side'),0,top,bot,flip=-1),place(load9(p,'back'),0,top,bot+.012,flip=-1); zc=np.mean(s.span(1.88)); s.A[0]=[s.A[0,0],0,s.A[0,2]+s.A[0,0]*zc]; ts=np.r_[top-.0008,top-.003,top-.008,np.arange(bot+.002,top-.013,.0066)[::-1]]
+    w9=np.median([(lambda r:(r[1]-r[0])/2)(f.span(t)) for t in np.arange(1.80,1.90,.01)]); wm=.112; f.A[0,0]*=w9/wm; f.k=np.hypot(*f.A[:,1]); b.A[0,0]*=w9/wm
+    def sp(ts,R):
+        out=[]; eq=1.895; m=s.span(eq)
+        for t in ts: k=np.sqrt(max(0,1-((t-eq)/(top-eq))**2)) if t>eq else 1; a=s.span(max(t,1.66)) or m; w=wm*(k**.8 if t>eq else np.interp(t,[1.63,1.70,1.80,eq],[.80,.92,1,1])); out.append([-w,w,max(a[0],m[0])*(k if t>eq else 1),min(a[1],m[1]*1.15) if t<=eq else max(m[1]*k,.002)])
+        return np.array(out)
+    g=f.a.astype(int); y,x=np.mgrid[0:1024,0:1024]; lum=g.max(2); red=((g[...,2]>g[...,1]*1.75)|(lum<60))&(f.m>0)&(y>560)&(np.abs(x-512)<215)&(y<900); eye=((lum<110)|((g[...,2]>g[...,1]*1.9)))&(y>300)&(y<450)&(np.abs(x-512)<190)&(np.abs(x-512)>45); nose=(lum<70)&(y>440)&(y<560)&(np.abs(x-512)<60); D=cv2.GaussianBlur((red*.052+eye*.024+nose*.016).astype(np.float32),(0,0),9)
+    def warp(V): h=f.grab(D,V[...,0],V[...,1]); fr=np.clip((V[...,2]-zc*0-.01)/.03,0,1); V=V.copy(); V[...,2]-=h*fr; return V
+    tube(O,'helm',ts,f,s,b,HEAD,na=78,ex=2.3,spans=sp,cap=True,deep=.004,th=.006,seam=58,ppm=820,sig=.8,cz=zc,even=.1,inset=.96,face=.10,warp=warp)
+    a=load9(S('16'),'front'); t=[((x-1516)*2.048,(y-2)*2.048) for x,y in ((1582,84),(1660,110),(1755,118),(1795,185),(1803,285),(1812,365),(1850,418),(1910,425),(1955,388),(1985,328))]; sweep(O,'horn',a,t,[q*2.048 for q in (62,62,60,58,58,55,50,38,22,2)],[(.088,1.930,zc+.012),(.118,1.944,zc-.008),(.152,1.938,zc-.040),(.174,1.900,zc-.066),(.176,1.848,zc-.080),(.180,1.806,zc-.088),(.204,1.784,zc-.098),(.230,1.796,zc-.114),(.244,1.832,zc-.136)],[.034,.0365,.037,.0355,.034,.031,.026,.016,.0008],HEAD,True,na=14,ns=34)
+    a=load9(S('11'),'side'); m,_=cutout(a); r=np.where(m.any(1))[0]; q=np.where(m.any(0))[0]; k=(r[-1]-r[0])/.225; v=type('V',(),{})(); v.f=fill(a,m).astype(np.float32); v.s=1/k; v.cx=float(np.where(m[r[-1]-6])[0].mean()); v.fy=float(r[-1]); an=np.radians(13)
+    relief(O,O.ch,'crest',v,m,lambda X,Y,t,s:(np.c_[np.sign(s)*np.abs(t)*1.25,1.893+Y*np.cos(an)+X*np.sin(an)*1.,zc+.088+X*np.cos(an)-Y*np.sin(an)],np.tile([s*1.,0,0],(len(X),1))),HEAD,step=15,thick=.026,maxw=420)
+def hooded(O,S,C):   # an empty hood with the mask set back in it, and a short cape over his shoulders
+    p=S('10'); top,bot=2.052,1.632; a=load9(p,'front'); f,s,b=place(a,0,top,bot),place(load9(p,'side'),0,top,bot,flip=-1),place(load9(p,'back'),0,top,bot,flip=-1); e=s.span(1.95)[1]; s.A[0,2]+=s.A[0,0]*(e-.140)
+    hole=np.zeros((1024,1024),np.uint8); cv2.fillPoly(hole,[(np.array([(336,208),(403,197),(434,216),(454,256),(466,320),(488,380),(506,425),(478,452),(430,476),(337,498),(245,476),(202,452),(169,428),(190,375),(210,310),(218,256),(242,217),(272,197)])-[2,2])*np.array(1.5515)][0].round().astype(np.int32)[None],1); f=Pic(a,f.m,hole,f.A)
+    hW=lambda x,y,z:(lambda k:{'Head':k+1e-5,'spine_03':1-k+1e-5})(sm((y-1.655)/.13)); tube(O,'hood',np.r_[top-.001,top-.004,top-.010,np.arange(bot+.002,top-.016,.0125)[::-1]],f,s,b,hW,na=54,ex=2.15,cap=True,deep=.003,th=.009,seam=60,ppm=640,sig=1.3,even=.1,face=.105,inset=.97,nosidecut=True,mincut=-.005)
+    p=S('11'); top,bot=1.987,1.759; f,s,b=place(load9(p,'front'),0,top,bot),place(load9(p,'side'),0,top,bot,flip=-1),place(load9(p,'back'),0,top,bot,flip=-1); e=s.span(1.87)[1]; s.A[0,2]+=s.A[0,0]*(e-.112)
+    g=f.a.astype(int); eye=(((g[...,0]-g[...,2]>70)|(g.max(2)<60))&(f.m>0)).astype(np.uint8); eye=cv2.morphologyEx(eye,cv2.MORPH_CLOSE,np.ones((31,31),np.uint8)); n,l,st,_=cv2.connectedComponentsWithStats(eye); eye=np.isin(l,[k for k in range(1,n) if st[k,4]>12000]); D=cv2.GaussianBlur(cv2.distanceTransform(eye.astype(np.uint8),cv2.DIST_L2,5),(0,0),4)
+    def warp(V): V=V.copy(); h=f.grab(D.astype(np.float32),V[...,0],V[...,1])/110; V[...,2]+=np.where(V[...,2]>.03,.014*np.sqrt(np.clip(h,0,1)),0); return V
+    tube(O,'mask',np.r_[top-.001,top-.004,np.arange(bot+.001,top-.009,.0072)[::-1]],f,s,b,HEAD,na=58,ex=2.2,cap=True,deep=.003,th=.004,seam=62,ppm=1000,sig=.9,even=.1,face=.075,inset=.97,warp=warp)
+    p=S('16'); ch=lambda v,g,t1,t0,w:(lambda a:(lambda m:(lambda r,c:Pic(a,m,0*m,[[g*(c[-1]-c[0])/w,0,(c[0]+c[-1])/2],[0,-(r[-1]-r[0])/(t1-t0),r[0]+(r[-1]-r[0])/(t1-t0)*t1]]))(np.where(m.any(1))[0],np.where(m.any(0))[0]))(cutout(a)[0]))(unlit(load9(p,v))); w=by(.62,.68); f,b=ch('front',1,1.706,1.552,w),ch('back',-1,1.706,1.480,w)
+    q=lambda ts,A,Z:np.interp(ts,A[::-1],Z[::-1]); H=[1.706,1.690,1.672,1.655,1.635,1.612,1.590,1.560,1.45]
+    def sp(ts,R): x=q(ts,H,by(np.array([.100,.112,.152,.215,.272,.306,.318,.322,.322]),np.array([.108,.122,.168,.238,.298,.335,.347,.350,.350]))); zf=q(ts,H,by(np.array([.092,.100,.112,.126,.140,.152,.160,.166,.172]),np.array([.102,.112,.126,.142,.160,.176,.186,.194,.204]))); zb=q(ts,H,by(np.array([.105,.118,.140,.162,.182,.200,.212,.224,.240]),np.array([.115,.130,.156,.182,.206,.226,.240,.252,.268]))); return np.c_[-x,x,-zb,zf]
+    cW=lambda x,y,z:(lambda k:{'spine_03':1-k+1e-5,'half_l':k*float(x>0)+1e-6,'half_r':k*float(x<0)+1e-6})(sm((abs(x)-.14)/.14)*.62)
+    tube(O,'capelet',np.r_[1.705,np.arange(1.456,1.700,.0110)[::-1]],f,None,b,cW,na=56,ex=2.35,spans=sp,deep=.003,th=.007,ppm=950,sig=1.,even=.1,inset=.93)
 def strapless(r):   # buckles standing off behind don't count as the plate's depth
     def g(ts,R): m=np.median(R[:,2]); R[:,2]=np.maximum(R[:,2],gaussian_filter1d(np.minimum.accumulate(R[:,2]*0+np.percentile(R[:,2],70)),1)-r); return R
     return g
@@ -269,7 +341,11 @@ def hair(O,pl,zc,dome):   # the plume: locks of horsehair springing from a gold 
             VV=V.reshape(-1,3); I=np.array(I); g=np.cross(VV[I[:,1]]-VV[I[:,0]],VV[I[:,2]]-VV[I[:,0]]); NN=N.reshape(-1,3); I=I[:,::-1] if np.sum(g*NN[I[:,0]])<0 else I; O.put(VV,NN,list(zip(u.ravel().clip(.01,.99),v.ravel().clip(.01,.99))),I.tolist(),lambda x,y,z:{'Head':1.},'plume',False); O.sw=getattr(O,'sw',[])+[(O.n-len(VV),np.repeat(t,7))]
     b9=load9(pl,'front'); fm,_=cutout(b9); s9=g8(b9.astype(int),fm); q=Pic(b9,s9,0*s9,[[0,0,0],[0,0,0]]) if 0 else None; c=np.where(s9.any(0))[0]; rr=np.where(s9.any(1))[0]; kk=(rr[-1]-rr[0])/h0; q=lambda f:Pic(b9,s9,0*s9,[[f*kk,0,(c[0]+c[-1])/2],[0,-kk,rr[0]+kk*base]]); tube(O,'socket',np.linspace(dome-.004,base,7)[::-1],q(1),q(-1),q(-1),lambda x,y,z:{'Head':1.},na=16,ex=2.,cz=zc,spans=lambda ts,R:np.tile([[-.0225,.0225,-.0225,.0225]],(len(ts),1)),th=.004,deep=.002,mincut=-9,hold=(.004,.004))
 
-def cloths(O,set_,C={}):   # skirt and cape: on nets that swing (Web/forge/cloth.js)
+def cloths(O,set_,C={}):
+    global HOLE; h0=HOLE; HOLE=C.get('clothhole',HOLE)
+    try: return cloths_(O,set_,C)
+    finally: HOLE=h0
+def cloths_(O,set_,C={}):   # skirt and cape: on nets that swing (Web/forge/cloth.js)
     soft=dict(P=[],N=[],U=[],I=[],K=[]); nets=[]
     def cloth(name,a,m,kind,at,panel,step,maxw,ok=None):
         V,D,ne,d=tri(m,step); x0,y0=np.maximum(np.floor(V.min(0))-2,0); x1,y1=np.ceil(V.max(0))+3; k=min(1,maxw/max(x1-x0,y1-y0)); f=fill(a,m); O.ch[name]=cv2.resize(f[int(y0):int(y1),int(x0):int(x1)],None,fx=k,fy=k,interpolation=cv2.INTER_AREA); uv=(V-[x0,y0])/[x1-x0,y1-y0]; S,Nn=at(V[:,0],V[:,1]); b=len(soft['P']); n=len(V)
@@ -279,7 +355,7 @@ def cloths(O,set_,C={}):   # skirt and cape: on nets that swing (Web/forge/cloth
     for i9,(v,f) in enumerate((('front',1),('back',-1))):   # the long middle panel, between its two gold edges
         top,bot=C.get('panels',((1.262,.600),)*2)[i9]
         a=load9(p,v); m,_=cutout(a); r=np.where(m.any(1))[0]; c=np.where(m.any(0))[0]; k=(r[-1]-r[0])/(top-bot); cx=(c[0]+c[-1])/2; Y=lambda y:r[0]+(top-y)*k
-        q=PANEL; poly=np.array([[cx-q[0]*k,Y(top)],[cx+q[0]*k,Y(top)],[cx+q[1]*k,Y(q[2])],[cx+q[1]*k,Y(bot-.01)],[cx-q[1]*k,Y(bot-.01)],[cx-q[1]*k,Y(q[2])]]).round().astype(np.int32); pm=np.zeros_like(m); cv2.fillPoly(pm,[poly],1); pm=pm*m if C.get('flaps',True) else m; PB=PANEL if C.get('flaps',True) else ((c[-1]-c[0])/2/k*.80,(c[-1]-c[0])/2/k,bot+.12)
+        PANEL=C.get('panel',PANEL9); q=PANEL; poly=np.array([[cx-q[0]*k,Y(top)],[cx+q[0]*k,Y(top)],[cx+q[1]*k,Y(q[2])],[cx+q[1]*k,Y(bot-.01)],[cx-q[1]*k,Y(bot-.01)],[cx-q[1]*k,Y(q[2])]]).round().astype(np.int32); pm=np.zeros_like(m); cv2.fillPoly(pm,[poly],1); pm=pm*m if C.get('flaps',True) else m; PB=PANEL if C.get('flaps',True) else ((c[-1]-c[0])/2/k*.80,(c[-1]-c[0])/2/k,bot+.12)
         def at(u,w,f=f): x=(u-cx)/k; y=top-(w-r[0])/k; z=by(.150,.168)+.080*sm((1.24-y)/.40)+.03*np.clip((.80-y)/.2,0,1)-.75*x*x; n=np.c_[1.5*x,0*x,np.ones_like(x)*f]; n/=np.linalg.norm(n,axis=1,keepdims=True); return np.c_[x*f if f<0 else x,y-L,f*z],n
         g=[]
         for t in np.linspace(0,1,8): y=mix(top,bot,t); hw=np.interp(y,[PB[2],top],[PB[1],PB[0]]); s=np.linspace(-1,1,5)*hw; g.append(at(cx+s*k,np.full(5,Y(y)))[0].round(4).tolist())
@@ -293,18 +369,20 @@ def cloths(O,set_,C={}):   # skirt and cape: on nets that swing (Web/forge/cloth
         g=[]
         for t in np.linspace(0,1,8): hw=np.interp(t,[0,1],by(np.array([.155,.270]),np.array([.165,.275]))); y=mix(top,.655,t); g.append(at(xm-np.linspace(-1,1,6)*hw*k,np.full(6,r[0]+(top-y)*k))[0].round(4).tolist())
         cloth('flap'+'rl'[q>0],a,pm,'flap'+'rl'[q>0],at,dict(kind='flap'+'rl'[q>0],side=0,bone='pelvis',pin=2,nu=5,nv=7,pad=.03,g=g),26,460)
-    a=load9(folder(set_,'15'),'flat'); m,_=cutout(a); r=np.where(m.any(1))[0]; c=np.where(m.any(0))[0]; top,yb=1.690,.27; k=(r[-1]-r[0])/(top-yb); cx=(c[0]+c[-1])/2; hwf=lambda y:np.interp((top-y)/(top-yb),np.linspace(0,1,12),[max(.06,(lambda q:(q[-1]-q[0])/2/k if len(q) else .1)(np.where(m[int(np.clip(r[0]+t*(r[-1]-r[0]),r[0]+4,r[-1]-30))])[0])) for t in np.linspace(0,1,12)])
+    if not C.get('cape',True): return soft,nets
+    global HOLE; HOLE=min(HOLE,1)
+    a=load9(folder(set_,'15'),'flat'); m,_=cutout(a); r=np.where(m.any(1))[0]; c=np.where(m.any(0))[0]; top,yb=C.get('capetop',1.690),.27; k=(r[-1]-r[0])/(top-yb); cx=(c[0]+c[-1])/2; hwf=lambda y:np.interp((top-y)/(top-yb),np.linspace(0,1,12),[max(.06,(lambda q:(q[-1]-q[0])/2/k if len(q) else .1)(np.where(m[int(np.clip(r[0]+t*(r[-1]-r[0]),r[0]+4,r[-1]-30))])[0])) for t in np.linspace(0,1,12)])
     def at(u,w): X=(u-cx)/k; y=top-(w-r[0])/k; hw=np.maximum(hwf(y),.17); x=np.clip(X/hw,-1.2,1.2); an=x*.95; back=np.interp(y,[.3,1.0,1.25,1.40,1.50,1.58,1.66,1.74],by(np.array([.33,.275,.215,.215,.205,.180,.140,.12]),np.array([.34,.295,.248,.248,.236,.206,.156,.13]))); lim=np.interp(y,[.3,1.2,1.5],by(np.array([.43,.33,.235]),np.array([.46,.365,.275]))); XX=np.sin(an)/np.sin(.95)*np.minimum(hw,lim)*np.where(hwf(y)<.17,1,1); z=-back+mix(.12,.075,sm((top-y)/.45))*x*x*1.15; n=np.c_[np.sin(an)*.8,0*x+.1,-np.cos(an)]; n/=np.linalg.norm(n,axis=1,keepdims=True); return np.c_[XX,y-L,z],n
     g=[]
     for t in np.linspace(0,1,16): y=mix(top,yb,t); hw=max(float(hwf(y)),.17); g.append(at(cx+np.linspace(-1,1,9)*hw*k,np.full(9,r[0]+(top-y)*k))[0].round(4).tolist())
     cloth('cape',a,m,'cape',at,dict(kind='cape',side=-1,bone='spine_03',pin=2,nu=8,nv=15,pad=.042,fur=0,g=g),26,620)
     return soft,nets
-PANEL=(.105,.155,.70)
+PANEL9=(.105,.155,.70)
 BROAD=dict(arm=.034,leg=.014)
-GLOVE=dict(glory=np.array([176,176,182]))
+GLOVE=dict(robby=np.array([74,68,76]),sable=np.array([92,74,66]),glory=np.array([176,176,182]))
 
 if __name__=='__main__':
-    out=sys.argv[1]
+    out=sys.argv[1]; import collections
     for a in sys.argv[2:]:
-        set_,key=a.split(':'); CACHE.clear(); C=CFG.get(key,{}); K9=0.; O=luminar(set_,key); soft,nets=cloths(O,set_,C); chart=dict(O.ch); bump=dict(B.BUMP); K9=1.; O2=luminar(set_,key); s2,n2=cloths(O2,set_,C); print('  rims turned the other way:',sum(a!=b for a,b in zip(O.I,O2.I))//3); assert O2.n==O.n and len(O2.I)==len(O.I) and len(s2['P'])==len(soft['P']),(O.n,O2.n); B.BUMP.clear(); B.BUMP.update(bump); O.P2=O2.P; soft['P2']=s2['P']
+        set_,key=a.split(':'); CACHE.clear(); C=CFG.get(key,{}); HOLE=C.get('hole',0); K9=0.; O=luminar(set_,key); soft,nets=cloths(O,set_,C); chart=dict(O.ch); bump=dict(B.BUMP); K9=1.; O2=luminar(set_,key); s2,n2=cloths(O2,set_,C); print('  rims turned the other way:',sum(a!=b for a,b in zip(O.I,O2.I))//3); print('  points',O.n,collections.Counter(u[0] for u in O.U)); assert O2.n==O.n and len(O2.I)==len(O.I) and len(s2['P'])==len(soft['P']),(O.n,O2.n); B.BUMP.clear(); B.BUMP.update(bump); O.P2=O2.P; soft['P2']=s2['P']
         J,atlas,bat=pack(O,chart,soft,nets,GLOVE.get(key,np.array([96,62,44])),key,more=dict(broad=BROAD,nets2=[n['g'] for n in n2])); write(out,key,J,atlas,bat); import collections; print(collections.Counter(u[0] for u in O.U))
