@@ -1,6 +1,6 @@
 import cv2, glob, os, numpy as np
 R=os.environ.get('LIVERIES','/tmp/lv')+'/'; BG=np.array([39,37,36],np.int16)
-KEYS=['azure','crimson','forest','sable','argent','gilt','stormward','fallen','champion','ranger','deepwater','gideon','wyrm','guardian','winter','robby']
+KEYS=['azure','crimson','forest','sable','argent','gilt','stormward','fallen','champion','ranger','deepwater','gideon','wyrm','guardian','winter','robby','glory']
 DIR=sorted(os.listdir(R))
 def path(i,v):
     d=R+DIR[i]; n=DIR[i][3:]

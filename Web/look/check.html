@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Luminar - do the liveries arrive?</title></head>
 <body style="font: 17px Georgia, serif; padding: 16px"><b>Do the liveries arrive?</b><ol id="l"></ol><p id="d">Asking...</p>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="../forge/wraps.js?v=2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="../forge/wraps.js?v=3"></script>
 <script>
 var L = WRAPS.LIST, n = 0; (function next(i) { if (i === L.length) { document.getElementById("d").textContent = n + " of " + L.length + " arrived"; return; } WRAPS.load(L[i].key, function (ok) { n += ok ? 1 : 0; var e = document.createElement("li"); e.textContent = L[i].name + ": " + (ok ? "yes" : "NO"); document.getElementById("l").appendChild(e); next(i + 1); }); })(0);
 </script></body></html>
