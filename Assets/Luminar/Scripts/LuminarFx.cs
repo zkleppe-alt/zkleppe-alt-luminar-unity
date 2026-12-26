@@ -30,7 +30,7 @@ public sealed class LuminarFx : MonoBehaviour
         }
     }
 
-    void OnDestroy() { if (instance == this) instance = null; }
+    void OnDestroy() { if (holding && Mathf.Approximately(Time.timeScale, 0.06f)) Time.timeScale = 1f; holding = false; if (instance == this) instance = null; }
 
     // Floating text above an actor, with an optional white flash on its body.
     public static void Pop(GameObject target, string text, Color color, bool flash)
@@ -51,6 +51,20 @@ public sealed class LuminarFx : MonoBehaviour
         if (who == null) return;
         I.StartCoroutine(I.ShowArc(who.position + Vector3.up * 0.04f, who.rotation, reach, halfAngleDegrees));
     }
+
+    static readonly System.Collections.Generic.Dictionary<int, Material> chips = new System.Collections.Generic.Dictionary<int, Material>();
+    public static Material Glow(Color c) { int k = -1 - (Mathf.RoundToInt(c.r * 255) << 16 | Mathf.RoundToInt(c.g * 255) << 8 | Mathf.RoundToInt(c.b * 255)); if (!chips.TryGetValue(k, out var m) || m == null) chips[k] = m = Plain("Universal Render Pipeline/Unlit", "Unlit/Color", c); return m; }
+    // a bit of something broken, flying off
+    public static void Splinter(Vector3 at, int colour) { if (!chips.TryGetValue(colour, out var m) || m == null) chips[colour] = m = Plain("Universal Render Pipeline/Lit", "Standard", new Color((colour >> 16 & 255) / 255f, (colour >> 8 & 255) / 255f, (colour & 255) / 255f)); I.StartCoroutine(I.Fly(at, m)); }
+    IEnumerator Fly(Vector3 at, Material m)
+    {
+        var g = GameObject.CreatePrimitive(PrimitiveType.Cube); Destroy(g.GetComponent<Collider>()); g.GetComponent<Renderer>().sharedMaterial = m; var tr = g.transform; tr.position = at + Random.insideUnitSphere * 0.15f; tr.localScale = new Vector3(0.04f, 0.04f, 0.08f + 0.2f * Random.value); tr.rotation = Random.rotation; Vector3 v = new Vector3((Random.value - 0.5f) * 5f, 1f + Random.value * 3.5f, (Random.value - 0.5f) * 5f);
+        for (float t = 0f; t < 0.9f; t += Time.deltaTime) { v.y -= 9.8f * Time.deltaTime; tr.position += v * Time.deltaTime; tr.Rotate(500f * Time.deltaTime, 300f * Time.deltaTime, 0f); yield return null; } Destroy(g);
+    }
+    // the world holds its breath as a blow lands (seconds, by the clock on the wall)
+    static float holdTill; static bool holding;
+    public static void Freeze(float seconds) { holdTill = Mathf.Max(holdTill, Time.unscaledTime + Mathf.Min(0.16f, seconds)); if (!holding && Mathf.Approximately(Time.timeScale, 1f)) I.StartCoroutine(I.Hold()); }
+    IEnumerator Hold() { holding = true; Time.timeScale = 0.06f; while (Time.unscaledTime < holdTill && Mathf.Approximately(Time.timeScale, 0.06f)) yield return null; if (Mathf.Approximately(Time.timeScale, 0.06f)) Time.timeScale = 1f; holding = false; }
 
     // The hammer goes into the ground: a crack where it struck, dirt thrown up, and a ring of dust running out as far as the blow is felt.
     public static void Quake(Transform who, float reach, float power, bool full)

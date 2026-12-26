@@ -431,7 +431,10 @@ public sealed class LuminarMenu : MonoBehaviour
         y += 50;
         bool inv = GUI.Toggle(new Rect(b.x, y, 400, 36), InvertY, "  Invert the camera's up and down", label);
         if (inv != InvertY) PlayerPrefs.SetInt("luminar.invertY", inv ? 1 : 0);
-        y += 64;
+        y += 50;
+        GUI.Label(new Rect(b.x, y + 4, 360, 36), "How hard the demons fight", label);
+        for (int i = 0; i < LuminarDemonRules.Levels.Length; i++) { bool on = LuminarClaw.Hard == i; if (GUI.Toggle(new Rect(b.x + 380 + i * 170, y, 160, 40), on, LuminarDemonRules.Levels[i].name, button) && !on) { LuminarClaw.Hard = i; note = "Their health changes the next time you go in."; } }
+        y += 60;
         GUI.Label(new Rect(b.x, y, 600, 40), "Controls", head); y += 46;
         string[] keys = {
             "W A S D move  ·  mouse look  ·  V sprint  ·  Space jump  ·  Ctrl crouch (sprinting: slide)  ·  C / Alt roll",

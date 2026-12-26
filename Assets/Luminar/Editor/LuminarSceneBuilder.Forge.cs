@@ -26,7 +26,8 @@ public static partial class LuminarSceneBuilder
         var use = mark.AddComponent<LuminarUsePoint>(); use.action = LuminarUsePoint.ActionKind.Forge; use.label = "the forge"; use.forge = station; use.reach = 1.9f;
 
         LuminarKnight knight = MakeKnight(new Vector3(0, 0, -5f));
-        var claws = new[] { MakeClaw(new Vector3(-7f, 0, -16f), 60, 1, "Demon, level 1"), MakeClaw(new Vector3(0, 0, -22f), 120, 4, "Demon, level 4"), MakeClaw(new Vector3(7f, 0, -28f), 220, 8, "Demon, level 8") };
+        var claws = new[] { MakeClaw(new Vector3(-7f, 0, -16f), 60, 2, "Raker (test)"), MakeClaw(new Vector3(0, 0, -22f), 70, 3, "Shield-bearer (test)"), MakeClaw(new Vector3(7f, 0, -28f), 200, 4, "Ogre (test)"),
+            MakeClaw(new Vector3(-14f, 0, -26f), 55, 3, "Hound (test)"), MakeClaw(new Vector3(-12f, 0, -28f), 55, 3, "Hound (test)"), MakeClaw(new Vector3(14f, 0, -18f), 55, 3, "Gorger (test)") };
         Wire(knight, claws, wallLayer);
         knight.showDebugHud = false; knight.gold = 400;
         var interactor = knight.gameObject.AddComponent<LuminarInteractor>();

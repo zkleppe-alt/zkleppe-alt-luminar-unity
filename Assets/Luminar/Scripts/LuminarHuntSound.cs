@@ -31,6 +31,14 @@ public static class LuminarHuntSound
             case "water": b = new Buf(0.9f); for (int i = 0; i < 9; i++) Noise(b, i * 0.07f, 1500 + (float)rnd.NextDouble() * 1500, 3f, 0.12f, 0.35f); break;
             case "dig": b = new Buf(0.8f); for (int i = 0; i < 3; i++) Noise(b, i * 0.22f, 900, 0.9f, 0.16f, 0.6f, 400); break;
             case "coin": b = new Buf(0.8f); for (int i = 0; i < 3; i++) Tone(b, i * 0.07f, new[] { 1180, 1570, 1980 }[i], new[] { 1180, 1570, 1980 }[i], 0.45f, 0.16f); break;
+            // the demons'
+            case "growl": b = new Buf(0.6f); Tone(b, 0, 150, 210, 0.5f, 0.35f); Noise(b, 0, 640, 0.8f, 0.5f, 0.5f, 900); break;
+            case "roar": b = new Buf(1.2f); Tone(b, 0, 62, 92, 1.1f, 0.7f); Tone(b, 0.03f, 71, 84, 1.0f, 0.4f); Noise(b, 0, 300, 0.7f, 1.0f, 0.8f, 420); break;
+            case "die": b = new Buf(1f); Tone(b, 0, 210, 60, 0.9f, 0.45f); Noise(b, 0, 900, 0.8f, 0.8f, 0.5f, 240); break;
+            case "spit": b = new Buf(0.4f); Noise(b, 0, 500, 1.4f, 0.28f, 0.8f, 1400); break;
+            case "swish": b = new Buf(0.35f); Noise(b, 0, 700, 1.2f, 0.25f, 0.6f, 1700); break;
+            case "shield": b = new Buf(0.5f); Tone(b, 0, 340, 300, 0.3f, 0.4f); Tone(b, 0, 910, 880, 0.35f, 0.25f); Noise(b, 0, 1500, 1.2f, 0.08f, 0.9f); break;
+            case "broken": b = new Buf(0.7f); Tone(b, 0, 210, 90, 0.2f, 0.7f); for (int i = 0; i < 5; i++) Noise(b, i * 0.05f, 900 + i * 220, 1.4f, 0.16f, 0.7f, 300); break;
             case "boom": b = new Buf(1f); Tone(b, 0, 74, 28, 0.9f, 1f); Tone(b, 0, 130, 40, 0.25f, 0.5f); Noise(b, 0, 260, 0.6f, 0.6f, 1f, 90); Noise(b, 0.05f, 1100, 0.7f, 0.4f, 0.35f, 300); break;
             case "clang": b = new Buf(1.1f); Tone(b, 0, 1240, 1190, 1.0f, 0.4f); Tone(b, 0, 2710, 2650, 0.7f, 0.22f); Tone(b, 0, 4130, 4080, 0.4f, 0.14f); Noise(b, 0, 3000, 1.5f, 0.06f, 0.9f); break;
             case "hen": b = new Buf(0.9f); for (int i = 0; i < 4; i++) Tone(b, i * 0.18f, 680, 430, 0.1f, 0.3f); break;

@@ -142,9 +142,10 @@ public sealed class LuminarHunt : MonoBehaviour
     bool StrikeOther(R.Arrow a, double qx, double qy, double qz)   // demons, and anything solid
     {
         Vector3 p = new Vector3((float)a.x, (float)a.y, (float)a.z), q = new Vector3((float)qx, (float)qy, (float)qz), d = q - p; float len = d.magnitude; if (len < 1e-5f) return false; d /= len;
-        foreach (var c in LuminarClaw.Live)
+        foreach (var c in new List<LuminarClaw>(LuminarClaw.Live))
         {
             if (!Alive(c) || (through.TryGetValue(a, out var past) && past == c)) continue; Vector3 mid = c.transform.position + Vector3.up * 0.9f; float s = Mathf.Clamp(Vector3.Dot(mid - p, d), 0f, len); Vector3 off = p + d * s - mid; off.y *= 0.6f; if (off.magnitude > 0.62f) continue;
+            if (c.Blocks(p)) { LuminarFx.Pop(c.gameObject, "on the shield", LuminarFx.Muted, false); LuminarHuntSound.Play("shield", 0.5f); a.gone = true; return true; }
             int dmg = Mathf.Max(1, Mathf.RoundToInt(knight.attack * (power.TryGetValue(a, out float w) ? w : 1f) * (knight.Zeal(false) + LuminarKnight.Mark(c.Health, 1))) + Random.Range(-2, 3)); bool crit = Random.value < 0.06f + LuminarSkills.Sum(b => b.crit) + LuminarGear.Crit + LuminarMeals.Crit; if (crit) dmg = Mathf.RoundToInt(dmg * 1.8f);
             LuminarFx.Pop(c.gameObject, dmg.ToString(), LuminarFx.Damage, true); c.ReceiveSword(dmg); LuminarHuntSound.Play("hit"); if (Random.value < LuminarSkills.Sum(b => b.arrowSave)) LuminarGear.Add("arrow", 1);   // Waste Not
             if (!through.ContainsKey(a) && LuminarSkills.Sum(b => b.pierce) > 0f) { through[a] = c; continue; }   // Master of the Bow: on through the first

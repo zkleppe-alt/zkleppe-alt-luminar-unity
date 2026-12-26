@@ -1512,10 +1512,21 @@ is `Web/homestead`; adding `?forge` to its address starts beside a finished smit
   metres (Unity's is in tiles of 1.5 m) and the shield-bearer are drafts to be settled there before Unity gets them. `Web/arena/rules.js` has it all.
   Three levels (`HARD`: Squire, Knight, Champion): health, damage, warning, how many come at once, blows that wait a beat, blows that follow on.
   A blow drives a demon back by its weight and power (sword 0.3 m, hammerfall over 2 m); past 1.75 m it is thrown, lands on its back and gets up, and
-  into the wall it is hurt again. The Ogre hardly moves. Unity has none of this yet.
+  into the wall it is hurt again. The Ogre hardly moves.
   **Lock-on** (after the browser game's: a toggle, a flick to change, the camera swinging behind): also by tapping a demon; it goes on to the next when one
   falls and waits for the next wave; the stick is taken about the one he's fixed on, so sideways goes round it; his hips turn to where he walks and his
   shoulders stay on the fight; the camera frames both of them; arrows at the edge for a blow coming from out of sight. Unity's own (R) is the simpler one.
+- **The demons in Unity** (from the arena; nothing here has been run in Unity yet). Every demon in every scene is one of the five kinds when the game
+  starts: no scene needs rebuilding for it. `LuminarClaw` is what it does, `LuminarDemon` what it looks like and how it moves (the browser game's own
+  hides and joints, `Resources/Demons/demons.bytes` from `Tools/art/demons.js`, and `demons2.js`'s own movement: 800 poses checked against it, every joint
+  within 0.012), `LuminarDemonRules` the numbers.
+  - **Which is which:** Wardens and the Crystal-eater are Ogres; the rest go by where they stand, so each is the same every time. Rakers and Hounds up to
+    level 3, Gorgers and a few Shield-bearers from 4, more of both from 6. Name the kind in `kind` to choose.
+  - **How hard** (I menu, System): Squire, Knight (at first), Champion. Health is the scene's own times the kind's and the level's; damage is
+    (8 + 0.7 a level) times both, less half his defence. That is a good deal more than before: drafts, to be played.
+  - **Blows** drive them back by weight and power, throw them past 1.75 m, and hurt them again on a wall. Never off an edge: a key could go with them.
+  - **The knight** reaches a demon in metres now, not tiles, and steps into his blows; he turns to the one he means. Guardians keep the old, wider reach.
+  - **Still the phone's alone:** the better lock-on (flick to change, circling, his footwork, the arrows).
 - **Relics:** the six pieces of the Armor of God are in `LuminarForgeRelics` as given. The Sword of the Spirit has the light stone sword's hit and
   +12% critical, and can't be refitted. Nothing in the game awards it yet, and no test grant is shipped.
 - **Checks:** *Luminar > Run forge checks* (the supplied ones). Run outside Unity they pass, and 200 random runs of the stall and anvil
