@@ -1,21 +1,30 @@
 // The forge's rules, apart from anything on screen (Zak's plan, Dec 2026). Kept in step with Assets/Luminar/Forge.
 //   HIT     a weapon's kind gives the base; its material multiplies only that; then +3 a level and what he has learned.
-//   MATERIAL  timber, scrap iron, iron, steel, and one rare find. The step up is small on purpose: he matters more than the metal.
+//   MATERIAL  timber, scrap iron, iron, steel, and light stone, which falls from the sky. The step up is small on purpose: he matters more than the metal.
+//   KIND    each has its own blows, speed and reach, and a power that multiplies the whole of a blow, his strength and skill with it: a
+//           slow weapon must earn its time, or it would fall behind as he grows. The longsword has a chain of three and a held cut.
 //   STYLE   guard, wrap and pommel are looks alone, and changing them is free. So is its shape: three to each kind, all one in a fight.
 // Sword to Bow are the plan's draft numbers; Hammer, Mace and Staff are added after them (saves keep a kind by its place here).
 (function (root) {
   "use strict";
-  var TIER = [["Wood", 0.60, 5, "timber", "Timber"], ["Rusty", 0.92, 6, "scrap_iron", "Scrap iron"], ["Iron", 1.00, 9, "iron", "Iron"], ["Steel", 1.08, 16, "steel", "Steel"], ["Rare", 1.16, 48, "forge_peak", "Rare material"]];
+  var TIER = [["Wood", 0.60, 5, "timber", "Timber"], ["Rusty", 0.92, 6, "scrap_iron", "Scrap iron"], ["Iron", 1.00, 9, "iron", "Iron"], ["Steel", 1.08, 16, "steel", "Steel"], ["Light stone", 1.16, 48, "forge_peak", "Light stone"]];
   // kind: base hit, units, reach (tiles), half arc (degrees), when it lands and how long it takes (s), what its material makes, its three looks
   var KINDS = [
-    { id: "sword", shapes: ["Sword", "Falchion", "Leaf sword"], name: "Sword", base: 13, units: 2, reach: 2.4, arc: 86.4, hit: 11 / 60, swing: 24 / 60, slot: "Blade", note: "Quick and sure. A shield goes with it." },
-    { id: "longsword", shapes: ["Longsword", "Flamberge", "Claymore"], name: "Longsword", base: 16, units: 3, reach: 2.7, arc: 90, hit: 0.23, swing: 0.58, slot: "Blade", two: 1, note: "Two hands, a long reach, a wide cut." },
-    { id: "spear", shapes: ["Spear", "Partisan", "Trident"], name: "Spear", base: 14, units: 3, reach: 3.1, arc: 28, hit: 0.20, swing: 0.52, slot: "Spearhead", two: 1, note: "The longest reach, straight ahead." },
-    { id: "axe", shapes: ["Axe", "Double axe", "Crescent axe"], name: "Axe", base: 17, units: 3, reach: 2.2, arc: 68, hit: 0.27, swing: 0.64, slot: "Axe head", note: "Short, and it bites." },
-    { id: "bow", shapes: ["Bow", "Longbow", "Horn bow"], name: "Bow", base: 12, units: 2, reach: 24, arc: 4, hit: 0.75, swing: 1.05, slot: "Bow stave", two: 1, ranged: 1, note: "Draw, breathe, let go." },
-    { id: "hammer", shapes: ["Hammer", "Barrel maul", "Beaked hammer"], name: "Hammer", base: 18, units: 4, reach: 2.3, arc: 60, hit: 0.32, swing: 0.72, slot: "Hammer head", two: 1, note: "The hardest blow there is, and the slowest." },
-    { id: "mace", shapes: ["Mace", "Morning star", "Knobbed mace"], name: "Mace", base: 15, units: 3, reach: 2.1, arc: 78, hit: 0.21, swing: 0.48, slot: "Mace head", note: "One hand, close in, and heavy for its size." },
-    { id: "staff", shapes: ["Bo staff", "Knobbed staff", "Shepherd's crook"], name: "Bo staff", base: 12, units: 2, reach: 2.9, arc: 110, hit: 0.17, swing: 0.42, slot: "Staff caps", two: 1, note: "Both ends of it. Quick, and it sweeps wide." }];
+    { id: "sword", power: 1, shapes: ["Sword", "Falchion", "Leaf sword"], name: "Sword", base: 13, units: 2, reach: 2.4, arc: 86.4, hit: 11 / 60, swing: 24 / 60, slot: "Blade", note: "Quick and sure. A shield goes with it." },
+    { id: "longsword", power: 1.35, shapes: ["Longsword", "Flamberge", "Claymore"], name: "Longsword", base: 16, units: 3, reach: 2.7, arc: 90, hit: 0.23, swing: 0.58, slot: "Blade", two: 1, note: "Two hands, three cuts in a row. Hold for a great cut." },
+    { id: "spear", power: 1.25, shapes: ["Spear", "Partisan", "Trident"], name: "Spear", base: 14, units: 3, reach: 3.1, arc: 28, hit: 0.20, swing: 0.52, slot: "Spearhead", two: 1, note: "The longest reach, straight ahead." },
+    { id: "axe", power: 1.55, shapes: ["Axe", "Double axe", "Crescent axe"], name: "Axe", base: 17, units: 3, reach: 2.2, arc: 68, hit: 0.27, swing: 0.64, slot: "Axe head", note: "Short, and it bites." },
+    { id: "bow", power: 2.4, shapes: ["Bow", "Longbow", "Horn bow"], name: "Bow", base: 12, units: 2, reach: 24, arc: 4, hit: 0.75, swing: 1.05, slot: "Bow stave", two: 1, ranged: 1, note: "Draw, breathe, let go." },
+    { id: "hammer", power: 1.75, shapes: ["Hammer", "Barrel maul", "Beaked hammer"], name: "Hammer", base: 18, units: 4, reach: 2.3, arc: 60, hit: 0.32, swing: 0.72, slot: "Hammer head", two: 1, note: "The hardest blow there is, and the slowest." },
+    { id: "mace", power: 1.2, shapes: ["Mace", "Morning star", "Knobbed mace"], name: "Mace", base: 15, units: 3, reach: 2.1, arc: 78, hit: 0.21, swing: 0.48, slot: "Mace head", note: "One hand, close in, and heavy for its size." },
+    { id: "staff", power: 1.05, shapes: ["Bo staff", "Knobbed staff", "Shepherd's crook"], name: "Bo staff", base: 12, units: 2, reach: 2.9, arc: 110, hit: 0.17, swing: 0.42, slot: "Staff caps", two: 1, note: "Both ends of it. Quick, and it sweeps wide." }];
+  // the blows of a kind that has its own: in order, one after another while he keeps on; and the held one. when it lands and how long it
+  // takes (s), reach (tiles), half arc (degrees), power
+  var CHAIN = { longsword: [{ id: "sweep", name: "Sweep", hit: 0.23, swing: 0.58, reach: 2.7, arc: 90, power: 1.35 }, { id: "return", name: "Return", hit: 0.20, swing: 0.52, reach: 2.7, arc: 90, power: 1.35 }, { id: "cleave", name: "Cleave", hit: 0.32, swing: 0.80, reach: 2.8, arc: 42, power: 1.9 }] };
+  var HELD = { longsword: { id: "great", name: "Great cut", hit: 0.13, swing: 0.62, reach: 3.0, arc: 100, power: 1.6, full: 3.4, least: 0.18, most: 0.95 } };   // least: held this long, it's raised; most: as strong as it gets, and what it strikes reels
+  var CHAIN_GAP = 0.35;   // rest longer than this between blows and he begins again
+  function blow(k, n) { var q = KINDS[k], c = CHAIN[q.id]; return c ? c[n % c.length] : q; } function held(k) { return HELD[KINDS[k].id] || null; }
+  function charge(h, t) { return h.power + (h.full - h.power) * Math.max(0, Math.min(1, (t - h.least) / (h.most - h.least))); }
   var START = [2, 2, 2, 0, 0], STALL = [6, 4, 4, 2, 0], PEAK = 4;
   function clamp2(n) { return Math.max(-2, Math.min(2, n)); }
   function hit(base, tier, level, skill) { return base * TIER[tier][1] + (Math.max(1, level) - 1) * 3 + Math.max(0, skill); }
@@ -35,5 +44,5 @@
     restock: function () { for (var t = 0; t < 5; t++) this.S.stall[t] = Math.max(this.S.stall[t], STALL[t]); }   // each morning the stall fills again
   };
   function name(w) { return w.u ? "Sword of the Spirit" : TIER[w.t][0] + " " + KINDS[w.k].shapes[w.l >> 3 & 3].toLowerCase(); }
-  root.FORGE = { TIER: TIER, KINDS: KINDS, PEAK: PEAK, STALL: STALL, hit: hit, crit: crit, quote: quote, sale: sale, open: open, Stock: Stock, name: name }; if (typeof module !== "undefined") module.exports = { FORGE: root.FORGE };
+  root.FORGE = { TIER: TIER, KINDS: KINDS, PEAK: PEAK, STALL: STALL, hit: hit, crit: crit, quote: quote, sale: sale, open: open, blow: blow, held: held, charge: charge, GAP: CHAIN_GAP, Stock: Stock, name: name }; if (typeof module !== "undefined") module.exports = { FORGE: root.FORGE };
 })(typeof window !== "undefined" ? window : global);
