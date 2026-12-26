@@ -21,7 +21,7 @@
     { id: "staff", power: 1.05, shapes: ["Bo staff", "Knobbed staff", "Shepherd's crook"], name: "Bo staff", base: 12, units: 2, reach: 2.9, arc: 110, hit: 0.17, swing: 0.42, slot: "Staff caps", two: 1, note: "Four quick blows, and it sweeps wide. Hold to take their legs from under them." }];
   // the blows of a kind that has its own: in order, one after another while he keeps on; and the held one. when it lands and how long it
   // takes (s), reach (tiles), half arc (degrees), power
-  var CHAIN = { sword: [{ id: "cut", name: "Cut", hit: 11 / 60, swing: 24 / 60, reach: 2.4, arc: 86.4, power: 1 }, { id: "back", name: "Back cut", hit: 11 / 60, swing: 24 / 60, reach: 2.4, arc: 86.4, power: 1 }, { id: "down", name: "Down cut", hit: 11 / 60, swing: 24 / 60, reach: 2.4, arc: 86.4, power: 1 }],
+  var CHAIN = { sword: [{ id: "cut", name: "Cut", hit: 11 / 60, swing: 24 / 60, reach: 2.4, arc: 86.4, power: 1 }, { id: "back", name: "Back cut", hit: 11 / 60, swing: 24 / 60, reach: 2.4, arc: 86.4, power: 1 }, { id: "thrust", name: "Thrust", hit: 11 / 60, swing: 24 / 60, reach: 2.4, arc: 86.4, power: 1 }],
     spear: [{ id: "thrust", name: "Thrust", hit: 0.18, swing: 0.46, reach: 3.1, arc: 26, power: 1.15 }, { id: "low", name: "Low thrust", hit: 0.18, swing: 0.46, reach: 3.1, arc: 26, power: 1.15 }, { id: "haft", name: "Haft sweep", hit: 0.27, swing: 0.66, reach: 2.9, arc: 85, power: 1.7 }],
     staff: [{ id: "strike", name: "Strike", hit: 0.17, swing: 0.42, reach: 2.9, arc: 100, power: 1.05 }, { id: "back", name: "Back strike", hit: 0.16, swing: 0.40, reach: 2.9, arc: 100, power: 1.05 }, { id: "lift", name: "Lift", hit: 0.16, swing: 0.38, reach: 2.7, arc: 45, power: 1 }, { id: "crack", name: "Crack", hit: 0.24, swing: 0.56, reach: 2.9, arc: 40, power: 1.6 }],
     longsword: [{ id: "sweep", name: "Sweep", hit: 0.23, swing: 0.58, reach: 2.7, arc: 90, power: 1.35 }, { id: "return", name: "Return", hit: 0.20, swing: 0.52, reach: 2.7, arc: 90, power: 1.35 }, { id: "cleave", name: "Cleave", hit: 0.32, swing: 0.80, reach: 2.8, arc: 42, power: 1.9 }],
@@ -37,6 +37,7 @@
     axe: { id: "split", name: "Splitter", hit: 0.28, swing: 0.62, reach: 2.4, arc: 45, power: 1.5, full: 3.2, least: 0.14, most: 0.80, leap: 2.2, hop: 0.30 },
     mace: { id: "ram", name: "Doorbreaker", hit: 0.18, swing: 0.78, reach: 2.3, arc: 50, power: 1.9, full: 4.0, least: 0.18, most: 1.05, crush: 1 } };   // least: held this long, it's raised; most: as strong as it gets, and what it strikes reels
   // ring: it goes into the ground, and everything about him within reach feels it. leap: he springs this far forward with it (metres); hop: and up. spin: he turns right round
+  var TAP = 0.34;   // let go sooner than this and it was only a tap: the ordinary blow falls, however soon the arm was drawn back
   var CHAIN_GAP = 0.35;   // rest longer than this between blows and he begins again
   function blow(k, n) { var q = KINDS[k], c = CHAIN[q.id]; return c ? c[n % c.length] : q; } function held(k) { return HELD[KINDS[k].id] || null; }
   function charge(h, t) { return h.power + (h.full - h.power) * Math.max(0, Math.min(1, (t - h.least) / (h.most - h.least))); }
@@ -59,5 +60,5 @@
     restock: function () { for (var t = 0; t < 5; t++) this.S.stall[t] = Math.max(this.S.stall[t], STALL[t]); }   // each morning the stall fills again
   };
   function name(w) { return w.u ? "Sword of the Spirit" : TIER[w.t][0] + " " + KINDS[w.k].shapes[w.l >> 3 & 3].toLowerCase(); }
-  root.FORGE = { TIER: TIER, KINDS: KINDS, PEAK: PEAK, STALL: STALL, hit: hit, crit: crit, quote: quote, sale: sale, open: open, blow: blow, held: held, count: function (k) { return (CHAIN[KINDS[k].id] || [0]).length; }, charge: charge, GAP: CHAIN_GAP, Stock: Stock, name: name }; if (typeof module !== "undefined") module.exports = { FORGE: root.FORGE };
+  root.FORGE = { TIER: TIER, KINDS: KINDS, PEAK: PEAK, STALL: STALL, hit: hit, crit: crit, quote: quote, sale: sale, open: open, blow: blow, held: held, count: function (k) { return (CHAIN[KINDS[k].id] || [0]).length; }, charge: charge, GAP: CHAIN_GAP, TAP: TAP, Stock: Stock, name: name }; if (typeof module !== "undefined") module.exports = { FORGE: root.FORGE };
 })(typeof window !== "undefined" ? window : global);

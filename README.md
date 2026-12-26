@@ -1480,7 +1480,8 @@ is `Web/homestead`; adding `?forge` to its address starts beside a finished smit
 - **Mace** (heavy, one hand, with the shield): crush, backhand, knell (x1.35, x1.35, x2.2 in 1.9 s). Held, the **doorbreaker** (x1.9 to x4,
   full at 1.05 s, and then they reel). The knell and the doorbreaker go through a guard: a chapel guardian that would brace against a second
   blow too soon after the last takes these all the same. No common demon carries a shield yet.
-- **Sword:** cut, back cut, down cut, all three with the numbers the one cut had. Held, the **whirling cut**: right round him, x1.4 to x2.8.
+- **Tap or hold:** a press let go within 0.34 s is a tap, and the next ordinary blow falls; longer, and it is the held one.
+- **Sword:** cut, back cut, thrust, all three with the numbers the one cut had. Held, the **whirling cut**: right round him, x1.4 to x2.8.
 - **Spear** (both hands): thrust, low thrust, haft sweep (x1.15, x1.15, x1.7 in 1.6 s; the longest reach). Held, the **skewer**: up to 1.6 m
   forward behind the point, x1.5 to x3.4, and everyone in line is struck.
 - **Bo staff** (both hands): strike, back strike, lift, crack (x1.05, x1.05, x1, x1.6 in 1.8 s). Held, the **leg sweep**: low and right round
@@ -1509,6 +1510,9 @@ is `Web/homestead`; adding `?forge` to its address starts beside a finished smit
   game's own rigged demons (`demons.js` and `hides.js` are copies out of 3dlumi, `demons2.js` and `demon_models2.js`). Guard and parry are Unity's
   (0.20 s, or 0.24 with both hands; 10% or 22% gets through a block). Its demons' numbers, the roll, his step into a blow, reach counted in
   metres (Unity's is in tiles of 1.5 m) and the shield-bearer are drafts to be settled there before Unity gets them. `Web/arena/rules.js` has it all.
+  Three levels (`HARD`: Squire, Knight, Champion): health, damage, warning, how many come at once, blows that wait a beat, blows that follow on.
+  A blow drives a demon back by its weight and power (sword 0.3 m, hammerfall over 2 m); past 1.75 m it is thrown, lands on its back and gets up, and
+  into the wall it is hurt again. The Ogre hardly moves. Unity has none of this yet.
 - **Relics:** the six pieces of the Armor of God are in `LuminarForgeRelics` as given. The Sword of the Spirit has the light stone sword's hit and
   +12% critical, and can't be refitted. Nothing in the game awards it yet, and no test grant is shipped.
 - **Checks:** *Luminar > Run forge checks* (the supplied ones). Run outside Unity they pass, and 200 random runs of the stall and anvil

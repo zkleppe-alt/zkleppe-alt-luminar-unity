@@ -57,7 +57,7 @@ public static class LuminarForgeRules
     static readonly Blow Ram = new Blow { id = "ram", name = "Doorbreaker", at = 0.18f, swing = 0.78f, reach = 2.3f, arc = 50f, power = 1.9f, full = 4.0f, least = 0.18f, most = 1.05f, crush = true };
     static readonly Blow[] Blade = {
         new Blow { id = "cut", name = "Cut", at = 11f / 60f, swing = 24f / 60f, reach = 2.4f, arc = 86.4f, power = 1f }, new Blow { id = "back", name = "Back cut", at = 11f / 60f, swing = 24f / 60f, reach = 2.4f, arc = 86.4f, power = 1f },
-        new Blow { id = "down", name = "Down cut", at = 11f / 60f, swing = 24f / 60f, reach = 2.4f, arc = 86.4f, power = 1f } };
+        new Blow { id = "thrust", name = "Thrust", at = 11f / 60f, swing = 24f / 60f, reach = 2.4f, arc = 86.4f, power = 1f } };
     static readonly Blow Whirl = new Blow { id = "whirl", name = "Whirling cut", at = 0.30f, swing = 0.66f, reach = 2.6f, arc = 180f, power = 1.4f, full = 2.8f, least = 0.15f, most = 0.80f, spin = true };
     static readonly Blow[] Pike = {
         new Blow { id = "thrust", name = "Thrust", at = 0.18f, swing = 0.46f, reach = 3.1f, arc = 26f, power = 1.15f }, new Blow { id = "low", name = "Low thrust", at = 0.18f, swing = 0.46f, reach = 3.1f, arc = 26f, power = 1.15f },
@@ -69,6 +69,7 @@ public static class LuminarForgeRules
     static readonly Blow Legs = new Blow { id = "legs", name = "Leg sweep", at = 0.32f, swing = 0.76f, reach = 3.0f, arc = 180f, power = 1.2f, full = 2.4f, least = 0.14f, most = 0.75f, spin = true, reel = true };
     static readonly Blow Quake = new Blow { id = "quake", name = "Earthbreaker", at = 0.22f, swing = 0.95f, reach = 3.2f, arc = 180f, power = 2.2f, full = 4.9f, least = 0.24f, most = 1.30f, ring = true };
     static readonly Blow Great = new Blow { id = "great", name = "Great cut", at = 0.13f, swing = 0.62f, reach = 3.0f, arc = 100f, power = 1.6f, full = 3.4f, least = 0.18f, most = 0.95f };   // least: held this long, it's raised; most: as strong as it gets, and what it strikes reels
+    public const float Tap = 0.34f;   // let go sooner than this and it was only a tap: the ordinary blow falls, however soon the arm was drawn back
     public const float Gap = 0.35f;   // rest longer than this between blows and he begins again
     static readonly Dictionary<ForgeClass, (Blow[] chain, Blow held)> Moves = new Dictionary<ForgeClass, (Blow[], Blow)> { [ForgeClass.Sword] = (Blade, Whirl), [ForgeClass.Longsword] = (Long, Great), [ForgeClass.Spear] = (Pike, Skewer),
         [ForgeClass.Axe] = (Hatchet, Split), [ForgeClass.Hammer] = (Maul, Quake), [ForgeClass.Mace] = (Club, Ram), [ForgeClass.Staff] = (Pole, Legs) };   // (after the blows themselves: they are made in this order)

@@ -33,14 +33,14 @@ public sealed partial class LuminarKnight : MonoBehaviour
     const float JumpVelocity = 4.9f * LuminarScale.Tile, Gravity = 17f * LuminarScale.Tile; // core.js, same airtime
     // the blow he's in the middle of: a sword's one quick cut (combat.js: 11/60 and 24/60 s, 2.4 tiles, 86.4 degrees), or whatever the weapon in
     // his hand does (LuminarForgeRules.Next): the longsword's three in a row, or its great cut from a held press
-    LuminarForgeRules.Blow blow = LuminarForgeRules.Next(ForgeClass.Sword, 0); int chain; float chainAt = -9f, charge = -1f, power = 1f; bool full;
+    LuminarForgeRules.Blow blow = LuminarForgeRules.Next(ForgeClass.Sword, 0); int chain; float chainAt = -9f, charge = -1f, power = 1f, pressed; bool full, tapped;
     float HitAt => blow.at * pace; float SwingTime => blow.swing * pace; float Reach => blow.reach * LuminarScale.Tile * stretch; float ArcHalf => blow.arc;
     float pace = 1f, stretch = 1f, renewUntil = -9f, aegisUntil = -9f; int flowing, landed;   // his skills: quicker swings, a longer reach; Strength Renewed, Strong Tower; blows in a row, and blows in all
     ForgeClass InHand => forgeLoadout != null ? forgeLoadout.Kind : ForgeClass.Sword;
     public string WeaponId => LuminarForgeRules.Kinds[(int)InHand].id; public bool Met { get; private set; }   // Met: this blow has struck something (it checks on it)
     public bool TwoHanded => LuminarForgeRules.TwoHanded(InHand);
     public bool Charging => charge >= 0f && swingLeft > 0f; public float Charged => charge; public string BlowId => blow.id; public bool Loosed => blow.full > 0f;   // a held blow, let go
-    public string PoseId => Charging ? LuminarForgeRules.Held(InHand)?.id ?? blow.id : blow.id;   // the blow whose shape his arms are in
+    public string PoseId => Charging && Time.time - pressed >= LuminarForgeRules.Tap ? LuminarForgeRules.Held(InHand)?.id ?? blow.id : blow.id;   // the blow whose shape his arms are in
      public float BlowAt => HitAt; public float BlowTime => swingLeft > 0f ? SwingTime - swingLeft : -1f; public float BlowSwing => SwingTime; public bool MoreToCome => bufferUntil > Time.time;
     const float DodgeTime = 9f / 60f, DodgeCooldown = 32f / 60f; // combat.js
 
@@ -140,8 +140,10 @@ public sealed partial class LuminarKnight : MonoBehaviour
                      || (g != null && (g.buttonWest.wasPressedThisFrame || g.rightTrigger.wasPressedThisFrame));
         if (bowOut) swing = false;
         if (Carried != null) { if (swing) Throw(wish); swing = false; }   // hands full: the strike button throws it
+        if (swing) { pressed = now; if (swingLeft > 0f && charge < 0f) tapped = true; }   // a new press is for the next blow, never to hold back this one
         if (swing && swingLeft <= SwingTime * 0.6f) bufferUntil = now + 20f / 60f;
-        if (swingLeft <= 0f && dodgeLeft <= 0f && bufferUntil > now) { if (now - chainAt > LuminarForgeRules.Gap) chain = 0; blow = LuminarForgeRules.Next(InHand, chain++); power = blow.power * (blow.id == "cleave" ? 1f + LuminarSkills.Sum(b => b.cleaveK) : 1f); pace = 1f - Mathf.Min(0.4f, LuminarSkills.Sum(b => b.swingK)); stretch = 1f + LuminarSkills.Sum(b => b.reachK); charge = -1f; full = false; Met = false; swingLeft = SwingTime; hitPending = true; bufferUntil = 0f; }
+        if (swingLeft <= 0f && tapped && !bowOut && Carried == null) { tapped = false; if ((m != null && m.leftButton.isPressed) || (k != null && k.jKey.isPressed) || (g != null && (g.buttonWest.isPressed || g.rightTrigger.isPressed))) bufferUntil = now + 20f / 60f; }   // pressed early in the last blow and still held: it begins the next
+        if (swingLeft <= 0f && dodgeLeft <= 0f && bufferUntil > now) { if (now - chainAt > LuminarForgeRules.Gap) chain = 0; blow = LuminarForgeRules.Next(InHand, chain++); power = blow.power * (blow.id == "cleave" ? 1f + LuminarSkills.Sum(b => b.cleaveK) : 1f); pace = 1f - Mathf.Min(0.4f, LuminarSkills.Sum(b => b.swingK)); stretch = 1f + LuminarSkills.Sum(b => b.reachK); charge = -1f; full = tapped = false; Met = false; swingLeft = SwingTime; hitPending = true; bufferUntil = 0f; }
         if (swingLeft > 0f) { chainAt = now; HeldBlow(k, m, g, guarding, dt); }
 
         // core.js walking uses the chapel speed and actor scale; combat.js slows guard and a swing.
@@ -196,8 +198,9 @@ public sealed partial class LuminarKnight : MonoBehaviour
     void HeldBlow(Keyboard k, Mouse m, Gamepad g, bool guard, float dt)
     {
         var h = LuminarForgeRules.Held(InHand); if (h == null || blow == h || !hitPending) return; bool down = (m != null && m.leftButton.isPressed) || (k != null && k.jKey.isPressed) || (g != null && (g.buttonWest.isPressed || g.rightTrigger.isPressed));
-        if (charge < 0f) { if (down && (SwingTime - swingLeft >= h.least * pace || SwingTime - swingLeft + dt >= HitAt)) charge = 0f; return; }
+        if (charge < 0f) { if (down && !tapped && (SwingTime - swingLeft >= h.least * pace || SwingTime - swingLeft + dt >= HitAt)) charge = 0f; return; }
         if (guard) { charge = -1f; swingLeft = 0f; hitPending = false; bufferUntil = 0f; return; }
+        if (!down && Time.time - pressed < LuminarForgeRules.Tap) { tapped = true; charge = -1f; swingLeft = Mathf.Max(swingLeft, SwingTime - HitAt * 0.6f); return; }
         charge += dt * (1f + LuminarSkills.Sum(b => b.chargeK)); bufferUntil = 0f; if (down && charge < 4f) return;
         float held = charge + h.least; full = held >= h.most; blow = h; power = LuminarForgeRules.Charge(h, held) * (1f + LuminarSkills.Sum(b => b.heavyK)); charge = -1f; chain = 0; Met = false; swingLeft = SwingTime;   // + Whirlwind
     }
