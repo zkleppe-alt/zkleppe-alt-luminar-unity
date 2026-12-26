@@ -59,6 +59,7 @@
     grant: function (t, n) { if (n > 0) this.S.bag[t] += n; }, spirit: function () { if (this.S.own.some(function (w) { return w.u === "sword_spirit"; })) return null; var w = { i: this.S.n++, k: 0, t: PEAK, l: 0, u: "sword_spirit" }; this.S.own.push(w); return w; },
     restock: function () { for (var t = 0; t < 5; t++) this.S.stall[t] = Math.max(this.S.stall[t], STALL[t]); }   // each morning the stall fills again
   };
-  function name(w) { return w.u ? "Sword of the Spirit" : TIER[w.t][0] + " " + KINDS[w.k].shapes[w.l >> 3 & 3].toLowerCase(); }
+  var GREAT = { sword: "Daystar", longsword: "Lionsong", spear: "Stormreach", axe: "The Unconsumed", bow: "Seraph's Wing", hammer: "Mountainmover", mace: "Starfall", staff: "The Budding Rod" };   // the fourth shape, for a master of the weapon (masters.js); looks alone
+  function name(w) { return w.u ? "Sword of the Spirit" : (w.l >> 3 & 3) === 3 ? GREAT[KINDS[w.k].id] + ", in " + TIER[w.t][4].toLowerCase() : TIER[w.t][0] + " " + KINDS[w.k].shapes[w.l >> 3 & 3].toLowerCase(); }
   root.FORGE = { TIER: TIER, KINDS: KINDS, PEAK: PEAK, STALL: STALL, hit: hit, crit: crit, quote: quote, sale: sale, open: open, blow: blow, held: held, count: function (k) { return (CHAIN[KINDS[k].id] || [0]).length; }, charge: charge, GAP: CHAIN_GAP, TAP: TAP, Stock: Stock, name: name }; if (typeof module !== "undefined") module.exports = { FORGE: root.FORGE };
 })(typeof window !== "undefined" ? window : global);

@@ -1538,6 +1538,9 @@ is `Web/homestead`; adding `?forge` to its address starts beside a finished smit
   anim_base.js, which are really the full draw and put-away at the left hip), read by `Tools/art/sheath.js` into `Web/forge/sheath.js` and bent by
   `CARRY.Stow` (`Web/forge/carry.js`) so his hand meets the scabbard he's wearing. Two-handed weapons, the bow, axe and mace have their own there, over the
   shoulder or up out of the ring. A blow, the guard or a drawn bow hurries it five times over, so a fight never waits for it.
+- **The eight great looks** (`Web/forge/masters.js`; phone only, waiting with the rest). The last skill of a weapon's line ("Master of the ...") opens a fourth
+  shape for it at the forge, and it's looks alone: Daystar, Lionsong, Stormreach, The Unconsumed, Seraph's Wing, Mountainmover, Starfall, The Budding Rod,
+  each out of a verse. A weapon's look keeps it as shape 3 (`l >> 3 & 3`), so saves need nothing new. The test smithy (`?forge`) and the arena show them early.
 - **The demons in Unity** (from the arena; nothing here has been run in Unity yet). Every demon in every scene is one of the five kinds when the game
   starts: no scene needs rebuilding for it. `LuminarClaw` is what it does, `LuminarDemon` what it looks like and how it moves (the browser game's own
   hides and joints, `Resources/Demons/demons.bytes` from `Tools/art/demons.js`, and `demons2.js`'s own movement: 800 poses checked against it, every joint
