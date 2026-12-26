@@ -8,7 +8,7 @@
   try { var k0 = JSON.parse(localStorage.getItem("surf:sound") || "null"); if (k0) set = k0; } catch (e) { }
   function keep() { try { localStorage.setItem("surf:sound", JSON.stringify(set)); } catch (e) { } }
   function load(name, done) {
-    fetch("audio/" + name + ".mp3" + V).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (a) { ctx.decodeAudioData(a, done, function () { }); }).catch(function () { });
+    window.SOUNDFILE("audio/" + name + ".mp3" + V).then(function (a) { ctx.decodeAudioData(a, done, function () { }); }).catch(function () { });
   }
   function gain(v, to) { var g = ctx.createGain(); g.gain.value = v; g.connect(to); return g; }
   function pan(to) { if (!ctx.createStereoPanner) return null; var p = ctx.createStereoPanner(); p.connect(to); return p; }
