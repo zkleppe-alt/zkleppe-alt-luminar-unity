@@ -1552,6 +1552,14 @@ is `Web/homestead`; adding `?forge` to its address starts beside a finished smit
   - **Blows** drive them back by weight and power, throw them past 1.75 m, and hurt them again on a wall. Never off an edge: a key could go with them.
   - **The knight** reaches a demon in metres now, not tiles, and steps into his blows; he turns to the one he means. Guardians keep the old, wider reach.
   - **Still the phone's alone:** the better lock-on (flick to change, circling, his footwork, the arrows).
+- **Armor** (`Web/forge/armour.js`, phone only, waiting with the rest). His body stays as it is; thirteen suits of plate, cloth and light are built over it as
+  skinned sheets tied to his joints (`ARMOUR.wear(rider, key)`, `ARMOUR.tick`): the plain knight's, the browser game's liveries by name and colour with new
+  shapes, and the Armor of God (white and gold, each piece with its Greek name, winged shoulders and heels, a ring of light, wings that open on a full heavy
+  blow, light left where he treads). It brings the Sword of the Spirit (`masters.js`, `spirit`) and the Shield of Faith (`shields.js`, `faith`: the arms of
+  Luminar in white and gold). `Web/armory` shows them all; the choice (`luminar.armor` on the phone) is worn in the arena and the homestead. Looks only so far:
+  the Armor's buffs, and earning each suit, are still to do. The joust, duel, melee and surf still use the old armour.
+- **The great weapons' gifts** (`gift` in `masters.js`; worked out in `Web/arena/rules.js`, `P.gift` and `P.great9`; drawn by `arena/gifts.js`): Daybreak, Roar,
+  Aftershock, Six Wings, Kindled, Falling Star, Chain Lightning, New Life, and the Living Word for the Sword of the Spirit. Draft numbers, in `GIFT`.
 - **Relics:** the six pieces of the Armor of God are in `LuminarForgeRelics` as given. The Sword of the Spirit has the light stone sword's hit and
   +12% critical, and can't be refitted. Nothing in the game awards it yet, and no test grant is shipped.
 - **Checks:** *Luminar > Run forge checks* (the supplied ones). Run outside Unity they pass, and 200 random runs of the stall and anvil
