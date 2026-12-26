@@ -7,7 +7,7 @@ using UnityEngine;
 //   SAVED    as the story's flags, each apart from the others: forge:own= (what he has made), forge:held= (which is in his hand),
 //            forge:stall= (the shelf) and forge:day= (the last morning it was filled).
 //   COMBAT   what's in his hand, forged or from the gear he wears, goes by one rule (LuminarForgeRules): its kind gives the blows, its metal
-//            a little, his level and his skills the most. Swords, longswords and (simply) hammers can be fought with so far.
+//            a little, his level and his skills the most. Swords, longswords, hammers, axes and maces can be fought with so far.
 public sealed class LuminarForgeLoadout : MonoBehaviour
 {
     const string Own = "forge:own=", Held = "forge:held=", Stall = "forge:stall=", Day = "forge:day=", Begun = "forge:begun";

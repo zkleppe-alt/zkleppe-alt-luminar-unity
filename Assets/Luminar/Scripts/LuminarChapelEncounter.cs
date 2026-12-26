@@ -239,9 +239,9 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
     }
 
     public bool Reeling => beat == Beat.Stagger;
-    public int ReceiveSword(int damage)
+    public int ReceiveSword(int damage, bool crush = false)   // crush: the mace goes through a braced guard
     {
-        if (!CanTarget || beat == Beat.Roar || Time.time < nextSword) return 0;
+        if (!CanTarget || beat == Beat.Roar || (Time.time < nextSword && !crush)) return 0;
         if (style == 7) { Status = "You will not strike your king. Turn his blows: guard as they land, and the storm comes out of him."; return 0; }
         if (Ghostly) { Status = style == 4 ? "It's high over the hall, out of reach. Watch for the burning line." : style == 3 ? "Your blade bites only earth. Wait for it to come up." : style == 2 ? "Your blade cuts only water. Wait for it to rise." : "The blade passes through it. It's only solid while it acts: strike as it swings, or as it recovers."; return 0; }
         if (style == 10 && AbShielded) { Status = "Your blade turns on the dark round him. Destroy his shades first."; return 0; }

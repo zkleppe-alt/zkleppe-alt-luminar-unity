@@ -126,7 +126,7 @@ public sealed class LuminarRig : MonoBehaviour
             Add(B.Spine, bd.lean, bd.twist * 0.55f, 0f); Add(B.Chest, bd.lean * 0.3f, bd.twist * 0.45f, 0f); Add(B.Head, -bd.lean * 0.8f, -(bd.twist + bd.hips) * 0.7f, 0f); hipsRotTgt = hipsRotTgt * Quaternion.Euler(0, bd.hips, 0);
             if (!knight.Crouching && knight.Grounded && stand > 0f) 
             {   // both feet on the ground, however far he steps and drops
-                var lg = LuminarSwing.Legs(bd.drop, bd.step, shinL.localPosition.magnitude, footL.localPosition.magnitude); float on = stand * Mathf.Clamp01(bd.step * 8f + bd.drop * 40f), side = -bd.hips * 0.7f; hipsPosTgt.y += lg.hips * on;
+                var lg = LuminarSwing.Legs(bd.drop, bd.step, shinL.localPosition.magnitude, footL.localPosition.magnitude); float on = stand * Mathf.Clamp01(bd.step * 8f + bd.drop * 40f), side = -bd.hips * 0.7f; hipsPosTgt.y += lg.hips * on + knight.Hop;
                 void Leg(B t, B s, B f, float[] q) { tgt[(int)t] = Vector3.Lerp(tgt[(int)t], new Vector3(q[0], side, 0f), on); tgt[(int)s] = Vector3.Lerp(tgt[(int)s], new Vector3(q[1], 0f, 0f), on); tgt[(int)f] = Vector3.Lerp(tgt[(int)f], new Vector3(q[2], 0f, 0f), on); }
                 Leg(B.ThighL, B.ShinL, B.FootL, lg.left); Leg(B.ThighR, B.ShinR, B.FootR, lg.right);
             }

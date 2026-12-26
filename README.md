@@ -1465,7 +1465,7 @@ is `Web/homestead`; adding `?forge` to its address starts beside a finished smit
 - **One purse, one bag:** his gold, and materials carried like anything else (`timber`, `scrap_iron`, `iron`, `steel`, `forge_peak`; see
   `gear.json`). He starts with two each of the first three. The stall in the same panel fills again each morning. Light stone is never sold.
 - **Saved** as four flags, by id: `forge:own=`, `forge:held=`, `forge:stall=`, `forge:day=`.
-- **In a fight** swords, longswords and hammers can be equipped so far; the rest can be made and kept. Choosing another weapon in
+- **In a fight** swords, longswords, hammers, axes and maces can be equipped so far; the rest can be made and kept. Choosing another weapon in
   the menu puts the forged one by.
 - **Longsword:** both hands, the shield put by. Three cuts in a row (sweep, return, cleave); hold the strike button to raise the blade and let
   go for a great cut, and held to its full, what it strikes reels. The skill Whirlwind (+25% to charged blows) now does something. Guarding
@@ -1475,6 +1475,11 @@ is `Web/homestead`; adding `?forge` to its address starts beside a finished smit
   goes into the ground and strikes everything within reach all round him, x2.2 to x4.9 when held 1.3 s, and at its full they reel. The ground
   cracks, dirt flies, dust runs out as far as the blow is felt, and the view shakes (`LuminarFx.Quake`, `LuminarOrbit.Jolt`). Damage over time
   is level with the longsword's; what the hammer has instead is reeling and room. Whirlwind counts for the earthbreaker too.
+- **Axe** (light, one hand, with the shield): chop, backhand, hew (x1, x1, x1.4 in 1.3 s). Held and let go, the **splitter**: he springs up to
+  2.2 m, stopping short of the first foe in his way, and brings it down (x1.5 to x3.2, full at 0.8 s, and then they reel).
+- **Mace** (heavy, one hand, with the shield): crush, backhand, knell (x1.35, x1.35, x2.2 in 1.9 s). Held, the **doorbreaker** (x1.9 to x4,
+  full at 1.05 s, and then they reel). The knell and the doorbreaker go through a guard: a chapel guardian that would brace against a second
+  blow too soon after the last takes these all the same. No common demon carries a shield yet.
 - **His feet** (`LuminarSwing.Legs`): in every blow the left foot steps out and the right goes back on its toes, both on the ground, and his hips
   come down by as much as that takes.
 - **His hands** (`LuminarGrip`): his fists close on the grip and the weapon lies through them, worked out on the hands you see. (Before, it hung
