@@ -118,7 +118,7 @@ public static class LuminarSkills
         var b = n.bonus; if (b == null) return null;
         if ((b.cmdCd > 0 || b.petDmg > 0) && LuminarCompanion.Current == null) return "with your companion, once one walks with you";
         if (!string.IsNullOrEmpty(n.arm) && n.arm != Arm) return "counts while " + (n.arm == "bow" ? "your bow is out" : $"a {n.arm} is in your hand");
-        if (b.heavyK > 0) return "the longsword's great cut";
+        if (b.heavyK > 0) return "a blow held back and let go (longsword, hammer)";
         return null;
     }
 }

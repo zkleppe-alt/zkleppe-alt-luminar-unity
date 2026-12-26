@@ -1465,14 +1465,22 @@ is `Web/homestead`; adding `?forge` to its address starts beside a finished smit
 - **One purse, one bag:** his gold, and materials carried like anything else (`timber`, `scrap_iron`, `iron`, `steel`, `forge_peak`; see
   `gear.json`). He starts with two each of the first three. The stall in the same panel fills again each morning. Light stone is never sold.
 - **Saved** as four flags, by id: `forge:own=`, `forge:held=`, `forge:stall=`, `forge:day=`.
-- **In a fight** swords, longswords and (simply) hammers can be equipped so far; the rest can be made and kept. Choosing another weapon in
+- **In a fight** swords, longswords and hammers can be equipped so far; the rest can be made and kept. Choosing another weapon in
   the menu puts the forged one by.
 - **Longsword:** both hands, the shield put by. Three cuts in a row (sweep, return, cleave); hold the strike button to raise the blade and let
   go for a great cut, and held to its full, what it strikes reels. The skill Whirlwind (+25% to charged blows) now does something. Guarding
   with it lets more through than a shield (22%, not 10%), and gives a little longer to parry. Roll or guard to let the blade down.
+- **Hammer:** both hands. Haymaker (right to left), backswing (up from the left), hammerfall (straight down: what it strikes always reels). The
+  first two hit x1.7, the third x3.0, and the three take 2.6 s. Hold the strike button and he raises it; let go for the **earthbreaker**, which
+  goes into the ground and strikes everything within reach all round him, x2.2 to x4.9 when held 1.3 s, and at its full they reel. The ground
+  cracks, dirt flies, dust runs out as far as the blow is felt, and the view shakes (`LuminarFx.Quake`, `LuminarOrbit.Jolt`). Damage over time
+  is level with the longsword's; what the hammer has instead is reeling and room. Whirlwind counts for the earthbreaker too.
+- **His feet** (`LuminarSwing.Legs`): in every blow the left foot steps out and the right goes back on its toes, both on the ground, and his hips
+  come down by as much as that takes.
 - **His hands** (`LuminarGrip`): his fists close on the grip and the weapon lies through them, worked out on the hands you see. (Before, it hung
   from the rig's own hand joint, 11 cm below them, and an older model's small gloves were hidden in the gauntlets and showed through: both gone.)
-  Where an arm can't reach, the weapon comes to him, so no hand leaves the grip. The bow as well.
+  Where an arm can't reach, the weapon comes to him, so no hand leaves the grip. The bow as well, and the lance,
+  sword and shield in the joust, duel and melee (`LuminarGrip.Hold`). On the phone every game shares `Web/forge/hands.js`.
 - **Weight** (`LuminarSwing`, from `Web/forge/moves.js`): each kind has a *heft*. A light weapon starts at once, led by the arm, and is back
   soon. A heavy one takes a long pull back and hangs there; hips and shoulders lead and its head trails the hands; it checks on what it
   strikes, carries on past, takes his knees with it, and is slow to return. Each is carried its own way too: sword low and forward, axe at the

@@ -39,7 +39,9 @@ public sealed partial class LuminarKnight : MonoBehaviour
     ForgeClass InHand => forgeLoadout != null ? forgeLoadout.Kind : ForgeClass.Sword;
     public string WeaponId => LuminarForgeRules.Kinds[(int)InHand].id; public bool Met { get; private set; }   // Met: this blow has struck something (it checks on it)
     public bool TwoHanded => LuminarForgeRules.TwoHanded(InHand);
-    public bool Charging => charge >= 0f && swingLeft > 0f; public float Charged => charge; public string BlowId => blow.id; public float BlowAt => HitAt; public float BlowTime => swingLeft > 0f ? SwingTime - swingLeft : -1f; public float BlowSwing => SwingTime; public bool MoreToCome => bufferUntil > Time.time;
+    public bool Charging => charge >= 0f && swingLeft > 0f; public float Charged => charge; public string BlowId => blow.id; public bool Loosed => blow.full > 0f;   // a held blow, let go
+    public string PoseId => Charging ? LuminarForgeRules.Held(InHand)?.id ?? blow.id : blow.id;   // the blow whose shape his arms are in
+     public float BlowAt => HitAt; public float BlowTime => swingLeft > 0f ? SwingTime - swingLeft : -1f; public float BlowSwing => SwingTime; public bool MoreToCome => bufferUntil > Time.time;
     const float DodgeTime = 9f / 60f, DodgeCooldown = 32f / 60f; // combat.js
 
     CharacterController motor;
@@ -189,11 +191,11 @@ public sealed partial class LuminarKnight : MonoBehaviour
         foreach (var c in new System.Collections.Generic.List<LuminarClaw>(LuminarClaw.Live)) if (c != null && !struck.Contains(c) && c.Health != null && c.Health.Alive && Vector3.Distance(c.transform.position, at.transform.position) < 2.5f) { LuminarFx.Pop(c.gameObject, part.ToString(), LuminarFx.Damage, true); c.ReceiveSword(part); }
     }
 
-    // the longsword's great cut: still pressed as the blade comes back, he holds it there, and it falls when he lets go. Guard or roll lets it down.
+    // the longsword's great cut and the hammer's earthbreaker: still pressed as the weapon comes back, he holds it there, and it falls when he lets go. Guard or roll lets it down.
     void HeldBlow(Keyboard k, Mouse m, Gamepad g, bool guard, float dt)
     {
         var h = LuminarForgeRules.Held(InHand); if (h == null || blow == h || !hitPending) return; bool down = (m != null && m.leftButton.isPressed) || (k != null && k.jKey.isPressed) || (g != null && (g.buttonWest.isPressed || g.rightTrigger.isPressed));
-        if (charge < 0f) { if (down && SwingTime - swingLeft >= h.least) charge = 0f; return; }
+        if (charge < 0f) { if (down && SwingTime - swingLeft >= h.least * pace) charge = 0f; return; }
         if (guard) { charge = -1f; swingLeft = 0f; hitPending = false; bufferUntil = 0f; return; }
         charge += dt * (1f + LuminarSkills.Sum(b => b.chargeK)); bufferUntil = 0f; if (down && charge < 4f) return;
         float held = charge + h.least; full = held >= h.most; blow = h; power = LuminarForgeRules.Charge(h, held) * (1f + LuminarSkills.Sum(b => b.heavyK)); charge = -1f; chain = 0; Met = false; swingLeft = SwingTime;   // + Whirlwind
@@ -253,7 +255,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
             if (c != null && c.isActiveAndEnabled && c.Health != null && c.Health.Alive && InSwordArc(c.transform, out float d))
             { struck.Add(c); if (d < clawDistance) { clawDistance = d; enemy = c; } }
         bool claw = struck.Count > 0;
-        LuminarFx.Arc(transform, Reach, ArcHalf);
+        if (blow.ring) { Met = true; LuminarFx.Quake(transform, Reach, power, full); } else LuminarFx.Arc(transform, Reach, ArcHalf);
         // the Dark Paladin's reflections (Shadowmere): the nearest thing in the arc may be only a reflection
         if (chapel != null && chapel.InFight && chapel.reflections != null)
         {
@@ -302,7 +304,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
             LuminarFx.Pop(c.gameObject, dmg.ToString(), LuminarFx.Damage, true); // before it can vanish
             c.ReceiveSword(dmg);
             if (!c.Health.Alive) { anyDown = true; if (forgeLoadout != null && forgeLoadout.Boost == "mend" && Health.HP < Health.maxHP) LuminarFx.Pop(gameObject, $"+{Health.Heal(8)}", LuminarFx.Heal, false); Fed(); }   // General Aiden's
-            else if (full || Random.value < LuminarSkills.Sum(b => b.reelK)) c.Stagger();   // the great cut, held to its full; the hammer's Ringing Blow
+            else if (full || blow.reel || Random.value < LuminarSkills.Sum(b => b.reelK)) c.Stagger();   // a held blow at its full; the hammerfall; the hammer's Ringing Blow
             Shake(c, struck, dmg);
         }
         feedback = !anyDown ? $"Sword hit: {damage}{(struck.Count > 1 ? $" (x{struck.Count})" : "")}"

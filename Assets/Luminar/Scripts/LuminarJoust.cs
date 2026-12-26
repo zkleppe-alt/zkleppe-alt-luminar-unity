@@ -35,7 +35,7 @@ public sealed class LuminarJoust : MonoBehaviour, ILuminarTalk
         me = Saddle(myRider, "Your Charger"); him = Saddle(foeRider, "His Charger"); BuildQuintain(); quintain.position = World(Lane * 2f, 0, 0); DressMe(); Show(false); sound = gameObject.AddComponent<LuminarJoustSound>();
     }
     LuminarJoustSound sound;
-    Man Saddle(LuminarRig rig, string name) { var m = new Man { rig = rig, horse = new LuminarCharger(name, transform) }; if (rig != null) { rig.transform.SetParent(transform, false); rig.pose = LuminarRig.Pose.Ride; rig.after = () => Arms(m); } return m; }
+    Man Saddle(LuminarRig rig, string name) { var m = new Man { rig = rig, horse = new LuminarCharger(name, transform) }; if (rig != null) { rig.transform.SetParent(transform, false); rig.pose = LuminarRig.Pose.Ride; rig.grips = true; rig.after = () => Arms(m); } return m; }
     void Arm(Man m, string a, string b, string wood) { if (m.shield != null) Destroy(m.shield); if (m.lance != null) Destroy(m.lance); m.shield = LuminarCharger.Shield(transform, a, b); m.lance = LuminarCharger.Lance(transform, wood, a); }
     void DressMe() { var c = MyCloth; me.horse.Dress("white", c.a, c.b); Arm(me, c.a, c.b, MyLance.wood); }
     void BuildQuintain()
@@ -69,7 +69,7 @@ public sealed class LuminarJoust : MonoBehaviour, ILuminarTalk
     void NextPass()
     {
         phase = Phase.Ready; pt = 0f; z1 = -(float)R.Run / 2f - 1.3f; z2 = B.practice ? 0f : (float)R.Run / 2f + 1.3f; v1 = v2 = 0f; slow = 1f; thrust = spin = 0f; guard = 1; hold = false; fresh = true; foreach (var s in splinters) if (s.t != null) Destroy(s.t.gameObject); splinters.Clear(); quintArm.localRotation = Quaternion.identity;
-        foreach (var m in new[] { me, him }) { m.falling = m.hit = false; m.rock = 0f; Break(m, false); if (m.rig != null) { m.rig.pose = LuminarRig.Pose.Ride; } }
+        foreach (var m in new[] { me, him }) { m.falling = m.hit = false; m.rock = 0f; Break(m, false); if (m.rig != null) { m.rig.pose = LuminarRig.Pose.Ride; m.rig.grips = true; } }
         Call(B.pass > 3 ? "Level! Ride again." : B.practice ? "The quintain" : B.pass == 1 ? B.f.name : B.pass == 2 ? "Second pass" : "Third pass", B.pass == 1 ? B.f.says : "", new Color(1f, 0.95f, 0.8f), 2.2f);
     }
     static void Break(Man m, bool broken) { if (m.lance == null) return; m.lance.transform.GetChild(0).gameObject.SetActive(!broken); m.lance.transform.GetChild(1).gameObject.SetActive(broken); }
@@ -119,8 +119,8 @@ public sealed class LuminarJoust : MonoBehaviour, ILuminarTalk
     void Arms(Man m)
     {
         if (m.shield == null || m.lance == null || m.falling || phase == Phase.Off || phase == Phase.Pick) return; var r = m.rig; Vector3 f = r.transform.forward, left = -r.transform.right, chest = r.chest.position + Vector3.up * 0.05f; bool his = m == him && phase == Phase.Ride;
-        Vector3 mid = chest + left * 0.10f + f * 0.38f; mid.y = r.transform.position.y + Heart + m.guardY; if (his) mid = Target + ShieldOffset(); m.shield.transform.SetPositionAndRotation(mid, Quaternion.LookRotation(f + left * 0.28f, Vector3.up)); LuminarRig.Reach(r.armL, r.foreL, r.handL, mid - f * 0.07f, Vector3.down + left * 0.7f);
-        float w = m.low * m.low * (3f - 2f * m.low); Vector3 hand = chest - left * 0.27f + f * (0.24f + 0.26f * m.push) + Vector3.down * (0.20f - 0.02f * m.low), up = (f * 0.34f + Vector3.up).normalized, to = Vector3.RotateTowards(f, (m.aim - hand).normalized, 0.75f, 0f), d = Vector3.Lerp(up, to, w).normalized; LuminarRig.Reach(r.armR, r.foreR, r.handR, hand, Vector3.down * 0.6f - left); m.lance.transform.SetPositionAndRotation(r.handR.position, Quaternion.LookRotation(d, Vector3.up - f * 0.01f));
+        Vector3 mid = chest + left * 0.10f + f * 0.38f; mid.y = r.transform.position.y + Heart + m.guardY; if (his) mid = Target + ShieldOffset(); m.shield.transform.SetPositionAndRotation(mid, Quaternion.LookRotation(f + left * 0.28f, Vector3.up)); LuminarGrip.Hold(r, false, mid - f * 0.06f, Vector3.up, Vector3.down + left * 0.7f);
+        float w = m.low * m.low * (3f - 2f * m.low); Vector3 hand = chest - left * 0.27f + f * (0.24f + 0.26f * m.push) + Vector3.down * (0.20f - 0.02f * m.low), up = (f * 0.34f + Vector3.up).normalized, to = Vector3.RotateTowards(f, (m.aim - hand).normalized, 0.75f, 0f), d = Vector3.Lerp(up, to, w).normalized; Vector3 fist = LuminarGrip.Hold(r, true, hand + f * 0.05f, d, Vector3.down * 0.6f - left); m.lance.transform.SetPositionAndRotation(fist, Quaternion.LookRotation(d, Vector3.up - f * 0.01f));
     }
     Vector3 Target => B != null && B.practice ? World(Lane * 2f, 1.70f, z2 - 0.2f) : him.rig.transform.position + Vector3.up * Heart + him.rig.transform.forward * 0.42f;   // the middle of his chest, toward you
     Vector3 ShieldOffset() { B.ShieldAt(out double x, out double y); return new Vector3(-(float)x, (float)y, 0f); }
@@ -136,7 +136,7 @@ public sealed class LuminarJoust : MonoBehaviour, ILuminarTalk
         if (L.when == "held" && L.pts > 0 && L.pts < 3) b += (b != "" ? "\n" : "") + "Let go as you meet for a harder blow"; Call(a, b, L.pts >= 2 || L.foeFell ? new Color(1f, 0.89f, 0.48f) : L.iFell ? new Color(1f, 0.6f, 0.48f) : new Color(1f, 0.95f, 0.8f), 3.2f); cheer = Mathf.Max(cheer, L.foeFell ? 1.3f : L.pts * 0.36f); if (L.pts >= 2 || L.foeFell) sound.Play("cheer", L.foeFell ? 1f : 0.65f); else if (L.iFell || L.hp >= 2) sound.Play("gasp", 0.8f);
     }
     string Wide(bool her) { B.ShieldAt(out double sx, out double sy); double x = B.ax + B.wx - sx, y = B.ay + B.wy - sy; return System.Math.Abs(y) > System.Math.Abs(x) ? (y > 0 ? "Over " : "Under ") + (her ? "her" : "his") + " shield" : "Wide of " + (her ? "her" : "him") + ", to the " + (x > 0 ? "right" : "left"); }
-    void Throw(Man m, float dz) { m.falling = true; m.hit = false; m.ft = m.a = 0f; m.p = m.rig.transform.position + Vector3.up * 0.5f; m.v = new Vector3(m == him ? 0.9f : -0.9f, 3.4f, dz); if (m.lance != null) m.lance.SetActive(false); if (m.shield != null) m.shield.SetActive(false); m.rig.pose = LuminarRig.Pose.Tumble; }
+    void Throw(Man m, float dz) { m.falling = true; m.hit = false; m.ft = m.a = 0f; m.p = m.rig.transform.position + Vector3.up * 0.5f; m.v = new Vector3(m == him ? 0.9f : -0.9f, 3.4f, dz); if (m.lance != null) m.lance.SetActive(false); if (m.shield != null) m.shield.SetActive(false); m.rig.pose = LuminarRig.Pose.Tumble; m.rig.grips = false; }
     void Tumble(Man m, float dt)   // back over the crupper, and into the sand
     {
         m.ft += dt; m.v.y -= 9.8f * dt; m.p += m.v * dt; if (m.p.y < 0.24f) { if (m.v.y < -2f && !m.hit) { m.hit = true; sound.Play("fall", 1f); Dust(new Vector3(m.p.x, 0.2f, m.p.z), 2.4f); } m.p.y = 0.24f; m.v.y *= -0.22f; m.v.x *= Mathf.Exp(-7f * dt); m.v.z *= Mathf.Exp(-5f * dt); }

@@ -24,7 +24,7 @@
   var CHAIN = { longsword: [{ id: "sweep", name: "Sweep", hit: 0.23, swing: 0.58, reach: 2.7, arc: 90, power: 1.35 }, { id: "return", name: "Return", hit: 0.20, swing: 0.52, reach: 2.7, arc: 90, power: 1.35 }, { id: "cleave", name: "Cleave", hit: 0.32, swing: 0.80, reach: 2.8, arc: 42, power: 1.9 }],
     hammer: [{ id: "haymaker", name: "Haymaker", hit: 0.34, swing: 0.76, reach: 2.5, arc: 80, power: 1.7 }, { id: "backswing", name: "Backswing", hit: 0.33, swing: 0.76, reach: 2.5, arc: 80, power: 1.7 }, { id: "hammerfall", name: "Hammerfall", hit: 0.46, swing: 1.10, reach: 2.4, arc: 40, power: 3.0, reel: 1 }] };   // reel: what it strikes reels, always
   var HELD = { longsword: { id: "great", name: "Great cut", hit: 0.13, swing: 0.62, reach: 3.0, arc: 100, power: 1.6, full: 3.4, least: 0.18, most: 0.95 },
-    hammer: { id: "quake", name: "Earthbreaker", hit: 0.22, swing: 0.95, reach: 3.2, arc: 180, power: 2.2, full: 4.9, least: 0.30, most: 1.30, ring: 1 } };   // least: held this long, it's raised; most: as strong as it gets, and what it strikes reels
+    hammer: { id: "quake", name: "Earthbreaker", hit: 0.22, swing: 0.95, reach: 3.2, arc: 180, power: 2.2, full: 4.9, least: 0.24, most: 1.30, ring: 1 } };   // least: held this long, it's raised; most: as strong as it gets, and what it strikes reels
   // ring: it goes into the ground, and everything about him within reach feels it
   var CHAIN_GAP = 0.35;   // rest longer than this between blows and he begins again
   function blow(k, n) { var q = KINDS[k], c = CHAIN[q.id]; return c ? c[n % c.length] : q; } function held(k) { return HELD[KINDS[k].id] || null; }

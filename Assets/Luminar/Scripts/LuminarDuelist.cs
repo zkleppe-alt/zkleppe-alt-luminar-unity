@@ -84,8 +84,8 @@ public sealed class LuminarDuelist
             Transform th = i == 0 ? rig.thighL : rig.thighR, sh = i == 0 ? rig.shinL : rig.shinR, fo = i == 0 ? rig.footL : rig.footR; LuminarRig.Reach(th, sh, fo, ft0.p + Vector3.up * ankle, f + left * (i == 0 ? 0.25f : -0.25f)); fo.rotation = Quaternion.Euler(0, yaw + (i == 0 ? -9f : 40f), 0);
         }
         float fl = rig.duelLean * Mathf.Deg2Rad * 0.75f, floor = root.y - rig.duelCrouch; Vector3 W(Vector3 v) { float y = v.y - 1f, z = v.z; if (y > 0f) { z += Mathf.Sin(fl) * y; y *= Mathf.Cos(fl); } Vector3 q = root + left * (v.x * size) + f * (z * size); q.y = floor + (1f + y) * size; return q; }
-        Vector3 s1 = W(held) - f * (jolt * 0.16f); float fc = Mathf.Clamp01((held.z - 0.14f) / 0.3f); Vector3 face = f * (0.25f + 0.75f * fc) + left * (0.9f - 0.62f * fc); face.y += (held.y - 1.2f) * 0.8f * fc; shield.SetPositionAndRotation(s1, Quaternion.LookRotation(face, Vector3.up)); LuminarRig.Reach(rig.armL, rig.foreL, rig.handL, s1 - face.normalized * 0.07f, Vector3.down + left * 0.7f);
-        LuminarRig.Reach(rig.armR, rig.foreR, rig.handR, W(hand), Vector3.down * 0.8f - left * 0.8f - f * 0.3f); Vector3 d2 = (left * dir.x + Vector3.up * dir.y + f * dir.z).normalized, h = rig.handR.position + d2 * 0.03f; sword.SetPositionAndRotation(h, Quaternion.LookRotation(d2, Mathf.Abs(d2.y) > 0.9f ? f : Vector3.up)); tip = h + d2 * length;
+        Vector3 s1 = W(held) - f * (jolt * 0.16f); float fc = Mathf.Clamp01((held.z - 0.14f) / 0.3f); Vector3 face = f * (0.25f + 0.75f * fc) + left * (0.9f - 0.62f * fc); face.y += (held.y - 1.2f) * 0.8f * fc; shield.SetPositionAndRotation(s1, Quaternion.LookRotation(face, Vector3.up)); LuminarGrip.Hold(rig, false, s1 - face.normalized * 0.06f, Vector3.up, Vector3.down + left * 0.7f);
+        Vector3 d2 = (left * dir.x + Vector3.up * dir.y + f * dir.z).normalized, h = LuminarGrip.Hold(rig, true, W(hand), d2, Vector3.down * 0.8f - left * 0.8f - f * 0.3f, 0.7f) + d2 * 0.02f; sword.SetPositionAndRotation(h, Quaternion.LookRotation(d2, Mathf.Abs(d2.y) > 0.9f ? f : Vector3.up)); tip = h + d2 * length;
     }
 
     // ---------- down he goes ----------

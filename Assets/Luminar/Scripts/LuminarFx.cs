@@ -52,6 +52,41 @@ public sealed class LuminarFx : MonoBehaviour
         I.StartCoroutine(I.ShowArc(who.position + Vector3.up * 0.04f, who.rotation, reach, halfAngleDegrees));
     }
 
+    // The hammer goes into the ground: a crack where it struck, dirt thrown up, and a ring of dust running out as far as the blow is felt.
+    public static void Quake(Transform who, float reach, float power, bool full)
+    {
+        if (who == null) return; float u = full ? 1f : 0.45f; Vector3 at = who.position + who.forward * 1.3f, up = Vector3.up;
+        Vector3 from = at + Vector3.up; float top = float.NegativeInfinity;
+        foreach (var h in Physics.RaycastAll(from, Vector3.down, 2.5f, ~0, QueryTriggerInteraction.Ignore)) if (h.point.y > top && !h.collider.transform.IsChildOf(who) && h.normal.y > 0.5f && h.collider.GetComponentInParent<LuminarHealth>() == null) { top = h.point.y; at = h.point; up = h.normal; }
+        var cam = Camera.main != null ? Camera.main.GetComponent<LuminarOrbit>() : null; if (cam != null) cam.Jolt(0.6f + 0.6f * u); LuminarHuntSound.Play("boom", 0.6f + 0.3f * u); I.StartCoroutine(I.Break(at, up, who.position, reach, u));
+    }
+    Material crackMaterial, clodMaterial;
+    static Material Plain(string shader, string other, Color c) { var s = Shader.Find(shader); if (s == null) s = Shader.Find(other); var m = new Material(s); if (m.HasProperty(BaseColor)) m.SetColor(BaseColor, c); m.color = c; return m; }
+    IEnumerator Break(Vector3 at, Vector3 up, Vector3 middle, float reach, float u)
+    {
+        if (crackMaterial == null) crackMaterial = Plain("Universal Render Pipeline/Unlit", "Unlit/Color", new Color(0.11f, 0.08f, 0.05f)); if (clodMaterial == null) clodMaterial = Plain("Universal Render Pipeline/Lit", "Standard", new Color(0.42f, 0.31f, 0.2f));
+        var root = new GameObject("Broken ground").transform; root.SetPositionAndRotation(at + up * 0.03f, Quaternion.FromToRotation(Vector3.up, up));
+        var v = new System.Collections.Generic.List<Vector3>(); var t = new System.Collections.Generic.List<int>();
+        for (int i = 0; i < 9; i++)
+        {
+            float a = i * 0.698f + Random.value * 0.4f, w = 0.075f, far = 0.75f + 0.35f * u + 0.75f * u * Random.value; Vector3 p = Vector3.zero;
+            for (float r = 0f; r < far;) { float l = 0.2f + Random.value * 0.16f, w1 = w * 0.62f; Vector3 q = p + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * l, s = new Vector3(Mathf.Cos(a), 0f, -Mathf.Sin(a)); int n = v.Count; v.Add(p - s * w); v.Add(q - s * w1); v.Add(q + s * w1); v.Add(p + s * w); t.AddRange(new[] { n, n + 1, n + 2, n, n + 2, n + 3 }); p = q; w = w1; r += l; a += (Random.value - 0.5f) * 1.1f; }
+        }
+        var mesh = new Mesh { name = "Crack" }; mesh.SetVertices(v); mesh.SetTriangles(t, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
+        var crack = new GameObject("Crack").transform; crack.SetParent(root, false); crack.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh; var cr = crack.gameObject.AddComponent<MeshRenderer>(); cr.sharedMaterial = crackMaterial; cr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        const int N = 18, C = 14; var puffs = new SpriteRenderer[N]; var out1 = new float[N]; var clods = new Transform[C]; var fly = new Vector3[C]; middle.y = at.y;
+        for (int i = 0; i < N; i++) { var g = new GameObject("Dust"); g.transform.SetParent(root, false); puffs[i] = g.AddComponent<SpriteRenderer>(); puffs[i].sprite = LuminarHuntArt.Puff; out1[i] = 0.88f + Random.value * 0.24f; }
+        for (int i = 0; i < C; i++) { var g = GameObject.CreatePrimitive(PrimitiveType.Cube); Destroy(g.GetComponent<Collider>()); g.GetComponent<Renderer>().sharedMaterial = clodMaterial; g.transform.SetParent(root, false); g.transform.localScale = Vector3.one * (0.03f + 0.05f * Random.value); clods[i] = g.transform; fly[i] = new Vector3((Random.value - 0.5f) * 4f, 2f + Random.value * 2.4f * (0.6f + u), (Random.value - 0.5f) * 4f); }
+        for (float s = 0f; s < 4.5f; s += Time.deltaTime)
+        {
+            float f = 1f - Mathf.Pow(1f - Mathf.Min(1f, s / 0.55f), 2f), o = Mathf.Max(0f, 1f - s / 0.95f); crack.localScale = Vector3.one * Mathf.Max(0.01f, Mathf.Min(1f, s / 0.07f)); crack.localPosition = Vector3.down * Mathf.Max(0f, s - 3.5f) * 0.06f; var cam = Camera.main;   // (it closes by sinking away)
+            for (int i = 0; i < N; i++) { var p = puffs[i]; if (p == null) continue; p.enabled = o > 0f; if (o <= 0f) continue; float a = i * Mathf.PI * 2f / N; p.transform.position = Vector3.Lerp(at, middle, f) + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * (0.3f + (reach - 0.3f) * f * out1[i]) + Vector3.up * (0.14f + 0.32f * f); if (cam != null) p.transform.rotation = cam.transform.rotation; p.transform.localScale = Vector3.one * (0.6f + 1.2f * f); p.color = new Color(0.79f, 0.71f, 0.55f, 0.62f * o * (0.5f + 0.5f * u)); }
+            for (int i = 0; i < C; i++) { if (clods[i] == null) continue; if (s > 0.8f) { Destroy(clods[i].gameObject); clods[i] = null; continue; } fly[i].y -= 9f * Time.deltaTime; clods[i].position += fly[i] * Time.deltaTime; clods[i].Rotate(400f * Time.deltaTime, 0f, 0f); }
+            yield return null;
+        }
+        Destroy(mesh); if (root != null) Destroy(root.gameObject);
+    }
+
     IEnumerator Flash(Renderer body)
     {
         var saved = new MaterialPropertyBlock();

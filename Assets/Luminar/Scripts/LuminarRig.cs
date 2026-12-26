@@ -79,6 +79,7 @@ public sealed class LuminarRig : MonoBehaviour
         after?.Invoke();
     }
     public System.Action after;          // called once the body has settled this frame (the joust's shield and lance: LuminarJoust)
+    public bool grips;                   // a rider with a shield and a lance: his fists stay closed (LuminarBody)
     public float rideLean, flail;        // the joust: leaning into the charge (or rocked back by a blow), degrees; and how wildly he throws his limbs as he falls
 
     // ---------- the knight ----------
@@ -121,9 +122,14 @@ public sealed class LuminarRig : MonoBehaviour
         float s = knight.SwingT;
         var kind = LuminarSwing.Of(knight.WeaponId); if (s >= 0f && kind != null)   // his body behind the blow (LuminarSwing); LuminarGrip has the arms
         {
-            float u = knight.BlowTime, at = knight.BlowAt, sw = knight.BlowSwing, stand = 1f - Mathf.Clamp01((speed - 1f) / 2f); var bl = kind.Of(knight.Charging ? "great" : knight.BlowId); var bd = knight.BlowId == "great" ? LuminarSwing.BodyOf(bl, kind.heft, 0.62f * at + u, 1.62f * at, sw + 0.62f * at, false) : LuminarSwing.BodyOf(bl, kind.heft, u, at, sw, knight.Charging);
+            float u = knight.BlowTime, at = knight.BlowAt, sw = knight.BlowSwing, stand = 1f - Mathf.Clamp01((speed - 1f) / 2f); var bl = kind.Of(knight.PoseId); var bd = knight.Loosed ? LuminarSwing.BodyOf(bl, kind.heft, 0.62f * at + u, 1.62f * at, sw + 0.62f * at, false) : LuminarSwing.BodyOf(bl, kind.heft, u, at, sw, knight.Charging);
             Add(B.Spine, bd.lean, bd.twist * 0.55f, 0f); Add(B.Chest, bd.lean * 0.3f, bd.twist * 0.45f, 0f); Add(B.Head, -bd.lean * 0.8f, -(bd.twist + bd.hips) * 0.7f, 0f); hipsRotTgt = hipsRotTgt * Quaternion.Euler(0, bd.hips, 0);
-            if (!knight.Crouching && knight.Grounded && stand > 0f) { hipsPosTgt.y -= bd.drop * stand; Add(B.ThighL, (-34f * bd.step - bd.drop * 260f) * stand, -bd.hips * 0.7f * stand, 0f); Add(B.ShinL, (26f * bd.step + bd.drop * 420f) * stand); Add(B.FootL, (8f * bd.step - bd.drop * 160f) * stand); Add(B.ThighR, (20f * bd.step - bd.drop * 120f) * stand, -bd.hips * 0.7f * stand, 0f); Add(B.ShinR, (14f * bd.step + bd.drop * 380f) * stand); Add(B.FootR, (-34f * bd.step - bd.drop * 200f) * stand); }
+            if (!knight.Crouching && knight.Grounded && stand > 0f) 
+            {   // both feet on the ground, however far he steps and drops
+                var lg = LuminarSwing.Legs(bd.drop, bd.step, shinL.localPosition.magnitude, footL.localPosition.magnitude); float on = stand * Mathf.Clamp01(bd.step * 8f + bd.drop * 40f), side = -bd.hips * 0.7f; hipsPosTgt.y += lg.hips * on;
+                void Leg(B t, B s, B f, float[] q) { tgt[(int)t] = Vector3.Lerp(tgt[(int)t], new Vector3(q[0], side, 0f), on); tgt[(int)s] = Vector3.Lerp(tgt[(int)s], new Vector3(q[1], 0f, 0f), on); tgt[(int)f] = Vector3.Lerp(tgt[(int)f], new Vector3(q[2], 0f, 0f), on); }
+                Leg(B.ThighL, B.ShinL, B.FootL, lg.left); Leg(B.ThighR, B.ShinR, B.FootR, lg.right);
+            }
             rate = 30f;
         }
         if (knight.Guarding && !knight.TwoHanded) { Set(B.ArmL, -78f, 0f, 30f); Set(B.ForeL, -75f, 0f, 0f); }
@@ -144,7 +150,7 @@ public sealed class LuminarRig : MonoBehaviour
     {
         var hunt = knight.Hunt; float a = hunt.Aim; Vector3 dir = hunt.AimDirection, side = Vector3.Cross(Vector3.up, dir).normalized;   // side: his right
         if (a <= 0.02f) { hunt.Hold(handL.position, transform.rotation * Quaternion.Euler(60f, 8f, 0f)); return; }
-        Vector3 neck = (armL.position + armR.position) * 0.5f + Vector3.up * 0.10f, bow = Vector3.Lerp(handL.position, neck + dir * 0.60f + side * 0.03f, a); Reach(armL, foreL, handL, bow, Vector3.down - side * 0.6f);
+        Vector3 neck = (armL.position + armR.position) * 0.5f + Vector3.up * 0.10f, bow = Vector3.Lerp(handL.position, neck + dir * 0.68f + side * 0.05f, a); Reach(armL, foreL, handL, bow, Vector3.down - side * 0.6f);
         Vector3 grip = handL.position + dir * 0.05f, nock = grip + dir * hunt.NockBack; if (hunt.Between) nock += side * 0.12f - dir * 0.12f; Nock = nock; Reach(armR, foreR, handR, Vector3.Lerp(handR.position, nock, a), side + Vector3.up * 0.25f - dir * 0.7f);
         hunt.Hold(grip, Quaternion.Slerp(transform.rotation * Quaternion.Euler(60f, 8f, 0f), Quaternion.LookRotation(dir, Vector3.up + side * 0.16f), Mathf.Clamp01(a * 1.6f)));
     }

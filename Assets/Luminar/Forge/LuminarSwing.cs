@@ -9,7 +9,7 @@ using UnityEngine;
 //   HEFT     0 light, 1 heavy: the pull back, the hang, the head trailing the hands, the check on what it strikes, the carrying on past.
 public static class LuminarSwing
 {
-    [Serializable] public class Blow { public string id; public float[] back, land, through, turn; public float side; public Vector3 Turn => new Vector3(turn[0], turn[1], turn[2]); }
+    [Serializable] public class Blow { public string id; public float[] back, land, through, turn; public float side, deep; public Vector3 Turn => new Vector3(turn[0], turn[1], turn[2]); }
     [Serializable] public class Kind { public string id; public float heft, slide; public float[] rest; public Blow[] blows; public Blow Of(string b) => Array.Find(blows, q => q.id == b) ?? blows[0]; }
     [Serializable] class Book { public Kind[] kinds; public float[] ward; }
     static Dictionary<string, Kind> kinds; static float[] ward = { -0.06f, 1.18f, 0.45f, 0.62f, 0.74f, 0.20f, 0f };
@@ -39,6 +39,15 @@ public static class LuminarSwing
     {
         float t = Marks(h, hit), w = held ? 1f : Mathf.Clamp01(u / t), s = held ? 0f : Mathf.Clamp01((u - t) / (hit - t)), a = held ? 0f : Mathf.Clamp01((u - hit - Past(h)) / Mathf.Max(0.05f, swing - hit - Past(h)));
         w = 1f - Mathf.Pow(1f - w, 2f); a = a * a * (3f - 2f * a); float e = Mathf.Pow(s, 1.2f), q = Mathf.Pow(s, 0.6f), k = 1f - a;
-        return new Body { twist = b.side * (w * (15f + 20f * h) - e * (30f + 34f * h)) * k, hips = b.side * (w * (4f + 12f * h) - q * (8f + 24f * h)) * k, lean = (-w * (3f + 9f * h) + e * (11f + 24f * h)) * k, drop = (w * 0.02f * h + e * (0.02f + 0.10f * h)) * k, step = (0.35f * w * h + e * (0.45f + 0.55f * h)) * k };
+        return new Body { twist = b.side * (w * (15f + 20f * h) - e * (30f + 34f * h)) * k, hips = b.side * (w * (4f + 12f * h) - q * (8f + 24f * h)) * k, lean = (-w * (3f + 9f * h) + e * (11f + 24f * h + 50f * b.deep)) * k, drop = (w * 0.02f * h + e * (0.02f + 0.10f * h + b.deep)) * k, step = (0.35f * w * h + e * (0.45f + 0.55f * h)) * k };
+    }
+    // his legs under it, both feet on the ground: the left one steps out, the right one goes back on its toes. a, b: thigh and shin (metres).
+    // hips: how far they come down (metres, below nought); each leg: thigh (- forward), knee, ankle, in degrees
+    public struct Stance { public float hips; public float[] left, right; }
+    public static Stance Legs(float drop, float step, float a, float b)
+    {
+        float L = a + b, H = Mathf.Min(L - drop, Mathf.Sqrt(Mathf.Max(0.05f, 0.97f * L * L - 0.176f * step * step))); if (step < 0.01f && drop < 0.005f) H = L; H = Mathf.Max(0.36f, H);
+        float[] Leg(float f, float up, float toe) { float h = H - up, d = Mathf.Min(L * 0.9999f, Mathf.Sqrt(h * h + f * f)), t = (Mathf.Acos(Mathf.Clamp01((a * a + d * d - b * b) / (2f * a * d))) + Mathf.Atan2(f, h)) * 57.2958f, k = 180f - Mathf.Acos(Mathf.Max(-1f, Mathf.Min(1f, (a * a + b * b - d * d) / (2f * a * b)))) * 57.2958f; return new[] { -t, k, t - k + toe }; }
+        return new Stance { hips = H - L, left = Leg(0.42f * step, 0f, 0f), right = Leg(-0.32f * step, 0.05f * step, 24f * step) };
     }
 }

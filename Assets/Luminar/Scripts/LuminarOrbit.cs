@@ -21,6 +21,7 @@ public sealed class LuminarOrbit : MonoBehaviour
     public Vector3 Forward => Quaternion.Euler(pitch + sway.y + kick, yaw + sway.x, 0f) * Vector3.forward;
     public float Back => actualDistance;   // how far behind him the camera stands
     public void Kick(float degrees) => kick = degrees;
+    float jolt; public void Jolt(float much) => jolt = Mathf.Max(jolt, much);   // the ground shakes (the hammer): 1 is a hard one
     float levelling; public void Level() => levelling = 0.35f;   // as he draws, the view lifts from the ground at his feet to what's ahead (or every shaft would go into the turf)
     float Low => Mathf.Lerp(0.02f, -0.62f, aim > 0.01f ? 1f : 0f) * Mathf.Rad2Deg;   // with the bow up he can look up too
 
@@ -97,6 +98,7 @@ public sealed class LuminarOrbit : MonoBehaviour
         if (Physics.SphereCast(pivot, 0.16f, back, out RaycastHit hit, distance, walls, QueryTriggerInteraction.Ignore))
             room = Mathf.Max(0.05f, hit.distance - 0.05f);
         actualDistance = room < actualDistance ? room : Mathf.MoveTowards(actualDistance, room, 5f * Time.deltaTime);
-        transform.SetPositionAndRotation(pivot + back * actualDistance, look);
+        jolt *= Mathf.Exp(-7f * Time.deltaTime); Vector3 shake = jolt < 0.01f ? Vector3.zero : look * new Vector3(Mathf.Sin(Time.time * 71f) * 0.05f, Mathf.Sin(Time.time * 93f) * 0.07f, 0f) * jolt;
+        transform.SetPositionAndRotation(pivot + back * actualDistance + shake, look);
     }
 }

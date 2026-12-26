@@ -37,9 +37,9 @@ public sealed class LuminarGrip : MonoBehaviour
         if (speed > 0.3f) { float run = Mathf.Clamp01(speed / 4f), s = Time.time * (6f + speed * 1.3f); home[1] += ((0.012f + 0.014f * h) * Mathf.Sin(s) - 0.03f) * run; home[0] += 0.012f * run * Mathf.Sin(s * 0.5f); }
         if (u >= 0f)
         {
-            var b = kind.Of(knight.Charging ? "great" : knight.BlowId); turn = b.Turn; if (u < timeWas || timeWas < 0f || blowWas != knight.BlowId) { grip.CopyTo(from, 0); blowWas = knight.BlowId; }
+            var b = kind.Of(knight.PoseId); turn = b.Turn; if (u < timeWas || timeWas < 0f || blowWas != knight.BlowId) { grip.CopyTo(from, 0); blowWas = knight.BlowId; }
             if (knight.Charging) Ease(b.back, 1f - Mathf.Exp(-10f * dt));
-            else if (!LuminarSwing.Pose(grip, b, h, u, at, from, knight.Met, knight.BlowId == "great")) Ease(knight.MoreToCome ? b.through : home, 1f - Mathf.Exp(-dt * (knight.MoreToCome ? 2f : 4.2f / Mathf.Max(0.12f, knight.BlowSwing - at - LuminarSwing.Past(h) - LuminarSwing.Stop(h)))));
+            else if (!LuminarSwing.Pose(grip, b, h, u, at, from, knight.Met, knight.Loosed)) Ease(knight.MoreToCome ? b.through : home, 1f - Mathf.Exp(-dt * (knight.MoreToCome ? 2f : 4.2f / Mathf.Max(0.12f, knight.BlowSwing - at - LuminarSwing.Past(h) - LuminarSwing.Stop(h)))));
         }
         else if (knight.Guarding && two) { var w = LuminarSwing.Ward; w.CopyTo(home, 0); home[6] = kind.rest[6]; Ease(home, 1f - Mathf.Exp(-18f * dt)); }
         else Ease(home, 1f - Mathf.Exp(-(12f - 6f * h) * dt));
@@ -61,20 +61,27 @@ public sealed class LuminarGrip : MonoBehaviour
     void BowHands()
     {
         var bow = knight.Hunt.BowAt; if (bow == null) return; Vector3 g = bow.position, up = bow.up; Grab(left, g, up, W(0.6f, -0.7f, -0.2f), 0.95f); Close(left, 1f); bow.position = Fist(left);
-        if (knight.Hunt.Aim > 0.02f) { Vector3 to = rig.Nock; LuminarRig.Reach(right.up, right.low, right.hand, Vector3.Lerp(right.hand.position, to - knight.Hunt.AimDirection * 0.09f, knight.Hunt.Aim), W(-0.9f, 0.1f, -0.3f)); Close(right, 0.55f); } if (body != null) body.Pauldrons();
+        if (knight.Hunt.Aim > 0.02f) { Vector3 dir = knight.Hunt.AimDirection, side = Vector3.Cross(Vector3.up, dir).normalized; Grab(right, Vector3.Lerp(Fist(right), rig.Nock, knight.Hunt.Aim), up, side * 0.3f - dir + Vector3.up * 0.1f, 0.95f); Close(right, 0.75f); } if (body != null) body.Pauldrons();
     }
 
     Vector3 Fist(Arm a) => a.hand.position + a.hand.rotation * Quaternion.Inverse(a.rest) * Vector3.Scale(new Vector3(Palm.x * a.side, Palm.y, Palm.z), transform.lossyScale);
+    void Grab(Arm a, Vector3 at, Vector3 d, Vector3 pole, float bend) => Bend(a.up, a.low, a.hand, a.rest, a.side, transform, at, d, pole, bend);
     // one hand on it: the middle of the fist to `at`, the weapon through it along d, thumb toward its head. bend: how far his wrist will turn (radians)
-    void Grab(Arm a, Vector3 at, Vector3 d, Vector3 pole, float bend)
+    static void Bend(Transform up, Transform low, Transform end, Quaternion rest, float side, Transform man, Vector3 at, Vector3 d, Vector3 pole, float bend)
     {
-        Vector3 fore = (at - a.up.position).normalized; Quaternion hand = Quaternion.identity;
+        Vector3 fore = (at - up.position).normalized, palm = Vector3.Scale(new Vector3(Palm.x * side, Palm.y, Palm.z), man.lossyScale); Quaternion hand = Quaternion.identity;
         for (int i = 0; i < 3; i++)
         {
-            Vector3 f = fore - transform.up * 0.18f; f = (f - d * Vector3.Dot(f, d)).normalized; float t = Vector3.Angle(fore, f) * Mathf.Deg2Rad; if (t > 0.0001f) f = Vector3.Lerp(fore, f, Mathf.Min(1f, bend / t)).normalized;
-            hand = Quaternion.LookRotation((d - f * Vector3.Dot(d, f)).normalized, -f); LuminarRig.Reach(a.up, a.low, a.hand, at - hand * Vector3.Scale(new Vector3(Palm.x * a.side, Palm.y, Palm.z), transform.lossyScale), pole); fore = (a.hand.position - a.low.position).normalized;
+            Vector3 f = fore - man.up * 0.18f; f = (f - d * Vector3.Dot(f, d)).normalized; float t = Vector3.Angle(fore, f) * Mathf.Deg2Rad; if (t > 0.0001f) f = Vector3.Lerp(fore, f, Mathf.Min(1f, bend / t)).normalized;
+            hand = Quaternion.LookRotation((d - f * Vector3.Dot(d, f)).normalized, -f); LuminarRig.Reach(up, low, end, at - hand * palm, pole); fore = (end.position - low.position).normalized;
         }
-        a.hand.rotation = hand * a.rest;
+        end.rotation = hand * rest;
+    }
+    // the same for a rider or a duellist, on the rig's own joints (the bones you see follow them). Gives where his fist came to: hang the thing there
+    public static Vector3 Hold(LuminarRig rig, bool right, Vector3 at, Vector3 d, Vector3 pole, float bend = 0.95f)
+    {
+        Transform hand = right ? rig.handR : rig.handL; float side = right ? -1f : 1f; Bend(right ? rig.armR : rig.armL, right ? rig.foreR : rig.foreL, hand, Quaternion.identity, side, rig.transform, at, d.normalized, pole, bend);
+        return hand.position + hand.rotation * Vector3.Scale(new Vector3(Palm.x * side, Palm.y, Palm.z), rig.transform.lossyScale);
     }
     void Close(Arm a, float u) { if (body != null) body.Fist(a.side < 0f, u); }
 }

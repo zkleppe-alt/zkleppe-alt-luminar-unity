@@ -62,7 +62,7 @@ public sealed class LuminarBody : MonoBehaviour
             Quaternion r = pivots[i].rotation * offsets[i];
             bones[i].rotation = w >= 0.999f ? r : Quaternion.Slerp(bones[i].rotation, r, w);
         }
-        Pauldrons(); if (rig != null) { bool held = rig.pose == LuminarRig.Pose.Duel || (rig.sword != null && rig.sword.activeInHierarchy); Fist(true, held ? 1f : 0f); Fist(false, held && rig.pose == LuminarRig.Pose.Duel ? 1f : 0f); }   // (LuminarGrip closes them on what he holds after this)
+        Pauldrons(); if (rig != null) { bool held = rig.pose == LuminarRig.Pose.Duel || rig.grips || (rig.sword != null && rig.sword.activeInHierarchy); Fist(true, held ? 1f : 0f); Fist(false, held && (rig.grips || rig.pose == LuminarRig.Pose.Duel) ? 1f : 0f); }   // (LuminarGrip closes them on what he holds after this)
     }
     public void Pauldrons()
     {
