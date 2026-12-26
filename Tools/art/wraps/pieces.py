@@ -115,7 +115,8 @@ def undersuit(O,set_,rad=1.0,hw=1.):   # the man under it all, from his own thre
     fy,ay,cx,x0,x1,s=frame(F['front'][1]); k=1/s; f=Pic(*F['front'],0*F['front'][1],[[k,0,cx],[0,-k,fy]]); byy,bay,bcx,_,_,bs=frame(F['back'][1]); b=Pic(*F['back'],0*F['back'][1],[[1/bs,0,bcx],[0,-1/bs,byy]]); m=F['side'][1]; r=np.where(m.sum(1)>8)[0]; rf=np.where(F['front'][1].sum(1)>8)[0]; ss=s*(rf[-1]-rf[0])/(r[-1]-r[0]); an=np.where(m[int(r[-1]-.27/ss)])[0]; ft=np.where(m[int(r[-1]-20):int(r[-1]-6)].any(0))[0]; left=((an[0]+an[-1])/2-ft[0])>(ft[-1]-(an[0]+an[-1])/2); g=-1 if left else 1; heel=ft[-1] if left else ft[0]; sd=Pic(*F['side'],0*m,[[g/ss,0,heel+g*.095/ss],[0,-1/ss,r[-1]]])
     trW=lambda x,y,z:(lambda y:(lambda u,v:{'pelvis':1-u+1e-4,'spine_02':u*(1-v)+1e-4,'spine_03':v+1e-4})(sm((y-.98)/.12),sm((y-1.16)/.14)))(y-L)
     def tr(ts,R): top=np.interp(ts,[1.0,1.40,1.46,1.52,1.58,1.63,1.70],[.5,.5,.19,.17,.12,.075,.070]); R[:,0]=np.maximum(R[:,0],-top); R[:,1]=np.minimum(R[:,1],top); i=int(np.argmin(abs(ts-1.36))); k=np.interp(ts,[1.36,1.50,1.58,1.65,1.74],[1,.94,.80,.62,.60]); hi=ts>1.36; R[hi,2]=R[i,2]*k[hi]; R[hi,3]=R[i,3]*k[hi]; return R
-    tube(O,'uwaist',np.arange(.96,1.285,.024)[::-1],f,sd,b,trW,na=36,spans=tr,th=0,deep=.002,ppm=330,wid=by(.84,.98)*rad,dep=by(.76,.90)*rad,nosidecut=True,mincut=-9,inner='mirror',even=.3)
+    wq=lambda ts,v:np.interp(ts,[.92,1.0,1.10,1.20,1.235,1.27,1.34],v)*by(.90,1.)   # hips and waist that fill his belt
+    tube(O,'uwaist',np.arange(.92,1.345,.024)[::-1],f,sd,b,trW,na=36,ex=2.4,mid=True,spans=lambda ts,R:(lambda w,z,k:np.c_[-w,w,-k,z])(wq(ts,[.150,.192,.203,.190,.178,.140,.115]),wq(ts,[.095,.130,.142,.146,.134,.104,.085]),wq(ts,[.100,.140,.150,.146,.132,.100,.080])),th=0,deep=.002,ppm=330,wid=1,dep=1,nosidecut=True,mincut=-9,inner='mirror',even=.3)
     tube(O,'uneck',np.arange(1.625,1.735,.02)[::-1],f,sd,b,trW,na=36,spans=lambda ts,R:np.array([[-w,w,-w*1.05,w*1.0] for w in np.interp(ts,[1.57,1.64,1.74],by(np.array([.105,.068,.062]),np.array([.115,.082,.074])))]),th=0,deep=.002,ppm=330,wid=1,dep=1,nosidecut=True,mincut=-9,inner='mirror',even=.3)
     ph=np.arctan((np.median([f.span(y,.27)[0]+f.span(y,.27)[1] for y in np.arange(.12,.30,.02)])/2-.105)/(1.1016-.21)); ax=lambda y:.105+(1.1016-y)*np.tan(ph)
     def leg(P): Q=Pic(P.a,P.m,0*P.m,P.A@np.array([[1,-np.tan(ph),.105+1.1016*np.tan(ph)],[0,1,0],[0,0,1]])); return Q
@@ -133,13 +134,15 @@ def luminar(set_,key):
     O=Set(straight()); undersuit(O,set_,hw=CFG.get(key,{}).get('hw',1.)); S=lambda p:folder(set_,p); st=.0115; C=CFG.get(key,{}); dk=lambda v:C.get('dk',v)
     # ── chest and back ──
     p=S('04'); top,bot=1.690,1.232; f,s,b=place(load9(p,'front'),dk(.17),top,bot),place(load9(p,'side'),dk(.17),top,bot,flip=-1),place(load9(p,'back'),0,top,bot,flip=-1)
+    def flare(V):   # its foot opens out to meet the belt
+        V=V.copy(); y=V[:,0,1]; lo=y<1.30; w=np.abs(V[lo,:,0]).max(); d=(V[lo,:,2].max()-V[lo,:,2].min())/2; k=sm((1.44-y)/.17)[:,None]; V[...,0]*=1+k*max(0,by(.166,.185)/w-1); V[...,2]*=1+k*max(0,by(.130,.146)/d-1); return V
     cW=lambda x,y,z:(lambda y:(lambda u,v:{'spine_02':1-v+1e-4,'spine_03':v*u+1e-4})(1,sm((y-1.12)/.14)))(y-L)
-    tube(O,'chest',np.arange(bot,top,st)[::-1],f,s,b,cW,na=56,ex=2.5,hold=(.035,.035),deep=.004,cz=by(-.005,.002),dep=by(1.06,1.26),wid=by(1.02,1.22),th=.006,seam=58)
+    tube(O,'chest',np.arange(bot,top,st)[::-1],f,s,b,cW,na=56,ex=2.5,hold=(.035,.035),deep=.004,cz=by(-.005,.002),dep=by(1.06,1.26),wid=by(1.02,1.22),th=.006,seam=58,warp=flare)
     # ── belt ──
     p=S('05')
-    if C.get('hoop'): hoop(O,p,by(.405,.452),*C['hoop'])
+    if C.get('hoop'): hoop(O,p,2*by(.176,.196),*C['hoop'])
     else:
-        sc=by(.405,.452)/ (lambda m:(lambda r:r.max()-r.min())(np.where(m[int(np.where(m.any(1))[0][0]+60)])[0]))(cutout(load9(p,'front'))[0]); f,s,b=[place(load9(p,v),0,1.292,0,flip=g,scale=sc) for v,g in (('front',1),('side',-1),('back',-1))]
+        sc=2*by(.176,.196)/ (lambda m:(lambda r:r.max()-r.min())(np.where(m[int(np.where(m.any(1))[0][0]+60)])[0]))(cutout(load9(p,'front'))[0]); f,s,b=[place(load9(p,v),0,1.292,0,flip=g,scale=sc) for v,g in (('front',1),('side',-1),('back',-1))]
         hb=(lambda r:(r[-1]-r[0])*sc)(np.where(f.m.any(1))[0]); tube(O,'belt',np.linspace(1.284,1.292-hb,24),f,s,b,beltW,na=60,ex=2.5,deep=.002,gap=.006,th=.005)
     # ── shoulder ──
     p=S('01'); H=by(.285,.318)*C.get('sh',1); top=by(1.690,1.708)+C.get('shy',0); ld=(lambda v:nospikes(load9(p,v),load9(S('18'),'back'))) if C.get('spikes') else (lambda v:load9(p,v)); f,s,b=place(ld('front'),dk(.20),top,top-H),place(ld('outside'),dk(.20),top,top-H,flip=-1),place(ld('back'),dk(.20),top,top-H,flip=-1)
@@ -161,8 +164,8 @@ def luminar(set_,key):
     # ── hip plate: a curved sheet over the outside of his hip ──
     p=S('06'); top,bot=C.get('hip',(1.175,.765)); f=place(load9(p,'outside'),0,top,bot,flip=-1); hW=lambda x,y,z:{'pelvis':.45,'thigh_l':.55}
     if C.get('hips'):
-        for n9,(v9,rot,out9,t0,t1) in enumerate(C['hips']): f=place(load9(p,v9),dk(.17),t0,t1,flip=-1 if v9=='outside' else 1); f=f if v9=='outside' else Pic(f.a[:,::-1].copy(),f.m[:,::-1].copy(),0*f.m,[[f.A[0,0],0,1023-f.A[0,2]],f.A[1]]); f=Pic(f.a,f.m,0*f.m,f.A); sheet(O,'hipplate'+str(n9),f,lambda h,t:by(.192,.218)+out9+.16*(1.20-t),span=0,W=hW,z0=.006,bend=by(.165,.19),rot=rot)
-    else: sheet(O,'hipplate',f,lambda h,t:by(.215,.242)+.10*(top-t),span=.62,W=hW,z0=.006)
+        for n9,(v9,rot,out9,t0,t1) in enumerate(C['hips']): f=place(load9(p,v9),dk(.17),t0,t1,flip=-1 if v9=='outside' else 1); f=f if v9=='outside' else Pic(f.a[:,::-1].copy(),f.m[:,::-1].copy(),0*f.m,[[f.A[0,0],0,1023-f.A[0,2]],f.A[1]]); f=Pic(f.a,f.m,0*f.m,f.A); sheet(O,'hipplate'+str(n9),f,lambda h,t:by(.180,.202)+out9+.16*(1.20-t),span=0,W=hW,z0=.006,bend=by(.165,.19),rot=rot)
+    else: sheet(O,'hipplate',f,lambda h,t:by(.200,.224)+.10*(top-t),span=.62,W=hW,z0=.006)
     # ── thigh and knee, shin, boot ──
     p=S('07'); top=.985; Hh=.435; f,s,b=place(load9(p,'front'),dk(.20),top,top-Hh),place(load9(p,'outside'),dk(.20),top,top-Hh,flip=-1),place(load9(p,'back'),dk(.22),top,top-Hh,flip=-1)
     def noskew(ts,R): return R
@@ -356,7 +359,7 @@ def cloths_(O,set_,C={}):   # skirt and cape: on nets that swing (Web/forge/clot
         top,bot=C.get('panels',((1.262,.600),)*2)[i9]
         a=load9(p,v); m,_=cutout(a); r=np.where(m.any(1))[0]; c=np.where(m.any(0))[0]; k=(r[-1]-r[0])/(top-bot); cx=(c[0]+c[-1])/2; Y=lambda y:r[0]+(top-y)*k
         PANEL=C.get('panel',PANEL9); q=PANEL; poly=np.array([[cx-q[0]*k,Y(top)],[cx+q[0]*k,Y(top)],[cx+q[1]*k,Y(q[2])],[cx+q[1]*k,Y(bot-.01)],[cx-q[1]*k,Y(bot-.01)],[cx-q[1]*k,Y(q[2])]]).round().astype(np.int32); pm=np.zeros_like(m); cv2.fillPoly(pm,[poly],1); pm=pm*m if C.get('flaps',True) else m; PB=PANEL if C.get('flaps',True) else ((c[-1]-c[0])/2/k*.80,(c[-1]-c[0])/2/k,bot+.12)
-        def at(u,w,f=f): x=(u-cx)/k; y=top-(w-r[0])/k; z=by(.150,.168)+.080*sm((1.24-y)/.40)+.03*np.clip((.80-y)/.2,0,1)-.75*x*x; n=np.c_[1.5*x,0*x,np.ones_like(x)*f]; n/=np.linalg.norm(n,axis=1,keepdims=True); return np.c_[x*f if f<0 else x,y-L,f*z],n
+        def at(u,w,f=f): x=(u-cx)/k; y=top-(w-r[0])/k; z=by(.116,.130)+.030*sm((1.238-y)/.035)+.080*sm((1.24-y)/.40)+.03*np.clip((.80-y)/.2,0,1)-.75*x*x; n=np.c_[1.5*x,0*x,np.ones_like(x)*f]; n/=np.linalg.norm(n,axis=1,keepdims=True); return np.c_[x*f if f<0 else x,y-L,f*z],n
         g=[]
         for t in np.linspace(0,1,8): y=mix(top,bot,t); hw=np.interp(y,[PB[2],top],[PB[1],PB[0]]); s=np.linspace(-1,1,5)*hw; g.append(at(cx+s*k,np.full(5,Y(y)))[0].round(4).tolist())
         cloth('skirt'+v[0],a,pm,'skirt',at,dict(kind='skirt',side=f,bone='pelvis',pin=2,nu=4,nv=7,pad=.03,g=g),26,420)
@@ -365,7 +368,7 @@ def cloths_(O,set_,C={}):   # skirt and cape: on nets that swing (Web/forge/clot
     for q in (1,-1) if C.get('flaps',True) else ():
         pm=m.copy(); pm[:, :int(xm-.02*k)]*=1
         def at(u,w,q=q):   # round his side: ahead on the left of the picture
-            y=top-(w-r[0])/k; t=np.clip((top-y)/(top-.655),0,1); mid=xm; hw=np.interp(t,[0,1],by(np.array([.155,.270]),np.array([.165,.275]))); s=np.clip((mid-(u))/k/hw,-1.1,1.1); an=s*1.02+(-.08); R=mix(by(.175,.200),by(.262,.290),sm(t*1.3)); return np.c_[q*(R*np.cos(an)+.012),y-L,R*np.sin(an)*.92-.0],(lambda n:n/np.linalg.norm(n,axis=1,keepdims=True))(np.c_[q*np.cos(an),0*an+.15,np.sin(an)])
+            y=top-(w-r[0])/k; t=np.clip((top-y)/(top-.655),0,1); mid=xm; hw=np.interp(t,[0,1],by(np.array([.155,.270]),np.array([.165,.275]))); s=np.clip((mid-(u))/k/hw,-1.1,1.1); an=s*1.02+(-.08); R=mix(by(.166,.188),by(.262,.290),sm(t*1.3)); return np.c_[q*(R*np.cos(an)+.012),y-L,R*np.sin(an)*.92-.0],(lambda n:n/np.linalg.norm(n,axis=1,keepdims=True))(np.c_[q*np.cos(an),0*an+.15,np.sin(an)])
         g=[]
         for t in np.linspace(0,1,8): hw=np.interp(t,[0,1],by(np.array([.155,.270]),np.array([.165,.275]))); y=mix(top,.655,t); g.append(at(xm-np.linspace(-1,1,6)*hw*k,np.full(6,r[0]+(top-y)*k))[0].round(4).tolist())
         cloth('flap'+'rl'[q>0],a,pm,'flap'+'rl'[q>0],at,dict(kind='flap'+'rl'[q>0],side=0,bone='pelvis',pin=2,nu=5,nv=7,pad=.03,g=g),26,460)

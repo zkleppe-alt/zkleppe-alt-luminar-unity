@@ -132,12 +132,13 @@
 <script src="../nozoom.js?v=1"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="../forge/hands.js?v=1"></script>
 <script src="rules.js?v=19"></script>
 <script src="boards.js?v=3"></script>
-<script src="prizes.js?v=2"></script>
+<script src="prizes.js?v=3"></script>
 <script src="sound.js?v=2"></script>
 <script src="sky.js?v=1"></script>
 <script src="road.js?v=1"></script>
 <script src="knight.js?v=6"></script>
 <script src="suit.js?v=1"></script>
+<script src="../forge/cloth.js?v=5"></script><script src="../forge/armour.js?v=12"></script><script src="../forge/wraps.js?v=15"></script>
 <script>
 (function () {
   var SR = window.SurfRules, S = null, spotKey = "saltmere", mode = -2, running = false;
@@ -192,8 +193,8 @@
   function keepHome() { store("surf:home", JSON.stringify(home)); }
   if (!won(PZ.suit(home.suit))) home.suit = "armour";
   function buildHome() {
-    var m = document.getElementById("home"), n = PZ.TROPHIES.filter(won).length, w = PZ.SUITS.filter(function (q) { return q.need.length && won(q); }).length, d = document.createElement("div"); m.innerHTML = ""; d.className = "opt";
-    d.innerHTML = "<b>🏠 Your house</b><small>" + n + " of " + PZ.TROPHIES.length + " trophies · " + w + " of " + (PZ.SUITS.length - 1) + " wetsuits</small>"; d.onclick = function () { openHouse(); }; m.appendChild(d);
+    var m = document.getElementById("home"), n = PZ.TROPHIES.filter(won).length, w = PZ.SUITS.filter(function (q) { return q.how && won(q); }).length, d = document.createElement("div"); m.innerHTML = ""; d.className = "opt";
+    d.innerHTML = "<b>🏠 Your house</b><small>" + n + " of " + PZ.TROPHIES.length + " trophies · " + w + " of " + PZ.SUITS.filter(function (q) { return q.how; }).length + " wetsuits</small>"; d.onclick = function () { openHouse(); }; m.appendChild(d);
   }
   // the music and the sound
   var SN = window.SurfSound, tuneEl = document.getElementById("tune"), tuneT = 0;
@@ -358,7 +359,16 @@
     body.add(m); root.updateMatrixWorld(true); m.bind(new THREE.Skeleton(bones)); scene.add(root);
     // his wetsuit: the same bones, his own shape in printed panels; with it on he keeps only his helm
     var skel = m.skeleton, suitM = null, spines = [], full = D.idx.length;
+    var self9 = null, crown = null, askd = "";   // the helm of the livery he has on as a wetsuit, and whatever grows from him
+    function top9(S1) {
+      if (crown && crown.key !== S1.wrap) { crown.off(); if (crown.glow) crown.glow.forEach(function (o) { o.parent.remove(o); }); crown = null; } askd = S1.wrap || ""; self9.crown = crown; if (!S1.wrap || crown) { if (crown) g.setDrawRange(0, 0); return; }
+      window.WRAPS.load(S1.wrap, function (ok) { if (!ok || askd !== S1.wrap || crown) return; crown = window.WRAPS.head({ J: J, skel: skel, bind: m.bindMatrix, parent: body }, S1.wrap); if (!crown) return; g.setDrawRange(0, 0); var tk = crown.tick, open = 0.4, sp9 = null, nk; D.joints.forEach(function (o) { if (o.n === "spine_03") sp9 = o.at; });
+        nk = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.075, 0.17, 14), new THREE.MeshPhongMaterial({ color: S1.pal[0], shininess: 30 })); nk.position.set(-sp9[0], 1.545 - sp9[1], -0.012 - sp9[2]); J.spine_03.add(nk); crown.glow = [nk];   // the collar of the suit, up into his helm
+        if (S1.light) { var man = { J: J, suit: { meshes: [] } }; window.ARMOUR.wings(man); var w = man.suit; w.wg.visible = true; w.wm.blending = THREE.NormalBlending; w.wm.color.setRGB(1, 0.985, 0.94); w.wing.forEach(function (o) { o.traverse(function (n) { var c = n.geometry && n.geometry.attributes.color; if (c) { for (var i = 0; i < c.array.length; i++) c.array[i] = Math.min(1, 0.66 + 0.8 * c.array[i]); c.needsUpdate = true; } }); }); crown.glow = crown.glow.concat(w.meshes); crown.tick = function (T, dt) { tk(T, dt); var up = Math.abs(body.rotation.x) < 0.8 ? 1 : 0.12; open += (up - open) * (1 - Math.exp(-3 * dt)); w.wm.opacity = 0.55 + 0.35 * open; w.wing.forEach(function (o, i) { var q = i ? -1 : 1, k = 1 - open; o.rotation.set(0.10 + 0.35 * k, q * (0.42 + 0.75 * k + 0.07 * Math.sin(T * 3.1)), -q * (0.55 * k + 0.05 * Math.sin(T * 3.1))); o.scale.setScalar(0.42 + 0.34 * open); }); }; }
+        self9.crown = crown; });
+    }
     function wear(key) {
+      top9(PZ.suit(key));
       var S1 = PZ.suit(key), on = !!S1.pal; g.setDrawRange(0, on ? D.head * 3 : Infinity); if (suitM) suitM.visible = on; spines.forEach(function (q) { q.visible = !!S1.spines; }); if (!on) return;
       if (!suitM) {
         var E = window.SUIT, P2 = new Int16Array(raw(E.pos)), N2 = new Int8Array(raw(E.nor)), n2 = P2.length / 3, j2 = new Uint8Array(raw(E.ji)), w2 = new Uint8Array(raw(E.jw)), pp = new Float32Array(n2 * 3), nn = new Float32Array(n2 * 3), s4 = new Uint16Array(n2 * 4), v4 = new Float32Array(n2 * 4), q;
@@ -372,7 +382,7 @@
       var z = suitM.geometry.userData.zone, col2 = suitM.geometry.attributes.color, a = col2.array, C3 = S1.pal.map(function (h) { return new THREE.Color(h); }); for (var i = 0; i < z.length; i++) { a[i * 3] = C3[z[i]].r; a[i * 3 + 1] = C3[z[i]].g; a[i * 3 + 2] = C3[z[i]].b; } col2.needsUpdate = true;
     }
     var ank = J.foot_l.position.y + J.calf_l.position.y + J.thigh_l.position.y;   // the hips' joint down to the ankle's
-    return { wear: wear, root: root, tilt: tilt, board: board, body: body, J: J, hip0: J.pelvis.position.y, ank: ank, sole: J.pelvis.position.y + ank - 0.062 };
+    return self9 = { wear: wear, root: root, tilt: tilt, board: board, body: body, J: J, hip0: J.pelvis.position.y, ank: ank, sole: J.pelvis.position.y + ank - 0.062 };
   }
   var qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), eA = new THREE.Euler(), vA = new THREE.Vector3();
   function arms(J, lx, lz, le, rx, rz, re) {
@@ -405,6 +415,7 @@
   function ease(f, dt) {
     var k = 1 - Math.exp(-13 * dt), q; if (!f.last) f.last = {};
     if (f.held) ["l", "r"].forEach(function (s) { var h = f.J["hand_" + s].quaternion; if (f.held[s] && h.equals(f.held[s].now)) h.copy(f.held[s].was); });   // (his grip's turn of the wrist is put on afresh each time: slay)
+    if (f.crown) f.crown.tick(performance.now() / 1000, Math.max(0.001, dt));
     for (var n in f.J) { q = f.last[n]; if (!q) f.last[n] = f.J[n].quaternion.clone(); else { q.slerp(f.J[n].quaternion, k); f.J[n].quaternion.copy(q); } }
   }
   function makeSword() {   // the blade runs down from the grip (the hand's own "down")
@@ -1150,8 +1161,8 @@
   function houseList() {
     [["tSuits", "suits"], ["tWall", "wall"], ["tShelf", "shelf"], ["tRoom", "room"]].forEach(function (q) { document.getElementById(q[0]).className = hsTab === q[1] ? "sel" : ""; });
     var L = document.getElementById("hsList"), item = function (h, sel, lock, fn) { var d = document.createElement("div"); d.className = "it" + (sel ? " sel" : "") + (lock ? " lock" : ""); d.innerHTML = h; d.onclick = fn; L.appendChild(d); }; L.innerHTML = ""; L.scrollLeft = 0;
-    if (hsTab === "suits") { if (!trying) note("Your house", "Wetsuits are won in contest Finals. Tap a locked one to try it on.");
-      PZ.SUITS.forEach(function (p) { var ok = won(p), dots = p.pal ? "<span class='dotrow'>" + [1, 0, 2, 3].map(function (z) { return "<i style='background:#" + ("00000" + p.pal[z].toString(16)).slice(-6) + "'></i>"; }).join("") + "</span>" : "";
+    if (hsTab === "suits") { if (!trying) note("Your house", "Win contest Finals for new wetsuits. Your knights' own suits are free to wear for now. Tap one to try it on.");
+      PZ.SUITS.slice(0, 1).concat(PZ.SUITS.filter(function (p) { return p.wrap; }), PZ.SUITS.slice(1).filter(function (p) { return !p.wrap; })).forEach(function (p) { var ok = won(p), dots = p.pal ? "<span class='dotrow'>" + [1, 0, 2, 3].map(function (z) { return "<i style='background:#" + ("00000" + p.pal[z].toString(16)).slice(-6) + "'></i>"; }).join("") + "</span>" : "";
         item(dots + (ok ? "" : "🔒 ") + p.name + "<small>" + (ok ? p.key === home.suit ? "wearing it" : "tap to wear" : p.how) + "</small>", (trying || home.suit) === p.key, !ok, function () { me.wear(p.key); if (ok) { trying = null; home.suit = p.key; keepHome(); note(p.name, p.pal ? "Suited up. You'll surf in it." : "Back in his armour."); } else { trying = p.key; note(p.name, "Just trying it on: " + p.how + " to keep it."); } houseList(); }); });
     } else if (hsTab === "wall") { note("The board rack", "Hang up any board you've made: make it in the board shack, then hang it here.");
       home.wall.forEach(function (c, i) { item("Peg " + (i + 1) + "<small>" + (c ? BD.shape(c.shape).name + " · tap to take it down" : "empty · tap to hang your board") + "</small>", !!c, false, function () { home.wall[i] = c ? null : JSON.parse(JSON.stringify(myBoard)); keepHome(); dressHouse(); houseList(); }); });
@@ -1168,7 +1179,7 @@
     H.cam.lerp(tmpF.set(to[0], to[1], z), k); H.look.lerp(tmpR.set(to[3], to[4], -1.2), k); camera.position.copy(H.cam); camera.lookAt(H.look); camera.setViewOffset(w, h, 0, document.getElementById("hsBar").offsetHeight * 0.42, w, h);   // (clear of the bar)
     me.root.visible = true; me.root.position.set(2.35, 0.13, -0.35); me.root.rotation.set(0, hsTab === "suits" ? t * 0.55 : -0.35, 0); me.tilt.rotation.set(0, 0, 0); me.tilt.position.set(0, 0, 0); me.body.position.set(0, 0, 0); me.body.rotation.set(0, 0, 0); J.pelvis.position.set(0, me.hip0, 0);
     for (n in J) J[n].rotation.set(0, 0, 0); arms(J, 0.08, 0.2, -0.25, 0.08, -0.2, -0.25); J.spine_03.rotation.x = 0.015 * Math.sin(t * 1.6); J.Head.rotation.y = 0.12 * Math.sin(t * 0.5); J.cape.rotation.x = 0.05; J.cape2.rotation.x = 0.04;
-    ["l", "r"].forEach(function (q) { me.swords[q].visible = false; });
+    ["l", "r"].forEach(function (q) { me.swords[q].visible = false; }); if (me.crown) me.crown.tick(t, Math.max(0.001, dt));
   }
 
   // ---------- the loop ----------
