@@ -1513,6 +1513,9 @@ is `Web/homestead`; adding `?forge` to its address starts beside a finished smit
   Three levels (`HARD`: Squire, Knight, Champion): health, damage, warning, how many come at once, blows that wait a beat, blows that follow on.
   A blow drives a demon back by its weight and power (sword 0.3 m, hammerfall over 2 m); past 1.75 m it is thrown, lands on its back and gets up, and
   into the wall it is hurt again. The Ogre hardly moves. Unity has none of this yet.
+  **Lock-on** (after the browser game's: a toggle, a flick to change, the camera swinging behind): also by tapping a demon; it goes on to the next when one
+  falls and waits for the next wave; the stick is taken about the one he's fixed on, so sideways goes round it; his hips turn to where he walks and his
+  shoulders stay on the fight; the camera frames both of them; arrows at the edge for a blow coming from out of sight. Unity's own (R) is the simpler one.
 - **Relics:** the six pieces of the Armor of God are in `LuminarForgeRelics` as given. The Sword of the Spirit has the light stone sword's hit and
   +12% critical, and can't be refitted. Nothing in the game awards it yet, and no test grant is shipped.
 - **Checks:** *Luminar > Run forge checks* (the supplied ones). Run outside Unity they pass, and 200 random runs of the stall and anvil
