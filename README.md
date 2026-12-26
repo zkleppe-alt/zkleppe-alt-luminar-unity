@@ -1523,6 +1523,11 @@ is `Web/homestead`; adding `?forge` to its address starts beside a finished smit
   `export_skills.py` writes to the phone's tree alone; `export_skills.py --unity` puts them in Unity's too, when it's time. The arena can count what's
   been learned on the skills page. The guardian is Ironhold's Iron Wraith (`Web/arena/boss.js`; its sculpt from 3dlumi by `Tools/art/guardian.js`): armour that
   turns most of a blow, blows painted on the ground, a guard that can be cracked, three phases. Its numbers are drafts, tuned by a bot.
+- **Shields on his back, aiming the bow, Harriers, levels** (phone only, waiting with the rest). `SHIELDS.back` (`Web/forge/shields.js`) says where a shield
+  lies between his shoulders; it's there with any two-handed weapon or the bow, and with a one-handed one until something comes within 6.6 m or he guards.
+  Sliding the drawing thumb aims by hand (`sightline`, `Web/arena/game.js`), up to 66 degrees; a shot to the head is x1.5. The Harrier flies (`fly` in
+  `rules.js`): blades can't reach it till it dives, and an arrow brings it down. The arena's level adds 12 health and 3 a blow; the practice bot
+  beats the Wraith as a Knight about 1 time in 6 at level 4, 7 in 10 at 8, nearly always at 12.
 - **The demons in Unity** (from the arena; nothing here has been run in Unity yet). Every demon in every scene is one of the five kinds when the game
   starts: no scene needs rebuilding for it. `LuminarClaw` is what it does, `LuminarDemon` what it looks like and how it moves (the browser game's own
   hides and joints, `Resources/Demons/demons.bytes` from `Tools/art/demons.js`, and `demons2.js`'s own movement: 800 poses checked against it, every joint
