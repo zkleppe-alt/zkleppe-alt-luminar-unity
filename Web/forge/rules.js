@@ -4,7 +4,8 @@
 //   KIND    each has its own blows, speed and reach, and a power that multiplies the whole of a blow, his strength and skill with it: a
 //           slow weapon must earn its time, or it would fall behind as he grows. The longsword has a chain of three and a held cut.
 //   STYLE   guard, wrap and pommel are looks alone, and changing them is free. So is its shape: three to each kind, all one in a fight.
-// Sword to Bow are the plan's draft numbers; Hammer, Mace and Staff are added after them (saves keep a kind by its place here).
+// Speeds sit about where Skyrim puts them: with a sword at 1, axe 0.9, mace 0.7 (0.8 there), longsword 0.7, hammer 0.5 (0.6).
+// Sword to Bow are the plan's draft numbers (but the axe, made the light one and the mace the heavy one, as Zak asked); Hammer, Mace and Staff are added after them (saves keep a kind by its place here).
 (function (root) {
   "use strict";
   var TIER = [["Wood", 0.60, 5, "timber", "Timber"], ["Rusty", 0.92, 6, "scrap_iron", "Scrap iron"], ["Iron", 1.00, 9, "iron", "Iron"], ["Steel", 1.08, 16, "steel", "Steel"], ["Light stone", 1.16, 48, "forge_peak", "Light stone"]];
@@ -13,10 +14,10 @@
     { id: "sword", power: 1, shapes: ["Sword", "Falchion", "Leaf sword"], name: "Sword", base: 13, units: 2, reach: 2.4, arc: 86.4, hit: 11 / 60, swing: 24 / 60, slot: "Blade", note: "Quick and sure. A shield goes with it." },
     { id: "longsword", power: 1.35, shapes: ["Longsword", "Flamberge", "Claymore"], name: "Longsword", base: 16, units: 3, reach: 2.7, arc: 90, hit: 0.23, swing: 0.58, slot: "Blade", two: 1, note: "Two hands, three cuts in a row. Hold for a great cut." },
     { id: "spear", power: 1.25, shapes: ["Spear", "Partisan", "Trident"], name: "Spear", base: 14, units: 3, reach: 3.1, arc: 28, hit: 0.20, swing: 0.52, slot: "Spearhead", two: 1, note: "The longest reach, straight ahead." },
-    { id: "axe", power: 1.55, shapes: ["Axe", "Double axe", "Crescent axe"], name: "Axe", base: 17, units: 3, reach: 2.2, arc: 68, hit: 0.27, swing: 0.64, slot: "Axe head", note: "Short, and it bites." },
+    { id: "axe", power: 1.14, shapes: ["Axe", "Double axe", "Crescent axe"], name: "Axe", base: 15, units: 3, reach: 2.2, arc: 68, hit: 0.20, swing: 0.45, slot: "Axe head", note: "Light and quick, a little slower than a sword, and it bites deeper." },
     { id: "bow", power: 2.4, shapes: ["Bow", "Longbow", "Horn bow"], name: "Bow", base: 12, units: 2, reach: 24, arc: 4, hit: 0.75, swing: 1.05, slot: "Bow stave", two: 1, ranged: 1, note: "Draw, breathe, let go." },
-    { id: "hammer", power: 1.75, shapes: ["Hammer", "Barrel maul", "Beaked hammer"], name: "Hammer", base: 18, units: 4, reach: 2.3, arc: 60, hit: 0.32, swing: 0.72, slot: "Hammer head", two: 1, note: "The hardest blow there is, and the slowest." },
-    { id: "mace", power: 1.2, shapes: ["Mace", "Morning star", "Knobbed mace"], name: "Mace", base: 15, units: 3, reach: 2.1, arc: 78, hit: 0.21, swing: 0.48, slot: "Mace head", note: "One hand, close in, and heavy for its size." },
+    { id: "hammer", power: 1.95, shapes: ["Hammer", "Barrel maul", "Beaked hammer"], name: "Hammer", base: 18, units: 4, reach: 2.3, arc: 60, hit: 0.36, swing: 0.80, slot: "Hammer head", two: 1, note: "The hardest blow there is, and the slowest." },
+    { id: "mace", power: 1.5, shapes: ["Mace", "Morning star", "Knobbed mace"], name: "Mace", base: 17, units: 3, reach: 2.1, arc: 70, hit: 0.29, swing: 0.60, slot: "Mace head", note: "The heavy one-handed weapon: slow to swing, and it lands like a door." },
     { id: "staff", power: 1.05, shapes: ["Bo staff", "Knobbed staff", "Shepherd's crook"], name: "Bo staff", base: 12, units: 2, reach: 2.9, arc: 110, hit: 0.17, swing: 0.42, slot: "Staff caps", two: 1, note: "Both ends of it. Quick, and it sweeps wide." }];
   // the blows of a kind that has its own: in order, one after another while he keeps on; and the held one. when it lands and how long it
   // takes (s), reach (tiles), half arc (degrees), power

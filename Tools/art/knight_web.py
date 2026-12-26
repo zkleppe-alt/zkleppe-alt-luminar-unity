@@ -25,12 +25,18 @@ for _ in range(u("I")):
     m = dict(kind=st(), piv=st(), part=st(), mtype=st(), map=st()); m["col"] = u("I"); m["two"] = u("B")
     m["v"], m["n"], m["t"], m["uv"], m["c"], m["bi"], m["bw"] = ar("<f4").reshape(-1, 3), ar("<f4"), ar("<i4").reshape(-1, 3), ar("<f4").reshape(-1, 2), ar("<f4").reshape(-1, 3), ar("<i4").reshape(-1, 4), ar("<f4").reshape(-1, 4)
     meshes.append(m)
-J = ["pelvis", "spine_02", "spine_03", "Head", "upperarm_l", "lowerarm_l", "hand_l", "upperarm_r", "lowerarm_r", "hand_r", "thigh_l", "calf_l", "foot_l", "thigh_r", "calf_r", "foot_r", "half_l", "half_r", "cape", "cape2"]
+J = ["pelvis", "spine_02", "spine_03", "Head", "upperarm_l", "lowerarm_l", "hand_l", "upperarm_r", "lowerarm_r", "hand_r", "thigh_l", "calf_l", "foot_l", "thigh_r", "calf_r", "foot_r", "half_l", "half_r", "cape", "cape2",
+     "fing_l", "tip_l", "thumb_l", "fing_r", "tip_r", "thumb_r"]   # the fingers, so his hands can close: all four at the knuckle, then at the middle joint; and the thumb (on the end: the rest keep their places)
 up_of = dict(bones); at = dict(bpos)
 at.update(half_l=at["upperarm_l"], half_r=at["upperarm_r"], cape=piv["cape"], cape2=piv["cape"] - np.array([0, 0.45 * S, 0]))
 par = dict(spine_02="pelvis", spine_03="spine_02", Head="spine_03", cape="spine_03", cape2="cape", half_l="spine_03", half_r="spine_03")
 for q in "lr": par.update({f"upperarm_{q}": "spine_03", f"lowerarm_{q}": f"upperarm_{q}", f"hand_{q}": f"lowerarm_{q}", f"thigh_{q}": "pelvis", f"calf_{q}": f"thigh_{q}", f"foot_{q}": f"calf_{q}"})
+for q in "lr":
+    par.update({f"fing_{q}": f"hand_{q}", f"tip_{q}": f"fing_{q}", f"thumb_{q}": f"hand_{q}"})
+    at[f"fing_{q}"] = np.mean([at[f"{f}_01_{q}"] for f in ("index", "middle", "ring")], 0); at[f"tip_{q}"] = np.mean([at[f"{f}_02_{q}"] for f in ("index", "middle", "ring")], 0); at[f"thumb_{q}"] = at[f"thumb_01_{q}"]
 def joint(n):
+    if n[-2:] in ("_l", "_r") and n.split("_")[0] in ("index", "middle", "ring", "pinky"): return J.index(("fing" if "_01_" in n else "tip") + n[-2:])
+    if n.startswith("thumb_"): return J.index("thumb" + n[-2:])
     if n == "neck_01": return J.index("spine_03")
     if n == "spine_01": return 0
     while n and n not in J: n = up_of.get(n, "")
@@ -41,6 +47,7 @@ def rigid(p):
     if p.startswith("half:"): return J.index("half_" + p[-1])
     return J.index({"handL": "hand_l", "handR": "hand_r", "capeP": "cape"}.get(p, p))
 tex = {f"tex{i}": np.asarray(Image.open(os.path.join(K, f"hero_tex{i}.png")).convert("RGB")) / 255.0 for i in range(3)}
+meshes = [m for m in meshes if not (m["kind"] != "skin" and m["piv"] in ("handL", "handR"))]   # an older model's small gloves, hidden inside the gauntlets: they showed whenever he held anything
 meshes.sort(key=lambda q: q["piv"] != "bone:Head")      # the helm and plume first: with a wetsuit on, that's all he keeps
 total = sum(len(m["t"]) for m in meshes if not m["piv"].startswith("shield")); V, C, W, T = [], [], [], []; base = 0
 for m in meshes:
