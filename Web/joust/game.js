@@ -14,7 +14,7 @@
   var shM = new THREE.MeshBasicMaterial({ map: HV.puff(), color: 0x2a1c08, transparent: true, opacity: 0.55, depthWrite: false }), shadow = function () { var m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 3.6).rotateX(-Math.PI / 2), shM); m.position.y = 0.02; scene.add(m); return m; };
   function side(coat, a, b) { var o = { horse: new V.Horse(coat, a, b), man: new V.Rider(a, b), sh: shadow(), hf: 0 }; scene.add(o.horse.mesh, o.man.root, o.man.shield, o.man.lance); return o; }
   var cl = J.CLOTHS[S.cloth], me = side("white", cl.a, cl.b), him = side("black", "#4a7a3a", "#f0ead8"), COAT = ["bay", "bay", "grey", "chestnut", "black"], SECOND = ["#7a5830", "#f0e4b8", "#f0f0f0", "#f0c8d8", "#201c24"], WOOD = ["#e4d8bc", "#efe0b4", "#9a6c40", "#f0c850"];
-  function dressMe() { var c = J.CLOTHS[S.cloth]; me.horse.dress("white", c.a, c.b); me.man.dress(c.a, c.b); scene.remove(me.man.shield); var n = new V.Rider(c.a, c.b); me.man.shield = n.shield; scene.add(n.shield); me.man.newLance(WOOD[S.lance], c.a); } dressMe();
+  function dressMe() { var c = J.CLOTHS[S.cloth]; me.horse.dress("white", c.a, c.b); me.man.dress(c.a, c.b); scene.remove(me.man.shield); var n = new V.Rider(c.a, c.b); me.man.shield = window.SHIELDS.make("kite"); scene.add(me.man.shield); me.man.newLance(WOOD[S.lance], c.a); } dressMe();
   function dressHim(i) { var f = foeOf(i), sc = f.second || SECOND[i]; if (him.i === i) return; him.i = i; him.horse.dress(i === 9 ? ["bay", "black", "grey", "chestnut", "black"][f.coat] : COAT[i], f.col, sc); him.man.dress(f.col, sc); scene.remove(him.man.shield); him.man.shield = new V.Rider(f.col, sc).shield; scene.add(him.man.shield); him.man.newLance("#e8dcc0", f.col); }
 
   // ── a bout ──

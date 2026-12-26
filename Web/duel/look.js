@@ -10,7 +10,7 @@
     L.push([B(0.012, 0.052 * broad, len), o.blade, [0, 0, 0.09 + len / 2]], [B(0.018, 0.014, len * 0.8), "#8e98a6", [0, 0, 0.09 + len * 0.4]], [new THREE.ConeGeometry(0.026 * broad, 0.09, 4), o.blade, [0, 0, 0.09 + len + 0.045], [Math.PI / 2, 0, 0], [0.4, 1, 1]]);
     var m = new THREE.Mesh(glue(L), new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 70, specular: 0x8a909c })), G = new THREE.Group(); G.add(m); G.len = 0.09 + len + 0.08; return G;
   }
-  function crested(a, b, crest) { var G = JV.shield(a, b, true); if (crest) G.add(new THREE.Mesh(glue(crest.d.map(function (q) { return [new THREE.BoxGeometry(q[2] * 1.1, q[3] * 1.1, 0.03), b, [q[0] * 1.1, q[1] * 1.1 + 0.02, 0.078 - 0.45 * q[0] * q[0]], [0, 0, q[4] * R]]; })), mat)); return G; }
+  function crested(a, b, crest) { if (crest && crest.arms && window.SHIELDS) return window.SHIELDS.make("kite", a, b, 3); var G = JV.shield(a, b, true); if (crest) G.add(new THREE.Mesh(glue(crest.d.map(function (q) { return [new THREE.BoxGeometry(q[2] * 1.1, q[3] * 1.1, 0.03), b, [q[0] * 1.1, q[1] * 1.1 + 0.02, 0.078 - 0.45 * q[0] * q[0]], [0, 0, q[4] * R]]; })), mat)); return G; }
 
   // where the sword hand goes, and which way the blade points: [left, up, forward], in the knight's own frame
   var REST = [[-0.30, 1.08, 0.34], [0.18, 0.80, 0.56]], SALUTE = [[-0.04, 1.30, 0.30], [0, 1, 0.04]], WIDE = [[-0.72, 1.42, -0.05], [-0.75, 0.6, -0.3]], TIRED = [[-0.34, 0.78, 0.28], [0.05, -0.62, 0.78]], CHEER = [[-0.28, 1.95, 0.1], [0.05, 1, 0.05]];

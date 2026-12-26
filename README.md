@@ -1528,6 +1528,12 @@ is `Web/homestead`; adding `?forge` to its address starts beside a finished smit
   Sliding the drawing thumb aims by hand (`sightline`, `Web/arena/game.js`), up to 66 degrees; a shot to the head is x1.5. The Harrier flies (`fly` in
   `rules.js`): blades can't reach it till it dives, and an arrow brings it down. The arena's level adds 12 health and 3 a blow; the practice bot
   beats the Wraith as a Knight about 1 time in 6 at level 4, 7 in 10 at 8, nearly always at 12.
+- **His arms, his sheath and the birds** (phone only, waiting with the rest). His shields carry Zak's arms of Luminar (`Tools/art/arms.js` copies the masks
+  from 3dlumi's heraldry.js to `Web/forge/arms_art.js`; `forge/shields.js` paints them on all three shapes, the border in the shield's metal), in the arena,
+  the smithy, the joust, and as the first crest in the duel, melee and tournament. `forge/carry.js` says where a weapon hangs when it's put by: sword in a
+  scabbard on the left hip, axe and mace in a ring on the right, anything two-handed or the bow across his back under the shield. The hunt has a pond with
+  ducks (38, 22) and flights of geese, ducks and wood pigeons (`flight`, `aloft` in `hunt/rules.js`), two more of Esau's marks, and he can aim 69 degrees up.
+  `LuminarHuntRules.cs` has none of this yet.
 - **The demons in Unity** (from the arena; nothing here has been run in Unity yet). Every demon in every scene is one of the five kinds when the game
   starts: no scene needs rebuilding for it. `LuminarClaw` is what it does, `LuminarDemon` what it looks like and how it moves (the browser game's own
   hides and joints, `Resources/Demons/demons.bytes` from `Tools/art/demons.js`, and `demons2.js`'s own movement: 800 poses checked against it, every joint
