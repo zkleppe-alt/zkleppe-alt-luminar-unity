@@ -143,7 +143,7 @@ def relief(O,charts,name,view,m,place,W,step=9,thick=.018,maxw=520):   # a cut-o
     if r is None: return
     V,D,ne,d=r; x0,y0=np.floor(V.min(0))-2; x1,y1=np.ceil(V.max(0))+3; x0,y0=max(0,x0),max(0,y0); k=min(1,maxw/max(x1-x0,y1-y0)); crop=view.f[int(y0):int(y1),int(x0):int(x1)]; charts[name]=cv2.resize(crop,None,fx=k,fy=k,interpolation=cv2.INTER_AREA).clip(0,255).astype(np.uint8); _,h8,BUMP[name]=shape(charts[name],440,0,ring=False); t=np.minimum(thick,np.sqrt(np.maximum(0,d*view.s)*thick*1.25)); t[:ne]=.0012; X=(V[:,0]-view.cx)*view.s; Y=(view.fy-V[:,1])*view.s; uv=((V-[x0,y0])/[x1-x0,y1-y0]).tolist(); n=len(V)
     for q in (1,-1):
-        VV,NN=place(X,Y,t*q,q); slope=np.zeros((n,3)); g=np.cross(VV[D[:,1]]-VV[D[:,0]],VV[D[:,2]]-VV[D[:,0]]); O.add(VV,NN,uv,D if np.sum(g*NN[D[:,0]])>0 else D[:,::-1],[W(*v) for v in VV],name)
+        VV,NN=place(X,Y,t*q,q); g=np.cross(VV[D[:,1]]-VV[D[:,0]],VV[D[:,2]]-VV[D[:,0]]); g*=np.where(np.sum(g*NN[D[:,0]],1)<0,-1,1)[:,None]; n9=np.zeros((n,3)); [np.add.at(n9,D[:,e],g) for e in range(3)]; NN=n9/(np.linalg.norm(n9,axis=1,keepdims=True)+1e-12); g=np.cross(VV[D[:,1]]-VV[D[:,0]],VV[D[:,2]]-VV[D[:,0]]); O.add(VV,NN,uv,D if np.sum(g*NN[D[:,0]])>0 else D[:,::-1],[W(*v) for v in VV],name)
 
 def make(i,F):
     key=KEYS[i]; ap,bp,yT,hp=P[key]; vf,vs,vb=View(F['front']),View(F['side']),View(F['back']); charts={}
@@ -321,6 +321,12 @@ def make(i,F):
         for q,Q in ((1,'l'),(-1,'r')):
             m=cm.copy(); half=np.zeros_like(m); (half.__setitem__((slice(None),slice(512,None)),1) if q>0 else half.__setitem__((slice(None),slice(0,512)),1)); m=m*half; xs=np.where(m.any(0))[0]; ys=np.where(m.any(1))[0]; s=1.05/(ys[-1]-ys[0]); vw=View((c,cm,xs[0] if q>0 else xs[-1],ys[0]+2.02/s,s)); relief(O,charts,'wing'+Q,vw,m,lambda X,Y,t,k,q=q:(np.c_[X+q*.055,Y,-.165-np.abs(X)*.22+t],np.tile([q*.3,0,k*.95],(len(X),1))),lambda x,y,z:{'spine_03':1.},step=18,thick=.012,maxw=430)
     # the shape's own true normals, for everything that isn't a bowl (those are already smooth)
+    q=[]
+    for sg in (1,-1):
+        X,Y=np.meshgrid(np.linspace(.82,.90,30)*sg,np.linspace(1.52,1.60,30)); u,v=vf.px(X,Y); u=u.astype(int).clip(0,1023); v=v.astype(int).clip(0,1023); q.append(vf.a[v,u][vf.m[v,u]>0])
+    q=np.vstack(q); l=q.sum(1); glove=np.median(q[l>=np.percentile(l,45)],0)[::-1]*1.08; glove=np.clip(glove,0,255) if key!='glory' else np.array([206,207,214.])
+    return pack(O,charts,soft,nets,glove,key,ph)
+def pack(O,charts,soft,nets,glove,key,ph=0):
     # ── pack the charts ──
     names=sorted(charts,key=lambda n:-charts[n].shape[0]); AW=2048; pad=4; x=y=h=0; pos={}
     for n in names:
@@ -335,15 +341,15 @@ def make(i,F):
             a=(np.clip(BUMP[n],0,1)*255).astype(np.uint8); X,Y=pos[n]; b=cv2.copyMakeBorder(a,pad,pad,pad,pad,cv2.BORDER_REPLICATE); q=np.zeros((AH,AW,3),np.uint8); q[Y-pad:Y-pad+b.shape[0],X-pad:X-pad+b.shape[1]]=b; q=cv2.resize(q,(AW//2,AH//2),interpolation=cv2.INTER_AREA); ys9=slice(max(0,(Y-pad)//2),(Y-pad+b.shape[0]+1)//2); xs9=slice(max(0,(X-pad)//2),(X-pad+b.shape[1]+1)//2); bat[ys9,xs9]=q[ys9,xs9]
     BUMP.clear()
     def uv(L_): o=[]; [o.extend(((pos[n][0]+.5+u*(charts[n].shape[1]-1))/AW,1-(pos[n][1]+.5+v*(charts[n].shape[0]-1))/AH)) for n,u,v in L_]; return np.round(o,5).tolist()
-    q=[]
-    for sg in (1,-1):
-        X,Y=np.meshgrid(np.linspace(.82,.90,30)*sg,np.linspace(1.52,1.60,30)); u,v=vf.px(X,Y); u=u.astype(int).clip(0,1023); v=v.astype(int).clip(0,1023); q.append(vf.a[v,u][vf.m[v,u]>0])
-    q=np.vstack(q); l=q.sum(1); glove=np.median(q[l>=np.percentile(l,45)],0)[::-1]*1.08; glove=np.clip(glove,0,255) if key!='glory' else np.array([206,207,214.])
-    q16=lambda a,k,t:np.round(np.asarray(a,float).ravel()*k).astype(t); U=np.array(uv(O.U)); SU=np.array(uv(soft['U'])); A=[('P',q16(O.P,8000,'<i2')),('U',q16(U,65535,'<u2')),('I',np.array(O.I).astype('<u2')),('SP',q16(soft['P'],8000,'<i2')),('SU',q16(SU,65535,'<u2')),('SI',np.array(soft['I']).astype('<u2')),('N',q16(O.N,127,'i1')),('S',np.array(O.S).ravel().astype('u1')),('W',q16(O.W,255,'u1')),('SN',q16(soft['N'],127,'i1')),('SK',np.array([k=='cape' for k in soft['K']]).astype('u1'))]; assert O.n<65535
-    m9=glove[::-1]/255; steel=float(1-sm(((np.max(m9)-np.min(m9))/(np.max(m9)+1e-4)-.35)/.12)) if np.max(m9)<.55 else 1.; H9=dict(steel=round(steel,2),at=[[n,len(a)] for n,a in A],nets=nets,glove='#%02x%02x%02x'%tuple(int(v) for v in glove)); h=json.dumps(H9,separators=(',',':')).encode(); h+=b' '*((-len(h)-4)%4); J=len(h).to_bytes(4,'little')+h+b''.join(a.tobytes() for _,a in A); print(KEYS[i],'tris',len(O.I)//3,'+',len(soft['I'])//3,'atlas',atlas.shape[:2],'splay',round(float(ph),3)); return J,atlas,bat
+    q16=lambda a,k,t:np.round(np.asarray(a,float).ravel()*k).astype(t); U=np.array(uv(O.U)); SU=np.array(uv(soft['U'])); A=[('P',q16(O.P,8000,'<i2')),('U',q16(U,65535,'<u2')),('I',np.array(O.I).astype('<u2')),('SP',q16(soft['P'],8000,'<i2')),('SU',q16(SU,65535,'<u2')),('SI',np.array(soft['I']).astype('<u2')),('N',q16(O.N,127,'i1')),('S',np.array(O.S).ravel().astype('u1')),('W',q16(O.W,255,'u1')),('SN',q16(soft['N'],127,'i1')),('SK',np.array([dict(skirt=0,cape=1,flapl=2,flapr=3)[k] for k in soft['K']]).astype('u1'))]; A[3:3]=[('G'+n,np.array(i).astype('<u2')) for n,i in getattr(O,'G',{}).items()]; assert O.n<65535
+    m9=glove[::-1]/255; steel=float(1-sm(((np.max(m9)-np.min(m9))/(np.max(m9)+1e-4)-.35)/.12)) if np.max(m9)<.55 else 1.; H9=dict(steel=round(steel,2),at=[[n,len(a)] for n,a in A],nets=nets,glove='#%02x%02x%02x'%tuple(int(v) for v in glove)); h=json.dumps(H9,separators=(',',':')).encode(); h+=b' '*((-len(h)-4)%4); J=len(h).to_bytes(4,'little')+h+b''.join(a.tobytes() for _,a in A); print(key,'tris',len(O.I)//3,'+',len(soft['I'])//3,'atlas',atlas.shape[:2],'splay',round(float(ph),3)); return J,atlas,bat
+def write(out,k,J,atlas,bat):   # as scripts: the page he tries things on won't hand over other kinds of file
+    jpg=cv2.imencode('.jpg',atlas,[1,90])[1].tobytes(); form=cv2.imencode('.jpg',bat[...,::-1],[1,88])[1].tobytes()
+    for n,b in (('shape',J),('paint',jpg),('form',form)): open(f'{out}/{k}_{n}.js','w').write(f'(window.WRAP9=window.WRAP9||{{}})["{k}_{n}"]="{base64.b64encode(b).decode()}";\n')
 if __name__=='__main__':
     FR=pickle.load(open('fr.pkl','rb')); out=sys.argv[1]; os.makedirs(out,exist_ok=True)
-    for k in (sys.argv[2].split(',') if len(sys.argv)>2 else KEYS):
+    # the Luminar Knight is made from separate pieces now: see pieces.py
+    for k in (sys.argv[2].split(',') if len(sys.argv)>2 else [k for k in KEYS if k not in('azure',)]):
         i=KEYS.index(k); F=dict(FR[i])
         def as9(v,like,flip):   # another picture of him, laid over the one that was measured: same fingertips, same soles
             a=load(i,v); a=np.ascontiguousarray(a[:,::-1] if flip else a); m=mask(a); sp=lambda m:(lambda c:(c[0],c[-1]))(np.where(m.sum(0)>5)[0]); x0,x1=sp(m); y0,y1=sp(like[1]); arm=lambda m,x0,x1:np.median([np.median(np.where(m[:,int(x0+(x1-x0)*t)])[0]) for t in (.12,.15,.18,.82,.85,.88)]); f=lambda m:np.where(m.sum(1)>8)[0].max()
@@ -351,6 +357,4 @@ if __name__=='__main__':
         if k in CAPED|{'guardian','winter'}: b=as9('back',F['back'],True); o=F['front']; F['front']=as9('front',o,False); r=int(o[3]-1.215/o[4])
         if k in('guardian','winter'): a,m=F['front'][0].copy(),F['front'][1].copy(); a[r:]=o[0][r:]; m[r:]=o[1][r:]; F['front']=(a,m,*o[2:])   # below his belt, the picture without the pelt
         if k in CAPED|{'guardian','winter'}: F['back' if k in CAPED else 'hback']=b
-        J,atlas,bat=make(i,F); jpg=cv2.imencode('.jpg',atlas,[1,90])[1].tobytes()   # as scripts: the page he tries things on won't hand over other kinds of file
-        form=cv2.imencode('.jpg',bat[...,::-1],[1,88])[1].tobytes()
-        for n,b in (('shape',J),('paint',jpg),('form',form)): open(f'{out}/{k}_{n}.js','w').write(f'(window.WRAP9=window.WRAP9||{{}})["{k}_{n}"]="{base64.b64encode(b).decode()}";\n')
+        J,atlas,bat=make(i,F); write(out,k,J,atlas,bat)
