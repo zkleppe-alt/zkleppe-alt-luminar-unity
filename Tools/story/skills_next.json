@@ -1,0 +1,285 @@
+{
+ "note": "Lines for the weapons that had none. The phone's alone until Zak has run Unity: export_skills.py --unity puts them in Unity's file as well",
+ "arms": [
+  {
+   "id": "we0",
+   "line": "Axe",
+   "after": "",
+   "row": 4,
+   "col": 0,
+   "arm": "axe",
+   "name": "Keen Bit",
+   "cost": 1,
+   "desc": "+5% damage",
+   "bonus": {
+    "dmgK": 0.05
+   }
+  },
+  {
+   "id": "we1",
+   "line": "",
+   "after": "we0",
+   "row": 4,
+   "col": 1,
+   "arm": "axe",
+   "name": "Quick Wrist",
+   "cost": 2,
+   "desc": "The axe swings 8% faster",
+   "bonus": {
+    "swingK": 0.08
+   }
+  },
+  {
+   "id": "we2",
+   "line": "",
+   "after": "we1",
+   "row": 4,
+   "col": 2,
+   "arm": "axe",
+   "name": "Bite Deep",
+   "cost": 3,
+   "desc": "Critical blows hit 40% harder still",
+   "bonus": {
+    "critMult": 0.4
+   }
+  },
+  {
+   "id": "we3",
+   "line": "",
+   "after": "we2",
+   "row": 4,
+   "col": 3,
+   "arm": "axe",
+   "name": "Woodsman's Spring",
+   "cost": 4,
+   "desc": "The splitter gathers its strength a third faster",
+   "bonus": {
+    "chargeK": 0.35
+   }
+  },
+  {
+   "id": "we4",
+   "line": "",
+   "after": "we3",
+   "row": 4,
+   "col": 4,
+   "arm": "axe",
+   "name": "Master of the Axe",
+   "cost": 6,
+   "desc": "The splitter hits 35% harder",
+   "bonus": {
+    "heavyK": 0.35
+   }
+  },
+  {
+   "id": "wf0",
+   "line": "Mace",
+   "after": "",
+   "row": 5,
+   "col": 0,
+   "arm": "mace",
+   "name": "Heavy Fist",
+   "cost": 1,
+   "desc": "+5% damage",
+   "bonus": {
+    "dmgK": 0.05
+   }
+  },
+  {
+   "id": "wf1",
+   "line": "",
+   "after": "wf0",
+   "row": 5,
+   "col": 1,
+   "arm": "mace",
+   "name": "Ringing Helm",
+   "cost": 2,
+   "desc": "One blow in five leaves a foe reeling",
+   "bonus": {
+    "reelK": 0.2
+   }
+  },
+  {
+   "id": "wf2",
+   "line": "",
+   "after": "wf1",
+   "row": 5,
+   "col": 2,
+   "arm": "mace",
+   "name": "Sunder",
+   "cost": 3,
+   "desc": "Shields wear away half as fast again",
+   "bonus": {
+    "sunder": 0.5
+   }
+  },
+  {
+   "id": "wf3",
+   "line": "",
+   "after": "wf2",
+   "row": 5,
+   "col": 3,
+   "arm": "mace",
+   "name": "Loaded Arm",
+   "cost": 4,
+   "desc": "The doorbreaker gathers its strength a third faster",
+   "bonus": {
+    "chargeK": 0.35
+   }
+  },
+  {
+   "id": "wf4",
+   "line": "",
+   "after": "wf3",
+   "row": 5,
+   "col": 4,
+   "arm": "mace",
+   "name": "Master of the Mace",
+   "cost": 6,
+   "desc": "Every blow of the mace goes through a guard",
+   "bonus": {
+    "crushAll": 1
+   }
+  },
+  {
+   "id": "wg0",
+   "line": "Spear",
+   "after": "",
+   "row": 6,
+   "col": 0,
+   "arm": "spear",
+   "name": "Long Arm",
+   "cost": 1,
+   "desc": "Reaches 8% further",
+   "bonus": {
+    "reachK": 0.08
+   }
+  },
+  {
+   "id": "wg1",
+   "line": "",
+   "after": "wg0",
+   "row": 6,
+   "col": 1,
+   "arm": "spear",
+   "name": "Steady Point",
+   "cost": 2,
+   "desc": "+8% damage",
+   "bonus": {
+    "dmgK": 0.08
+   }
+  },
+  {
+   "id": "wg2",
+   "line": "",
+   "after": "wg1",
+   "row": 6,
+   "col": 2,
+   "arm": "spear",
+   "name": "Keep Away",
+   "cost": 3,
+   "desc": "Your blows drive foes 40% further back",
+   "bonus": {
+    "shoveK": 0.4
+   }
+  },
+  {
+   "id": "wg3",
+   "line": "",
+   "after": "wg2",
+   "row": 6,
+   "col": 3,
+   "arm": "spear",
+   "name": "Set the Point",
+   "cost": 4,
+   "desc": "The skewer gathers its strength a third faster",
+   "bonus": {
+    "chargeK": 0.35
+   }
+  },
+  {
+   "id": "wg4",
+   "line": "",
+   "after": "wg3",
+   "row": 6,
+   "col": 4,
+   "arm": "spear",
+   "name": "Master of the Spear",
+   "cost": 6,
+   "desc": "The skewer hits 35% harder",
+   "bonus": {
+    "heavyK": 0.35
+   }
+  },
+  {
+   "id": "wh0",
+   "line": "Bo staff",
+   "after": "",
+   "row": 7,
+   "col": 0,
+   "arm": "staff",
+   "name": "Light Feet",
+   "cost": 1,
+   "desc": "The staff swings 6% faster",
+   "bonus": {
+    "swingK": 0.06
+   }
+  },
+  {
+   "id": "wh1",
+   "line": "",
+   "after": "wh0",
+   "row": 7,
+   "col": 1,
+   "arm": "staff",
+   "name": "Wide Sweep",
+   "cost": 2,
+   "desc": "Reaches 10% further",
+   "bonus": {
+    "reachK": 0.1
+   }
+  },
+  {
+   "id": "wh2",
+   "line": "",
+   "after": "wh1",
+   "row": 7,
+   "col": 2,
+   "arm": "staff",
+   "name": "Turn Aside",
+   "cost": 3,
+   "desc": "Longer to parry",
+   "bonus": {
+    "parryMs": 40
+   }
+  },
+  {
+   "id": "wh3",
+   "line": "",
+   "after": "wh2",
+   "row": 7,
+   "col": 3,
+   "arm": "staff",
+   "name": "Low Blow",
+   "cost": 4,
+   "desc": "One blow in four takes a foe off balance",
+   "bonus": {
+    "reelK": 0.25
+   }
+  },
+  {
+   "id": "wh4",
+   "line": "",
+   "after": "wh3",
+   "row": 7,
+   "col": 4,
+   "arm": "staff",
+   "name": "Master of the Staff",
+   "cost": 6,
+   "desc": "+20% damage",
+   "bonus": {
+    "dmgK": 0.2
+   }
+  }
+ ]
+}

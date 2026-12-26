@@ -1516,6 +1516,13 @@ is `Web/homestead`; adding `?forge` to its address starts beside a finished smit
   **Lock-on** (after the browser game's: a toggle, a flick to change, the camera swinging behind): also by tapping a demon; it goes on to the next when one
   falls and waits for the next wave; the stick is taken about the one he's fixed on, so sideways goes round it; his hips turn to where he walks and his
   shoulders stay on the fight; the camera frames both of them; arrows at the edge for a blow coming from out of sight. Unity's own (R) is the simpler one.
+- **Shields, the bow, four skill lines and a guardian** (phone only: Zak wants the Unity build tested before any of it goes in).
+  `Web/forge/shields.js` has three shields and what each trades (kite; round: easier to parry with, lets more through; tower: a wall, slow); they're forged
+  at the smithy's Shields page and chosen in the arena. The bow fights there now (`rules.js`, "the bow"): hold to draw, let go as it comes full and it flies
+  true, tap to shove; twelve arrows, picked up again. Axe, mace, spear and staff have skill lines in `Tools/story/skills_next.json`, which
+  `export_skills.py` writes to the phone's tree alone; `export_skills.py --unity` puts them in Unity's too, when it's time. The arena can count what's
+  been learned on the skills page. The guardian is Ironhold's Iron Wraith (`Web/arena/boss.js`; its sculpt from 3dlumi by `Tools/art/guardian.js`): armour that
+  turns most of a blow, blows painted on the ground, a guard that can be cracked, three phases. Its numbers are drafts, tuned by a bot.
 - **The demons in Unity** (from the arena; nothing here has been run in Unity yet). Every demon in every scene is one of the five kinds when the game
   starts: no scene needs rebuilding for it. `LuminarClaw` is what it does, `LuminarDemon` what it looks like and how it moves (the browser game's own
   hides and joints, `Resources/Demons/demons.bytes` from `Tools/art/demons.js`, and `demons2.js`'s own movement: 800 poses checked against it, every joint
