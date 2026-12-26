@@ -22,6 +22,8 @@ public static class LuminarSwing
 
     public static void Mix(float[] o, float[] a, float[] b, float u, float v) { for (int i = 0; i < 7; i++) o[i] = a[i] + (b[i] - a[i]) * (i > 2 && i < 6 ? v : u); }
     static float Marks(float h, float hit) => hit * (0.58f + 0.14f * h);
+    // the whole turn he makes with some of them, to his left: how far round he is (0..1); the blow lands as he comes back to face it
+    public static float Spun(float u, float hit) { float x = Mathf.Clamp01(u / hit); return x * x * (3f - 2f * x); }
     public static float Past(float h) => 0.09f + 0.08f * h;
     public static float Stop(float h) => 0.025f + 0.065f * h;
     // where the weapon is u seconds into a blow that lands at `hit`, begun from the pose `from`. False: it's over, let it come back

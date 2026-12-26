@@ -1465,7 +1465,7 @@ is `Web/homestead`; adding `?forge` to its address starts beside a finished smit
 - **One purse, one bag:** his gold, and materials carried like anything else (`timber`, `scrap_iron`, `iron`, `steel`, `forge_peak`; see
   `gear.json`). He starts with two each of the first three. The stall in the same panel fills again each morning. Light stone is never sold.
 - **Saved** as four flags, by id: `forge:own=`, `forge:held=`, `forge:stall=`, `forge:day=`.
-- **In a fight** swords, longswords, hammers, axes and maces can be equipped so far; the rest can be made and kept. Choosing another weapon in
+- **In a fight** everything but a forged bow can be equipped; that can be made and kept (the bow he hunts with is separate). Choosing another weapon in
   the menu puts the forged one by.
 - **Longsword:** both hands, the shield put by. Three cuts in a row (sweep, return, cleave); hold the strike button to raise the blade and let
   go for a great cut, and held to its full, what it strikes reels. The skill Whirlwind (+25% to charged blows) now does something. Guarding
@@ -1480,6 +1480,11 @@ is `Web/homestead`; adding `?forge` to its address starts beside a finished smit
 - **Mace** (heavy, one hand, with the shield): crush, backhand, knell (x1.35, x1.35, x2.2 in 1.9 s). Held, the **doorbreaker** (x1.9 to x4,
   full at 1.05 s, and then they reel). The knell and the doorbreaker go through a guard: a chapel guardian that would brace against a second
   blow too soon after the last takes these all the same. No common demon carries a shield yet.
+- **Sword:** cut, back cut, down cut, all three with the numbers the one cut had. Held, the **whirling cut**: right round him, x1.4 to x2.8.
+- **Spear** (both hands): thrust, low thrust, haft sweep (x1.15, x1.15, x1.7 in 1.6 s; the longest reach). Held, the **skewer**: up to 1.6 m
+  forward behind the point, x1.5 to x3.4, and everyone in line is struck.
+- **Bo staff** (both hands): strike, back strike, lift, crack (x1.05, x1.05, x1, x1.6 in 1.8 s). Held, the **leg sweep**: low and right round
+  him, x1.2 to x2.4, and whatever it strikes reels however short the hold.
 - **His feet** (`LuminarSwing.Legs`): in every blow the left foot steps out and the right goes back on its toes, both on the ground, and his hips
   come down by as much as that takes.
 - **His hands** (`LuminarGrip`): his fists close on the grip and the weapon lies through them, worked out on the hands you see. (Before, it hung

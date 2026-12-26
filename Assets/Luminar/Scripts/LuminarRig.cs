@@ -74,7 +74,7 @@ public sealed class LuminarRig : MonoBehaviour
         hipsPos = Vector3.Lerp(hipsPos, hipsPosTgt, k);
         hipsRot = snap ? hipsRotTgt : Quaternion.Slerp(hipsRot, hipsRotTgt, k);
         hips.localPosition = hipsPos;
-        hips.localRotation = hipsRot;
+        hips.localRotation = knight != null && knight.Spin != 0f ? Quaternion.Euler(0f, knight.Spin, 0f) * hipsRot : hipsRot;   // the whirling cut, the leg sweep: round he goes
         if (knight != null && knight.Hunt != null && knight.Hunt.Out && !knight.Traversing && handL != null && handR != null) BowArms();
         after?.Invoke();
     }

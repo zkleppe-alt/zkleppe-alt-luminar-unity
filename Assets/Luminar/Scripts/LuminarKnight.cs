@@ -192,25 +192,26 @@ public sealed partial class LuminarKnight : MonoBehaviour
         foreach (var c in new System.Collections.Generic.List<LuminarClaw>(LuminarClaw.Live)) if (c != null && !struck.Contains(c) && c.Health != null && c.Health.Alive && Vector3.Distance(c.transform.position, at.transform.position) < 2.5f) { LuminarFx.Pop(c.gameObject, part.ToString(), LuminarFx.Damage, true); c.ReceiveSword(part); }
     }
 
-    // the longsword's great cut the hammer's earthbreaker, the axe's splitter and the mace's doorbreaker: still pressed as the weapon comes back, he holds it there, and it falls when he lets go. Guard or roll lets it down.
+    // the longsword's great cut and every other weapon's held blow: still pressed as the weapon comes back, he holds it there, and it falls when he lets go. Guard or roll lets it down.
     void HeldBlow(Keyboard k, Mouse m, Gamepad g, bool guard, float dt)
     {
         var h = LuminarForgeRules.Held(InHand); if (h == null || blow == h || !hitPending) return; bool down = (m != null && m.leftButton.isPressed) || (k != null && k.jKey.isPressed) || (g != null && (g.buttonWest.isPressed || g.rightTrigger.isPressed));
-        if (charge < 0f) { if (down && SwingTime - swingLeft >= h.least * pace) charge = 0f; return; }
+        if (charge < 0f) { if (down && (SwingTime - swingLeft >= h.least * pace || SwingTime - swingLeft + dt >= HitAt)) charge = 0f; return; }
         if (guard) { charge = -1f; swingLeft = 0f; hitPending = false; bufferUntil = 0f; return; }
         charge += dt * (1f + LuminarSkills.Sum(b => b.chargeK)); bufferUntil = 0f; if (down && charge < 4f) return;
         float held = charge + h.least; full = held >= h.most; blow = h; power = LuminarForgeRules.Charge(h, held) * (1f + LuminarSkills.Sum(b => b.heavyK)); charge = -1f; chain = 0; Met = false; swingLeft = SwingTime;   // + Whirlwind
     }
 
-    // the axe's splitter, let go: he springs forward as it falls, as far as the first foe in the way
+    // the axe's splitter and the spear's skewer, let go: he springs forward as it falls, as far as the first foe in the way
     Vector3 Spring(float dt)
     {
         if (swingLeft <= 0f || !Loosed || Charging || blow.leap <= 0f || !hitPending || HitAt <= 0f) return Vector3.zero; float step = blow.leap * dt / HitAt, room = step;
-        void Near(Transform t) { if (t == null) return; Vector3 d = t.position - transform.position; if (Mathf.Abs(d.y) > 1.5f) return; d.y = 0f; if (Vector3.Angle(transform.forward, d) < 50f) room = Mathf.Min(room, Mathf.Max(0f, d.magnitude - 1.35f)); }
+        void Near(Transform t) { if (t == null) return; Vector3 d = t.position - transform.position; if (Mathf.Abs(d.y) > 1.5f) return; d.y = 0f; if (Vector3.Angle(transform.forward, d) < 50f) room = Mathf.Min(room, Mathf.Max(0f, d.magnitude - blow.reach + 1.05f)); }
         foreach (var c in LuminarClaw.Live) if (c != null && c.isActiveAndEnabled && c.Health != null && c.Health.Alive) Near(c.transform); foreach (var m in LuminarStrawMan.Live) Near(m.transform); if (chapel != null && chapel.CanTarget) Near(chapel.Guardian);
         return transform.forward * room;
     }
-    public float Hop => swingLeft > 0f && Loosed && blow.leap > 0f && BlowTime < HitAt ? 0.30f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(BlowTime / HitAt)) : 0f;   // and off the ground (metres)
+    public float Spin => swingLeft > 0f && Loosed && !Charging && blow.spin && BlowTime < HitAt ? -360f * LuminarSwing.Spun(BlowTime, HitAt) : 0f;   // degrees, to his left
+    public float Hop => swingLeft > 0f && Loosed && blow.hop > 0f && BlowTime < HitAt ? blow.hop * Mathf.Sin(Mathf.PI * Mathf.Clamp01(BlowTime / HitAt)) : 0f;   // and off the ground (metres)
 
     void DrinkPotion()
     {

@@ -23,12 +23,12 @@ public sealed class LuminarGrip : MonoBehaviour
         shield = rig.foreL == null ? new Renderer[0] : Array.FindAll(rig.foreL.GetComponentsInChildren<Renderer>(true), r => r.name.IndexOf("shield", StringComparison.OrdinalIgnoreCase) >= 0); return ready = true;
     }
     int Find(string bone) => body == null || body.bones == null || body.offsets == null ? -1 : Array.FindIndex(body.bones, b => b != null && b.name == bone);
-    Vector3 W(float x, float y, float z) => transform.TransformDirection(new Vector3(-x, y, z));   // his left is Unity's -x
+    Vector3 W(float x, float y, float z) => transform.TransformDirection(turned * new Vector3(-x, y, z)); Quaternion turned = Quaternion.identity;   // his left is Unity's -x
 
     void LateUpdate()
     {
         if (!Ready()) return; float dt = Mathf.Max(Time.deltaTime, 1e-4f); Vector3 v = (transform.position - last) / dt; last = transform.position; v.y = 0f; speed = Mathf.Lerp(speed, Mathf.Min(v.magnitude, 12f), 1f - Mathf.Exp(-10f * dt));
-        bool two = knight.TwoHanded; if (two != wasTwo) { wasTwo = two; foreach (var r in shield) if (r != null) r.forceRenderingOff = two; }   // no arm for the shield
+        turned = Quaternion.Euler(0f, knight.Spin, 0f); bool two = knight.TwoHanded; if (two != wasTwo) { wasTwo = two; foreach (var r in shield) if (r != null) r.forceRenderingOff = two; }   // no arm for the shield
         if (knight.Hunt != null && knight.Hunt.Out && !knight.Traversing) { Rest(); BowHands(); return; }
         var kind = LuminarSwing.Of(knight.WeaponId); bool on = kind != null && rig.sword.activeInHierarchy && !knight.Traversing && !knight.Vaulting && knight.RollT < 0f && !knight.IsSliding && knight.Move == LuminarKnight.Moves.Free;
         if (!on) { Rest(); return; }
@@ -45,7 +45,7 @@ public sealed class LuminarGrip : MonoBehaviour
         else Ease(home, 1f - Mathf.Exp(-(12f - 6f * h) * dt));
         timeWas = u; turnOn = Vector3.Lerp(turnOn, turn, 1f - Mathf.Exp(-14f * dt));
 
-        Vector3 d0 = new Vector3(grip[3], grip[4], grip[5]), e0 = Vector3.Cross(turnOn, d0); if (e0.sqrMagnitude < 0.0001f) e0 = Vector3.forward; Vector3 d = W(d0.x, d0.y, d0.z).normalized, e = W(e0.x, e0.y, e0.z).normalized, g = transform.TransformPoint(new Vector3(-grip[0], grip[1] + rig.HipDrop * 0.6f, grip[2]));
+        Vector3 d0 = new Vector3(grip[3], grip[4], grip[5]), e0 = Vector3.Cross(turnOn, d0); if (e0.sqrMagnitude < 0.0001f) e0 = Vector3.forward; Vector3 d = W(d0.x, d0.y, d0.z).normalized, e = W(e0.x, e0.y, e0.z).normalized, g = transform.TransformPoint(turned * new Vector3(-grip[0], grip[1] + rig.HipDrop * 0.6f, grip[2]));
         Vector3 poleR = W(-0.62f, -0.72f, -0.25f + 0.9f * Mathf.Clamp01((grip[0] + 0.28f) / 0.3f)), poleL = W(0.62f, -0.6f, -0.25f + Mathf.Clamp01((0.3f - grip[0] - grip[3] * grip[6]) / 0.3f));
         for (int n = 0; n < 4; n++)
         {
