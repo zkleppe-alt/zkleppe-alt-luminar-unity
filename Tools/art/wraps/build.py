@@ -326,7 +326,7 @@ def make(i,F):
         X,Y=np.meshgrid(np.linspace(.82,.90,30)*sg,np.linspace(1.52,1.60,30)); u,v=vf.px(X,Y); u=u.astype(int).clip(0,1023); v=v.astype(int).clip(0,1023); q.append(vf.a[v,u][vf.m[v,u]>0])
     q=np.vstack(q); l=q.sum(1); glove=np.median(q[l>=np.percentile(l,45)],0)[::-1]*1.08; glove=np.clip(glove,0,255) if key!='glory' else np.array([206,207,214.])
     return pack(O,charts,soft,nets,glove,key,ph)
-def pack(O,charts,soft,nets,glove,key,ph=0):
+def pack(O,charts,soft,nets,glove,key,ph=0,more={}):
     # ── pack the charts ──
     names=sorted(charts,key=lambda n:-charts[n].shape[0]); AW=2048; pad=4; x=y=h=0; pos={}
     for n in names:
@@ -342,7 +342,7 @@ def pack(O,charts,soft,nets,glove,key,ph=0):
     BUMP.clear()
     def uv(L_): o=[]; [o.extend(((pos[n][0]+.5+u*(charts[n].shape[1]-1))/AW,1-(pos[n][1]+.5+v*(charts[n].shape[0]-1))/AH)) for n,u,v in L_]; return np.round(o,5).tolist()
     q16=lambda a,k,t:np.round(np.asarray(a,float).ravel()*k).astype(t); U=np.array(uv(O.U)); SU=np.array(uv(soft['U'])); A=[('P',q16(O.P,8000,'<i2')),('U',q16(U,65535,'<u2')),('I',np.array(O.I).astype('<u2')),('SP',q16(soft['P'],8000,'<i2')),('SU',q16(SU,65535,'<u2')),('SI',np.array(soft['I']).astype('<u2')),('N',q16(O.N,127,'i1')),('S',np.array(O.S).ravel().astype('u1')),('W',q16(O.W,255,'u1')),('SN',q16(soft['N'],127,'i1')),('SK',np.array([dict(skirt=0,cape=1,flapl=2,flapr=3)[k] for k in soft['K']]).astype('u1'))]; A[3:3]=[('G'+n,np.array(i).astype('<u2')) for n,i in getattr(O,'G',{}).items()]; assert O.n<65535
-    m9=glove[::-1]/255; steel=float(1-sm(((np.max(m9)-np.min(m9))/(np.max(m9)+1e-4)-.35)/.12)) if np.max(m9)<.55 else 1.; H9=dict(steel=round(steel,2),at=[[n,len(a)] for n,a in A],nets=nets,glove='#%02x%02x%02x'%tuple(int(v) for v in glove)); h=json.dumps(H9,separators=(',',':')).encode(); h+=b' '*((-len(h)-4)%4); J=len(h).to_bytes(4,'little')+h+b''.join(a.tobytes() for _,a in A); print(key,'tris',len(O.I)//3,'+',len(soft['I'])//3,'atlas',atlas.shape[:2],'splay',round(float(ph),3)); return J,atlas,bat
+    m9=glove[::-1]/255; steel=float(1-sm(((np.max(m9)-np.min(m9))/(np.max(m9)+1e-4)-.35)/.12)) if np.max(m9)<.55 else 1.; H9=dict(**more,steel=round(steel,2),at=[[n,len(a)] for n,a in A],nets=nets,glove='#%02x%02x%02x'%tuple(int(v) for v in glove)); h=json.dumps(H9,separators=(',',':')).encode(); h+=b' '*((-len(h)-4)%4); J=len(h).to_bytes(4,'little')+h+b''.join(a.tobytes() for _,a in A); print(key,'tris',len(O.I)//3,'+',len(soft['I'])//3,'atlas',atlas.shape[:2],'splay',round(float(ph),3)); return J,atlas,bat
 def write(out,k,J,atlas,bat):   # as scripts: the page he tries things on won't hand over other kinds of file
     jpg=cv2.imencode('.jpg',atlas,[1,90])[1].tobytes(); form=cv2.imencode('.jpg',bat[...,::-1],[1,88])[1].tobytes()
     for n,b in (('shape',J),('paint',jpg),('form',form)): open(f'{out}/{k}_{n}.js','w').write(f'(window.WRAP9=window.WRAP9||{{}})["{k}_{n}"]="{base64.b64encode(b).decode()}";\n')
