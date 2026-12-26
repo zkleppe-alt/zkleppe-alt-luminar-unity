@@ -1505,6 +1505,10 @@ is `Web/homestead`; adding `?forge` to its address starts beside a finished smit
 - **Light stone** (`LuminarLightStone`; its id is still `forge_peak`): two pieces at each of eight fallen stars about the world, each a little
   way off a road with a faint light standing over it, and a vein in the Deepcut's Bottom Heading and the Crystal Mine's Old Stope. Another
   star comes down at a place twelve days later. They make themselves when a scene starts, so nothing needs rebuilding for them.
+- **The arena** (`Web/arena`, phone only so far): any of the seven weapons, with his shield where there's a hand free for it, against the browser
+  game's own rigged demons (`demons.js` and `hides.js` are copies out of 3dlumi, `demons2.js` and `demon_models2.js`). Guard and parry are Unity's
+  (0.20 s, or 0.24 with both hands; 10% or 22% gets through a block). Its demons' numbers, the roll, his step into a blow, reach counted in
+  metres (Unity's is in tiles of 1.5 m) and the shield-bearer are drafts to be settled there before Unity gets them. `Web/arena/rules.js` has it all.
 - **Relics:** the six pieces of the Armor of God are in `LuminarForgeRelics` as given. The Sword of the Spirit has the light stone sword's hit and
   +12% critical, and can't be refitted. Nothing in the game awards it yet, and no test grant is shipped.
 - **Checks:** *Luminar > Run forge checks* (the supplied ones). Run outside Unity they pass, and 200 random runs of the stall and anvil
