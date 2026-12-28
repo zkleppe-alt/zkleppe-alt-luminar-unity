@@ -113,7 +113,7 @@
     <b>The Surfer's Road:</b> five goals at each break and its contest to win, a star for each, in any kind of session. Stars raise your rank and earn board designs and a wetsuit.<br>
     Mix your moves: repeats score less, variety raises the multiplier. A wipeout loses the combo you hadn't banked.<br>
     <b>Sound:</b> if you hear nothing on an iPhone, turn off silent mode (the switch or Action button on its side) and turn the volume up.<br>
-    Keyboard: WASD/arrows, Space = RIDE / JUMP, Shift = STALL, E = GRAB, Q = TRICK, F = your board's own move.
+    Keyboard: WASD/arrows, Space = RIDE / JUMP, Shift = STALL, E = GRAB, Q = TRICK, F = your board's own move, Esc = menu. Wherever this page says the stick, use W A S D.
   </div>
 </div>
 <div id="res" style="display:none"></div>
@@ -129,7 +129,7 @@
   <h2>Design colour</h2><div class="strip" id="shSecond"></div>
 </div><button class="go" id="shDone">That's the one</button></div>
 
-<script src="../nozoom.js?v=1"></script><script src="../audio_files.js?v=1"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="../forge/hands.js?v=1"></script>
+<script src="../nozoom.js?v=1"></script><script src="../desk.js?v=1"></script><script src="../audio_files.js?v=1"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="../forge/hands.js?v=1"></script>
 <script src="rules.js?v=19"></script>
 <script src="boards.js?v=3"></script>
 <script src="prizes.js?v=3"></script>
@@ -584,7 +584,7 @@
   stickEl.addEventListener("touchstart", function (e) { e.preventDefault(); trackStick(e); }, { passive: false });
   document.addEventListener("touchmove", function (e) { if (running) e.preventDefault(); trackStick(e); }, { passive: false });
   document.addEventListener("touchend", trackStick); document.addEventListener("touchcancel", trackStick);
-  window.addEventListener("blur", function () { restStick(); held.ride = held.stall = held.grab = held.trick = false; });
+  window.addEventListener("blur", function () { restStick(); keys = {}; held.ride = held.stall = held.grab = held.trick = held.sig = false; });
   [["bRide", "ride"], ["bStall", "stall"], ["bGrab", "grab"], ["bTrick", "trick"], ["bSig", "sig"]].forEach(function (q) {
     var el = document.getElementById(q[0]);
     el.addEventListener("touchstart", function (e) { e.preventDefault(); held[q[1]] = true; pressed[q[1]] = true; el.className = "b on"; }, { passive: false });
@@ -592,9 +592,9 @@
     el.addEventListener("touchend", up, { passive: false }); el.addEventListener("touchcancel", up, { passive: false });
     el.addEventListener("mousedown", function () { held[q[1]] = true; pressed[q[1]] = true; }); el.addEventListener("mouseup", function () { held[q[1]] = false; });
   });
-  var keyMap = { " ": "ride", "Shift": "stall", "e": "grab", "E": "grab", "q": "trick", "Q": "trick", "f": "sig", "F": "sig" };
-  window.addEventListener("keydown", function (e) { keys[e.key] = true; var k = keyMap[e.key]; if (k && !held[k]) { held[k] = true; pressed[k] = true; } if (e.key === " ") e.preventDefault(); });
-  window.addEventListener("keyup", function (e) { keys[e.key] = false; var k = keyMap[e.key]; if (k) held[k] = false; });
+  var keyMap = { Space: "ride", ShiftLeft: "stall", ShiftRight: "stall", KeyE: "grab", KeyQ: "trick", KeyF: "sig" };   // by the key itself, not its letter: with Shift down "w" is let go as "W", and he'd go on climbing
+  window.addEventListener("keydown", function (e) { if (!running) return; keys[e.code] = true; var k = keyMap[e.code]; if (k && !held[k]) { held[k] = true; pressed[k] = true; } if (/^(Space|Arrow)/.test(e.code)) e.preventDefault(); if (e.code === "Escape") document.getElementById("pause").click(); });
+  window.addEventListener("keyup", function (e) { keys[e.code] = false; var k = keyMap[e.code]; if (k) held[k] = false; }); window.addEventListener("mouseup", function () { if (window.DESK.on) ["ride", "stall", "grab", "trick", "sig"].forEach(function (k) { if (!Object.keys(keyMap).some(function (c) { return keyMap[c] === k && keys[c]; })) held[k] = false; }); }); window.DESK.caps({ "#bRide": "Space", "#bStall": "Shift", "#bGrab": "E", "#bTrick": "Q", "#bSig": "F", "#pause": "Esc" });
   var camYaw = 0;
   // ?auto=1 — the test bot surfs for you (a demo, and how this page was checked)
   var AUTO = /auto=1/.test(location.search), ab = { tap: 0, pump: 0, dir: -1 };
@@ -613,8 +613,8 @@
   function readPad() {
     if (AUTO) return autoPad();
     var x = stick.x, y = stick.y;
-    if (keys["d"] || keys["D"] || keys["ArrowRight"]) x += 1; if (keys["a"] || keys["A"] || keys["ArrowLeft"]) x -= 1;
-    if (keys["w"] || keys["W"] || keys["ArrowUp"]) y += 1; if (keys["s"] || keys["S"] || keys["ArrowDown"]) y -= 1;
+    if (keys.KeyD || keys.ArrowRight) x += 1; if (keys.KeyA || keys.ArrowLeft) x -= 1;
+    if (keys.KeyW || keys.ArrowUp) y += 1; if (keys.KeyS || keys.ArrowDown) y -= 1;
     x = Math.max(-1, Math.min(1, x)); y = Math.max(-1, Math.min(1, y));
     pad.ride = pressed.ride; pad.stall = pressed.stall; pad.grab = pressed.grab; pad.trick = pressed.trick; pad.sig = pressed.sig;
     pad.rideHeld = held.ride; pad.stallHeld = held.stall; pad.grabHeld = held.grab; pad.trickHeld = held.trick;
@@ -1034,13 +1034,13 @@
       var n = S.nearest, dd = n ? n.crestZ - S.pz : 99;
       var side = function (d) { return d > 0 ? "left ▶" : "◀ right"; };   // (as surfers say it, facing the beach; the arrow is the way on screen)
       tip = S.commit ? "<b style='font-size:17px'>going " + side(S.commit.dir) + "</b>" + (S.commit.better ? "" : " (the short side)") + "<br>push the stick " + (S.commit.dir > 0 ? "◀" : "▶") + " to go the other way"
-        : S.offer ? "<b style='color:#fff2c8;font-size:19px'>This one's yours — tap RIDE</b><br>best to the " + side(S.offer.dir) + (S.offer.long ? " · <b>a long one</b>" : "") : S.taken && dd < 34 ? S.taken.name + "'s on this one. The next is yours"
+        : S.offer ? "<b style='color:#fff2c8;font-size:19px'>This one's yours — " + window.DESK.say("tap RIDE", "press Space") + "</b><br>best to the " + side(S.offer.dir) + (S.offer.long ? " · <b>a long one</b>" : "") : S.taken && dd < 34 ? S.taken.name + "'s on this one. The next is yours"
         : dd < 60 ? "a swell's on its way…" : "sit back. The next set's coming";
     } else if (S.phase === "pop") {
-      tip = "tap RIDE in the green for a cleaner drop";
+      tip = "" + window.DESK.say("tap RIDE", "press Space") + " in the green for a cleaner drop";
       barEl.style.display = "block"; var r = Math.max(0, S.popRing); bi = barEl.firstChild; bi.style.width = "28%"; bi.style.left = "6%"; bi.style.background = "#bff5c4"; barEl.lastChild.style.left = (r * 100) + "%";
     } else if (S.phase === "ride") {
-      tip = S.sigOn() ? "" : S.sigReady() && !store("surf:sig:" + S.bd.key) ? "<b style='color:#ffd75a'>your board's own move is ready:</b> tap the gold " + S.sig().button + " button" : S.air ? "tap <b>SPIN</b> · GRAB or TRICK + stick" : S.tube > 0 ? (S.dragon ? "<b style='color:#ffd75a'>⚔ stay in to deal more</b> — " : "<b style='color:#8ef0ff'>COVERED</b> — ") + "STALL or stick back: deeper · stick down the line: out"
+      tip = S.sigOn() ? "" : S.sigReady() && !store("surf:sig:" + S.bd.key) ? "<b style='color:#ffd75a'>your board's own move is ready:</b> " + window.DESK.say("tap the gold " + S.sig().button + " button", "press F") : S.air ? window.DESK.say("tap <b>SPIN</b> · GRAB or TRICK + stick", "<b>Space</b> spins · E or Q + W A S D") : S.tube > 0 ? (S.dragon ? "<b style='color:#ffd75a'>⚔ stay in to deal more</b> — " : "<b style='color:#8ef0ff'>COVERED</b> — ") + "STALL or stick back: deeper · stick down the line: out"
         : S.floatT > 0 ? "<b>FLOATING</b> — steer down to land it" : S.hangT > 0 ? "<b>ON THE NOSE</b> — let go of TRICK to step back"
         : S.loading ? (S.s > 0.6 && S.th > 0 ? "<b style='color:#fff2c8'>LET GO — JUMP!</b>" : S.load < 1.4 ? "<b>picking up speed…</b> now aim up at the lip" : "aim up and let go to jump")
         : S.farOut() ? "<b style='color:#ffd27a'>too far out!</b> stick back toward the curl, or you'll lose the wave"
