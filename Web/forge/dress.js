@@ -5,7 +5,7 @@
 (function () {
   "use strict"; var A = window.ARMOUR, W = window.WRAPS, old = A.wear;
   // Robby's and the owl's are worn when all three pieces were forged to their pattern
-  var SETS = ["robby", "sable"]; function same(h, b, c) { for (var i = 0; i < SETS.length; i++) { var p = A.BY[SETS[i]]; if (p && h && b && c && "" + p.h === "" + h && "" + p.b === "" + b && "" + p.c.slice(0, 4) === "" + c.slice(0, 4)) return SETS[i]; } return null; }
+  var SETS = ["robby", "sable", "crimson", "forest", "argent", "gilt", "stormward", "fallen", "champion", "ranger", "deepwater", "gideon", "wyrm", "guardian", "winter"]; function same(h, b, c) { for (var i = 0; i < SETS.length; i++) { var p = A.BY[SETS[i]]; if (p && h && b && c && "" + p.h === "" + h && "" + p.b === "" + b && "" + p.c.slice(0, 4) === "" + c.slice(0, 4)) return SETS[i]; } return null; }
   function which(q) { var k = q && q.key || q; return k === "azure" || k === "glory" || SETS.indexOf(k) >= 0 ? k : q && q.h ? same(q.h, q.b, q.c) : null; } function tall(man, k) { if (window.TALL9 && window.SOFT && man.hip) window.SOFT.tall(man, k); }
   function on(man, k) { tall(man, 1.17); W.BY[k].build = 1; var s = W.wear(man, W.BY[k]); if (k === "glory") { s.s.god = 1; if (A.wings) A.wings(man); } return s; }
   A.wear = function (man, q, a, b) { if (q && q.wrap) return old(man, q, a, b); var k = a ? null : which(q); man.want9 = k; if (k && W.ready(k)) return on(man, k); tall(man, 1); var s = old(man, q, a, b); if (k) W.load(k, function (ok) { if (ok && man.want9 === k) on(man, k); }); return s; };
