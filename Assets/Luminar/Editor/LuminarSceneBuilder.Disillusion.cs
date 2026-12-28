@@ -391,7 +391,7 @@ public static partial class LuminarSceneBuilder
         var p = FPoint(shut, "The Locked Gate", c + q * new Vector3(0, 0, 1.3f), LuminarUsePoint.ActionKind.Talk, "the gate", new[] {
             "Two old oaks have grown together over the lane here, and between them hangs a gate of silvered oak on iron straps. It is locked fast.",
             "Through the bars: an open meadow, still and green, and the white of a waterfall beyond it. The fog stops at the trees.",
-            "(The Homestead's key is King Karl's to give. He gives it to you when you bring Madison home.)" }, 2.6f);
+            "(The Homestead's key is King Karl's to give. He gives it to you once the Destroyer has fallen.)" }, 2.6f);
         p.verb = "Look at"; p.speaker = "The Homestead Gate";
         var place = t.gameObject.AddComponent<LuminarPlace>(); place.placeName = "The Homestead"; place.radius = 6f;
     }
