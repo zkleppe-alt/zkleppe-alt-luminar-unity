@@ -24,7 +24,7 @@ public sealed class LuminarCompanionMeet : MonoBehaviour
     public static LuminarCompanionMeet Here { get; private set; }
     enum Stage { Waiting, Running, Talking, Gone }
     Stage stage;
-    bool wasInside; float vanishAt;
+    bool wasInside, later; float vanishAt;
 
     void OnEnable() => Here = this;
     void OnDisable() { if (Here == this) Here = null; }
@@ -46,7 +46,7 @@ public sealed class LuminarCompanionMeet : MonoBehaviour
         if (stage == Stage.Waiting)
         {
             if (side < -0.6f && rel.magnitude < 9f) wasInside = true;   // in the house
-            bool leaving = side > 0.4f && rel.magnitude < 7f && (wasInside || LuminarStory.Flags.Contains("start:mill"));
+            bool leaving = side > 0.4f && rel.magnitude < 7f && (wasInside || (!later && LuminarStory.Flags.Contains("start:mill")));
             bool free = k.Health.Alive && (k.interactions == null || !k.interactions.ControlsLocked) && !LuminarMenu.IsOpen;
             if (leaving && free) Begin(k);
             return;
@@ -94,6 +94,15 @@ public sealed class LuminarCompanionMeet : MonoBehaviour
         LuminarJournal.Write("pet:chosen", "Hearthvale", $"Outside Tobias's door a green-hooded traveller came running up the lane and took me aside. The road would be a lonely one, he said, and it helps to have a companion. I chose the {name}. He wished me luck, and when I looked round he was gone: there was no one on the lane at all.");
         if (k.interactions != null) k.interactions.Say(strangerName, farewell, () => vanishAt = Time.time + 0.6f);
         else vanishAt = Time.time + 0.6f;
+    }
+
+    // the knight said "not now": he steps back out of sight, and tries again the next time the knight comes out of the mill
+    public void PutOff()
+    {
+        if (stage != Stage.Talking) return;
+        stage = Stage.Waiting; wasInside = false; later = true; vanishAt = 0f;
+        if (stranger != null) stranger.SetActive(false);
+        LuminarJournal.Toast("“Another time, then.” The traveller will look out for you by Tobias's door.");
     }
 
     void Vanish()

@@ -55,7 +55,7 @@ public sealed class LuminarCompanion : MonoBehaviour
     }
 
     LuminarKnight knight; LuminarSteed steed; LuminarCompanionBody bodyNow; string builtKey; int builtForm = -1; bool builtBarded;
-    float sceneSince, cd, wall, tick, dart, nextGrow; bool choosing; int pick; bool said;
+    float sceneSince, cd, wall, tick, dart, nextGrow; bool choosing, putOff; int openedAt; int pick; bool said;
     Vector3 dartTo; CursorLockMode cursorBefore;
 
     void OnEnable() => SceneManager.sceneLoaded += Loaded;
@@ -102,13 +102,15 @@ public sealed class LuminarCompanion : MonoBehaviour
         if (knight == null) return;
         float dt = Time.deltaTime;
         if (cd > 0f) cd -= dt; if (wall > 0f) wall -= dt; if (dart > 0f) dart -= dt;
+        if (choosing) { ChoiceKeys(); return; }
         var line = Current;
         if (line == null)
         {
             // a new knight meets the stranger outside Tobias's door (LuminarCompanionMeet); a knight already on the road (an
             // older save) is caught up with wherever he is
-            bool onTheRoad = !LuminarStory.Flags.Contains("start:mill") && (knight.level > 1 || LuminarStory.Chapels > 0 || LuminarCompanionMeet.Here == null);
-            if (onTheRoad && !choosing && Time.time - sceneSince > 2.5f && Ready()) OfferChoice(null);
+            bool onTheRoad = !LuminarStory.Flags.Contains("start:mill") && (knight.level > 1 || LuminarStory.Chapels > 0);
+            // only out in the realm itself: never in a test scene, a chapel, on the lists or on the waves
+            if (onTheRoad && !putOff && SceneManager.GetActiveScene().name == "LuminarWorld" && !choosing && Time.time - sceneSince > 2.5f && Ready()) OfferChoice(null);
             return;
         }
         if (Time.time >= nextGrow) { nextGrow = Time.time + 1f; Grow(line); }
@@ -325,10 +327,46 @@ public sealed class LuminarCompanion : MonoBehaviour
         if (choosing || Current != null) { then?.Invoke(); return; }
         knight = LuminarKnight.Main; if (knight == null) return;
         chosen = then;
-        choosing = true; pick = 0;
+        choosing = true; pick = 0; openedAt = Time.frameCount;
         if (knight.interactions != null) knight.interactions.ExternalLock = true;
         cursorBefore = Cursor.lockState; Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
     }
+    // the window by keys or pad as well as the mouse: 1 to 3 or up and down, Enter to begin, Escape for "not now"
+    void ChoiceKeys()
+    {
+        if (Time.frameCount <= openedAt + 1) return;
+        if (knight.Health == null || !knight.Health.Alive) { NotNow(); return; }
+        Cursor.lockState = CursorLockMode.None; Cursor.visible = true;   // the mouse stays free while it's up
+        var st = Array.FindAll(Lines, l => l.starter); if (st.Length == 0) { NotNow(); return; }
+        var kb = Keyboard.current; var pad = Gamepad.current; int step = 0; bool go = false, no = false;
+        if (kb != null)
+        {
+            if (kb.digit1Key.wasPressedThisFrame) pick = 0;
+            if (kb.digit2Key.wasPressedThisFrame && st.Length > 1) pick = 1;
+            if (kb.digit3Key.wasPressedThisFrame && st.Length > 2) pick = 2;
+            if (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame) step = 1;
+            if (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame) step = -1;
+            go = kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame; no = kb.escapeKey.wasPressedThisFrame;
+        }
+        if (pad != null)
+        {
+            if (pad.dpad.down.wasPressedThisFrame) step = 1;
+            if (pad.dpad.up.wasPressedThisFrame) step = -1;
+            go |= pad.buttonSouth.wasPressedThisFrame; no |= pad.buttonEast.wasPressedThisFrame;
+        }
+        pick = (pick + step + st.Length) % st.Length;
+        if (go) Choose(st[pick]); else if (no) NotNow();
+    }
+
+    // put off: the stranger takes them back round the corner and tries again when the knight next leaves the mill
+    void NotNow()
+    {
+        choosing = false; putOff = true; chosen = null;
+        if (knight != null && knight.interactions != null) knight.interactions.ExternalLock = false;
+        Cursor.lockState = cursorBefore == CursorLockMode.Locked ? CursorLockMode.Locked : CursorLockMode.None;
+        if (LuminarCompanionMeet.Here != null) LuminarCompanionMeet.Here.PutOff();
+    }
+
     void Choose(Line l)
     {
         choosing = false;
@@ -393,6 +431,8 @@ public sealed class LuminarCompanion : MonoBehaviour
             GUI.Label(new Rect(r.x + 24, r.y + 82, r.width - 300, 80), $"{l.desc} Command: {l.cmd.name}. Final form: the {f3.name}, which {(f3.ability == "ride" ? "carries you at a gallop" : f3.ability == "fly" ? "flies over trees, water and cliffs" : "swims across water")}.", small);
             if (GUI.Button(new Rect(r.xMax - 250, r.y + 58, 220, 56), i == pick ? "Chosen ✓" : "Choose", button)) pick = i;
         }
+        GUI.Label(new Rect(p.x + 30, p.yMax - 62, 640, 34), "1, 2, 3 to look at each  ·  Enter to begin  ·  Esc: not now", small);
+        if (GUI.Button(new Rect(p.xMax - 560, p.yMax - 76, 180, 56), "Not now", button)) { NotNow(); return; }
         if (starters.Length > 0 && GUI.Button(new Rect(p.xMax - 360, p.yMax - 76, 330, 56), $"Begin with the {starters[pick].forms[FormNow].name}", button)) Choose(starters[pick]);
     }
 }

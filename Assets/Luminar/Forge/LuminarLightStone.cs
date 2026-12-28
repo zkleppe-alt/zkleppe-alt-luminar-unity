@@ -11,8 +11,8 @@ public sealed class LuminarLightStone : MonoBehaviour
     // the stars' places are on level ground a little way off a road, clear of trees, water and houses (worked out from world.json, heights and trees)
     static readonly (string id, string scene, Vector3 at, float face, bool star)[] Places = {
         ("hearthvale", "LuminarWorld", new Vector3(575.4f, 0, 2497.7f), 0, true), ("ironhold", "LuminarWorld", new Vector3(636.4f, 0, 2041f), 40, true), ("thornwood", "LuminarWorld", new Vector3(1024.9f, 0, 1709f), 80, true),
-        ("ashfield", "LuminarWorld", new Vector3(1598.1f, 0, 2264.4f), 120, true), ("shadowmere", "LuminarWorld", new Vector3(1539.1f, 0, 1493.1f), 160, true), ("rivermouth", "LuminarWorld", new Vector3(969.8f, 0, 1219.8f), 200, true),
-        ("saltmere", "LuminarWorld", new Vector3(534.4f, 0, 1276.2f), 240, true), ("dusthaven", "LuminarWorld", new Vector3(1185.1f, 0, 2375.7f), 280, true),
+        ("ashfield", "LuminarWorld", new Vector3(1638.1f, 0, 2264.4f), 120, true), ("shadowmere", "LuminarWorld", new Vector3(1547.1f, 0, 1501.1f), 160, true), ("rivermouth", "LuminarWorld", new Vector3(969.8f, 0, 1219.8f), 200, true),
+        ("saltmere", "LuminarWorld", new Vector3(534.4f, 0, 1276.2f), 240, true), ("dusthaven", "LuminarWorld", new Vector3(1169.1f, 0, 2367.7f), 280, true),
         ("deepcut", "IronholdDeepcut", new Vector3(-4.85f, -14.9f, 141.5f), 90, false), ("crystalmine", "CrystalpeakMine", new Vector3(-20.15f, -1.9f, 35.2f), -90, false) };
 
     public static void Wake(LuminarInteractor actor)

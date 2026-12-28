@@ -215,7 +215,19 @@ public sealed class LuminarGame : MonoBehaviour
         knight.xp = d.xp; knight.gold = d.gold; knight.potions = d.potions;
         if (d.hp > 0 && knight.Health != null) knight.Health.SetHP(d.hp);
         if (position && d.pos != null && d.pos.Length == 3 && d.scene == SceneManager.GetActiveScene().name)
-            Place(knight, new Vector3(d.pos[0], d.pos[1] + 0.2f, d.pos[2]), d.yaw);
+            Place(knight, OnLand(new Vector3(d.pos[0], d.pos[1] + 0.2f, d.pos[2])), d.yaw);
+    }
+
+    // the land may have been reshaped since the save: no knight wakes under a hill or up in the air. A place with a floor
+    // close under it (a house, a bridge, a cave) is left alone.
+    static Vector3 OnLand(Vector3 at)
+    {
+        var land = Terrain.activeTerrain; if (land == null) return at;
+        Physics.SyncTransforms();
+        if (Physics.Raycast(at + Vector3.up * 0.5f, Vector3.down, 3.5f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return at;
+        float y = land.SampleHeight(at) + land.transform.position.y;
+        foreach (var w in UnityEngine.Object.FindObjectsByType<LuminarWaterBody>(FindObjectsSortMode.None)) if (w.kind == LuminarWaterBody.Kind.Sea && y < w.level) return at;   // swimming, or in his boat
+        at.y = y + 0.3f; return at;
     }
 
     public static void Place(LuminarKnight knight, Vector3 at, float yaw)

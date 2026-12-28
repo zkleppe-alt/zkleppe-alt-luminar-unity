@@ -27,6 +27,8 @@ public sealed class LuminarOrbit : MonoBehaviour
 
     float yaw, pitch, actualDistance;
 
+    static bool Windowed() => (LuminarCompanion.Main != null && LuminarCompanion.Main.Choosing) || LuminarShop.IsOpen || LuminarInnGames.IsOpen;
+
     void Awake()
     {
         yaw = yawStart;
@@ -41,6 +43,7 @@ public sealed class LuminarOrbit : MonoBehaviour
         if (LuminarMenu.IsOpen) return;   // the menu has the mouse
         Mouse mouse = Mouse.current;
         Keyboard keys = Keyboard.current;
+        if (Windowed()) return;           // so does any window with buttons (a click on one mustn't take the mouse away from it)
         if (keys != null && keys.escapeKey.wasPressedThisFrame) Cursor.lockState = CursorLockMode.None;
         if (mouse != null && mouse.leftButton.wasPressedThisFrame) Cursor.lockState = CursorLockMode.Locked;
 

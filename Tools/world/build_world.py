@@ -179,6 +179,11 @@ for R in P.RIVERS:
     if R.get("from_lake"):
         lv = next(l["level"] for l in lake_info if l["name"] == R["from_lake"])
         bed = np.minimum.accumulate(np.minimum(bed, lv - 2.0))
+    for tn_, TC_ in P.TERRACED.items():   # a terraced hill city beside the river (Stormgate) will cut the bank down to its own floor: the
+        v_ = next(q_ for q_ in P.VILLAGES if q_[0] == tn_)   # river comes down to meet it, gently, over the land before (or it hangs over the town)
+        if TC_["half"] < 180: continue
+        off_ = np.array([np.hypot((p[0] - v_[1]) * MPU, (p[1] - v_[2]) * MPU) for p in curve]) - (TC_["outer"] + TC_["blend"])
+        bed = np.minimum.accumulate(np.minimum(bed, TC_["level"] + TC_["levels"][0] - 4.0 + np.maximum(off_, 0) * 0.11))
     bed = np.maximum(bed, P.SEA_LEVEL - 1.5)
     # paint bed heights into a grid by nearest centre-line point
     img = np.full((GH, GW), 255, np.uint8); bedc = np.zeros((GH, GW), np.float32)
@@ -242,7 +247,8 @@ for name, x, y, ch, rad in P.VILLAGES:
         # the floors meet in a sharp step (the wall covers it); soften by a cell or so
         tgt_ = cv2.GaussianBlur(tgt_.astype(np.float32), (0, 0), 0.6).astype(h.dtype)
         w = smooth(TR_["half"] + TR_["fade"], TR_["half"], da_) * smooth(TR_["outer"] + TR_["blend"], TR_["outer"], rr_)
-        w = np.maximum(w, smooth(TR_.get("core", 0) + TR_.get("core_blend", 0), TR_.get("core", 0), rr_)) * smooth(2, 8, river_edge)
+        if TR_.get("core", 0) + TR_.get("core_blend", 0) > 0: w = np.maximum(w, smooth(TR_["core"] + TR_["core_blend"], TR_["core"], rr_))   # (no core, nothing to add: smooth() of a zero width is 1 everywhere, and once flattened the whole realm)
+        w = w * smooth(2, 8, river_edge)
         if TR_.get("keep_sea"): w = w * smooth(P.SEA_LEVEL - 0.5, P.SEA_LEVEL + 1.5, h)   # a city on the coast: the sea keeps its own ground
         h = h * (1 - w) + tgt_ * w
         for dg_ in TR_.get("dig", []):   # a harbour basin cut down into the shore (Stormgate's, below its Great Gate): the sea comes in
