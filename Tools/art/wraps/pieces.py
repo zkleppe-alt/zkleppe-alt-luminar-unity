@@ -15,6 +15,7 @@ def cutout(a,open_=0.,big=700):   # what's piece, what's behind it, and what's t
     a16=a.astype(np.int16); bg=np.median(np.vstack([a[2:14,2:-2].reshape(-1,3),a[-14:-2,2:-2].reshape(-1,3)]),0); d=np.abs(a16-bg).max(2); m=(d>9).astype(np.uint8); m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((3,3),np.uint8)); n,l,st,_=cv2.connectedComponentsWithStats(m); m=np.isin(l,[k for k in range(1,n) if st[k,4]>400]).astype(np.uint8)
     inv=1-m; n,l,st,_=cv2.connectedComponentsWithStats(inv); hole=np.isin(l,[k for k in range(1,n) if (st[k,0]==0 or st[k,1]==0 or st[k,0]+st[k,2]==m.shape[1] or st[k,1]+st[k,3]==m.shape[0] if HOLE else st[k,4]>big)]); m=np.where((inv>0)&~hole,1,m).astype(np.uint8)
     if HOLE==2: x=np.arange(m.shape[1]); any_=m.any(1); m=(any_[:,None]&(x>=m.argmax(1)[:,None])&(x<=(m.shape[1]-1-m[:,::-1].argmax(1))[:,None])).astype(np.uint8)
+    if bg[1]-bg[2]>120: m=((d>9)&(l*0==0)).astype(np.uint8); m=cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((3,3),np.uint8)); n,l,st,_=cv2.connectedComponentsWithStats(m); m=np.isin(l,[k for k in range(1,n) if st[k,4]>400]).astype(np.uint8)   # on a green page every gap is a gap
     ins=np.zeros_like(m)
     if open_:
         f=a.astype(np.float32)/255; lum=f@np.array([.11,.59,.30],np.float32); sat=(f.max(2)-f.min(2)); dk=((lum<open_)&(sat<.10)).astype(np.uint8); dk=cv2.morphologyEx(dk,cv2.MORPH_OPEN,np.ones((7,7),np.uint8)); n,l,st,_=cv2.connectedComponentsWithStats(dk); ins=np.isin(l,[k for k in range(1,n) if st[k,4]>big]).astype(np.uint8); ins=cv2.dilate(ins,np.ones((5,5),np.uint8))*m
@@ -184,24 +185,24 @@ def luminar(set_,key):
         hb=(lambda r:(r[-1]-r[0])*sc)(np.where(f.m.any(1))[0]); hb=min(hb,C['sash'][0]) if C.get('sash') else hb; tube(O,'belt',np.linspace(1.284,1.292-hb,24),f,s,b,beltW,na=60,ex=2.5,deep=.002,gap=.006,th=.005)
     # ── shoulder ──
     p=S('01'); H=by(.285,.318)*C.get('sh',1); top=by(1.690,1.708)+C.get('shy',0); ld=(lambda v:nospikes(load9(p,v),load9(S('18'),'back'))) if C.get('spikes') else (lambda v:(lambda a:(a.__setitem__(slice(0,int(1024*C.get('shblank',0))),a[4,4]),a)[1])(load9(p,v))); f,s,b=place(ld('front'),dk(.20),top,top-H),place(ld('outside'),dk(.20),top,top-H,flip=-1),place(ld('back'),dk(.20),top,top-H,flip=-1)
-    for O9,n9,f,s,b in [(O,'shoulder',f,s,b)]+([(Other(O),'shoulder2')+tuple(place(load9(S('17'),v),0,top,top-H,flip=g) for v,g in (('front',1),('outside',-1),('back',-1)))] if C.get('right') else []): tube(O9,n9,np.r_[top-.001,top-.004,np.linspace(top-.010,top-H,C.get('shn',32))],f,s,b,lambda x,y,z:{'spine_03':.22,'half_l':.78},na=44,ex=2.1,cx=by(.250,.252)+C.get('shx',0),cz=-.004,wid=by(.95,1.00)*C.get('shw',1),dep=by(.90,1.00)*C.get('shd',1),inner='edge',pair=not C.get('right'),hold=(0,H*C.get('shh',.236)),deep=.004,cap=C.get('shcap',True),th=.006,seam=50)
+    for O9,n9,f,s,b in [(O,'shoulder',f,s,b)]+([(Other(O),'shoulder2')+tuple(place(load9(S('17'),v),dk(.20) if 'sh2' in C else 0,top+C.get('sh2',(0,1))[0],top+C.get('sh2',(0,1))[0]-H*C.get('sh2',(0,1))[1],flip=g) for v,g in (('front',1),('outside',-1),('back',-1)))] if C.get('right') else []): tube(O9,n9,(lambda top,H:np.r_[top-.001,top-.004,np.linspace(top-.010,top-H,C.get('shn',32))])(*((top+C['sh2'][0],H*C['sh2'][1]) if n9=='shoulder2' and 'sh2' in C else (top,H))),f,s,b,lambda x,y,z:{'spine_03':.22,'half_l':.78},na=44,ex=2.1,cx=by(.250,.252)+C.get('shx',0),cz=-.004,wid=by(.95,1.00)*C.get('shw',1),dep=by(.90,1.00)*C.get('shd',1),inner='edge',pair=not C.get('right'),hold=(0,H*C.get('shh',.236)),deep=.004,cap=C.get('shcap',True),th=.006,seam=50)
     # ── upper arm and elbow ── drawn lying along; stood on end
-    p=S('02'); ax9=.253; el=1.2726; Ln=.292; top=el+.85*Ln
+    p=S('02'); ax9=.253; el=1.2726; q9=C.get('elbow',.85); Ln=.2482/q9; top=el+q9*Ln
     pick=lambda v,t:load9(p,v,t); f,s,b=place(pick('front',-1),dk(.17),top,top-Ln),place(pick('outside',-1),dk(.17),top,top-Ln,flip=-1),place(pick('back',1),dk(.17),top,top-Ln,flip=-1)
     def sym(lim):   # the flap that hangs from the elbow is left off: as far out as it goes on the good side
         def g(ts,R):
             m=np.median((R[:,0]+R[:,1])[:len(ts)//2])/2; r=np.minimum(R[:,1]-m,lim); q=np.minimum(m-R[:,0],r*1.05); R[:,0]=m-q; R[:,1]=m+r; mz=np.median((R[:,2]+R[:,3])[:len(ts)//2])/2; e=np.minimum(np.minimum(R[:,3]-mz,mz-R[:,2]),lim); R[:,2]=mz-e; R[:,3]=mz+e; return R
         return g
     uW=lambda x,y,z:(lambda e:{'upperarm_l':1-e*.5,'lowerarm_l':e*.5+1e-5})(sm((el+.055-y)/.03))
-    tube(O,'upperarm',np.arange(top-Ln,top,st)[::-1],f,s,b,uW,na=36,cx=ax9-.0,wid=by(1.24,1.52),dep=by(1.24,1.52),mid=True,spans=sym(.082),pair=True,deep=.004,hold=(.025,.02),th=.005,seam=38)
+    tube(O,'upperarm',np.arange(top-Ln,top,st)[::-1],f,s,b,uW,na=36,cx=ax9-.0,wid=by(1.24,1.52)*C.get('armw',1),dep=by(1.24,1.52)*C.get('armw',1),mid=True,spans=sym(.082),pair=True,deep=.004,hold=(.025,.02),th=.005,seam=38)
     # ── forearm, and the plate on the back of his hand ──
-    p=S('03'); top=1.222; full=.415; f,s,b=place(pick('front',-1),dk(.17),top,top-full),place(pick('outside',-1),dk(.17),top,top-full,flip=-1),place(pick('back',1),dk(.17),top,top-full,flip=-1); bot=top-.222
+    p=S('03'); top=1.222; full=.415; f,s,b=place(pick('front',-1),dk(.17),top,top-full),place(pick('outside',-1),dk(.17),top,top-full,flip=-1),place(pick('back',1),dk(.17),top,top-full,flip=-1); bot=top-C.get('armlen',.222)
     tube(O,'forearm',np.arange(bot,top,st)[::-1],f,s,b,lambda x,y,z:{'lowerarm_l':1.},na=36,cx=.260,cz=.012,wid=by(1.,1.20),dep=by(1.,1.20),mid=True,spans=sym(.074),pair=True,deep=.004,hold=(.03,.0),th=.005)
     if not C.get('nohand'):
         a=load9(p,'outside'); a=np.ascontiguousarray(np.rot90(a,-1)); hm,_=cutout(a); q8=np.where(hm.any(1))[0]; k8=(q8[-1]-q8[0])/full; y8=lambda t:int(q8[0]+(top-t)*k8); f8=a.astype(np.float32)/255; brown=((f8[...,2]-f8[...,0])/(f8.max(2)+1e-3)>.40)&(f8.max(2)<.60); hm=(hm*(~brown)).astype(np.uint8); hm[:y8(top-.500*full)]=0; hm[y8(top-.765*full):]=0; hm=cv2.morphologyEx(hm,cv2.MORPH_OPEN,np.ones((9,9),np.uint8)); n,l,st9,_=cv2.connectedComponentsWithStats(hm); hm=(l==1+np.argmax(st9[1:,4])).astype(np.uint8); hm=cv2.morphologyEx(hm,cv2.MORPH_CLOSE,np.ones((25,25),np.uint8)); c8=np.where(hm.any(0))[0]
         sheet(O,'handplate',Pic(a,hm,0*hm,[[-k8,0,(c8[0]+c8[-1])/2],[0,-k8,q8[0]+k8*top]]),lambda h,t:.309-.10*(1.0-t),span=0,W=lambda x,y,z:{'hand_l':1.},z0=.028,bend=.055,th=.004,grid=(18,16))
     # ── hip plate: a curved sheet over the outside of his hip ──
-    p=S('06'); top,bot=C.get('hip',(1.175,.765)); f=place(load9(p,'outside'),0,top,bot,flip=-1); hW=lambda x,y,z:{'pelvis':.45,'thigh_l':.55}
+    p=None if C.get('nohips') else S('06'); top,bot=C.get('hip',(1.175,.765)); f=place(load9(p,'outside'),0,top,bot,flip=-1) if p else None; hW=lambda x,y,z:{'pelvis':.45,'thigh_l':.55}
     if C.get('nohips'): pass
     elif C.get('hips'):
         for n9,(v9,rot,out9,t0,t1) in enumerate(C['hips']): f=place(load9(p,v9),dk(.17),t0,t1,flip=-1 if v9=='outside' else 1); f=f if v9=='outside' else Pic(f.a[:,::-1].copy(),f.m[:,::-1].copy(),0*f.m,[[f.A[0,0],0,1023-f.A[0,2]],f.A[1]]); f=Pic(f.a,f.m,0*f.m,f.A); sheet(O,'hipplate'+str(n9),f,lambda h,t:by(.180,.202)+out9+C.get('hipflare',.16)*(1.20-t),span=0,W=hW,z0=.006,bend=C.get('hipbend',by(.165,.19)),rot=rot,flat=C.get('hipflat',1.))
@@ -209,7 +210,8 @@ def luminar(set_,key):
     # ── thigh and knee, shin, boot ──
     # The artist paints the kneecap on both his thigh piece and (for some) his shin piece: it's one kneecap. LEGS says how far down each piece its middle is
     # painted, and both are set so that it falls on the joint; the thigh's goes over, the shin's tucks up under it, and round the joint the two bend as one.
-    if C.get('leg9'):
+    if C.get('robe'): robelegs(O,S)
+    elif C.get('leg9'):
         tf,sf=C['leg9'][:2]; J=C.get('joint',.605); Ht=float(np.clip(.165/(1-tf),.50,.58)); top=J+tf*Ht; kW=lambda x,y,z:(lambda k:{'thigh_l':1-k+1e-5,'calf_l':k+1e-5})(sm((.715-y)/.215)); lo9=C.get('shinbot',.150)
         Hs=(J-lo9)/(1-sf) if sf else C.get('shintop',.600)-lo9; top=lo9+Hs; g9=.447/Hs*C.get('shinw',1.0); tk=C.get('tuckin',.84)
         SH9=[]
@@ -232,7 +234,7 @@ def luminar(set_,key):
     if C.get('cowl'): cowl(O,S('15'))
     if C.get('gauntlet'): gauntlet(O,S('03'))
     if C.get('gorget'): gorget(O,S('11'),*C['gorget'])
-    global BT,BD,LEG9,SHAFT; SHAFT=C.get('shaft9',9); LEG9=bool(C.get('leg9')); BT=C.get('bt',48); BD=0 if 'bt' in C else 1; boot(O,S('09')); (C['head'](O,S,C) if C.get('head') else helm(O,S('10'),None if C.get('bare') else S('11'),C)); O.ch['uhead']=(O.ch['uhead']*C.get('dim',.45)).astype(np.uint8); [O.ch.__setitem__(q,(O.ch[q]*C['under']).astype(np.uint8)) for q in ('uleg','uwaist','uarm') if C.get('under')]; gear(O,S('12')); (halo(O,S('16'),C['halo']) if C.get('halo') else None)
+    global BT,BD,LEG9,SHAFT; SHAFT=C.get('shaft9',9); LEG9=bool(C.get('leg9')); BT=C.get('bt',48); BD=0 if 'bt' in C else 1; topless(O,S('09')); boot(O,S('09')); (C['head'](O,S,C) if C.get('head') else helm(O,S('10'),None if C.get('bare') else S('11'),C)); O.ch['uhead']=(O.ch['uhead']*C.get('dim',.45)).astype(np.uint8); [O.ch.__setitem__(q,(O.ch[q]*C['under']).astype(np.uint8)) for q in ('uleg','uwaist','uarm') if C.get('under')]; gear(O,S('12')); (halo(O,S('16'),C['halo']) if C.get('halo') else None)
     if C.get('spikes'): spikes(O,S('17'),S('18'),C)
     if C.get('wing'): wing(O,S('15'))
     if C.get('more'): C['more'](O,S,C)
@@ -308,13 +310,15 @@ def skull(O,S,C):   # a beast's skull for a helm: the mouth stands open, the eye
     a=load9(S('11'),'side'); m,_=cutout(a); r=np.where(m.any(1))[0]; q=np.where(m.any(0))[0]; k=(r[-1]-r[0])/.225; v=type('V',(),{})(); v.f=fill(a,m).astype(np.float32); v.s=1/k; v.cx=float(np.where(m[r[-1]-6])[0].mean()); v.fy=float(r[-1]); an=np.radians(13)
     relief(O,O.ch,'crest',v,m,lambda X,Y,t,s:(np.c_[np.sign(s)*np.abs(t)*1.25,1.893+Y*np.cos(an)+X*np.sin(an)*1.,zc+.088+X*np.cos(an)-Y*np.sin(an)],np.tile([s*1.,0,0],(len(X),1))),HEAD,step=15,thick=.026,maxw=420)
 def hooded(O,S,C):   # an empty hood with the mask set back in it, and a short cape over his shoulders
-    p=S('10'); top,bot=2.052,1.632; a=load9(p,'front'); f,s,b=place(a,0,top,bot),place(load9(p,'side'),0,top,bot,flip=-1),place(load9(p,'back'),0,top,bot,flip=-1); e=s.span(1.95)[1]; s.A[0,2]+=s.A[0,0]*(e-.140)
+    p=S('10'); top,bot=C.get('hood',(2.052,1.632)); a=load9(p,'front'); f,s,b=place(a,0,top,bot),place(load9(p,'side'),0,top,bot,flip=-1),place(load9(p,'back'),0,top,bot,flip=-1); e=s.span(1.95)[1]; s.A[0,2]+=s.A[0,0]*(e-.140)
     hole=np.zeros((1024,1024),np.uint8); cv2.fillPoly(hole,[np.array(C['holepoly']).round().astype(np.int32) if C.get('holepoly') else (np.array([(336,208),(403,197),(434,216),(454,256),(466,320),(488,380),(506,425),(478,452),(430,476),(337,498),(245,476),(202,452),(169,428),(190,375),(210,310),(218,256),(242,217),(272,197)])-[2,2])*np.array(1.5515)][0].round().astype(np.int32)[None],1); f=Pic(a,f.m,hole,f.A)
-    hW=lambda x,y,z:(lambda k:{'Head':k+1e-5,'spine_03':1-k+1e-5})(sm((y-1.655)/.13)); tube(O,'hood',np.r_[top-.001,top-.004,top-.010,np.arange(bot+.002,top-.016,.0125)[::-1]],f,s,b,hW,na=54,ex=2.15,cap=True,deep=.003,th=.009,seam=60,ppm=640,sig=1.3,even=.1,face=.105,inset=.97,nosidecut=True,mincut=-.005)
-    p=S('11'); top,bot=1.987,1.759; f,s,b=place(load9(p,'front'),0,top,bot),place(load9(p,'side'),0,top,bot,flip=-1),place(load9(p,'back'),0,top,bot,flip=-1); e=s.span(1.87)[1]; s.A[0,2]+=s.A[0,0]*(e-.112)
+    hW=lambda x,y,z:(lambda k:{'Head':k+1e-5,'spine_03':1-k+1e-5})(sm((y-1.655)/.13)); tube(O,'hood',np.r_[top-.001,top-.004,top-.010,np.arange(bot+.002,top-.016,.0125)[::-1]],f,s,b,hW,na=54,ex=2.15,cap=True,deep=.003,th=.009,seam=C.get('hoodseam',60),spans=C.get('hoodlim'),ppm=640,sig=1.3,even=.1,face=.105,inset=.97,nosidecut=True,mincut=-.005)
+    p=S('11'); top,bot,out9=C.get('mask',(1.987,1.759,.112)); f,s,b=place(load9(p,'front'),0,top,bot),place(load9(p,'side'),0,top,bot,flip=-1),place(load9(p,'back'),0,top,bot,flip=-1); e=s.span(1.87)[1]; s.A[0,2]+=s.A[0,0]*(e-out9) if 'mask' not in C else s.A[0,0]*(np.where(s.m.any(0))[0][0]*0+(lambda c:(c-s.A[0,2])/s.A[0,0])(np.where(s.m.any(0))[0][0])-out9)
     g=f.a.astype(int); eye=(((g[...,0]-g[...,2]>70)|(g.max(2)<60))&(f.m>0)).astype(np.uint8); eye=cv2.morphologyEx(eye,cv2.MORPH_CLOSE,np.ones((31,31),np.uint8)); n,l,st,_=cv2.connectedComponentsWithStats(eye); eye=np.isin(l,[k for k in range(1,n) if st[k,4]>12000]); D=cv2.GaussianBlur(cv2.distanceTransform(eye.astype(np.uint8),cv2.DIST_L2,5),(0,0),4)
+    if C.get('mask'): D=D*0
     def warp(V): V=V.copy(); h=f.grab(D.astype(np.float32),V[...,0],V[...,1])/110; V[...,2]+=np.where(V[...,2]>.03,.014*np.sqrt(np.clip(h,0,1)),0); return V
     tube(O,'mask',np.r_[top-.001,top-.004,np.arange(bot+.001,top-.009,.0072)[::-1]],f,s,b,HEAD,na=58,ex=2.2,cap=True,deep=.003,th=.004,seam=84,ppm=1000,sig=.9,even=.1,face=.075,inset=.97,warp=warp)
+    if C.get('nocapelet'): return
     p=S('16'); ch=lambda v,g,t1,t0,w:(lambda a:(lambda m:(lambda r,c:Pic(a,m,0*m,[[g*(c[-1]-c[0])/w,0,(c[0]+c[-1])/2],[0,-(r[-1]-r[0])/(t1-t0),r[0]+(r[-1]-r[0])/(t1-t0)*t1]]))(np.where(m.any(1))[0],np.where(m.any(0))[0]))(cutout(a)[0]))((lambda q:q if C.get('lit') else unlit(q))(load9(p,v))); w=by(.62,.68); mt=C.get('mantle',(1.552,1.480)); f,b=ch('front',1,1.706,mt[0],w),ch('back',-1,1.706,mt[1],w)
     q=lambda ts,A,Z:np.interp(ts,A[::-1],Z[::-1]); H=[1.706,1.690,1.672,1.655,1.635,1.612,1.590,1.560,1.45]
     def sp(ts,R): x=q(ts,H,by(np.array([.100,.112,.152,.215,.272,.306,.318,.322,.322]),np.array([.108,.122,.168,.238,.298,.335,.347,.350,.350]))); zf=q(ts,H,by(np.array([.092,.100,.112,.126,.140,.152,.160,.166,.172]),np.array([.102,.112,.126,.142,.160,.176,.186,.194,.204]))); zb=q(ts,H,by(np.array([.105,.118,.140,.162,.182,.200,.212,.224,.240]),np.array([.115,.130,.156,.182,.206,.226,.240,.252,.268]))); return np.c_[-x,x,-zb,zf]
@@ -365,7 +369,7 @@ def gorget(O,p,top,wide,deep9=1.,wide9=1.):   # a plate collar: a high neck, and
 def gauntlet(O,p):   # plated fingers: every finger and thumb a run of lames painted from the artist's own, bending where his fingers do, and a plate over the back of his hand
     a=load9(p,'front'); a=np.ascontiguousarray(a); m,_=cutout(a); f=fill(a,cv2.erode(m,np.ones((5,5),np.uint8))); Y0=L
     def chart(n,x0,x1,y0,y1): q=np.rot90(f[y0:y1,x0:x1],-1); q=cv2.resize(np.ascontiguousarray(q),None,fx=1.4,fy=1.4,interpolation=cv2.INTER_CUBIC); O.ch[n],H,B.BUMP[n]=B.shape(q.clip(0,255).astype(np.uint8),900,.002,ring=False)
-    chart('finger',716,978,492,549); chart('handback',528,722,372,646)
+    g9=CFG[O.key].get('gaunt9',((716,978,492,549),(528,722,372,646))); chart('finger',*g9[0]); chart('handback',*g9[1])
     def run(P,Q,wx,wz,W,side,cut=0.,na=12):   # from P to Q; wx how deep, wz how wide; side: which way its back faces
         P,Q,side=[np.array(v,float) for v in (P,Q,side)]; d=Q-P; ln=np.linalg.norm(d); d/=ln; s=side-d*side.dot(d); s/=np.linalg.norm(s); z=np.cross(d,s)
         T=[(0,1.02),(.20,1.13),(.215,.99),(.42,1.05),(.44,1.18),(.50,1.18),(.515,.97),(.70,1.02),(.72,1.14),(.77,1.13),(.785,.98),(.86,.86),(.94,.50),(1.,.05)]; an=np.arange(na+1)/na*2*np.pi-np.pi; V=[];N=[];uv=[]
@@ -572,6 +576,70 @@ def mk_priest(O,S,body,dW,hW,bW):
 CFG['thrall']=dict(real=1,fit=dict(head=(1.0,.97,1.0),drop=-.030,shoulder=1.,shy=0,shx=0,waist=.93,parts=dict(uwaist=(.84,1,.84))),body='09',arm=.92,leg=.95,make=mk_thrall,cult=True,skirt='04',flaps=True,flapbot=.62,cape=False,panels=((1.150,.560),(1.150,.560)),skin=(196,138,118))
 CFG['raider']=dict(real=1,fit=dict(head=(1.0,.97,1.0),drop=-.030,shoulder=1.,shy=0,shx=0,waist=.93,parts=dict(uwaist=(.84,1,.84))),body='15',arm=1.12,leg=1.05,make=mk_raider,cult=True,skirt='07',flaps=False,cape=True,capedir='01',capeview='back',capetop=1.735,capebot=.80,panels=((1.150,.600),(1.150,.600)),skin=(196,132,96))
 CFG['priest']=dict(real=1,fit=dict(head=(1.0,.97,1.0),drop=-.030,shoulder=1.,shy=0,shx=0,waist=.93,parts=dict(uwaist=(.84,1,.84))),body='13',arm=.90,leg=.92,make=mk_priest,cult=True,skirt='20',skirtfrom=.385,flaps=True,cape=False,panels=((1.215,.050),(1.215,.050)),flapbot=.06,skin=(190,140,128))
+# ── the three classes ── Striker (fox), Guardian (bear), Psalmist (dove); made ready by classes.py
+class Moved:   # the same, set down somewhere else: turned about its own upright, then moved
+    def __init__(s,O,by,an=0.): s.O=O; s.ch=O.ch; s.by=np.array(by,float); a=np.radians(an); s.R=np.array([[np.cos(a),0,-np.sin(a)],[0,1,0],[np.sin(a),0,np.cos(a)]])
+    def put(s,V,N,uv,I,W,name,pair): s.O.put(np.asarray(V,float)@s.R+s.by,np.asarray(N,float)@s.R,uv,I,W,name,pair)
+    def add(s,V,N,uv,I,W,chart): s.O.add(np.asarray(V,float)@s.R+s.by,np.asarray(N,float)@s.R,uv,I,W,chart)
+def patch9(O,n,a,x0,y0,x1,y1,s=160): O.ch[n]=cv2.resize(a[y0:y1,x0:x1],(s,s),interpolation=cv2.INTER_AREA); B.BUMP[n]=np.dstack([np.full((s,s),.5),np.zeros((s,s)),np.ones((s,s))])
+def robelegs(O,S):   # baggy trousers gathered under the knee, and cloth wound round his shins
+    p=S('07'); t1,t0=1.160,.400; f,s,b=place(load9(p,'front'),0,t1,t0),place(load9(p,'outside'),0,t1,t0,flip=-1),place(load9(p,'back'),0,t1,t0,flip=-1); lW=lambda x,y,z:(lambda t,q:{'thigh_l':t*(1-q)+1e-5,'calf_l':1-t+1e-5,'pelvis':q*t+1e-6})(sm((y-.52)/.16),sm((y-1.00)/.10)*.75)
+    tube(O,'breech',np.arange(t0+.004,t1-.01,.0145)[::-1],f,s,b,lW,na=34,ex=2.2,spans=lambda ts,R:np.c_[np.maximum(R[:,0],.006),R[:,1],R[:,2],R[:,3]],pair=True,wid=.86,dep=.80,deep=.004,th=.005,seam=52,cx=0)
+    p=S('08'); t1,t0=.500,.110; f,s,b=place(load9(p,'front'),0,t1,t0),place(load9(p,'outside'),0,t1,t0,flip=-1),place(load9(p,'back'),0,t1,t0,flip=-1); tube(O,'shin',np.arange(t0,t1,.0125)[::-1],f,s,b,lambda x,y,z:{'calf_l':1.},na=30,cx=.105,cz=0,wid=1.12,dep=1.12,pair=True,mid=True,deep=.004,th=.004,hold=(.02,.02),seam=52)
+def earcone(O,S):   # fox ears of steel, gold inside: as wide and as deep at every height as they're drawn, where they're drawn
+    h=shells.Shape('striker'); X=h.px; p=S('10'); P={}
+    for v,g,poly in (('front',1,((655,30),(688,30),(715,330),(700,410),(660,335),(575,275))),('side',-1,((560,30),(585,30),(640,300),(630,400),(590,415),(530,385),(530,300),(485,282))),('back',-1,((330,30),(345,30),(425,275),(345,340),(320,415),(295,420)))):
+        a=load9(p,v); m,_=cutout(a); m=m*cv2.fillPoly(np.zeros_like(m),[(np.array(poly)*1.024).astype(np.int32)],1); Y0=float(h.Y(0)); P[v]=Pic(a,m,0*m,[[g/X,0,512 if v!='side' else h.zref],[0,-1/X,Y0/X]])
+    y1,y0=float(h.Y(52)),float(h.Y(385)); tube(O,'ear',np.r_[y1,np.linspace(y1-.004,y0,20)],P['front'],P['side'],P['back'],HEAD,na=20,ex=1.7,pair=True,deep=.002,th=0,mincut=-9,seam=50,sig=.8)
+def tail(O,p):   # a fox's brush for a plume: the drawing straightened and wrapped round a curve, with looser locks of it about the first
+    a=load9(p,'side'); c2=[(335,178),(457,142),(570,217),(663,367),(719,536),(757,723),(742,950)]; w2=[40,78,112,128,120,88,4]; zc=O.zc; n0=O.n
+    C=np.array([(0,1.955,zc-.045),(0,2.035,zc-.085),(-.01,2.055,zc-.165),(-.02,2.000,zc-.255),(-.035,1.890,zc-.315),(-.045,1.760,zc-.345),(-.045,1.610,zc-.355)]); R=[.014,.036,.052,.062,.058,.042,.001]; sweep(O,'plume',a,c2,w2,C,R,HEAD,False,na=14,ns=30); rng=np.random.RandomState(3)
+    for i in range(9): an=i/9*2*np.pi; t=np.linspace(0,1,7); d=np.outer(np.sin(np.pi*np.minimum(1,t*.8+.1)),[np.cos(an)*.034,np.sin(an)*.018,np.sin(an)*.030]); ln=rng.uniform(.80,1.0); K=np.array([np.interp(t*ln,t,C[:,k]) for k in range(3)]).T+d+np.outer(t**3,[rng.uniform(-.03,.03),0,rng.uniform(-.03,.02)]); sweep(O,'plume',a,c2,w2,K,[v*rng.uniform(.42,.58) for v in R],HEAD,False,na=7,ns=16)
+    O.sw=getattr(O,'sw',[])+[(n0,np.clip((2.0-np.array(O.P[n0:])[:,1]-0*L)/.45,0,1)*.8)]
+def braid(O,p,y,rx,rz,n=13,r=.0265):   # a rope of plaited fur about his neck: fat tufts, orange and white by turns, crossing over one another
+    a=load9(p,'front'); f=a.astype(int); m,_=cutout(a); wh=(m>0)&(f.min(2)>150); og=(m>0)&(f[...,2]>140)&(f[...,0]<90)
+    for nm,k in (('furo',og),('furw',wh)): c=a[k].astype(float); c=c[np.argsort(c.sum(1))]; g=np.array([c[int((len(c)-1)*t)] for t in np.linspace(.12,.92,96)]); g=np.repeat(g[:,None],96,1); g*=1+.09*np.sin(np.linspace(0,9*np.pi,96))[None,:,None]; O.ch[nm]=g.clip(0,255).astype(np.uint8); B.BUMP[nm]=np.dstack([np.full((96,96),.5),np.zeros((96,96)),np.ones((96,96))])
+    W=lambda x,y,z:{'spine_03':1.}; nu,nv=10,7
+    for row in (0,1):
+        for i in range(n):
+            th=(i+.5*row)/n*2*np.pi; sg=1 if row else -1; e=np.array([np.cos(th)*rx,0,-np.sin(th)*rz]); e/=np.linalg.norm(e); o=np.array([np.sin(th)/rx,0,np.cos(th)/rz]); o/=np.linalg.norm(o); up=np.array([0,1.,0]); c=np.array([np.sin(th)*rx,y-.030*np.cos(th)+sg*.013,np.cos(th)*rz])+o*.004; ax=e+up*sg*-.62; ax/=np.linalg.norm(ax); bi=np.cross(ax,o); V=[];N=[];uv=[];I=[]
+            for j in range(nv+1):
+                t=j/nv; l=(t-.5)*2; w=r*np.sqrt(max(0,1-abs(l)**2.4))*(1.05-.12*l)
+                for k in range(nu+1): b=k/nu*2*np.pi; q=np.cos(b)*bi+np.sin(b)*o; V.append(c+ax*l*r*1.9+q*w*(1+.05*np.sin(b*4+i))); g=q+ax*l*.7; N.append(g/np.linalg.norm(g)); uv.append((k/nu,.98-.96*(.5+.5*(np.sin(b)*.75+np.cos(b)*sg*.2)) ) ) 
+            for j in range(nv):
+                for k in range(nu): A=j*(nu+1)+k; I+=[(A,A+1,A+nu+2),(A,A+nu+2,A+nu+1)]
+            V=np.array(V);N=np.array(N);J=np.array(I); G=np.cross(V[J[:,1]]-V[J[:,0]],V[J[:,2]]-V[J[:,0]]); J=J[:,::-1] if np.sum(G*N[J[:,0]])<0 else J; uv=[(u,1-v) for u,v in uv]; O.put(V,N,uv,J.tolist(),W,'furo' if (i+row)%2 else 'furw',False)
+CH=lambda x,y,z:{'spine_03':1.}; HP=lambda x,y,z:(lambda k:{'pelvis':1-.55*k,'thigh_l':.55*k+1e-5})(sm((1.24-y)/.12))
+def ex_striker(O,S,C):
+    earcone(O,S); tail(O,S('11')); braid(O,S('16'),1.672,.108,.114)
+    for poly,at,U,sz in ((((.215,.62),(.31,.40),(.40,.04),(.49,.20),(.47,.32),(.36,.50),(.34,.62)),(.185,1.655,.030),(.86,0,-.50),.30),(((.37,.44),(.47,.33),(.54,.16),(.58,.27),(.55,.36),(.42,.46)),(.225,1.675,-.005),(.86,0,-.50),.190),(((.50,.44),(.60,.36),(.65,.27),(.67,.36),(.63,.42),(.53,.455)),(.268,1.665,-.030),(.86,0,-.50),.135)): plate(O,'blade',S('20'),'front',sz,at,U,(.10,1,0),anchor=(.30,.88),thick=.012,W=SHO,poly=poly,step=15); O.ch['blade%.0f'%(sz*1000)]=O.ch.pop('blade'); B.BUMP['blade%.0f'%(sz*1000)]=B.BUMP.pop('blade'); O.U=[('blade%.0f'%(sz*1000),)+tuple(u[1:]) if u[0]=='blade' else u for u in O.U]
+    plate(O,'drape',S('15'),'front',.40,(.165,1.705,.095),(1,0,-.10),(0,1,0),anchor=(.50,0.),poly=((.29,.075),(.34,.055),(.45,.075),(.56,.045),(.60,.20),(.62,.33),(.55,.27),(.47,.20),(.40,.175),(.38,.215),(.32,.215),(.30,.12)),thick=.012,W=lambda x,y,z:{'spine_03':.75,'half_l':.25},step=24,bow=lambda X,Y:np.interp(-Y,[0,.10,.22,.40,.60],[0,.075,.095,.085,.055])-1.6*np.maximum(0,X)**2)
+    plate(O,'pouch',S('18'),'front',.150,(-.196,1.232,.085),(.42,0,.91),(0,1,0),anchor=(.5,0.),thick=.045,W=lambda x,y,z:{'pelvis':.8,'thigh_r':.2},step=30)
+def ex_bulwark(O,S,C):
+    plate(O,'fan',S('11'),'front',.268,(0,2.004,O.zc-.006),anchor=(.5,.555),thick=.030,step=14,maxw=620); M=Moved(O,(.268,-.070,.040),-14); shells.shell(sys.modules[__name__],M,'bearhead','bear9',S('16'),SHO,nA=20,nB=6,nC=9,rows=46)
+    plate(M,'bearear',S('16'),'front',.092,(.100,1.752,.0),(.96,0,-.28),anchor=(.42,.92),box=(.66,.05,.83,.27),thick=.014,W=SHO,step=22); plate(M,'bearear',S('16'),'front',.092,(-.100,1.752,.0),(.96,0,.28),anchor=(.58,.92),box=(.16,.05,.34,.27),thick=.014,W=SHO,step=22)
+    tufts(M,S('16'),((1.785,.055,.050,7,.070,60),(1.745,.105,.090,10,.080,75),(1.690,.142,.105,13,.090,85),(1.625,.158,.108,14,.095,85),(1.560,.158,.105,14,.100,82),(1.505,.140,.095,12,.100,70)),SHO)
+    plate(O,'chain',S('19'),'front',.110,(-.010,1.560,.158),(.965,-.26,0),(.26,.965,0),anchor=(.5,.35),thick=.018,W=CH,step=12,maxw=560,bow=lambda X,Y:-1.1*X*X)
+    plate(O,'claw',S('18'),'front',.275,(.158,1.222,.120),(.62,0,-.785),(0,1,-.10),anchor=(.45,0.),thick=.034,W=HP,pair=True,step=20)
+def ex_psalmist(O,S,C):
+    p=S('18'); t1,t0=1.578,1.045; f,s=place(load9(p,'back'),0,t1,t0),place(load9(p,'outside'),0,t1,t0,flip=-1); sW=lambda x,y,z:(lambda e:{'upperarm_l':1-e+1e-5,'lowerarm_l':e+1e-5})(sm((1.32-y)/.12)); tube(O,'sleeve',np.r_[t1-.001,t1-.005,np.arange(t0+.002,t1-.012,.0125)[::-1]],f,s,f,sW,na=40,ex=2.1,cx=.258,cz=0,mid=True,spans=lambda ts,R:(lambda w,g:np.c_[-w,w,-w*1.06-.02*g,w*1.06])(np.minimum((R[:,1]-R[:,0])/2,np.interp(ts,[1.04,1.16,1.30,1.45,1.53,1.56,1.578],[.128,.110,.092,.084,.080,.062,.020])),sm((1.3-ts)/.25)),pair=True,deep=.004,th=.005,cap=True,sig=.6,even=.1,seam=52)
+    a=load9(S('19'),'front'); m,_=cutout(a); r=np.where(m.any(1))[0]; k=(r[-1]-r[0])/1.170; F=lambda v,g:(lambda a:(lambda m:Pic(a,m*(np.arange(1024)[:,None]<r[0]+k*.44).astype(np.uint8),0*m,[[g*k*.98,0,512],[0,-k,r[0]+k*1.690]]))(cutout(a)[0]))(load9(S('19'),v)); tube(O,'stole',np.arange(1.255,1.640,.0115)[::-1],F('front',1),None,F('back',-1),CH,na=64,ex=2.4,spans=lambda ts,R:(lambda w,z,q:np.c_[-w,w,-q,z])(np.interp(ts,[1.25,1.36,1.48,1.56,1.62,1.66,1.69],[.205,.215,.232,.225,.175,.130,.100]),np.interp(ts,[1.25,1.36,1.48,1.56,1.62,1.69],[.170,.178,.182,.165,.140,.110]),np.interp(ts,[1.25,1.36,1.48,1.56,1.62,1.69],[.165,.175,.180,.165,.145,.120])),deep=.003,th=.004,ppm=700,sig=1.,even=.1,mincut=0)
+    for n in ('boot','shaft','breech','shin'): B.BUMP[n][...,1]*=.12
+    O.ch['uneck']=(O.ch['uneck']*.10).astype(np.uint8)
+    plate(O,'pendant',S('20'),'front',.330,(0,1.552,.176),anchor=(.5,.0),thick=.022,W=CH,step=13,bow=lambda X,Y:-1.2*X*X)
+    plate(O,'tassels',S('22'),'front',.470,(.045,1.290,.178),(.97,0,-.24),(0,1,-.05),anchor=(.4,0.),thick=.026,W=HP,step=15)
+    plate(O,'satchel',S('21'),'front',.300,(.238,1.215,.010),(0,0,-1),(-.12,1,0),anchor=(.5,.0),thick=.075,W=lambda x,y,z:{'pelvis':.55,'thigh_l':.45},step=26,maxw=560)
+def stolecloth(O,S,cloth):   # below the belt the two long panels hang loose
+    a=load9(S('19'),'front'); m,_=cutout(a); r=np.where(m.any(1))[0]; k=(r[-1]-r[0])/1.170; top=1.275; y0=r[0]+k*(1.690-top); bot=1.690-1.170
+    for q in (1,-1):
+        pm=m.copy(); pm[:int(y0)]=0; pm[:, :512 if q>0 else 0]=0; pm[:, 512:]*=(1 if q>0 else 0); c=lambda y:(lambda x:((x[0]+x[-1])/2,(x[-1]-x[0])/2) if len(x) else None)(np.where(pm[int(np.clip(y,y0+2,r[-1]-k*.10))])[0])
+        def at(u,w): y=1.690-(w-r[0])/k; X=(u-512)/k*np.interp(y,[1.0,1.275],[1.10,.98]); z=np.interp(y,[.5,.8,1.05,1.20,1.275],[.365,.325,.258,.204,.180])-np.interp(y,[.5,1.2],[.50,1.2])*X*X; n=np.c_[1.4*X,0*X,np.ones_like(X)]; n/=np.linalg.norm(n,axis=1,keepdims=True); return np.c_[X,y-L,z],n
+        g=[]
+        for t in np.linspace(0,1,8): y=y0+(r[-1]-y0)*t; x,hw=c(y); g.append(at(x+np.linspace(-1,1,4)*hw,np.full(4,y))[0].round(4).tolist())
+        cloth('stole'+'rl'[q>0],a,pm,'skirt',at,dict(kind='skirt',side=1,bone='pelvis',pin=2,nu=3,nv=7,pad=.078,g=g),26,460)
+CFG['striker']=dict(real=1,bare=True,dk=.12,right=True,elbow=.73,armw=.80,armlen=.248,hoop=(1.284,.074,.30),panelw=.85,nohand=True,leg9=(.735,.225),hips=(('outside',-.24,.010,1.205,.71),('front',.79,.005,1.205,.73)),flaps=False,panels=((1.262,.69),(1.262,.69)),capedir='15',capeview='back',capeoff=.175,capetop=1.705,capebot=.24,sh=.80,shy=-.02,sh2=(-.01,.92),more=ex_striker,traps=0,fit=dict(head=(1.0,1.0,1.0),drop=-.036,nod=5,shoulder=.90,shy=-.010,parts=dict(uhead=(.70,.90,.70),uneck=(.75,1,.75),uwaist=(.95,1,.90),uleg=(.88,1,.90))),dim=.10,**LIE)
+CFG['bulwark']=dict(real=1,legst=1.25,bare=True,dk=.12,right=True,elbow=.74,armw=.82,gauntlet=True,gaunt9=((735,978,490,549),(548,742,394,632)),shinw=.85,hoop=(1.290,.094,.34),panelw=.70,nohand=True,leg9=(.78,0),hips=(('outside',-.24,.010,1.205,.70),('front',.79,.005,1.205,.70)),flaps=False,panels=((1.262,.50),(1.262,.50)),capedir='15',capeview='back',capeoff=.165,capetop=1.690,capebot=.62,capefur=1,sh=1.12,shy=.035,shw=1.06,sh2=(0,1.),more=ex_bulwark,fit=dict(head=(.94,.94,.94),drop=-.050,nod=4,shoulder=.96,shy=-.004,parts=dict(uhead=(.70,.90,.70),uneck=(.75,1,.75),uwaist=(.95,1,.90),uleg=(.88,1,.90))),dim=.10,st=.0140,**LIE)
+CFG['psalmist']=dict(real=1,pad=.052,steel9=0,robe=True,dk=.10,right=True,nohand=True,nohips=True,traps=0,belt9=(1.300,.462,.90),chestbot=1.215,head=lambda O,S,C:hooded(O,S,C),hood=(2.075,1.500),mask=(1.955,1.665,.200),nocapelet=True,lit=True,hoodseam=80,hoodlim=lambda ts,R:(lambda R:np.c_[R[:,0],R[:,1],np.minimum(R[:,2],np.interp(ts,[1.50,1.60,1.68,1.74],[-.20,-.19,-.15,1.])),np.maximum(R[:,3],np.interp(ts,[1.50,1.58,1.66,1.70],[.215,.195,.150,-1.]))])(np.array(R)),holepoly=[(x*1.024,y*1.024) for x,y in ((500,240),(585,252),(640,350),(660,450),(692,590),(650,645),(500,652),(350,645),(306,590),(340,450),(360,350),(415,252))],skirt='14',flaps=True,flapbot=.36,panels=((1.262,.34),(1.262,.34)),cloths=stolecloth,capedir='15',capeview='back',capetop=1.640,capebot=.25,sh=1.45,shy=.012,sh2=(-.02,.60),shw=1.10,shd=1.05,more=ex_psalmist,fit=dict(head=(1.0,1.0,1.0),drop=-.045,shoulder=.90,parts=dict(uhead=(.70,.90,.70),uwaist=(.95,1,.90),uleg=(.86,1,.88))),dim=.12)
 def gear(O,p):   # his sword and its scabbard: grip at 0, the point up +y, the edges along z, as the game holds them
     O.G={}
     for n,f,lo,hi,th in (('sword','sword-side',-.150,.935,.0125),('scab','scabbard-side',.070,1.030,.021)):
@@ -629,8 +697,8 @@ def cloths_(O,set_,C={}):   # skirt and cape: on nets that swing (Web/forge/clot
         a=load9(p,v); m,_=cutout(a)
         if C.get('skirtfrom'): m[:int(1024*C['skirtfrom'])]=0; m[:560,:330]=0; m[:560,690:]=0
         r=np.where(m.any(1))[0]; c=np.where(m.any(0))[0]; k=(r[-1]-r[0])/(top-bot); cx=(c[0]+c[-1])/2; Y=lambda y:r[0]+(top-y)*k
-        PANEL=C.get('panel',PANEL9); q=PANEL; poly=np.array([[cx-q[0]*k,Y(top)],[cx+q[0]*k,Y(top)],[cx+q[1]*k,Y(q[2])],[cx+q[1]*k,Y(bot-.01)],[cx-q[1]*k,Y(bot-.01)],[cx-q[1]*k,Y(q[2])]]).round().astype(np.int32); pm=np.zeros_like(m); cv2.fillPoly(pm,[poly],1); pm=pm*m if C.get('flaps',True) and not C.get('cult') else m; PB=PANEL if C.get('flaps',True) and not C.get('cult') else ((c[-1]-c[0])/2/k*.80,(c[-1]-c[0])/2/k,bot+.12)
-        def at(u,w,f=f): x=(u-cx)/k; y=top-(w-r[0])/k; sl=slim(y)*1.; z=by(.116,.130)+.030*sm((1.238-y)/.035)+.080*sm((1.24-y)/.40)+.03*np.clip((.80-y)/.2,0,1)-.75*x*x; z=(np.interp(y,*C['hang'][f])-(np.interp(y,[.66,1.15],[.35,.95]) if f>0 else .8)*x*x if C.get('hipbend') else np.interp(y,*C['hang'][f])*np.sqrt(np.clip(1-(x/.232)**2,.10,1))-.012*sm((np.abs(x)-.09)/.05)) if C.get('hang') else z; n=np.c_[1.5*x,0*x,np.ones_like(x)*f]; n/=np.linalg.norm(n,axis=1,keepdims=True); return np.c_[(x*f if f<0 else x)*np.maximum(sl,.93),y-L,f*z*(1-(1-sl)*.7)],n
+        PANEL=C.get('panel',PANEL9); q=PANEL; poly=np.array([[cx-q[0]*k,Y(top)],[cx+q[0]*k,Y(top)],[cx+q[1]*k,Y(q[2])],[cx+q[1]*k,Y(bot-.01)],[cx-q[1]*k,Y(bot-.01)],[cx-q[1]*k,Y(q[2])]]).round().astype(np.int32); pm=np.zeros_like(m); cv2.fillPoly(pm,[poly],1); pm=pm*m if C.get('flaps',True) and not C.get('cult') and not C.get('robe') else m; PB=PANEL if C.get('flaps',True) and not C.get('cult') and not C.get('robe') else ((c[-1]-c[0])/2/k*.80,(c[-1]-c[0])/2/k,bot+.12)
+        def at(u,w,f=f): x=(u-cx)/k*C.get('panelw',1); y=top-(w-r[0])/k; sl=slim(y)*1.; z=by(.116,.130)+.030*sm((1.238-y)/.035)+.080*sm((1.24-y)/.40)+.03*np.clip((.80-y)/.2,0,1)-.75*x*x; z=(np.interp(y,*C['hang'][f])-(np.interp(y,[.66,1.15],[.35,.95]) if f>0 else .8)*x*x if C.get('hipbend') else np.interp(y,*C['hang'][f])*np.sqrt(np.clip(1-(x/.232)**2,.10,1))-.012*sm((np.abs(x)-.09)/.05)) if C.get('hang') else z; n=np.c_[1.5*x,0*x,np.ones_like(x)*f]; n/=np.linalg.norm(n,axis=1,keepdims=True); return np.c_[(x*f if f<0 else x)*np.maximum(sl,.93),y-L,f*z*(1-(1-sl)*.7)],n
         g=[]
         for t in np.linspace(0,1,8): y=mix(top,bot,t); hw=np.interp(y,[PB[2],top],[PB[1],PB[0]]); s=np.linspace(-1,1,5)*hw; g.append(at(cx+s*k,np.full(5,Y(y)))[0].round(4).tolist())
         cloth('skirt'+v[0],a,pm,'skirt',at,dict(kind='skirt',side=f,bone='pelvis',pin=2,nu=4,nv=7,pad=C.get('pad',.03),g=g),26,420)
@@ -644,22 +712,25 @@ def cloths_(O,set_,C={}):   # skirt and cape: on nets that swing (Web/forge/clot
             y=top-(w-r[0])/k; t=np.clip((top-y)/(top-fb),0,1); mid=xm; hw=np.interp(t,[0,1],by(np.array([.155,.270]),np.array([.165,.275]))); s=np.clip((mid-(u))/k/hw,-1.1,1.1); an=s*1.02+(-.08); R=mix(by(.166,.188),by(.262,.290)-(.030 if C.get('hang') else 0),sm(t*1.3)); return np.c_[q*(R*np.cos(an)+.012)*slim(y),y-L,R*np.sin(an)*.92*(1-(1-slim(y))*.7)],(lambda n:n/np.linalg.norm(n,axis=1,keepdims=True))(np.c_[q*np.cos(an),0*an+.15,np.sin(an)])
         g=[]
         for t in np.linspace(0,1,8): hw=np.interp(t,[0,1],by(np.array([.155,.270]),np.array([.165,.275]))); y=mix(top,fb,t); g.append(at(xm-np.linspace(-1,1,6)*hw*k,np.full(6,r[0]+(top-y)*k))[0].round(4).tolist())
-        cloth('flap'+'rl'[q>0],a,pm,'flap'+'rl'[q>0],at,dict(kind='flap'+'rl'[q>0],side=0,bone='pelvis',pin=2,nu=5,nv=7,pad=.03,g=g),26,460)
+        cloth('flap'+'rl'[q>0],a,pm,'flap'+'rl'[q>0],at,dict(kind='flap'+'rl'[q>0],side=0,bone='pelvis',pin=2,nu=5,nv=7,pad=C.get('pad',.03),g=g),26,460)
+    if C.get('cloths'): C['cloths'](O,lambda p:folder(set_,p),cloth)
     if not C.get('cape',True): return soft,nets
     global HOLE; HOLE=min(HOLE,1)
     a=load9(folder(set_,C.get('capedir','15')),C.get('capeview','flat')); m,_=cutout(a); r=np.where(m.any(1))[0]; c=np.where(m.any(0))[0]; top,yb=C.get('capetop',1.690),C.get('capebot',.27); k=(r[-1]-r[0])/(top-yb); cx=(c[0]+c[-1])/2; hwf=lambda y:np.interp((top-y)/(top-yb),np.linspace(0,1,12),[max(.06,(lambda q:(q[-1]-q[0])/2/k if len(q) else .1)(np.where(m[int(np.clip(r[0]+t*(r[-1]-r[0]),r[0]+4,r[-1]-30))])[0])) for t in np.linspace(0,1,12)])
     def at(u,w): X=(u-cx)/k; y=top-(w-r[0])/k; hw=np.maximum(hwf(y),.17); x=np.clip(X/hw,-1.2,1.2); an=x*.95; back=np.interp(y,[.3,1.0,1.25,1.40,1.50,1.58,1.66,1.74],by(np.array([.33,.275,.215,.215,.205,.180,.140,.12]),np.array([.34,.295,.248,.248,.236,.206,.156,.13]))); lim=np.interp(y,[.3,1.2,1.5],by(np.array([.43,.33,.235]),np.array([.46,.365,.275]))); XX=np.sin(an)/np.sin(.95)*np.minimum(hw,lim)*np.where(hwf(y)<.17,1,1); z=-back+mix(.12,.075,sm((top-y)/.45))*x*x*1.15; n=np.c_[np.sin(an)*.8,0*x+.1,-np.cos(an)]; n/=np.linalg.norm(n,axis=1,keepdims=True); return np.c_[XX,y-L,z],n
+    if 'capeoff' in C:   # hung from one shoulder: the back view, so his left is the picture's left
+        def at(u,w): X=C['capeoff']-(u-cx)/k; y=top-(w-r[0])/k; lm=np.interp(y,[.3,1.2,1.5,1.7],[.46,.40,.33,.28]); X=np.clip(X,-.30,lm+.25*(X-lm)*(X>lm)); back=np.interp(y,[.3,1.0,1.25,1.40,1.50,1.58,1.66,1.74],by(np.array([.35,.290,.235,.225,.205,.170,.125,.10]),np.array([.36,.31,.265,.258,.236,.196,.141,.11]))); c9=np.interp(y,[1.2,1.55,1.7],[.55,.85,.5]); z=-back+c9*X*X; n=np.c_[c9*2*X,0*X+.1,-np.ones_like(X)]; n/=np.linalg.norm(n,axis=1,keepdims=True); return np.c_[X,y-L,z],n
     g=[]
     for t in np.linspace(0,1,16): y=mix(top,yb,t); hw=max(float(hwf(y)),.17); g.append(at(cx+np.linspace(-1,1,9)*hw*k,np.full(9,r[0]+(top-y)*k))[0].round(4).tolist())
-    cloth('cape',a,m,'cape',at,dict(kind='cape',side=-1,bone='spine_03',pin=2,nu=8,nv=15,pad=.042,fur=0,g=g),26,620)
+    cloth('cape',a,m,'cape',at,dict(kind='cape',side=-1,bone='spine_03',pin=2,nu=8,nv=15,pad=.042,fur=C.get('capefur',0),g=g),26,620)
     return soft,nets
 PANEL9=(.105,.155,.70)
-PLATE=dict({k:(.70,.51,.24) for k in ('forest','gilt','gideon')},**{k:(.40,.25,.16) for k in ('ranger','winter')},**{k:(.36,.34,.37) for k in ('fallen','wyrm','robby')},joshua=(.17,.15,.14),sable=(.42,.38,.38),thrall=(.66,.47,.40),raider=(.66,.45,.33),priest=(.64,.47,.43)); BROWN=np.array([92,60,42])
+PLATE=dict({k:(.70,.51,.24) for k in ('forest','gilt','gideon')},**{k:(.40,.25,.16) for k in ('ranger','winter')},**{k:(.36,.34,.37) for k in ('fallen','wyrm','robby')},joshua=(.17,.15,.14),psalmist=(.86,.82,.77),striker=(.36,.23,.17),sable=(.42,.38,.38),thrall=(.66,.47,.40),raider=(.66,.45,.33),priest=(.64,.47,.43)); BROWN=np.array([92,60,42])
 BROAD=dict(arm=.020,leg=.014)
-GLOVE=dict(ranger=np.array([88,56,38]),winter=np.array([88,56,38]),fallen=np.array([64,58,62]),wyrm=np.array([60,56,60]),forest=np.array([126,88,40]),gilt=np.array([126,88,40]),gideon=np.array([126,88,40]),joshua=np.array([44,38,35]),robby=np.array([74,68,76]),sable=np.array([92,74,66]),glory=np.array([176,176,182]))
+GLOVE=dict(striker=np.array([84,54,40]),bulwark=np.array([120,118,120]),psalmist=np.array([226,216,206]),ranger=np.array([88,56,38]),winter=np.array([88,56,38]),fallen=np.array([64,58,62]),wyrm=np.array([60,56,60]),forest=np.array([126,88,40]),gilt=np.array([126,88,40]),gideon=np.array([126,88,40]),joshua=np.array([44,38,35]),robby=np.array([74,68,76]),sable=np.array([92,74,66]),glory=np.array([176,176,182]))
 
 if __name__=='__main__':
     out=sys.argv[1]; import collections
     for a in sys.argv[2:]:
         set_,key=a.split(':'); CACHE.clear(); C=CFG.get(key,{}); B.REAL=C.get('real',0); HOLE=C.get('hole',0); K9=0.; O=(cultist if C.get('cult') else luminar)(set_,key); soft,nets=cloths(O,set_,C); chart=dict(O.ch); bump=dict(B.BUMP); K9=1.; O2=(cultist if C.get('cult') else luminar)(set_,key); s2,n2=cloths(O2,set_,C); print('  rims turned the other way:',sum(a!=b for a,b in zip(O.I,O2.I))//3); print('  points',O.n,collections.Counter(u[0] for u in O.U)); assert O2.n==O.n and len(O2.I)==len(O.I) and len(s2['P'])==len(soft['P']),(O.n,O2.n); B.BUMP.clear(); B.BUMP.update(bump); O.P2=O2.P; soft['P2']=s2['P']
-        J,atlas,bat=pack(O,chart,soft,nets,np.array(C['skin']) if 'skin' in C else GLOVE.get(key,np.array([96,62,44])),key,more=dict(real=C.get('real',0),plate=PLATE.get(key,(.62,.63,.66)),broad=C.get('broad',BROAD),nets2=[n['g'] for n in n2])); write(out,key,J,atlas,bat); import collections; print(collections.Counter(u[0] for u in O.U))
+        J,atlas,bat=pack(O,chart,soft,nets,np.array(C['skin']) if 'skin' in C else GLOVE.get(key,np.array([96,62,44])),key,more=dict(real=C.get('real',0),plate=PLATE.get(key,(.62,.63,.66)),broad=C.get('broad',BROAD),**({'steel9':C['steel9']} if 'steel9' in C else {}),nets2=[n['g'] for n in n2])); write(out,key,J,atlas,bat); import collections; print(collections.Counter(u[0] for u in O.U))

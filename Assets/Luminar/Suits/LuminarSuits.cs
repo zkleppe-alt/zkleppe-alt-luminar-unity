@@ -11,7 +11,8 @@ public static class LuminarSuits
     // what he can wear, in the order the artist drew them; then the folk who wear only their own
     public static readonly (string key, string name)[] List = {
         ("azure", "Luminar Knight"), ("crimson", "Crimson Laurel"), ("forest", "Forest Stag"), ("sable", "Sable Owl"), ("argent", "Argent Wing"), ("gilt", "Sunfall Gilt"), ("stormward", "Stormward"), ("fallen", "The Fallen"), ("champion", "Lion Champion"),
-        ("ranger", "Ranger of the Fold"), ("deepwater", "Deepwater"), ("gideon", "Gideon"), ("wyrm", "Wyrm"), ("guardian", "Bear Guardian"), ("winter", "Winter Wolf"), ("robby", "Robby's Demise"), ("glory", "The Armor of God") };
+        ("ranger", "Ranger of the Fold"), ("deepwater", "Deepwater"), ("gideon", "Gideon"), ("wyrm", "Wyrm"), ("guardian", "Bear Guardian"), ("winter", "Winter Wolf"), ("robby", "Robby's Demise"), ("glory", "The Armor of God"),
+        ("striker", "The Striker"), ("bulwark", "The Guardian"), ("psalmist", "The Psalmist") };
     public static bool Known(string key) => Array.Exists(List, s => s.key == key);
     public static string Name(string key) { foreach (var s in List) if (s.key == key) return s.name; return "The old armor"; }
     // what the knights of the lists ride and fight in, by who they are (and, in the melee, by whose side they're on)
