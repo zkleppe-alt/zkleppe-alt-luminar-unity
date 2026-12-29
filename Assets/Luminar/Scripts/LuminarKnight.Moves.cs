@@ -782,6 +782,7 @@ public sealed partial class LuminarKnight
     }
 
     // every foe he could fix on from where he stands
+    public bool FoeNear(float range) { bool any = false; Foes(range, (t, h, _) => any = true); return any; }   // someone to have his sword out for (LuminarCarry)
     void Foes(float range, System.Action<Transform, LuminarHealth, float> each)
     {
         void Consider(Transform t, LuminarHealth h, bool threat)

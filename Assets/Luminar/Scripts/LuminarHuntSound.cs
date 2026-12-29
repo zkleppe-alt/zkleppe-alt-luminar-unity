@@ -44,6 +44,8 @@ public static class LuminarHuntSound
             case "die": b = new Buf(1f); Tone(b, 0, 210, 60, 0.9f, 0.45f); Noise(b, 0, 900, 0.8f, 0.8f, 0.5f, 240); break;
             case "spit": b = new Buf(0.4f); Noise(b, 0, 500, 1.4f, 0.28f, 0.8f, 1400); break;
             case "swish": b = new Buf(0.35f); Noise(b, 0, 700, 1.2f, 0.25f, 0.6f, 1700); break;
+            case "unsheathe": b = new Buf(0.4f); Noise(b, 0, 4200, 1.6f, 0.20f, 0.45f); Tone(b, 0.06f, 2500, 3000, 0.28f, 0.07f); break;
+            case "sheathe": b = new Buf(0.4f); Noise(b, 0, 2600, 1.4f, 0.22f, 0.4f); Tone(b, 0.2f, 520, 420, 0.08f, 0.25f); break;
             case "shield": b = new Buf(0.5f); Tone(b, 0, 340, 300, 0.3f, 0.4f); Tone(b, 0, 910, 880, 0.35f, 0.25f); Noise(b, 0, 1500, 1.2f, 0.08f, 0.9f); break;
             case "broken": b = new Buf(0.7f); Tone(b, 0, 210, 90, 0.2f, 0.7f); for (int i = 0; i < 5; i++) Noise(b, i * 0.05f, 900 + i * 220, 1.4f, 0.16f, 0.7f, 300); break;
             case "boom": b = new Buf(1f); Tone(b, 0, 74, 28, 0.9f, 1f); Tone(b, 0, 130, 40, 0.25f, 0.5f); Noise(b, 0, 260, 0.6f, 0.6f, 1f, 90); Noise(b, 0.05f, 1100, 0.7f, 0.4f, 0.35f, 300); break;

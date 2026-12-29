@@ -147,7 +147,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
         if (swingLeft > 0f) { chainAt = now; HeldBlow(k, m, g, guarding, dt); }
 
         // core.js walking uses the chapel speed and actor scale; combat.js slows guard and a swing.
-        float mul = Charging ? 0.45f : swingLeft > 0f ? (swingLeft > SwingTime * 0.35f ? 0.25f : 0.6f) : guarding && LuminarSkills.Sum(b => b.guardMove) <= 0f ? 0.6f : 1f;
+        float mul = Charging ? 0.45f : swingLeft > 0f ? (swingLeft > SwingTime * 0.35f ? 0.25f : 0.6f) : guarding && LuminarSkills.Sum(b => b.guardMove) <= 0f ? Mathf.Min(0.92f, 0.6f * (TwoHanded ? 1f : LuminarShields.Now.move)) : 1f;
         mul *= Footwork(wish); mul *= LuminarMeals.Speed * (1f + LuminarSkills.Sum(b => b.moveK)); if (bowOut && Hunt.Aiming) { sprint = false; mul *= crouch ? 0.8f : 0.55f; }
         if (Carried != null && Carried.heavy) { sprint = false; mul *= 0.6f; jumpPressed = false; }   // a heavy load: slow, and no jumping
         Vector3 move = wish * (baseSpeed * actorPace * (crouch ? 0.45f : sprint ? 1f : 0.66f) * mul * dt);
@@ -362,7 +362,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
             if (Time.time - rollAt < 0.35f && !perfectThisRoll) { perfectThisRoll = true; OnTurnedBlow("Perfect dodge!"); if (LuminarSkills.Sum(b => b.punish) > 0) punishReady = true; }
             return DefenseResult.Miss;
         }
-        float parryWindow = 0.2f + (TwoHanded ? 0.04f : 0f) + LuminarSkills.Sum(b => b.parryMs) / 1000f;   // base 200 ms (+ Sure Guard, Watchful)
+        var board = TwoHanded ? null : LuminarShields.Now; float parryWindow = 0.2f * (board != null ? board.parry : 1f) + (TwoHanded ? 0.04f : 0f) + LuminarSkills.Sum(b => b.parryMs) / 1000f;   // base 200 ms (+ Sure Guard, Watchful)
         if (!unblockable && guarding && Time.time - guardSince < parryWindow)
         {
             safeUntil = Time.time + 16f / 60f;
@@ -376,7 +376,8 @@ public sealed partial class LuminarKnight : MonoBehaviour
         }
         bool holdsRed = unblockable && guarding && LuminarSkills.Sum(b => b.redBlock) > 0;   // Unbroken
         bool blocked = (!unblockable && guarding) || holdsRed;
-        if (blocked) damage = holdsRed ? Mathf.Max(1, damage / 2) : Mathf.Max(1, Mathf.CeilToInt(damage * Mathf.Max(0.02f, (TwoHanded ? 0.22f : 0.1f) - LuminarSkills.Sum(b => b.blockK))));
+        if (blocked) damage = holdsRed ? Mathf.Max(1, damage / 2) : Mathf.Max(1, Mathf.CeilToInt(damage * Mathf.Max(0.02f, (TwoHanded ? 0.22f : 0.1f * board.block) - LuminarSkills.Sum(b => b.blockK))));
+        else if (unblockable && guarding && board == LuminarShields.Tower) damage = Mathf.Max(1, damage / 2);   // the tower takes the half of even a red blow
         damage = Mathf.Max(1, Mathf.RoundToInt(damage * (1f - Mathf.Min(0.6f, LuminarSkills.Sum(b => b.dmgReduce)))));   // Stand Firm, Iron Will...
         float off = (Health.HP * 3 < Health.maxHP ? LuminarSkills.Sum(b => b.grit) : 0f) + (Time.time < aegisUntil ? LuminarSkills.Sum(b => b.aegis) : 0f); if (off > 0f) damage = Mathf.Max(1, Mathf.RoundToInt(damage * (1f - off)));   // Grit, Strong Tower
         if (blocked) Answer(); else flowing = 0;

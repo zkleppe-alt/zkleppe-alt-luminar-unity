@@ -10,7 +10,7 @@ using UnityEngine;
 public sealed class LuminarGrip : MonoBehaviour
 {
     sealed class Arm { public Transform up, low, hand; public Quaternion rest; public float side; }   // rest: how the hand's bone is turned when he stands with his arms down; side: -1 right, 1 left
-    static readonly Vector3 Palm = new Vector3(0.032f, -0.074f, 0.022f);   // from his wrist to the middle of his fist: inward, down, toward the thumb
+    static readonly Vector3 Hollow = new Vector3(0.032f, -0.074f, 0.022f);   // from his wrist to the middle of his fist: inward, down, toward the thumb
     LuminarKnight knight; LuminarRig rig; LuminarBody body; Arm right, left; bool ready, posed, wasTwo; Vector3 swordAt; Quaternion swordTurn; Renderer[] shield;
     readonly float[] grip = new float[7], from = new float[7], home = new float[7]; string kindWas = "", blowWas = ""; float timeWas = -1f, speed; Vector3 turnOn = Vector3.right, last;
 
@@ -28,9 +28,9 @@ public sealed class LuminarGrip : MonoBehaviour
     void LateUpdate()
     {
         if (!Ready()) return; float dt = Mathf.Max(Time.deltaTime, 1e-4f); Vector3 v = (transform.position - last) / dt; last = transform.position; v.y = 0f; speed = Mathf.Lerp(speed, Mathf.Min(v.magnitude, 12f), 1f - Mathf.Exp(-10f * dt));
-        turned = Quaternion.Euler(0f, knight.Spin, 0f); bool two = knight.TwoHanded; if (two != wasTwo) { wasTwo = two; foreach (var r in shield) if (r != null) r.forceRenderingOff = two; }   // no arm for the shield
+        turned = Quaternion.Euler(0f, knight.Spin, 0f); bool two = knight.TwoHanded; if (carry == null) carry = GetComponent<LuminarCarry>(); bool kept = carry != null && carry.enabled && carry.Works; if (!kept && two != wasTwo) { wasTwo = two; foreach (var r in shield) if (r != null) r.forceRenderingOff = two; }   // no arm for the shield
         if (knight.Hunt != null && knight.Hunt.Out && !knight.Traversing) { Rest(); BowHands(); return; }
-        var kind = LuminarSwing.Of(knight.WeaponId); bool on = kind != null && rig.sword.activeInHierarchy && !knight.Traversing && !knight.Vaulting && knight.RollT < 0f && !knight.IsSliding && knight.Move == LuminarKnight.Moves.Free;
+        var kind = LuminarSwing.Of(knight.WeaponId); bool on = kind != null && rig.sword.activeInHierarchy && !knight.Traversing && !knight.Vaulting && knight.RollT < 0f && !knight.IsSliding && knight.Move == LuminarKnight.Moves.Free && (!kept || carry.InHand);
         if (!on) { Rest(); return; }
         if (!posed || kindWas != kind.id) { posed = true; kindWas = kind.id; kind.rest.CopyTo(grip, 0); timeWas = -1f; blowWas = ""; }
         float h = kind.heft, u = knight.BlowTime, at = knight.BlowAt; kind.rest.CopyTo(home, 0); Vector3 turn = Vector3.right;
@@ -54,6 +54,12 @@ public sealed class LuminarGrip : MonoBehaviour
         Close(right, 1f); if (two) Close(left, 1f); if (body != null) body.Pauldrons();
         rig.sword.transform.SetPositionAndRotation(g + d * kind.slide, Quaternion.LookRotation(d, -e));   // the blade lies along its +z, the edge toward its -y
     }
+    // for LuminarCarry: where he'd hold it, ready; where his fist is; and one hand sent somewhere
+    LuminarCarry carry;
+    public void Ready(string id, out Vector3 g, out Vector3 d, out Vector3 e) { var r = LuminarSwing.Of(id).rest; Vector3 d0 = new Vector3(r[3], r[4], r[5]), e0 = Vector3.Cross(Vector3.right, d0); if (e0.sqrMagnitude < 0.0001f) e0 = Vector3.forward; d = W(d0.x, d0.y, d0.z).normalized; e = W(e0.x, e0.y, e0.z).normalized; g = transform.TransformPoint(new Vector3(-r[0], r[1] + rig.Lift + rig.HipDrop * 0.6f, r[2])) + d * LuminarSwing.Of(id).slide; }
+    public float Second(string id) => LuminarSwing.Of(id).rest[6];
+    public Vector3 Palm(bool his) => Fist(his ? right : left);
+    public void Take(bool his, Vector3 at, Vector3 along, Vector3 pole, float bend, float close) { var a = his ? right : left; Grab(a, at, along, pole, bend); Close(a, close); if (body != null) body.Pauldrons(); }
     void Ease(float[] to, float u) { for (int i = 0; i < 7; i++) grip[i] += (to[i] - grip[i]) * u; }
     void Rest() { if (posed && rig.sword != null) { rig.sword.transform.localPosition = swordAt; rig.sword.transform.localRotation = swordTurn; } posed = false; }
 
@@ -64,12 +70,12 @@ public sealed class LuminarGrip : MonoBehaviour
         if (knight.Hunt.Aim > 0.02f) { Vector3 dir = knight.Hunt.AimDirection, side = Vector3.Cross(Vector3.up, dir).normalized; Grab(right, Vector3.Lerp(Fist(right), rig.Nock, knight.Hunt.Aim), up, side * 0.3f - dir + Vector3.up * 0.1f, 0.95f); Close(right, 0.75f); } if (body != null) body.Pauldrons();
     }
 
-    Vector3 Fist(Arm a) => a.hand.position + a.hand.rotation * Quaternion.Inverse(a.rest) * Vector3.Scale(new Vector3(Palm.x * a.side, Palm.y, Palm.z), transform.lossyScale);
+    Vector3 Fist(Arm a) => a.hand.position + a.hand.rotation * Quaternion.Inverse(a.rest) * Vector3.Scale(new Vector3(Hollow.x * a.side, Hollow.y, Hollow.z), transform.lossyScale);
     void Grab(Arm a, Vector3 at, Vector3 d, Vector3 pole, float bend) => Bend(a.up, a.low, a.hand, a.rest, a.side, transform, at, d, pole, bend);
     // one hand on it: the middle of the fist to `at`, the weapon through it along d, thumb toward its head. bend: how far his wrist will turn (radians)
     static void Bend(Transform up, Transform low, Transform end, Quaternion rest, float side, Transform man, Vector3 at, Vector3 d, Vector3 pole, float bend)
     {
-        Vector3 fore = (at - up.position).normalized, palm = Vector3.Scale(new Vector3(Palm.x * side, Palm.y, Palm.z), man.lossyScale); Quaternion hand = Quaternion.identity;
+        Vector3 fore = (at - up.position).normalized, palm = Vector3.Scale(new Vector3(Hollow.x * side, Hollow.y, Hollow.z), man.lossyScale); Quaternion hand = Quaternion.identity;
         for (int i = 0; i < 3; i++)
         {
             Vector3 f = fore - man.up * 0.18f; f = (f - d * Vector3.Dot(f, d)).normalized; float t = Vector3.Angle(fore, f) * Mathf.Deg2Rad; if (t > 0.0001f) f = Vector3.Lerp(fore, f, Mathf.Min(1f, bend / t)).normalized;
@@ -81,7 +87,7 @@ public sealed class LuminarGrip : MonoBehaviour
     public static Vector3 Hold(LuminarRig rig, bool right, Vector3 at, Vector3 d, Vector3 pole, float bend = 0.95f)
     {
         Transform hand = right ? rig.handR : rig.handL; float side = right ? -1f : 1f; Bend(right ? rig.armR : rig.armL, right ? rig.foreR : rig.foreL, hand, Quaternion.identity, side, rig.transform, at, d.normalized, pole, bend);
-        return hand.position + hand.rotation * Vector3.Scale(new Vector3(Palm.x * side, Palm.y, Palm.z), rig.transform.lossyScale);
+        return hand.position + hand.rotation * Vector3.Scale(new Vector3(Hollow.x * side, Hollow.y, Hollow.z), rig.transform.lossyScale);
     }
     void Close(Arm a, float u) { if (body != null) body.Fist(a.side < 0f, u); }
 }

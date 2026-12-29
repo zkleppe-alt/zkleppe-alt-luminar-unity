@@ -31,6 +31,11 @@ public sealed class LuminarSuit : MonoBehaviour
     public LuminarSuits.Suit Wearing => suit;
     public Material[] Paint => mats;
 
+    // what he carries, so the cape gives way to it: the scabbard at his hip, end to end; and how far behind his chest something on his back presses (LuminarCarry)
+    readonly double[] hip = new double[6];
+    public void Hip(Vector3? a, Vector3? b) { if (net == null) return; if (!a.HasValue || !b.HasValue) { net.scabbard = null; return; } hip[0] = a.Value.x; hip[1] = a.Value.y; hip[2] = a.Value.z; hip[3] = b.Value.x; hip[4] = b.Value.y; hip[5] = b.Value.z; net.scabbard = hip; }
+    public void Press(double? hold) { if (net != null) net.hold = hold; }
+
     void Awake()
     {
         knight = GetComponent<LuminarKnight>(); rig = GetComponentInChildren<LuminarRig>(); body = GetComponentInChildren<LuminarBody>(); if (!LuminarSuits.Ready) { enabled = false; return; }

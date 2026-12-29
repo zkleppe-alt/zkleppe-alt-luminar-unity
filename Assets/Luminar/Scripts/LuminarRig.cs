@@ -26,7 +26,7 @@ public sealed class LuminarRig : MonoBehaviour
     Vector3[] cur, tgt;
     Vector3 hipsRest, hipsPos, hipsPosTgt;
     Quaternion hipsRot = Quaternion.identity, hipsRotTgt = Quaternion.identity;
-    LuminarKnight knight;
+    LuminarKnight knight; LuminarCarry carry;
     Vector3 lastPos, vel;
     float phase, climbPhase, swimPhase, t, sway, hipHeight;
     bool snap;
@@ -89,7 +89,7 @@ public sealed class LuminarRig : MonoBehaviour
         var mv = knight.Move;
         bool sweeping = mv == LuminarKnight.Moves.Work && knight.Working == LuminarKnight.Chores.Sweep, chopping = mv == LuminarKnight.Moves.Work && knight.Working == LuminarKnight.Chores.Chop;
         bool bowOut = knight.Hunt != null && knight.Hunt.Out;
-        bool swordOut = !knight.Carrying && mv != LuminarKnight.Moves.Work && !bowOut && !LuminarCampfire.IsOpen;
+        if (carry == null) carry = knight.GetComponent<LuminarCarry>(); bool stowed = carry != null && carry.enabled && !carry.InHand; bool swordOut = stowed ? mv != LuminarKnight.Moves.Lie : !knight.Carrying && mv != LuminarKnight.Moves.Work && !bowOut && !LuminarCampfire.IsOpen;
         if (sword != null && sword.activeSelf != swordOut) sword.SetActive(swordOut);
         if (broom != null && broom.activeSelf != sweeping) broom.SetActive(sweeping);
         if (axe != null && axe.activeSelf != chopping) axe.SetActive(chopping);
@@ -132,6 +132,7 @@ public sealed class LuminarRig : MonoBehaviour
             }
             rate = 30f;
         }
+        if (carry != null && carry.Twist.sqrMagnitude > 0f) { Add(B.Spine, carry.Twist.x * 0.6f, carry.Twist.y * 0.5f, 0f); Add(B.Chest, carry.Twist.x * 0.4f, carry.Twist.y * 0.5f, 0f); }
         if (knight.Guarding && !knight.TwoHanded) { Set(B.ArmL, -78f, 0f, 30f); Set(B.ForeL, -75f, 0f, 0f); }
         if (knight.Carrying)   // both hands under it, held out in front
         { Set(B.ArmL, -72f, 0f, 14f); Set(B.ArmR, -72f, 0f, -14f); Set(B.ForeL, -38f, 0f, 10f); Set(B.ForeR, -38f, 0f, -10f); Add(B.Spine, -4f); }
