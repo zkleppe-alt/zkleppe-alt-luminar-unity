@@ -3,7 +3,7 @@
 # Every piece is a hollow shell: as wide as its front view and as deep as its outside view at every height, painted from whichever view faces that way, and CUT where the
 # pictures show an opening or an edge (armholes, eye slits, the open backs of the leg plates), with a rim of real thickness round every cut. Each rides on its own bone.
 # He is built standing with his arms down; metres, ground at 0. Left side only is drawn: the right is its mirror.
-import sys, os, json, base64; import build as B; from build import *
+import sys, os, json, base64; import build as B; from build import *; import shells
 SRC=os.environ.get('PIECES','/tmp/pz')+'/'; BG9=None
 def straight():   # the pose the pieces are laid out in: standing tall, legs together, arms at his sides
     M={}; up=T_([0,L,0])
@@ -90,7 +90,7 @@ def finish(O,name,V,N,uv,I,edge,W,pair,th):   # what's left of the shell, and a 
             d=V[b]-V[a]; n=np.cross(d,N[a]+N[b]); n/=np.linalg.norm(n)+1e-9; k=len(P); P+=[V[a],V[b],V[b]-N[b]*th,V[a]-N[a]*th]; Q+=[n]*4; U+=[uv[a],uv[b],uv[b],uv[a]]; J+=[[k,k+2,k+1],[k,k+3,k+2]]
         P=np.array(P); Q=np.array(Q); t=np.array(J); g=np.cross(P[t[:,1]]-P[t[:,0]],P[t[:,2]]-P[t[:,0]]); s=np.sum(g*Q[t[:,0]],1)<0; t[s]=t[s][:,::-1]; O.put(P,Q,U,t.tolist(),W,name,pair)
 
-def tube(O,name,ts,front,side,back,W,na=40,ex=2.2,cx=0.,cz=0.,inner='mirror',pair=False,th=.005,ppm=620,deep=.003,hold=(0,0),spans=None,cap=False,wid=1.,dep=1.,near=False,even=.5,seam=54,sig=1.,gap=0.,inset=.97,warp=None,mid=False,mincut=.0,nosidecut=False,face=0,seamb=None):   # face: how far back from the front the face goes, all of it painted from the front view alone
+def tube(O,name,ts,front,side,back,W,na=40,ex=2.2,cx=0.,cz=0.,inner='mirror',pair=False,th=.005,ppm=620,deep=.003,hold=(0,0),spans=None,cap=False,wid=1.,dep=1.,near=False,even=.5,seam=54,sig=1.,gap=0.,inset=.97,warp=None,mid=False,mincut=.0,nosidecut=False,face=0,seamb=None,unroll=0):   # face: how far back from the front the face goes, all of it painted from the front view alone
     # ts: heights, from the top down. front/side/back: Pics whose h is x, z and x. cx, cz: where its middle goes. hold: how much of the top and bottom keeps the width of what's next to it (where the edge comes to a point)
     n=len(ts); R=[]
     for t in ts:
@@ -106,7 +106,7 @@ def tube(O,name,ts,front,side,back,W,na=40,ex=2.2,cx=0.,cz=0.,inner='mirror',pai
     x,y,zz,th9=mp(X),mp(T),mp(Z),mp(np.tile(A,(n,1))); cc,zc9=mp(np.tile(c[:,None],(1,na+1))),mp(np.tile(z[:,None],(1,na+1))); t9=np.abs(th9); sm9=np.radians(seam); sd=np.clip((t9-sm9)/.05+.5,0,1)*np.clip((np.pi-np.radians(seamb or seam)-t9)/.05+.5,0,1); 
     if inner=='edge': sd=np.where(th9<0,0,sd)
     if side is None: sd=sd*0
-    fw=np.clip((np.pi/2-t9)/.05+.5,0,1); xs=cc+(x-cc)*inset; zs=zc9+(zz-zc9)*inset; col=front.get(xs,y)*(fw*(1-sd))[...,None]+back.get(xs,y)*((1-fw)*(1-sd))[...,None]; ds=np.where(fw>.5,front.dist(xs,y),back.dist(xs,y))
+    fw=np.clip((np.pi/2-t9)/.05+.5,0,1); xs=cc+(x-cc)*inset; w99=mp(np.tile(w[:,None],(1,na+1))); xs=cc+np.sign(x-cc)*w99*inset*((1-unroll)*np.abs(x-cc)/(w99+1e-9)+unroll*np.minimum(t9,np.pi-t9)*2/np.pi) if unroll else xs; zs=zc9+(zz-zc9)*inset; col=front.get(xs,y)*(fw*(1-sd))[...,None]+back.get(xs,y)*((1-fw)*(1-sd))[...,None]; ds=np.where(fw>.5,front.dist(xs,y),back.dist(xs,y))
     if face: zb9=mp(np.tile((z-d)[:,None],(1,na+1))); zf9=mp(np.tile((z+d)[:,None],(1,na+1))); zs9=zc9+(zf9-zc9)*np.cos(sm9)**(2/ex); zs=np.minimum(zf9-face,zb9*.97+(zz-zb9)/(zs9-zb9)*(zf9-face-zb9*.97))
     if side is not None: col=col+side.get(zs,y)*sd[...,None]; ds=np.where(sd>.5,np.full_like(ds,.05) if nosidecut else side.dist(zs,y),ds)
     ds=cv2.GaussianBlur(np.concatenate([ds[:,-20:],ds,ds[:,:20]],1).astype(np.float32),(0,0),2.0)[:,20:-20]-mincut
@@ -148,11 +148,11 @@ def undersuit(O,set_,rad=1.0,hw=1.,num='13',arm9=1.,leg9=1.,round9=False):   # t
     tube(O,'uhead',np.r_[1.912,np.arange(1.64,1.905,.02)[::-1]],d,None,b,lambda x,y,z:{'Head':1.},na=18,spans=hs,th=0,deep=0,ppm=260,mincut=-9,even=0)
 
 def luminar(set_,key):
-    FIT.clear(); FIT.update(CFG.get(key,{}).get('fit',{})); O=Set(straight()); undersuit(O,set_,hw=CFG.get(key,{}).get('hw',1.)); S=lambda p:folder(set_,p); st=.0115; C=CFG.get(key,{}); dk=lambda v:C['dk'] if 'dk' in C else v
+    FIT.clear(); FIT.update(CFG.get(key,{}).get('fit',{})); O=Set(straight()); O.key=key; undersuit(O,set_,hw=CFG.get(key,{}).get('hw',1.)); S=lambda p:folder(set_,p); C=CFG.get(key,{}); st=C.get('st',.0115); dk=lambda v:C['dk'] if 'dk' in C else v
     # ── chest and back ──
     p=S('04'); top,bot=1.690,1.232; f,s,b=place(load9(p,'front'),dk(.17),top,bot),place(load9(p,'side'),dk(.17),top,bot,flip=-1),place(load9(p,'back'),0,top,bot,flip=-1)
     def flare(V):   # its foot opens out to meet the belt
-        V=V.copy(); y=V[:,0,1]; lo=y<1.30; w=np.abs(V[lo,:,0]).max(); d=(V[lo,:,2].max()-V[lo,:,2].min())/2; k=sm((1.44-y)/.17)[:,None]; V[...,0]*=1+k*max(0,by(.166,.185)/w-1); V[...,2]*=1+k*max(0,by(.130,.146)/d-1); return V
+        V=V.copy(); y=V[:,0,1]; lo=y<1.30; w=np.abs(V[lo,:,0]).max(); d=(V[lo,:,2].max()-V[lo,:,2].min())/2; k=sm((1.44-y)/.17)[:,None]; nk=(1-.36*sm((y-1.565)/.060) if key in shells.H else 1+0*y)[:,None]; V[...,0]*=nk; V[...,2]*=nk; V[...,0]*=1+k*max(0,by(.166,.185)/w-1); V[...,2]*=1+k*max(0,by(.130,.146)/d-1); return V
     cW=lambda x,y,z:(lambda y:(lambda u,v:{'spine_02':1-v+1e-4,'spine_03':v*u+1e-4})(1,sm((y-1.12)/.14)))(y-L)
     tube(O,'chest',np.arange(bot,top,st)[::-1],f,s,b,cW,na=56,ex=2.5,hold=(.035,.035),deep=.004,cz=by(-.005,.002),dep=by(1.06,1.26),wid=by(1.02,1.20),th=.006,seam=C.get('cseam',72),nosidecut=bool(C.get('solid')),warp=flare)
     # ── belt ──
@@ -257,7 +257,7 @@ def skull(O,S,C):   # a beast's skull for a helm: the mouth stands open, the eye
     w9=np.median([(lambda r:(r[1]-r[0])/2)(f.span(t)) for t in np.arange(1.80,1.90,.01)]); wm=.112; f.A[0,0]*=w9/wm; f.k=np.hypot(*f.A[:,1]); b.A[0,0]*=w9/wm
     def sp(ts,R):
         out=[]; eq=1.895; m=s.span(eq)
-        for t in ts: k=np.sqrt(max(0,1-((t-eq)/(top-eq))**2)) if t>eq else 1; a=s.span(max(t,1.66)) or m; w=wm*(k**.8 if t>eq else np.interp(t,[1.63,1.70,1.80,eq],[.80,.92,1,1])); out.append([-w,w,max(a[0],m[0])*(k if t>eq else 1),min(a[1],m[1]*1.15) if t<=eq else max(m[1]*k,.002)])
+        for t in ts: k=np.sqrt(max(0,1-((t-eq)/(top-eq))**2)) if t>eq else 1; a=s.span(max(t,1.66)) or m; w=wm*(k**.8 if t>eq else np.interp(t,[1.63,1.70,1.78,1.85,eq],[.66,.76,.90,1,1])); out.append([-w,w,max(a[0],m[0])*(k if t>eq else 1),min(a[1],m[1]*1.15) if t<=eq else max(m[1]*k,.002)])
         return np.array(out)
     g=f.a.astype(int); y,x=np.mgrid[0:1024,0:1024]; lum=g.max(2); red=((g[...,2]>g[...,1]*1.75)|(lum<60))&(f.m>0)&(y>560)&(np.abs(x-512)<215)&(y<900); eye=((lum<110)|((g[...,2]>g[...,1]*1.9)))&(y>300)&(y<450)&(np.abs(x-512)<190)&(np.abs(x-512)>45); nose=(lum<70)&(y>440)&(y<560)&(np.abs(x-512)<60); D=cv2.GaussianBlur((red*.052+eye*.024+nose*.016).astype(np.float32),(0,0),9)
     def warp(V): h=f.grab(D,V[...,0],V[...,1]); fr=np.clip((V[...,2]-zc*0-.01)/.03,0,1); V=V.copy(); V[...,2]-=h*fr; return V
@@ -272,7 +272,7 @@ def hooded(O,S,C):   # an empty hood with the mask set back in it, and a short c
     p=S('11'); top,bot=1.987,1.759; f,s,b=place(load9(p,'front'),0,top,bot),place(load9(p,'side'),0,top,bot,flip=-1),place(load9(p,'back'),0,top,bot,flip=-1); e=s.span(1.87)[1]; s.A[0,2]+=s.A[0,0]*(e-.112)
     g=f.a.astype(int); eye=(((g[...,0]-g[...,2]>70)|(g.max(2)<60))&(f.m>0)).astype(np.uint8); eye=cv2.morphologyEx(eye,cv2.MORPH_CLOSE,np.ones((31,31),np.uint8)); n,l,st,_=cv2.connectedComponentsWithStats(eye); eye=np.isin(l,[k for k in range(1,n) if st[k,4]>12000]); D=cv2.GaussianBlur(cv2.distanceTransform(eye.astype(np.uint8),cv2.DIST_L2,5),(0,0),4)
     def warp(V): V=V.copy(); h=f.grab(D.astype(np.float32),V[...,0],V[...,1])/110; V[...,2]+=np.where(V[...,2]>.03,.014*np.sqrt(np.clip(h,0,1)),0); return V
-    tube(O,'mask',np.r_[top-.001,top-.004,np.arange(bot+.001,top-.009,.0072)[::-1]],f,s,b,HEAD,na=58,ex=2.2,cap=True,deep=.003,th=.004,seam=62,ppm=1000,sig=.9,even=.1,face=.075,inset=.97,warp=warp)
+    tube(O,'mask',np.r_[top-.001,top-.004,np.arange(bot+.001,top-.009,.0072)[::-1]],f,s,b,HEAD,na=58,ex=2.2,cap=True,deep=.003,th=.004,seam=84,ppm=1000,sig=.9,even=.1,face=.075,inset=.97,warp=warp)
     p=S('16'); ch=lambda v,g,t1,t0,w:(lambda a:(lambda m:(lambda r,c:Pic(a,m,0*m,[[g*(c[-1]-c[0])/w,0,(c[0]+c[-1])/2],[0,-(r[-1]-r[0])/(t1-t0),r[0]+(r[-1]-r[0])/(t1-t0)*t1]]))(np.where(m.any(1))[0],np.where(m.any(0))[0]))(cutout(a)[0]))((lambda q:q if C.get('lit') else unlit(q))(load9(p,v))); w=by(.62,.68); mt=C.get('mantle',(1.552,1.480)); f,b=ch('front',1,1.706,mt[0],w),ch('back',-1,1.706,mt[1],w)
     q=lambda ts,A,Z:np.interp(ts,A[::-1],Z[::-1]); H=[1.706,1.690,1.672,1.655,1.635,1.612,1.590,1.560,1.45]
     def sp(ts,R): x=q(ts,H,by(np.array([.100,.112,.152,.215,.272,.306,.318,.322,.322]),np.array([.108,.122,.168,.238,.298,.335,.347,.350,.350]))); zf=q(ts,H,by(np.array([.092,.100,.112,.126,.140,.152,.160,.166,.172]),np.array([.102,.112,.126,.142,.160,.176,.186,.194,.204]))); zb=q(ts,H,by(np.array([.105,.118,.140,.162,.182,.200,.212,.224,.240]),np.array([.115,.130,.156,.182,.206,.226,.240,.252,.268]))); return np.c_[-x,x,-zb,zf]
@@ -280,8 +280,8 @@ def hooded(O,S,C):   # an empty hood with the mask set back in it, and a short c
     tube(O,'capelet',np.r_[1.705,np.arange(min(1.456,mt[1]-.02),1.700,.0110)[::-1]],f,None,b,cW,na=56,ex=2.35,spans=sp,deep=.003,th=.007,ppm=950,sig=1.,even=.1,inset=.93)
 def mantle(O,p,top,fb,bb,w,name='mantle',legs=0,zk=1.,gap=None):   # leaves or fur lying over his shoulders. legs: what hangs down before him, below his arms (a pelt's forelegs)
     ch=lambda v,g,t0:(lambda a:(lambda m:(lambda r,c:Pic(a,m,0*m,[[g*(c[-1]-c[0])/w,0,(c[0]+c[-1])/2],[0,-(r[-1]-r[0])/(top-t0),r[0]+(r[-1]-r[0])/(top-t0)*top]]))(np.where(m.any(1))[0],np.where(m.any(0))[0]))(cutout(a,.13)[0]*(1-cutout(a,.13)[1])))(load9(p,v)); f,b=ch('front',1,fb),ch('back',-1,bb); f=opening(f,gap) if gap else f; H=[1.72,1.70,1.68,1.655,1.635,1.612,1.590,1.560,1.50,1.42,1.30,1.10]; q=lambda ts,Z:np.interp(ts,H[::-1],Z[::-1])
-    def sp(ts,R): x=q(ts,by(np.array([.100,.108,.140,.215,.272,.306,.318,.326,.330,.300,.255,.235]),np.array([.112,.122,.160,.240,.300,.337,.352,.362,.366,.330,.280,.262]))); zf=q(ts,by(np.array([.095,.100,.112,.128,.142,.155,.163,.170,.178,.176,.166,.158]),np.array([.105,.112,.128,.146,.164,.180,.190,.200,.212,.212,.200,.188])))*zk; zb=q(ts,by(np.array([.105,.118,.140,.162,.182,.200,.212,.224,.240,.245,.245,.24]),np.array([.115,.130,.156,.182,.206,.226,.240,.252,.268,.275,.275,.27]))); return np.c_[-x,x,-zb,zf]
-    cW=lambda x,y,z:(lambda k:{'spine_03':1-k+1e-5,'half_l':k*float(x>0)+1e-6,'half_r':k*float(x<0)+1e-6})(sm((abs(x)-.16)/.14)*.55*sm((y-1.42)/.10)); tube(O,name,np.r_[top-.001,np.arange(min(fb,bb)-.004,top-.006,.019 if legs else .0115)[::-1]],f,None,b,cW,na=48 if legs else 60,ex=2.3,spans=sp,deep=.004,th=.008,ppm=760,sig=1.,even=.1,inset=.95); B.BUMP[name][...,1]*=.15
+    def sp(ts,R): x=q(ts,by(np.array([.100,.108,.140,.215,.272,.306,.318,.326,.330,.300,.255,.235]),np.array([.112,.122,.160,.240,.300,.337,.352,.362,.366,.330,.280,.262]))); zf=q(ts,by(np.array([.060,.062,.066,.080,.104,.155,.163,.170,.178,.176,.166,.158]),np.array([.066,.068,.074,.090,.118,.180,.190,.200,.212,.212,.200,.188])))*zk; zb=q(ts,by(np.array([.105,.118,.140,.162,.182,.200,.212,.224,.240,.245,.245,.24]),np.array([.115,.130,.156,.182,.206,.226,.240,.252,.268,.275,.275,.27]))); return np.c_[-x,x,-zb,zf]
+    cW=lambda x,y,z:(lambda k:{'spine_03':1-k+1e-5,'half_l':k*float(x>0)+1e-6,'half_r':k*float(x<0)+1e-6})(sm((abs(x)-.16)/.14)*.55*sm((y-1.42)/.10)); tube(O,name,np.r_[top-.001,np.arange(min(fb,bb)-.004,top-.006,.019 if legs else .0115)[::-1]],f,None,b,cW,na=48 if legs else 60,ex=2.3,spans=sp,deep=.004,th=.008,ppm=760,sig=1.,even=.1,inset=.95,unroll=.5); B.BUMP[name][...,1]*=.15
 def strapless(r):   # buckles standing off behind don't count as the plate's depth
     def g(ts,R): m=np.median(R[:,2]); R[:,2]=np.maximum(R[:,2],gaussian_filter1d(np.minimum.accumulate(R[:,2]*0+np.percentile(R[:,2],70)),1)-r); return R
     return g
@@ -374,7 +374,7 @@ def tufts(O,p,rows,W,seed=3):   # fur standing off the hide, so its edge is ragg
                 for h in range(2): z=k*3+h; I+=[(z,z+1,z+4),(z,z+4,z+3)]
             V=np.array(V);N=np.array(N);J=np.array(I); G=np.cross(V[J[:,1]]-V[J[:,0]],V[J[:,2]]-V[J[:,0]]); J=J[:,::-1] if np.sum(G*N[J[:,0]])<0 else J; O.put(V,N,uv,J.tolist(),W,'tuft',False)
 HIDE=lambda x,y,z:(lambda k:{'Head':k+1e-5,'spine_03':1-k+1e-5})(sm((y-1.62)/.12))
-MANE=((2.030,.105,.125,12,.085,58),(1.985,.140,.160,17,.100,52),(1.935,.158,.176,19,.112,54),(1.880,.168,.182,21,.118,56),(1.820,.178,.184,23,.122,56),(1.755,.188,.184,24,.128,54),(1.700,.194,.184,24,.120,52))
+MANE=((2.040,.095,.150,9,.075,96),(1.990,.122,.185,12,.085,98),(1.935,.146,.205,14,.095,100),(1.880,.158,.215,16,.10,100),(1.820,.162,.215,17,.105,98),(1.755,.160,.210,18,.105,96))
 SHX=.30
 def ex_crimson(O,S,C): plate(O,'crest',S('11'),'side',.315,(0,1.866,O.zc-.004),(0,.44,1.0),(0,.92,-.40),anchor=(.10,.71),thick=.016); wreath(O,'wreath',S('16'),1.922,.108,.140)
 def ex_forest(O,S,C): mantle(O,S('15'),1.700,1.440,1.440,.70); plate(O,'antler',S('11'),'front',.33,(.052,1.945,O.zc-.01),(.94,0,-.10),(0,1,-.12),anchor=(.08,.97),half=1,thick=.0135,pair=True,step=13)
@@ -395,28 +395,27 @@ def ex_deep(O,S,C):
     plate(O,'fin',S('11'),'side',.31,(0,1.868,O.zc),(0,0,-1),anchor=(-.05,.98),thick=.012); plate(O,'sidefin',S('16'),'front',.175,(.113,1.862,O.zc-.005),(.66,0,-.75),anchor=(.12,.45),half=1,thick=.008,pair=True)
     plate(O,'shell',S('17'),'outside',.215,(SHX+.072,1.625,0),(0,0,-1),(-.52,.854,0),anchor=(.5,.55),thick=.026,W=SHO,pair=True,bow=lambda X,Y:-2.6*X*X-1.4*Y*Y,step=20)
 def ears(O,p,box,at,size): plate(O,'ear',p,'front',size,at,(.96,0,-.28),anchor=(.35,.92),box=box,thick=.011,pair=True,step=18)
-def ex_guardian(O,S,C): mantle(O,S('15'),1.715,1.135,1.30,.76,legs=1); beast(O,S('11'),(2.115,2.132,2.112),((.39,.311),(.615,.309))); ears(O,S('11'),(.62,.10,.82,.27),(.092,2.046,-.030),.108); tufts(O,S('11'),MANE,HIDE)
-def ex_winter(O,S,C): mantle(O,S('15'),1.715,1.150,1.30,.78,legs=1); beast(O,S('11'),(2.140,2.157,2.142),((.404,.361),(.599,.361))); ears(O,S('11'),(.62,.10,.76,.31),(.078,2.040,-.030),.135); tufts(O,S('11'),MANE,HIDE)
+def ex_guardian(O,S,C): mantle(O,S('15'),1.715,1.135,1.30,.76,legs=1); shells.fangs(sys.modules[__name__],O,((.039,1.957,.135),),.040,HEAD); shells.shell(sys.modules[__name__],O,'beast','bear',S('11'),HIDE,nA=18,nB=5,nC=7,rows=40); ears(O,S('11'),(.62,.10,.82,.27),(.092,2.054,-.056),.104); tufts(O,S('11'),MANE,HIDE)
+def ex_winter(O,S,C): mantle(O,S('15'),1.715,1.150,1.30,.78,legs=1); shells.fangs(sys.modules[__name__],O,((.031,1.968,.140),),.040,HEAD); shells.shell(sys.modules[__name__],O,'beast','wolf',S('11'),HIDE,nA=18,nB=6,nC=9,rows=46); ears(O,S('11'),(.62,.10,.76,.31),(.080,2.076,-.080),.135); tufts(O,S('11'),MANE,HIDE)
 for k9,f9 in dict(crimson=ex_crimson,forest=ex_forest,argent=ex_argent,stormward=ex_storm,gilt=ex_gilt,fallen=ex_fallen,wyrm=ex_wyrm,champion=ex_champion,deepwater=ex_deep,guardian=ex_guardian,winter=ex_winter).items(): CFG[k9]['more']=f9
 CFG['gideon']['more']=lambda O,S,C:plate(O,'plume',S('11'),'side',.365,(0,1.874,O.zc),(0,0,-1),anchor=(.32,.74),thick=.034,step=14,maxw=560)
 CFG['ranger'].update(bare=False,head=lambda O,S,C:hooded(O,S,C),dim=.12,lit=True,mantle=(1.500,1.470),holepoly=[((x-4)/379*1024,(y-1163)/379*1024) for x,y in ((193,1251),(242,1277),(284,1375),(252,1428),(193,1446),(134,1428),(103,1375),(145,1277))])
 for k9,v9 in (('forest',.05),('guardian',.05)): CFG[k9]['face']=v9
 CFG['forest']['hw9']=1.12
 CFG['fallen'].update(chain=True,dk=.07,shblank=.34); CFG['wyrm'].update(chain=True,dk=.07); CFG['winter'].update(sh=.88,shw=.84,shx=-.012)
-CFG['forest'].update(cape=False); CFG['guardian'].update(capebot=.86,shn=25); CFG['winter'].update(capebot=.86)
-CFG['robby']['fit']=dict(head=(1.07,1.03,1.08),drop=-.030); CFG['sable']['fit']=CFG['ranger']['fit']=dict(head=(1.18,1.08,1.17),drop=-.030,shoulder=.80)
-def face(O,S,C):   # an open helm with the man himself in it: his own face from the front, his profile for the shape of it
-    p=S('10'); f,s,b=place(load9(p,'front'),0,2.015,1.678),place(load9(p,'side'),0,1.963,1.661,flip=-1),place(load9(p,'back'),0,1.968,1.730,flip=-1); q=s.span(1.86); s.A[0,2]+=s.A[0,0]*(q[0]+q[1])/2; top,eq=1.962,1.885; O.zc,O.dome=0,top; ts=np.r_[top-.0008,top-.003,top-.007,np.arange(1.676,top-.012,.0068)[::-1]]
-    prof=np.array([(s.span(t) or (0,.09))[1] for t in ts]); lo=(ts<1.868)&(ts>1.700); soft=prof.copy(); i=np.where(lo)[0]; e=np.polyfit(ts[i],prof[i],2); soft[i]=np.minimum(prof[i],np.polyval(e,ts[i])-.004); bump=gaussian_filter1d(np.maximum(prof-soft,0),.7)
-    def sp(ts,R):
-        out=[]
-        for j,t in enumerate(ts):
-            k=np.sqrt(max(0,1-((t-eq)/(top-eq))**2)) if t>eq else 1; q=s.span(max(t,1.70)) or (-.1,.1); w=.110*(k if t>eq else np.interp(t,[1.67,1.72,1.78,1.84,eq],[.66,.80,.90,.96,1.])); m=s.span(eq); out.append([-w,w,min(m[0]*k,-.002) if t>eq else max(q[0],m[0]),max(min(m[1]*k,q[1]),.002) if t>eq else soft[j]])
-        return np.array(out)
-    def warp(V): V=V.copy(); x=np.interp(V[:,0,1],ts[::-1],bump[::-1])[:,None]; V[...,2]+=x*np.exp(-(V[...,0]/.0165)**2)*(V[...,2]>0); return V
-    tube(O,'helm',ts,f,s,b,HEAD,na=84,ex=2.1,spans=sp,cap=True,deep=.0012,th=.004,seam=63,ppm=900,sig=.8,even=.05,inset=.95,mincut=-9,warp=warp); ch=O.ch['helm'].astype(float); st=np.clip((.30-(ch.max(2)-ch.min(2))/(ch.max(2)+1))/.10,0,1)*np.clip((ch.max(2)-52)/30,0,1); st=cv2.GaussianBlur(cv2.morphologyEx(st.astype(np.float32),cv2.MORPH_OPEN,np.ones((7,7),np.uint8)),(0,0),2); yy=np.linspace(top,1.676,ch.shape[0])[:,None]; xx=np.abs(np.linspace(-np.pi,np.pi,ch.shape[1]))[None]; skin=(xx<1.15)*(yy<1.862); H9=B.BUMP['helm']; H9[...,1]*=cv2.resize((st*(1-skin)).astype(np.float32),(H9.shape[1],H9.shape[0]))   # only his helm is steel
-    for a9,z9 in ((0,1),(.22,.93),(-.22,.93)): plate(O,'plume',S('11'),'side',.46*z9,(0,1.950,-.045),(np.sin(a9),0,-np.cos(a9)),(0,1,0),anchor=(.05,.17),thick=.026,step=22,maxw=520)
-CFG['joshua']=dict(bare=True,dk=0,head=face,cowl=True,cape=False,flaps=False,hips=(('outside',-.24,.012,1.205,.775),('front',.79,.006,1.205,.795)),panels=((1.262,.560),(1.262,.560)),sh=1.08,shy=-.018,shw=1.5,shd=1.7,shx=.004,real=1,solid=1,cseam=60,fit=dict(head=(1.09,1.,1.07),drop=-.035,shoulder=.82,waist=.86,parts=dict(shin=(.80,1,.82),upperarm=(.88,1,.88),belt=(1.13,1.15,1.15),cowl=(.94,.86,.92,0,-.020,-.050))))
+CFG['forest'].update(cape=False); CFG['guardian'].update(capebot=.86,shn=17); CFG['winter'].update(capebot=.86)
+for k9 in shells.H:
+    if k9 in CFG and k9!='joshua': CFG[k9].setdefault('fit',{}).setdefault('head',(.94,.94,.94)); CFG[k9]['fit'].setdefault('drop',-.052); CFG[k9]['dim']=.10; CFG[k9]['fit'].setdefault('parts',{})['uhead']=(.70,.90,.70); CFG[k9]['fit']['parts']['uneck']=(.60,1,.60)
+for k9 in ('wyrm','fallen','glory','guardian'): CFG[k9]['st']=.0140
+for k9 in ('forest','guardian','winter'): CFG[k9]['fit'].update(shoulder=.78,shy=-.036)
+for k9 in ('guardian','winter'): CFG[k9]['fit']['drop']=-.072
+for k9 in ('guardian','forest'): CFG[k9]['fit']['ahead']=.010
+CFG['winter']['fit'].update(shoulder=.70,shy=-.050)
+CFG['robby']['fit']=dict(head=(.96,.96,.98),drop=-.040); CFG['sable']['fit']=CFG['ranger']['fit']=dict(head=(1.09,1.02,1.09),drop=-.062,shoulder=.80)
+def face(O,S,C):   # an open helm with the man himself in it
+    O.zc,O.dome=0,1.985; shells.shell(sys.modules[__name__],O,'helm','joshua',S('10'),HEAD,nA=24,rows=62,th=.004,ppm=900)
+    for a9,z9 in ((0,1),(.22,.93),(-.22,.93)): plate(O,'plume',S('11'),'side',.46*z9,(0,1.992,-.055),(np.sin(a9),0,-np.cos(a9)),(0,1,0),anchor=(.05,.17),thick=.026,step=22,maxw=520)
+CFG['joshua']=dict(bare=True,dk=0,head=face,cowl=True,cape=False,flaps=False,hips=(('outside',-.24,.012,1.205,.775),('front',.79,.006,1.205,.795)),panels=((1.262,.560),(1.262,.560)),sh=1.08,shy=-.018,shw=1.5,shd=1.7,shx=.004,real=1,solid=1,cseam=60,fit=dict(head=(.93,.93,.93),drop=-.040,shoulder=.82,waist=.86,parts=dict(shin=(.80,1,.82),upperarm=(.88,1,.88),belt=(1.13,1.15,1.15),cowl=(.94,.86,.82,0,-.026,-.030))))
 # ── the cult ── men, not monsters: their own bodies under rags, from the artist's pieces (made ready by cult.py)
 def torso(O,p,W9):   # a bare chest and back, arms left off
     F={}
@@ -484,9 +483,9 @@ def mk_priest(O,S,body,dW,hW,bW):
     rags(O,'hood',S('02'),2.050,.930,hW,na=66,st=.0165,hole=[(.495,.135),(.560,.205),(.580,.30),(.560,.375),(.50,.42),(.435,.375),(.415,.30),(.435,.205)],wid=1.26,dep=1.02,zoff=.010,ex=2.1,lim=lambda ts,R:np.c_[np.maximum(R[:,0],-.275),np.minimum(R[:,1],.275),np.maximum(R[:,2],-.225),np.minimum(np.maximum(R[:,3],np.interp(ts,[1.00,1.30,1.50,1.62,1.70],[.215,.195,.180,.145,-1.])),.24)])
     plate(O,'headdress',S('01'),'front',.315,(0,1.992,.200),(1,0,0),(0,.96,-.26),anchor=(.5,.46),thick=.040,step=15,maxw=760,bow=lambda X,Y:-1.1*np.maximum(0,np.abs(X)-.07)-6.*np.minimum(np.abs(X),.07)**2)
     cuff(O,S('09'),1.215,.235,.95); boot(O,S('10')); thing(O,'sword',S('11'),'front',-.95,.86,.014)
-CFG['thrall']=dict(real=1,fit=dict(head=(1.10,1.,1.08),drop=-.030,shoulder=1.,shy=0,shx=0,waist=.93,parts=dict(uwaist=(.84,1,.84))),body='09',arm=.92,leg=.95,make=mk_thrall,cult=True,skirt='04',flaps=True,flapbot=.62,cape=False,panels=((1.150,.560),(1.150,.560)),skin=(196,138,118))
-CFG['raider']=dict(real=1,fit=dict(head=(1.10,1.,1.08),drop=-.030,shoulder=1.,shy=0,shx=0,waist=.93,parts=dict(uwaist=(.84,1,.84))),body='15',arm=1.12,leg=1.05,make=mk_raider,cult=True,skirt='07',flaps=False,cape=True,capedir='01',capeview='back',capetop=1.735,capebot=.80,panels=((1.150,.600),(1.150,.600)),skin=(196,132,96))
-CFG['priest']=dict(real=1,fit=dict(head=(1.10,1.,1.08),drop=-.030,shoulder=1.,shy=0,shx=0,waist=.93,parts=dict(uwaist=(.84,1,.84))),body='13',arm=.90,leg=.92,make=mk_priest,cult=True,skirt='20',skirtfrom=.385,flaps=True,cape=False,panels=((1.215,.050),(1.215,.050)),flapbot=.06,skin=(190,140,128))
+CFG['thrall']=dict(real=1,fit=dict(head=(1.0,.97,1.0),drop=-.030,shoulder=1.,shy=0,shx=0,waist=.93,parts=dict(uwaist=(.84,1,.84))),body='09',arm=.92,leg=.95,make=mk_thrall,cult=True,skirt='04',flaps=True,flapbot=.62,cape=False,panels=((1.150,.560),(1.150,.560)),skin=(196,138,118))
+CFG['raider']=dict(real=1,fit=dict(head=(1.0,.97,1.0),drop=-.030,shoulder=1.,shy=0,shx=0,waist=.93,parts=dict(uwaist=(.84,1,.84))),body='15',arm=1.12,leg=1.05,make=mk_raider,cult=True,skirt='07',flaps=False,cape=True,capedir='01',capeview='back',capetop=1.735,capebot=.80,panels=((1.150,.600),(1.150,.600)),skin=(196,132,96))
+CFG['priest']=dict(real=1,fit=dict(head=(1.0,.97,1.0),drop=-.030,shoulder=1.,shy=0,shx=0,waist=.93,parts=dict(uwaist=(.84,1,.84))),body='13',arm=.90,leg=.92,make=mk_priest,cult=True,skirt='20',skirtfrom=.385,flaps=True,cape=False,panels=((1.215,.050),(1.215,.050)),flapbot=.06,skin=(190,140,128))
 def gear(O,p):   # his sword and its scabbard: grip at 0, the point up +y, the edges along z, as the game holds them
     O.G={}
     for n,f,lo,hi,th in (('sword','sword-side',-.150,.935,.0125),('scab','scabbard-side',.070,1.030,.021)):
@@ -494,6 +493,10 @@ def gear(O,p):   # his sword and its scabbard: grip at 0, the point up +y, the e
         def add(V,N,uv,I,W,ch): b=len(O.P); O.P+=list(np.asarray(V)); O.N+=list(np.asarray(N)); O.U+=[(ch,u,w) for u,w in uv]; O.S+=[[0,0,0,0]]*len(V); O.W+=[[1,0,0,0]]*len(V); got.extend((np.asarray(I)+b).ravel().tolist()); O.n+=len(V)
         X9.add=add; relief(X9,O.ch,n,v,m,lambda X,Y,t,s:(np.c_[t,lo-Y,X],np.tile([s*1.,0,0],(len(X),1))),lambda x,y,z:{},step=9,thick=th,maxw=760); O.G[n]=got
 def helm(O,p,pl,C={}):
+    if O.key in shells.H:   # a shell of its true shape (shells.py)
+        z=shells.shell(sys.modules[__name__],O,'helm',O.key,p,lambda x,y,z:{'Head':1.},rows=52 if O.key in ('guardian','wyrm') else 58); O.zc,O.dome=0.,float(z.Y(z.h['crown']))
+        if C.get('bare'): return
+        return crest(O,pl,C['crest'],0.,O.dome) if C.get('crest') else hair(O,pl,0.,O.dome)
     f0,s0,b0=load9(p,'front'),load9(p,'side'),load9(p,'back'); chin,crown=1.668,2.018; f=place(f0,.085,crown,chin,big=500); 
     # the side view is measured by the socket for the plume and the chin, like the front; the back by its dome
     s=place(s0,.085,crown,chin,flip=-1,big=500); b=place(b0,0,crown,1.735,flip=-1); dome=1.985; sx=lambda P,t:P.span(t,0)
