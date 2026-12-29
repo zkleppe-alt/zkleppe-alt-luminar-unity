@@ -11,6 +11,7 @@ public sealed class LuminarOrbit : MonoBehaviour
     public float pivotHeight = 1.5f;      // shoulder height of the 1.8 m knight
     public float shoulder = 0f;           // Sideways offset in metres; positive keeps the knight left of centre.
     public float yawStart;
+    [System.NonSerialized] public float focusTall; float mix, near9, tall9;   // how much taller than a man it is; and the view easing out to take in the two of them
     public Transform focus;               // a foe the knight has fixed on: the camera swings round to keep it in view
 
     public Quaternion Planar => Quaternion.Euler(0f, yaw, 0f);
@@ -51,10 +52,10 @@ public sealed class LuminarOrbit : MonoBehaviour
 
         if (focus != null && target != null)
         {
-            // fixed on a foe: look past the knight at it (the mouse and stick only tilt the view)
+            // fixed on a foe: it swings round behind him, quickest when it's far to go, gently when the two are close (the mouse and stick only tilt the view)
             Vector3 d = focus.position - target.position; d.y = 0f;
-            if (d.sqrMagnitude > 0.01f) yaw = Mathf.MoveTowardsAngle(yaw, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 300f * Time.deltaTime);
-            if (mouse != null && Cursor.lockState == CursorLockMode.Locked) pitch -= mouse.delta.ReadValue().y * 0.0019f * Mathf.Rad2Deg;
+            float dt = Time.deltaTime, off = Mathf.DeltaAngle(yaw, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg), most = 252f * dt; if (d.sqrMagnitude > 0.01f) yaw += Mathf.Clamp(off * (1f - Mathf.Exp(-6.5f * dt)), -most, most) * Mathf.Clamp((d.magnitude - 0.5f) / 1.6f, 0.25f, 1f);
+            if (mouse != null && Cursor.lockState == CursorLockMode.Locked) pitch -= mouse.delta.ReadValue().y * 0.0019f * Mathf.Rad2Deg * LuminarMenu.MouseSensitivity * (LuminarMenu.InvertY ? -1f : 1f); if (Gamepad.current != null) pitch -= Curve(Gamepad.current.rightStick.ReadValue().y) * 1.5f * Mathf.Rad2Deg * dt;
             pitch = Mathf.Clamp(pitch, 0.02f * Mathf.Rad2Deg, 1.3f * Mathf.Rad2Deg);
             return;
         }
@@ -89,11 +90,11 @@ public sealed class LuminarOrbit : MonoBehaviour
         if (target == null) return;
         kick *= Mathf.Exp(-9f * Time.deltaTime);
         Quaternion look = Quaternion.Euler(pitch + sway.y + kick, yaw + sway.x, 0f);
-        float shoulder = Mathf.Lerp(this.shoulder, 0.87f, aim), distance = Mathf.Lerp(this.distance, 1.95f, aim);
+        float shoulder = Mathf.Lerp(this.shoulder, 0.87f, aim), distance; { float dt = Time.deltaTime; bool on = focus != null; mix = Mathf.MoveTowards(mix, on ? 1f : 0f, 4f * dt * Mathf.Max(0.15f, Mathf.Abs((on ? 1f : 0f) - mix))); if (on) { Vector3 f = focus.position - target.position; f.y = 0f; near9 += (f.magnitude - near9) * Mathf.Min(1f, dt * 4f); } tall9 += ((on ? focusTall : 0f) - tall9) * Mathf.Min(1f, dt * 3f); distance = Mathf.Lerp(this.distance + mix * (Mathf.Clamp(near9 - 3f, -0.4f, 2.2f) * 0.35f + tall9 * 1.1f), 1.95f, aim); }
         var lens = GetComponent<Camera>(); if (aim > 0.001f || lensOut) { lens.fieldOfView = 55f - 22f * aim * (0.45f + 0.55f * pull); lensOut = aim > 0.001f; }
         Vector3 side = Quaternion.Euler(0f, yaw, 0f) * Vector3.right * shoulder;
         low = Mathf.MoveTowards(low, aim > 0.01f && LuminarKnight.Main != null && LuminarKnight.Main.transform == target && LuminarKnight.Main.Crouching ? 0.4f : 0f, 2f * Time.deltaTime);
-        Vector3 pivot = target.position + Vector3.up * (pivotHeight - low);
+        Vector3 pivot = target.position + Vector3.up * (pivotHeight - low + tall9 * 0.35f * (1f - aim));
         // Slide out to the shoulder first, stopping short of any wall, then pull back.
         if (shoulder != 0f && Physics.SphereCast(pivot, 0.16f, side.normalized, out RaycastHit sideHit, Mathf.Abs(shoulder), walls, QueryTriggerInteraction.Ignore))
             side = side.normalized * Mathf.Max(0f, sideHit.distance - 0.05f);

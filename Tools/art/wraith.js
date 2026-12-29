@@ -1,0 +1,10 @@
+// The Iron Wraith for Unity: the browser game's own sculpt (Web/arena/guardian.js) written to Assets/Luminar/Resources/Demons/wraith.bytes.   node Tools/art/wraith.js
+// Layout (little-endian): "WRA1", its height f32, how many parts; each: name (u8 length, ascii), the joint it turns on f32 x3, points u32, corners u32, scale f32,
+// points i16 x3, normals i8 x3, colours u8 x3, corners u16. Everything is in Unity's sense: x turned over, corners wound the other way (so its left arm is still aL).
+const fs = require("fs"), path = require("path"), root = path.join(__dirname, "../.."), out = [];
+const D = new Function(fs.readFileSync(path.join(root, "Web/arena/guardian.js"), "utf8").split("\n")[1] + ";return BOSS_DATA")().b1, num = (n, f) => v => { const b = Buffer.alloc(n); b[f](v); out.push(b); }, i16 = num(2, "writeInt16LE"), u16 = num(2, "writeUInt16LE"), u32 = num(4, "writeUInt32LE"), f32 = num(4, "writeFloatLE"), i8 = num(1, "writeInt8");
+const bin = (s, T) => new T(Uint8Array.from(Buffer.from(s, "base64")).buffer); let lo = 9, hi = -9; const N = Object.keys(D.parts); for (const n of N) { const p = D.parts[n], P = bin(p.p, Int16Array); for (let i = 1; i < P.length; i += 3) { lo = Math.min(lo, P[i] / p.s); hi = Math.max(hi, P[i] / p.s); } }
+out.push(Buffer.from("WRA1")); f32(hi - lo); u32(N.length);
+for (const n of N) { const p = D.parts[n], P = bin(p.p, Int16Array), Q = bin(p.q, Int8Array), I = bin(p.i, p.i32 ? Uint32Array : Uint16Array), v = D.piv[n]; out.push(Buffer.from([n.length]), Buffer.from(n)); f32(-v[0]); f32(v[1]); f32(v[2]); u32(P.length / 3); u32(I.length); f32(p.s);
+  for (let i = 0; i < P.length; i += 3) { i16(-P[i]); i16(P[i + 1]); i16(P[i + 2]); } for (let i = 0; i < Q.length; i += 3) { i8(Math.max(-127, Math.min(127, -Q[i]))); i8(Q[i + 1]); i8(Q[i + 2]); } out.push(Buffer.from(bin(p.c, Uint8Array))); for (let i = 0; i < I.length; i += 3) { u16(I[i]); u16(I[i + 2]); u16(I[i + 1]); } }
+const b = Buffer.concat(out); fs.writeFileSync(path.join(root, "Assets/Luminar/Resources/Demons/wraith.bytes"), b); console.log("wraith.bytes", b.length, "tall", hi - lo);

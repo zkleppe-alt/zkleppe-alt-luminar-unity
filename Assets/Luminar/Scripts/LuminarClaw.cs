@@ -16,7 +16,12 @@ public sealed class LuminarClaw : MonoBehaviour
     public string kind = "";                // raker, hound, warder, gorger, ogre; empty: LuminarDemonRules.Choose says
 
     public LuminarHealth Health { get; private set; }
-    public bool Staggered => phase == Phase.Reel;
+    public bool Staggered => boss != null ? boss.Open : phase == Phase.Reel;
+    public LuminarWraith Boss => boss; LuminarWraith boss;   // the arena's guardian, if that is what it is: it does its own fighting
+    public bool Shown => boss == null || boss.State != LuminarWraith.St.Asleep && boss.Born < 0.35f;   // up and about: something to fix his eyes on
+    public bool Threat => boss != null ? boss.Threat : Busy; public bool RedBlow => boss != null ? boss.Red : K != null && K.red; public float WindUp => boss != null ? boss.WindUp : phase == Phase.Wind ? Mathf.Clamp01(t / Mathf.Max(0.05f, warn)) : phase == Phase.Act ? 1f : 0f;
+    public float Tall => K == null ? 1.8f : K.tall * Mathf.Max(1f, transform.localScale.y > 1.2f ? 1.3f : 1f);
+    public int Would(int dmg) => boss == null ? dmg : boss.Bites(dmg, 0f, true);   // how much of an arrow, or a companion's bite, gets through
     public LuminarDemonRules.Kind Kind => K;
     public float Radius => K == null ? 0.4f : K.r;
     public bool HasShield => guard > 0f;
@@ -52,6 +57,7 @@ public sealed class LuminarClaw : MonoBehaviour
         motor = GetComponent<CharacterController>(); Health = GetComponent<LuminarHealth>(); tint = new MaterialPropertyBlock(); if (rooted) return;
         if (string.IsNullOrEmpty(kind)) kind = LuminarDemonRules.Choose(name, demonLevel, transform.position.x, transform.position.z); K = LuminarDemonRules.Of(kind);
         hardHp = H.hp; Health.maxHP = Mathf.Max(1, Mathf.RoundToInt(Health.maxHP * K.hp * hardHp)); Health.SetHP(Health.maxHP); guard = K.shield * Health.maxHP; cool = Random.Range(0.3f, 1.2f); side = Random.value < 0.5f ? 1f : -1f;
+        if (K.id == "wraith") { boss = gameObject.AddComponent<LuminarWraith>(); boss.Begin(this); return; }
         Dress();
         if (K.r > 0.6f) { motor.radius = Mathf.Min(motor.radius * 1.5f, 0.75f / Mathf.Max(0.01f, transform.localScale.x)); motor.center = new Vector3(0, Mathf.Max(motor.height / 2f, motor.radius), 0); }
     }
@@ -61,16 +67,16 @@ public sealed class LuminarClaw : MonoBehaviour
         float own = Mathf.Max(0.01f, transform.localScale.x); look = K.model == "cult" ? LuminarCultist.Make(transform, K) : (LuminarFoe)LuminarDemon.Make(transform, K, demonLevel, tone, own > 1.2f ? 1.3f : 1f); if (look == null) return; look.watch = player != null ? player.transform : null;
         foreach (var r in GetComponentsInChildren<Renderer>(true)) if (!r.transform.IsChildOf(look.transform) && r.name != "Warning") r.enabled = false;   // the capsule, its nose
     }
-    void OnEnable() { live.Add(this); if (K != null && look == null && t > 0f) Dress(); To(Phase.Come); shove = Vector3.zero; thrown = false; lay = 0f; }
+    void OnEnable() { live.Add(this); if (K != null && boss == null && look == null && t > 0f) Dress(); To(Phase.Come); shove = Vector3.zero; thrown = false; lay = 0f; }
     void OnDisable() => live.Remove(this);
 
     bool Busy => phase == Phase.Wind || phase == Phase.Act;
-    int Others() { int n = 0; foreach (var c in live) if (c != this && !c.rooted && c.Busy && (c.transform.position - transform.position).sqrMagnitude < 15f * 15f) n++; return n; }
+    int Others() { int n = 0; foreach (var c in live) if (c != this && !c.rooted && c.Threat && (c.transform.position - transform.position).sqrMagnitude < 15f * 15f) n++; return n; }
     int Near() { int n = 0; foreach (var c in live) if (!c.rooted && c.woken && (c.transform.position - transform.position).sqrMagnitude < 15f * 15f) n++; return n; }
 
     void Update()
     {
-        if (!Health.Alive || rooted || K == null) return; float dt = Time.deltaTime, was = t; if (dt <= 0f) return; t += dt; hurt = Mathf.Max(0f, hurt - dt); bool foe = player != null && player.Health.Alive;
+        if (!Health.Alive || rooted || K == null) return; float dt = Time.deltaTime, was = t; if (dt <= 0f) return; if (boss != null) { boss.Step9(dt); return; } t += dt; hurt = Mathf.Max(0f, hurt - dt); bool foe = player != null && player.Health.Alive;
         Vector3 d = foe ? player.transform.position - transform.position : transform.forward * 99f; float height = Mathf.Abs(d.y); d.y = 0f; float gap = d.magnitude; Vector3 n = gap > 0.01f ? d / gap : transform.forward, go = Vector3.zero;
         bool see = foe && height < 1.1f * LuminarScale.Tile && gap < Lose && !Physics.Linecast(transform.position + Vector3.up, player.transform.position + Vector3.up, walls, QueryTriggerInteraction.Ignore); if (see) seenAt = Time.time; woken = foe && (woken ? gap < Lose && Time.time - seenAt < 2.5f : see && gap <= Mathf.Max(Aggro, K.range));
         switch (phase)
@@ -108,7 +114,7 @@ public sealed class LuminarClaw : MonoBehaviour
         var r = player.ReceiveStrike(dmg, K.red); if (r != LuminarKnight.DefenseResult.Miss) { hit = true; player.Shoved(n, K.red ? 6f : r == LuminarKnight.DefenseResult.Hit ? 3.6f : r == LuminarKnight.DefenseResult.Block ? 2.4f : 0f); }
         if (r == LuminarKnight.DefenseResult.Parry) Parried(n);
     }
-    public void Parried(Vector3 n) { shove = -n * 3f; struck = -n; twice = mad = false; sore = 0; To(Phase.Reel, 1.45f * (1f + LuminarSkills.Sum(b => b.staggerK))); }   // + Off Balance, Relentless
+    public void Parried(Vector3 n) { if (boss != null) return; shove = -n * 3f; struck = -n; twice = mad = false; sore = 0; To(Phase.Reel, 1.45f * (1f + LuminarSkills.Sum(b => b.staggerK))); }   // + Off Balance, Relentless
     void Warn(float much) { To(Phase.Wind); warn = K.wind * H.wind * much + (Random.value < H.wait ? Random.Range(0.22f, 0.42f) : 0f); LuminarHuntSound.Play(K.red ? "roar" : K.model == "cult" ? "shout" : "growl", 0.35f); }
 
     void Move(Vector3 go, float dt)
@@ -129,7 +135,7 @@ public sealed class LuminarClaw : MonoBehaviour
     // the knight's own blow. from: where he stands; heft: the weapon's weight; far: how far it sends it; reel: it reels, whatever it was doing
     public Took Strike(int dmg, Vector3 from, float heft, float far, bool round, bool crush, bool reel)
     {
-        if (rooted || K == null) { ReceiveSword(dmg); return Took.Hurt; } Vector3 way = transform.position - from; way.y = 0f; way = way.sqrMagnitude > 0.001f ? way.normalized : -transform.forward; if (!round && player != null) way = player.transform.forward; struck = way; bool sent = !K.red && far > LuminarDemonRules.Thrown;
+        if (rooted || K == null) { ReceiveSword(dmg); return Took.Hurt; } Vector3 way = transform.position - from; way.y = 0f; way = way.sqrMagnitude > 0.001f ? way.normalized : -transform.forward; if (!round && player != null) way = player.transform.forward; struck = way; if (boss != null) { float heave = Mathf.Max(0.3f, (far - 0.22f) / 0.72f); boss.Struck(dmg, way, heft, heave / Mathf.Max(0.1f, heft), reel, false, true); return Took.Hurt; } bool sent = !K.red && far > LuminarDemonRules.Thrown;
         if (Blocks(from)) { guard -= dmg * (0.7f + heft); if (crush || guard <= 0f) { guard = 0f; if (look != null) look.Break(); shove = way * (far * 4.9f); To(Phase.Reel, 1.9f); return Took.Broke; } shove = way * (far * 3.2f); if (reel) To(Phase.Reel, 0.95f); return Took.OnShield; }
         shove = way * (far * 7f); walled = false; if (sent) { vy = LuminarDemonRules.Lift(far) * 1.3f; thrown = true; } hurt = 0.32f; Take(dmg); if (!Health.Alive) return Took.Hurt;
         if (sent) { sore = 0; To(Phase.Reel, reel ? 1.85f : 1.5f); lay = 1f; return Took.Hurt; } if (reel) { To(Phase.Reel, K.red ? 1.1f : 1.3f); return Took.Hurt; } Flinch(dmg); return Took.Hurt;
@@ -140,17 +146,19 @@ public sealed class LuminarClaw : MonoBehaviour
         if (++sore >= 3 && !Busy) { sore = 0; mad = true; cool = 0f; if (phase != Phase.Come && phase != Phase.Reel) To(Phase.Come); }   // struck three times running, it stops flinching and comes on
     }
     // anything else that hurts it: an arrow, the companion, holy light
-    public void ReceiveSword(int damage) { if (!Health.Alive) return; hurt = 0.32f; Take(damage); if (Health.Alive && !rooted && K != null) Flinch(damage); }
+    public void ReceiveSword(int damage) { if (!Health.Alive) return; if (boss != null) { boss.Struck(damage, Vector3.zero, 0f, 1f, false, true, false); return; } hurt = 0.32f; Take(damage); if (Health.Alive && !rooted && K != null) Flinch(damage); }
+    public void Bitten(int damage) => Take(damage);   // (the guardian, once it knows how much of a blow bit)
     void Take(int damage)
     {
         if (!Health.Hurt(damage) || Health.Alive) return;
         // a demon down is worth something: more for a stronger one
         if (player != null) { int xp = 6 + 4 * demonLevel; LuminarProgress.GainXp(player, xp); LuminarFx.Pop(player.gameObject, $"+{xp} XP", LuminarFx.Gold, false); }
+        if (boss != null) boss.Die();
         if (look != null) { look.struck = struck; look.hurt = 0f; look.Fall(shove); look = null; LuminarHuntSound.Play("die", 0.5f); }
         gameObject.SetActive(false);
     }
     // the companion's pounce (or its roar), or a skill: it reels, as from a parry
-    public void Stagger() { if (Health != null && Health.Alive && !rooted) To(Phase.Reel, 1.2f * (1f + LuminarSkills.Sum(b => b.staggerK))); }
+    public void Stagger() { if (boss != null) { boss.Stagger(); return; } if (Health != null && Health.Alive && !rooted) To(Phase.Reel, 1.2f * (1f + LuminarSkills.Sum(b => b.staggerK))); }
     void Jolt(float u) { var c = Camera.main != null ? Camera.main.GetComponent<LuminarOrbit>() : null; if (c != null) c.Jolt(u); }
 
     void To(Phase next, float forHowLong = 0f)

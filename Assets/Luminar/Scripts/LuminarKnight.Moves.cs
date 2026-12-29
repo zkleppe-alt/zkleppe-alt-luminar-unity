@@ -753,80 +753,76 @@ public sealed partial class LuminarKnight
     }
 
     // ---------- focus: fix on a foe (R, the middle mouse button, or the left trigger) ----------
-    // Press to fix on the foe most in front of you (within 14 m, in sight); press again to let go. While fixed, the camera
-    // keeps it in view, you always face it, and W A S D close in, back off and circle. If it falls, the next foe close by is
-    // taken up; if it gets too far or out of sight for a moment, the focus drops.
+    // Press to fix on the foe most in front of you (within 14 m, in sight; one about to strike comes first); press again to let go. While fixed, the camera
+    // swings round behind you to keep it in view, you always face it, and W A S D close in, back off and circle. Flick the mouse or the right stick to the side
+    // for the next foe that way. If it falls, the next one close by is taken up (or the next to come, for a few seconds); too far, or out of sight for a
+    // moment, and it drops. As the phone's arena has it (Web/arena/rules.js and game.js); what's drawn on the foe is LuminarLockOn.
 
     public Transform Focus { get; private set; }
-    LuminarHealth focusHealth;
-    GameObject focusMarker;
-    float focusLostAt = -1f;
+    LuminarHealth focusHealth; LuminarLockOn lockOn;
+    float focusLostAt = -1f, focusKeep = -9f, flickBy, flickLast = -9f, flickedAt = -9f; bool stickOver;
 
     void FocusUpdate(UnityEngine.InputSystem.Keyboard k, UnityEngine.InputSystem.Mouse m, UnityEngine.InputSystem.Gamepad g)
     {
         bool press = (k != null && k.rKey.wasPressedThisFrame) || (m != null && m.middleButton.wasPressedThisFrame) || (g != null && g.leftTrigger.wasPressedThisFrame);
-        if (press) { if (Focus != null) SetFocus(null, null); else FocusBest(14f, true); }
-        if (Focus == null) return;
+        if (press) { focusKeep = -9f; if (Focus != null) SetFocus(null, null); else FocusBest(14f, true); }
+        if (Focus == null) { if (Time.time < focusKeep) FocusBest(10f, false); return; }
         bool alive = focusHealth != null && focusHealth.Alive && Focus.gameObject.activeInHierarchy;
-        if (!alive) { SetFocus(null, null); FocusBest(10f, false); return; }
+        if (!alive) { SetFocus(null, null); focusKeep = Time.time + 4f; FocusBest(10f, false); return; }
         Vector3 d = Focus.position - transform.position;
         bool seen = !Physics.Linecast(transform.position + Vector3.up * 1.2f, Focus.position + Vector3.up * 1.0f, walls, QueryTriggerInteraction.Ignore);
         if (seen) focusLostAt = -1f; else if (focusLostAt < 0f) focusLostAt = Time.time;
-        if (d.magnitude > 20f || (focusLostAt > 0f && Time.time - focusLostAt > 1.5f)) SetFocus(null, null);
-        if (focusMarker != null && Focus != null)
+        if (d.magnitude > 20f || (focusLostAt > 0f && Time.time - focusLostAt > 1.5f)) { SetFocus(null, null); return; }
+
+        // a flick to one side: the next one that way
+        int way = 0;
+        if (m != null && Cursor.lockState == CursorLockMode.Locked) { float dx = m.delta.ReadValue().x; if (Mathf.Abs(dx) > 0.5f) { if (Time.time - flickLast > 0.14f || flickBy * dx < 0f) flickBy = 0f; flickLast = Time.time; flickBy += dx; if (Mathf.Abs(flickBy) > 130f && Time.time - flickedAt > 0.32f) { way = flickBy > 0f ? 1 : -1; flickBy = 0f; } } }
+        if (g != null) { float x = g.rightStick.ReadValue().x; if (Mathf.Abs(x) > 0.7f) { if (!stickOver && Time.time - flickedAt > 0.2f) way = x > 0f ? 1 : -1; stickOver = true; } else if (Mathf.Abs(x) < 0.35f) stickOver = false; }
+        if (way != 0) { flickedAt = Time.time; FocusNext(way); }
+    }
+
+    // every foe he could fix on from where he stands
+    void Foes(float range, System.Action<Transform, LuminarHealth, float> each)
+    {
+        void Consider(Transform t, LuminarHealth h, bool threat)
         {
-            float top = Focus.localScale.y * 2.25f;
-            focusMarker.transform.SetPositionAndRotation(Focus.position + Vector3.up * (top + 0.15f * Mathf.Sin(Time.time * 4f)), Quaternion.Euler(45f, Time.time * 120f, 45f));
+            if (t == null || h == null || !h.Alive || !t.gameObject.activeInHierarchy) return; Vector3 d = t.position - transform.position; if (Mathf.Abs(d.y) > 3f) return; d.y = 0f; if (d.magnitude > range) return;
+            if (Physics.Linecast(transform.position + Vector3.up * 1.2f, t.position + Vector3.up * 1.0f, walls, QueryTriggerInteraction.Ignore)) return; each(t, h, threat ? 2.5f : 0f);
         }
+        foreach (var c in LuminarClaw.Live) if (c != null && c.Shown) Consider(c.transform, c.Health, c.Threat);
+        if (chapel != null && chapel.CanTarget && !chapel.NoFocus) Consider(chapel.Guardian, chapel.guardianHealth, false);   // (not the Dark Paladin: no fixing your eyes on it)
     }
 
     // the foe most in front of the camera, within range and in sight
     void FocusBest(float range, bool sayIfNone)
     {
-        Vector3 ahead = orbit != null ? orbit.Planar * Vector3.forward : transform.forward;
-        Transform best = null; LuminarHealth bestH = null; float bestScore = float.MaxValue;
-        void Consider(Transform t, LuminarHealth h)
-        {
-            if (t == null || h == null || !h.Alive || !t.gameObject.activeInHierarchy) return;
-            Vector3 d = t.position - transform.position;
-            if (Mathf.Abs(d.y) > 3f) return;
-            d.y = 0f;
-            float dist = d.magnitude;
-            if (dist > range) return;
-            float angle = Vector3.Angle(ahead, d);
-            if (angle > 80f && dist > 3f) return;
-            if (Physics.Linecast(transform.position + Vector3.up * 1.2f, t.position + Vector3.up * 1.0f, walls, QueryTriggerInteraction.Ignore)) return;
-            float score = dist + angle * 0.06f;
-            if (score < bestScore) { bestScore = score; best = t; bestH = h; }
-        }
-        foreach (var c in LuminarClaw.Live) if (c != null) Consider(c.transform, c.Health);
-        if (chapel != null && chapel.CanTarget && !chapel.NoFocus) Consider(chapel.Guardian, chapel.guardianHealth);   // (not the Dark Paladin: no fixing your eyes on it)
+        Vector3 ahead = orbit != null ? orbit.Planar * Vector3.forward : transform.forward; Transform best = null; LuminarHealth bestH = null; float bestScore = float.MaxValue;
+        Foes(range, (t, h, threat) => { Vector3 d = t.position - transform.position; d.y = 0f; float dist = d.magnitude, angle = Vector3.Angle(ahead, d); if (sayIfNone && angle > 80f && dist > 3f) return; float score = dist + angle * 0.056f - threat; if (score < bestScore) { bestScore = score; best = t; bestH = h; } });
         if (best == null) { if (sayIfNone) feedback = "Nothing to fix on."; return; }
         SetFocus(best, bestH);
+    }
+    // the next one that way (+1: to the right); past the last, round to the first
+    void FocusNext(int way)
+    {
+        Vector3 at = Focus.position - transform.position; at.y = 0f; Transform best = null; LuminarHealth bestH = null; float least = 999f;
+        Foes(16f, (t, h, _) => { if (t == Focus) return; Vector3 d = t.position - transform.position; d.y = 0f; float a = Vector3.SignedAngle(at, d, Vector3.up) * way; if (a <= 0f) a += 360f; if (a < least) { least = a; best = t; bestH = h; } }); if (best != null) SetFocus(best, bestH);
     }
 
     void SetFocus(Transform t, LuminarHealth h)
     {
-        Focus = t; focusHealth = h; focusLostAt = -1f;
-        if (orbit != null) orbit.focus = t;
-        if (t != null)
-        {
-            if (focusMarker == null)
-            {
-                focusMarker = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                focusMarker.name = "Focus Marker";
-                Destroy(focusMarker.GetComponent<Collider>());
-                focusMarker.transform.localScale = Vector3.one * 0.22f;
-                var sh = Shader.Find("Universal Render Pipeline/Unlit");
-                var mat = new Material(sh != null ? sh : Shader.Find("Unlit/Color")) { color = new Color(1f, 0.78f, 0.25f) };
-                if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", new Color(1f, 0.78f, 0.25f));
-                focusMarker.GetComponent<Renderer>().sharedMaterial = mat;
-            }
-            focusMarker.SetActive(true);
-            feedback = "Focused on " + t.name;
-        }
-        else if (focusMarker != null) focusMarker.SetActive(false);
+        Focus = t; focusHealth = h; focusLostAt = -1f; if (orbit != null) { orbit.focus = t; var c = t != null ? t.GetComponent<LuminarClaw>() : null; orbit.focusTall = c == null ? 0f : c.Boss != null ? 0.95f : Mathf.Max(0f, c.Tall - 1.7f); }
+        if (lockOn == null) { lockOn = GetComponent<LuminarLockOn>(); if (lockOn == null) lockOn = gameObject.AddComponent<LuminarLockOn>(); } lockOn.Fix(t); if (t == null) return;
+        LuminarHuntSound.Play("lock", 0.35f); feedback = "Focused on " + t.name;
     }
+
+    // fixed on one, he goes about it: forward is toward it, and to the side is round it, not away from it
+    Vector3 Circle(Vector2 axes, Vector3 wish)
+    {
+        if (Focus == null || orbit == null || axes.sqrMagnitude < 0.0001f) return wish; Vector3 d = Focus.position - transform.position; d.y = 0f; float l = d.magnitude; if (l < 0.05f) return wish; float yaw = orbit.Planar.eulerAngles.y, to = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; yaw += Mathf.DeltaAngle(yaw, to) * Mathf.Clamp01((l - 0.9f) / 0.8f);
+        if (axes.y < 0.5f && Mathf.Abs(axes.x) > 0.3f && axes.y > -0.4f) axes.y += Mathf.Min(0.25f, 0.4f / Mathf.Max(1f, l)) * Mathf.Abs(axes.x); axes = Vector2.ClampMagnitude(axes, 1f); return Quaternion.Euler(0f, yaw, 0f) * new Vector3(axes.x, 0f, axes.y);
+    }
+    // and slower going back than forward
+    float Footwork(Vector3 wish) { if (Focus == null || wish.sqrMagnitude < 0.01f) return 1f; float a = Vector3.Angle(transform.forward, wish); return a > 115f ? 0.78f : a > 52f ? 0.9f : 1f; }
 
     // ---------- what the skills add to a fight ----------
 

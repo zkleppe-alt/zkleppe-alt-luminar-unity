@@ -90,7 +90,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
         }
         axes = Vector2.ClampMagnitude(axes, 1f);
         if (axes.sqrMagnitude < 0.08f * 0.08f) axes = Vector2.zero;
-        Vector3 wish = (orbit == null ? Quaternion.identity : orbit.Planar) * new Vector3(axes.x, 0, axes.y);
+        Vector3 wish = (orbit == null ? Quaternion.identity : orbit.Planar) * new Vector3(axes.x, 0, axes.y); wish = Circle(axes, wish);
 
         bool wantsSprint = (k != null && k.vKey.wasPressedThisFrame) || (g != null && g.leftStickButton.wasPressedThisFrame);
         bool wantsCrouch = (k != null && k.leftCtrlKey.wasPressedThisFrame) || (g != null && g.rightStickButton.wasPressedThisFrame);
@@ -148,7 +148,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
 
         // core.js walking uses the chapel speed and actor scale; combat.js slows guard and a swing.
         float mul = Charging ? 0.45f : swingLeft > 0f ? (swingLeft > SwingTime * 0.35f ? 0.25f : 0.6f) : guarding && LuminarSkills.Sum(b => b.guardMove) <= 0f ? 0.6f : 1f;
-        mul *= LuminarMeals.Speed * (1f + LuminarSkills.Sum(b => b.moveK)); if (bowOut && Hunt.Aiming) { sprint = false; mul *= crouch ? 0.8f : 0.55f; }
+        mul *= Footwork(wish); mul *= LuminarMeals.Speed * (1f + LuminarSkills.Sum(b => b.moveK)); if (bowOut && Hunt.Aiming) { sprint = false; mul *= crouch ? 0.8f : 0.55f; }
         if (Carried != null && Carried.heavy) { sprint = false; mul *= 0.6f; jumpPressed = false; }   // a heavy load: slow, and no jumping
         Vector3 move = wish * (baseSpeed * actorPace * (crouch ? 0.45f : sprint ? 1f : 0.66f) * mul * dt);
         if (Sliding(ref move, dt)) jumpPressed = false;   // a slide carries him; no jumping out of it
@@ -335,7 +335,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
             dmg = Mathf.RoundToInt(dmg * (1f + Mark(c.Health, struck.Count) + (c.name.Contains("Warden") ? LuminarSkills.Sum(b => b.bossK) : 0f)));
             if (c.Staggered && forgeLoadout != null && forgeLoadout.Boost == "sent") dmg = Mathf.RoundToInt(dmg * 1.25f);   // Gideon's sword
             bool reel = full || blow.reel || Random.value < LuminarSkills.Sum(b => b.reelK);   // a held blow at its full; the hammerfall; the hammer's Ringing Blow
-            float heft = LuminarSwing.Of(WeaponId)?.heft ?? 0.15f, far = LuminarDemonRules.Shove(heft, power, c.Kind != null && c.Kind.red); if (!c.Blocks(transform.position)) LuminarFx.Pop(c.gameObject, dmg.ToString(), LuminarFx.Damage, true); // before it can vanish
+            float heft = LuminarSwing.Of(WeaponId)?.heft ?? 0.15f, far = LuminarDemonRules.Shove(heft, power, c.Kind != null && c.Kind.red); if (c.Boss == null && !c.Blocks(transform.position)) LuminarFx.Pop(c.gameObject, dmg.ToString(), LuminarFx.Damage, true); // before it can vanish
             var took = c.Strike(dmg, transform.position, heft, far, blow.ring || blow.spin, blow.crush, reel); if (orbit != null) orbit.Jolt(0.12f + 0.42f * heft * power / 2f); LuminarFx.Freeze(0.035f + 0.085f * heft + (blow.full > 0f ? 0.03f : 0f));
             if (took == LuminarClaw.Took.Broke) { LuminarFx.Pop(c.gameObject, "SHIELD BROKEN!", LuminarFx.Gold, false); LuminarHuntSound.Play("broken", 0.8f); continue; } if (took == LuminarClaw.Took.OnShield) { LuminarFx.Pop(c.gameObject, reel ? "guard knocked wide!" : "on the shield", reel ? LuminarFx.Gold : LuminarFx.Muted, false); LuminarHuntSound.Play("shield", 0.6f); continue; } LuminarHuntSound.Play("hit", 0.4f + 0.3f * heft);
             if (!c.Health.Alive) { anyDown = true; if (forgeLoadout != null && forgeLoadout.Boost == "mend" && Health.HP < Health.maxHP) LuminarFx.Pop(gameObject, $"+{Health.Heal(8)}", LuminarFx.Heal, false); Fed(); }   // General Aiden's

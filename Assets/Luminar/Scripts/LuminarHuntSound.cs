@@ -31,6 +31,7 @@ public static class LuminarHuntSound
             case "water": b = new Buf(0.9f); for (int i = 0; i < 9; i++) Noise(b, i * 0.07f, 1500 + (float)rnd.NextDouble() * 1500, 3f, 0.12f, 0.35f); break;
             case "dig": b = new Buf(0.8f); for (int i = 0; i < 3; i++) Noise(b, i * 0.22f, 900, 0.9f, 0.16f, 0.6f, 400); break;
             case "coin": b = new Buf(0.8f); for (int i = 0; i < 3; i++) Tone(b, i * 0.07f, new[] { 1180, 1570, 1980 }[i], new[] { 1180, 1570, 1980 }[i], 0.45f, 0.16f); break;
+            case "lock": b = new Buf(0.3f); Tone(b, 0, 660, 660, 0.09f, 0.22f); Tone(b, 0.06f, 990, 990, 0.2f, 0.2f); break;   // his eyes fix on one
             // the demons'
             case "growl": b = new Buf(0.6f); Tone(b, 0, 150, 210, 0.5f, 0.35f); Noise(b, 0, 640, 0.8f, 0.5f, 0.5f, 900); break;
             case "shout": b = new Buf(0.45f); Tone(b, 0, 150, 92, 0.35f, 0.4f); Tone(b, 0.01f, 226, 140, 0.3f, 0.2f); Noise(b, 0, 700, 1.4f, 0.3f, 0.35f, 420); break;   // a man's (the cult)

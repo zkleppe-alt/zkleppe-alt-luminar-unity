@@ -213,7 +213,7 @@ public sealed class LuminarCompanion : MonoBehaviour
         if (c != null)
         {
             dartTo = c.transform.position - (c.transform.position - knight.transform.position).normalized * 0.8f; dart = 0.55f;
-            LuminarFx.Pop(c.gameObject, dmg.ToString(), LuminarFx.Damage, false);
+            LuminarFx.Pop(c.gameObject, c.Would(dmg).ToString(), LuminarFx.Damage, false);
             c.ReceiveSword(dmg);
             if (stagger && c.Health.Alive) c.Stagger();
             return;

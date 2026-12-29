@@ -19,7 +19,9 @@ public static class LuminarDemonRules
         // the cult: men, not demons. The Thrall is quick and frail, the Raider hides behind his board, the High Priest keeps off and throws fire
         new Kind { id = "thrall", name = "Thrall", model = "cult", hp = 1.1f, r = 0.42f, tall = 2.05f, speed = 3.1f, range = 1.75f, wind = 0.60f, beats = new[] { 0.12f }, act = 0.42f, rest = 0.75f, dash = 1.0f, far = 1.75f, dmg = 0.82f, cool = 0.9f, once = true, size = 1f },
         new Kind { id = "raider", name = "Raider", model = "cult", hp = 2.4f, r = 0.5f, tall = 2.1f, speed = 2.6f, range = 2.2f, wind = 0.78f, beats = new[] { 0.14f }, act = 0.52f, rest = 0.85f, dash = 1.0f, far = 2.1f, dmg = 1.64f, poise = 0.18f, cool = 1.1f, once = true, shield = 0.6f, size = 1f },
-        new Kind { id = "priest", name = "High Priest", model = "cult", hp = 2.1f, r = 0.45f, tall = 2.25f, speed = 2.0f, range = 8.5f, keep = 6f, wind = 0.95f, beats = new[] { 0.14f }, act = 0.50f, rest = 1.0f, dmg = 1.36f, poise = 0.1f, cool = 1.4f, spit = 9.5f, size = 1f } };
+        new Kind { id = "priest", name = "High Priest", model = "cult", hp = 2.1f, r = 0.45f, tall = 2.25f, speed = 2.0f, range = 8.5f, keep = 6f, wind = 0.95f, beats = new[] { 0.14f }, act = 0.50f, rest = 1.0f, dmg = 1.36f, poise = 0.1f, cool = 1.4f, spit = 9.5f, size = 1f },
+        // the arena's guardian: how it fights is its own affair (LuminarWraith)
+        new Kind { id = "wraith", name = "Iron Wraith", model = "guardian", hp = 1f, r = 0.85f, tall = 3.3f, speed = 2.1f, range = 3.3f, wind = 0.7f, beats = new[] { 0.12f }, act = 0.34f, rest = 1.25f, far = 3.3f, dmg = 1.5f, cool = 1f, size = 1f } };
     public static Kind Of(string id) => Array.Find(Kinds, k => k.id == id) ?? Kinds[0];
 
     // how hard: their health, their blows, their warning, the rest between, how many come at once, how often one waits a beat, how often one follows on
