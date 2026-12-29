@@ -1,0 +1,28 @@
+// The cult that worships Abaddon: Thrall, Raider and High Priest. Men, sick with what they've given themselves to; so they stand, walk, strike and fall with
+// a man's own body (look.js's Knight), dressed from the artist's pieces (forge/wraps). What they do is in rules.js; this is only how it looks.
+(function () {
+  "use strict"; var F = window.FORGE, W = window.WRAPS, sin = Math.sin, cos = Math.cos, PI = Math.PI, V3 = THREE.Vector3, pool = {}, ARM = { thrall: 0, raider: 0, priest: 7 }, BUILD = { thrall: 0, raider: 1, priest: 0 };
+  function Man(scene, kind) {
+    var K = this.K = new window.AL.Knight(scene, "#5a4a3a", "#2a2018"), self = this; this.kind = kind; this.ready = false; this.scene = scene; this.show(false); W.BY[kind].build = BUILD[kind];
+    W.load(kind, function (ok) { if (!ok) return; if (window.SOFT) window.SOFT.tall(K.man, 1.17); K.dye = [window.JOUST.CLOTHS[0].a, window.JOUST.CLOTHS[0].b]; K.clothe(W.BY[kind]); K.take(ARM[kind], 0, 5); W.gear(K, kind); self.ready = true; });
+    this.ring = new THREE.Mesh(new THREE.RingGeometry(0.93, 1, 40).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd860, transparent: true, opacity: 0, depthWrite: false, fog: false })); scene.add(this.ring);
+  }
+  Man.prototype.show = function (on) { var K = this.K; [K.man.root, K.g, K.hang, K.blob].forEach(function (o) { if (o) o.visible = on; }); if (K.S) K.S.visible = false; };
+  function Cultist(scene, f) { var L = pool[f.k] = pool[f.k] || [], m = L.filter(function (q) { return !q.used; })[0]; if (!m) { m = new Man(scene, f.k); L.push(m); } m.used = true; this.m = m; this.f = f; this.n = 0; this.lay = 0; this.b = null; this.was = ""; m.K.up(); m.K.put = 0; m.K.pts.length = 0; this.me = { x: f.x, z: f.z, yaw: f.yaw, v: 0, mx: 0, mz: 0, hp: 100, blow: null, guard: false, near: true, stun: 0, roll: null, nock: 0, draw: null }; }
+  Cultist.prototype.tick = function (dt, marks) {
+    var f = this.f, q = f.q, m = this.m, K = m.K, me = this.me, dead = f.st === "dead", b = this.b, beat = q.beats[0], wd = f.wind || q.wind; m.show(m.ready); if (!m.ready) return;
+    // the rules' warning and blow, played as one swing of his arm: it goes back slowly, and lands when they say it lands
+    if (f.st === "wind" && (this.was !== "wind" || f.t < this.ft)) { var i = ARM[m.kind]; b = this.b = { k: Object.assign({ kind: F.KINDS[i].id }, F.blow(i, this.n++ % F.count(i))), t: 0, hit: false }; }
+    if (b) { if (f.st === "wind") b.t = b.k.hit * 0.62 * Math.min(1, f.t / wd); else if (f.st === "act") b.t = f.t < beat ? b.k.hit * (0.62 + 0.38 * f.t / beat) : b.k.hit + (f.t - beat) * 1.1; else b.t += dt; b.hit = b.t >= b.k.hit; if (b.t >= b.k.swing || dead || f.st === "reel") b = this.b = null; } this.was = f.st; this.ft = f.t;
+    var l = Math.sqrt((f.ux || 0) * (f.ux || 0) + (f.uz || 0) * (f.uz || 0)); me.x = f.x; me.z = f.z; me.yaw = f.yaw; me.v = f.v || 0; me.mx = l > 0.1 ? f.ux / l : 0; me.mz = l > 0.1 ? f.uz / l : 0; me.blow = b; me.hp = dead ? 0 : 100; me.stun = f.st === "reel" && !f.fell ? 0.3 : 0; me.guard = !dead && f.sh > 0 && (f.st === "come" || f.st === "flinch");
+    if (dead && !K.man.F) K.fall(f.from || f.yaw + PI);
+    K.tick(dt, this.T = (this.T || f.id) + dt, me, !!F.KINDS[ARM[m.kind]].two); if (K.S) K.S.visible = false; var r = K.man.root;
+    this.lay += ((f.fell ? 1 : 0) - this.lay) * Math.min(1, dt * (f.fell ? 11 : 7)); if (!dead) { var rock = Math.max(this.lay * 1.42, f.hurt > 0 ? 0.30 * f.hurt / 0.32 : 0), rel = (f.from || 0) - f.yaw; if (rock > 0.01) { r.rotation.order = "YXZ"; r.rotation.x = rock * cos(rel); r.rotation.z = -rock * sin(rel); r.position.y = (f.y || 0) + 0.16 * this.lay; } else { r.rotation.x = r.rotation.z = 0; } } else if (f.t > 1.4) { r.position.y -= (f.t - 1.4) * 0.8; K.g.visible = K.blob.visible = false; }
+    var w = f.st === "wind" ? f.t / (wd + beat) : f.st === "act" && f.t < beat ? (wd + f.t) / (wd + beat) : -1; m.ring.material.opacity = marks && w >= 0 ? 0.25 + 0.7 * w : 0; m.ring.position.set(f.x, 0.06, f.z); m.ring.scale.setScalar(q.r + 0.25 + (1 - Math.max(0, w)) * 1.5); };
+  Cultist.prototype.gone = function () { this.m.used = false; this.m.ring.material.opacity = 0; this.m.K.up(); this.m.show(false); };
+  // their colours, hung about the ring, and their mark painted on the stones, for the fights that are theirs
+  var signs = null; Cultist.hang = function (scene, on) { if (!on) { if (signs) signs.visible = false; return; } if (!signs) { signs = new THREE.Group(); scene.add(signs); var L = new THREE.TextureLoader(), t = L.load(window.CULTMARK.banner), g = new THREE.PlaneGeometry(1.9, 1.96, 8, 10), p = g.attributes.position, wood = new THREE.MeshLambertMaterial({ color: 0x33231a }); for (var i = 0; i < p.count; i++) p.setZ(i, 0.10 * sin(p.getX(i) * 4.4) * (0.98 - p.getY(i)) * 0.5); g.computeVertexNormals();
+      [-0.62, 0.62, 2.2, -2.2].forEach(function (a) { var b = new THREE.Group(); b.position.set(sin(a) * 11.0, 0, cos(a) * 11.0); b.rotation.y = a + PI; var m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide })); m.position.set(0, 2.55, 0.06); b.add(m); var bar = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 2.2, 7).rotateZ(PI / 2), wood); bar.position.y = 3.55; b.add(bar); [-0.98, 0.98].forEach(function (x) { var q = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 3.75, 7), wood); q.position.set(x, 1.87, 0); b.add(q); }); signs.add(b); });
+      var mk = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 5.4).rotateX(-PI / 2).rotateY(PI), new THREE.MeshBasicMaterial({ map: L.load(window.CULTMARK.blood), transparent: true, opacity: 0.85, depthWrite: false })); mk.position.y = 0.045; signs.add(mk); } signs.visible = true; };
+  window.CULTIST = Cultist;
+})();

@@ -18,13 +18,20 @@
     ogre: { name: "Ogre", model: "brute", hp: 330, r: 0.85, speed: 1.7, range: 2.6, wind: 1.05, beats: [0.14], act: 0.55, rest: 1.35, dash: 0.6, far: 2.7, dmg: 36, poise: 48, cool: 1.0, red: 1 } };
   // fly: it keeps to the air, out of a blade's reach, and comes down to strike; an arrow brings it down
   KIND.harrier = { name: "Harrier", model: "claw", hp: 64, r: 0.42, speed: 3.4, range: 5.6, wind: 0.85, beats: [0.32], act: 0.5, rest: 1.15, dash: 5.4, far: 1.5, dmg: 13, poise: 0, cool: 1.5, once: 1, fly: 2.9 };
-  var HIGH = { raker: 1.75, hound: 1.2, warder: 1.75, gorger: 1.15, ogre: 2.3, wraith: 3.3, harrier: 1.6 }; function up(f) { return f.y > 1.3; }
+  // the cult: men, not demons. The Thrall is quick and frail, the Raider hides behind his board, the High Priest keeps off and throws fire
+  KIND.thrall = { name: "Thrall", model: "cult", cult: 1, hp: 62, r: 0.42, speed: 3.1, range: 1.75, wind: 0.60, beats: [0.12], act: 0.42, rest: 0.75, dash: 1.0, far: 1.75, dmg: 9, poise: 0, cool: 0.9, once: 1 };
+  KIND.raider = { name: "Raider", model: "cult", cult: 1, hp: 135, r: 0.5, speed: 2.6, range: 2.2, wind: 0.78, beats: [0.14], act: 0.52, rest: 0.85, dash: 1.0, far: 2.1, dmg: 18, poise: 24, cool: 1.1, once: 1, shield: 80 };
+  KIND.priest = { name: "High Priest", model: "cult", cult: 1, hp: 120, r: 0.45, speed: 2.0, range: 8.5, keep: 6, wind: 0.95, beats: [0.14], act: 0.50, rest: 1.0, dash: 0, far: 0, dmg: 15, poise: 12, cool: 1.4, spit: 9.5 };
+  var HIGH = { thrall: 2.1, raider: 2.15, priest: 2.3, raker: 1.75, hound: 1.2, warder: 1.75, gorger: 1.15, ogre: 2.3, wraith: 3.3, harrier: 1.6 }; function up(f) { return f.y > 1.3; }
   var FIGHTS = [
     { id: "raker", name: "One Raker", note: "Learn its two rakes. Guard them, or guard just as they land and it reels.", waves: [["raker"]] },
     { id: "shield", name: "The Shield-bearer", note: "Nothing gets past his shield from the front. Break it, go round it, or make him drop it.", waves: [["warder"]] },
     { id: "pack", name: "The Pack", note: "Three Hounds. They circle, then they leap.", waves: [["hound", "hound", "hound"]] },
     { id: "ogre", name: "The Ogre", note: "When the ring's red, don't guard. Roll.", waves: [["ogre"]] },
     { id: "wings", name: "The Harriers", note: "They keep to the air and drop on you. Shoot them down, or meet them as they land.", waves: [["harrier"], ["harrier", "harrier"], ["harrier", "harrier", "raker"]] },
+    { id: "thralls", cult: 1, name: "Thralls of the Cult", note: "Men who gave themselves to Abaddon, and it shows. Quick, frail, and never alone.", waves: [["thrall", "thrall"], ["thrall", "thrall", "thrall"]] },
+    { id: "raiders", cult: 1, name: "The Raiding Party", note: "A Raider behind his board, and Thralls to keep you busy.", waves: [["raider"], ["raider", "thrall", "thrall"]] },
+    { id: "priest", cult: 1, name: "The High Priest", note: "He keeps his distance and throws fire. His men keep you from him.", waves: [["thrall", "thrall", "raider"], ["priest", "raider"]] },
     { id: "all", name: "The Gauntlet", note: "Five waves, everything they have.", waves: [["raker", "raker"], ["hound", "hound", "hound"], ["warder", "raker"], ["gorger", "gorger", "hound"], ["ogre", "warder"]] }];
 
   // how hard: their health, their blows, their warning, their rest between blows, how many come at once, how often one waits a beat before it falls
