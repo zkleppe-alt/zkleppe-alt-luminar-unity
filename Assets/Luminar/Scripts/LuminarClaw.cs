@@ -3,7 +3,7 @@ using UnityEngine;
 
 // A demon: any of the kinds in LuminarDemonRules, as the phone's arena has them (Web/arena/rules.js). It comes on, circles till it's its turn, gives
 // its warning, strikes, and rests. It can be blocked, parried and rolled from; a blow drives it back, and a heavy one throws it. What it looks like
-// is LuminarDemon, which it puts on itself when the game starts, in place of the capsule the scene was built with.
+// is LuminarDemon (or, for the men of the cult, LuminarCultist), which it puts on itself when the game starts, in place of the capsule the scene was built with.
 [RequireComponent(typeof(CharacterController), typeof(LuminarHealth))]
 [DefaultExecutionOrder(20)]
 public sealed class LuminarClaw : MonoBehaviour
@@ -42,7 +42,7 @@ public sealed class LuminarClaw : MonoBehaviour
     static LuminarDemonRules.Level H => LuminarDemonRules.Levels[Hard];
 
     enum Phase { Come, Wind, Act, Rest, Flinch, Reel }
-    LuminarDemonRules.Kind K; Phase phase; CharacterController motor; LuminarDemon look; MaterialPropertyBlock tint; float hardHp = 1f;
+    LuminarDemonRules.Kind K; Phase phase; CharacterController motor; LuminarFoe look; MaterialPropertyBlock tint; float hardHp = 1f;
     float t, cool, warn, last, guard, hurt, side = 1f, vy, speed, lay, seenAt = -9f; int sore; bool mad, hit, twice, thrown, walled, woken; Vector3 shove, struck = Vector3.back;
     static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
     const float Aggro = 8f, Lose = 13f, Gravity = 17f * LuminarScale.Tile;
@@ -58,7 +58,7 @@ public sealed class LuminarClaw : MonoBehaviour
     void Dress()
     {
         int tone = name.Contains("Shade") ? 0x6a4a86 : name.Contains("Cinder") || name.Contains("Charred") || name.Contains("Ash ") ? 0xc09a86 : name.Contains("Frost") ? 0xa8c4e0 : name.Contains("Drowned") || name.Contains("Void") ? 0x8fb0b8 : K.id == "warder" ? 0xb4bfe0 : 0xffffff;
-        float own = Mathf.Max(0.01f, transform.localScale.x); look = LuminarDemon.Make(transform, K, demonLevel, tone, own > 1.2f ? 1.3f : 1f); if (look == null) return; look.watch = player != null ? player.transform : null;
+        float own = Mathf.Max(0.01f, transform.localScale.x); look = K.model == "cult" ? LuminarCultist.Make(transform, K) : (LuminarFoe)LuminarDemon.Make(transform, K, demonLevel, tone, own > 1.2f ? 1.3f : 1f); if (look == null) return; look.watch = player != null ? player.transform : null;
         foreach (var r in GetComponentsInChildren<Renderer>(true)) if (!r.transform.IsChildOf(look.transform) && r.name != "Warning") r.enabled = false;   // the capsule, its nose
     }
     void OnEnable() { live.Add(this); if (K != null && look == null && t > 0f) Dress(); To(Phase.Come); shove = Vector3.zero; thrown = false; lay = 0f; }
@@ -103,13 +103,13 @@ public sealed class LuminarClaw : MonoBehaviour
     // one of its blows falls
     void Beat(Vector3 n, float gap, bool see)
     {
-        int raw = Mathf.RoundToInt(LuminarDemonRules.Damage(K, demonLevel, H) - player.defense * 0.5f), dmg = Mathf.Max(1, raw); if (K.spit > 0f) { LuminarSpit.Throw(this, player, transform.position + Vector3.up * 0.75f + transform.forward * 0.7f, n, K.spit, dmg, walls); LuminarHuntSound.Play("spit", 0.5f); return; }
+        int raw = Mathf.RoundToInt(LuminarDemonRules.Damage(K, demonLevel, H) - player.defense * 0.5f), dmg = Mathf.Max(1, raw); if (K.spit > 0f) { LuminarSpit.Throw(this, player, transform.position + Vector3.up * (K.model == "cult" ? 1.45f : 0.75f) + transform.forward * 0.7f, n, K.spit, dmg, walls); LuminarHuntSound.Play("spit", 0.5f); return; }
         if (K.red) LuminarFx.Quake(transform, 2.2f, 0f, false); float far = K.far + 0.25f + (transform.localScale.x > 1.2f ? 0.6f : 0f); if (!see || gap > far || (gap > 0.05f && Vector3.Angle(transform.forward, n) > 72f)) return;
         var r = player.ReceiveStrike(dmg, K.red); if (r != LuminarKnight.DefenseResult.Miss) { hit = true; player.Shoved(n, K.red ? 6f : r == LuminarKnight.DefenseResult.Hit ? 3.6f : r == LuminarKnight.DefenseResult.Block ? 2.4f : 0f); }
         if (r == LuminarKnight.DefenseResult.Parry) Parried(n);
     }
     public void Parried(Vector3 n) { shove = -n * 3f; struck = -n; twice = mad = false; sore = 0; To(Phase.Reel, 1.45f * (1f + LuminarSkills.Sum(b => b.staggerK))); }   // + Off Balance, Relentless
-    void Warn(float much) { To(Phase.Wind); warn = K.wind * H.wind * much + (Random.value < H.wait ? Random.Range(0.22f, 0.42f) : 0f); LuminarHuntSound.Play(K.red ? "roar" : "growl", 0.35f); }
+    void Warn(float much) { To(Phase.Wind); warn = K.wind * H.wind * much + (Random.value < H.wait ? Random.Range(0.22f, 0.42f) : 0f); LuminarHuntSound.Play(K.red ? "roar" : K.model == "cult" ? "shout" : "growl", 0.35f); }
 
     void Move(Vector3 go, float dt)
     {
@@ -168,11 +168,11 @@ public sealed class LuminarClaw : MonoBehaviour
 // What the Gorger spits. It can be blocked, rolled from, or parried back at it.
 public sealed class LuminarSpit : MonoBehaviour
 {
-    LuminarClaw from; LuminarKnight at; Vector3 way; float speed, t; int dmg; LayerMask walls; bool back;
+    LuminarClaw from; LuminarKnight at; Vector3 way; float speed, t; int dmg; LayerMask walls; bool back, fire;
     public static void Throw(LuminarClaw from, LuminarKnight at, Vector3 where, Vector3 way, float speed, int dmg, LayerMask walls)
     {
-        var g = GameObject.CreatePrimitive(PrimitiveType.Sphere); g.name = "Spit"; Destroy(g.GetComponent<Collider>()); g.transform.position = where; g.transform.localScale = Vector3.one * 0.32f; g.GetComponent<Renderer>().sharedMaterial = LuminarFx.Glow(new Color(0.66f, 1f, 0.35f));
-        var s = g.AddComponent<LuminarSpit>(); s.from = from; s.at = at; Vector3 to = at.transform.position + Vector3.up * 0.95f - where; s.way = to.sqrMagnitude > 0.01f ? to.normalized : way; s.speed = speed; s.dmg = dmg; s.walls = walls;
+        var g = GameObject.CreatePrimitive(PrimitiveType.Sphere); g.name = "Spit"; Destroy(g.GetComponent<Collider>()); g.transform.position = where; g.transform.localScale = Vector3.one * 0.32f; bool fire = from != null && from.Kind != null && from.Kind.model == "cult"; g.GetComponent<Renderer>().sharedMaterial = LuminarFx.Glow(fire ? new Color(1f, 0.35f, 0.16f) : new Color(0.66f, 1f, 0.35f));
+        var s = g.AddComponent<LuminarSpit>(); s.from = from; s.at = at; Vector3 to = at.transform.position + Vector3.up * 0.95f - where; s.way = to.sqrMagnitude > 0.01f ? to.normalized : way; s.speed = speed; s.dmg = dmg; s.walls = walls; s.fire = fire;
     }
     void Update()
     {
@@ -181,5 +181,5 @@ public sealed class LuminarSpit : MonoBehaviour
         if (at == null || !at.Health.Alive) return; Vector3 d = at.transform.position + Vector3.up * 0.95f - q; if (new Vector2(d.x, d.z).magnitude > 0.6f || Mathf.Abs(d.y) > 1f) return;
         var r = at.ReceiveStrike(dmg); if (r == LuminarKnight.DefenseResult.Miss) return; if (r == LuminarKnight.DefenseResult.Parry) { back = true; t = 0f; speed *= 1.6f; way = from != null && from.isActiveAndEnabled ? (from.transform.position + Vector3.up * 0.7f - q).normalized : -way; return; } Splash();
     }
-    void Splash() { for (int i = 0; i < 8; i++) LuminarFx.Splinter(transform.position, 0x8fe04a); LuminarHuntSound.Play("water", 0.25f); Destroy(gameObject); }
+    void Splash() { for (int i = 0; i < 8; i++) LuminarFx.Splinter(transform.position, fire ? 0xff6a2a : 0x8fe04a); LuminarHuntSound.Play(fire ? "earth" : "water", 0.25f); Destroy(gameObject); }
 }

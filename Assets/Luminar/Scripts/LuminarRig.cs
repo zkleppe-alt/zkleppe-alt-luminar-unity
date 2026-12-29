@@ -36,7 +36,7 @@ public sealed class LuminarRig : MonoBehaviour
         knight = GetComponent<LuminarKnight>();
         bones = new[] { spine, chest, neck, head, armL, armR, foreL, foreR, handL, handR, thighL, thighR, shinL, shinR, footL, footR, cape, cape2 };
         cur = new Vector3[(int)B.Count]; tgt = new Vector3[(int)B.Count];
-        if (hips != null) { hipsRest = hipsPos = hipsPosTgt = hips.localPosition; hipHeight = hipsRest.y; }
+        if (hips != null && legs == null) { hipsRest = hipsPos = hipsPosTgt = hips.localPosition; hipHeight = hipsRest.y; }
         lastPos = transform.position;
         sway = Random.value * 10f;
     }
@@ -142,6 +142,14 @@ public sealed class LuminarRig : MonoBehaviour
         }
     }
 
+    // longer (or shorter) in the leg than he was built: k times, so his hips stand that much higher (LuminarSuit)
+    public float Lift { get; private set; } float leg = 1f; Vector3[] legs;
+    public void Lengthen(float k, float lift)
+    {
+        if (hips == null || shinL == null || footL == null) return; if (legs == null) legs = new[] { shinL.localPosition, footL.localPosition, shinR.localPosition, footR.localPosition, bones == null ? hips.localPosition : hipsRest };
+        shinL.localPosition = legs[0] * k; footL.localPosition = legs[1] * k; shinR.localPosition = legs[2] * k; footR.localPosition = legs[3] * k; float was = Lift; Lift = lift; leg = k; hipsRest = legs[4] + new Vector3(0f, lift, 0f); hipHeight = hipsRest.y; hipsPos.y += lift - was; if (bones == null) { hips.localPosition = hipsRest; hipsPos = hipsRest; }
+    }
+
     public float HipDrop => hips == null ? 0f : hips.localPosition.y - hipsRest.y;
     public Vector3 Nock { get; private set; }   // where his right hand draws to (LuminarGrip)
 
@@ -231,7 +239,7 @@ public sealed class LuminarRig : MonoBehaviour
         float a = 0f;
         if (speed > 0.15f) { phase = (phase + speed * dt / 0.9f) % 1f; a = phase * Mathf.PI * 2f; }
         float s = speed > 0.15f ? Mathf.Sin(a) : 0f, c = speed > 0.15f ? Mathf.Cos(a) : 0f;
-        hipsPosTgt = hipsRest + new Vector3(0, -0.4f, 0);
+        hipsPosTgt = hipsRest + new Vector3(0, -0.4f * leg, 0);
         Set(B.Spine, 22f); Set(B.Head, -18f);
         Set(B.ThighL, -62f - 18f * s); Set(B.ThighR, -62f + 18f * s);
         Set(B.ShinL, 100f + 15f * Mathf.Max(0f, c)); Set(B.ShinR, 100f + 15f * Mathf.Max(0f, -c));
@@ -242,7 +250,7 @@ public sealed class LuminarRig : MonoBehaviour
 
     void SlidePose()
     {
-        hipsPosTgt = hipsRest + new Vector3(0, -0.58f, 0);
+        hipsPosTgt = hipsRest + new Vector3(0, -0.58f * leg, 0);
         hipsRotTgt = Quaternion.Euler(-28f, 0, 0);
         Set(B.ThighL, -78f); Set(B.ShinL, 4f); Set(B.FootL, 10f);
         Set(B.ThighR, -10f, 0f, 10f); Set(B.ShinR, 120f);
@@ -253,7 +261,7 @@ public sealed class LuminarRig : MonoBehaviour
     void RollPose(float u)
     {
         float e = u * u * (3f - 2f * u);
-        hipsPosTgt = hipsRest + new Vector3(0, -0.45f, 0);
+        hipsPosTgt = hipsRest + new Vector3(0, -0.45f * leg, 0);
         hipsRotTgt = Quaternion.Euler(360f * e, 0, 0);
         float tuck = Mathf.Sin(Mathf.PI * u);
         Set(B.ThighL, -110f * tuck); Set(B.ThighR, -110f * tuck);
@@ -277,6 +285,7 @@ public sealed class LuminarRig : MonoBehaviour
     void HangPose(float speed)
     {
         float s = Mathf.Sin(t * 9f) * Mathf.Clamp01(speed / 1.2f);   // hand over hand along the ledge
+        hipsPosTgt = hipsRest - new Vector3(0, Lift, 0);            // his hands on the ledge, however long his legs
         Set(B.ArmL, -176f, 0f, 8f + 10f * s); Set(B.ArmR, -176f, 0f, -8f + 10f * s);
         Set(B.ForeL, -6f); Set(B.ForeR, -6f);
         Set(B.HandL, -10f); Set(B.HandR, -10f);
@@ -497,7 +506,7 @@ public sealed class LuminarRig : MonoBehaviour
                 Set(B.ForeL, -20f); Set(B.ForeR, -20f); Set(B.Head, -18f);
                 break;
             default:   // down on one knee, reaching to the ground
-                hipsPosTgt = hipsRest + new Vector3(0, -0.45f, 0);
+                hipsPosTgt = hipsRest + new Vector3(0, -0.45f * leg, 0);
                 Set(B.ThighL, -85f); Set(B.ShinL, 95f); Set(B.ThighR, -15f); Set(B.ShinR, 105f); Set(B.FootR, 45f);
                 Set(B.Spine, 32f); Set(B.Head, 18f);
                 Set(B.ArmR, -55f + 14f * s, 0f, -6f); Set(B.ForeR, -25f);

@@ -144,11 +144,19 @@ public sealed class LuminarMenu : MonoBehaviour
             "“Finally, my brethren, be strong in the Lord, and in the power of his might. Put on the whole armour of God.” (Ephesians 6:10–11)", small);
     }
 
+    // how his armor looks (LuminarSuits): only the look, whatever he wears underneath it
+    void Suit(Rect r)
+    {
+        var all = LuminarSuits.List; int i = System.Array.FindIndex(all, s => s.key == LuminarSuit.Worn), n = all.Length + 1; if (i < 0) i = all.Length; int go = 0;
+        if (GUI.Button(new Rect(r.x, r.y, 40, r.height), "<", button)) go = n - 1; if (GUI.Button(new Rect(r.xMax - 40, r.y, 40, r.height), ">", button)) go = 1;
+        GUI.Label(new Rect(r.x + 52, r.y + 4, r.width - 104, r.height), "Look  ·  " + LuminarSuits.Name(LuminarSuit.Worn), small); if (go > 0) { i = (i + go) % n; LuminarSuit.Worn = i < all.Length ? all[i].key : ""; note = $"{LuminarSuits.Name(LuminarSuit.Worn)}. Only the look changes."; }
+    }
+
     void Gear(Rect b)
     {
         // what is worn in each slot; click another piece you own to put it on instead (bought at the shops and forges, or a general's gift)
         float y = b.y;
-        GUI.Label(new Rect(b.x, y, b.width, 30), $"Attack {knight.attack}  ·  Defence {knight.defense}  ·  Health {knight.Health.maxHP}  ·  click a piece to wear it", small); y += 34;
+        GUI.Label(new Rect(b.x, y, b.width, 30), $"Attack {knight.attack}  ·  Defence {knight.defense}  ·  Health {knight.Health.maxHP}  ·  click a piece to wear it", small); Suit(new Rect(b.xMax - 430, y - 2, 430, 32)); y += 34;
         foreach (string slot in LuminarGear.Slots)
         {
             var worn = LuminarGear.Get(LuminarGear.Worn(slot) ?? "");

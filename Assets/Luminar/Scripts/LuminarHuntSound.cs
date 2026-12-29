@@ -33,6 +33,7 @@ public static class LuminarHuntSound
             case "coin": b = new Buf(0.8f); for (int i = 0; i < 3; i++) Tone(b, i * 0.07f, new[] { 1180, 1570, 1980 }[i], new[] { 1180, 1570, 1980 }[i], 0.45f, 0.16f); break;
             // the demons'
             case "growl": b = new Buf(0.6f); Tone(b, 0, 150, 210, 0.5f, 0.35f); Noise(b, 0, 640, 0.8f, 0.5f, 0.5f, 900); break;
+            case "shout": b = new Buf(0.45f); Tone(b, 0, 150, 92, 0.35f, 0.4f); Tone(b, 0.01f, 226, 140, 0.3f, 0.2f); Noise(b, 0, 700, 1.4f, 0.3f, 0.35f, 420); break;   // a man's (the cult)
             case "roar": b = new Buf(1.2f); Tone(b, 0, 62, 92, 1.1f, 0.7f); Tone(b, 0.03f, 71, 84, 1.0f, 0.4f); Noise(b, 0, 300, 0.7f, 1.0f, 0.8f, 420); break;
             case "die": b = new Buf(1f); Tone(b, 0, 210, 60, 0.9f, 0.45f); Noise(b, 0, 900, 0.8f, 0.8f, 0.5f, 240); break;
             case "spit": b = new Buf(0.4f); Noise(b, 0, 500, 1.4f, 0.28f, 0.8f, 1400); break;

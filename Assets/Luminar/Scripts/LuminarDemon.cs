@@ -7,7 +7,14 @@ using UnityEngine;
 // What a demon looks like and how it moves: the browser game's own four (3dlumi's demons2.js: the Raker, the Hound, the Ogre, the Gorger), on their
 // joints, from Resources/Demons/demons.bytes (Tools/art/demons.js). Nothing is baked: every frame the joints go back to rest and the pose of the
 // moment is laid over it, from what LuminarClaw says it is doing, so what you read in its body is exactly when the blow comes.
-public sealed class LuminarDemon : MonoBehaviour
+// what any foe's body is told by the fight (LuminarClaw sets these every frame), and the ring on the ground that warns of its blow
+public abstract class LuminarFoe : MonoBehaviour
+{
+    [NonSerialized] public float wind = -1f, blow = -1f, hurt, lay, speed, guard, mark = -1f; [NonSerialized] public bool open, reel, dead, mad, shielded; [NonSerialized] public Vector3 struck = Vector3.back; [NonSerialized] public Transform watch;
+    public abstract void Fall(Vector3 how); public virtual void Break() { shielded = false; }
+}
+
+public sealed class LuminarDemon : LuminarFoe
 {
     sealed class Hide { public Mesh mesh; public string[] joints; public int[] parent; public Vector3[] at; public Vector3 head; public (Vector3 p, float r, int j)[] eyes; public (Vector3 p, float r, int c, int j)[] glows; public (Vector3 p, float len, int c, int j)[] drips; public bool wings; public float wy, wz, ws; public int wj; }
     static Dictionary<string, Hide> hides; static Mesh ball, wingMesh, board; static readonly Dictionary<int, Material> plain = new Dictionary<int, Material>(), skins = new Dictionary<int, Material>(); static Sprite ringSprite;
@@ -43,11 +50,9 @@ public sealed class LuminarDemon : MonoBehaviour
     }
     static Material Plain(int c) { if (plain.TryGetValue(c, out var m) && m != null) return m; var s = Shader.Find("Universal Render Pipeline/Unlit"); if (s == null) s = Shader.Find("Unlit/Color"); var col = new Color((c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f); m = new Material(s) { color = col }; if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", col); return plain[c] = m; }
     static Material Skin(int tint) { if (skins.TryGetValue(tint, out var m) && m != null) return m; var c = new Color((tint >> 16 & 255) / 255f, (tint >> 8 & 255) / 255f, (tint & 255) / 255f); m = new Material(LuminarHuntArt.Painted) { color = c }; if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c); m.EnableKeyword("_EMISSION"); if (m.HasProperty(Emission)) m.SetColor(Emission, Color.black); return skins[tint] = m; }
-    static Sprite Ring { get { if (ringSprite != null) return ringSprite; var tx = new Texture2D(128, 128, TextureFormat.RGBA32, false); for (int y = 0; y < 128; y++) for (int x = 0; x < 128; x++) { float d = new Vector2(x - 63.5f, y - 63.5f).magnitude / 63.5f; tx.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01(1f - Mathf.Abs(d - 0.95f) / 0.045f))); } tx.Apply(false); return ringSprite = Sprite.Create(tx, new Rect(0, 0, 128, 128), new Vector2(0.5f, 0.5f), 64f); } }   // two across, so a scale is a radius
+    public static Sprite Ring { get { if (ringSprite != null) return ringSprite; var tx = new Texture2D(128, 128, TextureFormat.RGBA32, false); for (int y = 0; y < 128; y++) for (int x = 0; x < 128; x++) { float d = new Vector2(x - 63.5f, y - 63.5f).magnitude / 63.5f; tx.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01(1f - Mathf.Abs(d - 0.95f) / 0.045f))); } tx.Apply(false); return ringSprite = Sprite.Create(tx, new Rect(0, 0, 128, 128), new Vector2(0.5f, 0.5f), 64f); } }   // two across, so a scale is a radius
 
     // ---------- one of them ----------
-    // what the fight says it is doing (LuminarClaw sets these every frame)
-    [NonSerialized] public float wind = -1f, blow = -1f, hurt, lay, speed, guard, mark = -1f; [NonSerialized] public bool open, reel, dead, mad, shielded; [NonSerialized] public Vector3 struck = Vector3.back; [NonSerialized] public Transform watch;
     Hide h; string kind; LuminarDemonRules.Kind k; Transform rig, shield, ring; Transform[] bones; readonly Dictionary<string, Transform> by = new Dictionary<string, Transform>(); readonly List<Transform> eyes = new List<Transform>(), drips = new List<Transform>(); SkinnedMeshRenderer skin; SpriteRenderer ringR; MaterialPropertyBlock block; float flash = -1f, size;
     float t, ph, sp, blink, shut, look, dying, hop, up = 1f, gone = -1f; Vector3 fling;
 
@@ -72,8 +77,8 @@ public sealed class LuminarDemon : MonoBehaviour
     }
 
     // it's dead: it comes away from what it was, falls where the blow sent it, and sinks into the ground
-    public void Fall(Vector3 how) { dead = true; wind = blow = mark = -1f; open = reel = false; fling = how; gone = 0f; if (ring != null) Destroy(ring.gameObject); ring = null; transform.SetParent(null, true); if (shield != null) shield.gameObject.SetActive(false); }
-    public void Break() { if (shield == null) return; for (int i = 0; i < 9; i++) LuminarFx.Splinter(shield.position, i % 3 == 0 ? 0x3c3a40 : 0x5a3f28); shielded = false; }
+    public override void Fall(Vector3 how) { dead = true; wind = blow = mark = -1f; open = reel = false; fling = how; gone = 0f; if (ring != null) Destroy(ring.gameObject); ring = null; transform.SetParent(null, true); if (shield != null) shield.gameObject.SetActive(false); }
+    public override void Break() { if (shield == null) return; for (int i = 0; i < 9; i++) LuminarFx.Splinter(shield.position, i % 3 == 0 ? 0x3c3a40 : 0x5a3f28); shielded = false; }
 
     // turn a joint, in the browser's own sense (radians; its x runs the other way, so y and z turn back)
     void R(string n, float x, float y = 0f, float z = 0f) { if (by.TryGetValue(n, out var b)) b.localRotation *= Quaternion.AngleAxis(x * Mathf.Rad2Deg, Vector3.right) * Quaternion.AngleAxis(-y * Mathf.Rad2Deg, Vector3.up) * Quaternion.AngleAxis(-z * Mathf.Rad2Deg, Vector3.forward); }

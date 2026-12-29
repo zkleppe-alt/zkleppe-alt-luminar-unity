@@ -45,7 +45,7 @@ public sealed class LuminarGrip : MonoBehaviour
         else Ease(home, 1f - Mathf.Exp(-(12f - 6f * h) * dt));
         timeWas = u; turnOn = Vector3.Lerp(turnOn, turn, 1f - Mathf.Exp(-14f * dt));
 
-        Vector3 d0 = new Vector3(grip[3], grip[4], grip[5]), e0 = Vector3.Cross(turnOn, d0); if (e0.sqrMagnitude < 0.0001f) e0 = Vector3.forward; Vector3 d = W(d0.x, d0.y, d0.z).normalized, e = W(e0.x, e0.y, e0.z).normalized, g = transform.TransformPoint(turned * new Vector3(-grip[0], grip[1] + rig.HipDrop * 0.6f, grip[2]));
+        Vector3 d0 = new Vector3(grip[3], grip[4], grip[5]), e0 = Vector3.Cross(turnOn, d0); if (e0.sqrMagnitude < 0.0001f) e0 = Vector3.forward; Vector3 d = W(d0.x, d0.y, d0.z).normalized, e = W(e0.x, e0.y, e0.z).normalized, g = transform.TransformPoint(turned * new Vector3(-grip[0], grip[1] + rig.Lift + rig.HipDrop * 0.6f, grip[2]));
         Vector3 poleR = W(-0.62f, -0.72f, -0.25f + 0.9f * Mathf.Clamp01((grip[0] + 0.28f) / 0.3f)), poleL = W(0.62f, -0.6f, -0.25f + Mathf.Clamp01((0.3f - grip[0] - grip[3] * grip[6]) / 0.3f));
         for (int n = 0; n < 4; n++)
         {

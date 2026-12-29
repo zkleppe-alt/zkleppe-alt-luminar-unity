@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 // the world, and it has no save of its own.
 public static partial class LuminarSceneBuilder
 {
-    [MenuItem("Luminar/34. Build the Forge Test (an anvil, a straw man, three demons)", priority = 34)]
+    [MenuItem("Luminar/34. Build the Forge Test (an anvil, a straw man, demons, the cult, Sir Joshua)", priority = 34)]
     public static void BuildForgeTest()
     {
         if (!TmpReady()) return;
@@ -27,13 +27,18 @@ public static partial class LuminarSceneBuilder
 
         LuminarKnight knight = MakeKnight(new Vector3(0, 0, -5f));
         var claws = new[] { MakeClaw(new Vector3(-7f, 0, -16f), 60, 2, "Raker (test)"), MakeClaw(new Vector3(0, 0, -22f), 70, 3, "Shield-bearer (test)"), MakeClaw(new Vector3(7f, 0, -28f), 200, 4, "Ogre (test)"),
-            MakeClaw(new Vector3(-14f, 0, -26f), 55, 3, "Hound (test)"), MakeClaw(new Vector3(-12f, 0, -28f), 55, 3, "Hound (test)"), MakeClaw(new Vector3(14f, 0, -18f), 55, 3, "Gorger (test)") };
+            MakeClaw(new Vector3(-14f, 0, -26f), 55, 3, "Hound (test)"), MakeClaw(new Vector3(-12f, 0, -28f), 55, 3, "Hound (test)"), MakeClaw(new Vector3(14f, 0, -18f), 55, 3, "Gorger (test)"),
+            // the cult, off to his left (Zak, Dec 2026): two Thralls, then a Raider, then the High Priest and his guard
+            MakeClaw(new Vector3(-24f, 0, 6f), 56, 3, "Thrall (test)"), MakeClaw(new Vector3(-26f, 0, 1f), 56, 3, "Thrall (test)"), MakeClaw(new Vector3(-34f, 0, 5f), 56, 3, "Raider (test)"), MakeClaw(new Vector3(-37f, 0, 16f), 60, 4, "High Priest (test)"), MakeClaw(new Vector3(-32f, 0, 17f), 56, 3, "Thrall (test)") };
+        void Sign(Vector3 at, float yaw, bool ground) { var sg = new GameObject(ground ? "Cult Mark" : "Cult Banner"); sg.transform.position = at; sg.transform.rotation = Quaternion.Euler(0, yaw, 0); sg.AddComponent<LuminarCultSign>().ground = ground; }
+        Sign(new Vector3(-37f, 0, 0f), 90f, false); Sign(new Vector3(-37.5f, 0, 9f), 90f, false); Sign(new Vector3(-31f, 0, 9f), 90f, true);
+        GameObject joshua = Npc("Sir Joshua", new Vector3(5f, 0, -3f), null, 1f, "kin"); joshua.transform.rotation = Quaternion.Euler(0, 215f, 0);
         Wire(knight, claws, wallLayer);
         knight.showDebugHud = false; knight.gold = 400;
         var interactor = knight.gameObject.AddComponent<LuminarInteractor>();
         interactor.walls = 1 << wallLayer; interactor.points = new[] { use }; knight.interactions = interactor;
         knight.gameObject.AddComponent<LuminarFallGuard>(); knight.orbit.distance = 5.2f;
-        BuildHud(knight, interactor, null, mockupLayout: true, questTitle: "The forge (test)", questStep: "E at the anvil. Make a sword, equip it, try it on the straw man, then on the demons behind you.");
+        BuildHud(knight, interactor, null, mockupLayout: true, questTitle: "The forge (test)", questStep: "E at the anvil. Make a sword, equip it, try it on the straw man, then on the demons behind you and the cult to the left. I, then Gear: change the look of your armor.");
         Save(scene, "ForgeTest");
     }
 }

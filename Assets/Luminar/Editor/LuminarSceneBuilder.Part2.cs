@@ -260,6 +260,7 @@ public static partial class LuminarSceneBuilder
         root.transform.position = at;
         LuminarRig rig = BuildFolk(root.transform, name, look ?? "peasant", scale, look == null && m != null ? m.color : (Color?)null);
         WearBody(root, rig, look ?? "peasant", name, scale);   // the new body over the rig (stays boxes without Art/People/people.bytes)
+        if (name == "Sir Joshua") { var suit = root.AddComponent<LuminarSuit>(); suit.key = "joshua"; suit.own = true; }   // the artist's own painting of him (Zak: his friend; six foot three, brown hair, a full beard)
         float h = LuminarScale.KnightHeight * scale, r = LuminarScale.ActorRadius * scale;
         var col = root.AddComponent<CapsuleCollider>();
         col.height = h; col.radius = r; col.center = new Vector3(0, h / 2f, 0);
