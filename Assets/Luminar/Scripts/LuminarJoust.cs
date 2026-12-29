@@ -32,7 +32,7 @@ public sealed class LuminarJoust : MonoBehaviour, ILuminarTalk
     void Start()
     {
         if (crowd != null) { crowdY = new float[crowd.Length]; for (int i = 0; i < crowd.Length; i++) crowdY[i] = crowd[i].localPosition.y; }
-        me = Saddle(myRider, "Your Charger"); him = Saddle(foeRider, "His Charger"); BuildQuintain(); quintain.position = World(Lane * 2f, 0, 0); DressMe(); Show(false); sound = gameObject.AddComponent<LuminarJoustSound>();
+        LuminarSuit.Dress(myRider, null); LuminarSuit.Dress(foeRider, "forest"); me = Saddle(myRider, "Your Charger"); him = Saddle(foeRider, "His Charger"); BuildQuintain(); quintain.position = World(Lane * 2f, 0, 0); DressMe(); Show(false); sound = gameObject.AddComponent<LuminarJoustSound>();
     }
     LuminarJoustSound sound;
     Man Saddle(LuminarRig rig, string name) { var m = new Man { rig = rig, horse = new LuminarCharger(name, transform) }; if (rig != null) { rig.transform.SetParent(transform, false); rig.pose = LuminarRig.Pose.Ride; rig.grips = true; rig.after = () => Arms(m); } return m; }
@@ -64,7 +64,7 @@ public sealed class LuminarJoust : MonoBehaviour, ILuminarTalk
     void Begin(int which)
     {
         foe = which; B = new R.Bout(which < 0 ? drawn : R.Foes[which], Chosen("lance", R.Lances.Length), () => rnd.NextDouble()); orbit = knight.orbit; if (orbit != null) orbit.enabled = false; hidden.Clear(); foreach (var r in knight.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; hidden.Add(r); }
-        if (which < 0 || (dressed != which && which > 0)) { dressed = which; var f = B.f; him.horse.Dress(f.coat, f.col, f.second); Arm(him, f.col, f.second, "#e8dcc0"); } Show(true); quintain.gameObject.SetActive(B.practice); Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; NextPass(); sound.Play("fanfare", 0.7f);
+        if (which < 0 || (dressed != which && which > 0)) { dressed = which; var f = B.f; LuminarSuit.Dress(foeRider, LuminarSuits.Of(f.id)); him.horse.Dress(f.coat, f.col, f.second); Arm(him, f.col, f.second, "#e8dcc0"); } Show(true); quintain.gameObject.SetActive(B.practice); Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; NextPass(); sound.Play("fanfare", 0.7f);
     }
     void NextPass()
     {

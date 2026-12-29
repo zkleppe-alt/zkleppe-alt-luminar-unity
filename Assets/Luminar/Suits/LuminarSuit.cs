@@ -12,6 +12,7 @@ public sealed class LuminarSuit : MonoBehaviour
 {
     public string key = "";      // whose suit; for the knight, whatever he last chose
     public bool own;             // not the knight: bring the joints as well
+    public bool mine;            // the player's own figure in a game (the duel, the joust...): whatever the knight wears
     const float Leg = 1.17f, Lift = 0.792f * (Leg - 1f), Head = 0.91f;
     static readonly int[] Ends = { 10, 11, 13, 14, 11, 12, 14, 15, 4, 5, 7, 8, 5, 6, 8, 9 };   // thighs, shins, upper arms, forearms (LuminarCloth's limbs)
 
@@ -33,7 +34,14 @@ public sealed class LuminarSuit : MonoBehaviour
     void Awake()
     {
         knight = GetComponent<LuminarKnight>(); rig = GetComponentInChildren<LuminarRig>(); body = GetComponentInChildren<LuminarBody>(); if (!LuminarSuits.Ready) { enabled = false; return; }
-        if (own) Bring(); ready = Hang(); if (!ready) { enabled = false; return; } Wear(knight != null ? Worn : key);
+        if (own) Bring(); ready = Hang(); if (!ready) { enabled = false; return; } Wear(knight != null || mine ? Worn : key);
+    }
+    void OnEnable() => about++; void OnDisable() => about--; static int about;   // how many there are to dress
+
+    // put one on a figure of a game: the player's (key null), or another's. The first time, before it has moved
+    public static LuminarSuit Dress(LuminarRig who, string key)
+    {
+        if (who == null || !LuminarSuits.Ready) return null; var s = who.GetComponent<LuminarSuit>(); if (s == null) { var g = who.gameObject; bool on = g.activeSelf; g.SetActive(false); s = g.AddComponent<LuminarSuit>(); s.mine = key == null; s.own = key != null; s.key = key ?? ""; g.SetActive(on); } else if (key != null) { s.key = key; s.Wear(key); } return s;
     }
 
     // joints of his own, for one who isn't the knight
@@ -46,6 +54,7 @@ public sealed class LuminarSuit : MonoBehaviour
         Transform B(string n) => Array.Find(made, m => m.name == n); if (body == null) body = gameObject.AddComponent<LuminarBody>(); body.rig = rig; body.folk = null; body.halves = null;
         body.pivots = new[] { rig.hips, rig.spine, rig.chest, rig.head, rig.armL, rig.foreL, rig.handL, rig.armR, rig.foreR, rig.handR, rig.thighL, rig.shinL, rig.footL, rig.thighR, rig.shinR, rig.footR };
         body.bones = new[] { B("pelvis"), B("spine_02"), B("spine_03"), B("Head"), B("upperarm_l"), B("lowerarm_l"), B("hand_l"), B("upperarm_r"), B("lowerarm_r"), B("hand_r"), B("thigh_l"), B("calf_l"), B("foot_l"), B("thigh_r"), B("calf_r"), B("foot_r") };
+        for (int i = 0; i < body.pivots.Length; i++) if (body.pivots[i] != null) body.pivots[i].position = body.bones[i].position; rig.Settle();   // his joints go where the suit's are, parents first, so what he reaches for is where his hand is
         body.offsets = new Quaternion[body.bones.Length]; for (int i = 0; i < body.offsets.Length; i++) body.offsets[i] = Quaternion.identity; body.pelvis = made[0]; body.pelvisInHips = rig.hips.InverseTransformPoint(made[0].position);
     }
 
@@ -93,11 +102,11 @@ public sealed class LuminarSuit : MonoBehaviour
 
     void LateUpdate()
     {
-        if (!ready) return; if (knight != null && Time.frameCount % 5 == 0 && Worn != shown) Wear(Worn); if (suit == null || skinR == null) return; float dt = Time.deltaTime; if (dt <= 0f) return; t += dt; if (!skinR.enabled || skinR.forceRenderingOff) return;
+        if (!ready) return; if ((knight != null || mine) && Time.frameCount % 5 == 0 && Worn != shown) Wear(Worn); if (suit == null || skinR == null) return; float dt = Time.deltaTime; if (dt <= 0f) return; t += dt; if (!skinR.enabled || skinR.forceRenderingOff) return;
         for (int s = 0; s < 2; s++) { Transform half = at[16 + s], arm = at[s == 0 ? 4 : 7]; half.position = arm.position; half.rotation = Quaternion.Slerp(at[2].rotation, arm.rotation, 0.6f); }   // the pauldrons go six tenths of the way with his arm
         if (suit.sways) Plume(dt); if (net == null) return; var cam = Camera.main; if (cam != null && (cam.transform.position - transform.position).sqrMagnitude > 28f * 28f) return;   // too far off to see it stir
         Put(at[0], net.pelvis); Put(at[2], net.spine); for (int i = 0; i < 16; i++) { Vector3 p = at[Ends[i]].position; net.limbs[i * 3] = p.x; net.limbs[i * 3 + 1] = p.y; net.limbs[i * 3 + 2] = p.z; }
-        Into(transform.worldToLocalMatrix, net.root); float low = 0.17f * transform.lossyScale.y; net.floor = Mathf.Min(transform.position.y, at[12].position.y - low, at[15].position.y - low); net.Tick(t, dt);
+        Into(transform.worldToLocalMatrix, net.root); float low = 0.17f * transform.lossyScale.y; net.floor = Mathf.Min(transform.position.y, at[12].position.y - low, at[15].position.y - low); net.Tick(t, dt, about > 4);
         var a = piece.P; var b = piece.N; for (int i = 0, j = 0; i < P.Length; i++, j += 3) { P[i] = new Vector3(a[j], a[j + 1], a[j + 2]); N[i] = new Vector3(b[j], b[j + 1], b[j + 2]); } clothMesh.SetVertices(P); clothMesh.SetNormals(N);
     }
     static void Put(Transform j, LuminarCloth.Frame f) => Into(j.localToWorldMatrix, f.e);

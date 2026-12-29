@@ -34,7 +34,7 @@ public sealed class LuminarDuel : MonoBehaviour, ILuminarTalk
     {
         if (crowd != null) { crowdY = new float[crowd.Length]; for (int i = 0; i < crowd.Length; i++) crowdY[i] = crowd[i].localPosition.y; }
         sound = gameObject.AddComponent<LuminarDuelSound>(); if (myRig == null || foeRig == null) { Debug.LogWarning("[Luminar] The duel has no fighters: rebuild menu 31."); enabled = false; return; }
-        me = Make(myRig, new Color(0.8f, 0.92f, 1f)); him = Make(foeRig, new Color(1f, 0.6f, 0.4f)); DressMe(); him.Arm(R.Swords[0], R.Foes[0].col, R.Foes[0].second, Crest(R.Foes[0].crest)); dressed = 0; Show(false);
+        LuminarSuit.Dress(myRig, null); LuminarSuit.Dress(foeRig, LuminarSuits.Of(R.Foes[0].id)); me = Make(myRig, new Color(0.8f, 0.92f, 1f)); him = Make(foeRig, new Color(1f, 0.6f, 0.4f)); DressMe(); him.Arm(R.Swords[0], R.Foes[0].col, R.Foes[0].second, Crest(R.Foes[0].crest)); dressed = 0; Show(false);
     }
     LuminarDuelist Make(LuminarRig rig, Color tint)
     {
@@ -64,7 +64,7 @@ public sealed class LuminarDuel : MonoBehaviour, ILuminarTalk
     void Begin(int which)
     {
         foe = which; B = new R.Duel(which < 0 ? drawn : R.Foes[which], Chosen("duel:sword", R.Swords.Length), () => rnd.NextDouble()); orbit = knight.orbit; if (orbit != null) orbit.enabled = false; hidden.Clear(); foreach (var r in knight.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; hidden.Add(r); }
-        if (which < 0 || dressed != which) { dressed = which; var f = B.f; him.Arm(R.Swords[which < 0 ? 0 : Steel[which]], f.col, f.second, Crest(f.crest)); } Show(true); Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; angle = -40f; winded = false; NextFall(); sound.Play("fanfare", 0.6f);
+        if (which < 0 || dressed != which) { dressed = which; var f = B.f; LuminarSuit.Dress(foeRig, LuminarSuits.Of(f.id)); him.Arm(R.Swords[which < 0 ? 0 : Steel[which]], f.col, f.second, Crest(f.crest)); } Show(true); Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; angle = -40f; winded = false; NextFall(); sound.Play("fanfare", 0.6f);
     }
     void NextFall()
     {

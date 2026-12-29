@@ -14,6 +14,8 @@ public static class LuminarSuits
         ("ranger", "Ranger of the Fold"), ("deepwater", "Deepwater"), ("gideon", "Gideon"), ("wyrm", "Wyrm"), ("guardian", "Bear Guardian"), ("winter", "Winter Wolf"), ("robby", "Robby's Demise"), ("glory", "The Armor of God") };
     public static bool Known(string key) => Array.Exists(List, s => s.key == key);
     public static string Name(string key) { foreach (var s in List) if (s.key == key) return s.name; return "The old armor"; }
+    // what the knights of the lists ride and fight in, by who they are (and, in the melee, by whose side they're on)
+    public static string Of(string who) { switch (who) { case "bart": return "forest"; case "aldous": case "apprentices": return "deepwater"; case "brannoc": case "red": return "crimson"; case "percival": return "stormward"; case "isolde": return "argent"; case "violet": case "cordelia": return "sable"; case "lionel": return "champion"; case "guard": case "champion": return "gilt"; default: return "gideon"; } }
     static float Build(string key) => key == "thrall" || key == "priest" ? 0f : 1f;   // lean, or strong
 
     // the joints it is hung on, and where they stand at rest (his left is -x)

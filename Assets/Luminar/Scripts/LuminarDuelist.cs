@@ -9,7 +9,7 @@ public sealed class LuminarDuelist
 {
     public readonly LuminarRig rig; public Transform sword, shield; public Vector3 pos; public float yaw, back, jolt, rock; public bool fallen, landed, stop, said, puffed; public Vector3 tip, body; public string mood = "";
     public System.Action<Vector3> onStep; public System.Action onLand, onDrop;
-    readonly float size, ankle; readonly Transform under; TrailRenderer trail; readonly Color tint; float length = 1f;
+    float size; readonly float ankle, tall; readonly Transform under; TrailRenderer trail; readonly Color tint; float length = 1f;
     Vector3 hand = new Vector3(-0.3f, 1.08f, 0.34f), dir = new Vector3(0.18f, 0.8f, 0.56f), held = new Vector3(0.12f, 1.2f, 0.46f), b = new Vector3(8, -10, 0.07f); float lunge, ft, fa, spin; Vector3 fp, fv, sv; bool tired, set;
     sealed class Foot { public Vector3 p, a; public float t = 1f; } readonly Foot[] feet = new Foot[2]; R.Man man; float dt;
 
@@ -25,7 +25,7 @@ public sealed class LuminarDuelist
 
     public LuminarDuelist(LuminarRig rig, Transform under, Color tint)
     {
-        this.rig = rig; this.under = under; this.tint = tint; rig.transform.SetParent(under, false); float foot = rig.transform.position.y; ankle = Mathf.Clamp(rig.footL.position.y - foot, 0.04f, 0.25f); size = Mathf.Clamp((rig.armL.position.y - foot) / 1.4257f, 0.7f, 1.4f);   // the poses are measured on the browser's knight
+        this.rig = rig; this.under = under; this.tint = tint; rig.transform.SetParent(under, false); float foot = rig.transform.position.y; ankle = Mathf.Clamp(rig.footL.position.y - foot, 0.04f, 0.25f); size = Mathf.Clamp((rig.armL.position.y - foot) / 1.4257f, 0.7f, 1.4f); tall = rig.Lift;   // the poses are measured on the browser's knight
         if (rig.sword != null) rig.sword.SetActive(false); rig.pose = LuminarRig.Pose.Duel; rig.after = Limbs;
     }
     public void Arm(R.Sword s, string a, string b2, R.Crest crest)
@@ -48,7 +48,7 @@ public sealed class LuminarDuelist
     // left as a shadow while he's between you and the camera (the melee)
     bool veiled; public void Veil(bool on) { if (veiled == on) return; veiled = on; foreach (var root in new[] { rig.transform, sword, shield }) if (root != null) foreach (var r in root.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = on ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly : UnityEngine.Rendering.ShadowCastingMode.On; }
     public void Show(bool on) { rig.gameObject.SetActive(on); if (sword != null) sword.gameObject.SetActive(on); if (shield != null) shield.gameObject.SetActive(on); }
-    public void Stand() { fallen = landed = false; feet[0] = feet[1] = null; rock = jolt = back = 0f; rig.pose = LuminarRig.Pose.Duel; rig.flail = 0f; stop = said = puffed = false; if (trail != null) trail.Clear(); rig.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0)); }
+    float grown; public void Stand() { if (rig.Lift - tall != grown) { size += (rig.Lift - tall - grown) / 1.4257f; grown = rig.Lift - tall; } fallen = landed = false; feet[0] = feet[1] = null; rock = jolt = back = 0f; rig.pose = LuminarRig.Pose.Duel; rig.flail = 0f; stop = said = puffed = false; if (trail != null) trail.Clear(); rig.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0)); }
 
     // before the rig settles: what he's about, and how the body stands to do it
     public void Tick(R.Man m, float step)

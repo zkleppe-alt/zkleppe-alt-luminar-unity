@@ -150,6 +150,8 @@ public sealed class LuminarRig : MonoBehaviour
         shinL.localPosition = legs[0] * k; footL.localPosition = legs[1] * k; shinR.localPosition = legs[2] * k; footR.localPosition = legs[3] * k; float was = Lift; Lift = lift; leg = k; hipsRest = legs[4] + new Vector3(0f, lift, 0f); hipHeight = hipsRest.y; hipsPos.y += lift - was; if (bones == null) { hips.localPosition = hipsRest; hipsPos = hipsRest; }
     }
 
+    public void Settle() { if (hips != null) hipsRest = hipsPos = hipsPosTgt = hips.localPosition; }   // his joints were moved: this is how he stands now
+
     public float HipDrop => hips == null ? 0f : hips.localPosition.y - hipsRest.y;
     public Vector3 Nock { get; private set; }   // where his right hand draws to (LuminarGrip)
 

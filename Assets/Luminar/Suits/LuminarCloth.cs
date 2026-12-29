@@ -109,11 +109,11 @@ public sealed class LuminarCloth
     readonly double[] l9 = new double[3];
     double[] Into(Frame f, double[] X, int i) { var e = f.e; double x = X[i] - e[9], y = X[i + 1] - e[10], z = X[i + 2] - e[11]; l9[0] = (e[0] * x + e[1] * y + e[2] * z) * f.k + f.a[0]; l9[1] = (e[3] * x + e[4] * y + e[5] * z) * f.k + f.a[1]; l9[2] = (e[6] * x + e[7] * y + e[8] * z) * f.k + f.a[2]; return l9; }
 
-    public void Tick(double T, double dt)
+    public void Tick(double T, double dt, bool crowd = false)   // crowd: many to do, so one step a frame
     {
         if (list.Length == 0) return; pelvis.Ready(); spine.Ready(); sc = pelvis.s; var e = pelvis.e; bool jump = was == null || Sqrt(Math.Pow(e[9] - was[0], 2) + Math.Pow(e[10] - was[1], 2) + Math.Pow(e[11] - was[2], 2)) > 1.2; was = was ?? new double[3]; was[0] = e[9]; was[1] = e[10]; was[2] = e[11]; bool fresh = jump || age < 0;
         foreach (var p in list) { Array.Copy(p.t, p.t0, p.t.Length); var f = p.d.bone == 1 ? spine : pelvis; for (int k = 0; k < p.n; k++) Out(f, p.o[k * 3], p.o[k * 3 + 1], p.o[k * 3 + 2], p.t, k * 3); if (fresh) { Array.Copy(p.t, p.x, p.t.Length); Array.Copy(p.t, p.q, p.t.Length); Array.Copy(p.t, p.t0, p.t.Length); Array.Clear(p.v, 0, p.v.Length); } }
-        left += Math.Min(dt, 0.05); if (fresh) { age = 0; left = 0; for (int i = 0; i < 70; i++) Step(1.0 / 60, T + i / 60.0 - 70 / 60.0, 1, i < 45 ? 0.90 : 1); } else if (left >= 0.006) { int n = (int)Math.Ceiling(left / 0.0172); double h = left / n; for (int i = 0; i < n; i++) Step(h, T - left + (i + 1) * h, (i + 1) / (double)n, 1); left = 0; }
+        left += Math.Min(dt, 0.05); if (fresh) { age = 0; left = 0; for (int i = 0; i < 70; i++) Step(1.0 / 60, T + i / 60.0 - 70 / 60.0, 1, i < 45 ? 0.90 : 1); } else if (left >= 0.006) { int n = crowd ? 1 : (int)Math.Ceiling(left / 0.0172); double h = left / n; for (int i = 0; i < n; i++) Step(h, T - left + (i + 1) * h, (i + 1) / (double)n, 1); left = 0; }
         Draw();
     }
 

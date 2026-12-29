@@ -19,7 +19,7 @@ public sealed class LuminarTourney : MonoBehaviour, ILuminarTalk
     static int Chosen(string what, int many) { foreach (var f in F) if (f.StartsWith(what + "=") && int.TryParse(f.Substring(what.Length + 1), out int i) && i >= 0 && i < many) return i; return 0; }
     static string Name(int i) => i == 0 ? "You" : R.Rivals[i - 1].name; static LuminarDuelRules.Crest Crest(string id) { foreach (var c in LuminarDuelRules.Crests) if (c.id == id) return c; return null; }
 
-    void Start() { if (myRig == null || champRig == null || joust == null || duel == null || melee == null) { Debug.LogWarning("[Luminar] The tournament is missing its lists: rebuild menu 31."); enabled = false; return; } me = new LuminarDuelist(myRig, transform, Color.white); champ = new LuminarDuelist(champRig, transform, Color.white); me.Show(false); champ.Show(false); }
+    void Start() { if (myRig == null || champRig == null || joust == null || duel == null || melee == null) { Debug.LogWarning("[Luminar] The tournament is missing its lists: rebuild menu 31."); enabled = false; return; } LuminarSuit.Dress(myRig, null); LuminarSuit.Dress(champRig, "champion"); me = new LuminarDuelist(myRig, transform, Color.white); champ = new LuminarDuelist(champRig, transform, Color.white); me.Show(false); champ.Show(false); }
 
     // ---------- the Lord Steward ----------
     public void Talk(LuminarInteractor actor)
@@ -56,7 +56,7 @@ public sealed class LuminarTourney : MonoBehaviour, ILuminarTalk
     {
         page = Page.Prize; since = 0f; Lock(true); orbit = knight.orbit; if (orbit != null) orbit.enabled = false; hidden.Clear(); foreach (var r in knight.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; hidden.Add(r); } var c = LuminarJoustRules.Cloths[Chosen("joust:cloth", LuminarJoustRules.Cloths.Length)]; bool mine = run.champ == 0; Vector3 at = transform.position;
         me.Arm(LuminarDuelRules.Swords[Chosen("duel:sword", LuminarDuelRules.Swords.Length)], c.a, c.b, LuminarDuelRules.Crests[Chosen("duel:crest", LuminarDuelRules.Crests.Length - 1)]); me.Show(true); me.pos = at + (mine ? Vector3.zero : new Vector3(0.75f, 0, 0.25f)); me.yaw = mine ? 0f : -17f; me.mood = mine ? "cheer" : ""; me.Stand();
-        if (!mine) { var q = R.Rivals[run.champ - 1]; champ.Arm(LuminarDuelRules.Swords[0], q.col, q.second, Crest(q.crest)); champ.Show(true); champ.pos = at + new Vector3(-0.55f, 0, 0); champ.yaw = -6f; champ.mood = "cheer"; champ.Stand(); }
+        if (!mine) { var q = R.Rivals[run.champ - 1]; LuminarSuit.Dress(champRig, LuminarSuits.Of(q.id)); champ.Arm(LuminarDuelRules.Swords[0], q.col, q.second, Crest(q.crest)); champ.Show(true); champ.pos = at + new Vector3(-0.55f, 0, 0); champ.yaw = -6f; champ.mood = "cheer"; champ.Stand(); }
         var hand = (mine ? me : champ).sword; foreach (var r in hand.GetComponentsInChildren<Renderer>()) r.enabled = false; cup = LuminarTourneyCup.Make(run.cup, hand); cup.transform.localRotation = Quaternion.Euler(90f, 0, 0); duel.Cheer(mine ? 1.5f : 0.7f); duel.Sound("fanfare", 0.7f); if (mine) duel.Sound("cheer", 1f);
     }
     void EndPrize() { me.Show(false); champ.Show(false); foreach (var r in hidden) if (r != null) r.enabled = true; hidden.Clear(); if (orbit != null) orbit.enabled = true; var cam = UnityEngine.Camera.main; if (cam != null) cam.fieldOfView = 55f; if (knight != null && knightReturn != null) LuminarGame.Place(knight, knightReturn.position, knightReturn.eulerAngles.y); run = null; Keep(); }
