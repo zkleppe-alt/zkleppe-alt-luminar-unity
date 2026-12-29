@@ -317,7 +317,7 @@ public static partial class LuminarSceneBuilder
         else
         {
             float py = 3.9f;
-            f.Put("Porch Roof", new Vector3(0, py + 0.25f, pz + 0.1f), new Vector3(W + 0.8f, 0.14f, porchDepth + 0.6f), vShingle, new Vector3(-12, 0, 0));
+            f.Put("Porch Roof", new Vector3(0, py + 0.55f, pz + 0.1f), new Vector3(W + 0.8f, 0.14f, porchDepth + 0.6f), vShingle, new Vector3(12, 0, 0));
             f.Put("Porch Beam", new Vector3(0, py, D / 2 + porchDepth - 0.15f), new Vector3(W, 0.2f, 0.2f), vLogDark, default, false);
         }
         Bench(f, new Vector3(-W * 0.28f, 0, D / 2 + 0.45f), 0);
@@ -1142,7 +1142,7 @@ public static partial class LuminarSceneBuilder
         float doorX = W * 0.12f;
         const float doorW = 1.5f, doorH = 2.8f;
         f.innerPane = inside ? t + 0.02f : 0f;
-        f.Put("Plinth", new Vector3(0, -0.15f, 0), new Vector3(W + 0.3f, 0.5f, D + 0.3f), vDarkStone);
+        f.Put("Plinth", new Vector3(0, -0.25f, 0), new Vector3(W + 0.3f, 0.5f, D + 0.3f), vDarkStone);
         f.Put("Wall Back", new Vector3(0, H / 2, -D / 2 + t / 2), new Vector3(W, H, t), wallM, default, true, true);
         if (inside)
         {
@@ -1196,7 +1196,7 @@ public static partial class LuminarSceneBuilder
         Window(f, new Vector3(0, 2.1f, -D / 2), 180, false, false);
         foreach (int s in new[] { -1, 1 }) Window(f, new Vector3(s * W / 2, 2.1f, 0), s * 90, true, false);
         // lean-to over the door
-        f.Put("Lean-to", new Vector3(W * 0.12f, 3.4f, D / 2 + 1.05f), new Vector3(3.2f, 0.14f, 2.3f), roofM, new Vector3(-18, 0, 0));
+        f.Put("Lean-to", new Vector3(W * 0.12f, 3.55f, D / 2 + 1.05f), new Vector3(3.2f, 0.14f, 2.3f), roofM, new Vector3(18, 0, 0));
         foreach (int s in new[] { -1, 1 })
             f.Put("Lean-to Post", new Vector3(W * 0.12f + s * 1.45f, 1.6f, D / 2 + 2.0f), new Vector3(0.2f, 3.2f, 0.2f), vTimber);
         f.Put("Doorstep", new Vector3(W * 0.12f, -0.05f, D / 2 + 1.0f), new Vector3(2.8f, 0.12f, 2.0f), vDarkStone);
@@ -1710,7 +1710,7 @@ public static partial class LuminarSceneBuilder
             foreach (int sz in new[] { -1, 1 })
                 f.Put("Stall Post", new Vector3(sx * (W / 2 - 0.1f), sz > 0 ? 1.35f : 1.6f, sz * (D / 2 - 0.1f)), new Vector3(0.14f, sz > 0 ? 2.7f : 3.2f, 0.14f), vTimber);
         f.Put("Counter", new Vector3(0, 0.5f, D / 2 - 0.3f), new Vector3(W, 1.0f, 0.5f), vPlank);
-        f.Put("Awning", new Vector3(0, 3.0f, 0.1f), new Vector3(W + 0.4f, 0.06f, D + 0.6f), index % 2 == 0 ? vAwningA : vAwningB, new Vector3(-12, 0, 0), false);
+        f.Put("Awning", new Vector3(0, 3.0f, 0.1f), new Vector3(W + 0.4f, 0.06f, D + 0.6f), index % 2 == 0 ? vAwningA : vAwningB, new Vector3(12, 0, 0), false);
         f.Put("Crate", new Vector3(-W / 2 + 0.5f, 0.25f, -D / 2 + 0.5f), new Vector3(0.6f, 0.5f, 0.6f), vTimber);
         return f;   // market day (browser V309) fills it
     }
@@ -1779,7 +1779,7 @@ public static partial class LuminarSceneBuilder
                 f.Put("Board Roof", new Vector3(0, 2.05f, 0), new Vector3(2.1f, 0.08f, 0.5f), vShingle, default, false);
                 break;
             case "tree":
-                Tree(b.name, f.root.position);
+                if (villageNow == "Hearthvale") PaintedOak(f.root); else Tree(b.name, f.root.position);
                 break;
         }
     }
@@ -2317,7 +2317,7 @@ public static partial class LuminarSceneBuilder
                     }
                     n++;
                 }
-            if (lay.village == "Hearthvale") AddChores(root, points);
+            if (lay.village == "Hearthvale") { AddChores(root, points); PaintValley(root, lay); }   // the artist's paint over all of it (Paint.cs)
             Debug.Log($"Luminar: built {lay.village} — {lay.buildings.Length} buildings and yards, {n} villagers.");
         }
     }

@@ -1741,3 +1741,11 @@ Checked against both on Dec 24, 2026. The world, the ten towns, every dungeon, n
 - **Their gifts** (`LuminarGifts`): the phone's numbers. They work on demons, the cult and the Iron Wraith. On the chapel guardians only Daybreak's half-again blow and the Budding Rod's healing count so far.
 - **To try them:** menu 34, then **N** for the next one (`LuminarForgeTrial`, that scene alone).
 - **Not yet:** nothing here has been run in Unity itself, only in the stand-in.
+
+## Hearthvale painted (menu 6)
+
+- **The paint** is the artist's own: `Tools/art/valley/cut.py <cottage-and-oak folder> <Hearthvale-step1 folder> Assets/Luminar/Art/Valley` cuts his pictures into squares that repeat, flat fronts, and leaves and flowers. The cloth stripes, quilt and rugs are drawn to go with his until he paints them flat.
+- **Putting it on** (`LuminarSceneBuilder.Paint.cs`): once Hearthvale is built, every building is gone over. Places, sizes and colliders stay; what's seen is made anew (round logs, thatch and shingle in courses, stone feet, timber frames, shutters, arched doors, floors, hearths). The square's oak is his too. Other towns aren't touched.
+- **Put right on the way:** cottage floors no longer have the stone foot showing through; the lean-tos, porch roofs and stall awnings slope away from the wall instead of towards it.
+- **To see it without Unity:** `Web/valley`. It shows what this same builder makes, on level ground (`Tools/art/valley/Show.cs.txt`, `run.sh.txt`).
+- **Not yet:** never run in Unity itself. Chapel windows, the inn's dormers, the furniture, stall goods and the world's other trees keep their old shapes.
