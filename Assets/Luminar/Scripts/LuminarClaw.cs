@@ -136,7 +136,7 @@ public sealed class LuminarClaw : MonoBehaviour
     public Took Strike(int dmg, Vector3 from, float heft, float far, bool round, bool crush, bool reel)
     {
         if (rooted || K == null) { ReceiveSword(dmg); return Took.Hurt; } Vector3 way = transform.position - from; way.y = 0f; way = way.sqrMagnitude > 0.001f ? way.normalized : -transform.forward; if (!round && player != null) way = player.transform.forward; struck = way; if (boss != null) { float heave = Mathf.Max(0.3f, (far - 0.22f) / 0.72f); boss.Struck(dmg, way, heft, heave / Mathf.Max(0.1f, heft), reel, false, true); return Took.Hurt; } bool sent = !K.red && far > LuminarDemonRules.Thrown;
-        if (Blocks(from)) { guard -= dmg * (0.7f + heft); if (crush || guard <= 0f) { guard = 0f; if (look != null) look.Break(); shove = way * (far * 4.9f); To(Phase.Reel, 1.9f); return Took.Broke; } shove = way * (far * 3.2f); if (reel) To(Phase.Reel, 0.95f); return Took.OnShield; }
+        if (Blocks(from)) { guard -= dmg * (0.7f + heft) * (1f + LuminarSkills.Sum(b => b.sunder)); if (crush || guard <= 0f) { guard = 0f; if (look != null) look.Break(); shove = way * (far * 4.9f); To(Phase.Reel, 1.9f); return Took.Broke; } shove = way * (far * 3.2f); if (reel) To(Phase.Reel, 0.95f); return Took.OnShield; }
         shove = way * (far * 7f); walled = false; if (sent) { vy = LuminarDemonRules.Lift(far) * 1.3f; thrown = true; } hurt = 0.32f; Take(dmg); if (!Health.Alive) return Took.Hurt;
         if (sent) { sore = 0; To(Phase.Reel, reel ? 1.85f : 1.5f); lay = 1f; return Took.Hurt; } if (reel) { To(Phase.Reel, K.red ? 1.1f : 1.3f); return Took.Hurt; } Flinch(dmg); return Took.Hurt;
     }
@@ -147,6 +147,8 @@ public sealed class LuminarClaw : MonoBehaviour
     }
     // anything else that hurts it: an arrow, the companion, holy light
     public void ReceiveSword(int damage) { if (!Health.Alive) return; if (boss != null) { boss.Struck(damage, Vector3.zero, 0f, 1f, false, true, false); return; } hurt = 0.32f; Take(damage); if (Health.Alive && !rooted && K != null) Flinch(damage); }
+    // it burns (The Unconsumed): hurt, but not put off its stroke
+    public void Singe(int damage) { if (!Health.Alive) return; if (boss != null) boss.Struck(damage, Vector3.zero, 0f, 1f, false, true, false); else { hurt = Mathf.Max(hurt, 0.12f); Take(damage); } }
     public void Bitten(int damage) => Take(damage);   // (the guardian, once it knows how much of a blow bit)
     void Take(int damage)
     {

@@ -180,6 +180,8 @@ public sealed partial class LuminarKnight : MonoBehaviour
         if (hitPending && SwingTime - swingLeft >= HitAt) { hitPending = false; ResolveSwing(); }
     }
 
+    LuminarGifts gifts; public LuminarGifts Gifts { get { if (gifts == null) { gifts = GetComponent<LuminarGifts>(); if (gifts == null) gifts = gameObject.AddComponent<LuminarGifts>(); } return gifts; } }   // the great weapons'
+    float Clean9 => forgeLoadout != null && forgeLoadout.Equipped != null ? forgeLoadout.Clean : attack;
     // what his skills add to every blow, as a share of it: his craft with this weapon, blows landed in a row, a draught just drunk, full health,
     // and the nearer he is to falling
     public float Zeal(bool close) => 1f + LuminarSkills.Sum(b => b.dmgK) + (close ? LuminarSkills.Sum(b => b.flow) * flowing : 0f) + (Time.time < renewUntil ? LuminarSkills.Sum(b => b.renew) : 0f)
@@ -288,6 +290,8 @@ public sealed partial class LuminarKnight : MonoBehaviour
             if (c != null && c.isActiveAndEnabled && c.Health != null && c.Health.Alive && InReach(c, out float d))
             { struck.Add(c); if (d < clawDistance) { clawDistance = d; enemy = c; } }
         bool claw = struck.Count > 0;
+        bool crush = blow.crush || LuminarSkills.Sum(b => b.crushAll) > 0f;   // Master of the Mace
+        if (full && Loosed) Gifts.Full(Mathf.RoundToInt(Clean9 * power * Zeal(true)));   // what a great weapon adds to a full held blow
         if (blow.ring) { Met = true; LuminarFx.Quake(transform, Reach, power, full); } else LuminarFx.Arc(transform, Reach, ArcHalf);
         // the Dark Paladin's reflections (Shadowmere): the nearest thing in the arc may be only a reflection
         if (chapel != null && chapel.InFight && chapel.reflections != null)
@@ -313,6 +317,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
         if (crit) damage = Mathf.RoundToInt(damage * (1.8f + LuminarSkills.Sum(b => b.critMult)));
         if (counterReady) damage = Mathf.RoundToInt(damage * (1f + LuminarSkills.Sum(b => b.counter)));   // Counter, after a parry
         punishReady = counterReady = false; Met = true;
+        if (Gifts.Lit) { damage = Mathf.RoundToInt(damage * Gifts.Edge); Gifts.Daybreak(claw ? struck[0].transform.position : boss ? chapel.Guardian.position : straw.transform.position); } bool starfall = Gifts.Swing();   // Daystar, lit by a parry; the third blow of the star or the rod
         if (landed % 3 == 2) damage = Mathf.RoundToInt(damage * (1f + LuminarSkills.Sum(b => b.third)));   // Master of the Sword
         landed++; flowing = Mathf.Min(5, flowing + 1); if (landed % 5 == 0) Burst(LuminarSkills.Sum(b => b.radiant));   // Flow; Radiant Blade
         if (straw != null) { straw.Struck(damage, transform.forward); feedback = $"The straw man: {damage}"; return; }
@@ -321,7 +326,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
         {
             if (chapel.Reeling && forgeLoadout != null && forgeLoadout.Boost == "sent") damage = Mathf.RoundToInt(damage * 1.25f);   // Gideon's sword
             damage = Mathf.RoundToInt(damage * (1f + LuminarSkills.Sum(b => b.bossK) + Mark(chapel.guardianHealth, 1)));
-            int applied = chapel.ReceiveSword(damage, blow.crush);
+            int applied = chapel.ReceiveSword(damage, crush);
             if (applied > 0) LuminarFx.Pop(chapel.Guardian.gameObject, applied.ToString(), LuminarFx.Damage, true);
             else LuminarFx.Pop(chapel.Guardian.gameObject, chapel.MissWord, LuminarFx.Muted, false);
             feedback = applied > 0 ? $"Sword hit: {applied}" : "Guardian braced.";
@@ -335,11 +340,11 @@ public sealed partial class LuminarKnight : MonoBehaviour
             dmg = Mathf.RoundToInt(dmg * (1f + Mark(c.Health, struck.Count) + (c.name.Contains("Warden") ? LuminarSkills.Sum(b => b.bossK) : 0f)));
             if (c.Staggered && forgeLoadout != null && forgeLoadout.Boost == "sent") dmg = Mathf.RoundToInt(dmg * 1.25f);   // Gideon's sword
             bool reel = full || blow.reel || Random.value < LuminarSkills.Sum(b => b.reelK);   // a held blow at its full; the hammerfall; the hammer's Ringing Blow
-            float heft = LuminarSwing.Of(WeaponId)?.heft ?? 0.15f, far = LuminarDemonRules.Shove(heft, power, c.Kind != null && c.Kind.red); if (c.Boss == null && !c.Blocks(transform.position)) LuminarFx.Pop(c.gameObject, dmg.ToString(), LuminarFx.Damage, true); // before it can vanish
-            var took = c.Strike(dmg, transform.position, heft, far, blow.ring || blow.spin, blow.crush, reel); if (orbit != null) orbit.Jolt(0.12f + 0.42f * heft * power / 2f); LuminarFx.Freeze(0.035f + 0.085f * heft + (blow.full > 0f ? 0.03f : 0f));
+            float heft = LuminarSwing.Of(WeaponId)?.heft ?? 0.15f, far = LuminarDemonRules.Shove(heft, power, c.Kind != null && c.Kind.red) * (1f + LuminarSkills.Sum(b => b.shoveK)); if (c.Boss == null && !c.Blocks(transform.position)) LuminarFx.Pop(c.gameObject, dmg.ToString(), LuminarFx.Damage, true); // before it can vanish
+            var took = c.Strike(dmg, transform.position, heft, far, blow.ring || blow.spin, crush, reel); if (orbit != null) orbit.Jolt(0.12f + 0.42f * heft * power / 2f); LuminarFx.Freeze(0.035f + 0.085f * heft + (blow.full > 0f ? 0.03f : 0f));
             if (took == LuminarClaw.Took.Broke) { LuminarFx.Pop(c.gameObject, "SHIELD BROKEN!", LuminarFx.Gold, false); LuminarHuntSound.Play("broken", 0.8f); continue; } if (took == LuminarClaw.Took.OnShield) { LuminarFx.Pop(c.gameObject, reel ? "guard knocked wide!" : "on the shield", reel ? LuminarFx.Gold : LuminarFx.Muted, false); LuminarHuntSound.Play("shield", 0.6f); continue; } LuminarHuntSound.Play("hit", 0.4f + 0.3f * heft);
             if (!c.Health.Alive) { anyDown = true; if (forgeLoadout != null && forgeLoadout.Boost == "mend" && Health.HP < Health.maxHP) LuminarFx.Pop(gameObject, $"+{Health.Heal(8)}", LuminarFx.Heal, false); Fed(); }   // General Aiden's
-            Shake(c, struck, dmg);
+            Shake(c, struck, dmg); Gifts.Landed(c, dmg, starfall && c == struck[0]);
         }
         feedback = !anyDown ? $"Sword hit: {damage}{(struck.Count > 1 ? $" (x{struck.Count})" : "")}"
                  : LuminarClaw.Remaining == 0 ? "Room clear!" : $"Demon down. {LuminarClaw.Remaining} left.";
@@ -365,6 +370,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
             LuminarFx.Pop(gameObject, "Parry!", LuminarFx.Gold, false);
             if (LuminarSkills.Sum(b => b.counter) > 0) counterReady = true;
             aegisUntil = Time.time + 4f;   // Strong Tower
+            Gifts.Parried();
             OnTurnedBlow(null);
             return DefenseResult.Parry;
         }

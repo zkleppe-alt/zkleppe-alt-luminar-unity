@@ -1731,3 +1731,11 @@ Checked against both on Dec 24, 2026. The world, the ten towns, every dungeon, n
 
 - **Combat and weapons:** Zak wants to revamp the kinds of weapons. One way to do it in Unity: start with basic weapons, and let the player build and customise their own through a smithing skill on the skill tree.
   - Bows are in (see the hunt above). Arrows don't touch the generals' or guardians' fights yet: the bow stays put away there.
+
+## The legendary weapons and the whole weapons tree (Dec 29, 2026)
+
+- **The Master-at-Arms tree** has all eight lines now (axe, mace, spear and staff joined sword, longsword, hammer and bow): `export_skills.py --unity`. New bonuses: `shoveK`, `sunder`, `crushAll`.
+- **The great looks** (`LuminarGreat`, `Resources/Forge/great.bytes` and `greatarms.json`, written by `Tools/art/great.js`): learn a line's last skill and that kind of weapon takes its great look. The Skills page can carry it plain again (flag `great:plain:<kind>`). The Sword of the Spirit has its own.
+- **Their gifts** (`LuminarGifts`): the phone's numbers. They work on demons, the cult and the Iron Wraith. On the chapel guardians only Daybreak's half-again blow and the Budding Rod's healing count so far.
+- **To try them:** menu 34, then **N** for the next one (`LuminarForgeTrial`, that scene alone).
+- **Not yet:** nothing here has been run in Unity itself, only in the stand-in.

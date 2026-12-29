@@ -147,7 +147,7 @@ public sealed class LuminarHunt : MonoBehaviour
             if (!Alive(c) || (through.TryGetValue(a, out var past) && past == c)) continue; Vector3 mid = c.transform.position + Vector3.up * 0.9f; float s = Mathf.Clamp(Vector3.Dot(mid - p, d), 0f, len); Vector3 off = p + d * s - mid; off.y *= 0.6f; if (off.magnitude > 0.62f) continue;
             if (c.Blocks(p)) { LuminarFx.Pop(c.gameObject, "on the shield", LuminarFx.Muted, false); LuminarHuntSound.Play("shield", 0.5f); a.gone = true; return true; }
             int dmg = Mathf.Max(1, Mathf.RoundToInt(knight.attack * (power.TryGetValue(a, out float w) ? w : 1f) * (knight.Zeal(false) + LuminarKnight.Mark(c.Health, 1))) + Random.Range(-2, 3)); bool crit = Random.value < 0.06f + LuminarSkills.Sum(b => b.crit) + LuminarGear.Crit + LuminarMeals.Crit; if (crit) dmg = Mathf.RoundToInt(dmg * 1.8f);
-            LuminarFx.Pop(c.gameObject, c.Would(dmg).ToString(), LuminarFx.Damage, true); c.ReceiveSword(dmg); LuminarHuntSound.Play("hit"); if (Random.value < LuminarSkills.Sum(b => b.arrowSave)) LuminarGear.Add("arrow", 1);   // Waste Not
+            LuminarFx.Pop(c.gameObject, c.Would(dmg).ToString(), LuminarFx.Damage, true); c.ReceiveSword(dmg); LuminarHuntSound.Play("hit"); if (power.TryGetValue(a, out float drawn) && drawn > 1.28f) knight.Gifts.TrueShot(c, dmg); if (Random.value < LuminarSkills.Sum(b => b.arrowSave)) LuminarGear.Add("arrow", 1);   // Waste Not
             if (!through.ContainsKey(a) && LuminarSkills.Sum(b => b.pierce) > 0f) { through[a] = c; continue; }   // Master of the Bow: on through the first
             a.gone = true; return true;
         }
@@ -212,7 +212,7 @@ public sealed class LuminarHunt : MonoBehaviour
     void LateUpdate() { if (bow == null) return; if (bow.go.activeSelf != Out) bow.go.SetActive(Out); if (Out && (rig == null || rig.handL == null)) bow.go.transform.SetPositionAndRotation(transform.position + Vector3.up * 1.4f + transform.forward * 0.6f, Quaternion.LookRotation(AimDirection)); }
     // LuminarRig puts it in his hand once his arms are where they'll be this frame
     public Transform BowAt => bow != null && bow.go != null ? bow.go.transform : null;
-    public void Hold(Vector3 at, Quaternion turn) { if (bow == null) return; bow.go.transform.SetPositionAndRotation(at, turn); bow.Set(Draw, Arrows > 0 && !Between && zoom > 0.4f); }
+    public void Hold(Vector3 at, Quaternion turn) { if (bow == null) return; bow.Great(LuminarGreat.Of("bow") != ""); bow.go.transform.SetPositionAndRotation(at, turn); bow.Set(Draw, Arrows > 0 && !Between && zoom > 0.4f); }
     public float NockBack => -0.17f - Draw * 0.50f;
 
     // ---------- the eye, the wind and the ring ----------

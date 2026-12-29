@@ -159,15 +159,17 @@ public static class LuminarHuntArt
     // ---------- the bow ---------- its own +z is where it points; the string follows the drawing hand
     public sealed class Bow
     {
-        public readonly GameObject go; readonly GameObject nocked; readonly LineRenderer line; public float Nock { get; private set; }
+        public readonly GameObject go; readonly GameObject nocked, stave; GameObject great; readonly LineRenderer line; public float Nock { get; private set; }
         public Bow(int wood)
         {
             go = new GameObject("Bow"); var s = new Shape(); Vector3 prev = default; const int n = 14;
             for (int i = 0; i <= n; i++) { float u = i / (float)n * 2f - 1f, a = Mathf.Abs(u); var p = new Vector3(0, u * 0.74f, -0.24f * u * u + (a > 0.85f ? (a - 0.85f) * 0.5f : 0f)); if (i > 0) { Vector3 d = p - prev; float th = 0.017f * (1.15f - a * 0.6f); s.Rod(wood, (p + prev) / 2f, th, th, d.magnitude * 1.08f, new Vector3(Mathf.Atan2(d.z, d.y) * Mathf.Rad2Deg, 0, 0), 6, 1.4f); } prev = p; }
-            s.Rod(0x3a2416, Vector3.zero, 0.022f, 0.022f, 0.15f, default, 7, 1.4f); Put("Stave", go.transform, s.Mesh("Bow Stave"));
+            s.Rod(0x3a2416, Vector3.zero, 0.022f, 0.022f, 0.15f, default, 7, 1.4f); stave = Put("Stave", go.transform, s.Mesh("Bow Stave"));
             line = go.AddComponent<LineRenderer>(); line.useWorldSpace = false; line.positionCount = 3; line.startWidth = line.endWidth = 0.006f; line.material = new Material(Shader.Find("Sprites/Default")); line.startColor = line.endColor = new Color(0.94f, 0.90f, 0.82f);
             nocked = Put("Arrow", go.transform, ArrowMesh()); Set(0f, false);
         }
+        // Seraph's Wing, once he is Master of the Bow. (Written with the string toward +z: turned about)
+        public void Great(bool on) { if (on == (great != null)) return; stave.SetActive(!on); if (on) { great = LuminarGreat.Make("bow", go.transform); great.transform.localRotation = Quaternion.Euler(0f, 180f, 0f); } else { UnityEngine.Object.Destroy(great); great = null; } line.startColor = line.endColor = on ? new Color(1f, 0.92f, 0.62f) : new Color(0.94f, 0.90f, 0.82f); }
         public void Set(float pull, bool arrow) { Nock = -0.17f - pull * 0.50f; float f = pull * 0.07f; line.SetPosition(0, new Vector3(0, 0.74f - f, -0.165f - f)); line.SetPosition(1, new Vector3(0, 0, Nock)); line.SetPosition(2, new Vector3(0, -0.74f + f, -0.165f - f)); if (nocked.activeSelf != arrow) nocked.SetActive(arrow); nocked.transform.localPosition = new Vector3(0.015f, 0, Nock); }
     }
 

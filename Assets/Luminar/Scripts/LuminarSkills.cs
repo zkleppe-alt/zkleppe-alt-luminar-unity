@@ -15,7 +15,7 @@ public static class LuminarSkills
                      healMult, goldMult, mend, burst, regen, revive, punish, heavyK, cmdCd, petDmg,
                      petHeal, cmdPow, roar, gbreak, dive, cleanse, petGuard, wallT, wallShots, wallHeal, wallK,   // the companion's tree (pets.json)
                      dmgK, swingK, flow, execute, first, crowd, thirst, rollK, valor, bossK, fifth, guardMove, thorn, grit, safe, aegis, mealK, renew, moveK, xpK, burstR, burstReel, radiant, fullK,
-                     third, reachK, chargeK, cleaveK, reelK, splash, drawK, arrowSave, pierce;   // the wider trees' (skills_more.json says what each is)
+                     third, reachK, chargeK, cleaveK, reelK, splash, drawK, arrowSave, pierce, shoveK, sunder, crushAll;   // the wider trees' (skills_more.json says what each is)
     }
     [Serializable] public class Node { public string id, name, desc, after, line, arm; public int tier, cost, row, col; public Bonus bonus; [NonSerialized] string key; public string Key => key ?? (key = "skill:" + id); }
     [Serializable] public class Branch { public string key, name, color, style; public Node[] nodes; }
@@ -117,7 +117,7 @@ public static class LuminarSkills
     {
         var b = n.bonus; if (b == null) return null;
         if ((b.cmdCd > 0 || b.petDmg > 0) && LuminarCompanion.Current == null) return "with your companion, once one walks with you";
-        if (!string.IsNullOrEmpty(n.arm) && n.arm != Arm) return "counts while " + (n.arm == "bow" ? "your bow is out" : $"a {n.arm} is in your hand");
+        if (!string.IsNullOrEmpty(n.arm) && n.arm != Arm) return "counts while " + (n.arm == "bow" ? "your bow is out" : $"{(n.arm == "axe" ? "an" : "a")} {n.arm} is in your hand");
         if (b.heavyK > 0) return "a blow held back and let go (any weapon but the bow)";
         return null;
     }

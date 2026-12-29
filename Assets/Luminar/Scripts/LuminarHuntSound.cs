@@ -32,6 +32,11 @@ public static class LuminarHuntSound
             case "dig": b = new Buf(0.8f); for (int i = 0; i < 3; i++) Noise(b, i * 0.22f, 900, 0.9f, 0.16f, 0.6f, 400); break;
             case "coin": b = new Buf(0.8f); for (int i = 0; i < 3; i++) Tone(b, i * 0.07f, new[] { 1180, 1570, 1980 }[i], new[] { 1180, 1570, 1980 }[i], 0.45f, 0.16f); break;
             case "lock": b = new Buf(0.3f); Tone(b, 0, 660, 660, 0.09f, 0.22f); Tone(b, 0.06f, 990, 990, 0.2f, 0.2f); break;   // his eyes fix on one
+            // the great weapons' (LuminarGifts)
+            case "zap": b = new Buf(0.4f); for (int i = 0; i < 7; i++) Noise(b, i * 0.028f, 2400 + (float)rnd.NextDouble() * 3600, 3f, 0.05f, 0.55f); Tone(b, 0, 1900, 260, 0.2f, 0.18f); break;
+            case "fall": b = new Buf(0.75f); Tone(b, 0, 2100, 420, 0.6f, 0.20f); Noise(b, 0.05f, 4200, 1.4f, 0.6f, 0.3f, 700); break;
+            case "lion": b = new Buf(1.4f); Tone(b, 0, 96, 142, 0.5f, 0.5f); Tone(b, 0.25f, 138, 62, 1.0f, 0.6f); Tone(b, 0.27f, 121, 55, 1.0f, 0.4f); Noise(b, 0.05f, 420, 0.7f, 1.2f, 0.9f, 220); break;
+            case "flame": b = new Buf(0.7f); Noise(b, 0, 500, 0.7f, 0.6f, 0.8f, 1500); Noise(b, 0.05f, 2600, 1.2f, 0.4f, 0.25f, 900); break;
             // the demons'
             case "growl": b = new Buf(0.6f); Tone(b, 0, 150, 210, 0.5f, 0.35f); Noise(b, 0, 640, 0.8f, 0.5f, 0.5f, 900); break;
             case "shout": b = new Buf(0.45f); Tone(b, 0, 150, 92, 0.35f, 0.4f); Tone(b, 0.01f, 226, 140, 0.3f, 0.2f); Noise(b, 0, 700, 1.4f, 0.3f, 0.35f, 420); break;   // a man's (the cult)

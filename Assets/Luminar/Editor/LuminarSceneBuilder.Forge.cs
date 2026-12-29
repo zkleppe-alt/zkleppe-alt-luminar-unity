@@ -40,8 +40,9 @@ public static partial class LuminarSceneBuilder
         knight.showDebugHud = false; knight.gold = 400;
         var interactor = knight.gameObject.AddComponent<LuminarInteractor>();
         interactor.walls = 1 << wallLayer; interactor.points = new[] { use }; knight.interactions = interactor;
+        knight.gameObject.AddComponent<LuminarForgeTrial>();   // N: the great weapons, one after another (this scene only)
         knight.gameObject.AddComponent<LuminarFallGuard>(); knight.orbit.distance = 5.2f;
-        BuildHud(knight, interactor, null, mockupLayout: true, questTitle: "The forge (test)", questStep: "E at the anvil. Make a sword, equip it, try it on the straw man, then on the demons behind you, the cult to the left, or the Iron Wraith in the ring of stones to the right. R fixes your eyes on a foe; flick the mouse for the next. I, then Gear: change the look of your armor.");
+        BuildHud(knight, interactor, null, mockupLayout: true, questTitle: "The forge (test)", questStep: "N puts the next legendary weapon in your hand. E at the anvil: make a sword, equip it, try it on the straw man, then on the demons behind you, the cult to the left, or the Iron Wraith in the ring of stones to the right. R fixes your eyes on a foe; flick the mouse for the next. I, then Gear: change the look of your armor.");
         Save(scene, "ForgeTest");
     }
 }
