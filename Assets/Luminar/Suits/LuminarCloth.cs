@@ -60,7 +60,7 @@ public sealed class LuminarCloth
             Ta = ta.ToArray(); T = tv.ToArray(); for (int i = 0; i <= nu; i++) { double s = 0; for (int j = d.pin; j <= nv; j++) { int k = j * W + i; s += Len(k - W, k); far[k] = s * 1.015; } }
             fine = new Fine(nu, nv); fine.Set(o); fine.L0 = (float[])fine.L.Clone(); at = c.At(d.bone);
             // how near each point already lies to his body as it was made: nothing pushes it further off than that
-            near = new float[Limb.Length][]; for (int i = 0; i < Limb.Length; i++) { var L = Limb[i]; var N = near[i] = new float[n]; for (int k = 0; k < n; k++) N[k] = (float)Math.Min(L[6], Seg(o[k * 3], o[k * 3 + 1], o[k * 3 + 2], L[0] * c.side, L[1], L[2], L[3] * c.side, L[4], L[5]) - 0.002); }
+            double fat = d.kind == 1 ? 0 : Math.Max(0, d.pad - 0.0301); near = new float[Limb.Length][]; for (int i = 0; i < Limb.Length; i++) { var L = Limb[i]; var N = near[i] = new float[n]; for (int k = 0; k < n; k++) N[k] = (float)Math.Min(L[6] + fat, Seg(o[k * 3], o[k * 3 + 1], o[k * 3 + 2], L[0] * c.side, L[1], L[2], L[3] * c.side, L[4], L[5]) - 0.002); }
             in9 = new float[n]; for (int k = 0; k < n; k++) { int i = k * 3; var r = c.Tor(o[i + 1]); double e = Sqrt(Math.Pow(o[i] / (r[0] + d.pad), 2) + Math.Pow(o[i + 2] / ((o[i + 2] > 0 ? r[1] : r[2]) + d.pad), 2)); in9[k] = (float)Math.Min(1, e); }
         }
         double Len(int a, int b) { a *= 3; b *= 3; double e = o[a] - o[b], f = o[a + 1] - o[b + 1], g = o[a + 2] - o[b + 2]; return Sqrt(e * e + f * f + g * g); }

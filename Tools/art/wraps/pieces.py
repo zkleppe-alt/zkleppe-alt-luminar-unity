@@ -171,13 +171,13 @@ def luminar(set_,key):
     # ── chest and back ──
     p=S('04'); top,bot=1.690,C.get('chestbot',1.232); f,s,b=place(load9(p,'front'),dk(.17),top,bot),place(load9(p,'side'),dk(.17),top,bot,flip=-1),place(load9(p,'back'),0,top,bot,flip=-1)
     def flare(V):   # its foot opens out to meet the belt
-        V=V.copy(); y=V[:,0,1]; lo=y<1.30; w=np.abs(V[lo,:,0]).max(); d=(V[lo,:,2].max()-V[lo,:,2].min())/2; k=sm((1.44-y)/.17)[:,None]; nk=(1-.36*sm((y-1.565)/.060) if key in shells.H else 1+0*y)[:,None]; V[...,0]*=nk; V[...,2]*=nk; V[...,0]*=1+k*max(0,by(.166,.185)/w-1); V[...,2]*=1+k*max(0,by(.130,.146)/d-1); return V
+        V=V.copy(); y=V[:,0,1]; lo=y<1.30; w=np.abs(V[lo,:,0]).max(); d=(V[lo,:,2].max()-V[lo,:,2].min())/2; k=sm((1.44-y)/.17)[:,None]; nk=(1-.36*sm((y-1.565)/.060) if key in shells.H else 1+0*y)[:,None]; nk=nk*(1-C['tuck']*sm((1.315-y)/.05))[:,None] if C.get('tuck') else nk; V[...,0]*=nk; V[...,2]*=nk; V[...,0]*=1+k*max(0,by(.166,.185)/w-1); V[...,2]*=1+k*max(0,by(.130,.146)/d-1); return V
     cW=lambda x,y,z:(lambda y:(lambda u,v:{'spine_02':1-v+1e-4,'spine_03':v*u+1e-4})(1,sm((y-1.12)/.14)))(y-L)
     tube(O,'chest',np.arange(bot,top,st)[::-1],f,s,b,cW,na=56,ex=2.5,hold=(.035,.035),deep=.004,cz=by(-.005,.002),dep=by(1.06,1.26),wid=by(1.02,1.20),th=.006,seam=C.get('cseam',72),nosidecut=bool(C.get('solid')),warp=flare)
     traps(O,S('04'),C)
     # ── belt ──
     p=S('05')
-    if C.get('belt9'): hoop9(O,p,*C['belt9'],beltW,z=.80)
+    if C.get('belt9'): hoop9(O,p,*C['belt9'][:2],beltW,z=(C['belt9']+(.80,))[2])
     elif C.get('hoop'): hoop(O,p,2*by(.176,.196),*C['hoop'])
     else:
         sc=2*by(.176,.196)*(1.06 if C.get('chain') else 1)/ (lambda m:(lambda r:r.max()-r.min())(np.where(m.any(0))[0] if C.get('chain') else np.where(m[int(np.where(m.any(1))[0][0]+60)])[0]))(cutout(load9(p,'front'))[0]); f,s,b=[place(load9(p,v),0,1.292,0,flip=g,scale=sc) for v,g in (('front',1),('side',-1),('back',-1))]
@@ -204,7 +204,7 @@ def luminar(set_,key):
     p=S('06'); top,bot=C.get('hip',(1.175,.765)); f=place(load9(p,'outside'),0,top,bot,flip=-1); hW=lambda x,y,z:{'pelvis':.45,'thigh_l':.55}
     if C.get('nohips'): pass
     elif C.get('hips'):
-        for n9,(v9,rot,out9,t0,t1) in enumerate(C['hips']): f=place(load9(p,v9),dk(.17),t0,t1,flip=-1 if v9=='outside' else 1); f=f if v9=='outside' else Pic(f.a[:,::-1].copy(),f.m[:,::-1].copy(),0*f.m,[[f.A[0,0],0,1023-f.A[0,2]],f.A[1]]); f=Pic(f.a,f.m,0*f.m,f.A); sheet(O,'hipplate'+str(n9),f,lambda h,t:by(.180,.202)+out9+C.get('hipflare',.16)*(1.20-t),span=0,W=hW,z0=.006,bend=C.get('hipbend',by(.165,.19)),rot=rot)
+        for n9,(v9,rot,out9,t0,t1) in enumerate(C['hips']): f=place(load9(p,v9),dk(.17),t0,t1,flip=-1 if v9=='outside' else 1); f=f if v9=='outside' else Pic(f.a[:,::-1].copy(),f.m[:,::-1].copy(),0*f.m,[[f.A[0,0],0,1023-f.A[0,2]],f.A[1]]); f=Pic(f.a,f.m,0*f.m,f.A); sheet(O,'hipplate'+str(n9),f,lambda h,t:by(.180,.202)+out9+C.get('hipflare',.16)*(1.20-t),span=0,W=hW,z0=.006,bend=C.get('hipbend',by(.165,.19)),rot=rot,flat=C.get('hipflat',1.))
     else: sheet(O,'hipplate',f,lambda h,t:by(.200,.224)+.10*(top-t),span=.62,W=hW,z0=.006)
     # ── thigh and knee, shin, boot ──
     p=S('07'); top=C.get('thightop',.985); Hh=C.get('thighh',.435); kn=C.get('knee',.735); f,s,b=place(load9(p,'front'),dk(.20),top,top-Hh),place(load9(p,'outside'),dk(.20),top,top-Hh,flip=-1),place(load9(p,'back'),dk(.22),top,top-Hh,flip=-1)
@@ -308,9 +308,9 @@ def mantle(O,p,top,fb,bb,w,name='mantle',legs=0,zk=1.,gap=None):   # leaves or f
 def strapless(r):   # buckles standing off behind don't count as the plate's depth
     def g(ts,R): m=np.median(R[:,2]); R[:,2]=np.maximum(R[:,2],gaussian_filter1d(np.minimum.accumulate(R[:,2]*0+np.percentile(R[:,2],70)),1)-r); return R
     return g
-def sheet(O,name,f,rad,span,W,z0=0,th=.006,ppm=700,bend=.20,grid=(34,24),rot=0.):   # a flat picture bent round him: across it is round his side
+def sheet(O,name,f,rad,span,W,z0=0,th=.006,ppm=700,bend=.20,grid=(34,24),rot=0.,flat=1.):   # flat: how much shallower than round, front to back   # a flat picture bent round him: across it is round his side
     r=np.where(f.m.any(1))[0]; c=np.where(f.m.any(0))[0]; a0=(r[0]-f.A[1,2])/f.A[1,1]; a1=(r[-1]-f.A[1,2])/f.A[1,1]; hw=(c[-1]-c[0])/2/f.k; nv,nu=grid; T,Hh=np.meshgrid(np.linspace(a0,a1,nv),np.linspace(-hw,hw,nu),indexing='ij'); cw,ch=int(2*hw*ppm),int((a0-a1)*ppm); t9,h9=np.meshgrid(np.linspace(a0,a1,ch),np.linspace(-hw,hw,cw),indexing='ij'); paint,H,B.BUMP[name]=B.shape(f.get(h9,t9).clip(0,255).astype(np.uint8),ppm,.003,ring=False); O.ch[name]=paint; ds=cv2.GaussianBlur(f.dist(h9,t9).astype(np.float32),(0,0),1.2); u9,v9=np.meshgrid(np.linspace(0,cw-1,nu).astype(np.float32),np.linspace(0,ch-1,nv).astype(np.float32)); S=cv2.remap(ds,u9,v9,cv2.INTER_LINEAR); H=cv2.remap(cv2.GaussianBlur(H.astype(np.float32),(0,0),3),u9,v9,cv2.INTER_LINEAR)
-    R9=rad(Hh,T); ang=Hh/bend+rot; V=np.dstack([(R9-bend)*np.cos(rot)+bend*np.cos(ang),T,z0+(R9-bend)*np.sin(rot)+bend*np.sin(ang)]); N=np.dstack([np.cos(ang),0*T+.10,np.sin(ang)]); N/=np.linalg.norm(N,axis=2,keepdims=True); V=V+N*H[...,None]; I=[]
+    R9=rad(Hh,T); ang=Hh/bend+rot; V=np.dstack([(R9-bend)*np.cos(rot)+bend*np.cos(ang),T,z0+(R9-bend)*np.sin(rot)+bend*np.sin(ang)]); N=np.dstack([np.cos(ang),0*T+.10,np.sin(ang)]); N/=np.linalg.norm(N,axis=2,keepdims=True); V=V+N*H[...,None]; V[...,2]=z0+(V[...,2]-z0)*flat; N=N/[1,1,flat]; N/=np.linalg.norm(N,axis=2,keepdims=True); I=[]
     for j in range(nv-1):
         for i in range(nu-1): a=j*nu+i; I+=[(a,a+1,a+nu+1),(a,a+nu+1,a+nu)]
     P=V.reshape(-1,3); I=np.array(I); g=np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]]); I=I[:,::-1] if np.sum(g*N.reshape(-1,3)[I[:,0]])<0 else I; uv=[(i/(nu-1),j/(nv-1)) for j in range(nv) for i in range(nu)]; r=clip(P,N.reshape(-1,3),uv,S.ravel(),I.tolist(),[(j,i) for j in range(nv) for i in range(nu)]); finish(O,name,*r[:4],r[4],W,True,th)
@@ -438,8 +438,8 @@ for k9 in ('guardian','winter'): CFG[k9]['fit']['drop']=-.072
 for k9 in ('guardian','forest'): CFG[k9]['fit']['ahead']=.010
 CFG['winter']['fit'].update(shoulder=.70,shy=-.050)
 CFG['robby']['fit']=dict(head=(.96,.96,.98),drop=-.040); CFG['sable']['fit']=CFG['ranger']['fit']=dict(head=(1.09,1.02,1.09),drop=-.062,shoulder=.80)
-CFG['joshua']=dict(under=.5,real=1,bare=True,dk=0,traps=0,cape=False,flaps=False,right=True,gorget=(1.712,.375,1.38,1.20),belt9=(1.302,.400),chestbot=1.190,hips=(('outside',.24,.030,1.240,.790),),hipflare=.22,hipbend=.20,skirt='14',skirtfrom=.295,panels=((1.262,.500),(1.262,.500)),sh=1.08,shy=.004,shx=.012,shw=1.24,shd=1.20,cseam=60,nohand=True,bt=20,broad=dict(arm=.074,leg=.046),st=.0125,thightop=.985,thighh=.447,knee=.63,
-    fit=dict(head=(.96,.96,.96),drop=-.070,nod=5,shoulder=1.,shy=0,shx=.022,stout=.95,parts=dict(upperarm=(1.30,1,1.28),forearm=(1.12,1,1.14),uarm=(1.25,1,1.25),thigh=(1.16,1,1.20),shin=(1.22,1,1.18),uleg=(1.12,1,1.12),boot=(1.26,1.08,1.08),shaft=(1.0,.94,.98),uneck=(.7,1,.7),uhead=(.70,.90,.70),uwaist=(1.05,1,1.05))))
+CFG['joshua']=dict(under=.5,real=1,bare=True,dk=0,traps=0,cape=False,flaps=False,right=True,gorget=(1.712,.375,1.38,1.20),belt9=(1.302,.378,.75),chestbot=1.190,tuck=.06,hips=(('outside',.20,.002,1.222,.850),),hipflare=.185,hipbend=.20,hipflat=.74,hang={1:((.44,.56,.66,.80,1.0,1.17,1.262),(.222,.222,.212,.182,.158,.145,.132)),-1:((.44,.60,.80,1.0,1.17,1.262),(.150,.142,.140,.150,.150,.132))},skirt='14',skirtfrom=.295,pad=.085,panels=((1.262,.575),(1.262,.540)),sh=1.08,shy=.004,shx=.012,shw=1.24,shd=1.20,cseam=60,nohand=True,bt=20,broad=dict(arm=.062,leg=.046),st=.0125,thightop=.985,thighh=.447,knee=.63,
+    fit=dict(head=(.96,.96,.96),drop=-.070,nod=5,shoulder=1.,shy=0,shx=.022,stout=.95,parts=dict(upperarm=(1.30,1,1.28),forearm=(1.12,1,1.14),uarm=(1.25,1,1.25),thigh=(1.16,1,1.20),shin=(1.22,1,1.18),uleg=(1.12,1,1.12),boot=(1.26,1.08,1.08),shaft=(1.0,.94,.98),uneck=(.7,1,.7),uhead=(.70,.90,.70),uwaist=(.97,1,.84))))
 CFG['joshua']['dim']=.10; CFG['sable']['traps']=CFG['ranger']['traps']=0
 # ── the cult ── men, not monsters: their own bodies under rags, from the artist's pieces (made ready by cult.py)
 def torso(O,p,W9):   # a bare chest and back, arms left off
@@ -569,10 +569,10 @@ def cloths_(O,set_,C={}):   # skirt and cape: on nets that swing (Web/forge/clot
         if C.get('skirtfrom'): m[:int(1024*C['skirtfrom'])]=0; m[:560,:330]=0; m[:560,690:]=0
         r=np.where(m.any(1))[0]; c=np.where(m.any(0))[0]; k=(r[-1]-r[0])/(top-bot); cx=(c[0]+c[-1])/2; Y=lambda y:r[0]+(top-y)*k
         PANEL=C.get('panel',PANEL9); q=PANEL; poly=np.array([[cx-q[0]*k,Y(top)],[cx+q[0]*k,Y(top)],[cx+q[1]*k,Y(q[2])],[cx+q[1]*k,Y(bot-.01)],[cx-q[1]*k,Y(bot-.01)],[cx-q[1]*k,Y(q[2])]]).round().astype(np.int32); pm=np.zeros_like(m); cv2.fillPoly(pm,[poly],1); pm=pm*m if C.get('flaps',True) and not C.get('cult') else m; PB=PANEL if C.get('flaps',True) and not C.get('cult') else ((c[-1]-c[0])/2/k*.80,(c[-1]-c[0])/2/k,bot+.12)
-        def at(u,w,f=f): x=(u-cx)/k; y=top-(w-r[0])/k; sl=slim(y)*1.; z=by(.116,.130)+.030*sm((1.238-y)/.035)+.080*sm((1.24-y)/.40)+.03*np.clip((.80-y)/.2,0,1)-.75*x*x; n=np.c_[1.5*x,0*x,np.ones_like(x)*f]; n/=np.linalg.norm(n,axis=1,keepdims=True); return np.c_[(x*f if f<0 else x)*np.maximum(sl,.93),y-L,f*z*(1-(1-sl)*.7)],n
+        def at(u,w,f=f): x=(u-cx)/k; y=top-(w-r[0])/k; sl=slim(y)*1.; z=by(.116,.130)+.030*sm((1.238-y)/.035)+.080*sm((1.24-y)/.40)+.03*np.clip((.80-y)/.2,0,1)-.75*x*x; z=np.interp(y,*C['hang'][f])-(np.interp(y,[.66,1.15],[.35,.95]) if f>0 else .8)*x*x if C.get('hang') else z; n=np.c_[1.5*x,0*x,np.ones_like(x)*f]; n/=np.linalg.norm(n,axis=1,keepdims=True); return np.c_[(x*f if f<0 else x)*np.maximum(sl,.93),y-L,f*z*(1-(1-sl)*.7)],n
         g=[]
         for t in np.linspace(0,1,8): y=mix(top,bot,t); hw=np.interp(y,[PB[2],top],[PB[1],PB[0]]); s=np.linspace(-1,1,5)*hw; g.append(at(cx+s*k,np.full(5,Y(y)))[0].round(4).tolist())
-        cloth('skirt'+v[0],a,pm,'skirt',at,dict(kind='skirt',side=f,bone='pelvis',pin=2,nu=4,nv=7,pad=.03,g=g),26,420)
+        cloth('skirt'+v[0],a,pm,'skirt',at,dict(kind='skirt',side=f,bone='pelvis',pin=2,nu=4,nv=7,pad=C.get('pad',.03),g=g),26,420)
     # the flaps at his sides, from the side view: blue behind, steel-lined
     top=1.262; fb=C.get('flapbot',.655); a=load9(p,'side'); m,_=cutout(a)
     if C.get('skirtfrom'): m[:int(1024*C['skirtfrom'])]=0
