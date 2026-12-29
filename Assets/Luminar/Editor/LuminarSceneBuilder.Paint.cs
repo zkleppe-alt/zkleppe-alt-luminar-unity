@@ -13,12 +13,12 @@ using Object = UnityEngine.Object;
 public static partial class LuminarSceneBuilder
 {
     const string ValleyArt = Root + "/Art/Valley";
-    static readonly HashSet<string> valleyCut = new HashSet<string> { "arch", "window", "window2", "flowers", "lantern", "leaf1", "leaf2", "leaf3", "bush1", "bush2", "fringe" };
+    static readonly HashSet<string> valleyCut = new HashSet<string> { "arch", "window", "window2", "flowers", "lantern", "leaf1", "leaf2", "leaf3", "bush1", "bush2", "fringe", "doorframe", "rugB", "chairback", "wheel", "millstone", "bedboard", "chestside", "cupfront", "cupside", "shelf" };
 
     static Material Painted(string tex)
     {
-        string path = $"{Root}/Materials/Valley {tex}.mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(path); if (m != null) return m;
-        bool cut = valleyCut.Contains(tex); string pic = $"{ValleyArt}/{tex}.{(cut ? "png" : "jpg")}";
+        string path = $"{Root}/Materials/Valley {tex}.mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        bool cut = valleyCut.Contains(tex); string pic = $"{ValleyArt}/{tex}.{(cut ? "png" : "jpg")}"; if (m != null && m.mainTexture != null && AssetDatabase.GetAssetPath(m.mainTexture) == pic) return m;   // (one made from an older picture is made over)
         if (AssetImporter.GetAtPath(pic) is TextureImporter ti)
         {
             ti.wrapMode = cut && tex != "fringe" ? TextureWrapMode.Clamp : TextureWrapMode.Repeat; ti.alphaIsTransparency = cut; ti.mipmapEnabled = true; ti.mipMapsPreserveCoverage = cut; ti.alphaTestReferenceValue = 0.45f; ti.anisoLevel = 8; ti.maxTextureSize = 1024; ti.SaveAndReimport();
@@ -97,17 +97,18 @@ public static partial class LuminarSceneBuilder
             Vector3 u = up.normalized, x = Vector3.Cross(face, u).normalized; var o = Of(tex); int k = o.v.Count; o.v.Add(at); o.n.Add(face); o.uv.Add(mid);
             for (int i = 0; i <= sides; i++) { float a = i * Mathf.PI * 2 / sides, s = Mathf.Sin(a), c = Mathf.Cos(a); o.v.Add(at + (x * s + u * c) * r); o.n.Add(face); o.uv.Add(mid + new Vector2(s * half.x, c * half.y)); if (i > 0) o.t.AddRange(new[] { k, k + i, k + i + 1 }); }
         }
+        static readonly float[] logMoss = { 56, 282, 552, 819, 1080 };   // where the moss lies in his log wall, from the top
         // one log lying against a wall, from a to b, its belly out; top is how high it stands
         public void Log(Vector3 a, Vector3 b, float h, float belly, Vector3 face)
         {
-            const int S = 5; float L = (b - a).magnitude, o = Rnd(); var p = new Vector3[(S + 1) * 2]; var n = new Vector3[p.Length]; var uv = new Vector2[p.Length]; Vector3 r = Vector3.Cross(face, Vector3.up); if (Vector3.Dot(b - a, r) < 0) { var c = a; a = b; b = c; }
-            for (int j = 0; j <= S; j++) { float w = Mathf.PI * j / S, y = -Mathf.Cos(w) * h / 2, d = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(w)), 0.7f) * belly; Vector3 m = (Vector3.up * -Mathf.Cos(w) * 0.8f + face * (Mathf.Sin(w) + 0.35f)).normalized; for (int i = 0; i < 2; i++) { int k = j * 2 + i; p[k] = (i == 0 ? a : b) + Vector3.up * y + face * d; n[k] = m; uv[k] = new Vector2(o + i * L / 2.7f, j / (float)S); } }
+            const int S = 5; int which = Mathf.Min(3, (int)(Rnd() * 4)); float lo = logMoss[which + 1], hi = logMoss[which]; float L = (b - a).magnitude, o = Rnd(); var p = new Vector3[(S + 1) * 2]; var n = new Vector3[p.Length]; var uv = new Vector2[p.Length]; Vector3 r = Vector3.Cross(face, Vector3.up); if (Vector3.Dot(b - a, r) < 0) { var c = a; a = b; b = c; }
+            for (int j = 0; j <= S; j++) { float w = Mathf.PI * j / S, y = -Mathf.Cos(w) * h / 2, d = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(w)), 0.7f) * belly; Vector3 m = (Vector3.up * -Mathf.Cos(w) * 0.8f + face * (Mathf.Sin(w) + 0.35f)).normalized; for (int i = 0; i < 2; i++) { int k = j * 2 + i; p[k] = (i == 0 ? a : b) + Vector3.up * y + face * d; n[k] = m; uv[k] = new Vector2(o + i * L / 2.3f, 1f - Mathf.Lerp(lo, hi, j / (float)S) / 1024f); } }
             Round("log", p, n, uv, 2);
         }
         // a round log's stub, sticking out past a corner, its rings to the front
         public void Stub(Vector3 from, Vector3 dir, float len, float r)
         {
-            Quaternion q = Quaternion.LookRotation(Mathf.Abs(dir.y) > 0.9f ? Vector3.forward : Vector3.up, dir); Turned("log", from, q, new[] { 0f, len }, new[] { r, r * 0.96f }, 10, 2f, 0f); Disc("logend", from + dir * len, dir, Vector3.up, r * 0.96f, 10, new Vector2(0.69f, 0.5f), new Vector2(0.27f, 0.42f));
+            Quaternion q = Quaternion.LookRotation(Mathf.Abs(dir.y) > 0.9f ? Vector3.forward : Vector3.up, dir); Turned("board", from, q, new[] { 0f, len }, new[] { r, r * 0.96f }, 10, 2f, 0f); Disc("logend", from + dir * len, dir, Vector3.up, r * 0.96f, 10, new Vector2(0.5f, 0.5f), new Vector2(0.40f, 0.40f));
         }
         // one side of a roof, laid in courses from the ridge down. c: middle of the slab; len: along the ridge; run: down the slope
         public void Slope(string tex, Vector3 c, Vector3 ridge, Vector3 down, float len, float run, float thick, float course, float lift, float tw, float th)
@@ -117,7 +118,7 @@ public static partial class LuminarSceneBuilder
             Vector3 P(float x, float s, float y) => top + r * x + down * s + up * y; float hw = len / 2;
             for (int k = 0; k < N; k++)
             {
-                float s0 = k * C, s1 = s0 + C, y0 = thick, y1 = thick + lift; Vector2 T(float x, float s) => new Vector2(o + (x + hw) / tw, -s / th);
+                float s0 = k * C, s1 = s0 + C, y0 = thick, y1 = thick + lift; int rows = tex == "slate" ? 8 : tex == "shingle" ? 7 : 0; float off = tex == "slate" ? 0.077f : 0.045f; Vector2 T(float x, float s) => new Vector2(o + (x + hw) / tw, rows > 0 ? 1f - off - s / C / rows : -s / th);   // each course one of the rows he painted
                 Vector3 n = Vector3.Cross(P(-hw, s0, y0) - P(-hw, s1, y1), P(hw, s1, y1) - P(-hw, s1, y1)).normalized; Quad(tex, P(-hw, s1, y1), P(-hw, s0, y0), P(hw, s0, y0), P(hw, s1, y1), T(-hw, s1), T(-hw, s0), T(hw, s0), T(hw, s1), n);
                 float foot = k == N - 1 ? 0f : y0; Quad(tex, P(-hw, s1, foot), P(-hw, s1, y1), P(hw, s1, y1), P(hw, s1, foot), T(-hw, s1 + (y1 - foot) * 0.8f), T(-hw, s1), T(hw, s1), T(hw, s1 + (y1 - foot) * 0.8f), down);
                 foreach (int e in new[] { -1, 1 }) { Vector2 E(float s, float y) => new Vector2(s / tw * 1.7f, y / th * 1.4f); Vector3 a = P(e * hw, s0, 0), b = P(e * hw, s0, y0), d = P(e * hw, s1, y1), f = P(e * hw, s1, 0); if (e > 0) Quad(tex, f, d, b, a, E(s1, 0), E(s1, y1), E(s0, y0), E(s0, 0), r); else Quad(tex, a, b, d, f, E(s0, 0), E(s0, y0), E(s1, y1), E(s1, 0), -r); }
@@ -163,7 +164,7 @@ public static partial class LuminarSceneBuilder
                     if (!home) { done = false; break; }
                     {
                         Vector3 o = nm == "Wall Side" ? new Vector3(Mathf.Sign(c0.x), 0, 0) : nm == "Wall Back" ? Vector3.back : Vector3.forward; bool side = o.x != 0; float len = side ? s.z : s.x, y0 = c0.y - s.y / 2, y1 = c0.y + s.y / 2, t = side ? s.x : s.z; Vector3 a = side ? Vector3.forward : Vector3.right;
-                        br.Tiled(log ? "planks" : "plaster", c0, s, q, log ? 2.6f : 2.8f, log ? 1.25f : 2.8f); Vector3 skin = c0 + o * (t / 2), inner = c0 - o * (t / 2); skin.y = inner.y = 0;
+                        br.Tiled(log ? "planks" : "plaster", c0, s, q, log ? 2.5f : 2.8f, log ? 2.2f : 2.8f); Vector3 skin = c0 + o * (t / 2), inner = c0 - o * (t / 2); skin.y = inner.y = 0;
                         if (log) { int rows = Mathf.RoundToInt(H / 0.49f); float rh = H / rows; for (int j = 0; j < rows; j++) { float y = (j + 0.5f) * rh; if (y < y0 || y > y1) continue; br.Log(skin - a * (len / 2) + Vector3.up * y, skin + a * (len / 2) + Vector3.up * y, rh, 0.13f, o); } }
                         if (y0 < 0.1f)
                         {
@@ -183,7 +184,7 @@ public static partial class LuminarSceneBuilder
                     }
                     break;
                 case "Inner Wall": case "Inner Wall Over Door":
-                    br.Tiled(log ? "planks" : "plaster", c0, s, q, log ? 2.6f : 2.8f, log ? 1.25f : 2.8f);
+                    br.Tiled(log ? "planks" : "plaster", c0, s, q, log ? 2.5f : 2.8f, log ? 2.2f : 2.8f);
                     if (cot && nm == "Inner Wall") { float y0 = c0.y - s.y / 2; bool ax = s.x > s.z; br.Tiled("boards", new Vector3(c0.x, y0 + 0.46f, c0.z), ax ? new Vector3(s.x, 0.92f, s.z + 0.05f) : new Vector3(s.x + 0.05f, 0.92f, s.z), q, 1.25f, 0.92f); br.Wood("beam", new Vector3(c0.x, y0 + 0.96f, c0.z), ax ? new Vector3(s.x, 0.12f, s.z + 0.12f) : new Vector3(s.x + 0.12f, 0.12f, s.z), q); }
                     break;
                 case "Log Seam": case "Log End": case "Horn": case "Barrel Hoop": case "Window Frame": case "Shutter": case "Sett Joint": case "Fire": break;
@@ -192,7 +193,7 @@ public static partial class LuminarSceneBuilder
                 case "Roof": case "Porch Roof": case "Lean-to": case "Hen Roof": case "Dormer Roof":
                     {
                         string tex = cot ? "thatch" : kind == "chapel" || kind == "inn" ? "slate" : "shingle"; Vector3 x = q * Vector3.right, z = q * Vector3.forward; bool dx = Mathf.Abs(x.y) > Mathf.Abs(z.y); Vector3 dn = dx ? x : z, rg = dx ? z : x; if (dn.y > 0) dn = -dn; float run = dx ? s.x : s.z, len = dx ? s.z : s.x;
-                        bool th = tex == "thatch", big = nm == "Roof"; br.Slope(tex, c0 - q * Vector3.up * (s.y / 2), rg, dn, len, run + (big ? 0.1f : 0f), th ? big ? 0.34f : 0.2f : 0.16f, th ? 0.75f : tex == "slate" ? 0.6f : 0.5f, th ? 0.1f : 0.06f, th ? 3.85f : tex == "slate" ? 1.5f : 2.85f, th ? 3.85f : tex == "slate" ? 2.3f : 2.3f);
+                        bool th = tex == "thatch", big = nm == "Roof"; br.Slope(tex, c0 - q * Vector3.up * (s.y / 2), rg, dn, len, run + (big ? 0.1f : 0f), th ? big ? 0.34f : 0.2f : 0.16f, th ? 0.75f : tex == "slate" ? 0.42f : 0.5f, th ? 0.1f : tex == "slate" ? 0.045f : 0.06f, th ? 3.85f : 3.4f, th ? 3.85f : 3.5f);
                     }
                     break;
                 case "Ridge":
@@ -200,13 +201,13 @@ public static partial class LuminarSceneBuilder
                     else br.Wood(log ? "board" : "beam", c0 + Vector3.up * 0.1f, s + new Vector3(s.x < 1 ? 0.12f : 0, 0.06f, s.z < 1 ? 0.12f : 0), q);
                     break;
                 case "Well Roof": case "Board Roof":
-                    { float run = s.z / 2 + 0.12f, rise = nm == "Well Roof" ? 0.8f : 0.32f, sl = Mathf.Sqrt(run * run + rise * rise); foreach (int e in new[] { -1, 1 }) br.Slope("slate", c0 + new Vector3(0, rise / 2, e * run / 2), Vector3.right, new Vector3(0, -rise, e * run).normalized, s.x, sl, 0.06f, 0.4f, 0.03f, 1.1f, 1.7f); foreach (int e in new[] { -1, 1 }) { Vector3 g = c0 + Vector3.right * (e * (s.x / 2 - 0.12f)), f = Vector3.right * e, w = Vector3.Cross(f, Vector3.up) * run; br.Quad("beam", g - w, g + Vector3.up * rise, g + Vector3.up * rise, g + w, new Vector2(0, 0), new Vector2(0.4f, 2), new Vector2(0.4f, 2), new Vector2(0.8f, 0), f); br.Quad("beam", g + w, g + Vector3.up * rise, g + Vector3.up * rise, g - w, new Vector2(0, 0), new Vector2(0.4f, 2), new Vector2(0.4f, 2), new Vector2(0.8f, 0), -f); } br.Wood("beam", c0 + Vector3.up * (rise + 0.07f), new Vector3(s.x + 0.1f, 0.14f, 0.16f), Quaternion.identity); }
+                    { float run = s.z / 2 + 0.12f, rise = nm == "Well Roof" ? 0.8f : 0.32f, sl = Mathf.Sqrt(run * run + rise * rise); foreach (int e in new[] { -1, 1 }) br.Slope("slate", c0 + new Vector3(0, rise / 2, e * run / 2), Vector3.right, new Vector3(0, -rise, e * run).normalized, s.x, sl, 0.06f, 0.27f, 0.03f, 2.1f, 2.1f); foreach (int e in new[] { -1, 1 }) { Vector3 g = c0 + Vector3.right * (e * (s.x / 2 - 0.12f)), f = Vector3.right * e, w = Vector3.Cross(f, Vector3.up) * run; br.Quad("beam", g - w, g + Vector3.up * rise, g + Vector3.up * rise, g + w, new Vector2(0, 0), new Vector2(0.4f, 2), new Vector2(0.4f, 2), new Vector2(0.8f, 0), f); br.Quad("beam", g + w, g + Vector3.up * rise, g + Vector3.up * rise, g - w, new Vector2(0, 0), new Vector2(0.4f, 2), new Vector2(0.4f, 2), new Vector2(0.8f, 0), -f); } br.Wood("beam", c0 + Vector3.up * (rise + 0.07f), new Vector3(s.x + 0.1f, 0.14f, 0.16f), Quaternion.identity); }
                     break;
                 // ---- doors and windows ----
                 case "Window": PaintWindow(br, c0, front, log ? 0.13f : 0.02f, home, s.y / 1.45f); break;
                 case "Window Inside": br.Card("window", c0 - front * 0.06f, -front, 2.62f, 2.25f); break;
                 case "Door": case "Upper Door": case "Mill Door": br.Tiled("beam", c0, s, q, 1f, 1f); br.Card(log ? "door2" : "door1", c0 + front * (s.z / 2 + 0.01f), front, s.x, s.y); br.Card(log ? "door2" : "door1", c0 - front * (s.z / 2 + 0.01f), -front, s.x, s.y); if (cot) Arch(br, new Vector3(c0.x, 0, D / 2), D); break;
-                case "Door Frame": br.Wood("board", new Vector3(c0.x, 2.95f, D / 2 + 0.12f), new Vector3(2.1f, 0.3f, 0.24f), q); foreach (int e in new[] { -1, 1 }) br.Wood("board", new Vector3(c0.x + e * 0.87f, 1.4f, D / 2 + 0.11f), new Vector3(0.24f, 2.82f, 0.22f), q); break;
+                case "Door Frame": br.Wood("board", new Vector3(c0.x, 2.95f, D / 2 + 0.12f), new Vector3(2.1f, 0.3f, 0.24f), q); foreach (int e in new[] { -1, 1 }) br.Wood("board", new Vector3(c0.x + e * 0.87f, 1.4f, D / 2 + 0.11f), new Vector3(0.24f, 2.82f, 0.22f), q); br.Card("doorframe", new Vector3(c0.x, 1.62f, D / 2 + 0.25f), Vector3.forward, 2.42f, 3.24f); break;
                 case "Flower Box": break;
                 case "Flowers":
                     if (s.x > 0.6f) { Vector3 f = front; br.Wood("beam", c0 + Vector3.down * 0.2f + f * (log ? 0.12f : 0f), new Vector3(1.15f, 0.2f, 0.3f), q); br.Card("flowers", c0 + f * (log ? 0.3f : 0.18f) + Vector3.down * 0.04f, f, 1.6f, 0.78f, null, 0, 0, 1, 1, (f + Vector3.up).normalized); br.Card("flowers", c0 + f * (log ? 0.12f : 0f) + Vector3.up * 0.12f, (f + Vector3.up * 0.5f).normalized, 1.45f, 0.5f, null, 1, 0.42f, 0, 1, (f + Vector3.up).normalized); }
@@ -217,28 +218,43 @@ public static partial class LuminarSceneBuilder
                 case "Cask": br.Turned("barrel", c0 - Vector3.right * 0.36f, Quaternion.Euler(0, 0, -90), new[] { 0f, 0.36f, 0.72f }, new[] { 0.28f, 0.34f, 0.28f }, 14, 4f, 0f, true); br.Disc("floor2", c0 - Vector3.right * 0.35f, Vector3.left, Vector3.up, 0.28f, 14, new Vector2(0.4f, 0.4f), new Vector2(0.15f, 0.15f)); break;
                 case "Lantern": foreach (float a in new[] { 0f, 90f }) br.Card("lantern", c0, Quaternion.Euler(0, a, 0) * Vector3.forward, 0.44f, 0.72f, null, 0.345f, 0f, 1f, 0.8f); break;
                 // ---- the porch, the yard, the square ----
-                case "Porch Deck": br.Tiled("floor2", c0, s, q, 2.8f, 2.4f); br.Tiled("stone", c0 + Vector3.down * 0.45f, new Vector3(s.x - 0.16f, 0.8f, s.z - 0.12f), q, 2.5f, 2.5f); break;
-                case "Porch Post": foreach (Vector3 w in new[] { Vector3.right, Vector3.left, Vector3.forward, Vector3.back }) br.Card("post", c0 + w * 0.21f, w, 0.42f, s.y); foreach (int e in new[] { -1, 1 }) br.Beam("board", c0 + new Vector3(e * 0.1f, s.y / 2 - 0.95f, 0), c0 + new Vector3(e * 0.85f, s.y / 2 - 0.15f, 0), 0.16f, 0.14f, Vector3.forward); break;
-                case "Paving": br.Tiled("paving", c0, s, q, 4.6f, 4.2f); break;
+                case "Porch Deck": br.Tiled("floor2", c0, s, q, 2.3f, 2.3f); br.Tiled("stone", c0 + Vector3.down * 0.45f, new Vector3(s.x - 0.16f, 0.8f, s.z - 0.12f), q, 2.5f, 2.5f); break;
+                case "Porch Post": PorchPost(br, c0, s.y); foreach (int e in new[] { -1, 1 }) br.Beam("board", c0 + new Vector3(e * 0.1f, s.y / 2 - 0.95f, 0), c0 + new Vector3(e * 0.85f, s.y / 2 - 0.15f, 0), 0.16f, 0.14f, Vector3.forward); break;
+                case "Paving": br.Tiled("paving", c0, s, q, 4.4f, 4.4f); break;
                 case "Well Stone": if (!well) { well = true; br.Turned("stone", Vector3.down * 0.1f, Quaternion.identity, new[] { 0f, 1.02f }, new[] { 1.17f, 1.15f }, 20, 3f, 0.4f); br.Turned("stone", Vector3.up * 0.92f, Quaternion.identity, new[] { 0f, 0.001f, 0.1f, 0.101f }, new[] { 1.1f, 1.24f, 1.22f, 0.86f }, 20, 3f, 2.2f); br.Turned("stone", Vector3.up * 1.0f, Quaternion.Euler(180, 0, 0), new[] { -0.02f, 0.85f }, new[] { -0.86f, -0.86f }, 20, 3f, 0.4f); for (int j = 0; j < 7; j++) Bush(br, Quaternion.Euler(0, 26 + j * 51, 0) * new Vector3(0, -0.05f, 1.42f), 0.9f, 0.62f, 2, "bush2"); } break;
                 case "Awning":
                     {
-                        string tex = new[] { "stripeA", "stripeB", "stripeC" }[pick % 3]; Vector3 x = q * Vector3.right, z = q * Vector3.forward, y = q * Vector3.up; Vector3 P(float i, float j, float h) => c0 + x * (i * s.x / 2) + z * (j * s.z / 2) + y * h; float R = s.x / 3.4f;
+                        string tex = new[] { "stripeA", "stripeB", "stripeC" }[pick % 3]; Vector3 x = q * Vector3.right, z = q * Vector3.forward, y = q * Vector3.up; Vector3 P(float i, float j, float h) => c0 + x * (i * s.x / 2) + z * (j * s.z / 2) + y * h; int n9 = Mathf.Max(4, Mathf.RoundToInt(s.x / 0.55f)); float R = n9 / 4f;
                         br.Quad(tex, P(1, -1, 0.05f), P(1, 1, 0.05f), P(-1, 1, 0.05f), P(-1, -1, 0.05f), new Vector2(0, 0), new Vector2(0, 1), new Vector2(R, 1), new Vector2(R, 0), y); br.Quad(tex, P(-1, -1, 0), P(-1, 1, 0), P(1, 1, 0), P(1, -1, 0), new Vector2(0, 0), new Vector2(0, 1), new Vector2(R, 1), new Vector2(R, 0), -y);
-                        int n9 = Mathf.RoundToInt(R * 6); foreach (int e in new[] { -1, 1 }) for (int j = 0; j < n9; j++) { float a = -1 + 2f * j / n9, d = -1 + 2f * (j + 1) / n9, m = (a + d) / 2; Vector3 dn = Vector3.down; Vector3 A = P(a, e, 0.05f), B = P(d, e, 0.05f), M = P(m, e, 0.05f); float u = (j + 0.1f) / 6f, v = (j + 0.9f) / 6f; for (int f = -1; f <= 1; f += 2) { Vector3 l = f * e > 0 ? B : A, g = f * e > 0 ? A : B; Vector3 fc = z * (e * (f > 0 ? 1 : -1)); if (e < 0) { } br.Quad(tex, l + dn * 0.26f, l, g, g + dn * 0.26f, new Vector2(u, 0), new Vector2(u, 0.2f), new Vector2(v, 0.2f), new Vector2(v, 0), fc); br.Quad(tex, l + dn * 0.26f, l + dn * 0.26f, g + dn * 0.26f, M + dn * 0.42f, new Vector2(u, 0), new Vector2(u, 0), new Vector2(v, 0), new Vector2((u + v) / 2, 0.1f), fc); } }
+                        foreach (int e in new[] { -1, 1 }) for (int j = 0; j < n9; j++) { float a = -1 + 2f * j / n9, d = -1 + 2f * (j + 1) / n9, m = (a + d) / 2; Vector3 dn = Vector3.down; Vector3 A = P(a, e, 0.05f), B = P(d, e, 0.05f), M = P(m, e, 0.05f); float u = (n9 - 1 - j + 0.1f) / 4f, v = (n9 - 1 - j + 0.9f) / 4f; for (int f = -1; f <= 1; f += 2) { Vector3 l = f * e > 0 ? B : A, g = f * e > 0 ? A : B; Vector3 fc = z * (e * (f > 0 ? 1 : -1)); if (e < 0) { } br.Quad(tex, l + dn * 0.26f, l, g, g + dn * 0.26f, new Vector2(u, 0), new Vector2(u, 0.2f), new Vector2(v, 0.2f), new Vector2(v, 0), fc); br.Quad(tex, l + dn * 0.26f, l + dn * 0.26f, g + dn * 0.26f, M + dn * 0.42f, new Vector2(u, 0), new Vector2(u, 0), new Vector2(v, 0), new Vector2((u + v) / 2, 0.1f), fc); } }
                         foreach (int e in new[] { -1, 1 }) { Tub(br, new Vector3(e * (W / 2 + 0.45f), 0, D / 2 - 0.2f), 0.33f, 0.5f); }
                     }
                     break;
-                case "Bunting": { float u = mat.Contains("Red") ? 0.25f : 0.08f; foreach (int e in new[] { -1, 1 }) { Vector3 f = Vector3.forward * e, w = Vector3.Cross(f, Vector3.up) * 0.24f; br.Quad("stripeA", c0 - w + Vector3.up * 0.25f, c0 + w + Vector3.up * 0.25f, c0 + w + Vector3.up * 0.25f, c0 + Vector3.down * 0.32f, new Vector2(u, 0.9f), new Vector2(u, 0.9f), new Vector2(u + 0.02f, 0.9f), new Vector2(u, 0.4f), f); } } break;
+                case "Bunting": { bool red = mat.Contains("Red"); float u = red ? 0.12f : (Mathf.RoundToInt(c0.x * 7) & 1) == 0 ? 0.12f : 0.37f; foreach (int e in new[] { -1, 1 }) { Vector3 f = Vector3.forward * e, w = Vector3.Cross(f, Vector3.up) * 0.24f; br.Quad(red ? "stripeB" : "stripeA", c0 - w + Vector3.up * 0.25f, c0 + w + Vector3.up * 0.25f, c0 + w + Vector3.up * 0.25f, c0 + Vector3.down * 0.32f, new Vector2(u, 0.9f), new Vector2(u, 0.9f), new Vector2(u + 0.02f, 0.9f), new Vector2(u, 0.4f), f); } } break;
                 case "Stage Beam": br.Wood("beam", c0, s, q); { Vector3 m = new Vector3(0, 1.62f, c0.z + 0.03f); br.Card("cloth9", m, Vector3.forward, 4.0f, 2.62f); br.Tiled("beam", m - Vector3.forward * 0.04f, new Vector3(4.2f, 2.8f, 0.05f), Quaternion.identity, 2.6f, 0.35f); } break;
                 case "Lamp Post": br.Tiled("beam", c0, new Vector3(0.1f, s.y, 0.1f), q, 9f, 9f); if (!seat) seat = true; br.Tiled("stone", new Vector3(c0.x, 0.12f, c0.z), new Vector3(0.42f, 0.3f, 0.42f), q, 2.5f, 2.5f); Bush(br, new Vector3(c0.x, 0, c0.z) + new Vector3(Mathf.Sign(c0.x) * 0.55f, 0, 0), 1.1f, 0.95f, 2, "bush2"); break;
                 // ---- the rooms ----
                 case "Firebox": br.Card("fire", c0 + new Vector3(0, 0.27f, 0.03f), Vector3.forward, 1.62f, 1.5f); break;
                 case "Hearth Breast": br.Tiled("stone", c0, s, q, 1.9f, 1.9f); if (home) { float z = c0.z + s.z / 2; if (log) br.Card("banner", new Vector3(c0.x, 2.75f, z + 0.03f), Vector3.forward, 0.86f, 1.3f); else { br.Wood("board", new Vector3(c0.x, 2.75f, z + 0.04f), new Vector3(0.13f, 1.05f, 0.07f), q); br.Wood("board", new Vector3(c0.x, 2.95f, z + 0.045f), new Vector3(0.68f, 0.13f, 0.07f), q); } } break;
                 case "Mantel": br.Wood("beam", c0, s + new Vector3(0, 0.08f, 0), q); if (home) { foreach (int e in new[] { -1, 1 }) Bush(br, c0 + new Vector3(e * 0.95f, 0.08f, 0.02f), 0.6f, 0.5f, 2, "bush2"); foreach (int e in new[] { -1, 1 }) foreach (float a in new[] { 0f, 90f }) br.Card("lantern", c0 + new Vector3(e * 0.52f, 0.36f, 0.05f), Quaternion.Euler(0, a, 0) * Vector3.forward, 0.32f, 0.52f, null, 0.345f, 0f, 1f, 0.8f); } break;
-                case "Hearth Rug": case "Sitting Rug": case "Bedroom Rug": case "Passage Runner": { bool turn = s.z > s.x; Vector3 u = turn ? Vector3.right : Vector3.forward; br.Card(nm == "Hearth Rug" && log || nm == "Passage Runner" ? "rugA" : "rugB", c0 + Vector3.up * (s.y / 2 + 0.004f), Vector3.up, turn ? s.z : s.x, turn ? s.x : s.z, q * u); } break;
-                case "Blanket": br.Tiled("quilt", c0, s, q, 1.6f, 1.6f); break;
-                case "Cupboard": br.Wood("beam", c0, s, q); { Vector3 n = c0.x < 0 ? Vector3.right : Vector3.left; float th = Mathf.Abs(Vector3.Dot(q * new Vector3(s.x, 0, 0), n)) + Mathf.Abs(Vector3.Dot(q * new Vector3(0, 0, s.z), n)), wd = Mathf.Abs(Vector3.Dot(q * new Vector3(s.x, 0, 0), Vector3.forward)) + Mathf.Abs(Vector3.Dot(q * new Vector3(0, 0, s.z), Vector3.forward)); br.Card("press1", c0 + n * (th / 2 + 0.01f), n, wd * 0.96f, s.y * 0.96f); } break;
+                case "Hearth Rug": case "Sitting Rug": case "Bedroom Rug": case "Passage Runner": { bool turn = s.z > s.x; Vector3 u = turn ? Vector3.right : Vector3.forward; br.Card(nm == "Hearth Rug" && log || nm == "Sitting Rug" || nm == "Passage Runner" ? "rugA" : "rugB", c0 + Vector3.up * (s.y / 2 + 0.004f), Vector3.up, turn ? s.z : s.x, turn ? s.x : s.z, q * u); } break;
+                case "Bed Frame": PaintBed(br, new Vector3(c0.x, c0.y - s.y / 2, c0.z), q, s.x, s.z); break;
+                case "Table Top": PaintTable(br, new Vector3(c0.x, c0.y + s.y / 2 - 0.9f, c0.z), q, s.x, s.z, 0.9f); break;
+                case "Sitting Table": case "Bedside Table": case "Find Stand": PaintTable(br, c0 + Vector3.down * (s.y / 2), q, s.x, s.z, s.y); break;
+                case "Chair Seat": if (home && Mathf.Abs(Mathf.DeltaAngle(q.eulerAngles.y, 225f)) < 1f) PaintArmchair(br, c0 + Vector3.down * 0.47f + new Vector3(0.18f, 0, 0.12f), q); else PaintChair(br, c0 + Vector3.down * 0.47f, q); break;
+                case "Shelf": br.Tiled("beam", c0 - front * 0.02f, s - new Vector3(0.05f, 0.04f, 0.06f), q, 2.6f, 0.45f); br.Card("shelf", c0 + front * (s.z / 2 - 0.045f), front, s.x, s.y); foreach (int e in new[] { -1, 1 }) br.Wood("beam", c0 + q * new Vector3(e * (s.x / 2 - 0.07f), 0, 0), new Vector3(0.14f, s.y, s.z), q); br.Wood("beam", c0 + Vector3.up * (s.y / 2), new Vector3(s.x + 0.06f, 0.07f, s.z + 0.04f), q); break;
+                case "Chest": case "Foot Chest": case "Linen Chest": case "Toy Chest": PaintChest(br, c0 + Vector3.down * (s.y / 2), q, s.x, s.y * 1.12f, s.z); break;
+                case "Cupboard":
+                    { Vector3 n = c0.x < 0 ? Vector3.right : Vector3.left; Quaternion t = Quaternion.LookRotation(n); Vector3 m = c0 - n * 0.08f; br.Tiled("boards", m, new Vector3(1.0f, s.y - 0.06f, 0.48f), t, 1.25f, 0.92f); br.Card("cupfront", m + n * 0.26f, n, 1.06f, s.y); foreach (int e in new[] { -1, 1 }) { Vector3 w = t * new Vector3(e, 0, 0); br.Card("cupside", m + w * 0.51f, w, 0.52f, s.y, null, e > 0 ? 0 : 1, 0, e > 0 ? 1 : 0, 1); } br.Wood("boards", m + Vector3.up * (s.y / 2), new Vector3(1.04f, 0.05f, 0.52f), t); }
+                    break;
+                case "Cloak": { bool sideways = s.z > s.x; Vector3 n = sideways ? new Vector3(-Mathf.Sign(c0.x) * 0f + (c0.x < -W / 4 ? 1 : c0.x > W / 4 && c0.x > W / 2 - 1 ? -1 : 1), 0, 0) : Vector3.forward; Quaternion t = Quaternion.LookRotation(n); br.Wood("beam", c0 + Vector3.up * 0.47f, new Vector3(0.5f, 0.07f, 0.07f), t); Puff(br, "cushion", c0 + n * 0.03f + Vector3.up * 0.1f, new Vector3(0.40f, 0.13f, 0.74f), t * Quaternion.Euler(-90, 0, 0), 3f); Puff(br, "cushion", c0 + n * 0.02f + Vector3.down * 0.14f, new Vector3(0.52f, 0.10f, 0.62f), t * Quaternion.Euler(-90, 0, 0), 3f); } break;
+                case "Yarn Basket": { Vector3 at = c0 + Vector3.down * (s.y / 2); br.Turned("barrel", at, q, new[] { 0f, 0.15f, 0.27f }, new[] { 0.19f, 0.25f, 0.26f }, 14, 4f, 0f, true); for (int e = 0; e < 4; e++) Puff(br, (e & 1) == 0 ? "cushion" : "linen", at + q * Quaternion.Euler(0, e * 90 + 30, 0) * new Vector3(0, 0.29f, 0.12f), Vector3.one * 0.19f, Quaternion.Euler(20 * e, e * 50, 0), 2f); } break;
+                case "Bread": case "Loaf": Puff(br, "board", c0, s * 1.1f, q, 2.4f); break;
+                case "Wheel Stand": PaintWheel(br, c0 + Vector3.down * (s.y / 2), q); break;
+                case "Flour Sack": case "Grain Sack": PaintSack(br, c0 + Vector3.down * (s.y / 2), 0.3f, s.y * 0.95f); break;
+                case "Sacks": for (int e = -1; e <= 1; e++) PaintSack(br, c0 + new Vector3(e * 0.55f, -s.y / 2, (e & 1) * 0.12f), 0.32f, 0.78f); break;
+                case "Spinning Wheel": case "Blanket": case "Pillow": case "Headboard": case "Table Leg": case "Chair Back": case "Chair Leg": case "Shelf Board": if (home || nm != "Headboard") break; done = false; break;
+                case "Books": case "Jars": if (home || kind == "inn") break; done = false; break;
                 default: done = false; break;
             }
             if (!done)
@@ -251,19 +267,19 @@ public static partial class LuminarSceneBuilder
                         else tex = mat == "Chapel Flagstones" ? "paving" : "stone"; break;
                     case "Interior Hearth Stone": tex = "stone"; tw = thh = 1.9f; break;
                     case "Look Timber": case "Village Log Shadow": case "Ledge Iron" when nm == "Post": tex = log && !nm.Contains("Chair") && !nm.Contains("Table") && !nm.Contains("Shelf") && !nm.Contains("Ceiling") && !nm.Contains("Lintel") && !nm.Contains("Bed") && !nm.Contains("Chest") && !nm.Contains("Window") && c0.z > D / 2 - 0.3f ? "board" : "beam"; wood = true; break;
-                    case "Village Plank": if (Mathf.Min(s.x, s.z) > 1.2f || nm == "Counter" || nm == "Notice Board" || nm == "Hen House") { tex = "floor2"; tw = 2.8f; thh = 2.4f; } else { tex = "board"; wood = true; } break;
-                    case "Village Log": tex = nm == "Firewood" ? "log" : "board"; wood = true; break;
-                    case "Interior Floorboards": tex = log ? "floor2" : "floor"; tw = 2.9f; thh = 2.5f; break;
+                    case "Village Plank": if (Mathf.Min(s.x, s.z) > 1.2f || nm == "Counter" || nm == "Notice Board" || nm == "Hen House") { tex = "floor2"; tw = thh = 2.3f; } else { tex = "board"; wood = true; } break;
+                    case "Village Log": tex = "board"; wood = true; break;
+                    case "Interior Floorboards": tex = log ? "floor2" : "floor"; tw = thh = 2.4f; break;
                     case "Interior Ceiling": tex = "beam"; tw = 2.6f; thh = 0.36f; break;
                     case "Look Plaster": tex = "plaster"; break;
-                    case "Village Shingle": case "Look Roof": case "Town Slate": tex = kind == "chapel" ? "slate" : "shingle"; tw = 2.85f; thh = 2.3f; break;
+                    case "Village Shingle": case "Look Roof": case "Town Slate": tex = kind == "chapel" ? "slate" : "shingle"; tw = thh = 3.4f; break;
                     case "Village Door": if (nm.EndsWith("Door", StringComparison.Ordinal)) { tex = "boards"; tw = 1.25f; thh = 0.92f; } break;
                 }
                 if (tex == null) continue;   // a cup, a loaf, a sheep: as it was
                 if (nm == "Spire")
                 {   // a tall slated cap: the slates run round it, level
                     var m = k.GetComponent<MeshFilter>().sharedMesh; var v = m.vertices; var t = m.triangles; Vector3 At(int i) => c0 + q * Vector3.Scale(v[t[i]], s);
-                    for (int i = 0; i + 2 < t.Length; i += 3) { Vector3 a = At(i), b2 = At(i + 1), d = At(i + 2), n = Vector3.Cross(b2 - a, d - a).normalized, w = Vector3.Cross(n, Vector3.up).normalized; Vector2 U(Vector3 p) => new Vector2(Vector3.Dot(p, w) / 1.5f, p.y / 2.3f); br.Quad("slate", a, b2, d, d, U(a), U(b2), U(d), U(d), n); }
+                    for (int i = 0; i + 2 < t.Length; i += 3) { Vector3 a = At(i), b2 = At(i + 1), d = At(i + 2), n = Vector3.Cross(b2 - a, d - a).normalized, w = Vector3.Cross(n, Vector3.up).normalized; Vector2 U(Vector3 p) => new Vector2(Vector3.Dot(p, w) / 3.4f, p.y / 3.4f); br.Quad("slate", a, b2, d, d, U(a), U(b2), U(d), U(d), n); }
                     Object.DestroyImmediate(r); Object.DestroyImmediate(k.GetComponent<MeshFilter>()); continue;
                 }
                 if (wood) br.Wood(tex, c0, s, q); else br.Tiled(tex, c0, s, q, tw, thh, mat == "Interior Ceiling" || nm.StartsWith("Upper Floor", StringComparison.Ordinal) || nm == "Balcony" || nm == "Jetty Soffit");
@@ -271,6 +287,11 @@ public static partial class LuminarSceneBuilder
             Object.DestroyImmediate(r); var mf = k.GetComponent<MeshFilter>(); if (mf != null) Object.DestroyImmediate(mf);
         }
         if (log) PaintLogHouse(br, W, D, H);
+        if (root.name == "The Miller's House")
+        {   // a stone and two sacks on the miller's porch, as he painted it
+            Vector3 at = new Vector3(W * 0.16f, 0.50f, D / 2 + 0.46f), f = new Vector3(0, 0.22f, 1f).normalized; br.Card("millstone", at + f * 0.09f, f, 1.04f, 1.04f, new Vector3(0, 1f, -0.22f)); br.Card("millstone", at - f * 0.09f, -f, 1.04f, 1.04f, new Vector3(0, 1f, -0.22f)); br.Turned("stone", at - f * 0.09f, Quaternion.FromToRotation(Vector3.up, f), new[] { 0f, 0.18f }, new[] { 0.505f, 0.505f }, 24, 3f, 0.4f);
+            PaintSack(br, at + new Vector3(0.85f, -0.5f, 0.1f), 0.3f, 0.72f); PaintSack(br, at + new Vector3(1.42f, -0.5f, 0.02f), 0.28f, 0.66f);
+        }
         if (home)
         {   // what grows along the foot of the walls
             float z1 = D / 2 + (log ? 3.75f : 0.45f), x1 = W / 2 + 0.45f; foreach (int e in new[] { -1, 1 }) { Bush(br, new Vector3(e * x1, -0.15f, z1), 1.5f, 1.35f, 3, "bush2"); Bush(br, new Vector3(e * x1, -0.15f, -D / 2 - 0.3f), 1.4f, 1.2f, 3, "bush2"); for (float z = -D / 2 + 1.8f; z < D / 2 - 0.6f; z += 2.9f) if (Mathf.Abs(z) > 1f) Bush(br, new Vector3(e * x1, -0.15f, z + br.Rnd() - 0.5f), 1.1f + br.Rnd() * 0.5f, 0.8f + br.Rnd() * 0.5f, 2, "bush2"); }
@@ -318,8 +339,8 @@ public static partial class LuminarSceneBuilder
                 int rows = Mathf.RoundToInt(rise / 0.49f); float rh = rise / rows; br.Quad("planks", at - r * half, at + Vector3.up * rise, at + Vector3.up * rise, at + r * half, T(-half, 0), T(0, rise), T(0, rise), T(half, 0), f);
                 for (int j = 0; j < rows; j++) { float y = (j + 0.5f) * rh, w = half * (1 - y / rise) - 0.02f; if (w < 0.25f) continue; br.Log(at - r * w + Vector3.up * y, at + r * w + Vector3.up * y, rh, 0.13f, f); if (j % 2 == 0 && w > 0.9f) foreach (int s in new[] { -1, 1 }) br.Stub(at + r * (s * (w - 0.12f)) + Vector3.up * (y - 0.03f) + f * 0.02f, f, 0.34f, rh * 0.5f); }
                 // the great crossed boards, a cross cut where they meet and a window under them
-                Vector3 b = at + f * 0.62f; Vector3 pk = b + Vector3.up * (rise + 0.2f); foreach (int s in new[] { -1, 1 }) { Vector3 foot = b + r * (s * (half + 0.5f)) + Vector3.up * (-0.5f * rise / half + 0.05f), dir = (pk - foot).normalized; br.Beam("board", foot, pk + dir * 1.25f, 0.5f, 0.16f, f); Vector3 tip = pk + dir * 0.85f + f * 0.09f; br.Card("crossd", tip, f, 0.34f, 0.34f, (dir + Vector3.Cross(f, dir) * 1f).normalized); }
-                br.Card("crossd", pk + f * 0.1f, f, 0.66f, 0.66f, (Vector3.up + r).normalized); PaintWindow(br, at + Vector3.up * Mathf.Min(2.0f, rise * 0.27f), f, 0.13f, true, 1f); Blooms(br, at + Vector3.up * (Mathf.Min(2.0f, rise * 0.27f) - 0.72f) + f * 0.22f, f);
+                Vector3 b = at + f * 0.62f; Vector3 pk = b + Vector3.up * (rise + 0.2f); foreach (int s in new[] { -1, 1 }) { Vector3 foot = b + r * (s * (half + 0.5f)) + Vector3.up * (-0.5f * rise / half + 0.05f), dir = (pk - foot).normalized; br.Beam("board", foot, pk + dir * 1.25f, 0.5f, 0.16f, f); br.Card("tip", pk + dir * 0.91f + f * 0.085f, f, 0.5f, 0.68f, dir, s > 0 ? 0 : 1, 0, s > 0 ? 1 : 0, 1); }
+                PaintWindow(br, at + Vector3.up * Mathf.Min(2.0f, rise * 0.27f), f, 0.13f, true, 1f); Blooms(br, at + Vector3.up * (Mathf.Min(2.0f, rise * 0.27f) - 0.72f) + f * 0.22f, f);
             }
             else
             {
