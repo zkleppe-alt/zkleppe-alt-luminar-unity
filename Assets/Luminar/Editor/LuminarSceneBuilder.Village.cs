@@ -1244,8 +1244,8 @@ public static partial class LuminarSceneBuilder
                 f.Put("Lancet", new Vector3(s * (W / 2 - 0.02f), 3.6f, i * 3.2f), new Vector3(0.06f, 2.8f, 1.0f), vGlass, default, false);
                 f.Put("Lancet Inside", new Vector3(s * (W / 2 - t - 0.02f), 3.6f, i * 3.2f), new Vector3(0.04f, 2.8f, 1.0f), stained, default, false);
             }
-            for (int i = -3; i <= 3; i += 2)
-                f.Put("Buttress", new Vector3(s * (W / 2 + 0.3f), 2.2f, i * 2.7f), new Vector3(0.6f, 4.4f, 0.9f), vStone);
+            for (int i = -5; i <= 5; i += 2)   // between the windows
+                f.Put("Buttress", new Vector3(s * (W / 2 + 0.3f), 2.2f, i * 1.6f), new Vector3(0.6f, 4.4f, 0.9f), vStone);
         }
         f.Put("Wall Back", new Vector3(0, H / 2, -D / 2 + t / 2), new Vector3(W, H, t), vStone, default, true, true);
         // the front wall, open into the tower

@@ -68,3 +68,24 @@ h = b9('chest-front'); jpg('chestfront', sm(solid(at(h, 24, 252, 1226, 716)), 64
 png('cupfront', bbox(b9('cupboard-front')), 800); png('cupside', bbox(b9('cupboard-side')), 800); png('shelf', bbox(b9('shelf-front')), 800)
 r = b9('armchair'); jpg('armcloth', tile(at(r, 372, 62, 700, 398), .115, (0, 1)))
 u = b9('flour-sack'); z = sm(at(u, 330, 262, 650, 925), 256); jpg('sack', np.hstack([z, z[:, ::-1]])); jpg('flour', at(u, 420, 60, 570, 210))
+# ---- batch 4: the chapel and the inn ----
+for n, f in dict(cstone='chapel-stone', fieldstone='inn-fieldstone', innwall='inn-upper-wall').items(): jpg(n, sm(b9(f), 1024 if n == 'innwall' else 768), 86)
+for n, f in dict(cwindow='chapel-window', glass1='glass-shepherd', glass2='glass-lamb', glass3='glass-sower', east='glass-east').items(): png(n, bbox(b9(f)), 900)
+for n, f in dict(innwin='inn-window', dormer='inn-dormer', innsign='inn-sign', bracket='inn-bracket', innrail='inn-railing').items(): png(n, bbox(b9(f)), 800)
+def doorway(f, x0, x1, top, bot, spring, arch, leaf, pointed):   # the stone round a door, and the door by itself (its corners made up, since the arch hides them)
+    d = bbox(b9(f)); H, W = d.shape[:2]; x0, x1, top, bot, spring = round(x0 * W), round(x1 * W), round(top * H), round(bot * H), round(spring * H); X = np.arange(W)[None]; Y = np.arange(H)[:, None]; half = (x1 - x0) / 2; mid = (x0 + x1) / 2; r = spring - top
+    if pointed: R = (half * half + r * r) / (2 * half); hole = np.hypot(np.abs(X - mid) + (R - half), Y - spring) < R
+    else: hole = ((X - mid) / half) ** 2 + ((Y - spring) / r) ** 2 < 1
+    hole = (hole & (Y <= spring)) | ((Y > spring) & (X >= x0) & (X < x1) & (Y < bot)); a = d.copy(); a[..., 3][hole] = 0; a[bot:, x0:x1, 3] = 0; png(arch, a, 900); lf = d[top:bot, x0:x1, :3].copy(); hh = hole[top:bot, x0:x1]; m = np.zeros_like(hh); e9 = cv2.erode(hh.astype(np.uint8), np.ones((15, 15), np.uint8)) > 0
+    for x in range(lf.shape[1]):
+        ys = np.where(e9[:, x])[0]; y = ys[0] if len(ys) else 0
+        if y: src = lf[y:y + 60, x]; src = np.vstack([src, src[::-1]]); lf[:y, x] = src[np.arange(y)[::-1] % len(src)]
+    jpg(leaf, sm(lf, 480))
+doorway('chapel-door', .183, .819, .178, .985, .485, 'chapelarch', 'chapeldoor', True); doorway('inn-door', .181, .817, .152, .972, .37, 'innarch', 'inndoor', False)
+b = bbox(b9('bell-arch')); H, W = b.shape[:2]; k = W / 215.; Y = np.arange(H)[:, None]; X = np.arange(W)[None]; tri = np.abs(X - W / 2) < (Y - 157 * k) * .93; b = b.copy(); b[..., 3][(Y < 228 * k) & ~tri] = 0; b = b[round(152 * k):]; body = np.arange(b.shape[0])[:, None] > 80 * k; ins = (b[..., 3] < 200) & body & (np.abs(X - W / 2) < 60 * k); b[ins] = (44, 30, 26, 255); png('belfry', b, 900)
+t8 = bbox(b9('buttress')); f8 = solid(t8); f8[f8.sum(2) < 60] = (170, 196, 212); jpg('buttress', sm(f8, 360)); g8 = b9('spire-cross'); gy, gx = np.where(g8[..., 3] > 200); jpg('gold', cv2.resize(g8[430:700, 285:395, :3], (128, 256), interpolation=cv2.INTER_AREA))
+v = b9('gravestones'); n8, l8, st8, _ = cv2.connectedComponentsWithStats((v[..., 3] > 60).astype(np.uint8)); big = sorted([i for i in range(1, n8) if st8[i, 4] > 20000], key=lambda i: st8[i, 0]); print('gravestones', [tuple(st8[i, :4]) for i in big])
+for i, j in enumerate(big[:3]): x, y, w8, h8 = st8[j, :4]; q8 = v[y:y + h8, x:x + w8].copy(); png(f'grave{i + 1}', q8, 480)
+c8 = b9('inn-chimney'); ch, cw = c8.shape[:2]; cx, cy, cX, cY = 0, 0, cw, ch; jpg('chimstone', sm(tile(at(c8, round(cw * .14), round(ch * .14), round(cw * .86), round(ch * .82)), .06, (0,)), 384)); jpg('brick', sm(solid(at(c8, round(cw * .10), round(ch * .008), round(cw * .90), round(ch * .118))), 384))
+u8 = bbox(b9('inn-window')).copy(); H, W = u8.shape[:2]; Y, X = np.arange(H)[:, None] / H, np.arange(W)[None] / W; hv = cv2.cvtColor(u8[..., :3], cv2.COLOR_BGR2HSV); far = (X < .236) | (X > .764); u8[..., 3][far & (Y > .125) & (Y < .60)] = 0; u8[..., 3][far & (Y >= .60) & (hv[..., 0] > 95) & (hv[..., 0] < 130) & (hv[..., 1] > 90)] = 0; u8[..., 3][np.broadcast_to((X < .16) | (X > .84), (H, W))] = 0; png('innwin2', u8, 800)   # the same window without its shutters
+c7 = cv2.imread(f'{O}/cstone.jpg').astype(np.float32) * np.array([1.0, 1.07, 1.12], np.float32); jpg('cstone', c7.clip(0, 255).astype(np.uint8), 86)   # a touch warmer, to match the stone in his chapel picture
