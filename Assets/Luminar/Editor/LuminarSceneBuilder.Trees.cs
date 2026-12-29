@@ -117,8 +117,10 @@ public static partial class LuminarSceneBuilder
         renderer.sharedMaterials = mats.ToArray();
         // a one-level LOD group: the terrain then treats it as a mesh tree (no billboard, no Soft Occlusion shader
         // wanted, no warning), drawn until it's a speck on the screen
+        // Beyond a hundred metres or so a far simpler one stands in for it, and throws no shadow
+        var far = new GameObject("Far"); far.transform.SetParent(go.transform, false); far.AddComponent<MeshFilter>().sharedMesh = FarTree(name, $"{dir}/{safe} far.asset", pieces, out bool bark9, out bool leaf9); var farR = far.AddComponent<MeshRenderer>(); farR.sharedMaterials = bark9 && leaf9 ? new[] { bark, leaves } : new[] { bark9 ? bark : leaves }; farR.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         var lods = go.AddComponent<LODGroup>();
-        lods.SetLODs(new[] { new LOD(0.004f, new Renderer[] { renderer }) });
+        lods.SetLODs(new[] { new LOD(name == "Shrub" ? 0.03f : 0.065f, new Renderer[] { renderer }), new LOD(name == "Shrub" ? 0.012f : 0.007f, new Renderer[] { farR }) });
         lods.RecalculateBounds();
         if (colliderR > 0)
         {
@@ -130,6 +132,20 @@ public static partial class LuminarSceneBuilder
         GameObject prefab = PrefabUtility.SaveAsPrefabAsset(go, $"{dir}/{safe}.prefab");
         Object.DestroyImmediate(go);
         return prefab;
+    }
+
+    // the same tree in a handful of facets: eight for a cluster of leaves, four for a tier of a pine
+    static Mesh FarTree(string name, string path, Piece[] pieces, out bool bark, out bool leaf)
+    {
+        var parts = new[] { new List<CombineInstance>(), new List<CombineInstance>() }; int trunks = 0;
+        foreach (Piece p in pieces) { if (p.part == Part.Trunk && trunks++ > 1) continue; parts[p.leaves ? 1 : 0].Add(new CombineInstance { mesh = p.part == Part.Trunk ? ConeMesh(3) : p.part == Part.Cone ? ConeMesh(4) : Eight(), transform = Matrix4x4.TRS(p.pos, Quaternion.Euler(p.euler), p.part == Part.Blob ? p.size * 1.12f : p.size) }); }
+        bark = parts[0].Count > 0; leaf = parts[1].Count > 0; var subs = new List<CombineInstance>(); foreach (var l in parts) if (l.Count > 0) { var m = new Mesh(); m.CombineMeshes(l.ToArray(), true, true); subs.Add(new CombineInstance { mesh = m, transform = Matrix4x4.identity }); }
+        var mesh = new Mesh { name = name + " far" }; mesh.CombineMeshes(subs.ToArray(), false, false); mesh.RecalculateNormals(); mesh.RecalculateBounds(); AssetDatabase.DeleteAsset(path); AssetDatabase.CreateAsset(mesh, path); return mesh;
+    }
+    static Mesh Eight()
+    {
+        var t = new List<Vector3>(); var ring = new[] { Vector3.forward, Vector3.right, Vector3.back, Vector3.left }; for (int i = 0; i < 4; i++) { Vector3 a = ring[i], b = ring[(i + 1) % 4]; t.AddRange(new[] { a, Vector3.up, b }); t.AddRange(new[] { b, Vector3.down, a }); }
+        for (int i = 0; i < t.Count; i += 3) if (Vector3.Dot(Vector3.Cross(t[i + 1] - t[i], t[i + 2] - t[i]), t[i] + t[i + 1] + t[i + 2]) < 0f) (t[i + 1], t[i + 2]) = (t[i + 2], t[i + 1]); return Faceted(t);
     }
 
     // ---------- faceted primitives (every face has its own vertices, so each facet is flat-lit) ----------

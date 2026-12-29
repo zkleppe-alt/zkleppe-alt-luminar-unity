@@ -95,7 +95,9 @@ def tri(m,step,poly=None):   # a cut-out as triangles: its edge, and points insi
 
 SWEEP=dict(argent=1.15,stormward=1.15,deepwater=.9,wyrm=.8,robby=.6,forest=.45,gilt=0,glory=0,champion=.35)
 BUMP={}   # by chart: fine height, and how much of it is metal
+REAL=0   # 1: painted from life (Sir Joshua, the cult): its own light and shade is left alone
 def shape(c,ppm,deep,ring=True,even=.6):
+    if REAL: even=min(even,.15)
     # c: the paint of a part. Gives it back with the drawn-in shading of its rounding taken off (it gets real shading now), with how far each spot is raised or sunk:
     # the black gaps between plates are sunk, the bright trim round them stands proud, and rivets, scales and edges have their own small relief
     f=c.astype(np.float32)/255; h,w=f.shape[:2]; pad=w//3; W_=lambda a:np.concatenate([a[:,-pad:],a,a[:,:pad]],1) if ring else a; B=lambda a,sx,sy=None:cv2.GaussianBlur(W_(a),(0,0),sx,sigmaY=sy or sx)[:,pad:pad+w] if ring else cv2.GaussianBlur(a,(0,0),sx,sigmaY=sy or sx)
@@ -104,7 +106,7 @@ def shape(c,ppm,deep,ring=True,even=.6):
     black=sm((.17-lum)/.09)*sm((.62-sat)/.2+sm((.10-lum)/.05)); black=B(black,1.3*px); warm=(f[...,2]-f[...,0])/(mx+1e-4); gold=sm((warm-.38)/.18)*sm((mx-.42)/.18); around=B(gold,26*px); trim=B(gold*sm((.62-around)/.25),1.1*px)
     d1=B(lum,.9*px); d2=B(lum,7*px); fine=np.clip((d1-d2)*2.2,-1,1); H=-deep*black+.0034*trim+.0013*fine
     cloth=sm((sat-.42)/.18)*(1-sm((warm-.30)/.12)*sm((f[...,1]-f[...,0]-.10*mx)/.06)); metal=np.clip((1-cloth)*sm((mx-.20)/.18)*(1-.75*sm((.52-mx)/.16)*sm((warm-.42)/.15)),0,1); metal=B(metal,1.5*px)
-    ao=np.clip(1+(H-B(H,6*px))*95,.62,1.06); f=np.clip(f*ao[...,None],0,1); return (f*255).astype(np.uint8),H,np.dstack([np.clip(.5+(H-B(H,9*px))/.010,0,1),metal,np.ones_like(metal)])
+    ao=np.clip(1+(H-B(H,6*px))*(15 if REAL else 60),.70,1.05); f=np.clip(f*ao[...,None],0,1); return (f*255).astype(np.uint8),H,np.dstack([np.clip(.5+(H-B(H,9*px))/.010,0,1),metal,np.ones_like(metal)])
 def lathe(O,charts,name,rows,na,W,bake,ppm=PPM,ex=2.3,close=(0,0),axis='y',warp=None,deep=.006,even=.6,flat=False):
     # rows: list of (centre 3, half a, half front, half back) with 'a' along x (or up, for an arm); the ring runs from the back, round
     nr=len(rows); A=(np.arange(na+1)/na)*2*np.pi+np.pi; R=np.array([list(r[0])+list(r[1:]) for r in rows]); V=np.zeros((nr,na+1,3))

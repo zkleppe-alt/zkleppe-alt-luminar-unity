@@ -12,6 +12,7 @@ Shader "Luminar/Painted"
         _Bare ("Colours from the points (his hands)", Float) = 0
         _Steel ("Steel hands", Float) = 0
         _Ink ("Ink line", Float) = 0.0028
+        _Real ("Painted from life: plain light, no bands", Float) = 0
         _Sway ("Plume's sway", Vector) = (0, 0, 0, 0)
         _Flash ("Flash", Color) = (0, 0, 0, 0)
         [HideInInspector] _Cull ("Cull", Float) = 0
@@ -26,7 +27,7 @@ Shader "Luminar/Painted"
         CBUFFER_START(UnityPerMaterial)
             float4 _Sway;
             half4 _Flash;
-            float _Relief, _Bare, _Steel, _Ink, _Cull;
+            float _Relief, _Bare, _Steel, _Ink, _Real, _Cull;
         CBUFFER_END
         TEXTURE2D(_Paint); SAMPLER(sampler_Paint);
         TEXTURE2D(_Form); SAMPLER(sampler_Form);
@@ -89,11 +90,12 @@ Shader "Luminar/Painted"
                 else { c = Seen(SAMPLE_TEXTURE2D(_Paint, sampler_Paint, i.uv.xy).rgb); n = Bend(n, i.uv.xy, i.positionVS); ins = !front; m = ins ? 0 : SAMPLE_TEXTURE2D(_Form, sampler_Form, i.uv.xy).g; }
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS)); float shade = sun.shadowAttenuation;
                 float lit = smoothstep(-0.25, 0.45, dot(n, L)) * lerp(0.35, 1, shade);
-                float3 soft = lerp(c * float3(0.70, 0.71, 0.83), c * float3(1.20, 1.17, 1.11), lit);
-                float3 r = reflect(-v, n); float h = r.y * 0.9 + 0.22 * r.x; float3 met = c * lerp(float3(0.64, 0.65, 0.76), float3(1.10, 1.09, 1.08), smoothstep(-0.50, 0.18, h));
-                met = lerp(met, c * 1.30 + 0.05, smoothstep(0.30, 0.62, h) * (0.35 + 0.65 * lit)); met *= lerp(0.80, 1.06, lit); met = lerp(met, met * float3(0.76, 0.76, 0.86), smoothstep(-0.12, -0.24, h) * (1 - smoothstep(-0.46, -0.60, h)) * 0.7);
-                float s = max(0, dot(r, L)); float3 wh = min(1, c * 1.5 + 0.22); met = lerp(met, wh, smoothstep(0.86, 0.97, s) * 0.85 * lerp(0.4, 1, shade)); met += c * float3(0.55, 0.65, 0.85) * smoothstep(0.80, 0.97, max(0, dot(r, normalize(float3(-0.8, 0.25, 0.25))))) * 0.45;
-                float3 o = lerp(soft, met, m); float f = 1 - max(0, dot(n, v)); o = lerp(o, float3(1, 0.95, 0.85), smoothstep(0.66, 0.98, f) * smoothstep(0, 0.6, n.y * 0.6 + n.x * 0.5) * 0.30 * shade);
+                float3 soft = lerp(c * float3(0.70, 0.71, 0.83), c * float3(1.08, 1.06, 1.02), lit);
+                float3 r = reflect(-v, n); float h = r.y * 0.9 + 0.22 * r.x; float3 met = c * lerp(float3(0.64, 0.65, 0.76), float3(1.02, 1.01, 1.00), smoothstep(-0.50, 0.18, h));
+                met = lerp(met, c * 1.14 + 0.02, smoothstep(0.30, 0.62, h) * (0.35 + 0.65 * lit)); met *= lerp(0.80, 1.06, lit); met = lerp(met, met * float3(0.76, 0.76, 0.86), smoothstep(-0.12, -0.24, h) * (1 - smoothstep(-0.46, -0.60, h)) * 0.7);
+                float s = max(0, dot(r, L)); float3 wh = min(1, c * 1.5 + 0.22); met = lerp(met, wh, smoothstep(0.86, 0.97, s) * 0.55 * lerp(0.4, 1, shade)); met += c * float3(0.55, 0.65, 0.85) * smoothstep(0.80, 0.97, max(0, dot(r, normalize(float3(-0.8, 0.25, 0.25))))) * 0.30;
+                float3 o = lerp(soft, met, m); float f = 1 - max(0, dot(n, v)); o = lerp(o, float3(1, 0.95, 0.85), smoothstep(0.66, 0.98, f) * smoothstep(0, 0.6, n.y * 0.6 + n.x * 0.5) * 0.18 * shade);
+                if (_Real > 0.5) { float3 q = c * lerp(float3(0.60, 0.61, 0.68), float3(1.10, 1.08, 1.04), smoothstep(-0.80, 0.90, dot(n, L)) * lerp(0.45, 1, shade)); o = lerp(q, q * lerp(0.80, 1.14, smoothstep(-0.7, 0.8, h)) + (c * 0.7 + 0.12) * pow(s, 22) * 0.55 * shade, m); }   // Sir Joshua and the cult
                 if (ins && i.uv.z < 0.01) o = float3(0.105, 0.085, 0.085) + o * 0.10;
                 half3 col = Lit(o); float3 nw = normalize(i.normalWS) * (front ? 1 : -1);
                 half3 k = SampleSH(normalize(nw + float3(0, 0.6, 0))) + sun.color * (0.40 * lerp(0.45, 1, shade)) + 0.03;

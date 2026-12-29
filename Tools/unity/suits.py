@@ -21,7 +21,7 @@ def pack(k, H):
     b = b64(k + '_shape'); n = struct.unpack('<I', b[:4])[0]; h = json.loads(b[4:4 + n]); at = 4 + n; o = {}
     for name, c in h['at']: t = np.dtype(KIND[name]); o[name] = np.frombuffer(b, t, c, at); at += c * t.itemsize
     def v3(a, t): a = np.array(a).reshape(-1, 3).copy(); a[:, 0] = -a[:, 0]; return a.astype(t).tobytes()
-    w = [b'LSUT', struct.pack('<i', 1)]; add = w.append; br = h.get('broad') or {}
+    w = [b'LSUT', struct.pack('<i', 2 if h.get('real') else 1)]; add = w.append; br = h.get('broad') or {}
     add(struct.pack('<3f', float(h['steel']), br.get('arm', 0), br.get('leg', 0))); nv = len(o['P']) // 3; add(struct.pack('<iBB', nv, 'Q' in o, 'Y' in o)); add(v3(o['P'], '<i2'))
     if 'Q' in o: add(v3(o['Q'], '<i2'))
     add(v3(np.clip(o['N'].astype(int), -127, 127), 'i1')); add(o['U'].astype('<u2').tobytes()); add(o['S'].tobytes()); add(o['W'].tobytes())

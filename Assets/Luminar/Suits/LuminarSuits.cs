@@ -25,7 +25,7 @@ public static class LuminarSuits
 
     public sealed class Suit
     {
-        public string key; public Mesh body, cloth, sword, scabbard; public Texture2D paint, form; public float steel, arm, leg; public List<LuminarCloth.Sheet> sheets = new List<LuminarCloth.Sheet>(); public Vector3[] softP, softN; public float[] rawP, rawN; public byte[] kind; public LuminarCloth.Tied tied; public bool sways;
+        public string key; public Mesh body, cloth, sword, scabbard; public Texture2D paint, form; public float steel, arm, leg; public bool real; public List<LuminarCloth.Sheet> sheets = new List<LuminarCloth.Sheet>(); public Vector3[] softP, softN; public float[] rawP, rawN; public byte[] kind; public LuminarCloth.Tied tied; public bool sways;
         public readonly Dictionary<string, int[]> parts = new Dictionary<string, int[]>();
     }
     static readonly Dictionary<string, Suit> got = new Dictionary<string, Suit>(); static Shader shader;
@@ -43,14 +43,14 @@ public static class LuminarSuits
     static Suit Read(string key, byte[] packed)
     {
         byte[] b; using (var z = new GZipStream(new MemoryStream(packed), CompressionMode.Decompress)) using (var m = new MemoryStream()) { z.CopyTo(m); b = m.ToArray(); }
-        int at = 8; float k = Build(key); var s = new Suit { key = key };   // LSUT, then 1
+        int at = 8; float k = Build(key); var s = new Suit { key = key };   // LSUT, then 1, or 2 for those painted from life
         int Int() { int v = BitConverter.ToInt32(b, at); at += 4; return v; } float F() { float v = BitConverter.ToSingle(b, at); at += 4; return v; } byte B() => b[at++];
         short[] Shorts(int n) { var o = new short[n]; Buffer.BlockCopy(b, at, o, 0, n * 2); at += n * 2; return o; } ushort[] Words(int n) { var o = new ushort[n]; Buffer.BlockCopy(b, at, o, 0, n * 2); at += n * 2; return o; }
         int[] Tris(int add = 0) { var w = Words(Int()); var o = new int[w.Length]; for (int i = 0; i < o.Length; i++) o[i] = w[i] + add; return o; }
         Vector3[] Points(int n, bool two) { var p = Shorts(n * 3); var q = two ? Shorts(n * 3) : null; var o = new Vector3[n]; for (int i = 0; i < n; i++) { int j = i * 3; Vector3 v = new Vector3(p[j], p[j + 1], p[j + 2]); if (q != null) v += (new Vector3(q[j], q[j + 1], q[j + 2]) - v) * k; o[i] = v / 8000f; } return o; }
         Vector3 Way() { var v = new Vector3((sbyte)b[at], (sbyte)b[at + 1], (sbyte)b[at + 2]) / 127f; at += 3; return v; }
 
-        s.steel = F(); s.arm = F() * k; s.leg = F() * k; int nv = Int(); bool Q = B() == 1, Y = B() == 1; var P = new List<Vector3>(Points(nv, Q)); var N = new List<Vector3>(nv); for (int i = 0; i < nv; i++) N.Add(Way());
+        s.real = BitConverter.ToInt32(b, 4) == 2; s.steel = F(); s.arm = F() * k; s.leg = F() * k; int nv = Int(); bool Q = B() == 1, Y = B() == 1; var P = new List<Vector3>(Points(nv, Q)); var N = new List<Vector3>(nv); for (int i = 0; i < nv; i++) N.Add(Way());
         var U = new List<Vector2>(nv); var uw = Words(nv * 2); for (int i = 0; i < nv; i++) U.Add(new Vector2(uw[i * 2] / 65535f, uw[i * 2 + 1] / 65535f)); int si = at, sw = at + nv * 4; at += nv * 8; var W = new List<BoneWeight>(nv);
         void Weight(int i, int from, int by) { int j = from + i * 4, w = by + i * 4; float all = Mathf.Max(1f, b[w] + b[w + 1] + b[w + 2] + b[w + 3]); W.Add(new BoneWeight { boneIndex0 = b[j], boneIndex1 = b[j + 1], boneIndex2 = b[j + 2], boneIndex3 = b[j + 3], weight0 = b[w] / all, weight1 = b[w + 1] / all, weight2 = b[w + 2] / all, weight3 = b[w + 3] / all }); }
         for (int i = 0; i < nv; i++) Weight(i, si, sw); var S = new List<Vector2>(nv); for (int i = 0; i < nv; i++) S.Add(new Vector2(Y ? b[at + i] / 255f : 0f, 0f)); if (Y) at += nv; s.sways = Y; var T = Tris();
@@ -84,6 +84,6 @@ public static class LuminarSuits
     // the paint and ink for one who wears it (his own, for his plume swings by itself)
     public static Material Skin(Suit s, bool hands = false)
     {
-        var m = new Material(Painted) { name = s.key + (hands ? " hands" : "") }; m.SetTexture("_Paint", s.paint); m.SetTexture("_Form", s.form); if (hands) { m.SetFloat("_Bare", 1f); m.SetFloat("_Steel", s.steel); m.SetFloat("_Ink", 0f); } return m;
+        var m = new Material(Painted) { name = s.key + (hands ? " hands" : "") }; m.SetTexture("_Paint", s.paint); m.SetTexture("_Form", s.form); if (s.real) { m.SetFloat("_Real", 1f); m.SetFloat("_Ink", 0.0011f); } if (hands) { m.SetFloat("_Bare", 1f); m.SetFloat("_Steel", s.steel); m.SetFloat("_Ink", 0f); } return m;
     }
 }

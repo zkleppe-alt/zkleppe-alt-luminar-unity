@@ -59,8 +59,9 @@ public static partial class LuminarSceneBuilder
             terrainGo.layer = wallLayer;   // the camera pulls in against hillsides instead of going through them
             terrainGo.isStatic = true;
             Terrain terrain = terrainGo.GetComponent<Terrain>();
-            terrain.heightmapPixelError = 4;
-            terrain.basemapDistance = 1200;
+            terrain.heightmapPixelError = 7;   // ground far off in larger steps
+            terrain.basemapDistance = 500;
+            terrain.drawInstanced = true;
             EditorUtility.DisplayProgressBar("Luminar world", "Planting trees", 0.7f);
             PlantTrees(data, terrain, dir);
             Shader terrainShader = Shader.Find("Universal Render Pipeline/Terrain/Lit");
@@ -181,6 +182,8 @@ public static partial class LuminarSceneBuilder
             knight.transform.rotation = Quaternion.Euler(0, 35f, 0);
 
             BuildHud(knight, interactor, null, mockupLayout: true, questTitle: "The new Luminar", questStep: "Explore Hearthvale: E to talk, look, rest. N dusk or dawn, M market day. F fly, T travel.");
+            EditorUtility.DisplayProgressBar("Luminar world", "Joining up what never moves, so it runs smoothly", 0.98f);
+            Smooth("World");
         }
         finally { EditorUtility.ClearProgressBar(); }
         Save(scene, "LuminarWorld");

@@ -27,7 +27,9 @@ public sealed class LuminarOrbit : MonoBehaviour
 
     float yaw, pitch, actualDistance;
 
-    static bool Windowed() => (LuminarCompanion.Main != null && LuminarCompanion.Main.Choosing) || LuminarShop.IsOpen || LuminarInnGames.IsOpen;
+    static bool Windowed() => (LuminarCompanion.Main != null && LuminarCompanion.Main.Choosing) || LuminarShop.IsOpen || LuminarInnGames.IsOpen
+        || (Main != null && Main.interactions != null && Main.interactions.ExternalLock && Cursor.lockState != CursorLockMode.Locked);   // the tournament, the duel, the joust, the melee, the homestead: they all hold him still while their buttons are up
+    static LuminarKnight Main => LuminarKnight.Main;
 
     void Awake()
     {
