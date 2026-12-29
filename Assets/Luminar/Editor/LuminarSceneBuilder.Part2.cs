@@ -264,6 +264,7 @@ public static partial class LuminarSceneBuilder
         float h = LuminarScale.KnightHeight * scale, r = LuminarScale.ActorRadius * scale;
         var col = root.AddComponent<CapsuleCollider>();
         col.height = h; col.radius = r; col.center = new Vector3(0, h / 2f, 0);
+        if (name == "Sir Joshua") root.transform.localScale = Vector3.one * 1.14f;   // taller than the knight and broader than any of the suits; all of him together, or his armor would stay a size too small
         return root;
     }
 
