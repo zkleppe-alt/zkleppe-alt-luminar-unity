@@ -229,10 +229,12 @@ public sealed partial class LuminarKnight : MonoBehaviour
         LuminarFx.Pop(gameObject, $"+{healed}", LuminarFx.Heal, false);
     }
 
+    [System.NonSerialized] Renderer[] guardSeen; bool guardShown;
     void LateUpdate()
     {
         bool show = guarding && !TwoHanded && Health != null && Health.Alive;
-        if (guardVisual != null && guardVisual.activeSelf != show) guardVisual.SetActive(show);
+        if (guardVisual == null) return; if (guardSeen == null) { guardSeen = guardVisual.GetComponentsInChildren<Renderer>(true); foreach (var r in guardSeen) r.enabled = false; guardVisual.SetActive(true); }
+        if (guardShown != show) { guardShown = show; foreach (var r in guardSeen) if (r != null) r.enabled = show; }   // (by its renderers: see LuminarFx)
     }
 
     void MoveWithGravity(Vector3 move, bool jump, float dt)

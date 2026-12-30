@@ -29,7 +29,7 @@ public sealed class LuminarNear : MonoBehaviour
         }
         foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
         {
-            if (mine.Contains(r) || r.forceRenderingOff || r.GetComponentInParent<LuminarWaterBody>() != null || r.GetComponentInParent<Canvas>() != null) continue; var b = r.bounds; float size = Mathf.Max(b.size.x, Mathf.Max(b.size.y, b.size.z)); bool still = r.name.StartsWith(Joined, System.StringComparison.Ordinal);
+            if (mine.Contains(r) || r.forceRenderingOff || r.GetComponentInParent<LuminarWaterBody>() != null || r.GetComponentInParent<LuminarFx>() != null || r.GetComponentInParent<Canvas>() != null) continue; var b = r.bounds; float size = Mathf.Max(b.size.x, Mathf.Max(b.size.y, b.size.z)); bool still = r.name.StartsWith(Joined, System.StringComparison.Ordinal);
             seen.Add(new Seen { r = r, at = b.center, still = still, far = still ? Far(r.name) + size * 0.5f : Mathf.Clamp(size * 70f, 55f, 1400f) });
         }
         Look(true); Debug.Log($"[Luminar] {seen.Count} things and {living.Count} living in the realm: drawn and stirring only as he comes near.");

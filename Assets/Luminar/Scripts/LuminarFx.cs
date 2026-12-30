@@ -17,8 +17,6 @@ public sealed class LuminarFx : MonoBehaviour
     static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
     static readonly int LegacyColor = Shader.PropertyToID("_Color");
 
-    Mesh arcMesh;
-    float arcReach, arcHalf;
     Material arcMaterial;
 
     static LuminarFx I
@@ -31,7 +29,7 @@ public sealed class LuminarFx : MonoBehaviour
     }
 
     // what the first blow needs, made before it's struck (making it then held the game up)
-    public static void Warm() { var f = I; if (f.arcMaterial == null) f.arcMaterial = new Material(Shader.Find("Sprites/Default")); LuminarHuntSound.Warm("swish", "unsheathe", "sheathe", "shield", "hit"); }
+    public static void Warm() { var f = I; f.MakeArc(); if (f.words.Count == 0) { var made = new[] { f.Word(), f.Word(), f.Word() }; foreach (var w in made) f.words.Push(w); } LuminarHuntSound.Warm("swish", "unsheathe", "sheathe", "shield", "hit"); }
 
     void OnDestroy() { if (holding && Mathf.Approximately(Time.timeScale, 0.06f)) Time.timeScale = 1f; holding = false; if (instance == this) instance = null; }
 
@@ -116,47 +114,52 @@ public sealed class LuminarFx : MonoBehaviour
         if (body != null) body.SetPropertyBlock(saved.isEmpty ? null : saved);
     }
 
-    IEnumerator Number(Vector3 at, string text, Color color)
+    // What comes and goes in a fight is made once and kept, shown and hidden by its renderer alone. Making, destroying or switching off an object makes Unity's
+    // Hierarchy window read the whole scene over again, thousands of things, and every blow stopped the game while it did.
+    readonly System.Collections.Generic.Stack<TextMeshPro> words = new System.Collections.Generic.Stack<TextMeshPro>();
+    TextMeshPro Word()
     {
-        var go = new GameObject("Pop " + text);
-        go.transform.position = at + new Vector3(Random.Range(-0.15f, 0.15f), 0, 0);
+        while (words.Count > 0) { var w = words.Pop(); if (w != null) return w; }
+        var go = new GameObject("Pop"); go.transform.SetParent(transform, false);
         var label = go.AddComponent<TextMeshPro>();
-        label.text = text;
         label.fontSize = 5f;
         label.fontStyle = FontStyles.Bold;
         label.alignment = TextAlignmentOptions.Center;
-        label.color = color;
         label.outlineWidth = 0.25f;
         label.outlineColor = new Color32(20, 16, 24, 255);
         label.rectTransform.sizeDelta = new Vector2(4f, 1f);
+        label.GetComponent<MeshRenderer>().enabled = false; return label;
+    }
 
+    IEnumerator Number(Vector3 at, string text, Color color)
+    {
+        var label = Word(); Transform tr = label.transform; tr.position = at + new Vector3(Random.Range(-0.15f, 0.15f), 0, 0); label.text = text; label.color = color; label.alpha = 1f; label.GetComponent<MeshRenderer>().enabled = true;
         const float life = 0.75f;
-        for (float t = 0f; t < life && go != null; t += Time.deltaTime)
+        for (float t = 0f; t < life && label != null; t += Time.deltaTime)
         {
             Camera cam = Camera.main;
-            if (cam != null) go.transform.rotation = cam.transform.rotation;
-            go.transform.position += Vector3.up * (1.1f * Time.deltaTime);
+            if (cam != null) tr.rotation = cam.transform.rotation;
+            tr.position += Vector3.up * (1.1f * Time.deltaTime);
             label.alpha = t < life * 0.5f ? 1f : 1f - (t - life * 0.5f) / (life * 0.5f);
             yield return null;
         }
-        if (go != null) Destroy(go);
+        if (label != null) { label.GetComponent<MeshRenderer>().enabled = false; words.Push(label); }
     }
 
+    MeshFilter arcShape; MeshRenderer arcSeen; int arcTurn; readonly System.Collections.Generic.Dictionary<(int, int), Mesh> fans = new System.Collections.Generic.Dictionary<(int, int), Mesh>();
+    void MakeArc()
+    {
+        if (arcMaterial == null) arcMaterial = new Material(Shader.Find("Sprites/Default")); if (arcSeen != null) return;
+        var go = new GameObject("Sword Arc"); go.transform.SetParent(transform, false); arcShape = go.AddComponent<MeshFilter>(); arcSeen = go.AddComponent<MeshRenderer>();
+        arcSeen.sharedMaterial = arcMaterial; arcSeen.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; arcSeen.enabled = false;
+    }
+    // a pale breath of air where the blade went, gone almost at once
     IEnumerator ShowArc(Vector3 at, Quaternion facing, float reach, float halfAngle)
     {
-        if (arcMesh == null || !Mathf.Approximately(arcReach, reach) || !Mathf.Approximately(arcHalf, halfAngle))
-            arcMesh = BuildFan(arcReach = reach, arcHalf = halfAngle);
-        // a pale breath of air where the blade went, gone almost at once (it was a hard flat shape on the ground, there and gone, like a fault in the picture)
-        if (arcMaterial == null) arcMaterial = new Material(Shader.Find("Sprites/Default"));
-        var go = new GameObject("Sword Arc");
-        go.transform.SetPositionAndRotation(at + Vector3.up * 0.06f, facing);
-        go.AddComponent<MeshFilter>().sharedMesh = arcMesh;
-        var r = go.AddComponent<MeshRenderer>();
-        r.sharedMaterial = arcMaterial;
-        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        LuminarHuntSound.Play("swish", 0.22f); const float life = 0.2f;
-        for (float u = 0f; u < life && go != null; u += Time.deltaTime) { arcMaterial.color = new Color(1f, 0.95f, 0.8f, 1f - u / life); yield return null; }
-        if (go != null) Destroy(go);
+        MakeArc(); var key = (Mathf.RoundToInt(reach * 50f), Mathf.RoundToInt(halfAngle)); if (!fans.TryGetValue(key, out var fan)) fans[key] = fan = BuildFan(reach, halfAngle); arcShape.sharedMesh = fan;
+        int mine = ++arcTurn; arcShape.transform.SetPositionAndRotation(at + Vector3.up * 0.06f, facing); LuminarHuntSound.Play("swish", 0.22f); const float life = 0.2f;
+        for (float u = 0f; u < life && mine == arcTurn; u += Time.deltaTime) { arcMaterial.color = new Color(1f, 0.95f, 0.8f, 1f - u / life); arcSeen.enabled = true; yield return null; }
+        if (mine == arcTurn && arcSeen != null) arcSeen.enabled = false;
     }
 
     // Flat fan facing +Z, wound to face up. Only the outer 40% is filled so it reads as a swing, not a disc.
