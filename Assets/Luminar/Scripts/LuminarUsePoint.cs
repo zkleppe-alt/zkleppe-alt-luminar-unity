@@ -83,7 +83,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
         : action == ActionKind.Mount ? (steed != null && steed.boat ? "Get into " : "Mount ") + label
         : action == ActionKind.PickUp ? "Pick up " + label
         : action == ActionKind.Open ? "Open " + label
-        : action == ActionKind.Unlock ? (keyDoor != null && keyDoor.boss ? "Unlock the great door" : "Unlock " + label)
+        : action == ActionKind.Unlock ? "Unlock " + label + (keyDoor != null ? $" ({keyDoor.Wants})" : "")
         : action == ActionKind.Kneel ? "Kneel at " + label
         : action == ActionKind.Gate ? "Look at " + label
         : action == ActionKind.Winch ? "Turn " + label

@@ -76,6 +76,7 @@ public static partial class LuminarSceneBuilder
         if (!skip.Contains('N')) WallRun(name + " Wall N", true, x0 - t, x1 + t, z1, z1 + t, y, h, gaps.Where(g => g.side == 'N'));
         if (!skip.Contains('W')) WallRun(name + " Wall W", false, z0, z1, x0 - t, x0, y, h, gaps.Where(g => g.side == 'W'));
         if (!skip.Contains('E')) WallRun(name + " Wall E", false, z0, z1, x1, x1 + t, y, h, gaps.Where(g => g.side == 'E'));
+        cShells.Add(new Shell { name = name, x0 = x0, z0 = z0, x1 = x1, z1 = z1, y = y, h = h, skip = skip, gaps = gaps ?? new Gap[0], ceiling = ceiling });
         if (onMap) cRooms.Add(new LuminarDungeonMap.Room { name = name, min = new Vector2(x0, z0), max = new Vector2(x1, z1), floorY = y });
     }
 
@@ -130,6 +131,7 @@ public static partial class LuminarSceneBuilder
                 Vector3 c = start + along * (i * 1.6f + 0.8f) + Vector3.up * (y0 + 0.55f + row * 0.95f) + outward * 0.02f;
                 var hole = Solid(name, cata, c, new Vector3(1.3f, 0.7f, 0.04f), r, cDark);
                 Object.DestroyImmediate(hole.GetComponent<Collider>());
+                if (Cata == "cata0") { Object.DestroyImmediate(hole); cGraves.Add((c - outward * 0.02f, outward)); continue; }   // (painted: cut into the wall, LuminarSceneBuilder.Ossuary.cs)
                 if ((i * 3 + row) % 4 != 1)
                 {
                     var shroud = Solid(name + " Shroud", cata, c + outward * 0.05f + Vector3.down * 0.18f, new Vector3(1.1f, 0.26f, 0.06f), r, (i + row) % 3 == 0 ? cBone : Matte("Cata Shroud", new Color(0.62f, 0.58f, 0.50f)));
@@ -283,7 +285,7 @@ public static partial class LuminarSceneBuilder
         cIron = Mat("Village Iron", new Color(0.30f, 0.30f, 0.32f));
         cGold = Mat("Knight Gold", new Color(0.83f, 0.66f, 0.29f));
         cPoints = new List<LuminarUsePoint>();
-        cRooms = new List<LuminarDungeonMap.Room>();
+        cRooms = new List<LuminarDungeonMap.Room>(); cShells.Clear(); cGraves.Clear();
         var hallDemons = new List<LuminarClaw>();
         var other = new List<LuminarClaw>();
         Material clay = Matte("Yard Clay", new Color(0.70f, 0.42f, 0.28f));
@@ -445,7 +447,8 @@ public static partial class LuminarSceneBuilder
             Object.DestroyImmediate(mark.GetComponent<Collider>());
             niches.Add(MakeSocket(cata, new Vector3(-25.8f, 6.25f, nz), Quaternion.Euler(0, 90f, 0), wants[i], "in the niche", cPoints, 1.7f));
         }
-        SlideDoor("Shepherds' Rest Alcove Door", new Vector3(-16f, 5f, 24.25f), true, 2f, 2.6f, "Skull, red cross, blue cross: all in their places. The alcove opens.", niches.ToArray());
+        SlideDoor("Shepherds' Rest Alcove Door", new Vector3(-16f, 5f, 24.25f), true, 2f, 2.6f, "Skull, red cross, blue cross: all in their places. The alcove opens.", niches.ToArray()).saveAs = Cata + ":lock:rest";
+        for (int i = 0; i < 3; i++) { var so = (LuminarSocket)niches[i]; so.set = niches.Cast<LuminarSocket>().ToArray(); so.wrongMessage = new[] { "This cloth is bone-white, with a skull on it. The {0} doesn't belong here.", "This cloth is red. The {0} doesn't belong here.", "This cloth is blue. The {0} doesn't belong here." }[i]; so.missing = new[] { "The skull still wants its place: there's one on a tomb in this room.", "The red cross still wants its place: it stands on a tomb in this room.", "The blue cross is still missing, and it isn't in this room. The brothers left it on the burial shelves, down in the west wing off the great hall." }[i]; }
         CRoom("The Shepherds' Alcove", -17.5f, 24.5f, -14.5f, 27f, 5f, 3f, skip: "S", onMap: false);
         MakeChest("rest-key", LuminarChest.Contents.SmallKey, new Vector3(-16f, 5f, 26.1f), 180f);
         MakeSkull(cata, new Vector3(-19f, 5.92f, 21.6f), cPoints);
@@ -454,7 +457,8 @@ public static partial class LuminarSceneBuilder
         Fiend(new Vector3(-18f, 5f, 19f), 45, 4, "Claw (Shepherds' Rest)", other);
         Tablet(new Vector3(-24.5f, 5f, 14.6f), 0f, "a stone on the shepherds' dais, worn by knees",
             "Here the shepherds knelt at lambing-time, and asked for one more year.",
-            "Three marks over three niches, the brothers wrote: the bones of the first shepherd, the red of the blood, the blue of the sky he slept under.",
+            "Three niches, three cloths: on the white, the bones of the first shepherd; on the red, the red cross; on the blue, the blue. The gold is no part of it.",
+            "Someone has scratched below: “the blue cross is down on the shelves in the west wing, where I was cleaning it.”",
             "“He shall feed his flock like a shepherd: he shall gather the lambs with his arm.” (Isaiah 40:11)");
         Sconce(new Vector3(-12.8f, 7.2f, 22f), -90f); Sconce(new Vector3(-25.7f, 7.4f, 23.5f), 90f);
 
@@ -468,7 +472,7 @@ public static partial class LuminarSceneBuilder
         SlideDoor("Lamp Alcove Door", new Vector3(-26.25f, 5f, 7f), false, 2f, 2.6f, "Both braziers burning. The stone between them sinks away.", bA, bB);
         CRoom("The Lamp Alcove", -30f, 5f, -26.5f, 9f, 5f, 3f, skip: "E", onMap: false);
         MakeChest("lamp-compass", LuminarChest.Contents.Compass, new Vector3(-29f, 5f, 7f), 90f);
-        Loculi("Loculus", new Vector3(-25.5f, 5f, 11.98f), Vector3.right, Vector3.back, 7, 5f, 2);
+        Loculi("Loculus", new Vector3(-25.5f, 0f, 11.98f), Vector3.right, Vector3.back, 7, 5f, 3);
         var cracked = CB("Cracked Wall", -20f, 5f, 1.5f, -18f, 7.4f, 2f, Matte("Cata Cracked", new Color(0.50f, 0.46f, 0.40f)));
         cracked.isStatic = false;
         foreach (var (x, y) in new[] { (-19.6f, 6.6f), (-18.9f, 5.9f), (-19.2f, 7.0f) })
@@ -668,6 +672,8 @@ public static partial class LuminarSceneBuilder
         cPoints.Add(pp);
         psalter.AddComponent<LuminarErrandSpot>().errand = "q0c";
         psalter.GetComponent<LuminarErrandSpot>().hideWhenFound = new[] { bundle };
+
+        PaintOssuary();
 
         // ===== the knight, the save, the map =====
         LuminarKnight knight = MakeKnight(new Vector3(0, 0.05f, -1f));

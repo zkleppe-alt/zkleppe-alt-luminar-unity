@@ -12,10 +12,14 @@ public sealed class LuminarLock : MonoBehaviour
     public GameObject[] hideWhenOpen, showWhenOpen;
     public bool latch = true;
     public string message = "Somewhere close, stone grinds on stone.";
+    public string saveAs;                    // a story flag: once open it's open for good, whenever he comes back
     public bool Open { get; private set; }
     Vector3 rest; float u;
 
     void Awake() { if (slide != null) rest = slide.localPosition; Apply(); }
+    void OnEnable() { LuminarGame.Applied += Recall; Recall(); }
+    void OnDisable() => LuminarGame.Applied -= Recall;
+    void Recall() { if (!string.IsNullOrEmpty(saveAs) && LuminarStory.Flags.Contains(saveAs)) { Open = true; u = 1f; if (slide != null) slide.localPosition = rest + slideBy; Apply(); } }
 
     void Update()
     {
@@ -23,7 +27,7 @@ public sealed class LuminarLock : MonoBehaviour
         {
             bool all = switches != null && switches.Length > 0;
             if (all) foreach (var s in switches) if (!(s is ILuminarSwitch sw) || !sw.On) { all = false; break; }
-            if (all != Open) { Open = all; Apply(); if (all && !string.IsNullOrEmpty(message)) LuminarJournal.Toast(message); }
+            if (all != Open) { Open = all; Apply(); if (all && !string.IsNullOrEmpty(saveAs)) LuminarStory.SetFlag(saveAs); if (all && !string.IsNullOrEmpty(message)) LuminarJournal.Toast(message); }
         }
         if (slide != null)
         {

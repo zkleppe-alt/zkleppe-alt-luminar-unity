@@ -1793,3 +1793,15 @@ No rebuild of the worlds is needed for these. They were compiled and drawn again
 - **Menu, 8 Chapters** (`LuminarChapters.cs`): start from any chapter with a knight made for it (level, tools, gifts, gold, chapels freed). It is kept in save slot 9; the player's own game (slot 1) is never written over, and "Back to my own game" returns to it. Starting places: `Resources/Story/starts.json`, from `Tools/story/chapter_starts.py`. Chapters 2 to 11 need the whole world (menu 6).
 - **Menu, 6 Quests**: the story and errands on the left, the chosen one step by step on the right, "Follow this one" to put the compass on it; the journal is behind its button.
 - **The compass** (`LuminarQuestGuide.cs`): a gold mark on a thin compass at the top, one short line and the distance, an arrow at the end when it's behind you, and a small diamond over the place when near. The full words show at the left when a quest moves on, or on Tab. It hides in fights and windows. In a dungeon the mark waits for that dungeon's compass. Menu, System, "Quest compass": all of it, compass only, or nothing.
+
+## The Ossuary of the Shepherds painted, and its puzzle and doors (Dec 30)
+
+Build menu 8 again to get these. Run step by step on stand-ins here (every chest, niche and key door), never in Unity itself.
+
+- **The paint** (`LuminarSceneBuilder.Ossuary.cs`): the same way as Hearthvale (blocks and colliders stay, what's seen is made anew), in the artist's stone, oak, iron, chests, candles and glass, and the crypt's own pictures `Art/Valley/crypt*.jpg|png` (made by `Tools/art/crypt.py`; the artist's files with the same names replace them). Laid in 5 m patches so each has its own few lamps.
+- **To see it without Unity:** `Web/ossuary`, from `Tools/art/valley/Crypt.cs.txt`, lit by the dungeon's own lamps, every door open.
+- **The niches** (Shepherds' Rest): a cloth of the right colour hangs under each. A wrong thing says so; a right one counts ("2 of 3") and says where the next is. The blue cross is on the burial shelves in the west wing; the gold one belongs nowhere. Once open, the alcove stays open (`LuminarLock.saveAs`).
+- **Key doors** (`LuminarKeyDoor.leaves`): two leaves that swing in. The great doors used to sink into the doorway below and block it. The prompt says which key a door wants, and E unlocks a door or opens a chest with something in his hands.
+- **Put right on the way:** the Brothers' Lamp's burial shelves had been built 5 m above the room.
+- **The sanctums** are left for the artist, who will build them from the 2D game's.
+

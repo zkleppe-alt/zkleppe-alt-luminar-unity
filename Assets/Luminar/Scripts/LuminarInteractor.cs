@@ -67,6 +67,7 @@ public sealed class LuminarInteractor : MonoBehaviour
             var held = player.Carried;
             string throwHint = held.heavy || held.noThrow ? "" : " · J / X Throw";
             if (spot != null) { if (use) spot.Use(this); else Prompt = "E / Y " + spot.Prompt + throwHint; }
+            else if ((spot = Nearest(p => p.action == LuminarUsePoint.ActionKind.Unlock || p.action == LuminarUsePoint.ActionKind.Open)) != null) { if (use) spot.Use(this); else Prompt = "E / Y " + spot.Prompt + throwHint; }   // a locked door or a chest: he manages it with his hands full
             else if (use) player.SetDown();
             else Prompt = "E / Y Set down" + throwHint;
         }
@@ -110,14 +111,15 @@ public sealed class LuminarInteractor : MonoBehaviour
         ControlsLocked = true;
     }
 
-    LuminarUsePoint Nearest(bool handsFull = false)
+    LuminarUsePoint Nearest(bool handsFull = false) => Nearest(p => p.HandsFull == handsFull);
+    LuminarUsePoint Nearest(Predicate<LuminarUsePoint> wanted)
     {
         LuminarUsePoint best = null;
         float distance = float.PositiveInfinity;
         if (points == null) return best;
         foreach (var p in points)
         {
-            if (p == null || !p.Visible || p.HandsFull != handsFull) continue;
+            if (p == null || !p.Visible || !wanted(p)) continue;
             Vector3 delta = p.transform.position - transform.position;
             float height = Mathf.Abs(delta.y);
             delta.y = 0f;

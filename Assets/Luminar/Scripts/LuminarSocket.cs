@@ -14,6 +14,9 @@ public sealed class LuminarSocket : MonoBehaviour, ILuminarSwitch
     public int gold;
     public string flag;                      // a story flag to set when it's right (LuminarStory)
     public GameObject[] showWhenRight, hideWhenRight;
+    [TextArea] public string wrongMessage;   // what he's told when something else is put here ({0}: what it was)
+    [TextArea] public string missing;        // in a set: where to look for this one's thing, said when it's among the last wanted
+    public LuminarSocket[] set;              // the niches that go together
 
     public LuminarCarryable Item { get; private set; }
     public bool On => Item != null && Item.kind == wants;
@@ -30,6 +33,12 @@ public sealed class LuminarSocket : MonoBehaviour, ILuminarSwitch
         Item = knight.TakeFromHands();
         Item.SocketInto(snap != null ? snap : transform);
         Apply();
+        if (!On && !string.IsNullOrEmpty(wrongMessage)) { LuminarJournal.Toast(string.Format(wrongMessage, Item.itemName) + " (E takes it back.)"); return; }
+        if (On && set != null && set.Length > 1)   // how many are right, and what's still wanted
+        {
+            int right = 0; LuminarSocket next = null; foreach (var s in set) if (s != null) { if (s.On) right++; else if (next == null) next = s; }
+            if (next != null) LuminarJournal.Toast($"It fits. {right} of {set.Length} are right. {next.missing}");
+        }
         if (On && !paid)
         {
             paid = true;
