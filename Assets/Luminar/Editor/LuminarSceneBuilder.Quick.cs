@@ -12,6 +12,7 @@ public static partial class LuminarSceneBuilder
     static string quickVillage;             // null: the whole realm
     const float quickReach = 480f;          // metres of trees round it
     static Vector3 QuickCentre() { if (quickVillage == null) return Vector3.zero; string p = $"{WorldDir}/Villages/{quickVillage.ToLowerInvariant()}.json"; if (!File.Exists(p)) return Vector3.zero; var c = JsonUtility.FromJson<VillageLayout>(File.ReadAllText(p)).centre; return new Vector3(c[0], c[1], c[2]); }
+    public static void QuickAgain(string village) => Quick(village);
     static void Quick(string village) { try { quickVillage = village; RaiseWorld(); } finally { quickVillage = null; } }
 
     const string QuickMenu = "Luminar/6b. Quick test: one village by itself/";
@@ -43,8 +44,16 @@ public static class LuminarLightView
     {
         if (land == null || land.terrainData == null) return; foreach (var l in land.terrainData.terrainLayers)
         {
-            var t = l != null ? l.diffuseTexture as Texture2D : null; if (t == null || !t.isReadable || !t.name.StartsWith("Ground ")) continue; var px = t.GetPixels32(); if (px.Length == 0 || px[0].a == 0) continue; for (int i = 0; i < px.Length; i++) px[i].a = 0; t.SetPixels32(px); t.Apply(true); EditorUtility.SetDirty(t); AssetDatabase.SaveAssetIfDirty(t); land.terrainData.SetBaseMapDirty();
+            var t = l != null ? l.diffuseTexture as Texture2D : null; if (t == null || !t.isReadable || !t.name.StartsWith("Ground")) continue; var px = t.GetPixels32(); if (px.Length == 0 || px[0].a == 0) continue; for (int i = 0; i < px.Length; i++) px[i].a = 0; t.SetPixels32(px); t.Apply(true); EditorUtility.SetDirty(t); AssetDatabase.SaveAssetIfDirty(t); land.terrainData.SetBaseMapDirty();
         }
+    }
+    // a village built before the builder was last changed: offer to build it again (once a sitting)
+    static void Old(bool quick)
+    {
+        var near = UnityEngine.Object.FindFirstObjectByType<LuminarNear>(); string key = "luminar.asked." + LuminarNear.Newest + (quick ? "q" : "w"); if (near == null || near.built >= LuminarNear.Newest || SessionState.GetBool(key, false)) return; SessionState.SetBool(key, true);
+        if (!quick) { Debug.LogWarning("[Luminar] This world was built before the last update. Run Luminar > 6 again when you have a while, to bring it up to date."); return; }
+        string village = null; foreach (var g in SceneManager.GetActiveScene().GetRootGameObjects()) if (g.name.EndsWith(" (village)", StringComparison.Ordinal)) village = g.name.Substring(0, g.name.Length - 10); if (village == null) return;
+        if (EditorUtility.DisplayDialog("Luminar", $"{village} was built before the last update, so some of the fixes aren't in it yet. Build it again now?", "Build it again", "Not now")) EditorApplication.delayCall += () => LuminarSceneBuilder.QuickAgain(village);
     }
     static LuminarLightView() { EditorApplication.delayCall += Afresh; EditorSceneManager.sceneOpened += (s, m) => Apply(); EditorApplication.delayCall += Apply; EditorApplication.playModeStateChanged += Hold; }
     // new scripts that arrive while the game is playing wait until it stops: swapping them in half way loses track of the story, the save and the talk on screen
@@ -61,6 +70,6 @@ public static class LuminarLightView
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) return; string at = SceneManager.GetActiveScene().name; bool world = at == LuminarGame.World || at == LuminarGame.QuickWorld, near = world && !Whole;
         foreach (object o in SceneView.sceneViews) if (o is SceneView v) { var c = v.cameraSettings; if (near) { c.dynamicClip = false; c.nearClip = 0.1f; c.farClip = Far; } else if (!c.dynamicClip && Mathf.Approximately(c.farClip, Far)) c.dynamicClip = true; v.Repaint(); }
-        var land = world ? Terrain.activeTerrain : null; Dull(land); if (land != null) { land.treeDistance = near ? 200f : 900f; land.heightmapPixelError = near ? 20f : 7f; land.basemapDistance = near ? 80f : 500f; }   // how the window draws it; play sets its own (LuminarSmoothness)
+        var land = world ? Terrain.activeTerrain : null; Dull(land); if (land != null) { land.treeDistance = near ? 200f : 900f; land.heightmapPixelError = near ? 20f : 7f; land.basemapDistance = near ? 80f : 500f; } if (world) Old(at == LuminarGame.QuickWorld);   // how the window draws it; play sets its own (LuminarSmoothness)
     }
 }

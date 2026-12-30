@@ -32,12 +32,13 @@ public sealed class LuminarSmoothness : MonoBehaviour
     public static int Now { get; private set; } = Start0;
     public static float Reach => Current == null ? 1f : Levels[Now].reach;
     public static float View => Current == null || Levels[Now].view <= 0f ? 1e6f : Levels[Now].view;
+    public static bool Light => Current != null && Now <= 1;   // go easy: on the cloth, too
     public static int Turn { get; private set; }   // goes up each time the level changes
 
     int ceiling = Ceiling, frames, good, patience = 15; float time, settle, fps; bool showAlways; LuminarSpeedReport report; float step0;
     // as they were
     UniversalRenderPipelineAsset urp; float scale0, shadow0, lod0; int casc0, msaa0, rate0, sync0; bool hdr0; readonly List<ScriptableRendererFeature> resting = new List<ScriptableRendererFeature>();
-    Camera cam; float far0, fogA0, fogB0; bool post0, world; Light sun; LightShadows sun0; Terrain land;
+    Camera cam; float far0, fogA0, fogB0; bool post0, world, old; Light sun; LightShadows sun0; Terrain land;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Make() { if (Current != null) return; Now = Start0; Turn = 0; var go = new GameObject("Smoothness"); DontDestroyOnLoad(go); go.AddComponent<LuminarSmoothness>().report = go.AddComponent<LuminarSpeedReport>(); }
@@ -55,7 +56,7 @@ public sealed class LuminarSmoothness : MonoBehaviour
     // a scene has opened (its things are awake, but haven't started: the fog zones will learn the haze as it's set here)
     void Entered(Scene s, LoadSceneMode mode)
     {
-        if (mode != LoadSceneMode.Single) return; cam = Camera.main; land = Terrain.activeTerrain; world = land != null && FindFirstObjectByType<LuminarNear>() != null; if (cam != null) { far0 = cam.farClipPlane; post0 = cam.GetUniversalAdditionalCameraData().renderPostProcessing; }
+        if (mode != LoadSceneMode.Single) return; cam = Camera.main; land = Terrain.activeTerrain; var nf = FindFirstObjectByType<LuminarNear>(); world = land != null && nf != null; old = nf != null && nf.built < LuminarNear.Newest; if (cam != null) { far0 = cam.farClipPlane; post0 = cam.GetUniversalAdditionalCameraData().renderPostProcessing; }
         fogA0 = RenderSettings.fogStartDistance; fogB0 = RenderSettings.fogEndDistance; sun = RenderSettings.sun; if (sun == null) foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Directional) { sun = l; break; }
         if (sun != null) sun0 = sun.shadows; ceiling = Ceiling; patience = 15; Set(Now); settle = 12f;
     }
@@ -107,6 +108,7 @@ public sealed class LuminarSmoothness : MonoBehaviour
     void OnGUI()
     {
         if (!(Application.isEditor || showAlways) && Time.unscaledTime > shown) return; if (LuminarMenu.IsOpen) return; if (style == null) { style = new GUIStyle(GUI.skin.label) { fontSize = 13 }; style.normal.textColor = new Color(1f, 1f, 1f, 0.75f); }
+        if (old && Application.isEditor) GUI.Label(new Rect(12, Screen.height - 46, 900, 22), "This world was built before the last update: press Stop, then run Luminar > 6b (or 6) again.", style);
         GUI.Label(new Rect(12, Screen.height - 26, 620, 22), $"{(fps > 0f ? Mathf.RoundToInt(fps) + " frames a second" : "measuring")} · drawing: {ChoiceName(Choice)}{(Choice < 0 ? $" ({Levels[Now].name})" : "")} · F8 to change · F7 speed report", style);
     }
 }

@@ -30,11 +30,12 @@ public sealed class LuminarOrbit : MonoBehaviour
 
     // the mouse's (or a laptop's touch pad's) movement comes in lumps, a lot in one frame and none in the next: it's let out evenly over a few hundredths of a second, all of it, so
     // the view turns smoothly. A sudden leap as the pointer is caught or put back in the middle of the window isn't his hand, and is left out
-    Vector2 owed, lastMove; int caught;
+    Vector2 owed, lastMove; int caught; float still;
     Vector2 Look(Mouse mouse)
     {
         if (mouse == null || Cursor.lockState != CursorLockMode.Locked) { owed = lastMove = Vector2.zero; caught = 3; return Vector2.zero; }
         Vector2 d = mouse.delta.ReadValue(); if (caught > 0) { caught--; d = Vector2.zero; } float most = Mathf.Max(260f, lastMove.magnitude * 6f); bool leap = d.sqrMagnitude > most * most; lastMove = d; if (leap) d = Vector2.zero;   // (a second one straight after is a real, fast turn)
+        if (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame) still = 0.09f; if (still > 0f) { still -= Time.unscaledDeltaTime; if (d.sqrMagnitude < 60f * 60f) d *= 0.2f; }   // pressing a touch pad shoves the finger along it: a strike or a guard mustn't twitch the view
         owed += d; Vector2 now = owed * (1f - Mathf.Exp(-42f * Mathf.Min(Time.unscaledDeltaTime, 0.1f))); if (owed.sqrMagnitude < 0.01f) now = owed; owed -= now; return now;
     }
 

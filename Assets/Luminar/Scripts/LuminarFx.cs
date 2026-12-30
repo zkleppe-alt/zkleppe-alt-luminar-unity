@@ -143,23 +143,17 @@ public sealed class LuminarFx : MonoBehaviour
     {
         if (arcMesh == null || !Mathf.Approximately(arcReach, reach) || !Mathf.Approximately(arcHalf, halfAngle))
             arcMesh = BuildFan(arcReach = reach, arcHalf = halfAngle);
-        if (arcMaterial == null)
-        {
-            Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
-            if (shader == null) shader = Shader.Find("Unlit/Color");
-            arcMaterial = new Material(shader);
-            Color c = new Color(1f, 0.9f, 0.6f);
-            if (arcMaterial.HasProperty(BaseColor)) arcMaterial.SetColor(BaseColor, c);
-            arcMaterial.color = c;
-        }
+        // a pale breath of air where the blade went, gone almost at once (it was a hard flat shape on the ground, there and gone, like a fault in the picture)
+        if (arcMaterial == null) arcMaterial = new Material(Shader.Find("Sprites/Default"));
         var go = new GameObject("Sword Arc");
-        go.transform.SetPositionAndRotation(at, facing);
+        go.transform.SetPositionAndRotation(at + Vector3.up * 0.06f, facing);
         go.AddComponent<MeshFilter>().sharedMesh = arcMesh;
         var r = go.AddComponent<MeshRenderer>();
         r.sharedMaterial = arcMaterial;
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        yield return new WaitForSeconds(0.1f);
-        Destroy(go);
+        LuminarHuntSound.Play("swish", 0.22f); const float life = 0.2f;
+        for (float u = 0f; u < life && go != null; u += Time.deltaTime) { arcMaterial.color = new Color(1f, 0.95f, 0.8f, 1f - u / life); yield return null; }
+        if (go != null) Destroy(go);
     }
 
     // Flat fan facing +Z, wound to face up. Only the outer 40% is filled so it reads as a swing, not a disc.
@@ -169,12 +163,14 @@ public sealed class LuminarFx : MonoBehaviour
         float inner = reach * 0.6f;
         var verts = new Vector3[(segments + 1) * 2];
         var tris = new int[segments * 6];
+        var tint = new Color[verts.Length];   // clear at its inner edge and its two ends
         for (int i = 0; i <= segments; i++)
         {
             float a = Mathf.Deg2Rad * Mathf.Lerp(-halfAngle, halfAngle, i / (float)segments);
             var dir = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a));
             verts[i * 2] = dir * inner;
             verts[i * 2 + 1] = dir * reach;
+            float mid = Mathf.Sin(Mathf.PI * i / segments); tint[i * 2] = new Color(1f, 1f, 1f, 0f); tint[i * 2 + 1] = new Color(1f, 1f, 1f, 0.28f * mid);
         }
         for (int i = 0; i < segments; i++)
         {
@@ -182,7 +178,7 @@ public sealed class LuminarFx : MonoBehaviour
             tris[t] = v; tris[t + 1] = v + 1; tris[t + 2] = v + 3;
             tris[t + 3] = v; tris[t + 4] = v + 3; tris[t + 5] = v + 2;
         }
-        var mesh = new Mesh { name = "Sword Arc", vertices = verts, triangles = tris };
+        var mesh = new Mesh { name = "Sword Arc", vertices = verts, colors = tint, triangles = tris };
         mesh.RecalculateNormals();
         mesh.RecalculateBounds();
         return mesh;

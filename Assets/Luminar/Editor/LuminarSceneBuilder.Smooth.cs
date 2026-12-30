@@ -49,6 +49,6 @@ public static partial class LuminarSceneBuilder
             }
         }
         foreach (var r in gone) { var f = r.GetComponent<MeshFilter>(); if (PrefabUtility.IsPartOfPrefabInstance(r.gameObject)) { r.enabled = false; continue; } Object.DestroyImmediate(r); Object.DestroyImmediate(f); }
-        AssetDatabase.SaveAssets(); new GameObject("Near and Far").AddComponent<LuminarNear>(); Debug.Log($"[Luminar] {gone.Count} pieces of the realm joined into {made}; {left} left as they are, for they move or a script holds them.");
+        AssetDatabase.SaveAssets(); new GameObject("Near and Far").AddComponent<LuminarNear>().built = LuminarNear.Newest; Debug.Log($"[Luminar] {gone.Count} pieces of the realm joined into {made}; {left} left as they are, for they move or a script holds them.");
     }
 }

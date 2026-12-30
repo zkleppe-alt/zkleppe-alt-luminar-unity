@@ -308,7 +308,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
             }
         }
         LuminarStrawMan straw = null; if (!boss && !claw) foreach (var m in LuminarStrawMan.Live) if (InSwordArc(m.transform, out _)) straw = m;   // nobody but the straw man
-        if (!boss && !claw && straw == null) { feedback = "Miss"; return; }
+        if (!boss && !claw && straw == null) { feedback = ""; return; }
 
         bool forged = forgeLoadout != null && forgeLoadout.Equipped != null;   // a sword of his own making: its metal, then his level and learning (LuminarForgeRules)
         int damage = Mathf.Max(1, Mathf.RoundToInt(((forged ? forgeLoadout.Clean : attack) + Random.Range(-2, 3)) * power * Zeal(true)));            // combat.js: light x1.0, jitter -2 to +2; then the blow's own power

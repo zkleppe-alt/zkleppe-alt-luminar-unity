@@ -111,7 +111,7 @@ public sealed class LuminarSuit : MonoBehaviour
         for (int s = 0; s < 2; s++) { Transform half = at[16 + s], arm = at[s == 0 ? 4 : 7]; half.position = arm.position; half.rotation = Quaternion.Slerp(at[2].rotation, arm.rotation, 0.6f); }   // the pauldrons go six tenths of the way with his arm
         if (suit.sways) Plume(dt); if (net == null) return; var cam = Camera.main; if (cam != null && (cam.transform.position - transform.position).sqrMagnitude > 28f * 28f) return;   // too far off to see it stir
         Put(at[0], net.pelvis); Put(at[2], net.spine); for (int i = 0; i < 16; i++) { Vector3 p = at[Ends[i]].position; net.limbs[i * 3] = p.x; net.limbs[i * 3 + 1] = p.y; net.limbs[i * 3 + 2] = p.z; }
-        Into(transform.worldToLocalMatrix, net.root); float low = 0.17f * transform.lossyScale.y; net.floor = Mathf.Min(transform.position.y, at[12].position.y - low, at[15].position.y - low); net.Tick(t, dt, about > 4);
+        Into(transform.worldToLocalMatrix, net.root); float low = 0.17f * transform.lossyScale.y; net.floor = Mathf.Min(transform.position.y, at[12].position.y - low, at[15].position.y - low); net.Tick(t, dt, about > 4 || LuminarSmoothness.Light);
         var a = piece.P; var b = piece.N; for (int i = 0, j = 0; i < P.Length; i++, j += 3) { P[i] = new Vector3(a[j], a[j + 1], a[j + 2]); N[i] = new Vector3(b[j], b[j + 1], b[j + 2]); } clothMesh.SetVertices(P); clothMesh.SetNormals(N);
     }
     static void Put(Transform j, LuminarCloth.Frame f) => Into(j.localToWorldMatrix, f.e);
