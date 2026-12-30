@@ -56,13 +56,15 @@ public static partial class LuminarSceneBuilder
             indexOf[kind.name] = prototypes.Count;
             prototypes.Add(new TreePrototype { prefab = TreePrefab(kind.name, kind.leaf, kind.colliderR, kind.pieces) });
         }
+        // round Hearthvale, the artist's own (Grove.cs)
+        Vector3 vale = GroveCentre(); foreach (var g in Grove) { indexOf["painted " + g.name] = prototypes.Count; prototypes.Add(new TreePrototype { prefab = PaintedTreePrefab(g.name, g.trunk) }); }
         data.treePrototypes = prototypes.ToArray();
 
         var size = data.size;
         var instances = new List<TreeInstance>(meta.k.Length);
         for (int i = 0; i < meta.k.Length; i++)
         {
-            if (!indexOf.TryGetValue(meta.kinds[meta.k[i]], out int proto)) continue;
+            if (!indexOf.TryGetValue(meta.kinds[meta.k[i]], out int proto)) continue; string his = PaintedKind(meta.kinds[meta.k[i]], meta.x[i] - vale.x, meta.z[i] - vale.z, i); if (his != null) proto = indexOf["painted " + his];
             instances.Add(new TreeInstance
             {
                 position = new Vector3(meta.x[i] / size.x, 0, meta.z[i] / size.z),

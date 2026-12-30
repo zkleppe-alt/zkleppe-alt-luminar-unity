@@ -2317,7 +2317,7 @@ public static partial class LuminarSceneBuilder
                     }
                     n++;
                 }
-            if (lay.village == "Hearthvale") { AddChores(root, points); PaintValley(root, lay); }   // the artist's paint over all of it (Paint.cs)
+            if (lay.village == "Hearthvale") { AddChores(root, points); PaintValley(root, lay); Signpost(root, lay, points); }   // the artist's paint over all of it (Paint.cs)
             Debug.Log($"Luminar: built {lay.village} — {lay.buildings.Length} buildings and yards, {n} villagers.");
         }
     }

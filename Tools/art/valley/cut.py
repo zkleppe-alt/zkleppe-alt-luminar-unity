@@ -89,3 +89,44 @@ for i, j in enumerate(big[:3]): x, y, w8, h8 = st8[j, :4]; q8 = v[y:y + h8, x:x 
 c8 = b9('inn-chimney'); ch, cw = c8.shape[:2]; cx, cy, cX, cY = 0, 0, cw, ch; jpg('chimstone', sm(tile(at(c8, round(cw * .14), round(ch * .14), round(cw * .86), round(ch * .82)), .06, (0,)), 384)); jpg('brick', sm(solid(at(c8, round(cw * .10), round(ch * .008), round(cw * .90), round(ch * .118))), 384))
 u8 = bbox(b9('inn-window')).copy(); H, W = u8.shape[:2]; Y, X = np.arange(H)[:, None] / H, np.arange(W)[None] / W; hv = cv2.cvtColor(u8[..., :3], cv2.COLOR_BGR2HSV); far = (X < .236) | (X > .764); u8[..., 3][far & (Y > .125) & (Y < .60)] = 0; u8[..., 3][far & (Y >= .60) & (hv[..., 0] > 95) & (hv[..., 0] < 130) & (hv[..., 1] > 90)] = 0; u8[..., 3][np.broadcast_to((X < .16) | (X > .84), (H, W))] = 0; png('innwin2', u8, 800)   # the same window without its shutters
 c7 = cv2.imread(f'{O}/cstone.jpg').astype(np.float32) * np.array([1.0, 1.07, 1.12], np.float32); jpg('cstone', c7.clip(0, 255).astype(np.uint8), 86)   # a touch warmer, to match the stone in his chapel picture
+# ---- batch 5: the market, the square and four more trees ----
+def cell(im, s=256): im = cv2.resize(im[..., :3], (s, s), interpolation=cv2.INTER_AREA); return cv2.copyMakeBorder(im[4:-4, 4:-4], 4, 4, 4, 4, cv2.BORDER_REPLICATE)
+def turned(im, cx, y0, y1, rows, side=-1, limit=None, bow=0):   # a round thing's paint taken off it: across the cell from its middle to its edge
+    ys = np.linspace(y0, y1 - 1, 256); R = np.interp(ys, [r[0] for r in rows], [r[1] for r in rows]); u = np.sin(np.linspace(0, 1, 256) * np.pi / 2 * .86); X = cx + side * R[:, None] * u[None]; X = X if limit is None else np.minimum(X, limit)
+    return cv2.remap(im[..., :3], X.astype(np.float32), (ys[:, None] - bow * (1 - np.sqrt(1 - u[None] ** 2))).astype(np.float32), cv2.INTER_AREA)   # bow: how far a level band sags in the picture
+ap, br9, ch9, po, cl, hc, ca, ve = (b9(n) for n in ('apples', 'bread', 'cheeses', 'pots', 'cloth-bolts', 'honey-cakes', 'candles', 'vegetables'))
+M9 = cv2.getRotationMatrix2D((705., 185.), -42, 1); lo = cv2.warpAffine(br9[..., :3], M9, (br9.shape[1], br9.shape[0]))
+cells = [turned(ap, 505, 62, 262, [(62, 70), (110, 135), (180, 160), (262, 140)]), at(lo, 520, 130, 880, 250), at(br9, 330, 345, 660, 490), turned(ch9, 400, 350, 625, [(350, 330), (420, 362), (520, 362), (625, 330)], -1, None, 48), at(ch9, 190, 40, 420, 110), at(ch9, 590, 640, 765, 830), at(hc, 440, 215, 690, 375), turned(br9, 530, 600, 890, [(600, 425), (890, 370)], -1, None, 40), turned(ap, 495, 500, 905, [(500, 405), (905, 335)], -1, None, 60),
+         turned(po, 285, 25, 700, [(25, 105), (75, 100), (130, 88), (240, 190), (370, 243), (500, 215), (700, 138)], -1, None, 26), turned(po, 557, 378, 745, [(378, 100), (440, 85), (560, 172), (640, 160), (745, 100)], -1, None, 24), turned(po, 750, 20, 685, [(20, 88), (110, 62), (230, 140), (340, 175), (500, 160), (685, 95)], 1, 812, 14), turned(po, 985, 275, 735, [(275, 92), (340, 72), (520, 155), (735, 92)], -1, None, 18),
+         at(cl, 270, 40, 830, 270), at(cl, 190, 300, 560, 520), at(cl, 625, 300, 985, 520)]
+jpg('goods', np.vstack([np.hstack([cell(c) for c in cells[i:i + 4]]) for i in range(0, 16, 4)]), 90)
+jpg('candle', cv2.resize(at(ca, 232, 215, 482, 650)[..., :3], (192, 320))); png('flame', at(ca, 290, 5, 430, 190), 160); png('vegtop', at(ve, 60, 0, 1050, 428), 640); png('cart', bbox(b9('hand-cart')), 900); png('scale', bbox(b9('scale')), 512)
+jpg('crate', sm(solid(at(b9('crate'), 14, 134, 908, 902)), 512)); jpg('cakebox', sm(solid(at(hc, 14, 398, 1108, 650)), 512)); jpg('vegbox', sm(solid(at(ve, 14, 398, 1084, 832)), 512)); jpg('counter', sm(solid(at(b9('stall-front'), 14, 512, 1008, 870)), 768))
+sp = b9('signpost'); bw = b9('bench-wood'); png('benchback', at(bw, 70, 12, 1192, 342), 640); bs = b9('bench-stone'); png('benchleg', at(bs, 30, 200, 356, 534), 320); jpg('benchslab', sm(at(bs, 24, 92, 1328, 196), 768))
+lp = b9('lamp-post'); la = lp[..., 3] > 128; ys = np.arange(110, lp.shape[0] - 6); wd = np.array([np.ptp(np.where(la[y])[0]) / 2 if la[y].any() else 1 for y in ys]); mid9 = np.array([np.where(la[y])[0].mean() if la[y].any() else 0 for y in ys]); cx9 = np.median(mid9)
+row = np.linspace(ys[0], ys[-1], 1024); rr = np.interp(row, ys, np.convolve(np.pad(wd, 2, 'edge'), np.ones(5) / 5, 'valid')) * .96; u9 = np.linspace(-1, 1, 160); jpg('lamp', cv2.remap(lp[..., :3], (cx9 + rr[:, None] * np.sin(u9 * np.pi / 2 * .9)[None]).astype(np.float32), np.repeat(row[:, None], 160, 1).astype(np.float32), cv2.INTER_AREA))
+kn = [0]; W9 = np.interp(np.linspace(ys[0], ys[-1], 400), ys, wd)
+def simple(a, b):   # the fewest heights that keep its outline
+    t = np.arange(a, b + 1); l = W9[a] + (W9[b] - W9[a]) * (t - a) / max(1, b - a); e = np.abs(W9[a:b + 1] - l); m = int(e.argmax())
+    return [a, b] if e[m] < 5 or b - a < 3 else simple(a, a + m)[:-1] + simple(a + m, b)
+k9 = simple(0, 399)[::-1]; H9 = ys[-1] - ys[0]; print('lamp heights', ', '.join('%.3ff' % (1 - k / 399) for k in k9)); print('lamp radii', ', '.join('%.3ff' % (W9[k] / H9) for k in k9))
+def clean(im, on):   # the pink his cutting-out left along the leaves' edges
+    if not on: return im
+    im = im.copy(); f = im[..., :3].astype(np.float32); m = f[..., 0] > f[..., 1] * 1.03; f[..., 2] = np.where(m, np.minimum(f[..., 2], f[..., 1]), f[..., 2]); f[..., 0] = np.where(m, f[..., 1] * .55, f[..., 0]); im[..., :3] = f; return im
+for n in ('birch', 'pine', 'apple', 'willow'):
+    jpg(n + 'bark', sm(b9(n + '-bark-tile'), 512)); tr = bbox(clean(b9(n), n != 'apple')); png('tree' + n, tr, 640); print(n, 'wide for its height %.2f' % (tr.shape[1] / tr.shape[0])); l = clean(b9(n + '-leaves'), n != 'apple'); l[..., :3] = np.clip(l[..., :3] * np.array({'pine': (1.0, .86, .66), 'apple': (1.2, 1.2, 1.2)}.get(n, (1, 1, 1))), 0, 255); m = cv2.dilate((l[..., 3] > 60).astype(np.uint8), np.ones((13, 13))); q, lb, st5, _ = cv2.connectedComponentsWithStats(m); big = sorted(sorted(range(1, q), key=lambda i: -st5[i, 4])[:3], key=lambda i: st5[i, 0] + st5[i, 2] / 2); sheet = np.zeros((400, 1240, 4), np.uint8)
+    for i, j in enumerate(big):
+        p9 = l.copy(); p9[..., 3][lb != j] = 0; p9 = bbox(p9); k = 384 / max(p9.shape[:2]); p9 = cv2.resize(p9, None, fx=k, fy=k, interpolation=cv2.INTER_AREA); y, x = (400 - p9.shape[0]) // 2, 40 + i * 400 + (400 - p9.shape[1]) // 2; sheet[y:y + p9.shape[0], x:x + p9.shape[1]] = p9
+    g9 = l[l[..., 3] > 200][:, :3].astype(int); g9 = g9[(g9[:, 1] > g9[:, 2]) & (g9[:, 1] > g9[:, 0])]; dk = np.percentile(g9, 22, axis=0); sheet[:, :28] = [*dk, 255]   # a patch of shade, for the heart of a mass of leaves
+    png(n + 'leaf', sheet)
+k9o = bbox(b9('oak-finished')); png('treeoak', k9o, 640); print('oak wide %.2f' % (k9o.shape[1] / k9o.shape[0]))
+from PIL import Image, ImageDraw, ImageFont   # the three arms of the signpost, lettered, to be read from either side
+arm = bbox(at(sp, 416, 135, 990, 375)); arm = cv2.resize(arm, (512, 208), interpolation=cv2.INTER_AREA); rows9 = []
+for t in ('THE INN', 'THE CHAPEL', 'THE MILL'):
+    r9 = []
+    for f in (0, 1):
+        a9 = Image.fromarray(cv2.cvtColor(arm[:, ::-1].copy() if f else arm, cv2.COLOR_BGRA2RGBA)); d9 = ImageDraw.Draw(a9); F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf', 60 if len(t) < 9 else 44); x9 = 230 if f else 282
+        for o, c in ((3, (255, 214, 140, 255)), (0, (62, 30, 12, 255))): d9.text((x9 + (10 if len(t) > 8 and not f else 0), 104 + o), t, font=F, fill=c, anchor='mm')
+        r9.append(cv2.cvtColor(np.array(a9), cv2.COLOR_RGBA2BGRA))
+    rows9.append(np.hstack(r9))
+png('arms3', np.vstack(rows9))

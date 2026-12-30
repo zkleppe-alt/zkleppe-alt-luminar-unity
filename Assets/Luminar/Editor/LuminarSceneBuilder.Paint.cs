@@ -13,7 +13,7 @@ using Object = UnityEngine.Object;
 public static partial class LuminarSceneBuilder
 {
     const string ValleyArt = Root + "/Art/Valley";
-    static readonly HashSet<string> valleyCut = new HashSet<string> { "arch", "window", "window2", "flowers", "lantern", "leaf1", "leaf2", "leaf3", "bush1", "bush2", "fringe", "doorframe", "rugB", "chairback", "wheel", "millstone", "bedboard", "chestside", "cupfront", "cupside", "shelf", "cwindow", "glass1", "glass2", "glass3", "east", "chapelarch", "innarch", "belfry", "grave1", "grave2", "grave3", "innwin", "innwin2", "dormer", "innsign", "bracket", "innrail" };
+    static readonly HashSet<string> valleyCut = new HashSet<string> { "arch", "window", "window2", "flowers", "lantern", "leaf1", "leaf2", "leaf3", "bush1", "bush2", "fringe", "doorframe", "rugB", "chairback", "wheel", "millstone", "bedboard", "chestside", "cupfront", "cupside", "shelf", "cwindow", "glass1", "glass2", "glass3", "east", "chapelarch", "innarch", "belfry", "grave1", "grave2", "grave3", "innwin", "innwin2", "dormer", "innsign", "bracket", "innrail", "flame", "vegtop", "cart", "scale", "benchleg", "arms3", "birchleaf", "pineleaf", "appleleaf", "willowleaf", "treeoak", "treebirch", "treepine", "treeapple", "treewillow" };
 
     static Material Painted(string tex)
     {
@@ -25,7 +25,7 @@ public static partial class LuminarSceneBuilder
         }
         m = Matte("Valley " + tex, Color.white); var t = AssetDatabase.LoadAssetAtPath<Texture2D>(pic); m.mainTexture = t; if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", t); if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.04f);
         if (cut) { m.SetFloat("_AlphaClip", 1f); m.SetFloat("_Cutoff", 0.45f); m.SetFloat("_Cull", 0f); m.doubleSidedGI = true; m.EnableKeyword("_ALPHATEST_ON"); m.SetOverrideTag("RenderType", "TransparentCutout"); m.renderQueue = (int)RenderQueue.AlphaTest; }
-        bool lit = tex == "gold" || tex == "east" || tex == "cwindow" || tex.StartsWith("glass", StringComparison.Ordinal); if (tex == "fire" || tex == "lantern" || lit) { m.EnableKeyword("_EMISSION"); m.SetTexture("_EmissionMap", t); m.SetColor("_EmissionColor", Color.white * (tex == "fire" ? 0.7f : lit ? 0.35f : 0.45f)); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive; }
+        bool lit = tex == "gold" || tex == "east" || tex == "cwindow" || tex.StartsWith("glass", StringComparison.Ordinal); if (tex == "fire" || tex == "lantern" || tex == "flame" || tex == "lamp" || lit) { m.EnableKeyword("_EMISSION"); m.SetTexture("_EmissionMap", t); m.SetColor("_EmissionColor", Color.white * (tex == "fire" || tex == "flame" ? 0.7f : lit ? 0.35f : 0.45f)); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive; }
         EditorUtility.SetDirty(m); return m;
     }
 
@@ -127,6 +127,8 @@ public static partial class LuminarSceneBuilder
             if (tex == "thatch") { Vector3 f = (down + Vector3.down * 0.5f).normalized; Vector3 e0 = P(0, run + 0.02f, thick + lift); float h = 0.62f; Quad("fringe", e0 - r * hw + f * h, e0 - r * hw, e0 + r * hw, e0 + r * hw + f * h, new Vector2(o, 0), new Vector2(o, 1), new Vector2(o + len / 2.4f, 1), new Vector2(o + len / 2.4f, 0), (down + up * 0.6f).normalized); }
         }
 
+        // the same, picture by picture, for a prefab
+        public IEnumerable<(string tex, Mesh mesh)> Meshes() { foreach (var kv in coats) { if (kv.Value.t.Count == 0) continue; var m = new Mesh { name = kv.Key }; m.SetVertices(kv.Value.v); m.SetNormals(kv.Value.n); m.SetUVs(0, kv.Value.uv); m.SetTriangles(kv.Value.t, 0); yield return (kv.Key, m); } }
         public void Hang(Transform root, int layer, bool still = true)
         {
             foreach (var kv in coats)
@@ -149,7 +151,7 @@ public static partial class LuminarSceneBuilder
 
     static void PaintBuilding(Transform root, VBuilding b, int index)
     {
-        var br = new Brush(); string kind = b == null ? "square" : b.kind; bool log = kind == "log", cot = kind == "cottage", home = log || cot; float W = b == null ? 34 : b.w, D = b == null ? 27 : b.d; float H = log ? b.storeys >= 2 ? 8.2f : 4.4f : 4.4f, eaves = 0f; int pick = root.name.Length > 0 ? root.name[root.name.Length - 1] : 0; bool well = false, seat = false; int great = 0;
+        var br = new Brush(); string kind = b == null ? "square" : b.kind; bool log = kind == "log", cot = kind == "cottage", home = log || cot; float W = b == null ? 34 : b.w, D = b == null ? 27 : b.d; float H = log ? b.storeys >= 2 ? 8.2f : 4.4f : 4.4f, eaves = 0f; int pick = root.name.Length > 0 ? root.name[root.name.Length - 1] : 0; bool well = false; int great = 0;
         var kids = new List<Transform>(); for (int i = 0; i < root.childCount; i++) kids.Add(root.GetChild(i));
         foreach (var k in kids) if (k.name == "Gables") eaves = k.localPosition.y;
         foreach (var k in kids)
@@ -158,6 +160,7 @@ public static partial class LuminarSceneBuilder
             var r = k.GetComponent<MeshRenderer>(); if (r == null || r.sharedMaterial == null || k.GetComponent<MonoBehaviour>() != null) continue;
             string mat = r.sharedMaterial.name, nm = k.name; Vector3 c0 = k.localPosition, s = k.localScale; Quaternion q = k.localRotation; Vector3 front = q * Vector3.forward; bool done = true;
             if ((kind == "chapel" && PaintChapelPiece(br, nm, mat, c0, s, q, W, D, ref great)) || (kind == "inn" && PaintInnPiece(br, nm, mat, c0, s, q, W, D))) { Object.DestroyImmediate(r); var gm = k.GetComponent<MeshFilter>(); if (gm != null) Object.DestroyImmediate(gm); continue; }
+            if (kind == "stall" && PaintStallPiece(br, nm, c0, s, W, D)) { Object.DestroyImmediate(r); var gs = k.GetComponent<MeshFilter>(); if (gs != null) Object.DestroyImmediate(gs); continue; }
             switch (nm)
             {
                 // ---- walls ----
@@ -217,7 +220,7 @@ public static partial class LuminarSceneBuilder
                 case "Flower Tub": Tub(br, c0 + Vector3.down * s.y / 2, 0.34f, 0.52f); break;
                 case "Barrel": br.Turned("barrel", new Vector3(c0.x, c0.y - s.y / 2, c0.z), Quaternion.identity, new[] { 0f, 0.15f, 0.45f, 0.75f, 0.9f }, new[] { 0.29f, 0.34f, 0.38f, 0.34f, 0.29f }, 14, 4f, 0f, true); br.Disc("floor2", new Vector3(c0.x, c0.y + s.y / 2 - 0.03f, c0.z), Vector3.up, Vector3.forward, 0.29f, 14, new Vector2(0.4f, 0.4f), new Vector2(0.15f, 0.15f)); break;
                 case "Cask": br.Turned("barrel", c0 - Vector3.right * 0.36f, Quaternion.Euler(0, 0, -90), new[] { 0f, 0.36f, 0.72f }, new[] { 0.28f, 0.34f, 0.28f }, 14, 4f, 0f, true); br.Disc("floor2", c0 - Vector3.right * 0.35f, Vector3.left, Vector3.up, 0.28f, 14, new Vector2(0.4f, 0.4f), new Vector2(0.15f, 0.15f)); break;
-                case "Lantern": foreach (float a in new[] { 0f, 90f }) br.Card("lantern", c0, Quaternion.Euler(0, a, 0) * Vector3.forward, 0.44f, 0.72f, null, 0.345f, 0f, 1f, 0.8f); break;
+                case "Lantern": if (kind != "square") foreach (float a in new[] { 0f, 90f }) br.Card("lantern", c0, Quaternion.Euler(0, a, 0) * Vector3.forward, 0.44f, 0.72f, null, 0.345f, 0f, 1f, 0.8f); break;
                 // ---- the porch, the yard, the square ----
                 case "Porch Deck": br.Tiled("floor2", c0, s, q, 2.3f, 2.3f); br.Tiled("stone", c0 + Vector3.down * 0.45f, new Vector3(s.x - 0.16f, 0.8f, s.z - 0.12f), q, 2.5f, 2.5f); break;
                 case "Porch Post": PorchPost(br, c0, s.y); foreach (int e in new[] { -1, 1 }) br.Beam("board", c0 + new Vector3(e * 0.1f, s.y / 2 - 0.95f, 0), c0 + new Vector3(e * 0.85f, s.y / 2 - 0.15f, 0), 0.16f, 0.14f, Vector3.forward); break;
@@ -233,7 +236,9 @@ public static partial class LuminarSceneBuilder
                     break;
                 case "Bunting": { bool red = mat.Contains("Red"); float u = red ? 0.12f : (Mathf.RoundToInt(c0.x * 7) & 1) == 0 ? 0.12f : 0.37f; foreach (int e in new[] { -1, 1 }) { Vector3 f = Vector3.forward * e, w = Vector3.Cross(f, Vector3.up) * 0.24f; br.Quad(red ? "stripeB" : "stripeA", c0 - w + Vector3.up * 0.25f, c0 + w + Vector3.up * 0.25f, c0 + w + Vector3.up * 0.25f, c0 + Vector3.down * 0.32f, new Vector2(u, 0.9f), new Vector2(u, 0.9f), new Vector2(u + 0.02f, 0.9f), new Vector2(u, 0.4f), f); } } break;
                 case "Stage Beam": br.Wood("beam", c0, s, q); { Vector3 m = new Vector3(0, 1.62f, c0.z + 0.03f); br.Card("cloth9", m, Vector3.forward, 4.0f, 2.62f); br.Tiled("beam", m - Vector3.forward * 0.04f, new Vector3(4.2f, 2.8f, 0.05f), Quaternion.identity, 2.6f, 0.35f); } break;
-                case "Lamp Post": br.Tiled("beam", c0, new Vector3(0.1f, s.y, 0.1f), q, 9f, 9f); if (!seat) seat = true; br.Tiled("stone", new Vector3(c0.x, 0.12f, c0.z), new Vector3(0.42f, 0.3f, 0.42f), q, 2.5f, 2.5f); Bush(br, new Vector3(c0.x, 0, c0.z) + new Vector3(Mathf.Sign(c0.x) * 0.55f, 0, 0), 1.1f, 0.95f, 2, "bush2"); break;
+                case "Bench Seat": if (kind != "square") { done = false; break; } PaintBench(br, c0, q, 1.6f, c0.z < 0, Mathf.Sign(c0.x)); break;
+                case "Bench Leg": if (kind != "square") { done = false; break; } break;
+                case "Lamp Post": LampPost(br, new Vector3(c0.x, 0, c0.z)); Bush(br, new Vector3(c0.x, 0, c0.z) + new Vector3(Mathf.Sign(c0.x) * 0.55f, 0, 0), 1.1f, 0.95f, 2, "bush2"); break;
                 // ---- the rooms ----
                 case "Firebox": br.Card("fire", c0 + new Vector3(0, 0.27f, 0.03f), Vector3.forward, 1.62f, 1.5f); break;
                 case "Hearth Breast": br.Tiled("stone", c0, s, q, 1.9f, 1.9f); if (home) { float z = c0.z + s.z / 2; if (log) br.Card("banner", new Vector3(c0.x, 2.75f, z + 0.03f), Vector3.forward, 0.86f, 1.3f); else { br.Wood("board", new Vector3(c0.x, 2.75f, z + 0.04f), new Vector3(0.13f, 1.05f, 0.07f), q); br.Wood("board", new Vector3(c0.x, 2.95f, z + 0.045f), new Vector3(0.68f, 0.13f, 0.07f), q); } } break;
@@ -287,6 +292,7 @@ public static partial class LuminarSceneBuilder
             }
             Object.DestroyImmediate(r); var mf = k.GetComponent<MeshFilter>(); if (mf != null) Object.DestroyImmediate(mf);
         }
+        if (kind == "stall") { var op = root.Find("Open"); if (op != null) PaintGoods(op, D); }
         if (log) PaintLogHouse(br, W, D, H);
         if (kind == "chapel") PaintChapel(br, W, D); if (kind == "inn") PaintInn(br, W, D);
         if (root.name == "The Miller's House")
