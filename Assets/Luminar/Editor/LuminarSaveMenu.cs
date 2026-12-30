@@ -9,6 +9,7 @@ public static class LuminarSaveMenu
     [MenuItem("Luminar/Saves/New game (delete slot 1)", priority = 40)]
     static void NewGame()
     {
+        PlayerPrefs.SetInt("luminar.slot", 1);   // (not a chapter chosen from the menu)
         string path = LuminarGame.PathFor(1);
         if (!File.Exists(path)) { EditorUtility.DisplayDialog("Luminar", "There's no save yet: the next Play starts a new game.", "OK"); return; }
         if (!EditorUtility.DisplayDialog("Luminar", "Delete the save in slot 1? The next Play starts a new game.", "Delete", "Keep it")) return;
@@ -45,7 +46,7 @@ public static class LuminarSaveMenu
         else { d.quests.Add(new LuminarStory.QuestState { id = "c1", step = 99, done = true }); d.quests.Add(new LuminarStory.QuestState { id = "c2", step = 0 }); }
         string path = LuminarGame.PathFor(1);
         if (File.Exists(path) && !EditorUtility.DisplayDialog("Luminar", "Replace the save in slot 1 with this knight?", "Replace", "Cancel")) return;
-        File.WriteAllText(path, JsonUtility.ToJson(d, true));
+        File.WriteAllText(path, JsonUtility.ToJson(d, true)); PlayerPrefs.SetInt("luminar.slot", 1);
         EditorUtility.DisplayDialog("Luminar", $"Imported: level {d.level}, {d.gold} gold, {d.chapels} chapels, {d.journal.Count} journal pages.\nPress Play in the world scene.", "OK");
     }
 

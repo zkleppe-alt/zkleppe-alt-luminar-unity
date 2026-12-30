@@ -33,7 +33,7 @@ public sealed class LuminarGame : MonoBehaviour
     public static LuminarGame Current { get; private set; }
     public const string NewGameStart = "New Game Start (Tobias's)";
     public int slot = 1;
-    public string firstQuest = "c1";
+    const string FirstQuest = "c0";   // waking at Tobias's (then chapter 1)
     public float autosaveSeconds = 60f;
 
     // set when going through a door: the scene to arrive in and where
@@ -55,12 +55,34 @@ public sealed class LuminarGame : MonoBehaviour
     void Awake()
     {
         if (Current != null && Current != this) { Destroy(gameObject); return; }   // the one from the scene before carries on
-        Current = this; quick = SceneManager.GetActiveScene().name == QuickWorld;
+        Current = this; slot = PlayerPrefs.GetInt(SlotKey, slot); if (!HasSave) slot = LuminarChapters.Mine;   // (playing from a chapter: carry on with it)
+        if (!HasSave && Here == World) LuminarIntro.Curtain();
+        quick = SceneManager.GetActiveScene().name == QuickWorld;
         DontDestroyOnLoad(gameObject);
         SceneManager.sceneLoaded += OnSceneLoaded;
         LuminarStory.Changed += SaveSoon;
         LuminarJournal.Written += SaveSoon;
     }
+
+    const string SlotKey = "luminar.slot";
+    public void Slot(int which) { slot = which; saveSoon = -1f; PlayerPrefs.SetInt(SlotKey, which); PlayerPrefs.Save(); }
+
+    // start from a knight made for it (LuminarChapters): the world is opened afresh, and he stands at a named place or a spot on the land
+    Vector3? spotAt; float spotYaw; bool opening;
+    public void Begin(SaveData d, string at, Vector3? spot, float yaw, bool whole, bool intro)
+    {
+        Save(d); pending = d; spotAt = spot; spotYaw = yaw; opening = intro; arriveScene = World; arriveAt = at; Time.timeScale = 1f; Tell(d); LuminarIntro.Curtain();
+        if (whole) quick = false; SceneManager.LoadScene(whole || !Application.CanStreamedLevelBeLoaded(To(World)) ? World : To(World));
+    }
+    // his own game again, where he left it
+    public void Home()
+    {
+        var d = Read(slot); Time.timeScale = 1f; string to = d != null && !string.IsNullOrEmpty(d.scene) && Application.CanStreamedLevelBeLoaded(To(d.scene)) ? To(d.scene) : SceneManager.GetActiveScene().name;
+        fresh = d == null; pending = d; back = true; Tell(d); LuminarIntro.Curtain(); SceneManager.LoadScene(to);
+    }
+    bool fresh, back;
+    // the new scene's people look at the story as they wake, before the save is put on: let them see the one that's coming, not the one that's gone
+    void Tell(SaveData d) { LuminarStory.Reset(); if (d != null) { LuminarStory.Chapels = d.chapels; foreach (var f in d.flags) LuminarStory.Flags.Add(f); } saveSoon = -1f; autosaveAt = Time.time + 1000f; }
 
     void OnDestroy()
     {
@@ -78,24 +100,27 @@ public sealed class LuminarGame : MonoBehaviour
     {
         yield return null;   // let the scene's own Start run (knight, clock)
         var knight = FindFirstObjectByType<LuminarKnight>();
-        if (first)
+        if (first || fresh)
         {
+            fresh = false;
             if (HasSave) Apply(Read(slot), knight, true);
             else
             {
-                LuminarStory.Reset(); LuminarJournal.Restore(null); LuminarStory.Begin(firstQuest);   // a new game
-                // he wakes at Tobias the miller's, in Hearthvale (as in the browser game); out of the door, someone is waiting
+                LuminarStory.Reset(); LuminarJournal.Restore(null); LuminarStory.Begin(FirstQuest);   // a new game
+                // the storybook, and he wakes at Tobias the miller's, in Hearthvale (as in the browser game); out of the door, someone is waiting
                 var bed = GameObject.Find(NewGameStart);
-                if (bed != null && knight != null) { Place(knight, bed.transform.position, bed.transform.eulerAngles.y); LuminarStory.SetFlag("start:mill"); LuminarJournal.Toast("You wake at Tobias the miller's house in Hearthvale."); }
+                if (bed != null && knight != null) { Place(knight, bed.transform.position, bed.transform.eulerAngles.y); opening = true; }
             }
         }
-        else if (pending != null) Apply(pending, knight, false);
+        else if (pending != null) Apply(pending, knight, back);
+        back = false; bool begun = opening; opening = false;
         pending = null;
         // arriving through a door: stand at its spot
         if (!string.IsNullOrEmpty(arriveAt) && arriveScene == Real(scene.name) && knight != null)
         {
             var spot = GameObject.Find(arriveAt);
-            if (spot != null)
+            if (spot != null && arriveAt == NewGameStart) Place(knight, spot.transform.position, spot.transform.eulerAngles.y);   // (indoors: no looking for the ground from above the ceiling)
+            else if (spot != null)
             {
                 // stand on whatever ground is there (the spot may sit a little above or below it)
                 Vector3 at = spot.transform.position;
@@ -105,6 +130,14 @@ public sealed class LuminarGame : MonoBehaviour
             }
             arriveAt = null;
         }
+        if (spotAt != null && knight != null)
+        {
+            Vector3 at = spotAt.Value; var land = Terrain.activeTerrain; if (land != null) at.y = land.SampleHeight(at) + land.transform.position.y + 0.1f; Place(knight, at, spotYaw);
+            LuminarJournal.Toast($"Chapter {LuminarChapters.Now}: {LuminarStory.CurrentTitle}" + (LuminarSkills.Points(knight) > 0 ? $".  You have {LuminarSkills.Points(knight)} skill points to spend (I, then Skills)." : "."));
+        }
+        spotAt = null;
+        if (begun) { LuminarStory.SetFlag("start:mill"); LuminarIntro.Play(() => LuminarJournal.Toast("You wake at your grandfather Tobias's house in Hearthvale.")); }
+        else LuminarIntro.Lift();
         // the sanctum is fought at the strength of a knight who cleared its maze (the maze isn't built yet)
         if (knight != null && knight.chapel != null && knight.level < 3) { LuminarProgress.SetLevel(knight, 3); knight.potions = Mathf.Max(knight.potions, 2); }
         autosaveAt = Time.time + autosaveSeconds;
@@ -214,7 +247,7 @@ public sealed class LuminarGame : MonoBehaviour
         foreach (var f in d.flags) LuminarStory.Flags.Add(f);
         LuminarGear.Restore(d.items);
         LuminarStory.Quests.AddRange(d.quests);
-        if (LuminarStory.Quests.Count == 0) LuminarStory.Begin(firstQuest);
+        if (LuminarStory.Quests.Count == 0) LuminarStory.Begin(FirstQuest);
         LuminarStory.Refresh();   // a save from before the steps learned to skip: catch up
         Applied?.Invoke();        // dungeon doors, chests and cleared rooms catch up with the save
         LuminarJournal.Restore(d.journal);
@@ -246,12 +279,13 @@ public sealed class LuminarGame : MonoBehaviour
         if (cc != null) cc.enabled = false;
         knight.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
         if (cc != null) cc.enabled = true;
+        if (knight.orbit != null) knight.orbit.Face(yaw);   // looking the way he does
     }
 
     void Notify(string text) { toast = text; toastUntil = Time.time + 2.5f; }
 
     void OnGUI()
     {
-        if (Time.time < toastUntil) GUI.Label(new Rect(Screen.width / 2f - 220, 40, 440, 24), toast);
+        if (Time.time < toastUntil) GUI.Label(new Rect(Screen.width / 2f - 220, Screen.height * 0.18f, 440, 24), toast);
     }
 }

@@ -63,6 +63,11 @@ for town_key, qs in (side_raw.get("quests") or {}).items():
 # skipIf: a flag that makes the step pass at once (the chapel freed before you were sent to it)
 # A step's lines are what that person says while the step is on. Rewards: xp, gold. "next" starts another quest.
 QUESTS = [
+    dict(id="c0", chapter=0, title="Awake at Last",
+         start="You wake at your grandfather Tobias’s house in Hearthvale.",
+         steps=[dict(kind="meet", who="Tobias the miller", skipIf="lyre", text="Speak with your grandfather Tobias. He has something of your father’s to give you.")],   # done when he gives the lyre (his own talk, in the village's layout)
+         journal="I woke in my grandfather Tobias’s house by the mill, where he has raised me in the sword and the Word since I was three years old. He gave me my father’s lyre. The road is before me.",
+         xp=10, gold=0, next="c1"),
     dict(id="c1", chapter=1, title="Yea, Hath God Said?",
          start="The chapel bell of Hearthvale has been silent since the new moon.",
          steps=[

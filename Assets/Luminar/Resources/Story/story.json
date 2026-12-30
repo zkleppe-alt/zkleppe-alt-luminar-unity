@@ -1430,6 +1430,24 @@
  ],
  "quests": [
   {
+   "id": "c0",
+   "chapter": 0,
+   "title": "Awake at Last",
+   "start": "You wake at your grandfather Tobias’s house in Hearthvale.",
+   "steps": [
+    {
+     "kind": "meet",
+     "who": "Tobias the miller",
+     "skipIf": "lyre",
+     "text": "Speak with your grandfather Tobias. He has something of your father’s to give you."
+    }
+   ],
+   "journal": "I woke in my grandfather Tobias’s house by the mill, where he has raised me in the sword and the Word since I was three years old. He gave me my father’s lyre. The road is before me.",
+   "xp": 10,
+   "gold": 0,
+   "next": "c1"
+  },
+  {
    "id": "c1",
    "chapter": 1,
    "title": "Yea, Hath God Said?",

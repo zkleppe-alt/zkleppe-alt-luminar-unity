@@ -1,0 +1,67 @@
+{
+ "starts": [
+  {
+   "chapter": 2,
+   "town": "Ironhold",
+   "x": 473.4,
+   "z": 2227.0,
+   "yaw": 259.4
+  },
+  {
+   "chapter": 3,
+   "town": "Saltmere",
+   "x": 412.9,
+   "z": 1143.3,
+   "yaw": 228.9
+  },
+  {
+   "chapter": 4,
+   "town": "Thornwood",
+   "x": 969.6,
+   "z": 1302.5,
+   "yaw": 21.3
+  },
+  {
+   "chapter": 5,
+   "town": "Dusthaven",
+   "x": 1043.5,
+   "z": 2035.4,
+   "yaw": 18.7
+  },
+  {
+   "chapter": 6,
+   "town": "Crystalpeak",
+   "x": 1314.6,
+   "z": 2580.0,
+   "yaw": 28.2
+  },
+  {
+   "chapter": 7,
+   "town": "Ashfield",
+   "x": 1672.9,
+   "z": 2193.2,
+   "yaw": 141.0
+  },
+  {
+   "chapter": 8,
+   "town": "Stormgate",
+   "x": 1518.9,
+   "z": 1292.7,
+   "yaw": 174.6
+  },
+  {
+   "chapter": 9,
+   "town": "Shadowmere",
+   "x": 1875.5,
+   "z": 1377.4,
+   "yaw": 33.2
+  },
+  {
+   "chapter": 10,
+   "town": "Hellgate",
+   "x": 2037.2,
+   "z": 2483.2,
+   "yaw": 352.1
+  }
+ ]
+}

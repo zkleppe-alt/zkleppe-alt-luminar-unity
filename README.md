@@ -1784,3 +1784,12 @@ Build again (menu 6 or 6b) to get these. None of it has been run in Unity yet; i
 - **Hellgate ossuary:** the "Up to the Nave" point is now at the stair head; it was 14 m below, out of reach.
 - **Ground and water** (`Art/Ground/*.jpg`, `Shaders/LuminarPaintedWater.shader`): painted stand-ins made by `Tools/art/ground.py`. The artist's tiles with the same names (.png or .jpg) replace them.
 - **Audit options** are listed at the top of `Tools/art/valley/Audit.cs.txt`. `Tools/world/artist_maps.py` draws the labelled town maps.
+
+## Chapters, the quest compass and the opening (Dec 30)
+
+No rebuild of the worlds is needed for these. They were compiled and drawn against stand-ins here, never run in Unity.
+
+- **The opening** (`LuminarIntro.cs`, `Resources/Intro`): the browser's storybook, its own pictures with the puppets moving (`Tools/story/intro_frames.py` takes them from `intro.js`). It plays for a new knight, who then wakes at Tobias's. The first quest is now `c0`, "Awake at Last": speak with Tobias, who gives the lyre; then chapter 1.
+- **Menu, 8 Chapters** (`LuminarChapters.cs`): start from any chapter with a knight made for it (level, tools, gifts, gold, chapels freed). It is kept in save slot 9; the player's own game (slot 1) is never written over, and "Back to my own game" returns to it. Starting places: `Resources/Story/starts.json`, from `Tools/story/chapter_starts.py`. Chapters 2 to 11 need the whole world (menu 6).
+- **Menu, 6 Quests**: the story and errands on the left, the chosen one step by step on the right, "Follow this one" to put the compass on it; the journal is behind its button.
+- **The compass** (`LuminarQuestGuide.cs`): a gold mark on a thin compass at the top, one short line and the distance, an arrow at the end when it's behind you, and a small diamond over the place when near. The full words show at the left when a quest moves on, or on Tab. It hides in fights and windows. In a dungeon the mark waits for that dungeon's compass. Menu, System, "Quest compass": all of it, compass only, or nothing.

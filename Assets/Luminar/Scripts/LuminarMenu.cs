@@ -2,16 +2,16 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// The knight's menu (the browser's ☰ menu, engine/menu.js): Character · Gear · Items · Skills · Quests · Map · System.
-// I (gamepad: Start) opens and closes it (Esc closes it too: in the Unity editor Esc also lets go of the Game view); the game waits while it's open. Tabs: click, 1–7, the arrow keys, or LB / RB
+// The knight's menu (the browser's ☰ menu, engine/menu.js): Character · Gear · Items · Skills · Companion · Quests · Map · Chapters · System.
+// I (gamepad: Start) opens and closes it (Esc closes it too: in the Unity editor Esc also lets go of the Game view); the game waits while it's open. Tabs: click, 1–9, the arrow keys, or LB / RB
 // on a gamepad (B closes). Drawn with Unity's immediate GUI at a 1920 x 1080 reference size.
 public sealed class LuminarMenu : MonoBehaviour
 {
-    public static bool IsOpen { get; private set; }
+    static bool open; public static bool IsOpen => open || LuminarIntro.IsOpen;   // (the storybook holds the game the same way)
     public static float MouseSensitivity => PlayerPrefs.GetFloat("luminar.mouse", 1f);
     public static bool InvertY => PlayerPrefs.GetInt("luminar.invertY", 0) == 1;
 
-    static readonly string[] Tabs = { "Character", "Gear", "Items", "Skills", "Companion", "Quests", "Map", "System" };
+    static readonly string[] Tabs = { "Character", "Gear", "Items", "Skills", "Companion", "Quests", "Map", "Chapters", "System" };
     int tab;
     string note = "", selected;
     Vector2 scrollJournal, scrollQuests;
@@ -25,15 +25,15 @@ public sealed class LuminarMenu : MonoBehaviour
     static Texture2D white;
 
     void Awake() => knight = GetComponent<LuminarKnight>();
-    void OnDisable() { if (IsOpen) Close(); }
+    void OnDisable() { if (open) Close(); }
 
     void Update()
     {
         var kb = Keyboard.current; var pad = Gamepad.current;
-        if (LuminarShop.IsOpen || LuminarCampfire.IsOpen || LuminarInnGames.IsOpen || LuminarLyre.IsOut || LuminarJoust.Running || LuminarDuel.Running || LuminarMelee.Running || LuminarTourney.Running || LuminarHomestead.Busy || LuminarRace.Running || LuminarSurf.Running) return;   // a shop, an inn game or the lyre has the keys
-        bool toggle = (kb != null && kb.iKey.wasPressedThisFrame) || (pad != null && pad.startButton.wasPressedThisFrame) || (IsOpen && kb != null && kb.escapeKey.wasPressedThisFrame);
-        if (toggle) { if (IsOpen) Close(); else Open(); }
-        if (!IsOpen) return;
+        if (LuminarIntro.IsOpen || LuminarShop.IsOpen || LuminarCampfire.IsOpen || LuminarInnGames.IsOpen || LuminarLyre.IsOut || LuminarJoust.Running || LuminarDuel.Running || LuminarMelee.Running || LuminarTourney.Running || LuminarHomestead.Busy || LuminarRace.Running || LuminarSurf.Running) return;   // a shop, an inn game or the lyre has the keys
+        bool toggle = (kb != null && kb.iKey.wasPressedThisFrame) || (pad != null && pad.startButton.wasPressedThisFrame) || (open && kb != null && kb.escapeKey.wasPressedThisFrame);
+        if (toggle) { if (open) Close(); else Open(); }
+        if (!open) return;
         int step = 0;
         if (kb != null) { if (kb.rightArrowKey.wasPressedThisFrame) step = 1; if (kb.leftArrowKey.wasPressedThisFrame) step = -1; }
         if (pad != null) { if (pad.rightShoulder.wasPressedThisFrame) step = 1; if (pad.leftShoulder.wasPressedThisFrame) step = -1; if (pad.buttonEast.wasPressedThisFrame) Close(); }
@@ -43,7 +43,7 @@ public sealed class LuminarMenu : MonoBehaviour
 
     void Open()
     {
-        IsOpen = true; note = "";
+        open = true; note = "";
         cursorBefore = Cursor.lockState;
         Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
         Time.timeScale = 0f;
@@ -52,7 +52,7 @@ public sealed class LuminarMenu : MonoBehaviour
 
     void Close()
     {
-        IsOpen = false;
+        open = false;
         Time.timeScale = 1f;
         Cursor.lockState = cursorBefore == CursorLockMode.Locked ? CursorLockMode.Locked : CursorLockMode.None;
     }
@@ -76,7 +76,7 @@ public sealed class LuminarMenu : MonoBehaviour
 
     void OnGUI()
     {
-        if (!IsOpen || knight == null) return;
+        if (!open || knight == null) return;
         Styles();
         var keep = GUI.matrix;
         GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(Screen.width / 1920f, Screen.height / 1080f, 1f));
@@ -106,10 +106,11 @@ public sealed class LuminarMenu : MonoBehaviour
             case "Companion": Companion(body); break;
             case "Quests": Quests(body); break;
             case "Map": Map(body); break;
+            case "Chapters": Chapters(body); break;
             default: SystemPage(body); break;
         }
         if (!string.IsNullOrEmpty(note)) GUI.Label(new Rect(p.x + 30, p.yMax - 66, p.width - 360, 40), note, label);
-        GUI.Label(new Rect(p.x + 30, p.yMax - 34, p.width - 60, 30), "I / Start to close  ·  1–8, ← →, LB / RB for the tabs", small);
+        GUI.Label(new Rect(p.x + 30, p.yMax - 34, p.width - 60, 30), "I / Start to close  ·  1–9, ← →, LB / RB for the tabs", small);
         if (GUI.Button(new Rect(p.xMax - 220, p.yMax - 70, 190, 46), "Resume", button)) Close();
         GUI.matrix = keep;
     }
@@ -340,61 +341,93 @@ public sealed class LuminarMenu : MonoBehaviour
             $"Its own skills are on the Skills page ({line.tree.name}), bought with the same points as yours.", small);
     }
 
+    // left: the story, the errands he's been asked, today's chores. Right: the one chosen, step by step, and whether the compass follows it (or the journal)
+    string questSeen; bool journal; const string StoryKey = "story";
     void Quests(Rect b)
     {
-        float half = (b.width - 30) / 2f;
-        Rect left = new Rect(b.x, b.y, half, b.height), right = new Rect(b.x + half + 30, b.y, half, b.height);
-        // left: the story, the errands, today's chores
-        var lines = new List<(string, GUIStyle)>();
-        lines.Add(("The story", head));
-        foreach (var qs in LuminarStory.Quests)
+        const float lw = 560f; Rect left = new Rect(b.x, b.y, lw, b.height), right = new Rect(b.x + lw + 24, b.y, b.width - lw - 24, b.height); string follow = LuminarQuestGuide.Followed ?? StoryKey;
+        var rows = new List<(string key, string big, string little, bool done)>(); var c = LuminarStory.Current; var now = c != null ? LuminarStory.Def(c.id) : null;
+        rows.Add((null, "THE STORY", null, false)); if (now != null) rows.Add((StoryKey, now.title, now.chapter > 0 ? $"Chapter {now.chapter} of {LuminarChapters.Count}" : "The beginning", false));
+        else rows.Add((null, null, "The story is told. The realm is at peace.", false));
+        rows.Add((null, "ERRANDS", null, false)); int n = 0; var finished = new List<LuminarStory.SideQuest>();
+        foreach (var q in LuminarStory.Story.sideQuests ?? new LuminarStory.SideQuest[0])
+        { if (LuminarErrands.Done(q.id)) { finished.Add(q); continue; } if (!LuminarErrands.Asked(q.id)) continue; n++; rows.Add((q.id, Big(LuminarErrands.Short(q)), $"{q.giver}, {q.town}" + (LuminarErrands.Found(q.id) ? "  ·  go back to them" : ""), false)); }
+        if (n == 0) rows.Add((null, null, "None just now. The folk of a village may ask a knight's help.", false));
+        var chores = FindObjectsByType<LuminarChore>(FindObjectsSortMode.None); if (chores.Length > 0) { rows.Add((null, "TODAY'S CHORES", null, false)); foreach (var h in chores) rows.Add((null, null, $"{(h.DoneToday ? "✓ " : "·  ")}{h.owner}: {h.title}", h.DoneToday)); }
+        bool any = false; foreach (var qs in LuminarStory.Quests) if (qs.done) any = true;
+        if (any || finished.Count > 0) { rows.Add((null, "DONE", null, true)); foreach (var qs in LuminarStory.Quests) { var d = LuminarStory.Def(qs.id); if (qs.done && d != null) rows.Add((null, null, (d.chapter > 0 ? $"✓ Chapter {d.chapter}: " : "✓ ") + d.title, true)); } foreach (var q in finished) rows.Add((null, null, $"✓ {q.giver}: {LuminarErrands.Short(q)}", true)); }
+        if (questSeen == null || !rows.Exists(x => x.key == questSeen)) questSeen = rows.Exists(x => x.key == follow) ? follow : rows.Find(x => x.key != null).key;
+        float Tall((string key, string big, string little, bool done) x) => x.key != null ? 74 : x.big != null ? 46 : 32;
+        float all = 0; foreach (var x in rows) all += Tall(x);
+        scrollQuests = GUI.BeginScrollView(left, scrollQuests, new Rect(0, 0, lw - 24, all)); float y = 0; var cap = new GUIStyle(small) { fontSize = 16, fontStyle = FontStyle.Bold }; cap.normal.textColor = Gold; var line = new GUIStyle(small) { wordWrap = false };
+        foreach (var x in rows)
         {
-            var d = LuminarStory.Def(qs.id); if (d == null) continue;
-            if (qs.done) lines.Add(($"✓ Chapter {d.chapter}: {d.title}", small));
+            float h = Tall(x); if (x.key == null && x.big != null) GUI.Label(new Rect(2, y + 16, lw - 30, 26), x.big, cap); else if (x.key == null) GUI.Label(new Rect(2, y + 2, lw - 30, 28), x.little, line);
             else
             {
-                lines.Add(($"Chapter {d.chapter}: {d.title}", label));
-                var st = qs.step < d.steps.Length ? d.steps[qs.step] : null;
-                if (st != null) lines.Add(("    " + st.text, small));
+                Rect card = new Rect(0, y, lw - 30, h - 8); bool on = !journal && x.key == questSeen; Fill(card, on ? new Color(0.25f, 0.21f, 0.15f) : Box); if (on) Fill(new Rect(card.x, card.y, 4, card.height), Gold);
+                GUI.Label(new Rect(card.x + 18, card.y + 7, card.width - 60, 30), x.big, new GUIStyle(label) { wordWrap = false }); GUI.Label(new Rect(card.x + 18, card.y + 36, card.width - 60, 26), x.little, line);
+                if (x.key == follow) GUI.Label(new Rect(card.xMax - 40, card.y + 16, 30, 34), "◆", head);
+                if (GUI.Button(card, GUIContent.none, GUIStyle.none)) { questSeen = x.key; journal = false; }
             }
-        }
-        lines.Add(("", small));
-        lines.Add(("Errands", head));
-        bool anyErrand = false;
-        foreach (var q in LuminarStory.Story.sideQuests ?? new LuminarStory.SideQuest[0])
-        {
-            if (!LuminarErrands.Asked(q.id) && !LuminarErrands.Found(q.id)) continue;
-            anyErrand = true;
-            string state = LuminarErrands.Done(q.id) ? "✓ " : LuminarErrands.Found(q.id) ? "Found: go back to them. " : "";
-            lines.Add(($"{state}{q.giver}: {LuminarErrands.Short(q)}", LuminarErrands.Done(q.id) ? small : label));
-        }
-        if (!anyErrand) lines.Add(("None yet. The folk of a village may ask a knight's help.", small));
-        lines.Add(("", small));
-        lines.Add(("Today's chores", head));
-        var chores = FindObjectsByType<LuminarChore>(FindObjectsSortMode.None);
-        if (chores.Length == 0) lines.Add(("None here.", small));
-        foreach (var c in chores) lines.Add(($"{(c.DoneToday ? "✓ " : "")}{c.owner}: {c.title}", c.DoneToday ? small : label));
-        float h = 0; foreach (var l in lines) h += l.Item2 == head ? 40 : 34;
-        scrollQuests = GUI.BeginScrollView(left, scrollQuests, new Rect(0, 0, left.width - 24, h));
-        float y = 0;
-        foreach (var (text, style) in lines) { float lh = style == head ? 40 : 34; GUI.Label(new Rect(0, y, left.width - 30, lh), text, style); y += lh; }
-        GUI.EndScrollView();
-        // right: the journal, newest first
-        GUI.Label(new Rect(right.x, right.y, right.width, 40), "The journal", head);
-        var entries = LuminarJournal.Entries;
-        float jh = 0; for (int i = 0; i < entries.Count; i++) jh += Height(entries[i].text, right.width - 30) + 34;
-        Rect view = new Rect(right.x, right.y + 44, right.width, right.height - 44);
-        scrollJournal = GUI.BeginScrollView(view, scrollJournal, new Rect(0, 0, view.width - 24, Mathf.Max(jh, 10)));
-        y = 0;
-        if (entries.Count == 0) GUI.Label(new Rect(0, 0, view.width - 30, 40), "Empty, so far.", small);
-        for (int i = entries.Count - 1; i >= 0; i--)
-        {
-            var e = entries[i];
-            GUI.Label(new Rect(0, y, view.width - 30, 30), e.place, small); y += 28;
-            float th = Height(e.text, view.width - 30);
-            GUI.Label(new Rect(0, y, view.width - 30, th), e.text, label); y += th + 6;
+            y += h;
         }
         GUI.EndScrollView();
+        Fill(right, Box); if (GUI.Button(new Rect(right.xMax - 210, right.y + 16, 190, 42), journal ? "The quest" : "The journal", button)) journal = !journal;
+        if (journal) { Journal(new Rect(right.x + 28, right.y + 20, right.width - 48, right.height - 36)); return; }
+        if (questSeen == null) return; bool story = questSeen == StoryKey; var er = story ? null : LuminarErrands.Get(questSeen); float x0 = right.x + 28, w = right.width - 56; y = right.y + 18;
+        GUI.Label(new Rect(x0, y, w - 210, 46), story ? now.title : Big(LuminarErrands.Short(er)), new GUIStyle(title) { fontSize = 30, wordWrap = true }); y += story ? 44 : 78;
+        GUI.Label(new Rect(x0, y, w, 28), story ? (now.chapter > 0 ? $"Chapter {now.chapter}  ·  {LuminarChapters.Town(now.chapter)}" : "Hearthvale") : $"For {er.giver}  ·  {er.town}", small); y += 40;
+        if (story && !string.IsNullOrEmpty(now.start)) { float h = Height(now.start, w); GUI.Label(new Rect(x0, y, w, h), now.start, label); y += h + 16; }
+        Fill(new Rect(x0, y, w, 1), new Color(Gold.r, Gold.g, Gold.b, 0.35f)); y += 16;
+        if (story)
+            for (int i = 0; i < now.steps.Length && i <= c.step + 1; i++)   // done, now, and only that there is more
+            {
+                bool past = i < c.step, here = i == c.step; if (i > c.step) { GUI.Label(new Rect(x0 + 2, y, w, 30), "·  ·  ·", small); break; }
+                var st = past ? small : label; float h = Mathf.Max(30, st.CalcHeight(new GUIContent(now.steps[i].text), w - 44)); GUI.Label(new Rect(x0, y - (here ? 3 : 0), 34, 34), past ? "✓" : "◆", past ? small : head); GUI.Label(new Rect(x0 + 40, y, w - 44, h), now.steps[i].text, st); y += h + 10;
+            }
+        else
+        {
+            bool found = LuminarErrands.Found(er.id); string[] st = { Big(LuminarErrands.Short(er)) + ".", $"Take word back to {er.giver} in {er.town}." };
+            for (int i = 0; i < 2; i++) { bool past = i == 0 && found, here = i == (found ? 1 : 0); GUI.Label(new Rect(x0, y - (here ? 3 : 0), 34, 34), past ? "✓" : here ? "◆" : "·", here ? head : small); GUI.Label(new Rect(x0 + 40, y, w - 44, 60), st[i], here ? label : small); y += 46; }
+            if (er.ask != null && er.ask.Length > 0) { y += 10; string said = "“" + er.ask[0].Trim('“', '”') + "”"; GUI.Label(new Rect(x0, y, w, 150), said, small); }
+        }
+        if (questSeen == follow) GUI.Label(new Rect(x0, right.yMax - 56, w, 34), "◆  The compass is following this", new GUIStyle(label) { normal = { textColor = Gold } });
+        else if (GUI.Button(new Rect(x0, right.yMax - 66, 320, 48), "Follow this one", button)) { LuminarQuestGuide.SetFollowed(story ? null : questSeen); note = "The compass follows it."; }
+    }
+    static string Big(string t) => string.IsNullOrEmpty(t) ? "" : char.ToUpper(t[0]) + t.Substring(1);
+
+    void Journal(Rect r)   // newest first
+    {
+        GUI.Label(new Rect(r.x, r.y, r.width, 40), "The journal", head); var entries = LuminarJournal.Entries; Rect view = new Rect(r.x, r.y + 50, r.width, r.height - 50);
+        float jh = 0; for (int i = 0; i < entries.Count; i++) jh += Height(entries[i].text, view.width - 30) + 44;
+        scrollJournal = GUI.BeginScrollView(view, scrollJournal, new Rect(0, 0, view.width - 24, Mathf.Max(jh, 10))); float y = 0; if (entries.Count == 0) GUI.Label(new Rect(0, 0, view.width - 30, 40), "Empty, so far.", small);
+        for (int i = entries.Count - 1; i >= 0; i--) { var e = entries[i]; GUI.Label(new Rect(0, y, view.width - 30, 30), e.place, small); y += 28; float th = Height(e.text, view.width - 30); GUI.Label(new Rect(0, y, view.width - 30, th), e.text, label); y += th + 16; }
+        GUI.EndScrollView();
+    }
+
+    // the chapters: start from any of them, with a knight made for it, in a save of its own (LuminarChapters)
+    int chapterSeen;
+    void Chapters(Rect b)
+    {
+        int count = LuminarChapters.Count, now = LuminarChapters.Now; bool away = LuminarChapters.Playing; if (chapterSeen < 1) chapterSeen = Mathf.Clamp(now, 1, count);
+        GUI.Label(new Rect(b.x, b.y + 4, b.width - 660, 34), away ? "You're playing from a chosen chapter. Your own game is waiting, just as you left it." : "Start from any chapter. Your own game is kept safe and is never written over.", label);
+        if (away && GUI.Button(new Rect(b.xMax - 640, b.y - 2, 330, 44), "Back to my own game", button)) { Close(); LuminarChapters.Back(); return; }
+        if (GUI.Button(new Rect(b.xMax - 300, b.y - 2, 300, 44), "Watch the opening", button)) { Close(); LuminarIntro.Play(null); return; }
+        const int cols = 4; float gap = 14, cw = (b.width - gap * (cols - 1)) / cols, ch = 138, y0 = b.y + 60; var tiny = new GUIStyle(small) { fontSize = 15, fontStyle = FontStyle.Bold }; tiny.normal.textColor = Gold; var name = new GUIStyle(label) { fontStyle = FontStyle.Bold };
+        for (int i = 1; i <= count; i++)
+        {
+            var q = LuminarChapters.Of(i); if (q == null) continue; Rect r = new Rect(b.x + (i - 1) % cols * (cw + gap), y0 + (i - 1) / cols * (ch + gap), cw, ch); bool on = i == chapterSeen, done = LuminarChapters.Done(i);
+            Fill(r, on ? new Color(0.25f, 0.21f, 0.15f) : Box); if (on) Fill(new Rect(r.x, r.y, r.width, 4), Gold);
+            GUI.Label(new Rect(r.x + 18, r.y + 14, r.width - 120, 24), $"CHAPTER {i}", tiny); GUI.Label(new Rect(r.xMax - 120, r.y + 14, 104, 24), done ? "✓ done" : i == now ? "◆ now" : "", new GUIStyle(small) { fontSize = 15, alignment = TextAnchor.UpperRight });
+            GUI.Label(new Rect(r.x + 18, r.y + 40, r.width - 34, 58), q.title, name); GUI.Label(new Rect(r.x + 18, r.yMax - 34, r.width - 34, 26), LuminarChapters.Town(i), small);
+            if (GUI.Button(r, GUIContent.none, GUIStyle.none)) chapterSeen = i;
+        }
+        var s = LuminarChapters.Of(chapterSeen); if (s == null) return; Rect d = new Rect(b.x, y0 + 3 * (ch + gap) + 4, b.width, b.yMax - y0 - 3 * (ch + gap) - 4); Fill(d, Box);
+        GUI.Label(new Rect(d.x + 22, d.y + 14, d.width - 420, 40), $"Chapter {chapterSeen}: {s.title}", head); GUI.Label(new Rect(d.x + 22, d.y + 54, d.width - 420, 60), s.start, label);
+        GUI.Label(new Rect(d.x + 22, d.yMax - 56, d.width - 420, 50), chapterSeen == 1 ? "The storybook opening, then you wake at your grandfather Tobias's house. Level 1."
+            : chapterSeen > 10 ? $"You start at the door of Hellgate's cathedral. Level {LuminarChapters.Level(chapterSeen)}, with every general's gift and tool." : $"You start on the road outside {LuminarChapters.Town(chapterSeen)}. Level {LuminarChapters.Level(chapterSeen)}, with the gifts and tools from the chapters before.", small);
+        if (GUI.Button(new Rect(d.xMax - 350, d.center.y - 32, 328, 64), chapterSeen == 1 ? "Start from the beginning" : $"Start chapter {chapterSeen}", button)) { string why = LuminarChapters.Start(chapterSeen); if (why == "") Close(); else note = why; }
     }
 
     float Height(string text, float width) => label.CalcHeight(new GUIContent(text), width);
@@ -447,12 +480,15 @@ public sealed class LuminarMenu : MonoBehaviour
         GUI.Label(new Rect(b.x, y + 4, 370, 36), "How much is drawn (F8)", label);
         for (int i = -1; i < LuminarSmoothness.Levels.Length; i++) { bool on = LuminarSmoothness.Choice == i; if (GUI.Toggle(new Rect(b.x + 380 + (i + 1) * 170, y, 160, 40), on, LuminarSmoothness.ChoiceName(i), button) && !on) { LuminarSmoothness.Choice = i; note = i < 0 ? "Auto: draws as much as your computer keeps up with." : "Drawing: " + LuminarSmoothness.ChoiceName(i) + "."; } }
         y += 56;
+        GUI.Label(new Rect(b.x, y + 4, 370, 36), "Quest compass", label);
+        for (int i = 0; i < LuminarQuestGuide.Ways.Length; i++) { bool on = LuminarQuestGuide.Way == i; if (GUI.Toggle(new Rect(b.x + 380 + i * 170, y, 160, 40), on, LuminarQuestGuide.Ways[i], button) && !on) { LuminarQuestGuide.Way = i; note = i == 0 ? "The compass, and a mark over the place itself." : i == 1 ? "The compass at the top only." : "Nothing: find your own way."; } }
+        y += 56;
         GUI.Label(new Rect(b.x, y, 600, 40), "Controls", head); y += 44;
         string[] keys = {
             "W A S D move  ·  mouse look  ·  V sprint  ·  Space jump  ·  Ctrl crouch (sprinting: slide)  ·  C / Alt roll",
             "J or click strike  ·  K or right-click guard (just as a blow lands: parry)  ·  R or middle mouse: focus on a foe",
             "E use, talk, pick up, set down  ·  holding something: strike throws it  ·  Q drink a draught",
-            "Z sit (again: lie down)  ·  Tab the dungeon map  ·  F5 save, F9 load  ·  I this menu",
+            "Z sit (again: lie down)  ·  Tab the quest's words (in a dungeon: the map)  ·  F5 save, F9 load  ·  I this menu",
             "Climb by walking into a ledge  ·  jump at a high one to hang (W pull up, A / D along, S let go)",
             "With the Shepherd's Staff: sprint and jump to vault  ·  in deep water: Space / Ctrl to dive and rise" };
         foreach (var k in keys) { GUI.Label(new Rect(b.x, y, b.width, 34), k, label); y += 38; }

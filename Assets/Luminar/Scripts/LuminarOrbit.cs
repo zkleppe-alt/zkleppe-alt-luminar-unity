@@ -27,6 +27,7 @@ public sealed class LuminarOrbit : MonoBehaviour
     float Low => Mathf.Lerp(0.02f, -0.62f, aim > 0.01f ? 1f : 0f) * Mathf.Rad2Deg;   // with the bow up he can look up too
 
     float yaw, pitch, actualDistance;
+    public void Face(float degrees) { yaw = degrees; owed = lastMove = Vector2.zero; }   // he has been set down somewhere: look the way he does
 
     // the mouse's (or a laptop's touch pad's) movement comes in lumps, a lot in one frame and none in the next: it's let out evenly over a few hundredths of a second, all of it, so
     // the view turns smoothly. A sudden leap as the pointer is caught or put back in the middle of the window isn't his hand, and is left out
