@@ -16,6 +16,7 @@
     { id: "hull_pitch", slot: "hull", name: "Pitch-Black Hull", cost: 220, color: 0x33323a, trim: 0xc8a050, handling: 0.1, desc: "Tarred and trim." },
     { id: "hull_ivory", slot: "hull", name: "Ivory Hull", cost: 480, color: 0xe8dcba, trim: 0x3a62a8, handling: 0.2, desc: "Carved bone-white planking." },
     { id: "hull_crimson", slot: "hull", name: "Crimson Reaver", found: "In the broken ship at the Teeth", color: 0x9a2c28, trim: 0xe0b050, handling: 0.25, desc: "Won, not bought." },
+    { id: "hull_pearl", slot: "hull", name: "Deepwater Pearl", found: "For bringing light back to a house in the deep", color: 0xbfdce2, trim: 0xe6c670, handling: 0.35, speed: 4, desc: "Shines like the inside of a shell." },
     { id: "sail_plain", slot: "sail", name: "Plain Canvas", cost: 0, color: 0xf4ead2, mark: "", desc: "Honest linen." },
     { id: "sail_cross", slot: "sail", name: "Crusader Cross", cost: 180, color: 0xf8f2e2, mark: "cross", speed: 4, desc: "A red cross on white." },
     { id: "sail_gold", slot: "sail", name: "Gilded Sail", cost: 520, color: 0xf0d284, mark: "sun", speed: 9, desc: "Threaded with gold." },
@@ -57,7 +58,7 @@
   var MARKS = [
     { id: "coral", name: "The Coral Gardens", x: 590, z: 1010, r: 90, kind: "dive", note: "Clear water over a reef. Slow down over it, and dive." },
     { id: "tarshish", name: "The Broken Ship", x: 2290, z: 610, r: 60, kind: "dive", note: "A ship of Tarshish, a long way down. Bring an air bag and a lamp, slow down, and dive." },
-    { id: "eddy", name: "The Dark Eddy", x: 2660, z: 1690, r: 70, kind: "eddy", note: "The water turns, and goes down, and down. No diving gear goes this deep. A companion who was born to it might." },
+    { id: "eddy", name: "The Dark Eddy", x: 2660, z: 1690, r: 70, kind: "eddy", note: "The water turns, and goes down, and down. No diving gear goes this deep. Something that was born to it might." },
     { id: "bank", name: "The Outer Bank", x: 1180, z: 2370, r: 110, kind: "surf", note: "Open-ocean swell, standing up on a bank no one has surfed. You'll want a board. (Being built.)" },
     { id: "elimpoint", name: "Elim Point", x: 20, z: 890, r: 60, kind: "surf", note: "A long, gentle wave wraps round the cay. You'll want a board. (Being built.)" }
   ];
