@@ -19,6 +19,7 @@ public sealed partial class LuminarKnight
 {
     public enum Moves { Free, Hang, Climb, Mantle, Swim, Sit, Lie, Ride, Work }
     public Moves Move { get; private set; }
+    public void Upright() { if (Move != Moves.Free) { Move = Moves.Free; noGrabUntil = Time.time + 0.5f; } vy = -2f; feedback = ""; }   // on his feet again, whatever he was hanging from (LuminarFallen)
     public bool Traversing => Move != Moves.Free;
 
     float groundedAt = -9f, jumpPressedAt = -9f, pushAt = -1f, dropAt = -1f, noGrabUntil, modeSince;

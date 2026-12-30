@@ -108,7 +108,9 @@ public static partial class LuminarSceneBuilder
             Vector3 hinge = new Vector3(gate, 0, z); hinge.y = G(hinge);
             f.Put("Gate", hinge + new Vector3(0.25f, 0.7f, z > 0 ? -0.8f : 0.8f), new Vector3(0.08f, 1.0f, 1.5f), vTimber);
         }
-        Vector3 trough = new Vector3(W / 2 - 2.5f, 0, -1f); trough.y = G(trough);
+        // the trough on the flattest bit of it, off the path
+        Vector3 trough = new Vector3(W / 2 - 2.5f, 0, -1f); { float flat = 9e9f; for (float x = 3.5f; x <= W / 2 - 1.6f; x += 0.5f) for (float z = 1.8f - D / 2; z <= D / 2 - 1.8f; z += 0.5f) foreach (int e in new[] { -1, 1 }) { float h0 = G(new Vector3(e * x, 0, z)), worst = 0; foreach (var o in new[] { new Vector3(0.4f, 0, 1f), new Vector3(-0.4f, 0, 1f), new Vector3(0.4f, 0, -1f), new Vector3(-0.4f, 0, -1f) }) worst = Mathf.Max(worst, Mathf.Abs(G(new Vector3(e * x, 0, z) + o) - h0)); if (worst < flat - 0.01f) { flat = worst; trough = new Vector3(e * x, 0, z); } } }
+        trough.y = G(trough);
         f.Put("Trough", trough + Vector3.up * 0.25f, new Vector3(0.6f, 0.5f, 1.8f), vTimber);
 
         // the flock, grazing across the slope (heads down), one ewe looking up at the tomb

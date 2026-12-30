@@ -1830,3 +1830,12 @@ Build menus 8 and 3 again (the other dungeons get the door camera without it). R
 - House sizes follow the plan, not the pictures. Each palisade stake is its own piece, so there is no repeat to join.
 - Growing things are cards lit from the sky (`Plant`); river stones are solid (`Rocks`).
 - Checked with the stand-in: compiles, every Hearthvale door can still be entered. Not run in Unity.
+
+## Chapter 1 played through, the land put right, falling and the map (Dec 30)
+
+- **The browser's Hearthvale (Web/valley) stands on the realm's real land now**: `Show.cs.txt` builds on the real heights and writes them out (`land.bin`, `far.bin`); `Tools/art/valley/land.py` writes the ground paint and rivers. What it shows is what Unity's terrain has.
+- `Tools/world/hearthvale_ground.py` (run once, after `build_world.py`): the Tarn Beck ran into the Miller's House, and now bends behind it to the river; the bare rock about the sheep hill is grass.
+- Falling (`LuminarFallen.cs`): nothing brought a fallen knight back. He goes down, a verse, and E: the nearest village out in the realm; where he last rested, or the way in, down in a dungeon or a nave. Nothing found is lost.
+- Seats and beds (`AddSeats`) are found by the piece, not its renderer: once a house was painted none could be used.
+- The menu's Map (`LuminarMenu.Map`, `Resources/Map`): pictures drawn from the land by `Tools/world/map_pictures.py`; run it again when the land or a town's plan changes.
+- `Audit.cs.txt -story` plays chapter 1 above ground: every person and place the story asks for, on foot, and everything that answers E. The Ossuary's errands and the nave (gate, fight, trial, sword, way out) were played with stand-ins too. None of it has been run in Unity.

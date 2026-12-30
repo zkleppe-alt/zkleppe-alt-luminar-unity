@@ -425,6 +425,6 @@ public sealed partial class LuminarKnight : MonoBehaviour
         GUI.Label(new Rect(12, 12, 300, 24), $"Knight: {Health.HP} / {Health.maxHP} HP");
         if (enemy != null && enemy.Health != null)
             GUI.Label(new Rect(12, 36, 300, 24), $"Claw: {enemy.Health.HP} / {enemy.Health.maxHP} HP");
-        GUI.Label(new Rect(12, 60, 350, 24), Health.Alive ? feedback : "Knight down. Stop and restart Play Mode.");
+        GUI.Label(new Rect(12, 60, 350, 24), Health.Alive ? feedback : "");
     }
 }

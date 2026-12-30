@@ -33,7 +33,7 @@ public sealed class LuminarHud : MonoBehaviour
         string panel = hp.Alive && interactions != null ? interactions.Panel : "";
         Write(promptText, prompt);
         Write(panelText, panel);
-        string status = !hp.Alive ? "Knight down. Stop and restart Play Mode."
+        string status = !hp.Alive ? ""
                       : !string.IsNullOrEmpty(panel) ? ""
                       : Time.time < LuminarJournal.ToastUntil ? LuminarJournal.ToastText
                       : chapel == null ? player.Feedback : chapel.Status;

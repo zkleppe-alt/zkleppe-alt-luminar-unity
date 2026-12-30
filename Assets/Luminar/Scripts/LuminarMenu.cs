@@ -435,28 +435,37 @@ public sealed class LuminarMenu : MonoBehaviour
     void Map(Rect b)
     {
         if (LuminarDungeonMap.Current != null) { LuminarDungeonMap.Current.Draw(b); return; }
-        // out in the world: the places you can go (villages and landmarks), and you
-        var places = FindObjectsByType<LuminarPlace>(FindObjectsSortMode.None);
-        if (places.Length == 0) { GUI.Label(b, "No map of here.", label); return; }
-        Fill(b, Box);
-        float minX = float.MaxValue, minZ = float.MaxValue, maxX = float.MinValue, maxZ = float.MinValue;
-        foreach (var pl in places) { var q = pl.transform.position; minX = Mathf.Min(minX, q.x); maxX = Mathf.Max(maxX, q.x); minZ = Mathf.Min(minZ, q.z); maxZ = Mathf.Max(maxZ, q.z); }
-        Vector3 me = knight.transform.position;
-        minX = Mathf.Min(minX, me.x); maxX = Mathf.Max(maxX, me.x); minZ = Mathf.Min(minZ, me.z); maxZ = Mathf.Max(maxZ, me.z);
-        float pad = 60f, s = Mathf.Min((b.width - 2 * pad) / Mathf.Max(1f, maxX - minX), (b.height - 2 * pad) / Mathf.Max(1f, maxZ - minZ));
-        Vector2 P(Vector3 w) => new Vector2(b.x + pad + (w.x - minX) * s, b.y + pad + (maxZ - w.z) * s);
-        var seen = new HashSet<string>();
-        foreach (var pl in places)
-        {
-            if (string.IsNullOrEmpty(pl.placeName) || !seen.Add(pl.placeName)) continue;
-            Vector2 at = P(pl.transform.position);
-            Fill(new Rect(at.x - 5, at.y - 5, 10, 10), Gold);
-            GUI.Label(new Rect(at.x + 8, at.y - 14, 260, 30), pl.placeName, small);
+        // out in the realm: the map of the town he's in, or of the whole land (Tools/world/map_pictures.py draws them from the land itself)
+        if (atlas == null) { var t = Resources.Load<TextAsset>("Map/map"); atlas = t != null ? JsonUtility.FromJson<Atlas>(t.text) : new Atlas(); }
+        Vector3 me = knight.transform.position; AtlasTown here = null; if (LuminarGame.Here == LuminarGame.World && atlas.towns != null) foreach (var t in atlas.towns) if (Mathf.Abs(me.x - t.x) < t.r && Mathf.Abs(me.z - t.z) < t.r) here = t;
+        if (LuminarGame.Here != LuminarGame.World || atlas.towns == null) { GUI.Label(b, "No map of here.", label); return; }
+        bool town = here != null && !wholeRealm; string pic = town ? here.name.ToLowerInvariant() : "realm"; if (pic != chartOf) { chart = Resources.Load<Texture2D>("Map/" + pic); chartOf = pic; }
+        float x0 = town ? here.x - here.r : atlas.x0, x1 = town ? here.x + here.r : atlas.x1, z0 = town ? here.z - here.r : atlas.z0, z1 = town ? here.z + here.r : atlas.z1, hgt = b.height, wid = hgt * (x1 - x0) / (z1 - z0);
+        var m = new Rect(b.x + (town ? 0f : 90f), b.y, wid, hgt); Fill(new Rect(m.x - 4, m.y - 4, m.width + 8, m.height + 8), new Color(0.42f, 0.30f, 0.18f)); if (chart != null) GUI.DrawTexture(m, chart, ScaleMode.StretchToFill); else Fill(m, Box);
+        Vector2 P(Vector3 w) => new Vector2(m.x + (w.x - x0) / (x1 - x0) * m.width, m.y + (z1 - w.z) / (z1 - z0) * m.height);
+        if (mapName == null) { mapName = new GUIStyle(GUI.skin.label) { fontSize = 17, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, wordWrap = false }; mapName.normal.textColor = Color.white; }
+        var taken = new List<Rect>(); void Name(Vector2 at, string s, bool must)
+        {   // a name under its place, dark round the edge so it reads on any ground; left out where it would lie over another
+            float w = mapName.CalcSize(new GUIContent(s)).x + 14f; var r = new Rect(Mathf.Clamp(at.x - w / 2f, m.x, m.xMax - w), at.y, w, 24f); foreach (var o in taken) if (o.Overlaps(r)) { if (!must) return; r.y = o.yMax; } taken.Add(r);
+            var old = GUI.color; GUI.color = new Color(0f, 0f, 0f, 0.85f); foreach (var o in new[] { new Vector2(-1.5f, 0f), new Vector2(1.5f, 0f), new Vector2(0f, -1.5f), new Vector2(0f, 1.5f) }) GUI.Label(new Rect(r.x + o.x, r.y + o.y, r.width, r.height), s, mapName); GUI.color = must ? new Color(1f, 0.90f, 0.60f) : Color.white; GUI.Label(r, s, mapName); GUI.color = old;
         }
-        Vector2 k = P(me);
-        Fill(new Rect(k.x - 7, k.y - 7, 14, 14), new Color(0.35f, 0.6f, 1f));
-        GUI.Label(new Rect(b.x + 16, b.yMax - 36, b.width, 30), "Blue: you.  Gold: villages and landmarks.  (In a dungeon this page shows its map; Tab there too.)", small);
+        if (!town) foreach (var t in atlas.towns) { var at = P(new Vector3(t.x, 0f, t.z)); Fill(new Rect(at.x - 5, at.y - 5, 10, 10), new Color(0.25f, 0.16f, 0.10f)); Fill(new Rect(at.x - 3, at.y - 3, 6, 6), Gold); Name(at + new Vector2(0f, 5f), t.name, false); }
+        else
+        { if (here.spots != null) foreach (var sp in here.spots) Name(P(new Vector3(sp.x, 0f, sp.z)) + new Vector2(0f, -12f), sp.name, false); }
+        // what he's about, and he himself
+        var goal = LuminarQuestGuide.Target; if (goal != null) { var g = P(goal.Value); g.x = Mathf.Clamp(g.x, m.x + 14, m.xMax - 14); g.y = Mathf.Clamp(g.y, m.y + 14, m.yMax - 14); var keep = GUI.matrix; GUIUtility.RotateAroundPivot(45f, g); Fill(new Rect(g.x - 11, g.y - 11, 22, 22), new Color(0.2f, 0.12f, 0.05f)); Fill(new Rect(g.x - 8, g.y - 8, 16, 16), Gold); GUI.matrix = keep; }
+        if (arrow == null) { arrow = new Texture2D(48, 48, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "arrow" }; for (int y = 0; y < 48; y++) for (int x = 0; x < 48; x++) { float u = Mathf.Abs(x - 23.5f), v = y / 47f, half = (1f - v) * 17f, notch = 0.26f * (1f - u / 17f); arrow.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(half - u + 0.5f) * Mathf.Clamp01((v - notch) * 24f))); } arrow.Apply(); }
+        { var k = P(me); var keep = GUI.matrix; var old = GUI.color; GUIUtility.RotateAroundPivot(knight.transform.eulerAngles.y, k); GUI.color = new Color(0.05f, 0.08f, 0.2f); GUI.DrawTexture(new Rect(k.x - 20, k.y - 20, 40, 40), arrow); GUI.color = new Color(0.55f, 0.80f, 1f); GUI.DrawTexture(new Rect(k.x - 14, k.y - 13, 28, 28), arrow); GUI.color = old; GUI.matrix = keep; }
+        // beside it: where this is, and what it wants of him
+        float sx = m.xMax + 44f, sw = b.xMax - sx; GUI.Label(new Rect(sx, b.y, sw, 40), town ? here.name : "The realm of Luminar", head);
+        if (here != null) { if (GUI.Button(new Rect(sx, b.y + 52, 300, 50), town ? "See the whole realm" : "See " + here.name, button)) wholeRealm = !wholeRealm; }
+        string line = LuminarQuestGuide.Line(LuminarQuestGuide.Followed); if (line != "") { GUI.Label(new Rect(sx, b.y + 130, sw, 34), LuminarQuestGuide.Title(LuminarQuestGuide.Followed), head); GUI.Label(new Rect(sx, b.y + 166, sw, 190), LuminarQuestGuide.Words(LuminarQuestGuide.Followed), label); }
+        GUI.Label(new Rect(sx, b.yMax - 72, sw, 70), "Blue arrow: you, and the way you face.\nGold diamond: what you're about.  North is up.", small);
     }
+    [System.Serializable] class AtlasSpot { public string name; public float x, z; }
+    [System.Serializable] class AtlasTown { public string name; public float x, z, r; public AtlasSpot[] spots; }
+    [System.Serializable] class Atlas { public float x0, x1, z0, z1; public AtlasTown[] towns; }
+    static Atlas atlas; bool wholeRealm; string chartOf; Texture2D chart; static Texture2D arrow; static GUIStyle mapName;
 
     void SystemPage(Rect b)
     {

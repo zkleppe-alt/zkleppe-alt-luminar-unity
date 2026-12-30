@@ -38,6 +38,7 @@ public sealed class LuminarQuestGuide : MonoBehaviour
     }
 
     // ---------- where it lies ----------
+    public static Vector3? Target => one != null && one.to != null && !one.barred ? one.to.position : (Vector3?)null;   // (the map marks it)
     Transform to; float up; bool barred; string key; float lookAt, wordsUntil, shown; LuminarHud hud; GameObject oldPanel;
 
     void OnEnable() => SceneManager.sceneLoaded += Loaded;

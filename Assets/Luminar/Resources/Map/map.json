@@ -1,0 +1,2588 @@
+{
+ "x0": 0,
+ "x1": 2280.0,
+ "z0": 0,
+ "z1": 3192.0,
+ "towns": [
+  {
+   "name": "Hearthvale",
+   "x": 444.6,
+   "z": 2667.6,
+   "r": 142.1,
+   "spots": [
+    {
+     "name": "Hearthvale Chapel",
+     "x": 390.1,
+     "z": 2619.5
+    },
+    {
+     "name": "Martha's Bakehouse",
+     "x": 445.0,
+     "z": 2631.1
+    },
+    {
+     "name": "The Mill",
+     "x": 442.4,
+     "z": 2706.5
+    },
+    {
+     "name": "Hearth & Home Inn",
+     "x": 415.1,
+     "z": 2681.1
+    },
+    {
+     "name": "The Watchtower",
+     "x": 479.8,
+     "z": 2595.2
+    },
+    {
+     "name": "The Shepherds' Tomb",
+     "x": 382.2,
+     "z": 2554.7
+    },
+    {
+     "name": "The Stage",
+     "x": 429.3,
+     "z": 2637.6
+    },
+    {
+     "name": "Widow Ruth's Cottage",
+     "x": 392.4,
+     "z": 2644.9
+    },
+    {
+     "name": "The Beekeeper's Cottage",
+     "x": 415.6,
+     "z": 2618.7
+    },
+    {
+     "name": "The Carpenter's House",
+     "x": 455.9,
+     "z": 2617.9
+    },
+    {
+     "name": "The Weaver's House",
+     "x": 425.6,
+     "z": 2602.0
+    },
+    {
+     "name": "The Farmer's Cottage",
+     "x": 439.1,
+     "z": 2584.6
+    },
+    {
+     "name": "Amos the Shepherd's Cottage",
+     "x": 390.5,
+     "z": 2591.2
+    },
+    {
+     "name": "The Sawmill",
+     "x": 484.6,
+     "z": 2661.2
+    },
+    {
+     "name": "The Village Bridge",
+     "x": 450.0,
+     "z": 2672.6
+    },
+    {
+     "name": "The Sawmill Bridge",
+     "x": 485.5,
+     "z": 2634.6
+    },
+    {
+     "name": "The Sawyer's House",
+     "x": 510.9,
+     "z": 2674.7
+    },
+    {
+     "name": "The Cooper's House",
+     "x": 468.2,
+     "z": 2708.8
+    },
+    {
+     "name": "The Trapper's House",
+     "x": 531.8,
+     "z": 2664.1
+    },
+    {
+     "name": "Hannah's House",
+     "x": 515.8,
+     "z": 2693.0
+    },
+    {
+     "name": "The High House",
+     "x": 480.5,
+     "z": 2733.8
+    },
+    {
+     "name": "Hilltop Lodge",
+     "x": 511.4,
+     "z": 2727.1
+    },
+    {
+     "name": "The Miller's House",
+     "x": 431.4,
+     "z": 2722.5
+    },
+    {
+     "name": "The Down House",
+     "x": 388.9,
+     "z": 2686.8
+    },
+    {
+     "name": "The Lake House",
+     "x": 371.7,
+     "z": 2698.0
+    },
+    {
+     "name": "The Barn",
+     "x": 486.0,
+     "z": 2569.5
+    },
+    {
+     "name": "The Goat Pen",
+     "x": 468.5,
+     "z": 2555.9
+    },
+    {
+     "name": "The Watchman's House",
+     "x": 464.5,
+     "z": 2602.8
+    },
+    {
+     "name": "The Sheep Pasture",
+     "x": 402.2,
+     "z": 2559.7
+    },
+    {
+     "name": "The Farmer's Garden",
+     "x": 442.0,
+     "z": 2566.8
+    },
+    {
+     "name": "Keturah's Peas",
+     "x": 419.9,
+     "z": 2581.7
+    },
+    {
+     "name": "The Beehives",
+     "x": 421.7,
+     "z": 2612.1
+    }
+   ]
+  },
+  {
+   "name": "Ironhold",
+   "x": 364.8,
+   "z": 2211.6,
+   "r": 140,
+   "spots": [
+    {
+     "name": "The Bailey Gate",
+     "x": 358.8,
+     "z": 2265.6
+    },
+    {
+     "name": "Ironhold Chapel",
+     "x": 308.8,
+     "z": 2241.6
+    },
+    {
+     "name": "The Great Forge",
+     "x": 416.8,
+     "z": 2207.6
+    },
+    {
+     "name": "The Smith's Home",
+     "x": 438.8,
+     "z": 2205.6
+    },
+    {
+     "name": "The Anvil Rest Inn",
+     "x": 390.8,
+     "z": 2233.6
+    },
+    {
+     "name": "The East Gate",
+     "x": 459.8,
+     "z": 2223.6
+    },
+    {
+     "name": "The Water Gate",
+     "x": 451.8,
+     "z": 2168.6
+    },
+    {
+     "name": "The Great Anvil",
+     "x": 358.8,
+     "z": 2225.6
+    },
+    {
+     "name": "Brazier 1",
+     "x": 345.8,
+     "z": 2214.6
+    },
+    {
+     "name": "Brazier 2",
+     "x": 371.8,
+     "z": 2214.6
+    },
+    {
+     "name": "Brazier 3",
+     "x": 345.8,
+     "z": 2236.6
+    },
+    {
+     "name": "Brazier 4",
+     "x": 371.8,
+     "z": 2236.6
+    },
+    {
+     "name": "The Weapon Rack",
+     "x": 368.3,
+     "z": 2235.1
+    },
+    {
+     "name": "Ironhold Keep",
+     "x": 358.8,
+     "z": 2291.6
+    },
+    {
+     "name": "The Bailey",
+     "x": 360.8,
+     "z": 2287.6
+    },
+    {
+     "name": "The Soldiers' Quarters",
+     "x": 374.8,
+     "z": 2275.6
+    },
+    {
+     "name": "The Smelter",
+     "x": 395.8,
+     "z": 2173.6
+    },
+    {
+     "name": "Slag Heap",
+     "x": 411.8,
+     "z": 2169.6
+    },
+    {
+     "name": "The Smelter Bridge",
+     "x": 377.8,
+     "z": 2193.1
+    },
+    {
+     "name": "The North Adit",
+     "x": 428.8,
+     "z": 2271.6
+    },
+    {
+     "name": "The Deepcut",
+     "x": 456.8,
+     "z": 2253.6
+    },
+    {
+     "name": "The Headframe",
+     "x": 404.8,
+     "z": 2257.6
+    },
+    {
+     "name": "The Sorting Shed",
+     "x": 390.8,
+     "z": 2249.6
+    },
+    {
+     "name": "Spoil Heap",
+     "x": 444.8,
+     "z": 2237.6
+    },
+    {
+     "name": "The Bellows-man's House",
+     "x": 326.8,
+     "z": 2217.6
+    },
+    {
+     "name": "The Armourer's House",
+     "x": 340.8,
+     "z": 2254.6
+    },
+    {
+     "name": "Widow Shua's House",
+     "x": 318.8,
+     "z": 2195.6
+    },
+    {
+     "name": "The Miners' Row",
+     "x": 412.8,
+     "z": 2235.6
+    },
+    {
+     "name": "Collier Dov's Cottage",
+     "x": 438.8,
+     "z": 2257.6
+    },
+    {
+     "name": "Zillah and Enoch's House",
+     "x": 372.8,
+     "z": 2255.6
+    },
+    {
+     "name": "The Charcoal-Burner's House",
+     "x": 344.8,
+     "z": 2181.6
+    },
+    {
+     "name": "Charcoal Stack",
+     "x": 358.8,
+     "z": 2171.6
+    },
+    {
+     "name": "Shua's Garden",
+     "x": 306.8,
+     "z": 2205.6
+    },
+    {
+     "name": "The Postern",
+     "x": 292.8,
+     "z": 2209.6
+    },
+    {
+     "name": "The North Adit Yard",
+     "x": 426.9,
+     "z": 2264.9
+    },
+    {
+     "name": "The Deepcut Yard",
+     "x": 450.1,
+     "z": 2251.4
+    }
+   ]
+  },
+  {
+   "name": "Homestead",
+   "x": 342.0,
+   "z": 1650.7,
+   "r": 140,
+   "spots": [
+    {
+     "name": "The Homestead Gate",
+     "x": 289.7,
+     "z": 1598.4
+    },
+    {
+     "name": "The Hammock Grove",
+     "x": 225.7,
+     "z": 1947.1
+    },
+    {
+     "name": "The Mossy Span",
+     "x": 387.6,
+     "z": 1881.0
+    },
+    {
+     "name": "The Stepping Rocks",
+     "x": 287.3,
+     "z": 1390.8
+    },
+    {
+     "name": "The Sword Glade",
+     "x": 405.8,
+     "z": 1792.1
+    },
+    {
+     "name": "The Sword Glade (inner)",
+     "x": 405.8,
+     "z": 1792.1
+    },
+    {
+     "name": "The Glow-worm Knoll",
+     "x": 424.1,
+     "z": 1518.5
+    },
+    {
+     "name": "The Woodcutters' Bridge",
+     "x": 337.4,
+     "z": 1858.2
+    },
+    {
+     "name": "The Ford",
+     "x": 230.3,
+     "z": 1855.9
+    },
+    {
+     "name": "The Fallen Log (east)",
+     "x": 502.7,
+     "z": 1840.0
+    },
+    {
+     "name": "The Saltwood Bridge",
+     "x": 342.0,
+     "z": 1422.7
+    },
+    {
+     "name": "The Fallen Log (Saltwood)",
+     "x": 238.3,
+     "z": 1416.8
+    },
+    {
+     "name": "Abiel's Bluff",
+     "x": 196.1,
+     "z": 1787.5
+    },
+    {
+     "name": "The Bluff Chest",
+     "x": 184.7,
+     "z": 1781.8
+    },
+    {
+     "name": "Aldric's Falls",
+     "x": 342.0,
+     "z": 1718.2
+    },
+    {
+     "name": "The Woodcutters' Camp",
+     "x": 433.2,
+     "z": 1926.6
+    },
+    {
+     "name": "The Rockfall Cave",
+     "x": 487.9,
+     "z": 1965.4
+    },
+    {
+     "name": "The East Cleft",
+     "x": 499.3,
+     "z": 1731.0
+    },
+    {
+     "name": "The Glow-worm Cave",
+     "x": 422.4,
+     "z": 1517.5
+    },
+    {
+     "name": "The Fox Hole",
+     "x": 401.3,
+     "z": 1313.3
+    },
+    {
+     "name": "The Hammock",
+     "x": 223.7,
+     "z": 1948.1
+    },
+    {
+     "name": "The Mossy Span Stone",
+     "x": 384.6,
+     "z": 1884.5
+    },
+    {
+     "name": "The Mossy Span Seat",
+     "x": 391.1,
+     "z": 1882.5
+    },
+    {
+     "name": "The Mossy Span Chest",
+     "x": 386.6,
+     "z": 1877.0
+    },
+    {
+     "name": "The Stepping Rocks Stone",
+     "x": 284.3,
+     "z": 1394.3
+    },
+    {
+     "name": "The Stepping Rocks Seat",
+     "x": 290.8,
+     "z": 1392.3
+    },
+    {
+     "name": "The Stepping Rocks Chest",
+     "x": 286.3,
+     "z": 1386.8
+    },
+    {
+     "name": "The Sword in the Stone",
+     "x": 407.8,
+     "z": 1794.6
+    },
+    {
+     "name": "The Sword Glade Stone",
+     "x": 401.3,
+     "z": 1796.1
+    },
+    {
+     "name": "The Sword Glade Seat",
+     "x": 402.3,
+     "z": 1787.6
+    },
+    {
+     "name": "The Still Pool",
+     "x": 400.8,
+     "z": 1791.6
+    },
+    {
+     "name": "A Flat Stone by the Water",
+     "x": 184.2,
+     "z": 1751.0
+    },
+    {
+     "name": "A Standing Stone",
+     "x": 287.3,
+     "z": 1785.2
+    },
+    {
+     "name": "A Resting Stone",
+     "x": 293.0,
+     "z": 1778.4
+    },
+    {
+     "name": "Wynn's Axe",
+     "x": 231.7,
+     "z": 1857.3
+    },
+    {
+     "name": "A Playing Card 1",
+     "x": 319.2,
+     "z": 1337.2
+    },
+    {
+     "name": "A Playing Card 2",
+     "x": 298.7,
+     "z": 1332.7
+    },
+    {
+     "name": "A Playing Card 3",
+     "x": 282.7,
+     "z": 1331.5
+    },
+    {
+     "name": "A Playing Card 4",
+     "x": 266.8,
+     "z": 1332.0
+    },
+    {
+     "name": "A Playing Card 5",
+     "x": 255.4,
+     "z": 1333.3
+    },
+    {
+     "name": "A Playing Card 6",
+     "x": 248.5,
+     "z": 1333.8
+    },
+    {
+     "name": "A Playing Card 7",
+     "x": 244.0,
+     "z": 1334.7
+    },
+    {
+     "name": "A Playing Card 8",
+     "x": 241.2,
+     "z": 1335.6
+    },
+    {
+     "name": "Eldan's Glade",
+     "x": 410.4,
+     "z": 1372.6
+    },
+    {
+     "name": "The Lost Pilgrims",
+     "x": 187.0,
+     "z": 1568.6
+    },
+    {
+     "name": "Mario's Door",
+     "x": 492.5,
+     "z": 1607.4
+    },
+    {
+     "name": "A Fog Demon",
+     "x": 200.6,
+     "z": 1582.3
+    }
+   ]
+  },
+  {
+   "name": "Saltmere",
+   "x": 342.0,
+   "z": 1083.0,
+   "r": 140,
+   "spots": [
+    {
+     "name": "Saltmere Chapel",
+     "x": 392.0,
+     "z": 1105.0
+    },
+    {
+     "name": "The Harbourmaster's House",
+     "x": 283.4,
+     "z": 1002.9
+    },
+    {
+     "name": "The Chapel Fountain",
+     "x": 366.0,
+     "z": 1086.0
+    },
+    {
+     "name": "The Quay",
+     "x": 251.5,
+     "z": 1018.1
+    },
+    {
+     "name": "The West Breakwater",
+     "x": 207.7,
+     "z": 1031.3
+    },
+    {
+     "name": "The West Breakwater Head",
+     "x": 194.9,
+     "z": 1002.7
+    },
+    {
+     "name": "The Lighthouse",
+     "x": 199.6,
+     "z": 982.0
+    },
+    {
+     "name": "The East Breakwater",
+     "x": 256.4,
+     "z": 978.2
+    },
+    {
+     "name": "The Carrack of Tarshish",
+     "x": 212.2,
+     "z": 1023.4
+    },
+    {
+     "name": "The Dhow of Sheba",
+     "x": 202.9,
+     "z": 1001.6
+    },
+    {
+     "name": "The Longship of the North Isles",
+     "x": 234.3,
+     "z": 1026.0
+    },
+    {
+     "name": "The Junk of Sinim",
+     "x": 248.3,
+     "z": 982.5
+    },
+    {
+     "name": "Fishing Boat 1",
+     "x": 240.9,
+     "z": 1004.2
+    },
+    {
+     "name": "Fishing Boat 2",
+     "x": 236.7,
+     "z": 990.4
+    },
+    {
+     "name": "Fishing Boat 3",
+     "x": 225.6,
+     "z": 1000.8
+    },
+    {
+     "name": "Fishing Boat 4",
+     "x": 247.5,
+     "z": 999.3
+    },
+    {
+     "name": "Your Boat",
+     "x": 252.0,
+     "z": 1005.6
+    },
+    {
+     "name": "The Treadwheel Crane",
+     "x": 236.1,
+     "z": 1039.2
+    },
+    {
+     "name": "Cargo",
+     "x": 240.6,
+     "z": 1033.7
+    },
+    {
+     "name": "The Fish Market",
+     "x": 258.2,
+     "z": 1028.8
+    },
+    {
+     "name": "The Chandlery",
+     "x": 272.4,
+     "z": 1014.6
+    },
+    {
+     "name": "The Salty Anchor",
+     "x": 255.8,
+     "z": 1055.3
+    },
+    {
+     "name": "The Smokehouse",
+     "x": 295.3,
+     "z": 986.8
+    },
+    {
+     "name": "Drying Racks",
+     "x": 289.5,
+     "z": 971.7
+    },
+    {
+     "name": "Net Loft 1",
+     "x": 304.2,
+     "z": 976.0
+    },
+    {
+     "name": "Net Loft 2",
+     "x": 311.1,
+     "z": 967.5
+    },
+    {
+     "name": "Net Loft 3",
+     "x": 318.1,
+     "z": 959.0
+    },
+    {
+     "name": "The Boatyard Slip",
+     "x": 310.1,
+     "z": 935.6
+    },
+    {
+     "name": "The Boatwright's House",
+     "x": 322.3,
+     "z": 990.5
+    },
+    {
+     "name": "The Long Pier",
+     "x": 342.0,
+     "z": 908.5
+    },
+    {
+     "name": "The Lifeguard's Tower",
+     "x": 356.4,
+     "z": 946.3
+    },
+    {
+     "name": "The Surf Shack",
+     "x": 347.9,
+     "z": 970.2
+    },
+    {
+     "name": "The Lifeguard's House",
+     "x": 363.6,
+     "z": 960.4
+    },
+    {
+     "name": "Old Peter's Cottage",
+     "x": 382.8,
+     "z": 949.6
+    },
+    {
+     "name": "The Shell-seller's House",
+     "x": 408.3,
+     "z": 934.0
+    },
+    {
+     "name": "Rhoda and Jonah's House",
+     "x": 446.5,
+     "z": 909.0
+    },
+    {
+     "name": "The Strand 1",
+     "x": 341.0,
+     "z": 963.8
+    },
+    {
+     "name": "The Strand 2",
+     "x": 347.4,
+     "z": 960.1
+    },
+    {
+     "name": "The Strand 3",
+     "x": 354.2,
+     "z": 956.4
+    },
+    {
+     "name": "The Strand 4",
+     "x": 361.6,
+     "z": 952.3
+    },
+    {
+     "name": "The Strand 5",
+     "x": 369.6,
+     "z": 947.6
+    },
+    {
+     "name": "The Strand 6",
+     "x": 378.3,
+     "z": 942.9
+    },
+    {
+     "name": "The Strand 7",
+     "x": 387.9,
+     "z": 937.9
+    },
+    {
+     "name": "The Strand 8",
+     "x": 398.4,
+     "z": 932.5
+    },
+    {
+     "name": "The Strand 9",
+     "x": 410.7,
+     "z": 925.4
+    },
+    {
+     "name": "The Strand 10",
+     "x": 425.4,
+     "z": 916.2
+    },
+    {
+     "name": "The Strand 11",
+     "x": 442.8,
+     "z": 905.4
+    },
+    {
+     "name": "The Strand 12",
+     "x": 464.1,
+     "z": 892.0
+    },
+    {
+     "name": "The Pilot's House",
+     "x": 301.9,
+     "z": 1067.6
+    },
+    {
+     "name": "Fisher's Cottage",
+     "x": 290.3,
+     "z": 1061.3
+    },
+    {
+     "name": "The Sailmaker's Cottage",
+     "x": 278.7,
+     "z": 1055.0
+    },
+    {
+     "name": "Netmender's Hut",
+     "x": 314.1,
+     "z": 1050.3
+    },
+    {
+     "name": "The Salter's House",
+     "x": 302.4,
+     "z": 1044.0
+    },
+    {
+     "name": "The Cooper's House",
+     "x": 282.6,
+     "z": 1033.2
+    },
+    {
+     "name": "The Widow's House",
+     "x": 290.0,
+     "z": 1091.0
+    },
+    {
+     "name": "The Rope-maker's House",
+     "x": 295.6,
+     "z": 1024.3
+    },
+    {
+     "name": "The Fishwife's House",
+     "x": 304.4,
+     "z": 1013.5
+    },
+    {
+     "name": "The Crabber's Cottage",
+     "x": 315.8,
+     "z": 1031.8
+    },
+    {
+     "name": "The Candle Stall",
+     "x": 358.0,
+     "z": 1082.0
+    },
+    {
+     "name": "The Sexton's Cottage",
+     "x": 362.0,
+     "z": 1119.0
+    },
+    {
+     "name": "The Gull Head",
+     "x": 178.7,
+     "z": 1105.9
+    }
+   ]
+  },
+  {
+   "name": "Thornwood",
+   "x": 1003.2,
+   "z": 1390.8,
+   "r": 140,
+   "spots": [
+    {
+     "name": "Thornwood Chapel",
+     "x": 1037.2,
+     "z": 1381.9
+    },
+    {
+     "name": "The Hollow Log Inn",
+     "x": 1033.2,
+     "z": 1414.8
+    },
+    {
+     "name": "The Burner's Beech",
+     "x": 1061.2,
+     "z": 1334.8
+    },
+    {
+     "name": "The Lookout Fir",
+     "x": 1087.2,
+     "z": 1400.8
+    },
+    {
+     "name": "The Trapper's Ash",
+     "x": 1041.2,
+     "z": 1434.8
+    },
+    {
+     "name": "The Lookout",
+     "x": 1087.2,
+     "z": 1403.4
+    },
+    {
+     "name": "The Hunter's Lodge",
+     "x": 1076.3,
+     "z": 1366.6
+    },
+    {
+     "name": "The Forester's Hut",
+     "x": 1090.0,
+     "z": 1345.4
+    },
+    {
+     "name": "The Fire-Ring",
+     "x": 1021.2,
+     "z": 1402.8
+    },
+    {
+     "name": "The Woodcutter's Trade",
+     "x": 1067.2,
+     "z": 1430.8
+    },
+    {
+     "name": "A Hunter's Tent",
+     "x": 1051.2,
+     "z": 1410.8
+    },
+    {
+     "name": "The Saw-Pit",
+     "x": 1033.2,
+     "z": 1312.8
+    },
+    {
+     "name": "Timber Stack",
+     "x": 1047.2,
+     "z": 1306.8
+    },
+    {
+     "name": "The Brook Bridge",
+     "x": 991.2,
+     "z": 1395.8
+    },
+    {
+     "name": "The Old Stones",
+     "x": 905.2,
+     "z": 1424.8
+    }
+   ]
+  },
+  {
+   "name": "Dusthaven",
+   "x": 1071.6,
+   "z": 2120.4,
+   "r": 140,
+   "spots": [
+    {
+     "name": "The Spice Gate",
+     "x": 1106.6,
+     "z": 2181.0
+    },
+    {
+     "name": "The Caravan Gate",
+     "x": 1051.1,
+     "z": 2059.6
+    },
+    {
+     "name": "The Oasis Gate",
+     "x": 987.6,
+     "z": 2140.4
+    },
+    {
+     "name": "Dusthaven Chapel",
+     "x": 1159.6,
+     "z": 2112.4
+    },
+    {
+     "name": "The Citadel",
+     "x": 1003.6,
+     "z": 2162.4
+    },
+    {
+     "name": "The Spice Table",
+     "x": 1097.6,
+     "z": 2116.4
+    },
+    {
+     "name": "The Rug Rack",
+     "x": 1057.6,
+     "z": 2128.4
+    },
+    {
+     "name": "The Caravan Bazaar",
+     "x": 1109.6,
+     "z": 2128.4
+    },
+    {
+     "name": "The Cardo",
+     "x": 1090.6,
+     "z": 2153.3
+    },
+    {
+     "name": "The Street of the Caravans",
+     "x": 1060.1,
+     "z": 2082.4
+    },
+    {
+     "name": "The Covered Bazaar",
+     "x": 1112.6,
+     "z": 2108.4
+    },
+    {
+     "name": "The Spring Pool",
+     "x": 1023.6,
+     "z": 2136.4
+    },
+    {
+     "name": "Date Palm 1",
+     "x": 1044.3,
+     "z": 2138.8
+    },
+    {
+     "name": "Date Palm 2",
+     "x": 1039.7,
+     "z": 2149.2
+    },
+    {
+     "name": "Date Palm 3",
+     "x": 1027.8,
+     "z": 2155.7
+    },
+    {
+     "name": "Date Palm 4",
+     "x": 1014.4,
+     "z": 2151.8
+    },
+    {
+     "name": "Date Palm 5",
+     "x": 1003.8,
+     "z": 2145.0
+    },
+    {
+     "name": "Date Palm 6",
+     "x": 999.8,
+     "z": 2133.7
+    },
+    {
+     "name": "Date Palm 7",
+     "x": 1008.6,
+     "z": 2124.5
+    },
+    {
+     "name": "Date Palm 8",
+     "x": 1019.7,
+     "z": 2118.3
+    },
+    {
+     "name": "Date Palm 9",
+     "x": 1034.1,
+     "z": 2118.8
+    },
+    {
+     "name": "Date Palm 10",
+     "x": 1042.0,
+     "z": 2128.4
+    },
+    {
+     "name": "The Oasis Rest",
+     "x": 1049.6,
+     "z": 2164.4
+    },
+    {
+     "name": "The Spice-Merchant's House",
+     "x": 1123.6,
+     "z": 2144.4
+    },
+    {
+     "name": "The Elders' House",
+     "x": 1131.6,
+     "z": 2162.4
+    },
+    {
+     "name": "The Weaver's House",
+     "x": 1109.6,
+     "z": 2094.4
+    },
+    {
+     "name": "The Potter's House",
+     "x": 1129.6,
+     "z": 2094.4
+    },
+    {
+     "name": "The Water-Seller's House",
+     "x": 1147.6,
+     "z": 2094.4
+    },
+    {
+     "name": "The Adobe Dwelling",
+     "x": 1069.6,
+     "z": 2150.4
+    },
+    {
+     "name": "The Date-Grower's House",
+     "x": 1043.6,
+     "z": 2108.4
+    },
+    {
+     "name": "The Camel-Driver's House",
+     "x": 1039.6,
+     "z": 2088.4
+    },
+    {
+     "name": "The Water-Seller's Court",
+     "x": 1157.0,
+     "z": 2095.5
+    },
+    {
+     "name": "The Weaver's Court",
+     "x": 1099.5,
+     "z": 2094.4
+    },
+    {
+     "name": "The Date-Grower's Court",
+     "x": 1052.9,
+     "z": 2109.6
+    },
+    {
+     "name": "Spices on the Cardo 1",
+     "x": 1079.2,
+     "z": 2146.0
+    },
+    {
+     "name": "Spices on the Cardo 2",
+     "x": 1099.0,
+     "z": 2155.4
+    },
+    {
+     "name": "Spices on the Cardo 3",
+     "x": 1092.2,
+     "z": 2168.5
+    },
+    {
+     "name": "Rugs on the Caravan Street 1",
+     "x": 1054.6,
+     "z": 2090.4
+    },
+    {
+     "name": "Rugs on the Caravan Street 2",
+     "x": 1068.6,
+     "z": 2074.4
+    },
+    {
+     "name": "Water Jugs 1",
+     "x": 1064.6,
+     "z": 2116.4
+    },
+    {
+     "name": "Water Jugs 2",
+     "x": 1091.1,
+     "z": 2124.4
+    },
+    {
+     "name": "Water Jugs 3",
+     "x": 1009.6,
+     "z": 2150.4
+    },
+    {
+     "name": "Water Jugs 4",
+     "x": 1131.6,
+     "z": 2114.9
+    },
+    {
+     "name": "Water Jugs 5",
+     "x": 1037.6,
+     "z": 2142.4
+    },
+    {
+     "name": "A House in the Spice Quarter 1",
+     "x": 1107.1,
+     "z": 2077.6
+    },
+    {
+     "name": "A House in the Spice Quarter 2",
+     "x": 1134.9,
+     "z": 2150.3
+    },
+    {
+     "name": "A House in the Caravan Quarter 3",
+     "x": 1082.9,
+     "z": 2065.7
+    },
+    {
+     "name": "A House in the Oasis Quarter 4",
+     "x": 1015.5,
+     "z": 2113.6
+    },
+    {
+     "name": "A House in the Spice Quarter 5",
+     "x": 1142.3,
+     "z": 2136.9
+    },
+    {
+     "name": "A House in the Oasis Quarter 6",
+     "x": 1027.5,
+     "z": 2169.6
+    },
+    {
+     "name": "A House in the Spice Quarter 7",
+     "x": 1148.4,
+     "z": 2161.2
+    },
+    {
+     "name": "A House in the Weavers Quarter 8",
+     "x": 1076.1,
+     "z": 2174.5
+    },
+    {
+     "name": "A House in the Caravan Quarter 9",
+     "x": 1088.8,
+     "z": 2077.8
+    },
+    {
+     "name": "A House in the Caravan Quarter 10",
+     "x": 1027.7,
+     "z": 2107.9
+    },
+    {
+     "name": "A House in the Weavers Quarter 11",
+     "x": 1062.5,
+     "z": 2174.0
+    },
+    {
+     "name": "A House in the Spice Quarter 12",
+     "x": 1153.3,
+     "z": 2132.2
+    },
+    {
+     "name": "A House in the Caravan Quarter 13",
+     "x": 1028.3,
+     "z": 2095.2
+    },
+    {
+     "name": "A House in the Caravan Quarter 14",
+     "x": 1044.8,
+     "z": 2071.9
+    },
+    {
+     "name": "A House in the Spice Quarter 15",
+     "x": 1124.6,
+     "z": 2077.3
+    },
+    {
+     "name": "A House in the Caravan Quarter 16",
+     "x": 1074.4,
+     "z": 2079.1
+    },
+    {
+     "name": "A House in the Oasis Quarter 17",
+     "x": 1004.0,
+     "z": 2127.3
+    },
+    {
+     "name": "A House in the Oasis Quarter 18",
+     "x": 1045.5,
+     "z": 2145.6
+    },
+    {
+     "name": "A House in the Spice Quarter 19",
+     "x": 1148.6,
+     "z": 2149.3
+    },
+    {
+     "name": "A House in the Oasis Quarter 20",
+     "x": 1027.5,
+     "z": 2120.0
+    },
+    {
+     "name": "A House in the Caravan Quarter 21",
+     "x": 1076.5,
+     "z": 2089.9
+    },
+    {
+     "name": "A House in the Spice Quarter 22",
+     "x": 1130.2,
+     "z": 2132.1
+    },
+    {
+     "name": "A House in the Spice Quarter 23",
+     "x": 1149.0,
+     "z": 2079.5
+    },
+    {
+     "name": "A House in the Spice Quarter 24",
+     "x": 1122.7,
+     "z": 2119.2
+    },
+    {
+     "name": "A House in the Weavers Quarter 25",
+     "x": 1057.2,
+     "z": 2144.8
+    },
+    {
+     "name": "A House in the Spice Quarter 26",
+     "x": 1112.9,
+     "z": 2161.1
+    },
+    {
+     "name": "A House in the Caravan Quarter 27",
+     "x": 1029.1,
+     "z": 2077.8
+    },
+    {
+     "name": "A House in the Weavers Quarter 28",
+     "x": 1052.3,
+     "z": 2133.1
+    },
+    {
+     "name": "A House in the Spice Quarter 29",
+     "x": 1137.1,
+     "z": 2072.5
+    },
+    {
+     "name": "A House in the Caravan Quarter 30",
+     "x": 1089.0,
+     "z": 2089.5
+    },
+    {
+     "name": "A House in the Caravan Quarter 31",
+     "x": 1069.8,
+     "z": 2067.4
+    },
+    {
+     "name": "The Caravanserai",
+     "x": 1021.6,
+     "z": 2024.4
+    },
+    {
+     "name": "Camel 1",
+     "x": 1017.6,
+     "z": 2028.4
+    },
+    {
+     "name": "Camel 2",
+     "x": 1025.6,
+     "z": 2020.4
+    },
+    {
+     "name": "Camel 3",
+     "x": 1029.6,
+     "z": 2030.4
+    },
+    {
+     "name": "Camel 4",
+     "x": 1057.6,
+     "z": 2040.4
+    },
+    {
+     "name": "Camel 5",
+     "x": 1059.6,
+     "z": 2034.4
+    },
+    {
+     "name": "Nomad's Tent-Home",
+     "x": 1067.6,
+     "z": 2034.4
+    }
+   ]
+  },
+  {
+   "name": "Crystalpeak",
+   "x": 1354.3,
+   "z": 2653.9,
+   "r": 140,
+   "spots": [
+    {
+     "name": "The Cathedral Platform",
+     "x": 1356.3,
+     "z": 2689.9
+    },
+    {
+     "name": "The Mountain Cathedral",
+     "x": 1356.3,
+     "z": 2689.9
+    },
+    {
+     "name": "The Pilgrims' Gate",
+     "x": 1339.3,
+     "z": 2625.4
+    },
+    {
+     "name": "The Lake Gate",
+     "x": 1392.3,
+     "z": 2635.7
+    },
+    {
+     "name": "The Plaza Fountain",
+     "x": 1366.3,
+     "z": 2653.9
+    },
+    {
+     "name": "The Cloister",
+     "x": 1354.3,
+     "z": 2687.9
+    },
+    {
+     "name": "The Refuge Tower",
+     "x": 1341.3,
+     "z": 2700.9
+    },
+    {
+     "name": "The Guide's Cave-House",
+     "x": 1314.3,
+     "z": 2681.9
+    },
+    {
+     "name": "The Herbalist's Cave-House",
+     "x": 1312.3,
+     "z": 2659.9
+    },
+    {
+     "name": "The Monk's Cell",
+     "x": 1322.3,
+     "z": 2701.9
+    },
+    {
+     "name": "The Abbot's Quarters",
+     "x": 1389.3,
+     "z": 2695.9
+    },
+    {
+     "name": "The Pilgrim's Supply",
+     "x": 1396.3,
+     "z": 2675.9
+    },
+    {
+     "name": "Brother Anselm's Cell",
+     "x": 1298.3,
+     "z": 2707.9
+    },
+    {
+     "name": "Brother Mark's Cell",
+     "x": 1288.3,
+     "z": 2691.9
+    },
+    {
+     "name": "The Hermit's Cave",
+     "x": 1276.3,
+     "z": 2715.9
+    },
+    {
+     "name": "The High Hermitage",
+     "x": 1280.3,
+     "z": 2733.9
+    },
+    {
+     "name": "The Crystal Mine",
+     "x": 1282.3,
+     "z": 2647.9
+    },
+    {
+     "name": "Station 1",
+     "x": 1386.5,
+     "z": 2653.4
+    },
+    {
+     "name": "Station 2",
+     "x": 1393.5,
+     "z": 2658.4
+    },
+    {
+     "name": "Station 3",
+     "x": 1400.5,
+     "z": 2662.7
+    },
+    {
+     "name": "Station 4",
+     "x": 1407.5,
+     "z": 2665.9
+    },
+    {
+     "name": "Station 5",
+     "x": 1414.5,
+     "z": 2667.8
+    },
+    {
+     "name": "Station 6",
+     "x": 1421.5,
+     "z": 2668.6
+    },
+    {
+     "name": "Station 7",
+     "x": 1428.5,
+     "z": 2668.6
+    },
+    {
+     "name": "The Lookout over the Lake",
+     "x": 1432.3,
+     "z": 2668.9
+    },
+    {
+     "name": "The Herb Garden",
+     "x": 1328.3,
+     "z": 2647.9
+    },
+    {
+     "name": "Beehives 1",
+     "x": 1356.3,
+     "z": 2607.9
+    },
+    {
+     "name": "Beehives 2",
+     "x": 1360.3,
+     "z": 2604.9
+    },
+    {
+     "name": "Beehives 3",
+     "x": 1364.3,
+     "z": 2601.9
+    },
+    {
+     "name": "The Brothers' Crystal Stall",
+     "x": 1376.3,
+     "z": 2661.9
+    },
+    {
+     "name": "The Terrace-Farmer's House",
+     "x": 1362.3,
+     "z": 2619.9
+    },
+    {
+     "name": "Terrace 1",
+     "x": 1380.3,
+     "z": 2603.9
+    },
+    {
+     "name": "Terrace 2",
+     "x": 1389.3,
+     "z": 2592.9
+    },
+    {
+     "name": "Terrace 3",
+     "x": 1398.3,
+     "z": 2581.9
+    },
+    {
+     "name": "Terrace 4",
+     "x": 1407.3,
+     "z": 2570.9
+    },
+    {
+     "name": "Behind the Falls",
+     "x": 1284.3,
+     "z": 2675.9
+    },
+    {
+     "name": "The Hot Spring",
+     "x": 1324.3,
+     "z": 2757.9
+    },
+    {
+     "name": "The Warm Hearth",
+     "x": 1354.3,
+     "z": 2757.9
+    }
+   ]
+  },
+  {
+   "name": "Ashfield",
+   "x": 1732.8,
+   "z": 2120.4,
+   "r": 140,
+   "spots": [
+    {
+     "name": "Ashfield Chapel",
+     "x": 1724.8,
+     "z": 2174.4
+    },
+    {
+     "name": "The Cinder Rest",
+     "x": 1766.8,
+     "z": 2144.4
+    },
+    {
+     "name": "The Emberforge",
+     "x": 1796.8,
+     "z": 2116.4
+    },
+    {
+     "name": "The Glazier's House",
+     "x": 1790.8,
+     "z": 2084.4
+    },
+    {
+     "name": "The Carpenter's House",
+     "x": 1762.8,
+     "z": 2080.4
+    },
+    {
+     "name": "The Bellfounder's House",
+     "x": 1736.8,
+     "z": 2104.4
+    },
+    {
+     "name": "The Survivor's Shelter",
+     "x": 1798.8,
+     "z": 2144.4
+    },
+    {
+     "name": "The House Going Up",
+     "x": 1820.8,
+     "z": 2094.4
+    },
+    {
+     "name": "The Builders' Crane",
+     "x": 1824.8,
+     "z": 2112.4
+    },
+    {
+     "name": "Timber Stack",
+     "x": 1812.8,
+     "z": 2076.4
+    },
+    {
+     "name": "The Saw-Pit",
+     "x": 1836.8,
+     "z": 2098.4
+    },
+    {
+     "name": "The Old Bell Tower",
+     "x": 1756.8,
+     "z": 2200.4
+    },
+    {
+     "name": "Burnt House 1",
+     "x": 1674.8,
+     "z": 2136.4
+    },
+    {
+     "name": "Burnt House 2",
+     "x": 1650.8,
+     "z": 2182.4
+    },
+    {
+     "name": "Burnt House 3",
+     "x": 1698.8,
+     "z": 2212.4
+    },
+    {
+     "name": "Burnt House 4",
+     "x": 1768.8,
+     "z": 2176.4
+    },
+    {
+     "name": "Burnt House 5",
+     "x": 1720.8,
+     "z": 2226.4
+    },
+    {
+     "name": "The Old Cooper's Ruin",
+     "x": 1658.8,
+     "z": 2160.4
+    },
+    {
+     "name": "The Cellar Door",
+     "x": 1666.8,
+     "z": 2150.4
+    },
+    {
+     "name": "Lone Chimney 1",
+     "x": 1688.8,
+     "z": 2184.4
+    },
+    {
+     "name": "Lone Chimney 2",
+     "x": 1738.8,
+     "z": 2212.4
+    },
+    {
+     "name": "Lone Chimney 3",
+     "x": 1652.8,
+     "z": 2124.4
+    },
+    {
+     "name": "The Ashen Dwelling",
+     "x": 1748.8,
+     "z": 2154.4
+    },
+    {
+     "name": "The Ash Field",
+     "x": 1742.8,
+     "z": 2042.4
+    },
+    {
+     "name": "The Barley Field",
+     "x": 1784.8,
+     "z": 2040.4
+    }
+   ]
+  },
+  {
+   "name": "Stormgate",
+   "x": 1532.2,
+   "z": 1080.7,
+   "r": 203.0,
+   "spots": [
+    {
+     "name": "The Temple Court",
+     "x": 1532.2,
+     "z": 1074.7
+    },
+    {
+     "name": "Stormgate Cathedral",
+     "x": 1532.2,
+     "z": 1094.7
+    },
+    {
+     "name": "The Pinnacle of the Temple",
+     "x": 1561.2,
+     "z": 1051.7
+    },
+    {
+     "name": "The King's Hall",
+     "x": 1532.2,
+     "z": 1142.7
+    },
+    {
+     "name": "The Market Hall",
+     "x": 1613.2,
+     "z": 984.2
+    },
+    {
+     "name": "The Gilded Gate Inn",
+     "x": 1448.6,
+     "z": 987.8
+    },
+    {
+     "name": "The North Gate",
+     "x": 1532.2,
+     "z": 1220.7
+    },
+    {
+     "name": "The East Gate",
+     "x": 1631.2,
+     "z": 1179.7
+    },
+    {
+     "name": "The Harbour Light",
+     "x": 1598.2,
+     "z": 825.7
+    },
+    {
+     "name": "The Harbourmaster's House",
+     "x": 1572.2,
+     "z": 920.7
+    },
+    {
+     "name": "The Royal Stoa",
+     "x": 1532.2,
+     "z": 1039.7
+    },
+    {
+     "name": "The Laver",
+     "x": 1532.2,
+     "z": 1054.7
+    },
+    {
+     "name": "Lord Edmund's House",
+     "x": 1553.9,
+     "z": 1134.5
+    },
+    {
+     "name": "Lady Abigail's House",
+     "x": 1503.2,
+     "z": 1130.9
+    },
+    {
+     "name": "The Chancellor's House",
+     "x": 1482.0,
+     "z": 1109.7
+    },
+    {
+     "name": "Lord Hal's House",
+     "x": 1589.3,
+     "z": 1070.6
+    },
+    {
+     "name": "The Admiral's House",
+     "x": 1579.7,
+     "z": 1047.4
+    },
+    {
+     "name": "The Steward's House",
+     "x": 1474.2,
+     "z": 1080.7
+    },
+    {
+     "name": "The Royal Mausoleum",
+     "x": 1532.2,
+     "z": 1016.7
+    },
+    {
+     "name": "The King's Balcony",
+     "x": 1532.2,
+     "z": 993.7
+    },
+    {
+     "name": "The Garden of Graves",
+     "x": 1504.3,
+     "z": 1020.9
+    },
+    {
+     "name": "The Garden of the Kings' Dead",
+     "x": 1560.1,
+     "z": 1020.9
+    },
+    {
+     "name": "The Royal Gardens",
+     "x": 1485.5,
+     "z": 1034.0
+    },
+    {
+     "name": "The Queen's Garden",
+     "x": 1597.6,
+     "z": 1089.9
+    },
+    {
+     "name": "The Royal Guardhouse",
+     "x": 1574.6,
+     "z": 1120.3
+    },
+    {
+     "name": "The Fountain of the Ten",
+     "x": 1532.2,
+     "z": 968.7
+    },
+    {
+     "name": "The West Colonnade",
+     "x": 1482.3,
+     "z": 973.8
+    },
+    {
+     "name": "The East Colonnade",
+     "x": 1582.1,
+     "z": 973.8
+    },
+    {
+     "name": "King Karl's Father",
+     "x": 1532.2,
+     "z": 984.7
+    },
+    {
+     "name": "The Guard Barracks",
+     "x": 1654.5,
+     "z": 1054.7
+    },
+    {
+     "name": "The Training Yard",
+     "x": 1626.2,
+     "z": 1046.5
+    },
+    {
+     "name": "The Guildhall",
+     "x": 1414.7,
+     "z": 1038.0
+    },
+    {
+     "name": "The Royal Arch",
+     "x": 1623.4,
+     "z": 1099.0
+    },
+    {
+     "name": "The Royal Stables",
+     "x": 1575.3,
+     "z": 1199.1
+    },
+    {
+     "name": "The Scribe's House",
+     "x": 1618.8,
+     "z": 1130.7
+    },
+    {
+     "name": "The Baker's House",
+     "x": 1640.5,
+     "z": 1143.2
+    },
+    {
+     "name": "The Guildmaster's House",
+     "x": 1631.7,
+     "z": 1091.2
+    },
+    {
+     "name": "The Fishwife's House",
+     "x": 1656.5,
+     "z": 1093.8
+    },
+    {
+     "name": "The Mason's House",
+     "x": 1432.8,
+     "z": 1070.2
+    },
+    {
+     "name": "The Pilgrim's House",
+     "x": 1407.9,
+     "z": 1067.6
+    },
+    {
+     "name": "The Retired Guard's House",
+     "x": 1432.8,
+     "z": 1091.2
+    },
+    {
+     "name": "The Weaver's House",
+     "x": 1407.9,
+     "z": 1093.8
+    },
+    {
+     "name": "The Cooper's House",
+     "x": 1437.1,
+     "z": 1111.6
+    },
+    {
+     "name": "The Young Mother's House",
+     "x": 1413.3,
+     "z": 1119.3
+    },
+    {
+     "name": "The Clerk's House",
+     "x": 1445.6,
+     "z": 1130.7
+    },
+    {
+     "name": "The Grandfather's House",
+     "x": 1424.0,
+     "z": 1143.2
+    },
+    {
+     "name": "The Herbalist's House",
+     "x": 1439.3,
+     "z": 1164.3
+    },
+    {
+     "name": "The Fletcher's House",
+     "x": 1473.4,
+     "z": 1161.6
+    },
+    {
+     "name": "The Tutor's House",
+     "x": 1458.7,
+     "z": 1181.8
+    },
+    {
+     "name": "The Shipwright's House",
+     "x": 1491.5,
+     "z": 1172.0
+    },
+    {
+     "name": "The Widow's House",
+     "x": 1481.4,
+     "z": 1194.9
+    },
+    {
+     "name": "The Apprentice's House",
+     "x": 1511.4,
+     "z": 1178.5
+    },
+    {
+     "name": "The Spice Merchant's House",
+     "x": 1506.2,
+     "z": 1203.0
+    },
+    {
+     "name": "The Royal Quay",
+     "x": 1532.2,
+     "z": 901.7
+    },
+    {
+     "name": "The West Mole",
+     "x": 1476.2,
+     "z": 861.7
+    },
+    {
+     "name": "The East Mole",
+     "x": 1598.2,
+     "z": 861.7
+    },
+    {
+     "name": "The Envoys' Pier",
+     "x": 1504.2,
+     "z": 879.7
+    },
+    {
+     "name": "The Seraph",
+     "x": 1546.2,
+     "z": 887.7
+    },
+    {
+     "name": "The Gull",
+     "x": 1572.2,
+     "z": 887.7
+    },
+    {
+     "name": "The Constance",
+     "x": 1544.2,
+     "z": 871.7
+    },
+    {
+     "name": "The Shield of Hearthvale",
+     "x": 1574.2,
+     "z": 869.7
+    },
+    {
+     "name": "A Ship from Over the Sea",
+     "x": 1496.2,
+     "z": 867.7
+    },
+    {
+     "name": "The Shipwrights' Slip",
+     "x": 1584.2,
+     "z": 899.7
+    },
+    {
+     "name": "The Customs House",
+     "x": 1506.2,
+     "z": 916.7
+    },
+    {
+     "name": "Warehouse 1",
+     "x": 1554.2,
+     "z": 915.7
+    },
+    {
+     "name": "Warehouse 2",
+     "x": 1482.2,
+     "z": 920.7
+    }
+   ]
+  },
+  {
+   "name": "Shadowmere",
+   "x": 1919.8,
+   "z": 1454.6,
+   "r": 140,
+   "spots": [
+    {
+     "name": "Shadowmere Chapel",
+     "x": 1893.8,
+     "z": 1462.6
+    },
+    {
+     "name": "The Knights' Hall",
+     "x": 1949.8,
+     "z": 1456.6
+    },
+    {
+     "name": "The Knights' Tomb",
+     "x": 1941.8,
+     "z": 1606.6
+    },
+    {
+     "name": "The Watch Tower",
+     "x": 1967.8,
+     "z": 1470.6
+    },
+    {
+     "name": "The Mistmarket",
+     "x": 1915.8,
+     "z": 1530.6
+    },
+    {
+     "name": "The Lantern Rest",
+     "x": 1883.8,
+     "z": 1510.6
+    },
+    {
+     "name": "The Shrouded Hut",
+     "x": 1862.8,
+     "z": 1595.5
+    },
+    {
+     "name": "The Watcher's Cabin",
+     "x": 1889.5,
+     "z": 1575.9
+    },
+    {
+     "name": "The Eel-Fisher's House",
+     "x": 1907.9,
+     "z": 1567.9
+    },
+    {
+     "name": "The Reed-Cutter's House",
+     "x": 1923.6,
+     "z": 1564.0
+    },
+    {
+     "name": "The Boardwalk 1",
+     "x": 1931.3,
+     "z": 1555.9
+    },
+    {
+     "name": "The Boardwalk 2",
+     "x": 1926.0,
+     "z": 1556.8
+    },
+    {
+     "name": "The Boardwalk 3",
+     "x": 1920.7,
+     "z": 1558.0
+    },
+    {
+     "name": "The Boardwalk 4",
+     "x": 1915.2,
+     "z": 1559.4
+    },
+    {
+     "name": "The Boardwalk 5",
+     "x": 1909.5,
+     "z": 1561.3
+    },
+    {
+     "name": "The Boardwalk 6",
+     "x": 1903.5,
+     "z": 1563.6
+    },
+    {
+     "name": "The Boardwalk 7",
+     "x": 1897.0,
+     "z": 1566.5
+    },
+    {
+     "name": "The Boardwalk 8",
+     "x": 1890.0,
+     "z": 1569.8
+    },
+    {
+     "name": "The Boardwalk 9",
+     "x": 1881.9,
+     "z": 1574.5
+    },
+    {
+     "name": "The Boardwalk 10",
+     "x": 1871.4,
+     "z": 1583.5
+    },
+    {
+     "name": "The Boardwalk 11",
+     "x": 1856.1,
+     "z": 1600.2
+    },
+    {
+     "name": "The Jetty",
+     "x": 1935.5,
+     "z": 1572.1
+    },
+    {
+     "name": "Asa's Punt",
+     "x": 1941.8,
+     "z": 1592.3
+    },
+    {
+     "name": "The Knights' Isle",
+     "x": 1941.8,
+     "z": 1604.6
+    }
+   ]
+  },
+  {
+   "name": "Hellgate",
+   "x": 1843.4,
+   "z": 2712.8,
+   "r": 140,
+   "spots": [
+    {
+     "name": "The Cistern by the Great Gate",
+     "x": 1815.2,
+     "z": 2633.7
+    },
+    {
+     "name": "The Ruined Gatehouse Lodge",
+     "x": 1731.9,
+     "z": 2724.3
+    },
+    {
+     "name": "The Hall of Records",
+     "x": 1783.7,
+     "z": 2746.8
+    },
+    {
+     "name": "The Kings' Tombs",
+     "x": 1857.5,
+     "z": 2758.0
+    },
+    {
+     "name": "The Throne Hall",
+     "x": 1921.9,
+     "z": 2791.3
+    },
+    {
+     "name": "The Desecrated Cathedral",
+     "x": 1910.7,
+     "z": 2756.2
+    },
+    {
+     "name": "A Fallen King (east 1)",
+     "x": 1781.8,
+     "z": 2636.3
+    },
+    {
+     "name": "A Fallen King (west 1)",
+     "x": 1766.9,
+     "z": 2651.2
+    },
+    {
+     "name": "Causeway Brazier 1",
+     "x": 1762.6,
+     "z": 2650.8
+    },
+    {
+     "name": "Causeway Brazier 2",
+     "x": 1781.4,
+     "z": 2632.0
+    },
+    {
+     "name": "A Fallen King (east 2)",
+     "x": 1786.4,
+     "z": 2641.5
+    },
+    {
+     "name": "A Fallen King (west 2)",
+     "x": 1772.1,
+     "z": 2655.8
+    },
+    {
+     "name": "Causeway Brazier 3",
+     "x": 1767.9,
+     "z": 2655.4
+    },
+    {
+     "name": "Causeway Brazier 4",
+     "x": 1786.0,
+     "z": 2637.3
+    },
+    {
+     "name": "A Fallen King (east 3)",
+     "x": 1791.1,
+     "z": 2646.7
+    },
+    {
+     "name": "A Fallen King (west 3)",
+     "x": 1777.3,
+     "z": 2660.5
+    },
+    {
+     "name": "Causeway Brazier 5",
+     "x": 1773.2,
+     "z": 2659.9
+    },
+    {
+     "name": "Causeway Brazier 6",
+     "x": 1790.5,
+     "z": 2642.6
+    },
+    {
+     "name": "A Fallen King (east 4)",
+     "x": 1795.7,
+     "z": 2652.0
+    },
+    {
+     "name": "A Fallen King (west 4)",
+     "x": 1782.6,
+     "z": 2665.1
+    },
+    {
+     "name": "Causeway Brazier 7",
+     "x": 1778.5,
+     "z": 2664.5
+    },
+    {
+     "name": "Causeway Brazier 8",
+     "x": 1795.1,
+     "z": 2647.9
+    },
+    {
+     "name": "The West Camp",
+     "x": 1745.3,
+     "z": 2703.7
+    },
+    {
+     "name": "The West Camp Cookfire",
+     "x": 1736.0,
+     "z": 2709.7
+    },
+    {
+     "name": "The Far West Camp",
+     "x": 1730.6,
+     "z": 2754.6
+    },
+    {
+     "name": "The Far West Camp Cookfire",
+     "x": 1723.6,
+     "z": 2763.2
+    },
+    {
+     "name": "The East Camp",
+     "x": 1840.1,
+     "z": 2613.5
+    },
+    {
+     "name": "The East Camp Cookfire",
+     "x": 1829.4,
+     "z": 2610.9
+    },
+    {
+     "name": "Ash-Mary's Rag-Market 1",
+     "x": 1766.3,
+     "z": 2684.2
+    },
+    {
+     "name": "Ash-Mary's Rag-Market 2",
+     "x": 1760.7,
+     "z": 2693.7
+    },
+    {
+     "name": "Ash-Mary's Rag-Market 3",
+     "x": 1755.7,
+     "z": 2703.6
+    },
+    {
+     "name": "The Pilgrims' Hospice",
+     "x": 1914.8,
+     "z": 2600.0
+    },
+    {
+     "name": "Captain Joab's Watch",
+     "x": 1809.6,
+     "z": 2618.9
+    },
+    {
+     "name": "An Old Outer House 1",
+     "x": 1872.4,
+     "z": 2595.5
+    },
+    {
+     "name": "An Old Outer House 2",
+     "x": 1726.1,
+     "z": 2741.8
+    },
+    {
+     "name": "A House of First Circle 1",
+     "x": 1917.1,
+     "z": 2630.3
+    },
+    {
+     "name": "A House of First Circle 2",
+     "x": 1887.8,
+     "z": 2629.8
+    },
+    {
+     "name": "A House of First Circle 3",
+     "x": 1859.0,
+     "z": 2635.3
+    },
+    {
+     "name": "A House of First Circle 4",
+     "x": 1832.0,
+     "z": 2646.8
+    },
+    {
+     "name": "A House of First Circle 5",
+     "x": 1767.5,
+     "z": 2723.7
+    },
+    {
+     "name": "A House of First Circle 6",
+     "x": 1760.9,
+     "z": 2752.3
+    },
+    {
+     "name": "A House of First Circle 7",
+     "x": 1760.4,
+     "z": 2781.6
+    },
+    {
+     "name": "The Pilgrims' Ossuary",
+     "x": 1787.5,
+     "z": 2687.7
+    },
+    {
+     "name": "The Old Barracks",
+     "x": 1877.4,
+     "z": 2653.1
+    },
+    {
+     "name": "A House of Second Circle 1",
+     "x": 1914.5,
+     "z": 2651.1
+    },
+    {
+     "name": "A House of Second Circle 2",
+     "x": 1845.9,
+     "z": 2663.2
+    },
+    {
+     "name": "A House of Second Circle 3",
+     "x": 1793.8,
+     "z": 2715.3
+    },
+    {
+     "name": "A House of Second Circle 4",
+     "x": 1781.7,
+     "z": 2783.9
+    },
+    {
+     "name": "The Undercroft of the Kings",
+     "x": 1808.9,
+     "z": 2726.9
+    },
+    {
+     "name": "The Deep Archive",
+     "x": 1857.5,
+     "z": 2678.3
+    },
+    {
+     "name": "A House of Third Circle 1",
+     "x": 1908.7,
+     "z": 2669.6
+    },
+    {
+     "name": "A House of Third Circle 2",
+     "x": 1884.3,
+     "z": 2670.5
+    },
+    {
+     "name": "A House of Third Circle 3",
+     "x": 1801.1,
+     "z": 2753.7
+    },
+    {
+     "name": "A House of Third Circle 4",
+     "x": 1800.2,
+     "z": 2778.1
+    },
+    {
+     "name": "The West Bastion",
+     "x": 1818.0,
+     "z": 2767.9
+    },
+    {
+     "name": "The East Bastion",
+     "x": 1898.5,
+     "z": 2687.4
+    },
+    {
+     "name": "A House of Fourth Circle 1",
+     "x": 1873.2,
+     "z": 2691.7
+    },
+    {
+     "name": "A House of Fourth Circle 2",
+     "x": 1855.2,
+     "z": 2700.5
+    },
+    {
+     "name": "A House of Fourth Circle 3",
+     "x": 1831.1,
+     "z": 2724.6
+    },
+    {
+     "name": "A House of Fourth Circle 4",
+     "x": 1822.3,
+     "z": 2742.6
+    },
+    {
+     "name": "A Great House of Fifth Circle 1",
+     "x": 1903.3,
+     "z": 2705.3
+    },
+    {
+     "name": "A Great House of Fifth Circle 2",
+     "x": 1883.4,
+     "z": 2707.4
+    },
+    {
+     "name": "A Great House of Fifth Circle 3",
+     "x": 1838.0,
+     "z": 2752.8
+    },
+    {
+     "name": "A Great House of Fifth Circle 4",
+     "x": 1835.9,
+     "z": 2772.7
+    },
+    {
+     "name": "A House of Sixth Circle 1",
+     "x": 1900.8,
+     "z": 2723.2
+    },
+    {
+     "name": "A House of Sixth Circle 2",
+     "x": 1886.5,
+     "z": 2725.2
+    },
+    {
+     "name": "The Court of the Fallen Kings",
+     "x": 1886.4,
+     "z": 2781.2
+    },
+    {
+     "name": "Forecourt Brazier 1",
+     "x": 1906.4,
+     "z": 2790.4
+    },
+    {
+     "name": "Forecourt Brazier 2",
+     "x": 1911.3,
+     "z": 2788.2
+    },
+    {
+     "name": "Forecourt Brazier 3",
+     "x": 1918.8,
+     "z": 2780.7
+    },
+    {
+     "name": "Forecourt Brazier 4",
+     "x": 1921.0,
+     "z": 2775.8
+    }
+   ]
+  },
+  {
+   "name": "Highmeadow",
+   "x": 373.9,
+   "z": 2884.2,
+   "r": 140,
+   "spots": []
+  }
+ ]
+}

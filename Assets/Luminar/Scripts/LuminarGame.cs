@@ -135,7 +135,7 @@ public sealed class LuminarGame : MonoBehaviour
             Vector3 at = spotAt.Value; var land = Terrain.activeTerrain; if (land != null) at.y = land.SampleHeight(at) + land.transform.position.y + 0.1f; Place(knight, at, spotYaw);
             LuminarJournal.Toast($"Chapter {LuminarChapters.Now}: {LuminarStory.CurrentTitle}" + (LuminarSkills.Points(knight) > 0 ? $".  You have {LuminarSkills.Points(knight)} skill points to spend (I, then Skills)." : "."));
         }
-        spotAt = null;
+        spotAt = null; if (upAt != null) { if (knight != null) Place(knight, upAt.Value + Vector3.up * 0.1f, upYaw); upAt = null; }
         if (begun) { LuminarStory.SetFlag("start:mill"); LuminarIntro.Play(() => LuminarJournal.Toast("You wake at your grandfather Tobias's house in Hearthvale.")); }
         else LuminarIntro.Lift();
         // the sanctum is fought at the strength of a knight who cleared its maze (the maze isn't built yet)
@@ -181,12 +181,23 @@ public sealed class LuminarGame : MonoBehaviour
         if (!Application.CanStreamedLevelBeLoaded(To(scene))) { Notify($"The scene “{scene}” isn't in File > Build Profiles yet. Run menu 6 again (it adds it)."); return; }
         pending = Capture(includePosition: Here != scene);
         Save(pending);
-        arriveScene = scene; arriveAt = arriveAtObject;
+        arriveScene = scene; arriveAt = arriveAtObject; cameIn = scene; cameBy = arriveAtObject; if (restedIn != scene) restedIn = null;
         SceneManager.LoadScene(To(scene));
     }
 
+    // he fell down here: the same place again, with all he's found and done, whole; where he last rested in it, or at the way he came in
+    string cameIn, cameBy, restedIn; Vector3 restedAt; float restedYaw;
+    public void Rested(LuminarKnight k) { if (k == null || k.chapel != null) return; restedIn = Here; restedAt = k.transform.position; restedYaw = k.transform.eulerAngles.y; }
+    public void Again()
+    {
+        var d = Capture(false); d.hp = -1; pending = d; back = false; if (restedIn == Here) { upAt = restedAt; upYaw = restedYaw; } else if (cameIn == Here && !string.IsNullOrEmpty(cameBy)) { arriveScene = Here; arriveAt = cameBy; }
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
+    Vector3? upAt; float upYaw;
+    public static bool HasSaved => Current != null && Current.HasSave;
+
     // ---------- save and load ----------
-    public void Save() => Save(Capture(true));
+    public void Save() { var k = LuminarKnight.Main; if (k != null && k.Health != null && !k.Health.Alive) return; Save(Capture(true)); }   // (never as he lies there)
 
     void Save(SaveData d)
     {

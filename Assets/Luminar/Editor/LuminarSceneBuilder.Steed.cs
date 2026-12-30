@@ -85,14 +85,14 @@ public static partial class LuminarSceneBuilder
         var sitNames = new HashSet<string> { "Bench Seat", "Chair Seat", "Settle", "Pew Seat", "Stool", "Bench" };
         var lieNames = new HashSet<string> { "Bed Frame", "Bed" };
         int seats = 0, beds = 0;
-        foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
+        foreach (Transform r in root.GetComponentsInChildren<Transform>(true))   // (by the piece, not by what draws it: a painted one is drawn by its house)
         {
-            string n = r.gameObject.name;
+            string n = r.name;
             bool sit = sitNames.Contains(n), lie = lieNames.Contains(n);
-            if (!sit && !lie) continue;
-            Bounds b = r.bounds;
+            if (!sit && !lie) continue; if (lie && r.parent != null && (r.parent.name.Contains("Garden") || r.parent.name.Contains("Peas"))) continue;   // (a bed of peas isn't for lying in)
+            var drawn = r.GetComponent<Renderer>(); Bounds b; if (drawn != null && r.GetComponent<MeshFilter>() != null) b = drawn.bounds; else { if (r.GetComponent<Collider>() == null && r.lossyScale == Vector3.one) continue; Vector3 z = r.lossyScale, x9 = r.right * z.x, y9 = r.up * z.y, z9 = r.forward * z.z; b = new Bounds(r.position, new Vector3(Mathf.Abs(x9.x) + Mathf.Abs(y9.x) + Mathf.Abs(z9.x), Mathf.Abs(x9.y) + Mathf.Abs(y9.y) + Mathf.Abs(z9.y), Mathf.Abs(x9.z) + Mathf.Abs(y9.z) + Mathf.Abs(z9.z))); }
             // a long bench or a pew has a place to sit every little way along it
-            Vector3 size = r.transform.lossyScale; int places = sit && size.x > 1.9f ? Mathf.Clamp(Mathf.FloorToInt(size.x / 0.85f), 2, 6) : 1; for (int k = 0; k < places; k++) {
+            Vector3 size = r.lossyScale; int places = sit && size.x > 1.9f ? Mathf.Clamp(Mathf.FloorToInt(size.x / 0.85f), 2, 6) : 1; for (int k = 0; k < places; k++) {
             var go = new GameObject(lie ? "Lie Here" : "Sit Here");
             go.transform.SetParent(r.transform.parent, true);
             go.transform.position = new Vector3(b.center.x, b.max.y + (lie ? 0.08f : 0.02f), b.center.z) + r.transform.right * (places == 1 ? 0f : ((k + 0.5f) / places - 0.5f) * (size.x - 0.2f));

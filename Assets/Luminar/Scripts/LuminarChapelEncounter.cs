@@ -132,7 +132,7 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
         {
             stage = Stage.Defeat;
             Paint(false);
-            Status = "Knight down. Stop and restart Play Mode.";
+            Status = "";
             return;
         }
         if (interaction.ControlsLocked) return;

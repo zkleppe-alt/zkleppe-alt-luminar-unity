@@ -205,7 +205,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
             actor.Say(label, lines != null && lines.Length > 0 ? lines : new[] { night ? "You sleep through the night and wake to the river and the bread from Martha's." : "You rest a while by the window over the river." });
             LuminarJournal.Toast("Rested: health restored.");
             if (!string.IsNullOrEmpty(setFlag)) LuminarStory.SetFlag(setFlag);
-            if (LuminarGame.Current != null) LuminarGame.Current.Save();
+            if (LuminarGame.Current != null) { LuminarGame.Current.Rested(knight); LuminarGame.Current.Save(); }
             return;
         }
         if (action == ActionKind.General) { chapel.OpenTrial(actor); return; }
