@@ -9,7 +9,7 @@ using UnityEngine;
 public sealed class LuminarNear : MonoBehaviour
 {
     public float reach = 1f;            // draw further (2) or nearer (0.6)
-    public const int Newest = 2; public int built;   // which making of the builder this world came from: put Newest up by one when a change needs the worlds built again
+    public const int Newest = 3; public int built;   // which making of the builder this world came from: put Newest up by one when a change needs the worlds built again
     public int drawn, asleep;           // to look at in the Inspector while playing
     sealed class Seen { public Renderer r; public Vector3 at; public float far; public bool still, off; }
     sealed class Living { public Transform t; public Behaviour[] parts; public Renderer[] skin; public float far; public bool off; }
@@ -22,9 +22,9 @@ public sealed class LuminarNear : MonoBehaviour
         var roots = new HashSet<Transform>(); void Add(Component c) { if (c != null && c.GetComponentInParent<LuminarKnight>() == null) roots.Add(c.transform); }
         foreach (var f in FindObjectsByType<LuminarFolk>(FindObjectsSortMode.None)) Add(f); foreach (var f in FindObjectsByType<LuminarRig>(FindObjectsSortMode.None)) Add(f); foreach (var f in FindObjectsByType<LuminarClaw>(FindObjectsSortMode.None)) Add(f); foreach (var f in FindObjectsByType<LuminarSheep>(FindObjectsSortMode.None)) Add(f);
         foreach (var t in roots)
-        {
+        {   // (a script that has gone missing from someone comes back as nothing: that mustn't stop the rest)
             bool under = false; for (var p = t.parent; p != null && !under; p = p.parent) under = roots.Contains(p); if (under) continue;   // one entry for each body, the outermost
-            var parts = new List<Behaviour>(); bool foe = false; foreach (var b in t.GetComponentsInChildren<Behaviour>(true)) if (b.enabled && (b is LuminarFolk || b is LuminarRig || b is LuminarBody || b is LuminarSuit || b is LuminarSurcoat || b is LuminarClaw || b is LuminarFoe || b is LuminarSheep || b is Animator)) { parts.Add(b); foe |= b is LuminarClaw; }
+            var parts = new List<Behaviour>(); bool foe = false; foreach (var b in t.GetComponentsInChildren<Behaviour>(true)) if (b != null && b.enabled && (b is LuminarFolk || b is LuminarRig || b is LuminarBody || b is LuminarSuit || b is LuminarSurcoat || b is LuminarClaw || b is LuminarFoe || b is LuminarSheep || b is Animator)) { parts.Add(b); foe |= b is LuminarClaw; }
             var skin = t.GetComponentsInChildren<Renderer>(true); foreach (var r in skin) mine.Add(r); living.Add(new Living { t = t, parts = parts.ToArray(), skin = System.Array.FindAll(skin, r => !r.forceRenderingOff), far = foe ? 130f : 85f });
         }
         foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
