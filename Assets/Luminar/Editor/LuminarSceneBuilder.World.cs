@@ -231,7 +231,7 @@ public static partial class LuminarSceneBuilder
                 tex = new Texture2D(32, 32, TextureFormat.RGBA32, true) { name = "Ground " + wl.name };
                 var rand = new System.Random(l * 97 + 13);
                 var px = new Color[32 * 32];
-                for (int i = 0; i < px.Length; i++) { float j = 0.94f + 0.12f * (float)rand.NextDouble(); px[i] = new Color(c.r * j, c.g * j, c.b * j, 1); }
+                for (int i = 0; i < px.Length; i++) { float j = 0.94f + 0.12f * (float)rand.NextDouble(); px[i] = new Color(c.r * j, c.g * j, c.b * j, 0); }   // no shine: the land takes its gloss from here
                 tex.SetPixels(px); tex.Apply();
                 AssetDatabase.CreateAsset(tex, texPath);
             }

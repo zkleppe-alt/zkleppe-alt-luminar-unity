@@ -35,7 +35,18 @@ public static class LuminarLightView
 {
     const string Key = "luminar.sceneview.whole", Item = "Luminar/Scene window: see the whole realm"; const float Far = 350f;
     static bool Whole { get => EditorPrefs.GetBool(Key, false); set => EditorPrefs.SetBool(Key, value); }
-    static LuminarLightView() { EditorSceneManager.sceneOpened += (s, m) => Apply(); EditorApplication.delayCall += Apply; EditorApplication.playModeStateChanged += Hold; }
+    // Play starts from the scene as it's saved, afresh, each time. Unity can be set to skip that to start sooner, but then "nothing yet" in the scripts comes back as "an empty list"
+    // (the knight lost his legs to it, and the talk its words), and what was left from the last play stays about
+    static void Afresh() { if (!EditorSettings.enterPlayModeOptionsEnabled) return; EditorSettings.enterPlayModeOptionsEnabled = false; EditorSettings.enterPlayModeOptions = EnterPlayModeOptions.None; Debug.Log("[Luminar] Play now starts afresh each time (Project Settings > Editor > Enter Play Mode)."); }
+    // ground painted before the land's shine was put right
+    static void Dull(Terrain land)
+    {
+        if (land == null || land.terrainData == null) return; foreach (var l in land.terrainData.terrainLayers)
+        {
+            var t = l != null ? l.diffuseTexture as Texture2D : null; if (t == null || !t.isReadable || !t.name.StartsWith("Ground ")) continue; var px = t.GetPixels32(); if (px.Length == 0 || px[0].a == 0) continue; for (int i = 0; i < px.Length; i++) px[i].a = 0; t.SetPixels32(px); t.Apply(true); EditorUtility.SetDirty(t); AssetDatabase.SaveAssetIfDirty(t); land.terrainData.SetBaseMapDirty();
+        }
+    }
+    static LuminarLightView() { EditorApplication.delayCall += Afresh; EditorSceneManager.sceneOpened += (s, m) => Apply(); EditorApplication.delayCall += Apply; EditorApplication.playModeStateChanged += Hold; }
     // new scripts that arrive while the game is playing wait until it stops: swapping them in half way loses track of the story, the save and the talk on screen
     static bool held;
     static void Hold(PlayModeStateChange to)
@@ -50,6 +61,6 @@ public static class LuminarLightView
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) return; string at = SceneManager.GetActiveScene().name; bool world = at == LuminarGame.World || at == LuminarGame.QuickWorld, near = world && !Whole;
         foreach (object o in SceneView.sceneViews) if (o is SceneView v) { var c = v.cameraSettings; if (near) { c.dynamicClip = false; c.nearClip = 0.1f; c.farClip = Far; } else if (!c.dynamicClip && Mathf.Approximately(c.farClip, Far)) c.dynamicClip = true; v.Repaint(); }
-        var land = world ? Terrain.activeTerrain : null; if (land != null) { land.treeDistance = near ? 200f : 900f; land.heightmapPixelError = near ? 20f : 7f; land.basemapDistance = near ? 80f : 500f; }   // how the window draws it; play sets its own (LuminarSmoothness)
+        var land = world ? Terrain.activeTerrain : null; Dull(land); if (land != null) { land.treeDistance = near ? 200f : 900f; land.heightmapPixelError = near ? 20f : 7f; land.basemapDistance = near ? 80f : 500f; }   // how the window draws it; play sets its own (LuminarSmoothness)
     }
 }

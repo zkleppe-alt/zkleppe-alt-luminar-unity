@@ -34,17 +34,17 @@ public sealed class LuminarSmoothness : MonoBehaviour
     public static float View => Current == null || Levels[Now].view <= 0f ? 1e6f : Levels[Now].view;
     public static int Turn { get; private set; }   // goes up each time the level changes
 
-    int ceiling = Ceiling, frames, good; float time, settle, fps; bool showAlways;
+    int ceiling = Ceiling, frames, good; float time, settle, fps; bool showAlways; LuminarSpeedReport report; float step0;
     // as they were
     UniversalRenderPipelineAsset urp; float scale0, shadow0, lod0; int casc0, msaa0, rate0, sync0; bool hdr0; readonly List<ScriptableRendererFeature> resting = new List<ScriptableRendererFeature>();
     Camera cam; float far0, fogA0, fogB0; bool post0, world; Light sun; LightShadows sun0; Terrain land;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void Make() { if (Current != null) return; Now = Start0; Turn = 0; var go = new GameObject("Smoothness"); DontDestroyOnLoad(go); go.AddComponent<LuminarSmoothness>(); }
+    static void Make() { if (Current != null) return; Now = Start0; Turn = 0; var go = new GameObject("Smoothness"); DontDestroyOnLoad(go); go.AddComponent<LuminarSmoothness>().report = go.AddComponent<LuminarSpeedReport>(); }
 
     void Awake()
     {
-        Current = this; urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset; lod0 = QualitySettings.lodBias; rate0 = Application.targetFrameRate; sync0 = QualitySettings.vSyncCount;
+        Current = this; urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset; lod0 = QualitySettings.lodBias; rate0 = Application.targetFrameRate; sync0 = QualitySettings.vSyncCount; step0 = Time.maximumDeltaTime;
         if (urp != null) { scale0 = urp.renderScale; shadow0 = urp.shadowDistance; casc0 = urp.shadowCascadeCount; msaa0 = urp.msaaSampleCount; hdr0 = urp.supportsHDR; }
         SceneManager.sceneLoaded += Entered; Now = Choice < 0 ? Start0 : Choice;
     }
@@ -69,6 +69,7 @@ public sealed class LuminarSmoothness : MonoBehaviour
             urp.renderScale = full ? scale0 : Mathf.Min(scale0, l.scale); urp.shadowDistance = full ? shadow0 : l.shadows <= 0f ? 1f : Mathf.Min(shadow0, l.shadows); urp.shadowCascadeCount = full ? casc0 : Mathf.Min(casc0, Now <= 2 ? 1 : 2); urp.msaaSampleCount = full ? msaa0 : Mathf.Min(msaa0, Now <= 2 ? 1 : 2); urp.supportsHDR = hdr0 && !light; Rest(Now <= 2);
         }
         QualitySettings.lodBias = full ? lod0 : Mathf.Min(lod0, l.detail); if (full) { Application.targetFrameRate = rate0; QualitySettings.vSyncCount = sync0; } else { QualitySettings.vSyncCount = 0; Application.targetFrameRate = 60; }   // sixty is plenty, and it keeps the computer cool
+        Time.maximumDeltaTime = full ? step0 : Mathf.Min(step0, 0.1f);   // when a frame is slow, no more than five steps of physics in the next, or each slow frame makes the next one slower
         if (sun != null) sun.shadows = full || Now == 3 ? sun0 : l.shadows <= 0f ? LightShadows.None : sun0 == LightShadows.None ? sun0 : LightShadows.Hard;
         if (cam != null) cam.GetUniversalAdditionalCameraData().renderPostProcessing = post0 && !light;
         if (!world) return;
@@ -89,7 +90,7 @@ public sealed class LuminarSmoothness : MonoBehaviour
     void PutBack()
     {
         if (urp != null) { Rest(false); urp.renderScale = scale0; urp.shadowDistance = shadow0; urp.shadowCascadeCount = casc0; urp.msaaSampleCount = msaa0; urp.supportsHDR = hdr0; }
-        QualitySettings.lodBias = lod0; QualitySettings.vSyncCount = sync0; Application.targetFrameRate = rate0;
+        QualitySettings.lodBias = lod0; QualitySettings.vSyncCount = sync0; Application.targetFrameRate = rate0; Time.maximumDeltaTime = step0;
     }
 
     void Update()
@@ -97,7 +98,7 @@ public sealed class LuminarSmoothness : MonoBehaviour
         var k = Keyboard.current; if (k != null && k.f8Key.wasPressedThisFrame) { if (k.shiftKey.isPressed) showAlways = !showAlways; else { Choice = Choice >= Levels.Length - 1 ? -1 : Choice + 1; shown = Time.unscaledTime + 4f; } }
         Haze(); float dt = Time.unscaledDeltaTime; if (dt > 1.5f || !Application.isFocused || LuminarMenu.IsOpen) { frames = 0; time = 0f; return; }   // a hitch while something loads isn't slowness
         if (settle > 0f) { settle -= dt; frames = 0; time = 0f; return; }
-        frames++; time += dt; if (time < 2f) return; fps = frames / time; frames = 0; time = 0f; if (Choice >= 0) return;
+        frames++; time += dt; if (time < 2f) return; fps = frames / time; frames = 0; time = 0f; if (fps < 20f && Now == 0 && report != null) report.Once(); if (Choice >= 0) return;
         if (fps < Slow) { good = 0; if (Now > 0) { ceiling = Mathf.Min(ceiling, Now - 1); settle = 3f; Set(Now - 1); } }   // what was too much once isn't tried again in this place
         else if (fps > Quick && Now < ceiling) { if (++good >= 4) { good = 0; settle = 3f; Set(Now + 1); } } else good = 0;
     }
@@ -106,6 +107,6 @@ public sealed class LuminarSmoothness : MonoBehaviour
     void OnGUI()
     {
         if (!(Application.isEditor || showAlways) && Time.unscaledTime > shown) return; if (LuminarMenu.IsOpen) return; if (style == null) { style = new GUIStyle(GUI.skin.label) { fontSize = 13 }; style.normal.textColor = new Color(1f, 1f, 1f, 0.75f); }
-        GUI.Label(new Rect(12, Screen.height - 26, 620, 22), $"{(fps > 0f ? Mathf.RoundToInt(fps) + " frames a second" : "measuring")} · drawing: {ChoiceName(Choice)}{(Choice < 0 ? $" ({Levels[Now].name})" : "")} · F8 to change", style);
+        GUI.Label(new Rect(12, Screen.height - 26, 620, 22), $"{(fps > 0f ? Mathf.RoundToInt(fps) + " frames a second" : "measuring")} · drawing: {ChoiceName(Choice)}{(Choice < 0 ? $" ({Levels[Now].name})" : "")} · F8 to change · F7 speed report", style);
     }
 }

@@ -496,7 +496,7 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
     // drags you to its eye. As it loses, the water takes the stones, one by one, until one is left.
     enum TMove { None, Trident, Sink, Wave, Pool }
     TMove tmove; bool sunk; int lungesLeft; Vector3 mark, swimTo; float swimAng, waveRun, waveLen, poolTick, hidY; string tstate = "";
-    float tideStart = -1f; bool[] stoneSunk; float[] stoneY;
+    float tideStart = -1f; [System.NonSerialized] bool[] stoneSunk; float[] stoneY;
 
     bool OnStone()
     {
@@ -952,7 +952,7 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
     enum FMove { None, Claws, Breath, Rain }
     FMove fmove; string fstate = ""; bool airborne; int runsLeft; float fAlt, flyAng, flameDrop, flameHurtAt, swoopCool = 6f;
     Vector3 runDir, runEnd, runTarget, aimAt, groundAt; bool runHit;
-    float[] flameLife; int flameNext; int[] grainState; float[] grainT; bool grainTold;
+    [System.NonSerialized] float[] flameLife; int flameNext; [System.NonSerialized] int[] grainState; float[] grainT; bool grainTold;
 
     void HideFire()
     {
@@ -1301,7 +1301,7 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
     // away along it; the tell is very short); the slam, a ring thrown out along the floor (put distance between you, or
     // jump it); and close in, its frozen claw. Read the tell, not the blow; strike after it has committed.
     enum FrMove { None, Claw, Spread, Volley, Slam }
-    FrMove frmove; float[] boltLife; Vector3[] boltVel; int boltNext, volleyLeft; float volleyAt; bool slamRolling;
+    FrMove frmove; [System.NonSerialized] float[] boltLife; Vector3[] boltVel; int boltNext, volleyLeft; float volleyAt; bool slamRolling;
 
     void Bolt(Vector3 from, Vector3 vel)
     {

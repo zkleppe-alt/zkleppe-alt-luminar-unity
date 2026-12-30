@@ -22,7 +22,7 @@ public sealed class LuminarRig : MonoBehaviour
                      thighL, thighR, shinL, shinR, footL, footR, cape, cape2;
 
     enum B { Spine, Chest, Neck, Head, ArmL, ArmR, ForeL, ForeR, HandL, HandR, ThighL, ThighR, ShinL, ShinR, FootL, FootR, Cape, Cape2, Count }
-    Transform[] bones;
+    [System.NonSerialized] Transform[] bones;
     Vector3[] cur, tgt;
     Vector3 hipsRest, hipsPos, hipsPosTgt;
     Quaternion hipsRot = Quaternion.identity, hipsRotTgt = Quaternion.identity;
@@ -144,10 +144,10 @@ public sealed class LuminarRig : MonoBehaviour
     }
 
     // longer (or shorter) in the leg than he was built: k times, so his hips stand that much higher (LuminarSuit)
-    public float Lift { get; private set; } float leg = 1f; Vector3[] legs;
+    public float Lift { get; private set; } float leg = 1f; [System.NonSerialized] Vector3[] legs;
     public void Lengthen(float k, float lift)
     {
-        if (hips == null || shinL == null || footL == null) return; if (legs == null) legs = new[] { shinL.localPosition, footL.localPosition, shinR.localPosition, footR.localPosition, bones == null ? hips.localPosition : hipsRest };
+        if (hips == null || shinL == null || footL == null) return; if (legs == null || legs.Length < 5) legs = new[] { shinL.localPosition, footL.localPosition, shinR.localPosition, footR.localPosition, bones == null ? hips.localPosition : hipsRest };
         shinL.localPosition = legs[0] * k; footL.localPosition = legs[1] * k; shinR.localPosition = legs[2] * k; footR.localPosition = legs[3] * k; float was = Lift; Lift = lift; leg = k; hipsRest = legs[4] + new Vector3(0f, lift, 0f); hipHeight = hipsRest.y; hipsPos.y += lift - was; if (bones == null) { hips.localPosition = hipsRest; hipsPos = hipsRest; }
     }
 
