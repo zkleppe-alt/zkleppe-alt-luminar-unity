@@ -8,6 +8,7 @@ using UnityEngine.InputSystem;
 // the browser's own intro.js (Tools/story/intro_frames.py): page0-7 the open book, show<page>_<sheet> the puppets moving,
 // sixteen little frames to a sheet, six to the second. Shown when a new knight begins, and from the menu's Chapters page.
 // Click, Space, Enter, E or A turns the page; Esc or B skips it.
+// The puppet books of the generals (LuminarPuppetBook, Resources/Books, Tools/story/books) are read in the same way: Read(book, which pages, then).
 [DefaultExecutionOrder(-100)]
 public sealed class LuminarIntro : MonoBehaviour
 {
@@ -18,20 +19,30 @@ public sealed class LuminarIntro : MonoBehaviour
     void OnDestroy() { if (one == this) { one = null; IsOpen = false; } }
     static void Make() { if (one != null) return; var go = new GameObject("The opening"); DontDestroyOnLoad(go); one = go.AddComponent<LuminarIntro>(); }
 
-    static readonly float[] Long = { 8.5f, 11f, 8.5f, 9.5f, 10f, 9.5f, 7f };   // seconds to a page (intro.js)
+    static readonly float[] Opening = { 8.5f, 11f, 8.5f, 9.5f, 10f, 9.5f, 7f };   // seconds to a page (intro.js)
     const float Fps = 6f, Turn = 0.9f, CoverFor = 3.4f;
     static readonly Rect Picture = new Rect(1018, 140, 662, 705);
     const float Spine = 960f, PageW = 778f, PageY = 75.6f, PageH = 864f;
 
-    readonly Texture2D[] pages = new Texture2D[8]; Texture2D cover, white; readonly List<ResourceRequest> sheets = new List<ResourceRequest>();
+    string from = "Intro/"; float[] Long = Opening; int[] order; Texture2D[] pages = new Texture2D[8];   // from: where its pictures are; order: which of them, in turn (one that hasn't happened yet is left out)
+    Texture2D cover, white; readonly List<ResourceRequest> sheets = new List<ResourceRequest>();
     int page = -1; float at, fade = 1f; Action done; AudioSource music; GUIStyle hint; CursorLockMode cursorWas;
 
-    public static void Play(Action then)
+    [Serializable] sealed class Times { public float[] seconds; }
+    // a puppet book: Books/<book>_..., its pages by number from 1
+    public static void Read(string book, int[] which, Action then)
     {
-        Make(); var o = one; if (IsOpen) return;
-        o.cover = Resources.Load<Texture2D>("Intro/cover"); for (int i = 0; i < o.pages.Length; i++) o.pages[i] = Resources.Load<Texture2D>("Intro/page" + i);
+        var a = Resources.Load<TextAsset>("Books/" + book); var t = a == null ? null : JsonUtility.FromJson<Times>(a.text); if (t == null || t.seconds == null) { Debug.LogWarning("Luminar: no puppet book called " + book); then?.Invoke(); return; }
+        which = Array.FindAll(which, n => n >= 1 && n <= t.seconds.Length); Begin("Books/" + book + "_", Array.ConvertAll(which, n => t.seconds[n - 1]), which, then);
+    }
+    public static void Play(Action then) => Begin("Intro/", Opening, new[] { 1, 2, 3, 4, 5, 6, 7 }, then);
+
+    static void Begin(string from, float[] seconds, int[] which, Action then)
+    {
+        Make(); var o = one; if (IsOpen) return; o.from = from; o.Long = seconds; o.order = which; o.pages = new Texture2D[which.Length + 1];
+        o.cover = Resources.Load<Texture2D>(from + "cover"); for (int i = 0; i < o.pages.Length; i++) o.pages[i] = Resources.Load<Texture2D>(from + "page" + (i == 0 ? 0 : which[i - 1]));
         curtainUntil = 0f; o.done = then;
-        if (o.cover == null || o.pages[1] == null) { Debug.LogWarning("Luminar: the opening's pictures (Resources/Intro) are missing."); o.done = null; then?.Invoke(); return; }
+        if (o.cover == null || o.pages[1] == null) { Debug.LogWarning("Luminar: a storybook's pictures (Resources/Intro, Resources/Books) are missing."); o.done = null; then?.Invoke(); return; }
         IsOpen = true; o.page = 0; o.at = 0f; o.fade = 1f; Time.timeScale = 0f; o.cursorWas = Cursor.lockState; Cursor.lockState = CursorLockMode.None; Cursor.visible = true; o.Sheets(1);
         if (o.music == null) { o.music = o.gameObject.AddComponent<AudioSource>(); o.music.spatialBlend = 0f; }
         o.music.volume = 0f; LuminarMusic.Get(2, t => { if (IsOpen && o.music != null) { o.music.clip = t.clip; o.music.loop = true; o.music.Play(); } });   // What Child Is This, softly
@@ -42,7 +53,7 @@ public sealed class LuminarIntro : MonoBehaviour
     {
         foreach (var s in sheets) if (s.isDone && s.asset != null) Resources.UnloadAsset(s.asset);
         sheets.Clear(); if (p < 1 || p > Long.Length) return;
-        for (int i = 0; i * 16 < (int)(Long[p - 1] * Fps); i++) sheets.Add(Resources.LoadAsync<Texture2D>($"Intro/show{p}_{i}"));
+        for (int i = 0; i * 16 < (int)(Long[p - 1] * Fps); i++) sheets.Add(Resources.LoadAsync<Texture2D>($"{from}show{order[p - 1]}_{i}"));
     }
 
     void Next() { if (page >= Long.Length) { Finish(); return; } page++; at = 0f; if (page > 1) Sheets(page); }

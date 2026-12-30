@@ -1814,3 +1814,11 @@ Build menus 8 and 3 again (the other dungeons get the door camera without it). R
 - **The Brothers' Rest** (`LuminarSceneBuilder.BrothersRest.cs`): hearth, wing chair (`LuminarFireside`: sit, mend, and the game is kept), three draughts (`LuminarFind.many`, `taken`, `after`), a bed, and the false book (`LuminarSecretBook`) that rolls a bookcase aside from the library: the guardian's moves, the doctrine, the General's fall, the keeper's notebook. Pictures `cryptbooks`, `cryptpage` from `Tools/art/crypt.py`.
 - **Holes in the painted walls:** a stone only half behind another block was left out altogether. Now only what's wholly hidden is (`Hidden`).
 
+
+## Hearthvale's rooms (batches 7 to 9) and the puppet book
+
+- `Tools/art/valley/things.py <batches> Assets/Luminar/Art` gathers the artist's single pieces onto seven sheets (`Art/Valley/homea … yarda.png`) and traces them (`things.json`). `LuminarSceneBuilder.Things.cs` gives each its thickness (cut like a board, turned, set out as a bench); `LuminarSceneBuilder.Rooms.cs` sets out the chapel, the inn, the mill and its wheel. Every piece keeps the plain block's collider.
+- The mill now opens: a door, the millstones, pit wheel, flour bin, hoist and ladder.
+- What stands inside a house is joined by itself ("inside") and only drawn when he's close by (`Smooth.cs`, `LuminarNear`).
+- `Art/Ground/meadow.jpg` and `road_dirt.jpg` are the artist's own. Not used yet: the carved door, the flowered grass and the lane edge.
+- The puppet book: `Tools/story/books/<name>.js` holds a general's pages (words, seconds, scene); `books.py` draws them with the opening storybook's engine into `Resources/Books` and a page to read on a phone (`Web/book`). `LuminarPuppetBook` opens it in the hidden library and swaps the ending once `chapel:0` is set.

@@ -6,8 +6,8 @@ public sealed class LuminarIntroImport : AssetPostprocessor
 {
     void OnPreprocessTexture()
     {
-        if (!assetPath.Contains("Luminar/Resources/Intro/")) return;
+        if (!assetPath.Contains("Luminar/Resources/Intro/") && !assetPath.Contains("Luminar/Resources/Books/")) return;
         var t = (TextureImporter)assetImporter; t.npotScale = TextureImporterNPOTScale.None; t.mipmapEnabled = false; t.wrapMode = TextureWrapMode.Clamp; t.maxTextureSize = 2048;
-        t.textureCompression = assetPath.Contains("/show") ? TextureImporterCompression.Compressed : TextureImporterCompression.CompressedHQ;
+        t.textureCompression = assetPath.Contains("show") ? TextureImporterCompression.Compressed : TextureImporterCompression.CompressedHQ;
     }
 }
