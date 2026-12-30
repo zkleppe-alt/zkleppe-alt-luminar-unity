@@ -28,6 +28,16 @@ public sealed class LuminarOrbit : MonoBehaviour
 
     float yaw, pitch, actualDistance;
 
+    // the mouse's (or a laptop's touch pad's) movement comes in lumps, a lot in one frame and none in the next: it's let out evenly over a few hundredths of a second, all of it, so
+    // the view turns smoothly. A sudden leap as the pointer is caught or put back in the middle of the window isn't his hand, and is left out
+    Vector2 owed, lastMove; int caught;
+    Vector2 Look(Mouse mouse)
+    {
+        if (mouse == null || Cursor.lockState != CursorLockMode.Locked) { owed = lastMove = Vector2.zero; caught = 3; return Vector2.zero; }
+        Vector2 d = mouse.delta.ReadValue(); if (caught > 0) { caught--; d = Vector2.zero; } float most = Mathf.Max(260f, lastMove.magnitude * 6f); bool leap = d.sqrMagnitude > most * most; lastMove = d; if (leap) d = Vector2.zero;   // (a second one straight after is a real, fast turn)
+        owed += d; Vector2 now = owed * (1f - Mathf.Exp(-42f * Mathf.Min(Time.unscaledDeltaTime, 0.1f))); if (owed.sqrMagnitude < 0.01f) now = owed; owed -= now; return now;
+    }
+
     static bool Windowed() => (LuminarCompanion.Main != null && LuminarCompanion.Main.Choosing) || LuminarShop.IsOpen || LuminarInnGames.IsOpen
         || (Main != null && Main.interactions != null && Main.interactions.ExternalLock && Cursor.lockState != CursorLockMode.Locked);   // the tournament, the duel, the joust, the melee, the homestead: they all hold him still while their buttons are up
     static LuminarKnight Main => LuminarKnight.Main;
@@ -50,18 +60,19 @@ public sealed class LuminarOrbit : MonoBehaviour
         if (keys != null && keys.escapeKey.wasPressedThisFrame) Cursor.lockState = CursorLockMode.None;
         if (mouse != null && mouse.leftButton.wasPressedThisFrame) Cursor.lockState = CursorLockMode.Locked;
 
+        Vector2 moved = Look(mouse);
         if (focus != null && target != null)
         {
             // fixed on a foe: it swings round behind him, quickest when it's far to go, gently when the two are close (the mouse and stick only tilt the view)
             Vector3 d = focus.position - target.position; d.y = 0f;
             float dt = Time.deltaTime, off = Mathf.DeltaAngle(yaw, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg), most = 252f * dt; if (d.sqrMagnitude > 0.01f) yaw += Mathf.Clamp(off * (1f - Mathf.Exp(-6.5f * dt)), -most, most) * Mathf.Clamp((d.magnitude - 0.5f) / 1.6f, 0.25f, 1f);
-            if (mouse != null && Cursor.lockState == CursorLockMode.Locked) pitch -= mouse.delta.ReadValue().y * 0.0019f * Mathf.Rad2Deg * LuminarMenu.MouseSensitivity * (LuminarMenu.InvertY ? -1f : 1f); if (Gamepad.current != null) pitch -= Curve(Gamepad.current.rightStick.ReadValue().y) * 1.5f * Mathf.Rad2Deg * dt;
+            if (mouse != null && Cursor.lockState == CursorLockMode.Locked) pitch -= moved.y * 0.0019f * Mathf.Rad2Deg * LuminarMenu.MouseSensitivity * (LuminarMenu.InvertY ? -1f : 1f); if (Gamepad.current != null) pitch -= Curve(Gamepad.current.rightStick.ReadValue().y) * 1.5f * Mathf.Rad2Deg * dt;
             pitch = Mathf.Clamp(pitch, 0.02f * Mathf.Rad2Deg, 1.3f * Mathf.Rad2Deg);
             return;
         }
         if (mouse != null && Cursor.lockState == CursorLockMode.Locked)
         {
-            Vector2 delta = mouse.delta.ReadValue();
+            Vector2 delta = moved;
             // core.js: 0.0024 rad/pixel yaw, 0.0019 pitch, translated to Unity axes.
             float fine = Mathf.Lerp(1f, 0.55f * slow, aim);
             yaw += delta.x * 0.0024f * Mathf.Rad2Deg * LuminarMenu.MouseSensitivity * fine;

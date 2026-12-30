@@ -195,6 +195,22 @@ public static partial class LuminarSceneBuilder
         Save(scene, quickVillage != null ? LuminarGame.QuickWorld : LuminarGame.World); LuminarLightView.Apply();
     }
 
+    // The ground under each village's square is made level (at the height most of it already has), and the land about it cut back to meet it. Otherwise the paving,
+    // laid level with its highest corner, stood over the folk and the stalls on it: 80 cm at Hearthvale. Banks are only ever lowered beyond the paving, so no river is filled in.
+    static void LevelSquares(WorldMeta meta, string dir, float[,] heights)
+    {
+        string villages = Path.Combine(dir, "Villages"); if (!Directory.Exists(villages)) return; int n = meta.heightRes; float cx = meta.size[0] / (n - 1), cz = meta.size[2] / (n - 1), tall = meta.size[1]; const float brim = 1.8f, bank = 6f;
+        foreach (string file in Directory.GetFiles(villages, "*.json"))
+        {
+            var lay = JsonUtility.FromJson<VillageLayout>(File.ReadAllText(file)); var s = lay?.square; if (s == null || s.w <= 0 || lay.centre == null) continue; float mx = lay.centre[0] + s.x, mz = lay.centre[2] + s.z, a = s.yaw * Mathf.Deg2Rad, sin = Mathf.Sin(a), cos = Mathf.Cos(a), far = (s.w + s.d) / 2 + bank + 2f;
+            int x0 = Mathf.Max(0, (int)((mx - far) / cx)), x1 = Mathf.Min(n - 1, (int)((mx + far) / cx) + 1), z0 = Mathf.Max(0, (int)((mz - far) / cz)), z1 = Mathf.Min(n - 1, (int)((mz + far) / cz) + 1);
+            float Out(int x, int z) { float dx = x * cx - mx, dz = z * cz - mz, u = Mathf.Abs(dx * cos - dz * sin) - s.w / 2, v = Mathf.Abs(dx * sin + dz * cos) - s.d / 2; return u <= 0f && v <= 0f ? 0f : new Vector2(Mathf.Max(0f, u), Mathf.Max(0f, v)).magnitude; }   // metres beyond the paving's edge
+            var under = new List<float>(); for (int z = z0; z <= z1; z++) for (int x = x0; x <= x1; x++) if (Out(x, z) <= 0f) under.Add(heights[z, x]); if (under.Count == 0) continue; under.Sort(); float level = under[under.Count / 2];
+            for (int z = z0; z <= z1; z++) for (int x = x0; x <= x1; x++)
+                { float o = Out(x, z), h = heights[z, x]; if (o <= 0f) heights[z, x] = level; else if (o <= brim) heights[z, x] = h > level || h > level - 0.6f / tall ? level : h; else if (o < bank && h > level) heights[z, x] = Mathf.Lerp(level, h, Mathf.SmoothStep(0f, 1f, (o - brim) / (bank - brim))); }
+        }
+    }
+
     static TerrainData MakeTerrainData(WorldMeta meta, string dir)
     {
         EnsureFolder($"{WorldDir}/Generated");
@@ -215,6 +231,7 @@ public static partial class LuminarSceneBuilder
                 int i = (z * n + x) * 2;
                 heights[z, x] = (raw[i] | (raw[i + 1] << 8)) / 65535f;
             }
+        LevelSquares(meta, dir, heights);
         data.SetHeights(0, 0, heights);
 
         // Ground paint: one flat-coloured layer per biome, weights from the splat images
