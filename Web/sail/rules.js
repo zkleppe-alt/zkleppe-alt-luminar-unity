@@ -20,6 +20,7 @@
     { id: "sail_cross", slot: "sail", name: "Crusader Cross", cost: 180, color: 0xf8f2e2, mark: "cross", speed: 4, desc: "A red cross on white." },
     { id: "sail_gold", slot: "sail", name: "Gilded Sail", cost: 520, color: 0xf0d284, mark: "sun", speed: 9, desc: "Threaded with gold." },
     { id: "sail_storm", slot: "sail", name: "Stormcaller", found: "On the Outer Cay", color: 0x44587c, mark: "bolt", speed: 14, desc: "Catches wind others can't." },
+    { id: "sail_fish", slot: "sail", name: "Ichthus Sail", found: "For a full reef book from the Coral Gardens", color: 0x3f9a9c, mark: "fish", speed: 12, desc: "The old sign, scratched on many a wall." },
     { id: "fig_none", slot: "figure", name: "No Figurehead", cost: 0, desc: "Bare prow." },
     { id: "fig_lamb", slot: "figure", name: "Lamb of Light", cost: 260, accel: 8, desc: "Carved white lamb." },
     { id: "fig_dove", slot: "figure", name: "Descending Dove", found: "On Mistral Isle", accel: 13, handling: 0.15, desc: "White wings over the bow." },
@@ -53,8 +54,8 @@
   ];
   // things to come out here, already marked: where a diver will go down, where the swell stands up for a board, and the eddy no gear will reach
   var MARKS = [
-    { id: "coral", name: "The Coral Gardens", x: 590, z: 1010, r: 90, kind: "dive", note: "Clear water over a reef. With diving gear you could go down here. (Being built next.)" },
-    { id: "tarshish", name: "The Broken Ship", x: 2290, z: 610, r: 60, kind: "dive", note: "The other half of her is down there. With diving gear you could go down here. (Being built next.)" },
+    { id: "coral", name: "The Coral Gardens", x: 590, z: 1010, r: 90, kind: "dive", note: "Clear water over a reef. Slow down over it, and dive." },
+    { id: "tarshish", name: "The Broken Ship", x: 2290, z: 610, r: 60, kind: "dive", note: "The other half of her is down there. With diving gear you could go down here. (Being built.)" },
     { id: "eddy", name: "The Dark Eddy", x: 2660, z: 1690, r: 70, kind: "eddy", note: "The water turns, and goes down, and down. No diving gear goes this deep. A companion who was born to it might." },
     { id: "bank", name: "The Outer Bank", x: 1180, z: 2370, r: 110, kind: "surf", note: "Open-ocean swell, standing up on a bank no one has surfed. You'll want a board. (Being built.)" },
     { id: "elimpoint", name: "Elim Point", x: 20, z: 890, r: 60, kind: "surf", note: "A long, gentle wave wraps round the cay. You'll want a board. (Being built.)" }
