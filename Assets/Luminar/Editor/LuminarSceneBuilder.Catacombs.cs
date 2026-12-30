@@ -516,18 +516,7 @@ public static partial class LuminarSceneBuilder
 
         // ===== the great doors, the rest room, the stair to the nave =====
         MakeKeyDoor("great", true, new Vector3(0, 5f, 24.25f), true, 4f, 4f, new Vector3(0, 0, -1.4f));
-        CRoom("The Brothers' Rest", -4f, 24.5f, 4f, 32f, 5f, 4f, skip: "S", gaps: new[] { new Gap('N', 0f, 2f, 3f) });
-        MakeBrazier(cata, new Vector3(-2.8f, 5f, 30.8f), true, 0f, "the brothers' fire", cPoints);
-        CB("Bench Seat", 1.2f, 5.42f, 30.9f, 3.4f, 5.5f, 31.4f, cWood);
-        foreach (float x in new[] { 1.4f, 3.2f }) CB("Bench Leg", x - 0.05f, 5f, 31f, x + 0.05f, 5.42f, 31.3f, cWood);
-        var restGo = new GameObject("Rest Here"); restGo.transform.SetParent(cata, false); restGo.transform.position = new Vector3(-2f, 5f, 29.5f);
-        var rest = restGo.AddComponent<LuminarUsePoint>();
-        rest.action = LuminarUsePoint.ActionKind.Rest; rest.label = "the brothers' fire"; rest.reach = 2f;
-        rest.lines = new[] { "You sit by the brothers' fire a while. The warmth gets into your bones.", "Above you, through the stone, something waits in the nave." };
-        cPoints.Add(rest);
-        Tablet(new Vector3(2.6f, 5f, 25.4f), 180f, "the brothers' last entry, cut in haste",
-            "Fifteen years ago the shadow came, and the General fell with Hearthvale. We laid him here. Not a month later we heard the lid of his tomb grind open below us.",
-            "In the morning the tomb was empty. Only his crook lay in the dust: the thing would not touch it.", "We do not know where they have laid him. (John 20:13)");
+        BuildBrothersRest();
         var nave = new GameObject("Up to the Nave"); nave.transform.SetParent(cata, false); nave.transform.position = new Vector3(0, 5f, 31.4f);
         var navePoint = nave.AddComponent<LuminarUsePoint>();
         navePoint.action = LuminarUsePoint.ActionKind.Enter; navePoint.label = "the stair to the nave"; navePoint.scene = "HearthvaleSanctum"; navePoint.reach = 2f;

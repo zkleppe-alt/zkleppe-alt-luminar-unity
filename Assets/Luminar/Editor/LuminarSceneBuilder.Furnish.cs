@@ -74,7 +74,7 @@ public static partial class LuminarSceneBuilder
         foreach (int s in new[] { -1, 1 })
         {
             foreach (float z in new[] { -0.28f, 0.28f }) br.Wood("beam", At(s * 0.36f, 0.045f, z), new Vector3(0.10f, 0.09f, 0.10f), q);
-            br.Tiled(C, At(s * 0.385f, 0.27f, 0.02f), new Vector3(0.17f, 0.38f, 0.70f), q, T, T); br.Turned(C, At(s * 0.415f, 0.49f, -0.35f), q * Quaternion.Euler(90, 0, 0), new[] { 0f, 0.02f, 0.72f, 0.75f }, new[] { 0.10f, 0.125f, 0.125f, 0.10f }, 14, 2.5f, 3.1f); br.Disc(C, At(s * 0.415f, 0.49f, 0.4f), q * Vector3.forward, q * Vector3.up, 0.102f, 14, new Vector2(0.5f, 0.45f), new Vector2(0.3f, 0.3f));
+            br.Tiled(C, At(s * 0.385f, 0.27f, 0.02f), new Vector3(0.17f, 0.38f, 0.70f), q, T, T); br.Turned(C, At(s * 0.415f, 0.49f, -0.35f), q * Quaternion.Euler(90, 0, 0), new[] { 0f, 0.02f, 0.72f, 0.75f }, new[] { 0.10f, 0.125f, 0.125f, 0.10f }, 14, 2.5f, 3.1f); br.Disc(C, At(s * 0.415f, 0.49f, 0.4f), q * Vector3.forward, q * Vector3.up, 0.102f, 14, new Vector2(0.5f, 0.45f), new Vector2(0.3f, 0.3f)); br.Disc(C, At(s * 0.415f, 0.49f, -0.35f), q * Vector3.back, q * Vector3.up, 0.102f, 14, new Vector2(0.5f, 0.45f), new Vector2(0.3f, 0.3f));
             Puff(br, C, At(s * 0.335f, 0.76f, -0.25f), new Vector3(0.17f, 0.24f, 0.58f), q * Quaternion.Euler(-84, 0, 0), 3f, T);   // the wings
         }
         br.Tiled(C, At(0, 0.20f, 0.0f), new Vector3(0.62f, 0.24f, 0.68f), q, T, T); Puff(br, C, At(0, 0.385f, 0.06f), new Vector3(0.62f, 0.19f, 0.64f), q, 4f, T); Puff(br, C, At(0, 0.69f, -0.29f), new Vector3(0.56f, 0.21f, 0.86f), q * Quaternion.Euler(-82, 0, 0), 4f, T);

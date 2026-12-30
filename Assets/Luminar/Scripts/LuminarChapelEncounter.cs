@@ -19,7 +19,7 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
     public string townName = "Hearthvale";
     public string rewardId = "staff_aiden";
     public float tune = 0.70f;                           // combat.js town tune on the guardian's damage
-    [TextArea] public string[] introLines = { "Shadow Imp holds this chapel. Free General Aiden.", "Read the red flash before the strike. Roll away from the tail sweep and slam." };
+    [TextArea] public string[] introLines = { "Shadow Imp holds this chapel. Free General Aiden.", "Watch the ground at its feet. Gold: guard it, or turn it aside as it lands. Red: the tail and the slam can't be stopped, so roll." };
     public string trialTitle = "General Aiden's trial\nWhat does the inspiration of Scripture (2 Tim 3:16) mean?";
     public string[] answers =
     {
@@ -88,7 +88,7 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
             enabled = false;
             return;
         }
-        tint = new MaterialPropertyBlock();
+        tint = new MaterialPropertyBlock(); Dress();
         guardianHealth.gameObject.SetActive(false);
         if (ring != null) ring.gameObject.SetActive(false);
         if (lashLine != null) lashLine.gameObject.SetActive(false);
@@ -120,7 +120,7 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
         {
             stage = Stage.Fight;
             Enter(Beat.Approach, 50f / 60f);
-            Status = "Watch for the red flash.";
+            Status = "Watch it wind up.";
         });
         return true;
     }
@@ -148,7 +148,7 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
         if (style == 10) { AbaddonUpdate(Time.deltaTime); return; }
 
         float dt = Time.deltaTime;
-        timer -= dt;
+        timer -= dt; since += dt;
         Vector3 delta = player.transform.position - Guardian.position;
         float height = Mathf.Abs(delta.y);
         delta.y = 0f;
@@ -161,10 +161,10 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
         {
             Phase++;
             Enter(Beat.Roar, 84f / 60f); // V415 phase break; no shockwave in this slice.
-            Status = Phase == 2 ? "Phase 2: The shadows multiply!" : "Phase 3: The Imp is frenzied!";
+            Status = Phase == 2 ? "Phase 2: Its tail is loose. Roll from the sweep!" : "Phase 3: The Imp is frenzied! Roll from the slam!";
         }
 
-        int p = Phase - 1;
+        int p = blow;
         Vector3 step = Vector3.zero;
         switch (beat)
         {
@@ -200,8 +200,8 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
             case Beat.Recover:
                 if (timer <= 0f)
                 {
-                    Enter(Beat.Approach, p == 0 ? 34f / 60f : p == 1 ? 22f / 60f : 16f / 60f);
-                    Status = "Watch for the red flash.";
+                    Choose(); Enter(Beat.Approach, Phase == 1 ? 34f / 60f : Phase == 2 ? 22f / 60f : 16f / 60f);
+                    Status = "Watch it wind up.";
                 }
                 break;
         }
@@ -216,7 +216,7 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
 
     void Defeated()
     {
-        Paint(false);
+        Paint(false); if (look != null) { look.Fall(); look = null; }
         guardianHealth.gameObject.SetActive(false);
         if (ring != null) ring.gameObject.SetActive(false);
         if (lashLine != null) lashLine.gameObject.SetActive(false);
@@ -294,7 +294,7 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
     void Enter(Beat next, float duration)
     {
         beat = next;
-        timer = duration;
+        timer = duration; since = 0f;
         Paint(next == Beat.Tell);
     }
 

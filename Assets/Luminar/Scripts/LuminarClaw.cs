@@ -76,7 +76,7 @@ public sealed class LuminarClaw : MonoBehaviour
 
     void Update()
     {
-        if (!Health.Alive || rooted || K == null) return; float dt = Time.deltaTime, was = t; if (dt <= 0f) return; if (boss != null) { boss.Step9(dt); return; } t += dt; hurt = Mathf.Max(0f, hurt - dt); bool foe = player != null && player.Health.Alive;
+        if (!Health.Alive || rooted || K == null || LuminarWatch.On) return; float dt = Time.deltaTime, was = t; if (dt <= 0f) return; if (boss != null) { boss.Step9(dt); return; } t += dt; hurt = Mathf.Max(0f, hurt - dt); bool foe = player != null && player.Health.Alive;
         Vector3 d = foe ? player.transform.position - transform.position : transform.forward * 99f; float height = Mathf.Abs(d.y); d.y = 0f; float gap = d.magnitude; Vector3 n = gap > 0.01f ? d / gap : transform.forward, go = Vector3.zero;
         bool see = foe && height < 1.1f * LuminarScale.Tile && gap < Lose && !Physics.Linecast(transform.position + Vector3.up, player.transform.position + Vector3.up, walls, QueryTriggerInteraction.Ignore); if (see) seenAt = Time.time; woken = foe && (woken ? gap < Lose && Time.time - seenAt < 2.5f : see && gap <= Mathf.Max(Aggro, K.range));
         switch (phase)

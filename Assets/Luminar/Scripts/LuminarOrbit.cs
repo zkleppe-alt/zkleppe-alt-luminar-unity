@@ -55,7 +55,7 @@ public sealed class LuminarOrbit : MonoBehaviour
     void Update()
     {
         MouseWasLocked = Cursor.lockState == CursorLockMode.Locked;
-        if (LuminarMenu.IsOpen) return;   // the menu has the mouse
+        if (LuminarMenu.IsOpen || LuminarWatch.On) return;   // the menu has the mouse; or he's watching a door open
         Mouse mouse = Mouse.current;
         Keyboard keys = Keyboard.current;
         if (Windowed()) return;           // so does any window with buttons (a click on one mustn't take the mouse away from it)
@@ -118,6 +118,6 @@ public sealed class LuminarOrbit : MonoBehaviour
             room = Mathf.Max(0.05f, hit.distance - 0.05f);
         actualDistance = room < actualDistance ? room : Mathf.MoveTowards(actualDistance, room, 5f * Time.deltaTime);
         jolt *= Mathf.Exp(-7f * Time.deltaTime); Vector3 shake = jolt < 0.01f ? Vector3.zero : look * new Vector3(Mathf.Sin(Time.time * 71f) * 0.05f, Mathf.Sin(Time.time * 93f) * 0.07f, 0f) * jolt;
-        transform.SetPositionAndRotation(pivot + back * actualDistance + shake, look);
+        transform.SetPositionAndRotation(pivot + back * actualDistance + shake, look); LuminarWatch.Frame(transform);
     }
 }

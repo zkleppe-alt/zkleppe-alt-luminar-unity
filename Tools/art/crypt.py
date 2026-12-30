@@ -157,3 +157,25 @@ for r in range(1, 15):
     for k in range(K):
         a, b = k * 6.283 / K + jit[k], (k + 1) * 6.283 / K + jit[(k + 1) % K]; r0 = r * 48; d.line([P(a, r0), P((a + b) / 2, r0 * .88), P(b, r0)], fill=(232, 228, 218, 255), width=6 if r < 9 else 7, joint='curve')
 im.save(f'{out}/cryptweb.png')
+# --- the brothers' library: a shelf's width of old books, spine to spine (it repeats) ---
+im = Image.new('RGB', (1536, 384), hx('#1b1312')); d = ImageDraw.Draw(im); x = 0; gold = hx('#c9a24a'); BK = [hx(c) for c in ('#7c2f28', '#2f4a68', '#4f5c30', '#75522a', '#5b3150', '#8c6b3a', '#39344a', '#6e3436', '#a08a5c', '#2f5a52')]
+while x < 1536 - 20:
+    w = min(R.randint(44, 96), 1536 - x); w = 1536 - x if 1536 - x - w < 40 else w; top = R.randint(26, 118); c = R.choice(BK); lean = 0
+    if R.random() < .07: x += w; continue   # a gap, where one's been taken down
+    d.rounded_rectangle([x + 1, top, x + w - 1, 382], 9, fill=INK); d.rounded_rectangle([x + 5, top + 5, x + w - 5, 382], 7, fill=mix(c, (20, 14, 20), .30)); d.rectangle([x + 8, top + 10, x + w - 13, 380], fill=c); d.rectangle([x + 9, top + 12, x + 9 + w * .16, 378], fill=mix(c, (255, 240, 214), .32)); d.rectangle([x + w * .70, top + 12, x + w - 12, 378], fill=mix(c, (24, 14, 24), .22))
+    for k in range(R.randint(2, 4)):
+        y = top + 34 + k * (330 - top) / 4; d.rectangle([x + 6, y, x + w - 6, y + 9], fill=mix(c, INK, .55)); d.rectangle([x + 6, y, x + w - 8, y + 4], fill=mix(c, (255, 240, 214), .35))
+    if R.random() < .6: y = top + (384 - top) * .36; d.rectangle([x + 14, y, x + w - 16, y + 40], fill=mix(gold, c, .15)); d.line([(x + 18, y + 13), (x + w - 20, y + 13)], fill=mix(gold, INK, .6), width=4); d.line([(x + 18, y + 26), (x + w - 26, y + 26)], fill=mix(gold, INK, .6), width=4)
+    if R.random() < .3: y = 330; d.line([(x + w / 2, y - 16), (x + w / 2, y + 22)], fill=gold, width=6); d.line([(x + w / 2 - 11, y - 4), (x + w / 2 + 11, y - 4)], fill=gold, width=6)
+    x += w
+save(im, 'cryptbooks', (1024, 256))
+# --- an open book: two pages of a hand, a red letter ---
+P1 = hx('#e8dab2'); im = Image.new('RGB', (1024, 704), hx('#5a2c22')); d = ImageDraw.Draw(im)
+for s in (0, 1):
+    x0 = 26 + s * 486; d.rectangle([x0, 22, x0 + 486, 682], fill=INK); d.rectangle([x0 + 4, 26, x0 + 482, 678], fill=P1); g0 = x0 + 482 if s == 0 else x0 + 4
+    for k in range(9): q = g0 - k * 7 if s == 0 else g0 + k * 7; d.line([(q, 26), (q, 678)], fill=mix(P1, (110, 78, 48), .5 - k * .055), width=8)
+    d.rectangle([x0 + 60, 84, x0 + 132, 162], fill=hx('#a5322a')); d.line([(x0 + 96, 96), (x0 + 96, 150)], fill=gold, width=9); d.line([(x0 + 76, 114), (x0 + 116, 114)], fill=gold, width=9)
+    for r in range(12):
+        y = 96 + r * 45; x = x0 + (150 if r < 2 else 60)
+        while x < x0 + 404: w = min(R.randint(22, 66), x0 + 424 - x); d.line([(x, y), (x + w, y)], fill=mix(INK, P1, .25), width=9); x += w + 14
+save(im, 'cryptpage', (512, 352))

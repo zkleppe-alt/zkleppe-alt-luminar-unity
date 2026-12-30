@@ -72,14 +72,14 @@ public static partial class LuminarSceneBuilder
         // General Aiden at the altar, with his own floor-level use point.
         Vector3 altar = AltarPosition(source) * T;
         var freedAiden = new GameObject("General Aiden (freed)");
-        GameObject aiden = Npc("General Aiden", altar, Mat("General", new Color(0.95f, 0.85f, 0.45f)));
+        GameObject aiden = Npc("General Aiden", altar, null, 1f, "soldier");
         aiden.transform.SetParent(freedAiden.transform, true);
         // held: over the altar, against the back of the sanctum, bound by the scroll-straps of his own books (the 2D game, Dec 2026)
         var heldAiden = new GameObject("General Aiden (held by the scroll-straps)");
         {
             Vector3 gateAt = new Vector3(gateX, 0, -(gateY + 1)) * T, back = altar - gateAt; back.y = 0; back = back.sqrMagnitude > 0.01f ? back.normalized : Vector3.back;
             Vector3 at = altar + back * 0.9f + Vector3.up * 3.2f;
-            GameObject held = Npc("General Aiden", at, Mat("General", new Color(0.95f, 0.85f, 0.45f)));
+            GameObject held = Npc("General Aiden", at, null, 1f, "soldier");
             held.transform.SetParent(heldAiden.transform, true); held.transform.rotation = Quaternion.LookRotation(-back);
             Material strap = Matte("Scroll-strap Vellum", new Color(0.82f, 0.74f, 0.56f));
             Vector3 side = Vector3.Cross(Vector3.up, back);

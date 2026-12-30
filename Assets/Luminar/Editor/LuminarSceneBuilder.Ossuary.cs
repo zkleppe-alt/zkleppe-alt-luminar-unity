@@ -25,6 +25,13 @@ public static partial class LuminarSceneBuilder
     static Patches cPaint; static List<Bounds> cSolid;
     static bool Buried(Vector3 p) { foreach (var b in cSolid) if (p.x > b.min.x + 0.004f && p.x < b.max.x - 0.004f && p.y > b.min.y + 0.004f && p.y < b.max.y - 0.004f && p.z > b.min.z + 0.004f && p.z < b.max.z - 0.004f) return true; return false; }
 
+    // a piece of a face hidden altogether, inside one other block (a piece only partly hidden is laid whole, or there'd be a hole in the wall)
+    static bool Hidden(Vector3 a, Vector3 c)
+    {
+        Vector3 lo = Vector3.Min(a, c), hi = Vector3.Max(a, c); const float e = 0.012f;
+        foreach (var b in cSolid) if (lo.x > b.min.x - e && hi.x < b.max.x + e && lo.y > b.min.y - e && hi.y < b.max.y + e && lo.z > b.min.z - e && hi.z < b.max.z + e && Buried((a + c) / 2)) return true; return false;
+    }
+
     // one face of a block, laid by where it is so that neighbours meet, in pieces no longer than a stride; what's buried in the next block, or cut away, is left out
     static void Wall9(string tex, Vector3 mid, Vector3 n, Vector3 r, Vector3 u, float w, float h, float tile, List<Rect> holes = null, float bit = 1.25f)
     {
@@ -34,7 +41,7 @@ public static partial class LuminarSceneBuilder
         for (int i = 0; i + 1 < X.Count; i++) for (int j = 0; j + 1 < Y.Count; j++)
             {
                 float a = X[i], b = X[i + 1], c = Y[j], e = Y[j + 1]; if (b - a < 0.003f || e - c < 0.003f) continue; float mx = (a + b) / 2, my = (c + e) / 2; bool cut = false; if (holes != null) foreach (var o in holes) if (mx > o.x && mx < o.xMax && my > o.y && my < o.yMax) cut = true; if (cut) continue;
-                Vector3 P(float x, float y) => r * x + u * y + n * d; if (Buried(P(mx, my) + n * 0.02f)) continue; Vector2 T(float x, float y) => new Vector2(x / tile, y / tile);
+                Vector3 P(float x, float y) => r * x + u * y + n * d; if (Hidden(P(a, c) + n * 0.02f, P(b, e) + n * 0.02f)) continue; Vector2 T(float x, float y) => new Vector2(x / tile, y / tile);
                 cPaint.At(P(mx, my) + n * 0.1f).Quad(tex, P(a, c), P(a, e), P(b, e), P(b, c), T(a, c), T(a, e), T(b, e), T(b, c), n);
             }
     }
@@ -225,7 +232,8 @@ public static partial class LuminarSceneBuilder
                 bool graves = cGraves.Any(g => Vector3.Dot(g.face, n) > 0.9f && Mathf.Abs(Vector3.Dot(g.at - On(0, 0), n)) < 0.2f && g.at.x > s.x0 - 0.1f && g.at.x < s.x1 + 0.1f && g.at.z > s.z0 - 0.1f && g.at.z < s.z1 + 0.1f && g.at.y > s.y && g.at.y < s.y + s.h);
                 if (s.h > 2.3f && !s.name.Contains("Flooded") && !s.name.Contains("Chasm")) Run(s.y, graves ? 0.16f : 0.3f, 0.07f, "cstone", 1.7f, 0f);
                 if (s.h >= 3.9f && !graves) { float y = hall ? s.y + 8.1f : s.y + s.h - (s.h >= 5.5f ? 1.6f : 1.02f); if (s.name != "The Stair Down") Run(y, hall ? 0.42f : 0.26f, 0.08f, "cryptband", hall ? 1.68f : 1.04f, 0.45f); }
-                foreach (var g in ways) { if (g.w > 5f) continue; Vector3 foot = On(g.at, s.y + g.sill); Archway(foot, n, g.w, g.h, 0.09f); Vector3 back = foot - n * 0.5f; if (!Buried(back + Vector3.up * g.h * 0.5f - n * 0.15f)) { bool door = false; foreach (var d in shut) if ((d - (foot - n * 0.25f)).magnitude < 0.4f) door = true; if (!door) Archway(back, -n, g.w, g.h, 0.09f); } }
+                foreach (var g in ways) { if (g.w > 5f) continue; Vector3 foot = On(g.at, s.y + g.sill); if (!(s.name == "The Brothers' Rest" && side == 'W')) Archway(foot, n, g.w, g.h, 0.09f);   // (the way into the library is behind a bookcase, and says nothing of itself)
+                    Vector3 back = foot - n * 0.5f; if (!Buried(back + Vector3.up * g.h * 0.5f - n * 0.15f)) { bool door = false; foreach (var d in shut) if ((d - (foot - n * 0.25f)).magnitude < 0.4f) door = true; if (!door) Archway(back, -n, g.w, g.h, 0.09f); } }
             }
         }
 
@@ -245,8 +253,8 @@ public static partial class LuminarSceneBuilder
         }
         foreach (float x in new[] { -9.02f, 9.02f }) foreach (float z in new[] { 7f, 13f }) { Vector3 p = new Vector3(x + (x < 0 ? 0.09f : -0.09f), 3.55f, z); cPaint.At(p).Card("banner", p, x < 0 ? Vector3.right : Vector3.left, 1.15f, 2.1f); cPaint.At(p).Card("banner", p, x < 0 ? Vector3.left : Vector3.right, 1.15f, 2.1f); }   // the shepherds' banners, down from the galleries
         // ---- candles where the brothers left them ----
-        int cs = 3; foreach (var (x, y, z, n) in new[] { (-11.2f, 0f, 10f, 5), (-10.1f, 0f, 13.2f, 4), (11.3f, 0f, 9.4f, 5), (-3.9f, 0f, 9.3f, 6), (3.9f, 0f, 9.3f, 6), (-2.6f, 0f, 23.4f, 4), (2.6f, 0f, 23.4f, 4), (-2.7f, 5f, 23.5f, 7), (2.7f, 5f, 23.5f, 7), (-4.9f, 0f, 1.2f, 4), (-37.2f, 0f, 6.6f, 4), (-25.4f, 5f, 15.3f, 4), (-25.4f, 5f, 22.9f, 4), (-17.6f, 5f, 23.5f, 4), (-14.4f, 5f, 23.5f, 4), (30.2f, 0f, 2.6f, 4), (13.1f, 5f, 28.8f, 5), (27.4f, 7f, 28.9f, 6), (3.5f, 5f, 28f, 4), (-12.9f, -6f, 64.6f, 6), (-7.1f, -6f, 64.6f, 6), (-11.6f, -6f, 69.3f, 7), (-8.4f, -6f, 69.3f, 7), (-15.3f, -6f, 59.4f, 4), (13.6f, -4f, 49f, 3), (1.1f, -2f, 37f, 3) }) Candles(new Vector3(x, y, z), n, 0.24f, cs++);
-        foreach (var (x, y, z, w, yaw) in new[] { (-11.98f, 11.0f, 0.6f, 1.6f, 0), (11.6f, 3.9f, 0.05f, 1.3f, 0), (-29.4f, 3.3f, 9.05f, 1.2f, 0), (-40.2f, 3.2f, 19.95f, 1.5f, 180), (41.5f, 3.1f, 21.95f, 1.6f, 180), (13f, 10.2f, 29.95f, 1.8f, 180), (-15.6f, 1.2f, 59.95f, 1.6f, 180), (-3.6f, 8.2f, 31.95f, 1.2f, 180) }) { Vector3 p = new Vector3(x, y, z); cPaint.At(p).Card("cryptweb", p + Quaternion.Euler(0, yaw, 0) * new Vector3(0, 0, 0.05f), Quaternion.Euler(0, yaw + 20, 0) * Vector3.forward, w, w, Quaternion.Euler(0, 0, 30) * Vector3.up); }
+        int cs = 3; foreach (var (x, y, z, n) in new[] { (-11.2f, 0f, 10f, 5), (-10.1f, 0f, 13.2f, 4), (11.3f, 0f, 9.4f, 5), (-3.9f, 0f, 9.3f, 6), (3.9f, 0f, 9.3f, 6), (-2.6f, 0f, 23.4f, 4), (2.6f, 0f, 23.4f, 4), (-2.7f, 5f, 23.5f, 7), (2.7f, 5f, 23.5f, 7), (-4.9f, 0f, 1.2f, 4), (-37.2f, 0f, 6.6f, 4), (-25.4f, 5f, 15.3f, 4), (-25.4f, 5f, 22.9f, 4), (-17.6f, 5f, 23.5f, 4), (-14.4f, 5f, 23.5f, 4), (30.2f, 0f, 2.6f, 4), (13.1f, 5f, 28.8f, 5), (27.4f, 7f, 28.9f, 6), (3.72f, 6.66f, 28.35f, 4), (3.74f, 6.66f, 29.7f, 3), (-12.9f, -6f, 64.6f, 6), (-7.1f, -6f, 64.6f, 6), (-11.6f, -6f, 69.3f, 7), (-8.4f, -6f, 69.3f, 7), (-15.3f, -6f, 59.4f, 4), (13.6f, -4f, 49f, 3), (1.1f, -2f, 37f, 3) }) Candles(new Vector3(x, y, z), n, 0.24f, cs++);
+        foreach (var (x, y, z, w, yaw) in new[] { (-11.98f, 11.0f, 0.6f, 1.6f, 0), (11.6f, 3.9f, 0.05f, 1.3f, 0), (-29.4f, 3.3f, 9.05f, 1.2f, 0), (-40.2f, 3.2f, 19.95f, 1.5f, 180), (41.5f, 3.1f, 21.95f, 1.6f, 180), (13f, 10.2f, 29.95f, 1.8f, 180), (-15.6f, 1.2f, 59.95f, 1.6f, 180) }) { Vector3 p = new Vector3(x, y, z); cPaint.At(p).Card("cryptweb", p + Quaternion.Euler(0, yaw, 0) * new Vector3(0, 0, 0.05f), Quaternion.Euler(0, yaw + 20, 0) * Vector3.forward, w, w, Quaternion.Euler(0, 0, 30) * Vector3.up); }
         // ---- walls of bones, in the deep places ----
         foreach (var (a, b, n, y, h) in new[] { (new Vector3(-16f, 0, 44.6f), new Vector3(-16f, 0, 59.4f), Vector3.right, -5.6f, 1.5f), (new Vector3(-15.4f, 0, 44f), new Vector3(-5f, 0, 44f), Vector3.forward, -5.6f, 1.5f), (new Vector3(-3.6f, 0, 55f), new Vector3(3.8f, 0, 55f), Vector3.back, -5.4f, 1.5f), (new Vector3(12.5f, 0, 14f), new Vector3(27.8f, 0, 14f), Vector3.back, 1.2f, 1.5f), (new Vector3(13f, 0, 10f), new Vector3(27.6f, 0, 10f), Vector3.forward, 1.2f, 1.5f), (new Vector3(-40.5f, 0, 4.6f), new Vector3(-40.5f, 0, 19.4f), Vector3.right, 1.2f, 1.5f) })
         { Vector3 along = (b - a).normalized; float L = (b - a).magnitude; int k = Mathf.CeilToInt(L / 1.5f); for (int i = 0; i < k; i++) { Vector3 p = a + along * (L * i / k), q = a + along * (L * (i + 1) / k); Vector3 r = Vector3.Cross(n, Vector3.up); if (Vector3.Dot(q - p, r) < 0) { var t = p; p = q; q = t; } float u0 = Vector3.Dot(p, r) / 1.6f, u1 = Vector3.Dot(q, r) / 1.6f; Vector3 o = n * 0.05f, lo = Vector3.up * y, hi = Vector3.up * (y + h); cPaint.At((p + q) / 2 + lo + n * 0.2f).Quad("cryptbones", p + lo + o, p + hi + o, q + hi + o, q + lo + o, new Vector2(u0, 0), new Vector2(u0, h / 1.6f), new Vector2(u1, h / 1.6f), new Vector2(u1, 0), n); } Trim(a, b, n, y - 0.14f, 0.14f, 0.1f, "cstone", 1.7f); Trim(a, b, n, y + h, 0.2f, 0.1f, "cryptband", 0.8f); }
@@ -265,6 +273,7 @@ public static partial class LuminarSceneBuilder
         foreach (var li in cata.GetComponentsInChildren<Light>(true)) if (li.name == "Fire Light") { li.intensity = 3.6f; li.range = 11.5f; li.color = new Color(1f, 0.72f, 0.42f); } else if (li.name == "Hall Glow") { li.intensity = 5f; li.range = 30f; li.color = new Color(1f, 0.86f, 0.68f); }
         foreach (var (x, y, z) in new[] { (-3.9f, 0.7f, 8.9f), (3.9f, 0.7f, 8.9f), (0f, 5.8f, 22.6f), (-21f, 1.6f, 12f), (-28f, 1.6f, 12f), (-37f, 1.8f, 8f), (-33.6f, 1.7f, 21.6f), (-36.5f, 2f, 15f), (-19.5f, 7.2f, 18.6f), (-17f, 7.6f, 7f), (-23.5f, 7.6f, 7f), (15f, 7.2f, 26.5f), (15f, 7.4f, 17f), (26f, 8.8f, 27f), (20f, 7.0f, 22f), (22.5f, 7.4f, 17f), (32f, 2.6f, 5f), (37.5f, 2.4f, 17f), (-10f, -4.2f, 67.4f), (-10.2f, -3.2f, 52f), (35f, 2.6f, 12f), (23.5f, 2.2f, 12f) })
         { var li = new GameObject("Candle Glow").AddComponent<Light>(); li.transform.SetParent(cata, false); li.transform.position = new Vector3(x, y, z); li.type = LightType.Point; li.range = 9f; li.intensity = 3.2f; li.color = new Color(1f, 0.80f, 0.54f); li.shadows = LightShadows.None; }
+        PaintBrothersRest();
         cPaint.Hang(new GameObject("The Ossuary, painted").transform); var painted = GameObject.Find("The Ossuary, painted"); if (painted != null) painted.transform.SetParent(cata, true); PaintOssuaryThings();
         Debug.Log("Luminar: painted the Ossuary of the Shepherds.");
     }

@@ -10,11 +10,18 @@ public sealed class LuminarFind : MonoBehaviour
     [TextArea] public string[] lines;
     [TextArea] public string journal;
     public string give;              // "", "potion" or "gold"
+    [Min(1)] public int many = 1;    // how many draughts
+    public GameObject[] taken;       // gone once he has had it
+    [TextArea] public string[] after; // what he sees from then on (empty: the first line again)
     public string place = "Hearthvale";
+
+    void OnEnable() { LuminarGame.Applied += Clear; Clear(); }
+    void OnDisable() => LuminarGame.Applied -= Clear;
+    void Clear() { if (taken != null) foreach (var g in taken) if (g != null) g.SetActive(!LuminarJournal.Found(id)); }
 
     public void Look(LuminarInteractor actor)
     {
-        if (LuminarJournal.Found(id)) { actor.Say(who, new[] { lines[0] }); return; }
+        if (LuminarJournal.Found(id)) { actor.Say(who, after != null && after.Length > 0 ? after : new[] { lines[0] }); return; }
         actor.Say(who, lines, () =>
         {
             LuminarJournal.Write(id, place, journal);
@@ -22,10 +29,11 @@ public sealed class LuminarFind : MonoBehaviour
             if (knight != null)
             {
                 LuminarProgress.GainXp(knight, 25);
-                if (give == "potion") knight.potions++;
+                if (give == "potion") knight.potions += Mathf.Max(1, many);
                 if (give == "gold") LuminarProgress.AddGold(knight, 20);
             }
-            LuminarJournal.Toast($"Written in your journal.  +25 XP{(give == "potion" ? "  +1 healing draught" : give == "gold" ? "  +20 gold" : "")}");
+            Clear();
+            LuminarJournal.Toast($"Written in your journal.  +25 XP{(give == "potion" ? many > 1 ? $"  +{many} healing draughts" : "  +1 healing draught" : give == "gold" ? "  +20 gold" : "")}");
         });
     }
 }

@@ -14,12 +14,12 @@ public sealed class LuminarLock : MonoBehaviour
     public string message = "Somewhere close, stone grinds on stone.";
     public string saveAs;                    // a story flag: once open it's open for good, whenever he comes back
     public bool Open { get; private set; }
-    Vector3 rest; float u;
+    Vector3 rest; float u; bool waits;       // waits: it's to open, once the view has turned to it (LuminarWatch)
 
     void Awake() { if (slide != null) rest = slide.localPosition; Apply(); }
     void OnEnable() { LuminarGame.Applied += Recall; Recall(); }
     void OnDisable() => LuminarGame.Applied -= Recall;
-    void Recall() { if (!string.IsNullOrEmpty(saveAs) && LuminarStory.Flags.Contains(saveAs)) { Open = true; u = 1f; if (slide != null) slide.localPosition = rest + slideBy; Apply(); } }
+    void Recall() { LuminarWatch.Quiet(1.2f); if (!string.IsNullOrEmpty(saveAs) && LuminarStory.Flags.Contains(saveAs)) { Open = true; u = 1f; if (slide != null) slide.localPosition = rest + slideBy; Apply(); } }
 
     void Update()
     {
@@ -27,13 +27,21 @@ public sealed class LuminarLock : MonoBehaviour
         {
             bool all = switches != null && switches.Length > 0;
             if (all) foreach (var s in switches) if (!(s is ILuminarSwitch sw) || !sw.On) { all = false; break; }
-            if (all != Open) { Open = all; Apply(); if (all && !string.IsNullOrEmpty(saveAs)) LuminarStory.SetFlag(saveAs); if (all && !string.IsNullOrEmpty(message)) LuminarJournal.Toast(message); }
+            if (all != Open) { Open = all; if (all && !string.IsNullOrEmpty(saveAs)) LuminarStory.SetFlag(saveAs); if (all && latch && LuminarWatch.Begin(Door(), slide != null ? slideSeconds : 0.6f, Give)) waits = true; else if (all) Give(); else Apply(); }
         }
         if (slide != null)
         {
-            u = Mathf.MoveTowards(u, Open ? 1f : 0f, Time.deltaTime / Mathf.Max(0.1f, slideSeconds));
+            u = Mathf.MoveTowards(u, Open && !waits ? 1f : 0f, Time.deltaTime / Mathf.Max(0.1f, slideSeconds));
             slide.localPosition = rest + slideBy * (u * u * (3f - 2f * u));
         }
+    }
+
+    // it gives: said, heard and seen
+    void Give() { if (this == null) return; waits = false; Apply(); if (slide != null) LuminarHuntSound.Play("earth", 0.7f); if (!string.IsNullOrEmpty(message)) LuminarJournal.Toast(message); }
+    Bounds Door()
+    {
+        if (slide != null) return LuminarWatch.Around(slide); var all = new System.Collections.Generic.List<Transform>(); if (hideWhenOpen != null) foreach (var g in hideWhenOpen) if (g != null) all.Add(g.transform);
+        if (all.Count == 0 && showWhenOpen != null) foreach (var g in showWhenOpen) if (g != null) return new Bounds(g.transform.position + Vector3.up, Vector3.one * 2f); return LuminarWatch.Around(all.ToArray());
     }
 
     void Apply()

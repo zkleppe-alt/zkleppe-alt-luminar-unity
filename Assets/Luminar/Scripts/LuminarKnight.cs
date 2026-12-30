@@ -358,7 +358,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
 
     public DefenseResult ReceiveStrike(int damage, bool unblockable = false)
     {
-        if (!Health.Alive) return DefenseResult.Miss;
+        if (!Health.Alive || LuminarWatch.On) return DefenseResult.Miss;
         if (Time.time < safeUntil)
         {
             // rolled clear just as the blow came: a perfect dodge (Punisher, Psalm of Mending, Holy Burst)

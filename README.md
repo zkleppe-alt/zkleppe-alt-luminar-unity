@@ -1805,3 +1805,12 @@ Build menu 8 again to get these. Run step by step on stand-ins here (every chest
 - **Put right on the way:** the Brothers' Lamp's burial shelves had been built 5 m above the room.
 - **The sanctums** are left for the artist, who will build them from the 2D game's.
 
+## A door that opens is watched, the Shadow Imp's own shape, and the Brothers' Rest (Dec 30)
+
+Build menus 8 and 3 again (the other dungeons get the door camera without it). Run on stand-ins here, never in Unity itself.
+
+- **The door camera** (`LuminarWatch`): any `LuminarLock` or `LuminarKeyDoor` that opens calls `Begin`; the view flies to the door (or cuts, if it's out of sight), the door waits for it, opens, and the view comes back. He and every demon stand still and nothing can hurt him. E, Space, Escape or a click cuts it short. Doors already open in a save don't play it, nor locks that don't latch.
+- **The Shadow Imp** (`LuminarGuardianBody`, `Resources/Demons/guard0.bytes` from `node Tools/art/guard.js 0`): the browser game's sculpt in place of the capsule, put on when the game starts. The ground its blow will take is painted first: gold can be guarded, red can't. After its first third it mixes its strokes instead of keeping to one. `guard.js 1` to `9` writes the other guardians, which still have their built shapes.
+- **The Brothers' Rest** (`LuminarSceneBuilder.BrothersRest.cs`): hearth, wing chair (`LuminarFireside`: sit, mend, and the game is kept), three draughts (`LuminarFind.many`, `taken`, `after`), a bed, and the false book (`LuminarSecretBook`) that rolls a bookcase aside from the library: the guardian's moves, the doctrine, the General's fall, the keeper's notebook. Pictures `cryptbooks`, `cryptpage` from `Tools/art/crypt.py`.
+- **Holes in the painted walls:** a stone only half behind another block was left out altogether. Now only what's wholly hidden is (`Hidden`).
+
