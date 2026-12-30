@@ -30,6 +30,9 @@ public sealed class LuminarFx : MonoBehaviour
         }
     }
 
+    // what the first blow needs, made before it's struck (making it then held the game up)
+    public static void Warm() { var f = I; if (f.arcMaterial == null) f.arcMaterial = new Material(Shader.Find("Sprites/Default")); LuminarHuntSound.Warm("swish", "unsheathe", "sheathe", "shield", "hit"); }
+
     void OnDestroy() { if (holding && Mathf.Approximately(Time.timeScale, 0.06f)) Time.timeScale = 1f; holding = false; if (instance == this) instance = null; }
 
     // Floating text above an actor, with an optional white flash on its body.

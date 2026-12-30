@@ -59,7 +59,7 @@ public sealed class LuminarOrbit : MonoBehaviour
         Keyboard keys = Keyboard.current;
         if (Windowed()) return;           // so does any window with buttons (a click on one mustn't take the mouse away from it)
         if (keys != null && keys.escapeKey.wasPressedThisFrame) Cursor.lockState = CursorLockMode.None;
-        if (mouse != null && mouse.leftButton.wasPressedThisFrame) Cursor.lockState = CursorLockMode.Locked;
+        if (mouse != null && mouse.leftButton.wasPressedThisFrame && !MouseWasLocked) Cursor.lockState = CursorLockMode.Locked;   // only if it isn't already: asking again on every blow makes some computers (Linux) seize the pointer afresh, and the game stops for a moment while they do
 
         Vector2 moved = Look(mouse);
         if (focus != null && target != null)

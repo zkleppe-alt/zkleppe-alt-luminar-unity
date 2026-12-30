@@ -61,6 +61,7 @@ public static class LuminarHuntSound
         c = AudioClip.Create("Hunt " + id, b.s.Length, 1, Rate, false); c.SetData(b.s, 0); return made[id] = c;
     }
     static void Bed(Buf b, float f, float v) { double lo = 0, band = 0, g = 2 * Math.Sin(Math.PI * f / Rate); for (int i = 0; i < b.s.Length; i++) { double x = rnd.NextDouble() * 2 - 1, hi = x - lo - band / 0.7; band += g * hi; lo += g * band; b.s[i] += (float)band * v; } }
+    public static void Warm(params string[] ids) { foreach (var id in ids) Clip(id); }
     public static void Play(string id, float volume = 0.6f)
     {
         if (one == null) { var g = new GameObject("Hunt Sounds"); UnityEngine.Object.DontDestroyOnLoad(g); one = g.AddComponent<AudioSource>(); one.playOnAwake = false; one.spatialBlend = 0f; }

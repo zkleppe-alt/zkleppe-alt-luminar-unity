@@ -25,7 +25,7 @@ public sealed class LuminarFlyCam : MonoBehaviour
 
         float dt = Time.unscaledDeltaTime;
         if (k != null && k.escapeKey.wasPressedThisFrame) Cursor.lockState = CursorLockMode.None;
-        if (m != null && m.leftButton.wasPressedThisFrame) Cursor.lockState = CursorLockMode.Locked;
+        if (m != null && m.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked) Cursor.lockState = CursorLockMode.Locked;
         if (m != null && Cursor.lockState == CursorLockMode.Locked)
         {
             Vector2 d = m.delta.ReadValue();

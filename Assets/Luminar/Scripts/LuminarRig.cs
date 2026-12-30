@@ -285,10 +285,11 @@ public sealed class LuminarRig : MonoBehaviour
         Set(B.Spine, 6f * up - 4f * down);
     }
 
+    float Size => Mathf.Max(0.1f, transform.lossyScale.y);   // how big he stands: ledges, seats and saddles stay the size they are
     void HangPose(float speed)
     {
         float s = Mathf.Sin(t * 9f) * Mathf.Clamp01(speed / 1.2f);   // hand over hand along the ledge
-        hipsPosTgt = hipsRest - new Vector3(0, Lift, 0);            // his hands on the ledge, however long his legs
+        hipsPosTgt = hipsRest - new Vector3(0, Lift - 2.2f * (1f / Size - 1f), 0);            // his hands on the ledge, however long his legs
         Set(B.ArmL, -176f, 0f, 8f + 10f * s); Set(B.ArmR, -176f, 0f, -8f + 10f * s);
         Set(B.ForeL, -6f); Set(B.ForeR, -6f);
         Set(B.HandL, -10f); Set(B.HandR, -10f);
@@ -355,7 +356,7 @@ public sealed class LuminarRig : MonoBehaviour
         }
         else
         {
-            hipsPosTgt = new Vector3(hipsRest.x, seat + 0.06f, hipsRest.z - 0.06f);
+            hipsPosTgt = new Vector3(hipsRest.x, seat / Size + 0.06f, hipsRest.z - 0.06f);
             Set(B.ThighL, -86f, 0f, -4f); Set(B.ThighR, -86f, 0f, 4f);
             Set(B.ShinL, 84f); Set(B.ShinR, 84f);
             Set(B.ArmL, -38f, 0f, -6f); Set(B.ArmR, -38f, 0f, 6f);
@@ -387,7 +388,7 @@ public sealed class LuminarRig : MonoBehaviour
         float bob = 0f;
         var steed = knight.Steed;
         if (steed != null) bob = steed.Bob;
-        hipsPosTgt = new Vector3(hipsRest.x, 0.46f + bob * 0.5f, hipsRest.z);
+        hipsPosTgt = new Vector3(hipsRest.x, (0.46f + bob * 0.5f) / Size, hipsRest.z);
         Set(B.ThighL, -58f, 0f, -28f); Set(B.ThighR, -58f, 0f, 28f);
         Set(B.ShinL, 62f, 0f, 6f); Set(B.ShinR, 62f, 0f, -6f);
         Set(B.FootL, -10f); Set(B.FootR, -10f);

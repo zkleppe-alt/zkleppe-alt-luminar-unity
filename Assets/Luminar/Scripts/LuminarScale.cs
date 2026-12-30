@@ -9,6 +9,7 @@
 public static class LuminarScale
 {
     public const float Tile = 1.5f;          // metres per browser tile
+    public const float Stature = 0.92f;      // how much of his full size the player's knight stands (his new armor lengthened his legs, and he towered over everyone): a little above most, a few are taller, Sir Joshua tallest of all
     public const float KnightHeight = 1.8f;  // art bible: top of helmet, not the plume
     public const float ActorRadius = 0.4f;   // browser 0.28 tile, rounded for a 1.8 m body
 }

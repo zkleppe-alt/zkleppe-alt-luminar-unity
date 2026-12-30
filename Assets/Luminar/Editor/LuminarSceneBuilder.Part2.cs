@@ -264,8 +264,16 @@ public static partial class LuminarSceneBuilder
         float h = LuminarScale.KnightHeight * scale, r = LuminarScale.ActorRadius * scale;
         var col = root.AddComponent<CapsuleCollider>();
         col.height = h; col.radius = r; col.center = new Vector3(0, h / 2f, 0);
+        if (name != "Sir Joshua" && !kinNow) root.transform.localScale = Vector3.one * Stature(name, look);
         if (name == "Sir Joshua") root.transform.localScale = Vector3.one * 1.14f;   // taller than the knight and broader than any of the suits; all of him together, or his armor would stay a size too small
         return root;
+    }
+
+    // no two the same height: the same person always the same. Men from a head-top below the knight's to a little above it, women somewhat shorter, none near Sir Joshua
+    static float Stature(string name, string look)
+    {
+        int h = 17; foreach (char c in name ?? "") h = (h * 31 + c) & 0x7fffff; float u = (h % 1000) / 999f; if (look == "child") return Mathf.Lerp(0.94f, 1.06f, u); string n = (name ?? "").ToLowerInvariant(); bool woman = look == "peasantF" || n.StartsWith("dame ") || n.Contains("grandmother") || n.Contains("widow") || n.Contains("wife") || WomanName(name);
+        return woman ? Mathf.Lerp(0.91f, 1.0f, u) : look == "elder" ? Mathf.Lerp(0.93f, 1.01f, u) : look == "soldier" ? Mathf.Lerp(0.98f, 1.07f, u) : Mathf.Lerp(0.93f, 1.07f, u);
     }
 
     static LuminarUsePoint Villager(string name, LuminarNpcRoutine.Role role, string key, LuminarVillageClock clock,

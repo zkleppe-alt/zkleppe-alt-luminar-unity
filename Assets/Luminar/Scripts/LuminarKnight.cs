@@ -57,10 +57,10 @@ public sealed partial class LuminarKnight : MonoBehaviour
     {
         Hunt = GetComponent<LuminarHunt>(); if (Hunt == null && GetComponent<LuminarInteractor>() != null) Hunt = gameObject.AddComponent<LuminarHunt>();
         if (forgeLoadout == null) forgeLoadout = GetComponent<LuminarForgeLoadout>(); if (forgeLoadout == null && GetComponent<LuminarInteractor>() != null) forgeLoadout = gameObject.AddComponent<LuminarForgeLoadout>();
-        motor = GetComponent<CharacterController>();
+        motor = GetComponent<CharacterController>(); transform.localScale = Vector3.one * LuminarScale.Stature; motor.stepOffset /= LuminarScale.Stature;   // (he still takes the same stairs)
         Health = GetComponent<LuminarHealth>(); if (GetComponent<LuminarSuit>() == null) gameObject.AddComponent<LuminarSuit>();   // the artist's armor, over the body he was built with
         Main = this;
-        InitMoves();
+        InitMoves(); LuminarFx.Warm();
     }
 
     void Update()
