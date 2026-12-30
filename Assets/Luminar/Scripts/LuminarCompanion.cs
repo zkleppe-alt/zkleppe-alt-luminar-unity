@@ -110,7 +110,7 @@ public sealed class LuminarCompanion : MonoBehaviour
             // older save) is caught up with wherever he is
             bool onTheRoad = !LuminarStory.Flags.Contains("start:mill") && (knight.level > 1 || LuminarStory.Chapels > 0);
             // only out in the realm itself: never in a test scene, a chapel, on the lists or on the waves
-            if (onTheRoad && !putOff && SceneManager.GetActiveScene().name == "LuminarWorld" && !choosing && Time.time - sceneSince > 2.5f && Ready()) OfferChoice(null);
+            if (onTheRoad && !putOff && LuminarGame.Here == LuminarGame.World && !choosing && Time.time - sceneSince > 2.5f && Ready()) OfferChoice(null);
             return;
         }
         if (Time.time >= nextGrow) { nextGrow = Time.time + 1f; Grow(line); }

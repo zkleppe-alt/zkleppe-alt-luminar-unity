@@ -35,19 +35,22 @@ public sealed class LuminarNear : MonoBehaviour
     }
     static float Far(string name) => name.EndsWith("small", System.StringComparison.Ordinal) ? 90f : name.EndsWith("middling", System.StringComparison.Ordinal) ? 260f : 1300f;
 
-    void LateUpdate() => Look(false);
+    // LuminarSmoothness draws it all in: the large and far things most, the small near ones only a little
+    float Near(float far) => Mathf.Min(far * reach * Mathf.Lerp(1f, LuminarSmoothness.Reach, Mathf.Clamp01(far / 400f)), LuminarSmoothness.View + 60f);
+    int turn = -1;
+    void LateUpdate() { bool all = turn != LuminarSmoothness.Turn; turn = LuminarSmoothness.Turn; Look(all); }
     void Look(bool all)
     {
         if (eye == null) { var c = Camera.main; if (c == null) return; eye = c.transform; } Vector3 e = eye.position; if ((e - was).sqrMagnitude > 60f * 60f) all = true; was = e;   // carried across the realm: see to everything at once
         for (int n = all ? seen.Count : Mathf.Min(400, seen.Count); n > 0; n--)
         {
             if (next >= seen.Count) next = 0; if (seen.Count == 0) break; var s = seen[next]; if (s.r == null) { seen[next] = seen[seen.Count - 1]; seen.RemoveAt(seen.Count - 1); continue; } next++;
-            float far = s.far * reach * (s.off ? 1f : 1.08f); bool off = ((s.still ? s.at : s.r.transform.position) - e).sqrMagnitude > far * far; if (off == s.off) continue; s.off = off; s.r.forceRenderingOff = off; drawn += off ? -1 : 1;
+            float far = Near(s.far) * (s.off ? 1f : 1.08f); bool off = ((s.still ? s.at : s.r.transform.position) - e).sqrMagnitude > far * far; if (off == s.off) continue; s.off = off; s.r.forceRenderingOff = off; drawn += off ? -1 : 1;
         }
         for (int n = all ? living.Count : Mathf.Min(12, living.Count); n > 0; n--)
         {
             if (nextLiving >= living.Count) nextLiving = 0; if (living.Count == 0) break; var l = living[nextLiving]; if (l.t == null) { living[nextLiving] = living[living.Count - 1]; living.RemoveAt(living.Count - 1); continue; } nextLiving++;
-            float far = l.far * reach * (l.off ? 1f : 1.12f); bool off = (l.t.position - e).sqrMagnitude > far * far; if (off == l.off) continue; l.off = off; asleep += off ? 1 : -1;
+            float far = Near(l.far) * (l.off ? 1f : 1.12f); bool off = (l.t.position - e).sqrMagnitude > far * far; if (off == l.off) continue; l.off = off; asleep += off ? 1 : -1;
             foreach (var b in l.parts) if (b != null) b.enabled = !off; foreach (var r in l.skin) if (r != null) r.forceRenderingOff = off;
         }
     }

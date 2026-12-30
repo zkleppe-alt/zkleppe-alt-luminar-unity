@@ -443,8 +443,11 @@ public sealed class LuminarMenu : MonoBehaviour
         y += 50;
         GUI.Label(new Rect(b.x, y + 4, 360, 36), "How hard the demons fight", label);
         for (int i = 0; i < LuminarDemonRules.Levels.Length; i++) { bool on = LuminarClaw.Hard == i; if (GUI.Toggle(new Rect(b.x + 380 + i * 170, y, 160, 40), on, LuminarDemonRules.Levels[i].name, button) && !on) { LuminarClaw.Hard = i; note = "Their health changes the next time you go in."; } }
-        y += 60;
-        GUI.Label(new Rect(b.x, y, 600, 40), "Controls", head); y += 46;
+        y += 52;
+        GUI.Label(new Rect(b.x, y + 4, 370, 36), "How much is drawn (F8)", label);
+        for (int i = -1; i < LuminarSmoothness.Levels.Length; i++) { bool on = LuminarSmoothness.Choice == i; if (GUI.Toggle(new Rect(b.x + 380 + (i + 1) * 170, y, 160, 40), on, LuminarSmoothness.ChoiceName(i), button) && !on) { LuminarSmoothness.Choice = i; note = i < 0 ? "Auto: draws as much as your computer keeps up with." : "Drawing: " + LuminarSmoothness.ChoiceName(i) + "."; } }
+        y += 56;
+        GUI.Label(new Rect(b.x, y, 600, 40), "Controls", head); y += 44;
         string[] keys = {
             "W A S D move  ·  mouse look  ·  V sprint  ·  Space jump  ·  Ctrl crouch (sprinting: slide)  ·  C / Alt roll",
             "J or click strike  ·  K or right-click guard (just as a blow lands: parry)  ·  R or middle mouse: focus on a foe",

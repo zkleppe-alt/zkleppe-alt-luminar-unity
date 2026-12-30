@@ -32,7 +32,9 @@ public static partial class LuminarSceneBuilder
     [Serializable] class WorldLake { public string name; public float x, z, rx, rz, level; }
 
     [MenuItem("Luminar/6. Build World Terrain (2x plan)", priority = 6)]
-    public static void BuildWorld()
+    public static void BuildWorld() { quickVillage = null; RaiseWorld(); }
+
+    static void RaiseWorld()
     {
         if (!TmpReady()) return;
         string dir = Path.Combine(Application.dataPath, "Luminar", "World");
@@ -87,6 +89,10 @@ public static partial class LuminarSceneBuilder
             villagePlots.CopyTo(plots, 0);
             places.CopyTo(plots, villagePlots.Length);
 
+            if (quickVillage != null)   // testing one village: only its own place to stand
+            {
+                int q = Array.FindIndex(meta.villages, v => v.name == quickVillage); if (q >= 0) plots = new[] { plots[q] };
+            }
             // The knight starts on the Hearthvale plot; T / Shift+T jump between plots for testing.
             LuminarKnight knight = MakeKnight(plots[0].position + Vector3.up * 0.2f);
             Wire(knight, new LuminarClaw[0], wallLayer);
@@ -168,7 +174,7 @@ public static partial class LuminarSceneBuilder
             travel.stops = plots;
             var stopNames = new System.Collections.Generic.List<string>(Array.ConvertAll(meta.villages, v => v.name));
             if (meta.landmarks != null) stopNames.AddRange(Array.ConvertAll(meta.landmarks, l => l.name));
-            travel.names = stopNames.ToArray();
+            travel.names = quickVillage != null ? new[] { quickVillage } : stopNames.ToArray();
             knight.orbit.distance = 4.2f;
             knight.orbit.pivotHeight = 1.55f;
             knight.orbit.shoulder = 0.55f;
@@ -183,10 +189,10 @@ public static partial class LuminarSceneBuilder
 
             BuildHud(knight, interactor, null, mockupLayout: true, questTitle: "The new Luminar", questStep: "Explore Hearthvale: E to talk, look, rest. N dusk or dawn, M market day. F fly, T travel.");
             EditorUtility.DisplayProgressBar("Luminar world", "Joining up what never moves, so it runs smoothly", 0.98f);
-            Smooth("World");
+            Smooth(quickVillage != null ? "Quick" : "World");
         }
         finally { EditorUtility.ClearProgressBar(); }
-        Save(scene, "LuminarWorld");
+        Save(scene, quickVillage != null ? LuminarGame.QuickWorld : LuminarGame.World); LuminarLightView.Apply();
     }
 
     static TerrainData MakeTerrainData(WorldMeta meta, string dir)
@@ -271,7 +277,7 @@ public static partial class LuminarSceneBuilder
             }
         data.SetAlphamaps(0, 0, maps);
 
-        string dataPath = $"{WorldDir}/Generated/LuminarTerrain.asset";
+        string dataPath = $"{WorldDir}/Generated/{(quickVillage != null ? "LuminarQuickTerrain" : "LuminarTerrain")}.asset";   // each scene keeps its own land
         AssetDatabase.DeleteAsset(dataPath);
         AssetDatabase.CreateAsset(data, dataPath);
         return data;
@@ -348,7 +354,7 @@ public static partial class LuminarSceneBuilder
         var mesh = new Mesh { name = river.name, vertices = verts, triangles = tris };
         mesh.RecalculateNormals();
         mesh.RecalculateBounds();
-        string path = $"{WorldDir}/Generated/River_{river.name.Replace(' ', '_')}.asset";
+        string path = $"{WorldDir}/Generated/{(quickVillage != null ? "Quick_" : "")}River_{river.name.Replace(' ', '_')}.asset";
         AssetDatabase.DeleteAsset(path);
         AssetDatabase.CreateAsset(mesh, path);
         return mesh;

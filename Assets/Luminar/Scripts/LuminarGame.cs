@@ -42,6 +42,12 @@ public sealed class LuminarGame : MonoBehaviour
     string toast;
     float toastUntil;
 
+    // one village built by itself for testing (menu 6b) stands in for the whole world: doors lead back to it, and the save calls it the world
+    public const string World = "LuminarWorld", QuickWorld = "LuminarQuick"; static bool quick;
+    static string Real(string scene) => scene == QuickWorld ? World : scene;
+    public static string Here => Real(SceneManager.GetActiveScene().name);
+    public static string To(string scene) => scene == World && quick && Application.CanStreamedLevelBeLoaded(QuickWorld) ? QuickWorld : scene;
+
     public static event Action Applied;   // a save was just applied (things that show the story's flags refresh)
     public static string PathFor(int slot) => Path.Combine(Application.persistentDataPath, $"luminar-slot{slot}.json");
     public bool HasSave => File.Exists(PathFor(slot));
@@ -49,7 +55,7 @@ public sealed class LuminarGame : MonoBehaviour
     void Awake()
     {
         if (Current != null && Current != this) { Destroy(gameObject); return; }   // the one from the scene before carries on
-        Current = this;
+        Current = this; quick = SceneManager.GetActiveScene().name == QuickWorld;
         DontDestroyOnLoad(gameObject);
         SceneManager.sceneLoaded += OnSceneLoaded;
         LuminarStory.Changed += SaveSoon;
@@ -66,7 +72,7 @@ public sealed class LuminarGame : MonoBehaviour
 
     void Start() { if (Current == this) StartCoroutine(Arrive(SceneManager.GetActiveScene(), true)); }   // a duplicate from the new scene does nothing
 
-    void OnSceneLoaded(Scene scene, LoadSceneMode mode) { if (Current == this) StartCoroutine(Arrive(scene, false)); }
+    void OnSceneLoaded(Scene scene, LoadSceneMode mode) { if (scene.name == QuickWorld) quick = true; else if (scene.name == World) quick = false; if (Current == this) StartCoroutine(Arrive(scene, false)); }
 
     IEnumerator Arrive(Scene scene, bool first)
     {
@@ -86,7 +92,7 @@ public sealed class LuminarGame : MonoBehaviour
         else if (pending != null) Apply(pending, knight, false);
         pending = null;
         // arriving through a door: stand at its spot
-        if (!string.IsNullOrEmpty(arriveAt) && arriveScene == scene.name && knight != null)
+        if (!string.IsNullOrEmpty(arriveAt) && arriveScene == Real(scene.name) && knight != null)
         {
             var spot = GameObject.Find(arriveAt);
             if (spot != null)
@@ -115,16 +121,20 @@ public sealed class LuminarGame : MonoBehaviour
         if (Time.time > autosaveAt) { autosaveAt = Time.time + autosaveSeconds; Save(); }
         // go steps: is the knight at the place the quest wants?
         var step = LuminarStory.CurrentStep;
-        if (step != null && step.kind == "go")
+        if (step != null && step.kind == "go" && Time.time > lookAt)
         {
-            var knight = FindFirstObjectByType<LuminarKnight>();
+            lookAt = Time.time + 0.3f;   // looking the whole world through every frame was costly
+            if (walker == null) { walker = FindFirstObjectByType<LuminarKnight>(); places = FindObjectsByType<LuminarPlace>(FindObjectsSortMode.None); }
+            var knight = walker;
             if (knight != null)
-                foreach (var p in FindObjectsByType<LuminarPlace>(FindObjectsSortMode.None))
-                    if (string.Equals(p.placeName, step.who, StringComparison.OrdinalIgnoreCase)
+                foreach (var p in places)
+                    if (p != null && string.Equals(p.placeName, step.who, StringComparison.OrdinalIgnoreCase)
                         && Vector3.Distance(Flat(p.transform.position), Flat(knight.transform.position)) < p.radius)
                     { LuminarStory.Reached(p.placeName, knight.GetComponent<LuminarInteractor>()); break; }
         }
     }
+
+    LuminarKnight walker; LuminarPlace[] places; float lookAt;
 
     void OnApplicationQuit() { if (Current == this) Save(); }
 
@@ -135,11 +145,11 @@ public sealed class LuminarGame : MonoBehaviour
     // ---------- going through a door to another scene ----------
     public void Travel(string scene, string arriveAtObject)
     {
-        if (!Application.CanStreamedLevelBeLoaded(scene)) { Notify($"The scene “{scene}” isn't in File > Build Profiles yet. Run menu 6 again (it adds it)."); return; }
-        pending = Capture(includePosition: SceneManager.GetActiveScene().name != scene);
+        if (!Application.CanStreamedLevelBeLoaded(To(scene))) { Notify($"The scene “{scene}” isn't in File > Build Profiles yet. Run menu 6 again (it adds it)."); return; }
+        pending = Capture(includePosition: Here != scene);
         Save(pending);
         arriveScene = scene; arriveAt = arriveAtObject;
-        SceneManager.LoadScene(scene);
+        SceneManager.LoadScene(To(scene));
     }
 
     // ---------- save and load ----------
@@ -165,15 +175,15 @@ public sealed class LuminarGame : MonoBehaviour
     {
         var d = Read(slot);
         if (d == null) return;
-        if (!string.IsNullOrEmpty(d.scene) && d.scene != SceneManager.GetActiveScene().name && Application.CanStreamedLevelBeLoaded(d.scene))
-        { pending = d; SceneManager.LoadScene(d.scene); return; }
+        if (!string.IsNullOrEmpty(d.scene) && d.scene != Here && Application.CanStreamedLevelBeLoaded(To(d.scene)))
+        { pending = d; SceneManager.LoadScene(To(d.scene)); return; }
         Apply(d, FindFirstObjectByType<LuminarKnight>(), true);
         Notify("Loaded the last save.");
     }
 
     SaveData Capture(bool includePosition)
     {
-        var d = new SaveData { scene = SceneManager.GetActiveScene().name };
+        var d = new SaveData { scene = Here };
         var knight = FindFirstObjectByType<LuminarKnight>();
         if (knight != null)
         {
@@ -214,7 +224,7 @@ public sealed class LuminarGame : MonoBehaviour
         LuminarProgress.SetLevel(knight, d.level);
         knight.xp = d.xp; knight.gold = d.gold; knight.potions = d.potions;
         if (d.hp > 0 && knight.Health != null) knight.Health.SetHP(d.hp);
-        if (position && d.pos != null && d.pos.Length == 3 && d.scene == SceneManager.GetActiveScene().name)
+        if (position && d.pos != null && d.pos.Length == 3 && d.scene == Here && !(SceneManager.GetActiveScene().name == QuickWorld && Vector3.Distance(Flat(knight.transform.position), Flat(new Vector3(d.pos[0], 0, d.pos[2]))) > 420f))   // (testing one village: a save made far off leaves him where he starts)
             Place(knight, OnLand(new Vector3(d.pos[0], d.pos[1] + 0.2f, d.pos[2])), d.yaw);
     }
 

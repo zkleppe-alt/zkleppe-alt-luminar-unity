@@ -1,0 +1,48 @@
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+// Menu 6b: one village by itself, on the real land with the trees round it, for testing on a computer the whole realm is too much for. It's built by the same
+// code as menu 6, into a scene of its own (LuminarQuick), and doesn't touch the big one. Doors down into the dungeons and back work as they do there.
+public static partial class LuminarSceneBuilder
+{
+    static string quickVillage;             // null: the whole realm
+    const float quickReach = 480f;          // metres of trees round it
+    static Vector3 QuickCentre() { if (quickVillage == null) return Vector3.zero; string p = $"{WorldDir}/Villages/{quickVillage.ToLowerInvariant()}.json"; if (!File.Exists(p)) return Vector3.zero; var c = JsonUtility.FromJson<VillageLayout>(File.ReadAllText(p)).centre; return new Vector3(c[0], c[1], c[2]); }
+    static void Quick(string village) { try { quickVillage = village; RaiseWorld(); } finally { quickVillage = null; } }
+
+    const string QuickMenu = "Luminar/6b. Quick test: one village by itself/";
+    [MenuItem(QuickMenu + "Hearthvale", priority = 6)] static void QuickHearthvale() => Quick("Hearthvale");
+    [MenuItem(QuickMenu + "Ironhold", priority = 6)] static void QuickIronhold() => Quick("Ironhold");
+    [MenuItem(QuickMenu + "Saltmere", priority = 6)] static void QuickSaltmere() => Quick("Saltmere");
+    [MenuItem(QuickMenu + "Thornwood", priority = 6)] static void QuickThornwood() => Quick("Thornwood");
+    [MenuItem(QuickMenu + "Dusthaven", priority = 6)] static void QuickDusthaven() => Quick("Dusthaven");
+    [MenuItem(QuickMenu + "Crystalpeak", priority = 6)] static void QuickCrystalpeak() => Quick("Crystalpeak");
+    [MenuItem(QuickMenu + "Ashfield", priority = 6)] static void QuickAshfield() => Quick("Ashfield");
+    [MenuItem(QuickMenu + "Stormgate", priority = 6)] static void QuickStormgate() => Quick("Stormgate");
+    [MenuItem(QuickMenu + "Shadowmere", priority = 6)] static void QuickShadowmere() => Quick("Shadowmere");
+    [MenuItem(QuickMenu + "Hellgate", priority = 6)] static void QuickHellgate() => Quick("Hellgate");
+    [MenuItem(QuickMenu + "The Homestead and its forest", priority = 6)] static void QuickHomestead() => Quick("Homestead");
+}
+
+// The Scene window draws the realm too, whether or not the game is playing, and nothing trims it there. In the world's scenes it's kept to a few hundred metres,
+// so opening the scene doesn't bring the computer to its knees. "Luminar/Scene window: see the whole realm" turns that off and on.
+[InitializeOnLoad]
+public static class LuminarLightView
+{
+    const string Key = "luminar.sceneview.whole", Item = "Luminar/Scene window: see the whole realm"; const float Far = 350f;
+    static bool Whole { get => EditorPrefs.GetBool(Key, false); set => EditorPrefs.SetBool(Key, value); }
+    static LuminarLightView() { EditorSceneManager.sceneOpened += (s, m) => Apply(); EditorApplication.delayCall += Apply; }
+    [MenuItem(Item, priority = 90)] static void Toggle() { Whole = !Whole; Apply(); }
+    [MenuItem(Item, true)] static bool Check() { Menu.SetChecked(Item, Whole); return true; }
+
+    public static void Apply()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) return; string at = SceneManager.GetActiveScene().name; bool world = at == LuminarGame.World || at == LuminarGame.QuickWorld, near = world && !Whole;
+        foreach (object o in SceneView.sceneViews) if (o is SceneView v) { var c = v.cameraSettings; if (near) { c.dynamicClip = false; c.nearClip = 0.1f; c.farClip = Far; } else if (!c.dynamicClip && Mathf.Approximately(c.farClip, Far)) c.dynamicClip = true; v.Repaint(); }
+        var land = world ? Terrain.activeTerrain : null; if (land != null) { land.treeDistance = near ? 200f : 900f; land.heightmapPixelError = near ? 20f : 7f; land.basemapDistance = near ? 80f : 500f; }   // how the window draws it; play sets its own (LuminarSmoothness)
+    }
+}

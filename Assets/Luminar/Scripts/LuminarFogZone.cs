@@ -12,6 +12,8 @@ public sealed class LuminarFogZone : MonoBehaviour
     public Color fogColour = new Color(0.62f, 0.68f, 0.64f);
 
     Transform knight; float baseStart, baseEnd; Color baseColour; bool baseFog, wasOn; float amount;
+    public static bool Holding { get; private set; }   // the fog is this place's own just now
+    void OnDisable() => Holding = false;
 
     void Start()
     {
@@ -35,10 +37,12 @@ public sealed class LuminarFogZone : MonoBehaviour
         amount = Mathf.MoveTowards(amount, want, Time.deltaTime * 0.5f);
         if (amount <= 0.001f)
         {
+            Holding = false;
             if (wasOn) { RenderSettings.fog = baseFog; RenderSettings.fogStartDistance = baseStart; RenderSettings.fogEndDistance = baseEnd; RenderSettings.fogColor = baseColour; wasOn = false; }
             return;
         }
-        wasOn = true;
+        if (!wasOn) { baseStart = RenderSettings.fogStartDistance; baseEnd = RenderSettings.fogEndDistance; baseColour = RenderSettings.fogColor; baseFog = RenderSettings.fog; }   // as it is outside today (LuminarSmoothness may have drawn it in)
+        wasOn = Holding = true;
         RenderSettings.fog = true;
         RenderSettings.fogStartDistance = Mathf.Lerp(baseStart, nearStart, amount);
         RenderSettings.fogEndDistance = Mathf.Lerp(baseEnd, nearEnd, amount);

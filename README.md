@@ -1753,3 +1753,10 @@ Checked against both on Dec 24, 2026. The world, the ten towns, every dungeon, n
 - **Not yet:** never run in Unity itself. The insides of the chapel and inn beyond the glass, floor and walls, the trade corners other than the widow's, stall goods and the world's other trees keep their old shapes.
 
 **The market, the square and the trees** (batch 5; `LuminarSceneBuilder.Market.cs`, `LuminarSceneBuilder.Grove.cs`). Six stalls with solid wares in the artist's paint, laid out on market day (the fish are still plain blocks: no painting yet); lamp posts, wooden and stone benches, and a signpost whose arms point at the inn, the chapel and the mill. Within 240 m of Hearthvale the terrain's oaks, willows, pines and orchard trees become his (one oak in four a birch), with his picture of the whole tree standing in far off; the rest of the world keeps the plain ones. `Tools/art/valley/spots.py` writes where they stand for `Web/valley`.
+
+## Testing on a computer the realm is too much for
+
+- **Quick test (menu 6b):** builds one village by itself, on the real land with the trees within 480 m of it, into its own scene (`LuminarQuick`). The big world isn't touched. Doors to the dungeons and back work; the same save is used (a save made far from that village leaves the knight at its start).
+- **How much is drawn (`LuminarSmoothness`, F8 while playing, or the menu's System page):** Auto, Lightest, Light, Middling, High, Full. Auto starts at Light, steps down below 29 frames a second and up above 54, and never past High. It sets the view and haze, the trees, the land's coarseness, shadows, soft corner shading (SSAO), and how finely the picture is drawn. It makes itself in every scene, and puts the project's settings back when play stops. Frames a second are shown at the lower left in the editor (Shift+F8 in a build).
+- **The Scene window** is kept to 350 m in the world's scenes (`LuminarLightView`); "Luminar > Scene window: see the whole realm" turns that off.
+- **When the game is nearer done:** raise `Start0` and `Ceiling` in `LuminarSmoothness`, or make Full the default choice.

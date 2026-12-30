@@ -17,7 +17,7 @@ public sealed class LuminarLightStone : MonoBehaviour
 
     public static void Wake(LuminarInteractor actor)
     {
-        if (actor == null) return; string scene = SceneManager.GetActiveScene().name; var land = Terrain.activeTerrain;
+        if (actor == null) return; string scene = LuminarGame.Here; var land = Terrain.activeTerrain;
         foreach (var p in Places)
         {
             if (p.scene != scene) continue; Vector3 at = p.at; if (p.star) { if (land == null) continue; at.y = land.SampleHeight(at) + land.transform.position.y; }

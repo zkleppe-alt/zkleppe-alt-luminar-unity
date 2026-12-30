@@ -62,8 +62,10 @@ public static partial class LuminarSceneBuilder
 
         var size = data.size;
         var instances = new List<TreeInstance>(meta.k.Length);
+        Vector3 mid = QuickCentre();
         for (int i = 0; i < meta.k.Length; i++)
         {
+            if (quickVillage != null && (new Vector2(meta.x[i] - mid.x, meta.z[i] - mid.z)).sqrMagnitude > quickReach * quickReach) continue;
             if (!indexOf.TryGetValue(meta.kinds[meta.k[i]], out int proto)) continue; string his = PaintedKind(meta.kinds[meta.k[i]], meta.x[i] - vale.x, meta.z[i] - vale.z, i); if (his != null) proto = indexOf["painted " + his];
             instances.Add(new TreeInstance
             {
@@ -75,8 +77,8 @@ public static partial class LuminarSceneBuilder
             });
         }
         data.SetTreeInstances(instances.ToArray(), true);   // true: sit each tree on the ground
-        terrain.treeDistance = 900f;
-        terrain.treeBillboardDistance = 900f;                // these are mesh trees, drawn whole to the tree distance
+        terrain.treeDistance = 250f;                        // in the Scene window; LuminarSmoothness sets it for play
+        terrain.treeBillboardDistance = 250f;                // these are mesh trees, drawn whole to the tree distance
         terrain.drawTreesAndFoliage = true;
         EditorUtility.SetDirty(data);
         Debug.Log($"[Luminar] Planted {instances.Count} trees.");

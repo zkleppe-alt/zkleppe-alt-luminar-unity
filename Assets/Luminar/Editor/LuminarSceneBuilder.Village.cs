@@ -2125,6 +2125,7 @@ public static partial class LuminarSceneBuilder
         {
             var lay = JsonUtility.FromJson<VillageLayout>(File.ReadAllText(file));
             if (lay == null || lay.buildings == null || lay.centre == null) continue;
+            if (quickVillage != null && lay.village != quickVillage) continue;   // testing one village by itself
             villageCentre = new Vector3(lay.centre[0], lay.centre[1], lay.centre[2]);
             villageNow = lay.village; layNow = lay;
             TownMaterials(); HarbourMaterials(); DesertMaterials(); AshMaterials();

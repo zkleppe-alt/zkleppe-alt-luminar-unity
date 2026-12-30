@@ -4,11 +4,12 @@ using UnityEngine;
 [RequireComponent(typeof(Light))]
 public sealed class LuminarNightLight : MonoBehaviour
 {
-    Light lamp;
-    void Awake() => lamp = GetComponent<Light>();
+    Light lamp; float next;
+    void Awake() { lamp = GetComponent<Light>(); next = Random.value * 0.5f; }
     void Update()
     {
-        var clock = LuminarVillageClock.Main;
-        lamp.enabled = clock == null || clock.Night;
+        if (Time.time < next) return; next = Time.time + 0.4f;   // twice a second is often enough, and there are hundreds
+        var clock = LuminarVillageClock.Main; var eye = Camera.main;
+        bool on = (clock == null || clock.Night) && (eye == null || (eye.transform.position - transform.position).sqrMagnitude < 110f * 110f); if (lamp.enabled != on) lamp.enabled = on;
     }
 }
