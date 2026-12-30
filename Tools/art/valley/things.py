@@ -1,17 +1,23 @@
 # The artist's single pieces (batches 7 to 9: what stands and hangs in Hearthvale's rooms, the chapel, the inn, the mill and the square) gathered onto a few sheets, each traced round
-# so that it can be given its thickness (LuminarSceneBuilder.Things.cs). Also the squares that repeat from the same batches.
+# so that it can be given its thickness (LuminarSceneBuilder.Things.cs). Also the squares that repeat from the same batches. Batch 10 (the yards, the keepsakes, the village) is in the same folder; crops10.py lifts what's wanted out of its whole pictures.
 #   python3 Tools/art/valley/things.py <folder of the batches> Assets/Luminar/Art
 import sys, glob, os, json
 import numpy as np, cv2
-Q, OUT = sys.argv[1], sys.argv[2]; V = OUT + '/Valley'; P = {os.path.basename(f)[:-4]: f for f in glob.glob(Q + '/**/*.png', recursive=True) if '__MACOSX' not in f}
+Q, OUT = sys.argv[1], sys.argv[2]; V = OUT + '/Valley'; P = {os.path.basename(f)[:-4]: f for f in [os.path.join(d, x) for d, _, fs in os.walk(Q, followlinks=True) for x in fs if x.endswith('.png')] if '__MACOSX' not in f}
 
 def rd(n):
+    if n in LIFTED: return LIFTED[n]
     if n[:-1] != 'room-door-': return cv2.imread(P[n], cv2.IMREAD_UNCHANGED)
     im = cv2.imread(P['room-door-number'], cv2.IMREAD_UNCHANGED); ys, xs = np.where(im[..., 3] > 60); x0, y0, w, h = xs.min(), ys.min(), np.ptp(xs), np.ptp(ys)   # rooms two and three: his door, the number painted over in his plate's own blue
     a, b, c, d = int(x0 + .44 * w), int(y0 + .315 * h), int(x0 + .56 * w), int(y0 + .425 * h); f = im[b:d, a:c, :3]; m = (f.max(2) > 120).astype(np.uint8); m = cv2.dilate(m, np.ones((9, 9), np.uint8)); im[b:d, a:c, :3] = cv2.inpaint(f, m, 9, cv2.INPAINT_TELEA)
     from PIL import Image, ImageDraw, ImageFont
     import subprocess; font = subprocess.run(['fc-match', '-f', '%{file}', 'serif:bold'], capture_output=True, text=True).stdout; q = Image.fromarray(im); g = ImageDraw.Draw(q); g.text(((a + c) / 2, (b + d) / 2), n[-1], font=ImageFont.truetype(font, int(.085 * h)), fill=(186, 220, 236, 255), anchor='mm', stroke_width=max(1, int(.002 * h)), stroke_fill=(60, 40, 30, 255)); return np.array(q)
 N = 2048; PAD = 10
+import crops10; crops10.P = P; LIFTED = crops10.all()
+def clean(im, n):   # what was left of the magenta these were painted on, at their edges
+    if n not in WEEDED: return im
+    im = im.copy(); a = im[..., 3]; near = cv2.erode((a > 100).astype(np.uint8), np.ones((13, 13), np.uint8), borderValue=0) == 0; b, g, r = [im[..., k].astype(int) for k in range(3)]; im[..., 3] = np.where(near & (r > g + 14) & (b > g + 6), 0, a); return im
+WEEDED = {'hay-bale', 'reeds', 'tall-grass', 'row-peas', 'row-carrots', 'row-pumpkins', 'row-cabbages', 'hedge', 'scarecrow', 'river-rocks', 'lily-pads', 'cart', 'pitchfork', 'leather-pouch', 'boat-and-letter', 'cheese-basket', 'samuels-chair', 'saddle', 'wheelbarrow', 'trough', 'watering-can', 'gravestone-a', 'gravestone-b', 'brazier'}
 # what goes on each sheet, and how long its longer side is there (pixels, before the sheet is filled up)
 S = dict(
   homea={'framed-verse': 330, 'small-mirror': 330, 'plate-rail': 420, 'peg-rail-cloak': 420, 'wall-cross': 240, 'wall-lamp': 330, 'table-candle': 240, 'hanging-lamp': 400, 'herbs-hanging': 340, 'lavender-hanging': 340, 'onions-hanging': 340, 'jug': 230, 'kettle': 270, 'copper-pots': 420, 'bowls': 250,
@@ -23,10 +29,15 @@ S = dict(
           'lodge-tool-board': 500, 'watch-desk-book': 600, 'watch-spear-rack': 520, 'watch-weapon-rack': 600},
   inna={'bar-front': 900, 'bar-back': 620, 'bar-side': 480, 'barrel-rack': 620, 'inn-hearth-front': 960, 'long-bench-front': 520, 'long-bench-side': 260, 'long-table-front': 640, 'long-table-side': 380, 'settle': 520, 'washstand': 440, 'cauldron': 320, 'pewter-jug': 240, 'tankard': 220, 'room-door-number': 620, 'room-door-2': 620, 'room-door-3': 620, 'runner-rug': 620, 'stair-side-board': 420, 'inn-bed-quilt-blue': 380, 'inn-bed-quilt-green': 380, 'inn-bed-quilt-red': 380},
   chapela={'altar-front': 900, 'altar-side': 560, 'candlestick': 460, 'lectern-bible': 640, 'pew-front': 720, 'pew-side': 520, 'stone-font': 560, 'bell-rope': 620, 'hanging-lamp-chapel': 560, 'aisle-runner': 900},
-  yarda={'notice-board-papers': 760, 'crate-of-fish': 440, 'waterwheel-front': 900, 'waterwheel-side': 700, 'cogwheel': 420, 'flour-bin': 420, 'millstones-case-front': 560, 'sack-hoist': 520, 'mill-stool-tools': 460, 'bush-flowering': 420, 'bush-green': 420})
+  yarda={'notice-board-papers': 760, 'crate-of-fish': 440, 'waterwheel-front': 900, 'waterwheel-side': 700, 'cogwheel': 420, 'flour-bin': 420, 'millstones-case-front': 560, 'sack-hoist': 520, 'mill-stool-tools': 460, 'bush-flowering': 420, 'bush-green': 420},
+  yardb={'skep': 300, 'cart': 560, 'chopping-block': 360, 'hay-bale': 400, 'hedge': 440, 'lily-pads': 330, 'pen-fence': 440, 'pitchfork': 420, 'reeds': 340, 'river-rocks': 380, 'row-cabbages': 440, 'row-carrots': 400, 'row-peas': 420, 'row-pumpkins': 440, 'saddle': 360, 'scarecrow': 460, 'tall-grass': 340,
+         'trough': 460, 'watering-can': 340, 'wheelbarrow': 500, 'wildflowers': 420, 'stake': 640, 'gravestone-a': 330, 'gravestone-b': 330, 'brazier': 260, 'pelt': 340, 'antlers': 440},
+  keeps={'barrel-stave': 330, 'birch-dove': 340, 'boat-and-letter': 330, 'butter-crock': 330, 'cheese-basket': 330, 'crook-and-flask': 360, 'dove-cloth': 330, 'heather-honey': 300, 'leather-pouch': 300, 'loaf': 340, 'samuels-chair': 380, 'seed-bag': 300, 'gate-sign': 680, 'gate-banner': 460, 'toys': 330, 'shield-spear': 520,
+         'loaf-sign': 320, 'village-flag': 520, 'tomb-crooks': 520, 'barn-loft': 480, 'barn-door': 700, 'oak-carving': 420, 'saw-blade': 230, 'wash-white': 230, 'wash-blue': 230, 'wash-check': 230})
 # the round ones: where the body lies across the picture (what's outside it is a handle or a spout)
 ROUND = {'jug': (0, .86), 'kettle': (.20, .98), 'cauldron': (.06, .94), 'candlestick': (0, 1), 'table-candle': (0, .84), 'hanging-lamp': (0, 1), 'wall-lamp': (0, 1), 'hanging-lamp-chapel': (0, 1), 'stone-font': (0, 1), 'barrel-front': (0, 1), 'butter-churn': (0, 1), 'shepherd-milk-pail': (.07, .93), 'tankard': (0, .74),
-         'pewter-jug': (.0, .82), 'bowls': (0, 1), 'ruth-yarn-basket': (.0, .97), 'farmer-vegetable-basket': (0, 1), 'hannah-basket-cloth': (0, 1), 'lake-rope-coil': (0, 1), 'cooper-barrel-hoops': (0, 1), 'miller-wheat-sheaf': (0, 1), 'bell-rope': (0, 1)}
+         'pewter-jug': (.0, .82), 'bowls': (0, 1), 'ruth-yarn-basket': (.0, .97), 'farmer-vegetable-basket': (0, 1), 'hannah-basket-cloth': (0, 1), 'lake-rope-coil': (0, 1), 'cooper-barrel-hoops': (0, 1), 'miller-wheat-sheaf': (0, 1), 'bell-rope': (0, 1),
+         'skep': (0, 1), 'stake': (0, 1), 'butter-crock': (.10, .90), 'seed-bag': (0, 1), 'leather-pouch': (0, .88)}
 def bled(im):   # the colour carried out past the edge, so the far-off, smaller pictures have no dark rim
     a = im[..., 3]; o = im[..., :3].astype(np.float32); k = (a > 128).astype(np.float32); o *= k[..., None]
     for r in (3, 7, 15, 31, 63):
@@ -44,6 +55,7 @@ for sheet, items in S.items():
     pics = {}
     for n in items:
         im = rd(n); assert im is not None, n
+        im = clean(im, n)
         if im.shape[2] == 3: im = np.dstack([im, np.full(im.shape[:2], 255, np.uint8)])
         ys, xs = np.where(im[..., 3] > 60); pics[n] = im[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
     def lay(k):
@@ -95,3 +107,11 @@ jpg('ceilboards', sm(rd('ceiling-boards'), 768)); jpg('chapelfloor', sm(rd('chap
 b = rd('ceiling-beam'); h, w = b.shape[:2]; b = b[int(h * .10):int(h * .90), int(w * .06):int(w * .94), :3]; f = 60; m = np.linspace(0, 1, f)[None, :, None]; b = b.astype(np.float32); e = b[:, -f:] * (1 - m) + b[:, :f] * m; jpg('ceilbeam', sm(np.hstack([e, b[:, f:-f]]).astype(np.uint8), 1024))
 for n, o in (('bush-flowering', 'bush2'), ('bush-green', 'bush3')): cv2.imwrite(f'{V}/{o}.png', cv2.resize(bled(rd(n)), None, fx=.42, fy=.42, interpolation=cv2.INTER_AREA))
 g = OUT + '/Ground/'; cv2.imwrite(g + 'meadow.jpg', rd('grass')[..., :3], [cv2.IMWRITE_JPEG_QUALITY, 90]); cv2.imwrite(g + 'road_dirt.jpg', rd('dirt-lane')[..., :3], [cv2.IMWRITE_JPEG_QUALITY, 90])
+# batch 10's: board walls, the bridge's planks, mossy stone, the stage's backcloth; turned earth from his lane; a heap of sawdust; and the Lake House's silvered logs, made from his own logs
+for n, o, w in (('board-wall', 'boardwall', 768), ('bridge-planks', 'bridgeplank', 768), ('mossy-stone', 'mossy', 768)): jpg(o, sm(rd(n), w))
+b = rd('backcloth'); jpg('cloth9', sm(b[420:1350], 1024)); jpg('turf', sm(rd('grass'), 512))
+e = sm(rd('dirt-lane'), 512)[..., :3].astype(np.float32); jpg('soil', np.clip(e * np.float32([.52, .58, .66]), 0, 255).astype(np.uint8))
+h = cv2.warpPerspective(rd('sawmill'), cv2.getPerspectiveTransform(np.float32([(430, 1040), (590, 1040), (590, 1088), (430, 1088)]), np.float32([(0, 0), (256, 0), (256, 128), (0, 128)])), (256, 128))[..., :3]; h = np.vstack([h, h[::-1]]); jpg('sawdust', np.hstack([h, h[:, ::-1]]))
+h = rd('river-rocks')[38:120, 170:282, :3]; h = cv2.resize(h, (256, 188), interpolation=cv2.INTER_CUBIC); h = np.vstack([h, h[::-1]]); jpg('rockface', np.hstack([h, h[:, ::-1]]))
+for n in ('log', 'logend', 'planks', 'board'):
+    q = cv2.imread(f'{V}/{n}.jpg').astype(np.float32); l = q @ np.float32([.114, .587, .299]); l = l[..., None] * np.float32([.98, 1.06, 1.12]) * 1.04 * .80 + q * .20; cv2.imwrite(f'{V}/grey{n}.jpg', np.clip(l, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 88])

@@ -1822,3 +1822,11 @@ Build menus 8 and 3 again (the other dungeons get the door camera without it). R
 - What stands inside a house is joined by itself ("inside") and only drawn when he's close by (`Smooth.cs`, `LuminarNear`).
 - `Art/Ground/meadow.jpg` and `road_dirt.jpg` are the artist's own. Not used yet: the carved door, the flowered grass and the lane edge.
 - The puppet book: `Tools/story/books/<name>.js` holds a general's pages (words, seconds, scene); `books.py` draws them with the opening storybook's engine into `Resources/Books` and a page to read on a phone (`Web/book`). `LuminarPuppetBook` opens it in the hidden library and swaps the ending once `chapel:0` is set.
+
+## Hearthvale's yards, gate, river and keepsakes (batch 10)
+
+- `Tools/art/valley/crops10.py` lifts single pieces out of the artist's whole pictures; `things.py` packs them on the sheets `yardb` and `keeps`.
+- `LuminarSceneBuilder.Yards.cs` builds the barn, sawmill, watchtower, tomb hill, bridges, garden, pens, hives, well, stage, market games, the palisade and its gate, what tells one house from another (`PaintOwn`), and the river's edge, hedges and flowers (`PaintWilds`).
+- House sizes follow the plan, not the pictures. Each palisade stake is its own piece, so there is no repeat to join.
+- Growing things are cards lit from the sky (`Plant`); river stones are solid (`Rocks`).
+- Checked with the stand-in: compiles, every Hearthvale door can still be entered. Not run in Unity.

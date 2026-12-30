@@ -14,7 +14,7 @@ public static partial class LuminarSceneBuilder
     [Serializable] class Thing { public string name, sheet; public float u0, v0, u1, v1, aspect, axis; public Outline[] loops, more; public float[] rows, ry, rr; public Vector2 At(float u, float v) => new Vector2(u0 + (u1 - u0) * u, v0 + (v1 - v0) * v); }
     [Serializable] class ThingBook { public Thing[] things; }
     static Dictionary<string, Thing> thingBook; static DateTime thingWhen;
-    static readonly HashSet<string> thingSheets = new HashSet<string> { "homea", "homeb", "tradea", "tradeb", "inna", "chapela", "yarda" };
+    static readonly HashSet<string> thingSheets = new HashSet<string> { "homea", "homeb", "tradea", "tradeb", "inna", "chapela", "yarda", "yardb", "keeps" };
     static Thing Its(string name)
     {
         string f = ValleyArt + "/things.json"; if (File.Exists(f) && (thingBook == null || File.GetLastWriteTimeUtc(f) != thingWhen)) { thingWhen = File.GetLastWriteTimeUtc(f); thingBook = new Dictionary<string, Thing>(); foreach (var t in JsonUtility.FromJson<ThingBook>(File.ReadAllText(f)).things) thingBook[t.name] = t; }
@@ -24,6 +24,7 @@ public static partial class LuminarSceneBuilder
     // ---------- the ways of making a picture solid ----------
 
     // the piece cut out like a shape from a board, 'deep' thick: his picture on the front and the back, its own edge colours round the side. y0..y1: only so much of its height; x0..x1 of its width
+    static string cutRim;   // when set, the edge all round is this picture instead of the piece's own colours (a stone's)
     static void Cut(Brush br, string name, Vector3 foot, Quaternion q, float w, float h, float deep, float y0 = 0f, float y1 = 1f, bool back = true, float x0 = 0f, float x1 = 1f)
     {
         Thing t = Its(name); Vector3 P(float u, float v, float z) => foot + q * new Vector3(-(u - 0.5f) * w, v * h, z); float d = deep / 2; Vector3 f = q * Vector3.forward;
@@ -36,7 +37,7 @@ public static partial class LuminarSceneBuilder
                 Vector2 a = new Vector2(l.p[i * 2], l.p[i * 2 + 1]), b = new Vector2(l.p[(i + 1) % n * 2], l.p[(i + 1) % n * 2 + 1]);
                 if (!Trim(ref a, ref b, y0, y1, true) || !Trim(ref a, ref b, x0, x1, false)) continue; Vector2 along = new Vector2((b.x - a.x) * au, (b.y - a.y) * av); if (along.sqrMagnitude < 1e-9f) continue; along = along.normalized; Vector2 inw = new Vector2(-along.y, along.x) * px;
                 Vector2 ua = t.At(a.x, a.y) + inw, ub = t.At(b.x, b.y) + inw; Vector3 A = P(a.x, a.y, 0), B = P(b.x, b.y, 0), n3 = Vector3.Cross(f, B - A).normalized; Vector3 inside = q * new Vector3(-inw.x / au * w, inw.y / av * h, 0); if (Vector3.Dot(n3, inside) > 0) n3 = -n3;
-                br.Quad(t.sheet, A - f * d, B - f * d, B + f * d, A + f * d, ua, ub, ub, ua, n3);
+                if (cutRim != null) { float L9 = (B - A).magnitude; br.Quad(cutRim, A - f * d, B - f * d, B + f * d, A + f * d, new Vector2(0, 0), new Vector2(L9 / 1.6f, 0), new Vector2(L9 / 1.6f, deep / 1.6f), new Vector2(0, deep / 1.6f), n3); } else br.Quad(t.sheet, A - f * d, B - f * d, B + f * d, A + f * d, ua, ub, ub, ua, n3);
             }
         }
     }
@@ -180,7 +181,24 @@ public static partial class LuminarSceneBuilder
         {
             case "Carving Bench": Bench9(br, "sawyer-carving-bench", foot, q, 1.95f, s.y, s.z, 0.67f, 0.21f); return true;
             case "Carved Bird": return true;
-            case "Dove": Cut(br, "sawyer-carving-bench", foot + new Vector3((0.42f - 0.5f) * 1.6f, -0.71f * 1.03f, 0), q, 1.6f, 1.03f, 0.06f, 0.70f, 0.93f, true, 0.33f, 0.51f); return true;
+            // ---- the keepsakes, each where its owner left it (batch 10) ----
+            case "Dove": { float w = 0.46f; Cut(br, "birch-dove", foot + Vector3.down * 0.03f, q, w, w / A("birch-dove"), 0.09f); } return true;
+            case "Stave" when !Has("Shaving Horse") || s.z > 0.6f && s.x < 0.2f: { float h = 0.62f; Cut(br, "barrel-stave", foot + Vector3.up * 0.02f + q * new Vector3(0, 0, -h / 2), q * Quaternion.Euler(90, 0, 0) * Quaternion.Euler(0, 180, 0), h * A("barrel-stave"), h, 0.04f); } return true;
+            case "Basket": { float w = 0.50f; Cut(br, "cheese-basket", foot, q, w, w / A("cheese-basket"), 0.16f); } return true;
+            case "Pouch": Turn(br, "leather-pouch", foot, q, 0.32f, 1f, 0f, 1f, 14, 0.05f); return true;
+            case "Crock" when s.x > 0.28f: Turn(br, "butter-crock", foot, q, 0.40f, 1f, 0f, 1f, 16, 0.10f); return true;
+            case "Model Boat": { float h = 0.55f; Cut(br, "boat-and-letter", foot, q, h * A("boat-and-letter"), h, 0.10f); } return true;
+            case "Loaf" when s.x > 0.33f: { float w = 0.55f; Cut(br, "loaf", foot + Vector3.down * 0.02f, q, w, w / A("loaf"), 0.20f); } return true;
+            case "Folded Cloth": { float w = 0.48f; Cut(br, "dove-cloth", foot, q * Quaternion.Euler(-14, 0, 0), w, w / A("dove-cloth"), 0.09f); } return true;
+            case "Seed Bag": Turn(br, "seed-bag", foot, q, 0.40f, 1f, 0f, 1f, 16); return true;
+            case "Crook": { float h = 1.0f; Cut(br, "crook-and-flask", foot + new Vector3(0, 0.01f, -0.02f), q * Quaternion.Euler(-10, 0, 0), h * A("crook-and-flask"), h, 0.06f); } return true;
+            case "Oil Flask" when Has("Crook"): return true;
+            case "Honey Jar" when s.x >= 0.19f: { float h = 0.36f; Cut(br, "heather-honey", foot, q, h * A("heather-honey"), h, 0.14f); } return true;
+            case "Carved Cup":
+                {   // Samuel's chair with his cup by it: standing on the floor beside the thing it was found on
+                    var st = root.Find("Find Stand"); float w = 1.05f; if (st == null) { Turn(br, "tankard", foot, q, 0.18f, 1f, 0f, 1f, 12, 0.12f); return true; } Vector3 f = st.localPosition + Vector3.down * (st.localScale.y / 2); float h = w / A("samuels-chair"); foreach (float z in new[] { -0.2f, 0.2f }) Cut(br, "samuels-chair", f + q * new Vector3(0.12f, 0, z), q, w, h, 0.09f, 0f, z > 0 ? 0.62f : 1f, true, 0f, 0.74f); br.Tiled("cushion", f + q * new Vector3(0.12f + w * 0.13f, h * 0.44f, 0), new Vector3(w * 0.5f, 0.09f, 0.36f), q, 0.8f, 0.8f); Turn(br, "tankard", foot, q, 0.18f, 1f, 0f, 1f, 12, 0.12f);
+                }
+                return true;
             case "Dove Head": return true;
             case "Shaving Horse": Bench9(br, "cooper-shaving-horse", foot, turn, 1.65f, 0.56f, 0.38f, 0.70f, 0f, 0.12f, 0f); return true;
             case "Hoops": Turn(br, "cooper-barrel-hoops", new Vector3(c0.x, 0, c0.z), q, 0.52f); return true;
@@ -209,7 +227,6 @@ public static partial class LuminarSceneBuilder
             case "Loom Beam": { Vector3 b = new Vector3(c0.x, 0, c0.z); float h = 2.0f; foreach (int e in new[] { -1, 1 }) Cut(br, "weaver-loom-side", b + q * new Vector3(e * 0.95f, 0, 0.32f), q * Quaternion.Euler(0, 90, 0), 1.55f, 1.55f / A("weaver-loom-side"), 0.08f); Cut(br, "weaver-loom-front", b + q * new Vector3(0, 0, 0.02f), q, h * A("weaver-loom-front"), h, 0.10f, 0.33f, 1f); br.Tiled("oak", b + q * new Vector3(0, 0.50f, 0.78f), new Vector3(1.9f, 0.05f, 0.34f), q, 2.6f, 0.45f, true); Laid(br, "weaver-folded-cloth", b + q * new Vector3(0, 0.95f, 0.30f), q * Quaternion.Euler(0, 180, 0), 1.3f, 0.5f); } return true;
             case "Cloth": return Has("Loom Beam");
             case "Yarn Basket": Turn(br, "ruth-yarn-basket", new Vector3(c0.x, foot.y, c0.z), q, 0.30f, 0.52f, 0.05f); Crossed(br, "ruth-yarn-basket", new Vector3(c0.x, foot.y, c0.z), q, 0.30f / 0.52f * A("ruth-yarn-basket"), 0.30f / 0.52f, 0.5f); return true;
-            case "Folded Cloth": Cut(br, "weaver-folded-cloth", foot, q, 0.44f, 0.44f / A("weaver-folded-cloth"), 0.30f); return true;
             case "Workbench": Bench9(br, "carpenter-workbench", foot, q, 2.15f, s.y, s.z, 0.80f, 0.27f); return true;
             case "Plank": if (First("planks")) Cut(br, "carpenter-planks", new Vector3(c0.x, 0, c0.z), q * Quaternion.Euler(-5, 0, 0), 1.95f * A("carpenter-planks"), 1.95f, 0.14f); return true;
             case "Cradle": { float w = 1.05f, h = w / A("carpenter-cradle"); foreach (int e in new[] { -1, 1 }) Cut(br, "carpenter-cradle", new Vector3(c0.x, 0, c0.z) + q * new Vector3(e * 0.24f, -0.1f * h, 0), turn, w, h, 0.05f, 0.10f); foreach (int e in new[] { -1, 1 }) br.Tiled("oak", new Vector3(c0.x, 0.40f, c0.z) + q * new Vector3(0, 0, e * 0.42f), new Vector3(0.46f, 0.42f, 0.04f), q, 2.6f, 0.45f, true); Puff(br, "linen", new Vector3(c0.x, 0.30f, c0.z), new Vector3(0.44f, 0.16f, 0.82f), q, 4f, 0.8f); } return true;
@@ -224,10 +241,8 @@ public static partial class LuminarSceneBuilder
             case "Scales Bench": Bench9(br, "miller-scales-bench", foot, q, 1.45f, s.y, s.z, 0.575f); return true;
             case "Tool Board": Cut(br, "lodge-tool-board", c0 + Vector3.down * 0.62f, q, 1.95f, 1.95f / A("lodge-tool-board"), 0.08f); return true;
             case "Slate": Laid(br, "twins-slate", c0 + Vector3.up * 0.015f, q * Quaternion.Euler(0, 160, 0), 0.46f, 0.36f, 0.03f); return true;
-            case "Basket": { float h = 0.24f / 0.47f; Turn(br, "hannah-basket-cloth", foot, q, 0.24f, 0.47f); Crossed(br, "hannah-basket-cloth", foot, q, h * A("hannah-basket-cloth"), h, 0.30f); } return true;
-            case "Model Boat": Cut(br, "lake-model-boat", foot, turn, 0.55f * A("lake-model-boat"), 0.55f, 0.07f); return true;
             case "Wheat Sheaf": Crossed(br, "miller-wheat-sheaf", foot, q, 0.5f * A("miller-wheat-sheaf"), 0.5f); return true;
-            case "Pouch": case "Seed Bag": PaintSack(br, foot, 0.11f, 0.24f); return true;
+            case "Small Sack": PaintSack(br, foot, 0.11f, 0.24f); return true;
             case "Shavings": br.Card("board", c0 + Vector3.up * 0.02f, Vector3.up, s.x, s.z, q * Vector3.forward); return true;
         }
         return false;

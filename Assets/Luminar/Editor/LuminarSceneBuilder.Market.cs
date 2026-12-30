@@ -160,7 +160,7 @@ public static partial class LuminarSceneBuilder
                 case "Fish": sells = "fish"; gone.Add(k); break;
                 case "Trinket": case "Cart Wheel": gone.Add(k); break;
                 case "Pedlar Cart": sells = "pedlar"; k.localPosition = new Vector3(-0.2f, 0.6f, -1.15f); Object.DestroyImmediate(k.GetComponent<MeshRenderer>()); break;
-                case "Hanging Cloth": case "Ribbons": k.GetComponent<MeshRenderer>().sharedMaterial = Painted(k.name == "Ribbons" ? "stripeC" : "cloth9"); break;
+                case "Hanging Cloth": case "Ribbons": k.GetComponent<MeshRenderer>().sharedMaterial = Painted(k.name == "Ribbons" ? "stripeC" : "stripeA"); break;
                 case "Ice Tub": { Vector3 c = k.localPosition; br.Turned("barrel", new Vector3(c.x, 0, c.z), Quaternion.identity, new[] { 0f, 0.35f, 0.7f }, new[] { 0.36f, 0.42f, 0.42f }, 14, 4f, 0f, true); br.Disc("linen", new Vector3(c.x, 0.64f, c.z), Vector3.up, Vector3.forward, 0.4f, 14, new Vector2(0.5f, 0.5f), new Vector2(0.2f, 0.2f)); Object.DestroyImmediate(k.GetComponent<MeshRenderer>()); } break;
             }
         }

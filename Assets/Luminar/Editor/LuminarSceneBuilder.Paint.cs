@@ -13,7 +13,7 @@ using Object = UnityEngine.Object;
 public static partial class LuminarSceneBuilder
 {
     const string ValleyArt = Root + "/Art/Valley";
-    static readonly HashSet<string> valleyCut = new HashSet<string> { "puppets", "homea", "homeb", "tradea", "tradeb", "inna", "chapela", "yarda", "bush3", "cryptseal", "cryptweb", "arch", "window", "window2", "flowers", "lantern", "leaf1", "leaf2", "leaf3", "bush1", "bush2", "fringe", "doorframe", "rugB", "chairback", "wheel", "millstone", "bedboard", "chestside", "cupfront", "cupside", "shelf", "cwindow", "glass1", "glass2", "glass3", "east", "chapelarch", "innarch", "belfry", "grave1", "grave2", "grave3", "innwin", "innwin2", "dormer", "innsign", "bracket", "innrail", "flame", "vegtop", "cart", "scale", "benchleg", "arms3", "birchleaf", "pineleaf", "appleleaf", "willowleaf", "treeoak", "treebirch", "treepine", "treeapple", "treewillow" };
+    static readonly HashSet<string> valleyCut = new HashSet<string> { "yardb", "keeps", "puppets", "homea", "homeb", "tradea", "tradeb", "inna", "chapela", "yarda", "bush3", "cryptseal", "cryptweb", "arch", "window", "window2", "flowers", "lantern", "leaf1", "leaf2", "leaf3", "bush1", "bush2", "fringe", "doorframe", "rugB", "chairback", "wheel", "millstone", "bedboard", "chestside", "cupfront", "cupside", "shelf", "cwindow", "glass1", "glass2", "glass3", "east", "chapelarch", "innarch", "belfry", "grave1", "grave2", "grave3", "innwin", "innwin2", "dormer", "innsign", "bracket", "innrail", "flame", "vegtop", "cart", "scale", "benchleg", "arms3", "birchleaf", "pineleaf", "appleleaf", "willowleaf", "treeoak", "treebirch", "treepine", "treeapple", "treewillow" };
 
     static Material Painted(string tex)
     {
@@ -35,7 +35,8 @@ public static partial class LuminarSceneBuilder
         sealed class Coat { public readonly List<Vector3> v = new List<Vector3>(), n = new List<Vector3>(); public readonly List<Vector2> uv = new List<Vector2>(); public readonly List<int> t = new List<int>(); }
         readonly Dictionary<string, Coat> coats = new Dictionary<string, Coat>(); uint seed = 77;
         public float Rnd() { seed = seed * 1664525u + 1013904223u; return (seed >> 8) / 16777216f; }
-        Coat Of(string tex) { if (!coats.TryGetValue(tex, out var c)) coats[tex] = c = new Coat(); return c; }
+        public Dictionary<string, string> wear;   // pictures worn in place of others (the Lake House's silvered logs)
+        Coat Of(string tex) { if (wear != null && wear.TryGetValue(tex, out string other)) tex = other; if (!coats.TryGetValue(tex, out var c)) coats[tex] = c = new Coat(); return c; }
 
         // four corners, from the lower left as you look at it: lower left, upper left, upper right, lower right
         public void Quad(string tex, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 ua, Vector2 ub, Vector2 uc, Vector2 ud, Vector3? normal = null)
@@ -141,12 +142,12 @@ public static partial class LuminarSceneBuilder
 
     // ---------- going over the village ----------
 
-    static void PaintValley(Transform village, VillageLayout lay)
+    static void PaintValley(Transform village, VillageLayout lay, Terrain terrain)
     {
         var kinds = new Dictionary<string, VBuilding>(); foreach (var b in lay.buildings) kinds[b.name] = b; int n = 0;
         for (int i = 0; i < village.childCount; i++) { var t = village.GetChild(i); kinds.TryGetValue(t.name, out VBuilding b); if (b == null && t.name != "Town Square") continue; PaintBuilding(t, b, n++); }
-        PaintWheels(village);
-        foreach (var w in village.GetComponentsInChildren<MeshRenderer>(true)) if (w.sharedMaterial != null && (w.name == "Spoke" || w.name == "Rim" || w.name == "Paddle" || w.name == "Axle" || w.name == "Stake" || w.name == "Stake Point" || w.name.StartsWith("Gate ", StringComparison.Ordinal) || w.name.StartsWith("Fence", StringComparison.Ordinal) || w.name == "Rail Post")) w.sharedMaterial = Painted("beam");   // the mill wheel, the palisade and the rails keep their own shapes
+        PaintWheels(village); PaintGateway(village); PaintBunting(village); PaintWilds(village, lay, terrain);
+        foreach (var w in village.GetComponentsInChildren<MeshRenderer>(true)) if (w.sharedMaterial != null && (w.name == "Spoke" || w.name == "Rim" || w.name == "Paddle" || w.name == "Axle" || w.name.StartsWith("Fence", StringComparison.Ordinal) || w.name == "Rail Post")) w.sharedMaterial = Painted("beam");   // the mill wheel, the palisade and the rails keep their own shapes
         Debug.Log($"Luminar: painted {n} of Hearthvale's buildings and yards.");
     }
 
@@ -157,14 +158,14 @@ public static partial class LuminarSceneBuilder
         // (what stands in the rooms is kept by itself: it isn't drawn till he's near the house. See Smooth.cs and LuminarNear)
         Brush br = new Brush(), outside = br, within = new Brush(); string kind = b == null ? "square" : b.kind; bool log = kind == "log", cot = kind == "cottage", home = log || cot; float W = b == null ? 34 : b.w, D = b == null ? 27 : b.d; float H = log ? b.storeys >= 2 ? 8.2f : 4.4f : 4.4f, eaves = 0f; int pick = root.name.Length > 0 ? root.name[root.name.Length - 1] : 0; bool well = false; int great = 0;
         var kids = new List<Transform>(); for (int i = 0; i < root.childCount; i++) kids.Add(root.GetChild(i)); var once = new HashSet<string>(); var gone = new List<Transform>(); var set = new List<(string nm, Vector3 at, Vector3 s, Quaternion q)>();
-        foreach (var k in kids) if (k.name == "Gables") eaves = k.localPosition.y;
+        foreach (var k in kids) if (k.name == "Gables") eaves = k.localPosition.y; if (root.name == "The Lake House") outside.wear = silvered; PaintOwn(outside, root, root.name, W, D);
         foreach (var k in kids)
         {
             if (k.name == "Door Hinge") { for (int i = 0; i < k.childCount; i++) { var c = k.GetChild(i); if (c.name == "Door") PaintLeaf(k, c, log ? "door2" : kind == "chapel" ? "chapeldoor" : kind == "inn" ? "inndoor" : "door1"); else if (c.name == "Door Ring") c.GetComponent<MeshRenderer>().enabled = false; } if (cot) Arch(br, k.localPosition + new Vector3(0.7f, 0, 0), D); continue; }
             var r = k.GetComponent<MeshRenderer>(); if (r == null || r.sharedMaterial == null || k.GetComponent<MonoBehaviour>() != null) continue;
             string mat = r.sharedMaterial.name, nm = k.name; Vector3 c0 = k.localPosition, s = k.localScale; Quaternion q = k.localRotation; Vector3 front = q * Vector3.forward; bool done = true;
             bool room = (home || kind == "inn" || kind == "chapel" || root.name == "The Mill") && nm != "Chimney" && nm != "Axle" && Mathf.Abs(c0.x) < W / 2 - 0.1f && Mathf.Abs(c0.z) < (kind == "chapel" ? 15.4f : D / 2 - 0.1f); br = room ? within : outside;
-            if ((kind == "chapel" && PaintNave(br, nm, mat, c0, s, q, once)) || (kind == "inn" && PaintCommonRoom(br, nm, c0, s, q, root, once, W, D)) || (root.name == "The Mill" && PaintMill(br, nm, c0, s, q, W, D)) || PaintThing(br, kind, nm, mat, c0, s, q, root, once, index, W, D)) { gone.Add(k); set.Add((nm, c0, s, q)); continue; }
+            if ((kind == "chapel" && PaintNave(br, nm, mat, c0, s, q, once)) || (kind == "inn" && PaintCommonRoom(br, nm, c0, s, q, root, once, W, D)) || (root.name == "The Mill" && PaintMill(br, nm, c0, s, q, W, D)) || PaintYard(br, root, k, nm, mat, c0, s, q, once, W, D) || PaintThing(br, kind, nm, mat, c0, s, q, root, once, index, W, D)) { gone.Add(k); set.Add((nm, c0, s, q)); continue; }
             br = room && indoors.Contains(nm) ? within : outside; set.Add((nm, c0, s, q)); if ((kind == "chapel" && PaintChapelPiece(br, nm, mat, c0, s, q, W, D, ref great)) || (kind == "inn" && PaintInnPiece(br, nm, mat, c0, s, q, W, D))) { Object.DestroyImmediate(r); var gm = k.GetComponent<MeshFilter>(); if (gm != null) Object.DestroyImmediate(gm); continue; }
             if (kind == "stall" && PaintStallPiece(br, nm, c0, s, W, D)) { Object.DestroyImmediate(r); var gs = k.GetComponent<MeshFilter>(); if (gs != null) Object.DestroyImmediate(gs); continue; }
             switch (nm)
@@ -198,7 +199,7 @@ public static partial class LuminarSceneBuilder
                     if (cot && nm == "Inner Wall") { float y0 = c0.y - s.y / 2; bool ax = s.x > s.z; br.Tiled("boards", new Vector3(c0.x, y0 + 0.46f, c0.z), ax ? new Vector3(s.x, 0.92f, s.z + 0.05f) : new Vector3(s.x + 0.05f, 0.92f, s.z), q, 1.25f, 0.92f); br.Wood("beam", new Vector3(c0.x, y0 + 0.96f, c0.z), ax ? new Vector3(s.x, 0.12f, s.z + 0.12f) : new Vector3(s.x + 0.12f, 0.12f, s.z), q); }
                     break;
                 case "Log Seam": case "Log End": case "Horn": case "Barrel Hoop": case "Window Frame": case "Shutter": case "Sett Joint": case "Fire": break;
-                case "Gables": PaintGables(br, k, log ? "log" : cot ? "plaster" : mat.Contains("Stone") ? "stone" : "plaster", W, D, log || kind == "chapel", home); break;
+                case "Gables": PaintGables(br, k, log ? "log" : cot ? "plaster" : kind == "barn" || root.name == "The Barn" || root.name == "The Mill" ? "boardwall" : mat.Contains("Stone") ? "stone" : "plaster", W, D, log || kind == "chapel", home); break;
                 // ---- roofs ----
                 case "Roof": case "Porch Roof": case "Lean-to": case "Hen Roof": case "Dormer Roof":
                     {
@@ -240,8 +241,8 @@ public static partial class LuminarSceneBuilder
                         foreach (int e in new[] { -1, 1 }) { Tub(br, new Vector3(e * (W / 2 + 0.45f), 0, D / 2 - 0.2f), 0.33f, 0.5f); }
                     }
                     break;
-                case "Bunting": { bool red = mat.Contains("Red"); float u = red ? 0.12f : (Mathf.RoundToInt(c0.x * 7) & 1) == 0 ? 0.12f : 0.37f; foreach (int e in new[] { -1, 1 }) { Vector3 f = Vector3.forward * e, w = Vector3.Cross(f, Vector3.up) * 0.24f; br.Quad(red ? "stripeB" : "stripeA", c0 - w + Vector3.up * 0.25f, c0 + w + Vector3.up * 0.25f, c0 + w + Vector3.up * 0.25f, c0 + Vector3.down * 0.32f, new Vector2(u, 0.9f), new Vector2(u, 0.9f), new Vector2(u + 0.02f, 0.9f), new Vector2(u, 0.4f), f); } } break;
-                case "Stage Beam": br.Wood("beam", c0, s, q); { Vector3 m = new Vector3(0, 1.62f, c0.z + 0.03f); br.Card("cloth9", m, Vector3.forward, 4.0f, 2.62f); br.Tiled("beam", m - Vector3.forward * 0.04f, new Vector3(4.2f, 2.8f, 0.05f), Quaternion.identity, 2.6f, 0.35f); } break;
+                case "Bunting": { bool red = mat.Contains("Red"); float u = (Mathf.RoundToInt(c0.x * 0.7f + 40) & 1) == 0 ? 0.12f : 0.37f; foreach (int e in new[] { -1, 1 }) { Vector3 f = Vector3.forward * e, w = Vector3.Cross(f, Vector3.up) * 0.24f; br.Quad("stripeA", c0 - w + Vector3.up * 0.25f, c0 + w + Vector3.up * 0.25f, c0 + w + Vector3.up * 0.25f, c0 + Vector3.down * 0.32f, new Vector2(u, 0.9f), new Vector2(u, 0.9f), new Vector2(u + 0.02f, 0.9f), new Vector2(u, 0.4f), f); } } break;
+                case "Stage Beam": br.Wood("beam", c0, s, q); { Vector3 m = new Vector3(0, 1.62f, c0.z + 0.03f); br.Card("cloth9", m, Vector3.forward, 6.2f, 2.81f); br.Tiled("beam", m - Vector3.forward * 0.04f, new Vector3(6.4f, 2.95f, 0.05f), Quaternion.identity, 2.6f, 0.35f); } break;
                 case "Bench Seat": if (kind != "square") { done = false; break; } PaintBench(br, c0, q, 1.6f, c0.z < 0, Mathf.Sign(c0.x)); break;
                 case "Bench Leg": if (kind != "square") { done = false; break; } break;
                 case "Lamp Post": LampPost(br, new Vector3(c0.x, 0, c0.z)); Bush(br, new Vector3(c0.x, 0, c0.z) + new Vector3(Mathf.Sign(c0.x) * 0.55f, 0, 0), 1.1f, 0.95f, 2, "bush2"); break;
@@ -360,7 +361,7 @@ public static partial class LuminarSceneBuilder
             }
             else
             {
-                br.Quad(tex, at - r * half, at + Vector3.up * rise, at + Vector3.up * rise, at + r * half, T(-half, H), T(0, H + rise), T(0, H + rise), T(half, H), f); if (!home) continue;
+                br.Quad(tex, at - r * half, at + Vector3.up * rise, at + Vector3.up * rise, at + r * half, T(-half, H), T(0, H + rise), T(0, H + rise), T(half, H), f); if (tex == "boardwall") br.Quad(tex, at + r * half - f * 0.1f, at + Vector3.up * rise - f * 0.1f, at + Vector3.up * rise - f * 0.1f, at - r * half - f * 0.1f, T(half, H), T(0, H + rise), T(0, H + rise), T(-half, H), -f); if (!home) continue;
                 foreach (int s in new[] { -1, 1 }) br.Beam("beam", at + r * (s * (half + 0.15f)) + f * 0.05f + Vector3.down * 0.12f, at + Vector3.up * rise + f * 0.05f, 0.34f, 0.12f, f);
                 br.Wood("beam", at + f * 0.03f + Vector3.up * 0.05f, new Vector3(half * 2, 0.26f, 0.12f), Quaternion.LookRotation(f)); float cy = rise * 0.62f; br.Wood("beam", at + f * 0.03f + Vector3.up * cy, new Vector3(half * 2 * (1 - cy / rise), 0.2f, 0.1f), Quaternion.LookRotation(f)); br.Wood("beam", at + f * 0.03f + Vector3.up * (cy + rise) / 2, new Vector3(0.2f, rise - cy, 0.1f), Quaternion.LookRotation(f));
                 foreach (int s in new[] { -1, 1 }) { br.Wood("beam", at + r * (s * 1.35f) + f * 0.03f + Vector3.up * cy / 2, new Vector3(0.18f, cy, 0.09f), Quaternion.LookRotation(f)); br.Beam("beam", at + r * (s * 1.45f) + f * 0.025f + Vector3.up * 0.1f, at + r * (s * half * 0.62f) + f * 0.025f + Vector3.up * (rise * 0.34f), 0.17f, 0.08f, f); }
