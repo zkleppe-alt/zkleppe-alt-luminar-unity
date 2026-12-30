@@ -11,7 +11,7 @@ public sealed class LuminarInteractor : MonoBehaviour
     public LuminarChapelEncounter chapel;
 
     LuminarKnight player;
-    string[] lines, answers;
+    [NonSerialized] string[] lines, answers;   // (if Unity reloads the scripts in the middle of play it turns "none" into an empty list, unless told not to keep them)
     string speaker, question;
     int lineIndex;
     Action afterLines;
@@ -30,6 +30,8 @@ public sealed class LuminarInteractor : MonoBehaviour
     void Update()
     {
         Prompt = ""; Panel = "";
+        if (lines != null && lineIndex >= lines.Length) { lines = null; afterLines = null; }   // nothing left to say: never hold him there
+        if (answers != null && answers.Length == 0) { answers = null; chooseAnswer = null; }
         if (LuminarMenu.IsOpen) { ControlsLocked = true; return; }
         if (ExternalLock) { ControlsLocked = true; return; }
         bool modalAtStart = lines != null || answers != null;

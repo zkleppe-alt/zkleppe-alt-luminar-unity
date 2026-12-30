@@ -35,7 +35,14 @@ public static class LuminarLightView
 {
     const string Key = "luminar.sceneview.whole", Item = "Luminar/Scene window: see the whole realm"; const float Far = 350f;
     static bool Whole { get => EditorPrefs.GetBool(Key, false); set => EditorPrefs.SetBool(Key, value); }
-    static LuminarLightView() { EditorSceneManager.sceneOpened += (s, m) => Apply(); EditorApplication.delayCall += Apply; }
+    static LuminarLightView() { EditorSceneManager.sceneOpened += (s, m) => Apply(); EditorApplication.delayCall += Apply; EditorApplication.playModeStateChanged += Hold; }
+    // new scripts that arrive while the game is playing wait until it stops: swapping them in half way loses track of the story, the save and the talk on screen
+    static bool held;
+    static void Hold(PlayModeStateChange to)
+    {
+        if (to == PlayModeStateChange.EnteredPlayMode && !held) { held = true; EditorApplication.LockReloadAssemblies(); }
+        else if (to == PlayModeStateChange.EnteredEditMode && held) { held = false; EditorApplication.UnlockReloadAssemblies(); }
+    }
     [MenuItem(Item, priority = 90)] static void Toggle() { Whole = !Whole; Apply(); }
     [MenuItem(Item, true)] static bool Check() { Menu.SetChecked(Item, Whole); return true; }
 

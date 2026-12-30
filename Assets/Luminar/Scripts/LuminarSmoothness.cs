@@ -48,6 +48,7 @@ public sealed class LuminarSmoothness : MonoBehaviour
         if (urp != null) { scale0 = urp.renderScale; shadow0 = urp.shadowDistance; casc0 = urp.shadowCascadeCount; msaa0 = urp.msaaSampleCount; hdr0 = urp.supportsHDR; }
         SceneManager.sceneLoaded += Entered; Now = Choice < 0 ? Start0 : Choice;
     }
+    void OnEnable() { if (Current == null) Current = this; }
     void OnDestroy() { if (Current != this) return; SceneManager.sceneLoaded -= Entered; PutBack(); Current = null; }
     void OnApplicationQuit() => PutBack();
 
