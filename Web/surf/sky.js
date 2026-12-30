@@ -7,7 +7,9 @@
     thornwood: { name: "a misty morning", zen: 0x6fa3d8, hor: 0xf3e3cf, sun: [-0.55, 0.34, 0.76], sunCol: 0xffe2b0, cover: 0.42, lit: 0xfff6ea, shade: 0xb9c3d6, low: 0.5, light: 0.7, amb: 0.72, glit: 0.8 },
     saltmere: { name: "a bright afternoon", zen: 0x2f79cf, hor: 0xcfe8fa, sun: [0.42, 0.62, 0.66], sunCol: 0xfff4d6, cover: 0.46, lit: 0xffffff, shade: 0xa9bdd8, low: 0.35, light: 0.76, amb: 0.7, glit: 1 },
     sunfall: { name: "the golden hour", zen: 0x4a6fb4, hor: 0xffc98a, sun: [0.36, 0.15, 0.92], sunCol: 0xffc070, cover: 0.44, lit: 0xffd9a8, shade: 0xa0708e, low: 0.45, light: 0.82, amb: 0.62, glit: 1.7 },
-    mistral: { name: "a storm rolling in", zen: 0x5c7186, hor: 0xc9d3d8, sun: [-0.45, 0.3, 0.84], sunCol: 0xfff0cc, cover: 0.72, lit: 0xe4e8ea, shade: 0x55636f, low: 0.8, light: 0.6, amb: 0.68, glit: 0.9 }
+    mistral: { name: "a storm rolling in", zen: 0x5c7186, hor: 0xc9d3d8, sun: [-0.45, 0.3, 0.84], sunCol: 0xfff0cc, cover: 0.72, lit: 0xe4e8ea, shade: 0x55636f, low: 0.8, light: 0.6, amb: 0.68, glit: 0.9 },
+    elimpoint: { name: "high noon among the palms", zen: 0x1f74d4, hor: 0xc4f0f6, sun: [-0.3, 0.78, 0.55], sunCol: 0xfffbe6, cover: 0.34, lit: 0xffffff, shade: 0xb4cce4, low: 0.25, light: 0.84, amb: 0.74, glit: 1.2 },
+    outerbank: { name: "first light on the open sea", zen: 0x3a5aa0, hor: 0xffc4a4, sun: [-0.62, 0.20, 0.76], sunCol: 0xffd0a0, cover: 0.5, lit: 0xffe0cc, shade: 0x7a7aa4, low: 0.6, light: 0.8, amb: 0.64, glit: 1.6 }
   };
   function hash(x, y) { var h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; }
   function noise(x, y) { var i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); var a = hash(i, j), b = hash(i + 1, j), c = hash(i, j + 1), d = hash(i + 1, j + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; }

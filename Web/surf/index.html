@@ -89,6 +89,7 @@
 <div id="menu">
   <h1>🏄 Luminar Surf</h1>
   <div style="font-size:12px;color:#9fb6c8">a test build of the Unity surf sim, in your browser</div>
+  <div id="ship" style="display:none"></div>
   <h2>The break</h2><div class="row" id="spots"></div>
   <h2>The Surfer's Road</h2><div id="road"></div>
   <h2>The session</h2><div class="row" id="modes"></div>
@@ -130,18 +131,18 @@
 </div><button class="go" id="shDone">That's the one</button></div>
 
 <script src="../nozoom.js?v=1"></script><script src="../desk.js?v=1"></script><script src="../audio_files.js?v=1"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="../forge/hands.js?v=1"></script>
-<script src="rules.js?v=19"></script>
+<script src="rules.js?v=20"></script>
 <script src="boards.js?v=3"></script>
-<script src="prizes.js?v=3"></script>
+<script src="prizes.js?v=4"></script>
 <script src="sound.js?v=3"></script>
-<script src="sky.js?v=1"></script>
-<script src="road.js?v=1"></script>
+<script src="sky.js?v=2"></script>
+<script src="road.js?v=2"></script>
 <script src="knight.js?v=6"></script>
 <script src="suit.js?v=1"></script><script src="body.js?v=2"></script>
 <script src="../forge/cloth.js?v=6"></script><script src="../forge/armour.js?v=12"></script><script src="../forge/wraps.js?v=27"></script>
 <script>
 (function () {
-  var SR = window.SurfRules, S = null, spotKey = "saltmere", mode = -2, running = false;
+  var SR = window.SurfRules, S = null, spotKey = "saltmere", mode = -2, running = false, ASK = new URLSearchParams(location.search), FROM = ASK.get("from") === "sail"; if (SR.SPOTS.some(function (q) { return q.key === ASK.get("spot"); })) spotKey = ASK.get("spot");
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   // ---------- the menu ----------
   var spotsEl = document.getElementById("spots"), modesEl = document.getElementById("modes");
@@ -150,7 +151,7 @@
     SR.SPOTS.forEach(function (sp) {
       var d = document.createElement("div"); d.className = "opt" + (sp.key === spotKey ? " sel" : "");
       var champ = store("surf:champ:" + sp.key) ? " 🏆" : "", best = store("surf:best:" + sp.key);
-      d.innerHTML = sp.name + champ + "<small>" + sp.feel + (best ? " · best " + best : "") + "</small>";
+      d.innerHTML = (sp.sea ? "⛵ " : "") + sp.name + champ + "<small>" + sp.feel + (best ? " · best " + best : "") + "</small>";
       d.onclick = function () { spotKey = sp.key; buildMenu(); if (window.SurfRoad && RD) buildRoad(); }; spotsEl.appendChild(d);
     });
     [[-2, "Just surf", "no score, no clock"], [-1, "Scored session", "5 waves or 8 minutes"], [0, "Round 1", "contest heat"], [1, "Semifinal", "contest heat"], [2, "Final", "contest heat"]].forEach(function (m) {
@@ -206,6 +207,9 @@
   SN.onTune(function (t) { tuneEl.textContent = "♪ " + t; tuneEl.style.opacity = 1; clearTimeout(tuneT); tuneT = setTimeout(function () { tuneEl.style.opacity = 0; }, 4500); buildBand(); });
   buildMenu(); buildFeels(); buildMine(); buildHome(); buildBand(); gifts(false); buildRoad();
   document.getElementById("go").onclick = function () { start(); };
+  // sailed here (Web/sail): the ship's at anchor, and waiting
+  function toShip() { location.href = "../sail/index.html?back=surf"; }
+  if (FROM) { var sh9 = document.getElementById("ship"); sh9.style.display = ""; sh9.innerHTML = "<div style='font-size:20px;color:#fff2c8;margin:4px 0'>" + SR.spotFor(spotKey).name + "</div><div style='font-size:13px;color:#cfdfeb;max-width:520px;margin:0 auto'>" + SR.spotFor(spotKey).feel.charAt(0).toUpperCase() + SR.spotFor(spotKey).feel.slice(1) + ". Your ship's at anchor in the channel.</div><button class='go' id='go2'>Paddle out</button> <button class='go' id='back9' style='background:#e2cfa4;color:#3a2c22'>⛵ Back to the ship</button>"; document.getElementById("go2").onclick = function () { start(); }; document.getElementById("back9").onclick = toShip; }
   document.getElementById("pause").onclick = function () { running = false; document.getElementById("menu").style.display = "flex"; buildMenu(); buildHome(); buildRoad(); };
   var rot = document.getElementById("rotate"); rot.className = "need";
 
@@ -516,12 +520,12 @@
     var box = function (x, y, z, w, h, dd, mat, ry, rz) { var b = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), mat); b.position.copy(U(x, y, z)); b.rotation.y = ry || 0; b.rotation.z = rz || 0; shore.add(b); return b; };
     var cyl = function (x, y, z, r, h, mat) { var b = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 10), mat); b.position.copy(U(x, y, z)); shore.add(b); return b; };
     var sph = function (x, y, z, sx, sy, sz, mat) { var b = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), mat); b.position.copy(U(x, y, z)); b.scale.set(sx, sy, sz); shore.add(b); return b; };
-    var cols = { sunfall: [0x1b8fa2, 0x1f9aa6, 0x66d6d0, 0xf4eed2, 0x9ed6fa], mistral: [0x1f566f, 0x1a5c74, 0x4d8fa0, 0x9e9480, 0xa8bcd0], thornwood: [0x28707e, 0x297680, 0x5ba3a3, 0xd2bc8f, 0xb2d0ea], saltmere: [0x2a7690, 0x1a6b80, 0x4fa9b2, 0xdcc794, 0xb2d6f4] }[key];
+    var cols = { sunfall: [0x1b8fa2, 0x1f9aa6, 0x66d6d0, 0xf4eed2, 0x9ed6fa], mistral: [0x1f566f, 0x1a5c74, 0x4d8fa0, 0x9e9480, 0xa8bcd0], elimpoint: [0x1a93a8, 0x1a98ac, 0x7ae6dc, 0xf6efd2, 0xa8e0f6], outerbank: [0x184a72, 0x17557e, 0x4fa6bc, 0xd8cfae, 0xffd8c0], thornwood: [0x28707e, 0x297680, 0x5ba3a3, 0xd2bc8f, 0xb2d0ea], saltmere: [0x2a7690, 0x1a6b80, 0x4fa9b2, 0xdcc794, 0xb2d6f4] }[key];
     farSea.material.color.setHex(cols[0]); seaCol.setHex(cols[1]); lipCol.setHex(cols[2]);
-    paintSky(key); scene.fog = new THREE.Fog(HOUR.hor, key === "mistral" ? 70 : 100, key === "thornwood" ? 360 : 460);
+    paintSky(key); scene.fog = new THREE.Fog(HOUR.hor, key === "mistral" ? 70 : 100, key === "thornwood" ? 360 : key === "outerbank" ? 720 : 460); var openSea = key === "outerbank"; shipHere(key);
     var sand = M(cols[3]);
-    box(0, -0.35, -60, 1500, 0.6, 8, M(new THREE.Color(cols[3]).multiplyScalar(0.8).getHex()));
-    var bch = box(0, 0.6, -82, 1500, 2.4, 40, sand); bch.rotation.x = 0.08;
+    if (!openSea) { box(0, -0.35, -60, 1500, 0.6, 8, M(new THREE.Color(cols[3]).multiplyScalar(0.8).getHex()));
+    var bch = box(0, 0.6, -82, 1500, 2.4, 40, sand); bch.rotation.x = 0.08; }
     var rnd = 1; var R = function () { rnd = (rnd * 16807) % 2147483647; return rnd / 2147483647; };
     if (key === "saltmere") {
       var rock = M(0x6a6660), grass = M(0x66904c);
@@ -540,6 +544,16 @@
       box(0, 0.3, -140, 1500, 0.2, 60, M(0x52cccc));
       for (i = 0; i < 125; i++) { x = -480 + R() * 630; z = -78 - R() * 22; var hh = 5 + R() * 4; cyl(x, 1.4 + hh / 2, z, 0.2, hh, palm); for (var f = 0; f < 6; f++) { var fr = box(x + Math.cos(f) * 1.3, 1.4 + hh, z + Math.sin(f) * 1.3, 0.6, 0.08, 3, frond, f); fr.rotation.x = 0.3; } }
       for (i = 0; i < 62; i++) sph(-420 + R() * 540, -1.2 + R() * 0.5, -66 + R() * 8, 2 + R() * 3, 1 + R(), 2 + R() * 3, coral[i % 2]);
+    } else if (key === "elimpoint") {   // the cay: threescore and ten palms, and the springs shining in the grass behind
+      palm = M(0x8e7050); frond = M(0x3f9a4a); var lush = M(0x7ab84e), pool = M(0x5ad0dc); box(0, 1.5, -128, 1500, 2.2, 54, lush); box(0, 0.3, -190, 1500, 0.2, 70, M(0x44c4cc));
+      for (i = 0; i < 140; i++) { x = -470 + i * 7.2 + R() * 6; z = -88 - R() * 52; hh = 5.5 + R() * 5; var ln = (R() - 0.5) * 0.24, tr = cyl(x, 1.8 + hh / 2, z, 0.2, hh, palm), tx9 = x - Math.sin(ln) * hh / 2, ty9 = 1.8 + hh * 0.98; tr.rotation.z = ln; for (f = 0; f < 7; f++) { var fa = f * 0.9 + i; fr = box(tx9 + Math.cos(fa) * 1.35, ty9 - 0.2, z + Math.sin(fa) * 1.35, 0.55, 0.08, 3.1, frond); fr.rotation.set(0, 0, 0); fr.rotation.order = "YXZ"; fr.rotation.y = fa + Math.PI / 2; fr.rotation.x = 0.34; } }
+      for (i = 0; i < 12; i++) { x = -330 + i * 60 + R() * 20; z = -112 - R() * 24; var pl = cyl(x, 2.66, z, 4 + R() * 2.5, 0.1, pool); for (f = 0; f < 7; f++) sph(x + Math.cos(f * 0.9) * 6, 2.7, z + Math.sin(f * 0.9) * 6, 0.9 + R(), 0.6 + R() * 0.5, 0.9 + R(), f % 2 ? lush : M(0xc8bea6)); }
+      for (i = 0; i < 40; i++) sph(-460 + R() * 900, -1.0 + R() * 0.4, -64 + R() * 5, 2 + R() * 3, 0.9 + R(), 2 + R() * 2, M([0xd8907a, 0xc8b06a, 0x9a7ab0][i % 3]));
+    } else if (key === "outerbank") {   // nothing behind him but the sea he came by, the last cay, and Emberhead smoking on the sky
+      var sea9 = new THREE.Mesh(new THREE.PlaneGeometry(1600, 700), farMat); sea9.rotation.x = -Math.PI / 2; sea9.position.set(0, -0.10, 200 + 345); shore.add(sea9);
+      var foam9 = new THREE.MeshLambertMaterial({ color: 0xeaf6f8, emissive: 0x4a5a60 }); for (i = 0; i < 130; i++) sph(-420 + R() * 840, -0.25, -60 - R() * 26, 3 + R() * 8, 0.35 + R() * 0.16, 1.2 + R() * 2.4, foam9);
+      palm = M(0x8e7050); frond = M(0x3f8a48); sph(90, -3, -330, 95, 7, 34, M(0xe8dcb4)); sph(92, -2, -334, 74, 9, 24, M(0x7aa84e)); for (i = 0; i < 34; i++) { x = 30 + R() * 124; z = -320 - R() * 26; hh = 7 + R() * 5; cyl(x, 4 + hh / 2, z, 0.35, hh, palm); for (f = 0; f < 5; f++) { fa = f * 1.26 + i; fr = box(x + Math.cos(fa) * 1.8, 4 + hh, z + Math.sin(fa) * 1.8, 0.9, 0.14, 4.2, frond); fr.rotation.order = "YXZ"; fr.rotation.y = fa + Math.PI / 2; fr.rotation.x = 0.34; } }
+      var peak = new THREE.Mesh(new THREE.CylinderGeometry(24, 150, 110, 18, 1), M(0x6a5c66)); peak.position.copy(U(-260, 46, -600)); shore.add(peak); var skirt = new THREE.Mesh(new THREE.CylinderGeometry(120, 210, 24, 18, 1), M(0x5f8a4c)); skirt.position.copy(U(-260, 6, -600)); shore.add(skirt); for (i = 0; i < 9; i++) sph(-260 + i * 13 + R() * 8, 112 + i * 15, -604, 14 + i * 5, 9 + i * 3, 12 + i * 4, new THREE.MeshLambertMaterial({ color: 0x8a8490, emissive: 0x3a343c }));
     } else {
       rock = M(0x75706a); var turf = M(0x6a8f50);
       for (i = 0; i < 34; i++) { x = -230 + i * 26 + R() * 8; var hb = 28 + R() * 18; box(x, hb / 2 - 2, -104 - R() * 6, 28 + R() * 8, hb, 24, rock, (R() - .5) * 0.2); box(x, hb - 1.6, -104, 30, 1.2, 26, turf); }
@@ -547,6 +561,13 @@
     }
     bakeShore(); scene.userData.shoreUp = true;
   }
+  // his own ship, riding at anchor in the channel (drawn by the sailing's look.js, dressed as he left her)
+  var hull9 = null; function shipHere(key) {
+    if (hull9) { scene.remove(hull9.g); hull9 = null; } if (!SR.spotFor(key).sea) return; var need = ["rules.js?v=12", "look.js?v=12"], go9 = function () { if (window.SAILOOK) return up9(); var f = need.shift(); if (!f) return; var sc = document.createElement("script"); sc.src = "../sail/" + f; sc.onload = go9; document.head.appendChild(sc); };
+    function up9() { if (key !== spotKey && key !== (S && S.spot && S.spot.key)) return; if (hull9) return; var eq = window.SAIL.START, k = null; try { k = JSON.parse(store("luminar.sail") || "null"); } catch (e) { } if (k && k.eq) eq = Object.assign({}, eq, k.eq, { name: k.name }); hull9 = new window.SAILOOK.Ship(eq); hull9.g.rotation.order = "YXZ"; hull9.key = key; scene.add(hull9.g); hull9.at = key === "outerbank" ? [70, 165, 2.0] : [-62, 142, 1.2]; }
+    go9();
+  }
+  function shipTick(dt) { if (!hull9) return; var T = performance.now() / 1000, a = hull9.at; hull9.g.position.copy(U(a[0], 0.15 + 0.35 * Math.sin(T * 0.8), a[1])); hull9.g.rotation.set(0.035 * Math.sin(T * 0.9), a[2] + 0.06 * Math.sin(T * 0.17), 0.05 * Math.sin(T * 0.7 + 1)); hull9.tick({ yaw: a[2], sail: 0, v: 0, helm: 0, boost: 0, anchor: true }, { dir: a[2] + 0.9, wind: 0.8 }, T, dt); }
   // the whole shore as one mesh, so the phone draws it in one go however long the beach is
   function bakeShore() {
     var P = [], N = [], K = [], gone = [], v = new THREE.Vector3(), nm = new THREE.Matrix3(); shore.updateMatrixWorld(true);
@@ -732,7 +753,7 @@
         puff(C(wv, xl, SR.height(wv, xl, zl) + 0.4, zl), U(wv.dir * (wv.curlSpeed() * 0.5 - 1), 2.5 + Math.random() * 3.5 * Math.min(1.6, wv.A0 / 4), -1.5 - Math.random() * 2.5), 0.7 + Math.random() * 0.6 + wv.A0 * 0.09, 1.0); }
       if (wv.left > 0) for (n = 0; n < 5; n++) { var xs = Math.random() * 5 - 1; puff(C(wv, xs, SR.amp(wv, xs) * (0.4 + Math.random() * 0.7), Math.random() * wv.F * 0.7), new THREE.Vector3((Math.random() - .5) * 4, 2 + Math.random() * 4, 1 + Math.random() * 3), 1.3, 1.0); }
     });
-    drawMe(dt); drawRivals(dt); cameraTick(dt); farSea.position.x = camera.position.x; farMat.map.offset.set(camera.position.x / 20 % 1, -flow / 20 % 1);
+    shipTick(dt); drawMe(dt); drawRivals(dt); cameraTick(dt); farSea.position.x = camera.position.x; farMat.map.offset.set(camera.position.x / 20 % 1, -flow / 20 % 1);
   }
   // ---------- his shadow ----------
   // lying on the wave under him, bending with it; the higher he flies the fainter and wider it gets, so you can see how high he is
@@ -1083,6 +1104,7 @@
     if (!S.heat) h += "<div style='text-align:left;display:inline-block;margin-top:8px;font-size:12.5px'>" + goalRows(S.spot.key, "div") + "</div>";
     h += "<button class='go' id='again'>Back to the beach</button>";
     resEl.innerHTML = h; resEl.style.display = "flex";
+    if (FROM) { document.getElementById("again").insertAdjacentHTML("afterend", " <button class='go' id='sail9' style='background:#e2cfa4;color:#3a2c22'>⛵ Back to the ship</button>"); document.getElementById("sail9").onclick = toShip; if (S.gold > 0) store("sail:purse", "" + ((+store("sail:purse") || 0) + S.gold)); }
     document.getElementById("again").onclick = function () { resEl.style.display = "none"; document.getElementById("menu").style.display = "flex"; buildMenu(); buildHome(); buildRoad(); };
   }
 
@@ -1138,6 +1160,8 @@
     else if (key === "conch") { for (i = 0; i < 26; i++) { a = i * 0.62; var q = i / 25, r2 = 0.052 * (1 - q); add(ball, i % 2 ? G : W, Math.cos(a) * r2, 0.17 + q * 0.17, Math.sin(a) * r2, 0.05 * (1 - q) + 0.008); } add(cone, G, 0.055, 0.165, 0.03, 0.045, 0.12, 0.03, 0, 0, -1.9); }
     else if (key === "sun") { add(new THREE.CylinderGeometry(0.062, 0.062, 0.022, 24), G, 0, 0.235, 0, 1, 1, 1, Math.PI / 2); for (i = 0; i < 12; i++) { a = i * Math.PI / 6; add(cone, i % 2 ? W : G, Math.sin(a) * 0.095, 0.235 + Math.cos(a) * 0.095, 0, 0.014, i % 2 ? 0.045 : 0.06, 0.008, 0, 0, -a); } }
     else if (key === "gull") { add(ball, W, 0, 0.235, 0, 0.032, 0.03, 0.08, 0.35); add(ball, W, 0, 0.268, 0.066, 0.022); add(cone, G, 0, 0.266, 0.1, 0.008, 0.035, 0.008, Math.PI / 2); for (i = -1; i < 2; i += 2) { add(ball, G, i * 0.075, 0.27, -0.005, 0.07, 0.008, 0.032, 0, 0, i * 0.55); add(ball, G, i * 0.165, 0.29, -0.02, 0.055, 0.007, 0.022, 0, i * 0.3, i * -0.2); } add(new THREE.CylinderGeometry(0.006, 0.006, 0.09, 6), G, 0, 0.17, 0); }
+    else if (key === "palm") { for (i = 0; i < 8; i++) { q = i / 7; add(new THREE.CylinderGeometry(0.012, 0.015, 0.035, 8), G, 0.02 * Math.sin(q * 2), 0.145 + q * 0.17, 0); } for (i = 0; i < 7; i++) { a = i * Math.PI * 2 / 7; add(ball, i % 2 ? G : W, 0.02 + Math.cos(a) * 0.05, 0.325, Math.sin(a) * 0.05, 0.058, 0.008, 0.017, 0, -a, -0.35); } add(ball, G, 0.03, 0.31, 0.01, 0.014); add(ball, G, 0.008, 0.308, -0.012, 0.014); }
+    else if (key === "whale") { add(ball, G, 0, 0.225, 0.01, 0.05, 0.046, 0.115, -0.25); add(ball, W, 0, 0.205, 0.03, 0.044, 0.03, 0.095, -0.2); add(ball, G, 0, 0.285, -0.115, 0.075, 0.009, 0.026, -0.9); add(ball, G, 0.062, 0.2, 0.03, 0.045, 0.007, 0.02, 0, -0.4, -0.5); add(ball, G, -0.062, 0.2, 0.03, 0.045, 0.007, 0.02, 0, 0.4, 0.5); add(cone, W, 0, 0.31, 0.06, 0.02, 0.07, 0.02, Math.PI); }
     else if (key === "fang") { for (i = 0; i < 12; i++) { q = i / 11; add(ball, W, 0.055 - Math.cos(q * 1.5) * 0.06 + q * 0.03, 0.145 + Math.sin(q * 1.5) * 0.2, 0, 0.04 * (1 - q) + 0.004); } add(new THREE.TorusGeometry(0.04, 0.01, 8, 18), G, -0.004, 0.148, 0, 1, 1, 1, Math.PI / 2); }
     else { add(new THREE.TorusGeometry(0.08, 0.026, 10, 26, Math.PI * 1.55), G, 0, 0.23, 0, 1, 1, 1.5, 0, 0, -0.6); add(new THREE.BoxGeometry(0.012, 0.27, 0.004), W, 0.012, 0.26, 0, 1, 1, 1, 0.12, 0, 0.35); add(new THREE.BoxGeometry(0.07, 0.012, 0.012), G, -0.026, 0.355, 0.01, 1, 1, 1, 0, 0, 0.35); }
     return g;
@@ -1170,7 +1194,7 @@
     var H = house, c = new THREE.Color(BD.color(home.rug)), lay = function (into, w, h, z, m) { var q = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.02), m); q.position.z = z; into.add(q); return q; }, i;
     H.boards.forEach(dropBoard); H.boards = [];
     home.wall.forEach(function (cfg, i) { if (!cfg) return; var b = makeBoard(cfg), q = b.userData.shape; b.rotation.set(-Math.PI / 2 - 0.05, 0, Math.PI); b.rotation.set(-Math.PI / 2, 0, 0); b.position.set(-3.62 + i * 0.86, 0.15 + (q.len - q.N), -1.78); var holder = new THREE.Group(); holder.add(b); holder.userData.shape = q; b.position.z = 0; holder.position.z = -1.74; H.g.add(holder); H.boards.push(holder); });
-    H.cups.forEach(function (q) { H.g.remove(q); }); H.cups = PZ.TROPHIES.map(function (p, i) { var t = trophy(p.key, !won(p)); t.position.set(-1.0 + i * 0.4, 1.545, -1.58); t.scale.setScalar(p.key === "barrel" ? 1.3 : 1.08); if (p.key === "gull" || p.key === "conch") t.rotation.y = -0.5; H.g.add(t); return t; });
+    H.cups.forEach(function (q) { H.g.remove(q); }); H.cups = PZ.TROPHIES.map(function (p, i) { var t = trophy(p.key, !won(p)); t.position.set(-1.05 + i * 0.3, 1.545, -1.58); t.scale.setScalar(p.key === "barrel" ? 1.3 : 1.08); if (p.key === "gull" || p.key === "conch") t.rotation.y = -0.5; H.g.add(t); return t; });
     while (H.rug.children.length) H.rug.remove(H.rug.children[0]); while (H.banner.children.length) H.banner.remove(H.banner.children[0]);
     var rm = new THREE.MeshLambertMaterial({ color: c }), trim = new THREE.MeshLambertMaterial({ color: 0xe0b050 }); H.rug.rotation.x = -Math.PI / 2; H.rug.position.set(-0.1, 0.012, 0.35); lay(H.rug, 3.0, 1.9, 0, trim); lay(H.rug, 2.8, 1.7, 0.006, rm); lay(H.rug, 2.5, 1.4, 0.01, trim); lay(H.rug, 2.44, 1.34, 0.014, rm); lay(H.rug, 0.16, 0.9, 0.018, trim); lay(H.rug, 0.9, 0.16, 0.018, trim);
     lay(H.banner, 0.96, 1.2, 0, trim); lay(H.banner, 0.88, 1.12, 0.006, rm); lay(H.banner, 0.09, 0.7, 0.012, trim); lay(H.banner, 0.56, 0.09, 0.012, trim).position.y = 0.1; [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(function (q) { var a = lay(H.banner, 0.03, 0.13, 0.012, trim), b = lay(H.banner, 0.13, 0.03, 0.012, trim); a.position.x = b.position.x = q[0] * 0.17; a.position.y = b.position.y = 0.1 + q[1] * 0.19; });
@@ -1242,7 +1266,7 @@
     renderer.render(scene, camera);
   }
   // a calm sea behind the menu
-  S = null; buildShore("saltmere"); camera.position.set(0, 6, 60); camera.lookAt(0, 1, -10);
+  S = null; buildShore(FROM ? spotKey : "saltmere"); camera.position.set(0, 6, 60); camera.lookAt(0, 1, -10);
   requestAnimationFrame(frame);
 })();
 </script>

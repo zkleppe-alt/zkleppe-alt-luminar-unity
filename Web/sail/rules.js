@@ -22,6 +22,7 @@
     { id: "sail_gold", slot: "sail", name: "Gilded Sail", cost: 520, color: 0xf0d284, mark: "sun", speed: 9, desc: "Threaded with gold." },
     { id: "sail_storm", slot: "sail", name: "Stormcaller", found: "On the Outer Cay", color: 0x44587c, mark: "bolt", speed: 14, desc: "Catches wind others can't." },
     { id: "sail_fish", slot: "sail", name: "Ichthus Sail", found: "For a full reef book from the Coral Gardens", color: 0x3f9a9c, mark: "fish", speed: 12, desc: "The old sign, scratched on many a wall." },
+    { id: "sail_wave", slot: "sail", name: "The Rolling Swell", found: "Earn 30 stars on the Surfer's Road", color: 0xf6e8cc, mark: "wave", speed: 15, desc: "The mark of a rider who sails to his waves." },
     { id: "fig_none", slot: "figure", name: "No Figurehead", cost: 0, desc: "Bare prow." },
     { id: "fig_lamb", slot: "figure", name: "Lamb of Light", cost: 260, accel: 8, desc: "Carved white lamb." },
     { id: "fig_dove", slot: "figure", name: "Descending Dove", found: "On Mistral Isle", accel: 13, handling: 0.15, desc: "White wings over the bow." },
@@ -36,7 +37,17 @@
     { id: "keel_blade", slot: "keel", name: "Bladed Keel", found: "On the Whale's Back", handling: 0.7, desc: "Turns on a coin." }
   ], BY = {}; PARTS.forEach(function (p) { BY[p.id] = p; });
   var START = { hull: "hull_oak", sail: "sail_plain", figure: "fig_none", engine: "eng_oar", keel: "keel_flat" };
-  function stats(eq) { var s = { speed: 0, accel: 0, handling: 0, close: 0 }; for (var k in START) { var p = BY[eq && eq[k]] || BY[START[k]]; s.speed += p.speed || 0; s.accel += p.accel || 0; s.handling += p.handling || 0; s.close += p.close || 0; } s.top = 9 * (1 + s.speed / 80); s.pick = 1 + s.accel / 40; s.turn = 0.30 * (1 + s.handling * 0.6); return s; }
+  // ── her body ── the New Testament has four words for a boat, and the shipwright builds each of them. Learn the word and he'll build it.
+  // ln: half her length; b: beam; h: how high her ends stand; steady: how much of a swell she feels; hold: what her catch fetches
+  var BODIES = [
+    { id: "skaphe", g: "ΣΚΑΦΗ", t: "skáphē", m: "a skiff", cost: 250, ln: 4.7, b: 0.92, h: 0.8, speed: -5, accel: 14, handling: 0.45, steady: 1.15, hold: 1, rigs: ["eng_oar", "eng_lateen"], desc: "Small and quick. Turns on a thought, and carries one sail.", verse: ["We had much work to come by the boat.", "Acts 27:16"] },
+    { id: "ploiarion", g: "ΠΛΟΙΑΡΙΟΝ", t: "ploiárion", m: "a little ship", cost: 250, ln: 5.6, b: 1, h: 1, steady: 1, hold: 1, desc: "A fisherman's boat, like the ones on Galilee. Good at everything.", verse: ["And the other disciples came in a little ship.", "John 21:8"] },
+    { id: "ploion", g: "ΠΛΟΙΟΝ", t: "ploîon", m: "a ship", cost: 700, ln: 6.3, b: 1.22, h: 1.2, speed: -2, accel: -4, handling: -0.1, steady: 0.55, hold: 1.25, from: "Ask Zebulun, at his Haven", desc: "Broad and steady in any sea. Her deep hold keeps fish fresh, so they sell for a quarter more.", verse: ["And they immediately left the ship and their father, and followed him.", "Matthew 4:22"] },
+    { id: "naus", g: "ΝΑΥΣ", t: "naûs", m: "a great ship", cost: 1200, ln: 7.4, b: 1.02, h: 1.3, speed: 18, accel: 4, handling: -0.15, steady: 0.75, hold: 1, from: "Ask the keeper on Lantern Rock", desc: "Long, lean and fast. The whole New Testament uses this word once, for the ship Paul was wrecked in.", verse: ["They ran the ship aground.", "Acts 27:41"] }
+  ], BODY = {}; BODIES.forEach(function (b) { BODY[b.id] = b; });
+  // a word to keep from every place in the sea, and a good name for a ship. (In Unity these are Old Man Mario's lessons.)
+  var WORDS = { mistral: ["ΠΝΕΥΜΑ", "pneûma", "spirit, or wind"], tabor: ["ΔΟΞΑ", "dóxa", "glory"], sunfall: ["ΖΩΗ", "zōḗ", "life"], gullrocks: ["ΕΙΡΗΝΗ", "eirḗnē", "peace"], elim: ["ΥΔΩΡ", "hýdōr", "water"], lantern: ["ΦΩΣ", "phôs", "light"], teeth: ["ΣΩΤΗΡΙΑ", "sōtēría", "salvation"], whaleback: ["ΧΑΡΑ", "chará", "joy"], ember: ["ΠΥΡ", "pŷr", "fire"], hermit: ["ΧΑΡΙΣ", "cháris", "grace"], outer: ["ΕΛΠΙΣ", "elpís", "hope"], haven: ["ΑΓΑΠΗ", "agápē", "love"], coral: ["ΙΧΘΥΣ", "ichthŷs", "fish"], tarshish: ["ΑΛΗΘΕΙΑ", "alḗtheia", "truth"], eddy: ["ΛΟΓΟΣ", "lógos", "word"], bank: ["ΠΙΣΤΙΣ", "pístis", "faith"], elimpoint: ["ΟΔΟΣ", "hodós", "the way"] };
+  function stats(eq) { var o = BODY[eq && eq.body] || BODY.ploiarion, s = { speed: o.speed || 0, accel: o.accel || 0, handling: o.handling || 0, close: 0, steady: o.steady, hold: o.hold }; for (var k in START) { var p = BY[eq && eq[k]] || BY[START[k]]; s.speed += p.speed || 0; s.accel += p.accel || 0; s.handling += p.handling || 0; s.close += p.close || 0; } s.top = 9 * (1 + s.speed / 80); s.pick = Math.max(0.6, 1 + s.accel / 40); s.turn = 0.30 * (1 + s.handling * 0.6); return s; }
 
   // ── the southern sea ── kind: what shape it is and what grows there. The first three are the realm's own isles, off the real land
   var BOX = { x0: -900, x1: 3100, z0: -1250, z1: 2750 }, FLOOR = -30;
@@ -59,8 +70,8 @@
     { id: "coral", name: "The Coral Gardens", x: 590, z: 1010, r: 90, kind: "dive", note: "Clear water over a reef. Slow down over it, and dive." },
     { id: "tarshish", name: "The Broken Ship", x: 2290, z: 610, r: 60, kind: "dive", note: "A ship of Tarshish, a long way down. Bring an air bag and a lamp, slow down, and dive." },
     { id: "eddy", name: "The Dark Eddy", x: 2660, z: 1690, r: 70, kind: "eddy", note: "The water turns, and goes down, and down. No diving gear goes this deep. Something that was born to it might." },
-    { id: "bank", name: "The Outer Bank", x: 1180, z: 2370, r: 110, kind: "surf", note: "Open-ocean swell, standing up on a bank no one has surfed. You'll want a board. (Being built.)" },
-    { id: "elimpoint", name: "Elim Point", x: 20, z: 890, r: 60, kind: "surf", note: "A long, gentle wave wraps round the cay. You'll want a board. (Being built.)" }
+    { id: "bank", name: "The Outer Bank", x: 1180, z: 2370, r: 110, kind: "surf", note: "Open-ocean swell, standing up on a bank no one has surfed. Slow down in the channel, and paddle out." },
+    { id: "elimpoint", name: "Elim Point", x: 20, z: 890, r: 60, kind: "surf", note: "A long, gentle wave wraps round the cay. Slow down in the channel, and paddle out." }
   ];
   var HARBOURS = [{ id: "saltmere", name: "Saltmere", x: 354, z: -852, face: 0, r: 60 }, { id: "havenpier", name: "Zebulun's Haven", x: 2160, z: 1932, face: -PI / 2, r: 60 }];
 
@@ -140,7 +151,7 @@
     // the edge of the chart: the current brings her round
     var m = 90, ex = this.x < BOX.x0 + m ? 1 : this.x > BOX.x1 - m ? -1 : 0, ez = this.z > BOX.z1 - m ? -1 : 0; this.edge = ex || ez ? 1 : 0; if (this.edge) { this.yaw = wrap(this.yaw + clamp(wrap(Math.atan2(ex, ez) - this.yaw), -1, 1) * dt * 0.9); this.x = clamp(this.x, BOX.x0 + 20, BOX.x1 - 20); this.z = Math.min(this.z, BOX.z1 - 20); }
     // how she sits: heavy, a little behind the water, leaning from the wind and out of her turns
-    var yl = swell(this.x + rx * BEAM, this.z + rz * BEAM, t, A), yr = swell(this.x - rx * BEAM, this.z - rz * BEAM, t, A), y0 = (yb + ys + yl + yr) / 4, cut = lerp(1, 0.42, ss(5, 14, Math.abs(this.v))), hw = sd * this.sail * sky.wind * 0.17 * (1 + 0.5 * bo) - this.r * this.v * 0.035; this.heel += (hw - this.heel) * (1 - Math.exp(-dt * 1.5));   // heel: + is over to her right... the sail side away from the wind
+    var yl = swell(this.x + rx * BEAM, this.z + rz * BEAM, t, A), yr = swell(this.x - rx * BEAM, this.z - rz * BEAM, t, A), y0 = (yb + ys + yl + yr) / 4, cut = lerp(1, 0.42, ss(5, 14, Math.abs(this.v))) * (S.steady || 1), hw = sd * this.sail * sky.wind * 0.17 * (1 + 0.5 * bo) - this.r * this.v * 0.035; this.heel += (hw - this.heel) * (1 - Math.exp(-dt * 1.5));   // heel: + is over to her right... the sail side away from the wind
     this.cut = (this.cut === undefined ? cut : this.cut + (cut - this.cut) * Math.min(1, dt * 0.8)); y0 *= lerp(1, this.cut, 0.75); this.vy += ((y0 - this.y) * 15 - this.vy * 5.2) * dt; this.y += this.vy * dt; var pt = Math.atan(slope) * 0.95 * this.cut + Math.min(0.05, this.v * 0.0035) + bo * 0.02, rt = Math.atan((yl - yr) / (2 * BEAM)) * 0.6 * lerp(1, this.cut, 0.6); this.vp += ((pt - this.pitch) * 13 - this.vp * 5) * dt; this.pitch += this.vp * dt; this.vr += ((rt - this.roll) * 11 - this.vr * 3.6) * dt; this.roll += this.vr * dt;
     return this.ev;
   };
@@ -175,5 +186,5 @@
   };
   function worth(id, kg) { return Math.max(1, Math.round(FBY[id].gold * kg * 0.55)); }
 
-  root.SAIL = { SLOTS: SLOTS, PARTS: PARTS, BY: BY, START: START, stats: stats, BOX: BOX, FLOOR: FLOOR, ISLES: ISLES, MARKS: MARKS, HARBOURS: HARBOURS, setLand: setLand, height: height, isle: isle, WAVES: WAVES, damp: damp, swell: swell, DAY: DAY, WEATHER: WEATHER, Sky: Sky, Gusts: Gusts, Boat: Boat, point: point, FISH: FISH, FBY: FBY, water: water, Line: Line, worth: worth, LEN: LEN, BEAM: BEAM, clamp: clamp, lerp: lerp, ss: ss, wrap: wrap, hyp: hyp, noise: noise, hash: hash, rnd: rnd, seed: setSeed };
+  root.SAIL = { BODIES: BODIES, BODY: BODY, WORDS: WORDS, SLOTS: SLOTS, PARTS: PARTS, BY: BY, START: START, stats: stats, BOX: BOX, FLOOR: FLOOR, ISLES: ISLES, MARKS: MARKS, HARBOURS: HARBOURS, setLand: setLand, height: height, isle: isle, WAVES: WAVES, damp: damp, swell: swell, DAY: DAY, WEATHER: WEATHER, Sky: Sky, Gusts: Gusts, Boat: Boat, point: point, FISH: FISH, FBY: FBY, water: water, Line: Line, worth: worth, LEN: LEN, BEAM: BEAM, clamp: clamp, lerp: lerp, ss: ss, wrap: wrap, hyp: hyp, noise: noise, hash: hash, rnd: rnd, seed: setSeed };
 })(typeof window !== "undefined" ? window : globalThis);

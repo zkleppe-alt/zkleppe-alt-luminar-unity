@@ -11,10 +11,11 @@ A relaxed sailing game for phone and computer: the trial version of what the pla
 - `deep_wreck.js`: draws the Broken Ship (the Fair Havens): her rooms, cargo, log, bell and the eight who live aboard. Her rooms' walls, decks and doors are in `deep_rules.js`.
 - `dragon.js`: the Sea Dragon, one long body that follows her own shoulders; used above the water and below.
 - `deep_courts.js`: draws the Drowned Courts and the house after Solomon's, its lamps and doors, and carries him on the Sea Dragon. The prayer, its order and the words are the browser game's (`3dlumi/src/engine/deep.js`).
+- `yard.js`: the shipwright's yard, where she's given a body and a name and is built. The four bodies are the New Testament's four words for a boat (ΣΚΑΦΗ, ΠΛΟΙΑΡΙΟΝ, ΠΛΟΙΟΝ, ΝΑΥΣ) and are in `rules.js` with the word to learn at each place; in Unity the words should come from Old Man Mario's lessons.
 - `coast.bin`, `coast.json`: Luminar's real south coast, Mistral, Tabor and Sunfall, cut from the Unity world by `Tools/world/sail_coast.py`. Every other island is new.
 
 The Dark Eddy: the handbell from the Broken Ship calls the Sea Dragon, and she carries him down. In Unity it must be the player's own Steadfast companion, full grown.
 
-Marked on the chart but not built yet: surfing at the Outer Bank and Elim Point.
+The two surf breaks, Elim Point and the Outer Bank, open `../surf` with `?spot=...&from=sail`, and the gold comes home in `sail:purse`.
 
 The ship is a stand-in until the artist draws one. His painted planks are on the deck.

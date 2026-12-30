@@ -24,3 +24,5 @@ switches are kept in the browser as `surf:sound`. After remaking the audio, rais
 
 **Sky and road.** `sky.js` paints each break's sky (in step with `LuminarSurfSky.cs`); `road.js` is the career, its goals, ranks and
 gifts (in step with `LuminarSurfRoad.cs`), kept in the browser as `surf:goal:*` and `surf:road:*`.
+
+**Out at sea.** Elim Point and the Outer Bank are reached by ship (`../sail`), which opens this page with `?spot=elimpoint&from=sail`; his own ship rides at anchor in the channel, a session's gold goes back aboard with him (`sail:purse`), and 30 stars earn a sail. They're not in the Unity build yet: add them to `LuminarSurfRules.cs`, `LuminarSurfSky.cs`, `LuminarSurfRoad.cs`, `LuminarSurfPrizes.cs` and `LuminarSurfShores.cs` when the southern sea goes in.

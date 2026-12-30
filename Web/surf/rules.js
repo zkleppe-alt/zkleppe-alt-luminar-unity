@@ -17,7 +17,12 @@
     { key: "sunfall", name: "Sunfall Reef", feel: "a fast, hollow right over the atoll's coral pass",
       dir: -1, steep: 0.95, a0Min: 2.6 * KNIGHT, a0Max: 3.5 * KNIGHT, fMin: 7.8, fMax: 9, hollow: 0.9, peelMin: 7.4, peelMax: 8.6, durMin: 16, durMax: 22, approach: 6, lull: 24, gap: 10, jitter: 3, purse: 1.5, long: 0.35, sections: 0.5, waveK: 1.15, setMin: 3, setMax: 5 },
     { key: "mistral", name: "Mistral Bluffs", feel: "the big-wave point under Mistral's cliffs",
-      dir: 1, steep: 0.75, a0Min: 4.2 * KNIGHT, a0Max: 5.8 * KNIGHT, fMin: 14.5, fMax: 17.5, hollow: 0.45, peelMin: 6.6, peelMax: 7.6, durMin: 22, durMax: 30, approach: 7, lull: 34, gap: 13, jitter: 8, purse: 1.8, long: 0.45, sections: 1.6, waveK: 1.35, setMin: 3, setMax: 5 }
+      dir: 1, steep: 0.75, a0Min: 4.2 * KNIGHT, a0Max: 5.8 * KNIGHT, fMin: 14.5, fMax: 17.5, hollow: 0.45, peelMin: 6.6, peelMax: 7.6, durMin: 22, durMax: 30, approach: 7, lull: 34, gap: 13, jitter: 8, purse: 1.8, long: 0.45, sections: 1.6, waveK: 1.35, setMin: 3, setMax: 5 },
+    // far out in the southern sea: you sail to these (Web/sail)
+    { key: "elimpoint", name: "Elim Point", sea: 1, feel: "a long, gentle left that wraps right round the cay and goes on, and on",
+      dir: 1, steep: 0.5, a0Min: 1.7 * KNIGHT, a0Max: 2.4 * KNIGHT, fMin: 7.6, fMax: 8.8, hollow: 0.15, peelMin: 5.6, peelMax: 6.4, durMin: 32, durMax: 42, approach: 6, lull: 22, gap: 10, jitter: 4, purse: 1.1, long: 0.4, sections: 1.4, waveK: 0.85, setMin: 3, setMax: 5 },
+    { key: "outerbank", name: "The Outer Bank", sea: 1, feel: "open-ocean giants standing up on a sunken bank, with no beach behind you",
+      dir: 0, steep: 0.8, a0Min: 5.4 * KNIGHT, a0Max: 6.9 * KNIGHT, fMin: 17, fMax: 20, hollow: 0.6, peelMin: 7, peelMax: 8, durMin: 22, durMax: 30, approach: 7, lull: 34, gap: 13, jitter: 9, purse: 2.4, long: 0.45, sections: 1.2, waveK: 1.5, setMin: 3, setMax: 5 }
   ];
   function spotFor(k) { for (var i = 0; i < SPOTS.length; i++) if (SPOTS[i].key === k) return SPOTS[i]; return SPOTS[1]; }
   // How much of a giant a wave is, 0 (up to about two knights) .. 1 (five and a half). A giant's a bigger place to surf, not just a
@@ -37,6 +42,8 @@
     thornwood: [["Ezra the river-boy", 4.0], ["Hannah of Thornwood", 3.7], ["Tom the miller's son", 3.3], ["Little Joanna", 3.5]],
     sunfall: [["Kai of Sunfall", 5.2], ["Leilani", 4.8], ["Old Makoa", 4.5], ["Pua the net-diver", 4.7]],
     mistral: [["Old Bran of the Bluffs", 5.6], ["Rhiannon of the Cliffs", 5.3], ["Gareth Stormbreak", 5.0], ["Idris the Gull", 5.1]],
+    elimpoint: [["Miriam of the Springs", 4.9], ["Old Tamar", 4.5], ["Joash the palm-climber", 4.3], ["Little Dinah", 4.4]],
+    outerbank: [["Ithai the Unafraid", 6.0], ["Selah of the Deep Water", 5.8], ["Captain Harod", 5.4], ["Shiphrah", 5.6]],
     saltmere: [["Surfer Zeb", 4.6], ["Netmender Dara", 4.2], ["Jonah of the Strand", 3.9], ["Ruth, Fisher Abner's girl", 4.0]]
   };
   var PLAIN = { small: 1, big: 1, turn: 1, air: 1, hang: 1, ease: 1 };   // how a board rides (boards.js); this one, like the Pilgrim, changes nothing
