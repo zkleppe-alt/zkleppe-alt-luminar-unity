@@ -25,6 +25,7 @@
     { id: "fig_lamb", slot: "figure", name: "Lamb of Light", cost: 260, accel: 8, desc: "Carved white lamb." },
     { id: "fig_dove", slot: "figure", name: "Descending Dove", found: "On Mistral Isle", accel: 13, handling: 0.15, desc: "White wings over the bow." },
     { id: "fig_lion", slot: "figure", name: "Lion of Judah", found: "On Emberhead", accel: 16, desc: "Roaring gilded lion." },
+    { id: "fig_whale", slot: "figure", name: "Jonah's Whale", found: "For a full book from the Broken Ship", accel: 18, handling: 0.1, desc: "Mouth open. Come on in." },
     { id: "eng_oar", slot: "engine", name: "Single Mast", cost: 0, desc: "One mast, one sail, and oars for a calm." },
     { id: "eng_lateen", slot: "engine", name: "Lateen Rig", cost: 340, speed: 10, accel: 10, desc: "A foresail with her main. She goes better toward the wind.", close: 0.12 },
     { id: "eng_double", slot: "engine", name: "Double Mast", cost: 700, speed: 22, accel: 14, desc: "Twice the canvas." },
@@ -55,7 +56,7 @@
   // things to come out here, already marked: where a diver will go down, where the swell stands up for a board, and the eddy no gear will reach
   var MARKS = [
     { id: "coral", name: "The Coral Gardens", x: 590, z: 1010, r: 90, kind: "dive", note: "Clear water over a reef. Slow down over it, and dive." },
-    { id: "tarshish", name: "The Broken Ship", x: 2290, z: 610, r: 60, kind: "dive", note: "The other half of her is down there. With diving gear you could go down here. (Being built.)" },
+    { id: "tarshish", name: "The Broken Ship", x: 2290, z: 610, r: 60, kind: "dive", note: "A ship of Tarshish, a long way down. Bring an air bag and a lamp, slow down, and dive." },
     { id: "eddy", name: "The Dark Eddy", x: 2660, z: 1690, r: 70, kind: "eddy", note: "The water turns, and goes down, and down. No diving gear goes this deep. A companion who was born to it might." },
     { id: "bank", name: "The Outer Bank", x: 1180, z: 2370, r: 110, kind: "surf", note: "Open-ocean swell, standing up on a bank no one has surfed. You'll want a board. (Being built.)" },
     { id: "elimpoint", name: "Elim Point", x: 20, z: 890, r: 60, kind: "surf", note: "A long, gentle wave wraps round the cay. You'll want a board. (Being built.)" }
