@@ -126,7 +126,24 @@ public sealed partial class LuminarKnight
     // ---------- looking ----------
 
     // A ledge ahead: the wall face (at the top), which way it faces, and the top, with room to stand up there.
-    bool FindLedge(Vector3 feet, Vector3 dir, float minUp, float maxUp, float reach, out Vector3 face, out Vector3 n, out float top, bool stand = true)
+    bool FindLedge(Vector3 feet, Vector3 dir, float minUp, float maxUp, float reach, out Vector3 face, out Vector3 n, out float top, bool stand = true) =>
+        FindWallTop(feet, dir, minUp, maxUp, reach, out face, out n, out top, stand) || FindLip(feet, dir, minUp, maxUp, reach, out face, out n, out top, stand);
+
+    // An edge with no wall under it (a balcony, a deck, a dock, a wall-walk, the eaves): felt for from above, then its front found just under its top. The nearest and highest he can hold.
+    bool FindLip(Vector3 feet, Vector3 dir, float minUp, float maxUp, float reach, out Vector3 face, out Vector3 n, out float top, bool stand)
+    {
+        face = n = Vector3.zero; top = 0f; dir.y = 0f; if (dir.sqrMagnitude < 1e-4f) return false; dir.Normalize(); float from = feet.y + maxUp + 0.12f;
+        for (float d = R + 0.08f; d <= reach + 0.12f; d += 0.12f)
+        {
+            Vector3 over = feet + dir * d; if (!Physics.Raycast(new Vector3(over.x, from, over.z), Vector3.down, out RaycastHit t, maxUp + 0.12f - minUp, Mask, NoTriggers) || !Solidish(t.collider) || t.normal.y < 0.7f) continue;
+            top = t.point.y; Vector3 back = feet; back.y = top - 0.05f; if (!Physics.Raycast(back, dir, out RaycastHit w, d + 0.1f, Mask, NoTriggers) || !Solidish(w.collider)) continue;
+            n = w.normal; if (Mathf.Abs(n.y) > 0.6f) continue; n.y = 0f; n.Normalize(); if (Vector3.Dot(n, dir) > -0.35f) continue;
+            face = new Vector3(w.point.x, top, w.point.z); if (stand ? RoomToStand(face - n * (R + 0.15f)) : !BlockedSphere(face - n * 0.1f + Vector3.up * 0.3f, 0.15f)) return true;
+        }
+        return false;
+    }
+
+    bool FindWallTop(Vector3 feet, Vector3 dir, float minUp, float maxUp, float reach, out Vector3 face, out Vector3 n, out float top, bool stand)
     {
         face = n = Vector3.zero; top = 0f;
         dir.y = 0f; if (dir.sqrMagnitude < 1e-4f) return false; dir.Normalize();
@@ -541,7 +558,7 @@ public sealed partial class LuminarKnight
         else
         {
             Vector3 away = transform.position - seatTop; away.y = 0f;   // turn round and sit, facing back the way he came
-            float yaw = away.sqrMagnitude > 0.01f ? Quaternion.LookRotation(away).eulerAngles.y : transform.eulerAngles.y + 180f;
+            float yaw = !float.IsNaN(bedYaw) ? bedYaw : away.sqrMagnitude > 0.01f ? Quaternion.LookRotation(away).eulerAngles.y : transform.eulerAngles.y + 180f;
             Seat(Moves.Sit, new Vector3(seatTop.x, seatTop.y - 0.45f, seatTop.z), yaw, 0.45f);
         }
     }

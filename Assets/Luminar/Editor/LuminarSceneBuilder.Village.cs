@@ -58,7 +58,7 @@ public static partial class LuminarSceneBuilder
         vPaving = Matte("Village Paving", new Color(0.72f, 0.66f, 0.56f));
         vAwningA = Matte("Village Awning Red", new Color(0.72f, 0.26f, 0.20f));
         vAwningB = Matte("Village Awning Blue", new Color(0.26f, 0.40f, 0.62f));
-        vWater = Matte("Look Water", Water);
+        vWater = PaintedWater("Painted Well", Color.white, 2.5f, 0.06f, false) ?? Matte("Look Water", Water);
         vDaylight = Glow("Interior Daylight", new Color(0.78f, 0.86f, 0.95f), 0.9f);
         vFloorboard = Matte("Interior Floorboards", new Color(0.56f, 0.40f, 0.26f));
         vCeiling = Matte("Interior Ceiling", new Color(0.44f, 0.31f, 0.20f));
@@ -1043,6 +1043,11 @@ public static partial class LuminarSceneBuilder
         float barX = xR - 2.1f, barZ0 = zB + 0.8f, barZ1 = Mathf.Min(2.4f, zF - 2.6f);   // room to walk between its end and the stair
         f.Put("Bar", new Vector3(barX, 0.55f, (barZ0 + barZ1) / 2), new Vector3(0.6f, 1.1f, barZ1 - barZ0), vTimber);
         f.Put("Bar Top", new Vector3(barX, 1.13f, (barZ0 + barZ1) / 2), new Vector3(0.8f, 0.07f, barZ1 - barZ0 + 0.2f), vLogDark);
+        for (float z = barZ0 + 1.0f; z < barZ1 - 0.3f; z += 1.35f)   // stools along it: sit up at the bar with a drink
+        {
+            f.Put("Stool", new Vector3(barX - 0.72f, 0.58f, z), new Vector3(0.36f, 0.07f, 0.36f), vPlank, new Vector3(0, 90, 0), false);
+            foreach (int lx in new[] { -1, 1 }) foreach (int lz in new[] { -1, 1 }) f.Put("Stool Leg", new Vector3(barX - 0.72f + lx * 0.12f, 0.275f, z + lz * 0.12f), new Vector3(0.05f, 0.55f, 0.05f), vTimber, default, false);
+        }
         for (float z = barZ0 + 0.4f; z < barZ1; z += 0.8f)
         {
             f.Put("Barrel Rack", new Vector3(xR - 0.45f, 0.35f, z), new Vector3(0.8f, 0.7f, 0.7f), vTimber, new Vector3(0, 0, 0), false);
@@ -1602,12 +1607,14 @@ public static partial class LuminarSceneBuilder
         foreach (int s in new[] { -1, 1 })
         {
             f.Put("Parapet", new Vector3(s * (W / 2 + 0.25f), H + 0.55f, 0), new Vector3(0.1f, 0.9f, W + 0.6f), vPlank);
-            f.Put("Parapet", new Vector3(0, H + 0.55f, s * (W / 2 + 0.25f)), new Vector3(W + 0.6f, 0.9f, 0.1f), vPlank);
+            if (s < 0) f.Put("Parapet", new Vector3(0, H + 0.55f, s * (W / 2 + 0.25f)), new Vector3(W + 0.6f, 0.9f, 0.1f), vPlank);
+            else foreach (int q in new[] { -1, 1 }) f.Put("Parapet", new Vector3(q * (W / 4 + 0.4f), H + 0.55f, W / 2 + 0.25f), new Vector3(W / 2 - 0.2f, 0.9f, 0.1f), vPlank);
         }
         f.Put("Tower Roof", new Vector3(0, H + 3.4f, 0), new Vector3(W + 1.4f, 0.2f, W + 1.4f), vShingle);
         f.Put("Brazier", new Vector3(W / 2 - 0.4f, H + 0.5f, -W / 2 + 0.4f), new Vector3(0.6f, 0.4f, 0.6f), vIron);
         Lantern(f, new Vector3(W / 2 - 0.4f, H + 0.85f, -W / 2 + 0.4f), 14f);
-        // the ladder up the front
+        // the ladder up the front, and a gap in the parapet to climb in at
+        var climb = f.Put("Tower Ladder", new Vector3(0, H / 2, W / 2 + 0.38f), new Vector3(0.8f, H, 0.12f), vTimber); climb.GetComponent<Renderer>().enabled = false; climb.AddComponent<LuminarClimbable>().ladder = true;
         f.Put("Ladder Rail L", new Vector3(-0.35f, H / 2, W / 2 + 0.25f), new Vector3(0.08f, H, 0.08f), vTimber, new Vector3(-6, 0, 0), false);
         f.Put("Ladder Rail R", new Vector3(0.35f, H / 2, W / 2 + 0.25f), new Vector3(0.08f, H, 0.08f), vTimber, new Vector3(-6, 0, 0), false);
         for (float y = 0.3f; y < H; y += 0.35f)
@@ -1707,7 +1714,15 @@ public static partial class LuminarSceneBuilder
             var lip = new GameObject("Dry Well Lip"); lip.transform.SetParent(f.root, false); lip.transform.localPosition = new Vector3(0, 0.1f, 2.6f); lip.transform.localRotation = Quaternion.identity;
             var place = f.root.gameObject.AddComponent<LuminarPlace>(); place.placeName = b.name; place.radius = 6f;
         }
-        else f.Put("Well Water", new Vector3(0, 0.2f, 0), new Vector3(1.7f, 0.05f, 1.7f), vWater, default, false);
+        else
+        {
+            f.Put("Well Water", new Vector3(0, 0.2f, 0), new Vector3(1.7f, 0.05f, 1.7f), vWater, default, false);
+            if (b.name != "The Cistern by the Great Gate")   // (Hellgate's has its own story) a dipper on the rim: a drink of cold water
+            {
+                var u = new GameObject("The Dipper").AddComponent<LuminarUsePoint>(); u.transform.SetParent(f.root, false); u.transform.localPosition = new Vector3(0, 0, 1.6f);
+                u.action = LuminarUsePoint.ActionKind.Talk; u.verb = "Drink from"; u.label = char.ToLower(b.name[0]) + b.name.Substring(1); u.reach = 1.9f; u.custom = u.gameObject.AddComponent<LuminarWellDrink>(); wellPoints.Add(u);
+            }
+        }
         foreach (int s in new[] { -1, 1 })
             f.Put("Well Post", new Vector3(s * 1.05f, 1.3f, 0), new Vector3(0.16f, 2.6f, 0.16f), vTimber);
         f.Put("Well Roof", new Vector3(0, 2.75f, 0), new Vector3(2.8f, 0.14f, 2.4f), vTerracotta, new Vector3(0, 0, 0), false);

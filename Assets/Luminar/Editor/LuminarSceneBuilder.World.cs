@@ -249,6 +249,7 @@ public static partial class LuminarSceneBuilder
             string safe = wl.name.Replace(' ', '_');
             string texPath = $"{WorldDir}/Generated/Ground_{safe}.asset";
             var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+            var painted = PaintedGround(wl.name); if (painted != null) tex = painted;
             if (tex == null)
             {
                 tex = new Texture2D(32, 32, TextureFormat.RGBA32, true) { name = "Ground " + wl.name };
@@ -265,6 +266,7 @@ public static partial class LuminarSceneBuilder
                 layer = new TerrainLayer { diffuseTexture = tex, tileSize = new Vector2(6, 6), smoothness = 0.05f };
                 AssetDatabase.CreateAsset(layer, layerPath);
             }
+            layer.diffuseTexture = tex; layer.tileSize = painted != null ? new Vector2(5.5f, 5.5f) : new Vector2(6, 6); if (painted != null) layer.smoothness = 0f; EditorUtility.SetDirty(layer);
             layers[l] = layer;
         }
         data.terrainLayers = layers;
@@ -306,11 +308,30 @@ public static partial class LuminarSceneBuilder
         return data;
     }
 
+    // The ground's and the water's paintings: Art/Ground/<name>.png or .jpg (meadow, road_dirt, water...), seamless. Read straight from the file, so a new picture only needs dropping in and the scene building
+    // again; kept with no alpha to it, since the land takes its shine from there.
+    static Texture2D PaintedGround(string name)
+    {
+        string safe = name.ToLowerInvariant().Replace(' ', '_'), file = null; foreach (string e in new[] { ".png", ".jpg" }) if (File.Exists($"{Root}/Art/Ground/{safe}{e}")) { file = $"{Root}/Art/Ground/{safe}{e}"; break; }
+        if (file == null) return null; string path = $"{WorldDir}/Generated/Painted_{safe}.asset"; var had = AssetDatabase.LoadAssetAtPath<Texture2D>(path); if (had != null && File.GetLastWriteTimeUtc(path) > File.GetLastWriteTimeUtc(file)) return had;
+        var pic = new Texture2D(2, 2, TextureFormat.RGBA32, false); pic.LoadImage(File.ReadAllBytes(file)); var px = pic.GetPixels32(); for (int i = 0; i < px.Length; i++) px[i].a = 0;
+        var tex = new Texture2D(pic.width, pic.height, TextureFormat.RGBA32, true) { name = "Painted " + name, wrapMode = TextureWrapMode.Repeat, anisoLevel = 4 }; tex.SetPixels32(px); tex.Apply(true); Object.DestroyImmediate(pic);
+        if (had != null) AssetDatabase.DeleteAsset(path); AssetDatabase.CreateAsset(tex, path); return tex;
+    }
+
+    static Material PaintedWater(string name, Color tint, float tile, float drift, bool river)
+    {
+        var tex = PaintedGround("water"); var shader = AssetDatabase.LoadAssetAtPath<Shader>($"{Root}/Shaders/LuminarPaintedWater.shader"); if (tex == null || shader == null || !shader.isSupported) return null;
+        string path = $"{WorldDir}/Generated/{name}.mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(path); if (m == null) { m = new Material(shader); AssetDatabase.CreateAsset(m, path); }
+        m.shader = shader; m.SetTexture("_MainTex", tex); m.SetColor("_BaseColor", tint); m.SetFloat("_Tile", tile); m.SetFloat("_Drift", drift); m.SetFloat("_Flow", river ? 1f : 0f); EditorUtility.SetDirty(m); return m;
+    }
+
     static void BuildWater(WorldMeta meta)
     {
         Transform root = new GameObject("Water").transform;
-        Material sea = WaterMat("Look Sea", new Color(0.17f, 0.43f, 0.54f));
-        Material fresh = WaterMat("Look Fresh Water", new Color(0.25f, 0.56f, 0.71f));
+        Material sea = PaintedWater("Painted Sea", new Color(0.80f, 0.90f, 1.0f), 16f, 0.5f, false) ?? WaterMat("Look Sea", new Color(0.17f, 0.43f, 0.54f));
+        Material fresh = PaintedWater("Painted Lake", new Color(1f, 1f, 1f), 9f, 0.18f, false) ?? WaterMat("Look Fresh Water", new Color(0.25f, 0.56f, 0.71f));
+        Material running = PaintedWater("Painted River", new Color(1f, 1f, 1f), 7f, 0.35f, true) ?? fresh;
 
         // Sea: one wide sheet at sea level, reaching past the horizon fog
         GameObject s = GameObject.CreatePrimitive(PrimitiveType.Plane);
@@ -340,7 +361,7 @@ public static partial class LuminarSceneBuilder
             var go = new GameObject(river.name);
             go.transform.SetParent(root, false);
             go.AddComponent<MeshFilter>().sharedMesh = RiverMesh(river);
-            go.AddComponent<MeshRenderer>().sharedMaterial = fresh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = running;
             var rw = go.AddComponent<LuminarWaterBody>(); rw.kind = LuminarWaterBody.Kind.River; rw.ribbon = river.points;
         }
     }
@@ -357,7 +378,7 @@ public static partial class LuminarSceneBuilder
     {
         float[] p = river.points;
         int count = p.Length / 4;
-        var verts = new Vector3[count * 2];
+        var verts = new Vector3[count * 2]; var uv = new Vector2[count * 2]; var uv2 = new Vector2[count * 2]; float along = 0f;   // uv: metres across and along; uv2: bank to bank
         var tris = new int[(count - 1) * 6];
         for (int i = 0; i < count; i++)
         {
@@ -366,7 +387,8 @@ public static partial class LuminarSceneBuilder
             Vector3 dir = new Vector3(p[b * 4] - p[a * 4], 0, p[b * 4 + 2] - p[a * 4 + 2]).normalized;
             Vector3 side = new Vector3(dir.z, 0, -dir.x) * p[i * 4 + 3];   // to the right of the flow
             verts[i * 2] = at - side;
-            verts[i * 2 + 1] = at + side;
+            verts[i * 2 + 1] = at + side; if (i > 0) along += Vector3.Distance(at, new Vector3(p[i * 4 - 4], p[i * 4 - 3], p[i * 4 - 2])); float w9 = p[i * 4 + 3];
+            uv[i * 2] = new Vector2(-w9, along); uv[i * 2 + 1] = new Vector2(w9, along); uv2[i * 2 + 1] = new Vector2(1f, 0f);
         }
         for (int i = 0; i < count - 1; i++)
         {
@@ -374,7 +396,7 @@ public static partial class LuminarSceneBuilder
             tris[t] = v; tris[t + 1] = v + 2; tris[t + 2] = v + 1;
             tris[t + 3] = v + 1; tris[t + 4] = v + 2; tris[t + 5] = v + 3;
         }
-        var mesh = new Mesh { name = river.name, vertices = verts, triangles = tris };
+        var mesh = new Mesh { name = river.name, vertices = verts, triangles = tris, uv = uv, uv2 = uv2 };
         mesh.RecalculateNormals();
         mesh.RecalculateBounds();
         string path = $"{WorldDir}/Generated/{(quickVillage != null ? "Quick_" : "")}River_{river.name.Replace(' ', '_')}.asset";

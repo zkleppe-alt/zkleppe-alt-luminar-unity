@@ -19,7 +19,7 @@ public sealed class LuminarCompanionBody : MonoBehaviour
     Transform body, head, tail; Vector3 bodyRest; float phase, flap; LuminarSteed steed;
     static readonly Dictionary<Color, Material> mats = new Dictionary<Color, Material>();
 
-    static Material M(Color c)
+    internal static Material M(Color c)
     {
         if (mats.TryGetValue(c, out var m) && m != null) return m;
         var sh = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");

@@ -91,12 +91,14 @@ public static partial class LuminarSceneBuilder
             bool sit = sitNames.Contains(n), lie = lieNames.Contains(n);
             if (!sit && !lie) continue;
             Bounds b = r.bounds;
+            // a long bench or a pew has a place to sit every little way along it
+            Vector3 size = r.transform.lossyScale; int places = sit && size.x > 1.9f ? Mathf.Clamp(Mathf.FloorToInt(size.x / 0.85f), 2, 6) : 1; for (int k = 0; k < places; k++) {
             var go = new GameObject(lie ? "Lie Here" : "Sit Here");
             go.transform.SetParent(r.transform.parent, true);
-            go.transform.position = new Vector3(b.center.x, b.max.y + (lie ? 0.08f : 0.02f), b.center.z);
+            go.transform.position = new Vector3(b.center.x, b.max.y + (lie ? 0.08f : 0.02f), b.center.z) + r.transform.right * (places == 1 ? 0f : ((k + 0.5f) / places - 0.5f) * (size.x - 0.2f));
             var p = go.AddComponent<LuminarUsePoint>();
             p.action = lie ? LuminarUsePoint.ActionKind.Lie : LuminarUsePoint.ActionKind.Sit;
-            p.label = lie ? "the bed" : n.StartsWith("Pew") ? "the pew" : n.StartsWith("Chair") ? "the chair" : n.StartsWith("Settle") ? "the settle" : "the bench";
+            p.label = lie ? "the bed" : n.StartsWith("Pew") ? "the pew" : n.StartsWith("Chair") ? "the chair" : n.StartsWith("Settle") ? "the settle" : n == "Stool" ? "the stool" : "the bench";
             p.reach = lie ? 1.9f : 1.5f;
             if (lie)
             {
@@ -107,8 +109,8 @@ public static partial class LuminarSceneBuilder
                 p.seatYaw = Quaternion.LookRotation(axis.normalized).eulerAngles.y;
                 beds++;
             }
-            else seats++;
-            points.Add(p);
+            else { seats++; if (n != "Settle" && n != "Bench") p.seatYaw = r.transform.eulerAngles.y + (n == "Pew Seat" ? 180f : 0f); }   // facing the table, the bar or the altar
+            points.Add(p); }
         }
         Debug.Log($"[Luminar] {seats} seats and {beds} beds can be sat and lain on (E).");
     }

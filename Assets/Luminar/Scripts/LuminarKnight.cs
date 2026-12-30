@@ -51,6 +51,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
     string feedback = "";
 
     public LuminarHunt Hunt { get; private set; }   // his bow, and the hunt
+    [System.NonSerialized] public LuminarMug Mug; public void Hint(string s) => feedback = s;
     public LuminarForgeLoadout forgeLoadout;         // what he has made at a forge, and which of it is in his hand (none: the old way of fighting, unchanged)
 
     void Awake()
@@ -138,7 +139,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
         bool swing = (m != null && (orbit == null ? Cursor.lockState == CursorLockMode.Locked : orbit.MouseWasLocked) && m.leftButton.wasPressedThisFrame)
                      || (k != null && k.jKey.wasPressedThisFrame)
                      || (g != null && (g.buttonWest.wasPressedThisFrame || g.rightTrigger.wasPressedThisFrame));
-        if (bowOut) swing = false;
+        if (bowOut || (Mug != null && Mug.InHand)) swing = false;   // a mug in his hand: that button sips (LuminarMug)
         if (Carried != null) { if (swing) Throw(wish); swing = false; }   // hands full: the strike button throws it
         if (swing) { pressed = now; if (swingLeft > 0f && charge < 0f) tapped = true; }   // a new press is for the next blow, never to hold back this one
         if (swing && swingLeft <= SwingTime * 0.6f) bufferUntil = now + 20f / 60f;

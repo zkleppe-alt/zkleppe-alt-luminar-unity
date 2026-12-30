@@ -1771,3 +1771,16 @@ Checked against both on Dec 24, 2026. The world, the ten towns, every dungeon, n
 - **The check** (`Tools/art/valley/Audit.cs.txt`): builds every town on the real hills without Unity and sends a knight-sized walker everywhere he can go without jumping, then lists each door, person and thing he can't get to. It needs the Unity stand-in to run. Not covered: Homestead's forest beyond its houses, and the dungeons.
 - Still out of reach on foot: three merchants aboard ships at Saltmere, and watchmen up towers and on the walls. Shadowmere's isle is reached by punt.
 - Worlds built before this need building again (`LuminarNear.Newest` is 6).
+
+## Drinks, seats, ledges, ground and water (Dec 30)
+
+Build again (menu 6 or 6b) to get these. None of it has been run in Unity yet; it compiles against stand-ins and the towns were checked with the walking audit.
+
+- **Drinks** (`LuminarMug.cs`, `LuminarWellDrink.cs`): every innkeeper's window has "A drink at the bar". The knight holds the mug, sips with J / click, and the last sip heals a little. Guarding, climbing, swimming or riding puts it down. Wells have a dipper.
+- **Seats** (`Steed.cs AddSeats`): chairs, stools and pews face their table, bar or altar; long benches and pews seat several. E sits or lies down; Z sits or lies on the ground.
+- **Ledges** (`LuminarKnight.Moves.cs FindLip`): balconies, decks, docks and wall-walks can be caught from below as well as wall tops.
+- **Watchtowers** have a ladder you can climb and a gap in the parapet for it.
+- **Harbour walls** stand 1.8 m above the sea and join the quays, with openings at the gangplanks.
+- **Hellgate ossuary:** the "Up to the Nave" point is now at the stair head; it was 14 m below, out of reach.
+- **Ground and water** (`Art/Ground/*.jpg`, `Shaders/LuminarPaintedWater.shader`): painted stand-ins made by `Tools/art/ground.py`. The artist's tiles with the same names (.png or .jpg) replace them.
+- **Audit options** are listed at the top of `Tools/art/valley/Audit.cs.txt`. `Tools/world/artist_maps.py` draws the labelled town maps.

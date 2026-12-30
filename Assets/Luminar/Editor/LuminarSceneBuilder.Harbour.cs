@@ -50,13 +50,31 @@ public static partial class LuminarSceneBuilder
             f.Put("Water Step", new Vector3(x + side * (1.3f + k * 0.35f), top - 0.15f - k * 0.3f, b.d * 0.15f), new Vector3(0.36f, 0.3f, 2.0f), tStoneDark);
     }
 
+    const float MoleTop = 1.8f;   // over the sea, level with the quays (taken from the seabed under its middle, it lay awash at Saltmere and drowned at Stormgate)
+    static bool PlankLandsAt(Vector3 at, float within)
+    {
+        if (layNow?.buildings != null) foreach (var s in layNow.buildings)
+            if (s.kind == "ship" && s.gang != null && s.gang.Length == 3) { Vector3 l = Quaternion.Euler(0, -s.yaw, 0) * (at - Centre(s.x, s.z)); if (Mathf.Abs(l.z) < within && l.x * s.gang[0] > 0f && Mathf.Abs(l.x) < s.w / 2 + s.gang[1] + 2.5f) return true; }
+        return false;
+    }
+
     static void Breakwater(Transform parent, VBuilding b, Vector3 c, Terrain terrain)
     {
         Frame f = SeaFrame(parent, b, c);
-        float top = GroundAt(terrain, c) - SeaY;
-        f.Put("Breakwater Body", new Vector3(0, (top - 5f) / 2, 0), new Vector3(b.w, top + 5f, b.d), tStone, default, true, true);
+        float top = MoleTop;
+        f.Put("Breakwater Body", new Vector3(0, (top - 9f) / 2, 0), new Vector3(b.w, top + 9f, b.d), tStone, default, true, true);
         f.Put("Breakwater Top", new Vector3(0, top + 0.03f, 0), new Vector3(b.w - 0.6f, 0.1f, b.d), vPaving);
-        f.Put("Parapet", new Vector3(-b.w / 2 + 0.4f, top + 0.6f, 0), new Vector3(0.8f, 1.2f, b.d), tStone);
+        foreach (int e in new[] { -1, 1 })   // run on to the quay, where its end stops a little short of one
+        {
+            Vector3 end = f.World(new Vector3(0, 0, e * b.d / 2)), to = Vector3.zero; float near = 14f; foreach (var q in layNow.buildings) if (q.kind == "quay")
+            { Quaternion turn = Quaternion.Euler(0, q.yaw, 0); Vector3 l = Quaternion.Inverse(turn) * (end - Centre(q.x, q.z)); l = new Vector3(Mathf.Clamp(l.x, 1.6f - q.w / 2, q.w / 2 - 1.6f), 0f, Mathf.Clamp(l.z, 2f - q.d / 2, q.d / 2 - 2f)); Vector3 at = Centre(q.x, q.z) + turn * l; at.y = end.y; if ((at - end).magnitude < near) { near = (at - end).magnitude; to = at; } }
+            if (near >= 14f || near < 1f) continue; Vector3 way = (to - end) / near, from = end - way * 2.5f; float len = near + 2.5f; Quaternion turned = Quaternion.LookRotation(way); Vector3 mid = from + way * (len / 2f);
+            Solid("Mole Landing", f.root, new Vector3(mid.x, SeaY + (top - 9f) / 2 + 0.03f, mid.z), new Vector3(4.4f, top + 9f, len), turned, tStone); Solid("Mole Landing Paving", f.root, new Vector3(mid.x, SeaY + top + 0.05f, mid.z), new Vector3(4.2f, 0.1f, len), turned, vPaving);
+        }
+        int bits = Mathf.Max(1, Mathf.RoundToInt(b.d / 1.6f)); float bit = b.d / bits; for (int k = 0; k < bits; k++)   // the parapet, open where a ship's gangplank comes in
+        {
+            Vector3 at = new Vector3(-b.w / 2 + 0.4f, top + 0.6f, -b.d / 2 + (k + 0.5f) * bit); if (!PlankLandsAt(f.World(at), bit / 2 + 0.75f)) f.Put("Parapet", at, new Vector3(0.8f, 1.2f, bit), tStone);
+        }
         for (float z = -b.d / 2 + 2f; z < b.d / 2; z += 3.2f)   // tumbled blocks along the sea side
             f.Put("Armour Stone", new Vector3(-b.w / 2 - 1.0f, 0.2f, z), new Vector3(2.0f, 1.8f, 2.2f), hRock, new Vector3(12, z * 17 % 40, 8), false);
     }
@@ -67,7 +85,7 @@ public static partial class LuminarSceneBuilder
     static void Lighthouse(Transform parent, VBuilding b, Vector3 c, Terrain terrain, List<LuminarUsePoint> points)
     {
         float g = GroundAt(terrain, c);
-        foreach (var m in layNow.buildings) if (m.kind == "breakwater") { Vector3 l = Quaternion.Euler(0, -m.yaw, 0) * (c - Centre(m.x, m.z)); if (Mathf.Abs(l.x) < m.w / 2 + 3f && Mathf.Abs(l.z) < m.d / 2 + 4f) g = Mathf.Max(g, GroundAt(terrain, Centre(m.x, m.z)) + 0.06f); }   // level with the mole it stands on
+        foreach (var m in layNow.buildings) if (m.kind == "breakwater") { Vector3 l = Quaternion.Euler(0, -m.yaw, 0) * (c - Centre(m.x, m.z)); if (Mathf.Abs(l.x) < m.w / 2 + 3f && Mathf.Abs(l.z) < m.d / 2 + 4f) g = Mathf.Max(g, SeaY + MoleTop + 0.06f); }   // level with the mole it stands on
         var t = new GameObject(b.name).transform; t.SetParent(parent, false); t.SetPositionAndRotation(new Vector3(c.x, g, c.z), Quaternion.Euler(0, b.yaw, 0));
         var f = new Frame { root = t, floor = g, wallLayer = EnsureLayer(WallLayerName) };
         const float H = 13.5f, R = 2.75f, T = 0.35f, Rin = R - T;   // the lamp floor's height; the wall's outer radius and thickness

@@ -400,7 +400,7 @@ public static partial class LuminarSceneBuilder
                 }
                 case "nave":
                 {
-                    var go = new GameObject("Up to the Nave"); go.transform.SetParent(cata, false); go.transform.position = p;
+                    var go = new GameObject("Up to the Nave"); go.transform.SetParent(cata, false); go.transform.position = new Vector3(p.x, t.arrive[1], p.z);   // at the head of the long stair, where he comes out (it lay fourteen metres under it, out of reach)
                     var np = go.AddComponent<LuminarUsePoint>(); np.action = LuminarUsePoint.ActionKind.Enter; np.label = "the stair to the nave"; np.scene = HellNaveScene; np.arriveAt = "Ossuary Stair Head"; np.reach = 2f;
                     np.lines = new[] { "The stair goes on up through the mountain, past the Citadel's foundations, toward the cathedral. The quiet up here hums, and the hum has no note in it at all." };
                     cPoints.Add(np);

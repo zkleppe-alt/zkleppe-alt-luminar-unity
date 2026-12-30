@@ -54,6 +54,7 @@ public sealed class LuminarCarry : MonoBehaviour
 
     void Step(float dt, bool want, bool busy, bool able)
     {
+        if (knight.Mug != null && knight.Mug.InHand) want = busy = false;   // a drink in that hand: the weapon's put by
         if (!able) { InHand = false; moving = false; p = 0f; return; }
         if (busy && !InHand) { InHand = true; moving = false; snap = 0.14f; drawn = 0f; LuminarHuntSound.Play("unsheathe", 0.35f); return; }
         if (InHand) { drawn += dt; if (!want) { InHand = false; moving = true; drawing = false; p = 0f; } return; }

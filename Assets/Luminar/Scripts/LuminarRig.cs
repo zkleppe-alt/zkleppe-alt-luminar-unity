@@ -89,6 +89,7 @@ public sealed class LuminarRig : MonoBehaviour
         hips.localPosition = stand;
         hips.localRotation = knight != null && knight.Spin != 0f ? Quaternion.Euler(0f, knight.Spin, 0f) * facing : facing;   // the whirling cut, the leg sweep: round he goes
         if (knight != null && knight.Hunt != null && knight.Hunt.Out && !knight.Traversing && handL != null && handR != null) BowArms();
+        if (knight != null && knight.Mug != null && knight.Mug.InHand && armR != null && handR != null) knight.Mug.Arm(this);
         after?.Invoke();
     }
     public System.Action after;          // called once the body has settled this frame (the joust's shield and lance: LuminarJoust)
@@ -102,7 +103,7 @@ public sealed class LuminarRig : MonoBehaviour
         var mv = knight.Move;
         bool sweeping = mv == LuminarKnight.Moves.Work && knight.Working == LuminarKnight.Chores.Sweep, chopping = mv == LuminarKnight.Moves.Work && knight.Working == LuminarKnight.Chores.Chop;
         bool bowOut = knight.Hunt != null && knight.Hunt.Out;
-        if (carry == null) carry = knight.GetComponent<LuminarCarry>(); bool stowed = carry != null && carry.enabled && !carry.InHand; bool swordOut = stowed ? mv != LuminarKnight.Moves.Lie : !knight.Carrying && mv != LuminarKnight.Moves.Work && !bowOut && !LuminarCampfire.IsOpen;
+        if (carry == null) carry = knight.GetComponent<LuminarCarry>(); bool stowed = carry != null && carry.enabled && !carry.InHand; bool swordOut = knight.Mug != null && knight.Mug.InHand && !stowed ? false : stowed ? mv != LuminarKnight.Moves.Lie : !knight.Carrying && mv != LuminarKnight.Moves.Work && !bowOut && !LuminarCampfire.IsOpen;
         if (sword != null && sword.activeSelf != swordOut) sword.SetActive(swordOut);
         if (broom != null && broom.activeSelf != sweeping) broom.SetActive(sweeping);
         if (axe != null && axe.activeSelf != chopping) axe.SetActive(chopping);

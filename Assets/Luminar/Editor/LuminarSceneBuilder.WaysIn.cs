@@ -13,7 +13,7 @@ public static partial class LuminarSceneBuilder
     static void Way(Frame f, Vector3 at, Vector3 way, float width, bool ramp) => waysIn.Add(new WayIn { root = f.root, at = f.World(at), way = f.root.rotation * way, width = width, ramp = ramp });
 
     static bool Underfoot(string n) => n.Contains("Rug") || n.Contains("Runner") || n.Contains("Hearthstone") || n.Contains("Paving") || n.Contains("Floor") || n.Contains("Deck") || n.Contains("Inlaid") || n.Contains("Threshold");
-    static readonly string[] footings = { "Step", "Footing", "Plinth", "Dais", "Podium", "Boardwalk", "Platform", "Walk", "Porch", "Kerb", "Ramp", "Stage", "Terrace", "Body", "Sill", "T-Head", "Balcony", "Landing", "Roof Deck", "Breakwater", "Quay", "Tower Top", "Bridge" };   // what people stand on, besides floors: never a table, a chest or a loom
+    static readonly string[] footings = { "Step", "Footing", "Plinth", "Dais", "Podium", "Boardwalk", "Platform", "Walk", "Porch", "Kerb", "Ramp", "Stage", "Terrace", "Body", "Sill", "T-Head", "Balcony", "Landing", "Roof Deck", "Breakwater", "Quay", "Tower Top", "Bridge", "Hull" };   // what people stand on, besides floors: never a table, a chest or a loom
     static bool Standing(string n) { if (Underfoot(n)) return true; foreach (var w in footings) if (n.Contains(w)) return true; return false; }
 
     static void AddSlab(Transform t, Vector3 c, Vector3 s, bool solid)

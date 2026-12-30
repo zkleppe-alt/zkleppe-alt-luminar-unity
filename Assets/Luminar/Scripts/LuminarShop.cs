@@ -75,6 +75,12 @@ public sealed class LuminarShop : MonoBehaviour
         else { LuminarGear.Add(it.id); note = $"Bought: {it.name}. You carry {LuminarGear.Count(it.id)}."; }
     }
 
+    void Pour(LuminarMug.Drink d)
+    {
+        if (knight.gold < d.price) { note = $"Not enough gold for the {d.name.ToLower()}. The water's free."; return; }
+        knight.gold -= d.price; var k = knight; Close(); LuminarMug.Of(k).Take(d);
+    }
+
     void Rest(float fraction, string phrase)
     {
         var clock = LuminarVillageClock.Main;
@@ -115,6 +121,12 @@ public sealed class LuminarShop : MonoBehaviour
             var opts = new (string, float, string)[] { ("Sleep until dawn (6:00)", 6f / 24f, "You rise with the first light."), ("Sleep until morning (7:00)", 7f / 24f, "You rest until morning."), ("Sleep until evening (20:30)", 20.5f / 24f, "You sleep the day away and rise at dusk.") };
             for (int i = 0; i < opts.Length; i++)
                 if (GUI.Button(new Rect(p.x + 30 + i * 450, y, 430, 48), opts[i].Item1, button)) Rest(opts[i].Item2, opts[i].Item3);
+            y += 66;
+        }
+        if (kind == "inn")   // over the bar: he takes the mug with him
+        {
+            GUI.Label(new Rect(p.x + 30, y, 900, 36), "A drink at the bar (take it to a table: sit, and sip)", head); y += 40; var bar = LuminarMug.Bar;
+            for (int i = 0; i < bar.Length; i++) if (GUI.Button(new Rect(p.x + 30 + i * 338, y, 322, 48), bar[i].name + (bar[i].price > 0 ? $"  ({bar[i].price} gold)" : "  (free)"), button)) Pour(bar[i]);
             y += 66;
         }
         GUI.Label(new Rect(p.x + 30, y, 600, 36), kind == "smith" ? "Arms and armour" : kind == "inn" ? "From the kitchen and the cellar" : "Wares", head); y += 40;
