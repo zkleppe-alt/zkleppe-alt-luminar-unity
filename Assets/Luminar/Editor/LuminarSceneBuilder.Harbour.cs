@@ -40,7 +40,7 @@ public static partial class LuminarSceneBuilder
         float x = side * (b.w / 2);
         f.Put("Quay Wall", new Vector3(x, (top - 4f) / 2, 0), new Vector3(1.6f, top + 4f, b.d), tStone, default, true, true);
         f.Put("Quay Kerb", new Vector3(x, top + 0.15f, 0), new Vector3(1.8f, 0.3f, b.d + 0.2f), tStoneDark);
-        f.Put("Quay Paving", new Vector3(0, top + 0.02f, 0), new Vector3(b.w, 0.1f, b.d), vPaving, default, false);
+        f.Put("Quay Paving", new Vector3(0, top + 0.02f, 0), new Vector3(b.w, 0.1f, b.d), vPaving);
         for (float z = -b.d / 2 + 3f; z < b.d / 2; z += 8f)
         {
             Column(f.root, "Bollard", f.World(new Vector3(x - side * 0.4f, top + 0.3f, z)), 0.4f, 0.6f, vIron);
@@ -55,7 +55,7 @@ public static partial class LuminarSceneBuilder
         Frame f = SeaFrame(parent, b, c);
         float top = GroundAt(terrain, c) - SeaY;
         f.Put("Breakwater Body", new Vector3(0, (top - 5f) / 2, 0), new Vector3(b.w, top + 5f, b.d), tStone, default, true, true);
-        f.Put("Breakwater Top", new Vector3(0, top + 0.03f, 0), new Vector3(b.w - 0.6f, 0.1f, b.d), vPaving, default, false);
+        f.Put("Breakwater Top", new Vector3(0, top + 0.03f, 0), new Vector3(b.w - 0.6f, 0.1f, b.d), vPaving);
         f.Put("Parapet", new Vector3(-b.w / 2 + 0.4f, top + 0.6f, 0), new Vector3(0.8f, 1.2f, b.d), tStone);
         for (float z = -b.d / 2 + 2f; z < b.d / 2; z += 3.2f)   // tumbled blocks along the sea side
             f.Put("Armour Stone", new Vector3(-b.w / 2 - 1.0f, 0.2f, z), new Vector3(2.0f, 1.8f, 2.2f), hRock, new Vector3(12, z * 17 % 40, 8), false);
@@ -67,11 +67,13 @@ public static partial class LuminarSceneBuilder
     static void Lighthouse(Transform parent, VBuilding b, Vector3 c, Terrain terrain, List<LuminarUsePoint> points)
     {
         float g = GroundAt(terrain, c);
+        foreach (var m in layNow.buildings) if (m.kind == "breakwater") { Vector3 l = Quaternion.Euler(0, -m.yaw, 0) * (c - Centre(m.x, m.z)); if (Mathf.Abs(l.x) < m.w / 2 + 3f && Mathf.Abs(l.z) < m.d / 2 + 4f) g = Mathf.Max(g, GroundAt(terrain, Centre(m.x, m.z)) + 0.06f); }   // level with the mole it stands on
         var t = new GameObject(b.name).transform; t.SetParent(parent, false); t.SetPositionAndRotation(new Vector3(c.x, g, c.z), Quaternion.Euler(0, b.yaw, 0));
         var f = new Frame { root = t, floor = g, wallLayer = EnsureLayer(WallLayerName) };
         const float H = 13.5f, R = 2.75f, T = 0.35f, Rin = R - T;   // the lamp floor's height; the wall's outer radius and thickness
         const int Seg = 24;
         f.Put("Lighthouse Floor", new Vector3(0, -0.1f, 0), new Vector3(R * 2f, 0.3f, R * 2f), tStoneDark);
+        f.Put("Door Sill", new Vector3(0, -0.1f, R + 0.3f), new Vector3(1.8f, 0.3f, 0.8f), tStoneDark);
         // the wall: a ring of slabs, the door gap facing +z (back along the breakwater); a red band every few metres
         for (int i = 0; i < Seg; i++)
         {
@@ -265,7 +267,7 @@ public static partial class LuminarSceneBuilder
             foreach (int s in new[] { -1, 1 })
                 f.Put("Market Post", new Vector3(i * (W / 2 - 0.3f) / 2, 1.9f, s * (D / 2 - 0.3f)), new Vector3(0.35f, 3.8f, 0.35f), vLogDark);
         Roof(f, 3.8f, 1.8f, W, D, 0.6f, vTerracotta, false);
-        f.Put("Market Floor", new Vector3(0, -0.04f, 0), new Vector3(W, 0.1f, D), vPaving, default, false);
+        f.Put("Market Floor", new Vector3(0, -0.04f, 0), new Vector3(W, 0.1f, D), vPaving);
         for (int k = -1; k <= 1; k++)
         {
             f.Put("Fish Slab", new Vector3(k * W * 0.3f, 0.5f, 0), new Vector3(W * 0.24f, 1.0f, 1.4f), tStone);
@@ -309,6 +311,7 @@ public static partial class LuminarSceneBuilder
         Frame f = SeaFrame(parent, b, c);
         float deck = 2.0f, W = b.w, L = b.d;
         f.Put("Pier Deck", new Vector3(0, deck, 0), new Vector3(W, 0.18f, L), vPlank, default, true, true);
+        Way(f, new Vector3(0, deck + 0.09f, -L / 2 + 0.8f), Vector3.back, W - 0.6f, true);   // the ramp up from the shore
         for (float z = -L / 2 + 1; z < L / 2; z += 4f)
             foreach (int s in new[] { -1, 1 })
             {
@@ -324,14 +327,30 @@ public static partial class LuminarSceneBuilder
         }
     }
 
+    static float BoardEnd(VBuilding b, Vector3 p, Terrain terrain) { float h = b.stilt ? SeaY + 1.8f : -1e9f; h = Mathf.Max(h, GroundAt(terrain, p) + 0.03f); for (int k = 0; k < 8; k++) h = Mathf.Max(h, GroundAt(terrain, p + Quaternion.Euler(0, k * 45f, 0) * Vector3.forward * (b.w * 0.55f)) + 0.03f); return h; }
+    // how high the boardwalk runs past a house on stilts: its floor is level with it
+    static float BoardsBy(VBuilding house, Terrain terrain)
+    {
+        float h = float.MinValue; Vector3 front = Centre(house.x, house.z) + Quaternion.Euler(0, house.yaw, 0) * new Vector3(house.w * 0.12f, 0, house.d / 2 + 1.5f); foreach (var b in layNow.buildings) if (b.kind == "boardwalk" && b.stilt)
+        {
+            Vector3 c = Centre(b.x, b.z), fwd = Quaternion.Euler(0, b.yaw, 0) * Vector3.forward, d = front - c; float u = Vector3.Dot(d, fwd); if (Mathf.Abs(u) > b.d / 2 + 0.5f || (d - fwd * u).magnitude > b.w / 2 + 3f) continue;
+            h = Mathf.Max(h, Mathf.Lerp(BoardEnd(b, c - fwd * b.d / 2, terrain), BoardEnd(b, c + fwd * b.d / 2, terrain), u / b.d + 0.5f), GroundAt(terrain, c));
+        }
+        return h;
+    }
     static void Boardwalk(Transform parent, VBuilding b, Vector3 c, Terrain terrain)
     {
-        float g = Mathf.Max(GroundAt(terrain, c), GroundAt(terrain, c + Quaternion.Euler(0, b.yaw, 0) * new Vector3(0, 0, b.d / 2)), GroundAt(terrain, c - Quaternion.Euler(0, b.yaw, 0) * new Vector3(0, 0, b.d / 2)));
-        if (b.stilt) g = Mathf.Max(g, SeaY + 1.35f);   // over the water (Shadowmere's Lamp Walk): above the mere, lamps along it
+        // each end lies just over the highest ground about it, so that one length runs on into the next and nobody has to climb onto it
+        Vector3 fwd = Quaternion.Euler(0, b.yaw, 0) * Vector3.forward; const float half = 0.07f;
+        float e0 = BoardEnd(b, c - fwd * b.d / 2, terrain), e1 = BoardEnd(b, c + fwd * b.d / 2, terrain), over = GroundAt(terrain, c) + 0.03f - (e0 + e1) / 2; if (over > 0f) { e0 += over; e1 += over; } float g = (e0 + e1) / 2 - 0.45f, tilt = Mathf.Atan2(e0 - e1, b.d) * Mathf.Rad2Deg;
         var t = new GameObject(b.name).transform; t.SetParent(parent, false);
         t.SetPositionAndRotation(new Vector3(c.x, g + 0.45f, c.z), Quaternion.Euler(0, b.yaw, 0));
         var f = new Frame { root = t, floor = g + 0.45f };
-        f.Put("Boardwalk", Vector3.zero, new Vector3(b.w, 0.14f, b.d), vPlank);
+        f.Put("Boardwalk", Vector3.zero, new Vector3(b.w, half * 2, b.d / Mathf.Cos(tilt * Mathf.Deg2Rad) + 0.1f), vPlank, new Vector3(tilt, 0, 0));
+        foreach (int s in new[] { -1, 1 })   // and a ramp down off its ends, where no other length joins on (WaysIn.cs)
+        {
+            Vector3 on = c + fwd * (s * (b.d / 2 - 0.7f)); on.y = Mathf.Lerp(e0, e1, s < 0 ? 0.7f / b.d : 1f - 0.7f / b.d) + half; waysIn.Add(new WayIn { root = t, at = on, way = fwd * s, width = b.w - 0.4f, ramp = true });
+        }
         for (float z = -b.d / 2 + 0.5f; z < b.d / 2; z += 2.4f)
             foreach (int s in new[] { -1, 1 }) f.Put("Stilt", new Vector3(s * (b.w / 2 - 0.15f), -2.5f, z), new Vector3(0.18f, 5.0f, 0.18f), vLogDark, default, false);
         if (b.stilt)

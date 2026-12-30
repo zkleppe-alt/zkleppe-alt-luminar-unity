@@ -246,7 +246,11 @@ public static partial class LuminarSceneBuilder
                 case "cottage":
                     if (b.style == "timber")   // built new on the old footing: a course of fire-blackened stone under the fresh oak
                     {
-                        f.Put("Old Footing (fire-blackened)", new Vector3(0, 0.22f, 0), new Vector3(b.w + 0.3f, 0.44f, b.d + 0.3f), aSoot, default, false);
+                        // round the outside of the walls, open at the door (in one block it lay 44 cm deep over the floor inside)
+                        float ow = b.w / 2 + 0.05f, od = b.d / 2 + 0.05f, dl = b.w * 0.12f - 0.85f, dr = b.w * 0.12f + 0.85f; const string old = "Old Footing (fire-blackened)";
+                        foreach (int s in new[] { -1, 1 }) f.Put(old, new Vector3(s * ow, 0.22f, 0), new Vector3(0.2f, 0.44f, b.d + 0.3f), aSoot, default, false);
+                        f.Put(old, new Vector3(0, 0.22f, -od), new Vector3(b.w + 0.3f, 0.44f, 0.2f), aSoot, default, false);
+                        f.Put(old, new Vector3((dl - ow) / 2, 0.22f, od), new Vector3(dl + ow, 0.44f, 0.2f), aSoot, default, false); f.Put(old, new Vector3((dr + ow) / 2, 0.22f, od), new Vector3(ow - dr, 0.44f, 0.2f), aSoot, default, false);
                         f.Put("Shavings", new Vector3(b.w / 2 + 1.1f, 0.03f, 0.6f), new Vector3(1.3f, 0.06f, 0.9f), shavings, new Vector3(0, 20, 0), false);
                     }
                     else if (b.style == "ash")   // came through the fire: soot run up the walls from every window, and a new door

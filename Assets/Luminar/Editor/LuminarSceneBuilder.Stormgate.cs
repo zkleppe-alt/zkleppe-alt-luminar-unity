@@ -158,7 +158,8 @@ public static partial class LuminarSceneBuilder
         // the podium, with broad steps up to the portico
         f.Put("Podium", new Vector3(0, P / 2, -1.0f), new Vector3(W + 3f, P, D + 4f), sgStoneDark, default, true, true);
         f.Put("Podium Cornice", new Vector3(0, P - 0.1f, -1.0f), new Vector3(W + 3.3f, 0.2f, D + 4.3f), sgStone, default, false);
-        for (int k = 0; k < 4; k++) f.Put("Portico Step", new Vector3(0, (k + 0.5f) * P / 4, D / 2 + 3.6f - k * 0.45f), new Vector3(W * 0.7f, P / 4 * (k + 1), 0.48f), sgStone);
+        f.Put("Portico Floor", new Vector3(0, P / 2, D / 2 + 1.7f), new Vector3(W * 0.78f, P, 1.5f), sgStone);
+        for (int k = 0; k < 6; k++) f.Put("Portico Step", new Vector3(0, P * (k + 1) / 14f, D / 2 + 2.45f + (5.5f - k) * 0.34f), new Vector3(W * 0.7f, P * (k + 1) / 7f, 0.36f), sgStone);   // low enough to walk up
         // the portico: eight marble columns, a pediment over them, the royal arms in it
         float pz = D / 2 + 2.0f;
         for (int k = 0; k < 8; k++) RomanColumn(f.root, f.World(new Vector3(-W * 0.35f + k * W * 0.1f, P, pz)), 6.4f, 0.7f, sgMarble, sgStone);
@@ -301,7 +302,7 @@ public static partial class LuminarSceneBuilder
     {
         Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w + 1f, b.d + 1f, terrain, wallLayer, 0.0f);
         float W = b.w, D = b.d;
-        for (int k = 0; k < 3; k++) f.Put("Plinth Step", new Vector3(0, 0.2f + k * 0.4f, 0), new Vector3(W + 1.4f - k * 1.0f, 0.4f, D + 1.4f - k * 1.0f), k % 2 == 0 ? sgStoneDark : sgMarble);
+        for (int k = 0; k < 6; k++) f.Put("Plinth Step", new Vector3(0, 0.1f + k * 0.2f, 0), new Vector3(W + 2.4f - k * 0.6f, 0.2f, D + 2.4f - k * 0.6f), k % 2 == 0 ? sgStoneDark : sgMarble);
         float T = 1.2f, Hc = 5.4f, cw = W * 0.52f, cd = D * 0.5f;
         // the cella: marble walls, the bronze doors open on the stair going down
         foreach (int s in new[] { -1, 1 })

@@ -103,11 +103,16 @@ public static partial class LuminarSceneBuilder
                 float g = GroundAt(terrain, p);
                 top = Mathf.Max(top, g); low = Mathf.Min(low, g);
             }
-        if (deckLift > 0f) { top += deckLift; low = top; }   // up on a tree's deck (Thornwood): the deck is its ground
+        if (deckLift > 0f) { top = float.IsNaN(deckTop) ? top + deckLift : deckTop; low = top; }   // up on a tree's deck (Thornwood): the deck is its ground
         bool onStilts = !float.IsNaN(stiltFloor);
         if (onStilts) { top = stiltFloor; }                   // out over the water on stilts (Shadowmere)
         t.position = new Vector3(centre.x, top + raise, centre.z);
         var f = new Frame { root = t, floor = top + raise, wallLayer = wallLayer };
+        if (deckLift > 0f && !float.IsNaN(deckTop) && layNow != null && System.Array.Exists(layNow.buildings, x => x.kind == "cottage" && x.name == name))
+        {
+            f.Put("House Deck", new Vector3(0, -raise - 0.12f, -0.4f), new Vector3(w + 1.4f, 0.2f, d + 1.4f), vPlank);   // its own piece of deck, propped off the trunk
+            foreach (int s in new[] { -1, 1 }) f.Put("Brace", new Vector3(s * w * 0.35f, -raise - 2.4f, 0.4f), new Vector3(0.3f, 0.3f, d + 2.6f), vLogDark, new Vector3(-32f, 0, 0), false);
+        }
         if (onStilts)
         {
             for (float sx = -w / 2; sx <= w / 2 + 0.01f; sx += w / 3)
@@ -609,17 +614,22 @@ public static partial class LuminarSceneBuilder
         {
             // a small home: one bedroom on the left, through a doorway at the back of the hall; the hearth on the hall's back wall
             float xP = SideSplit(W, t), hx0 = xP + 0.1f, hxC = (hx0 + xR) / 2;
-            Partition(f, false, xP, zB, zF, 0, H, new[] { zB + 1.4f });
+            bool tight = xR - hx0 < 5.0f;   // a hall this narrow: a small table against the wall, or nobody could get past it; and the bedroom's doorway clear of the bed's foot
+            Partition(f, false, xP, zB, zF, 0, H, new[] { tight ? (zB + zF) / 2 + 0.25f : zB + 1.4f });
             spots["left"] = spots["right"] = Bedroom(f, bedL, xL, xP - 0.1f, zB, zF, 0, false, -D / 2);
             spots["leftMid"] = spots["rightMid"] = new Vector3((xL + xP) / 2, 0, zF - 1.2f);
             spots["chest"] = new Vector3((xL + xP) / 2, 0.62f, zB + 2.6f);
             Hearth(f, new Vector3(hxC, 0, zB), H, true);
-            Vector3 tbl = new Vector3(hxC, 0, zF - 2.3f);
-            Table(f, tbl, 1.6f, 1.4f);
-            Chair(f, tbl + new Vector3(0, 0, -1.0f), 0); Chair(f, tbl + new Vector3(0, 0, 1.0f), 180);
-            Chair(f, tbl + new Vector3(-1.15f, 0, 0), 90); Chair(f, tbl + new Vector3(1.15f, 0, 0), 270);
-            spots["table"] = tbl + new Vector3(0.8f, 0, -1.3f);
-            spots["trade"] = TradeCorner(f, home.trade, new Vector3(xR - 0.6f, 0, (zB + zF) / 2 + 0.4f), 270);
+            Vector3 tbl = tight ? new Vector3(xR - 0.5f, 0, zF - 1.7f) : new Vector3(hxC, 0, zF - 2.3f);
+            if (tight) { Table(f, tbl, 0.9f, 0.9f); Chair(f, tbl + new Vector3(-0.75f, 0, 0), 90); }
+            else
+            {
+                Table(f, tbl, 1.6f, 1.4f);
+                Chair(f, tbl + new Vector3(0, 0, -1.0f), 0); Chair(f, tbl + new Vector3(0, 0, 1.0f), 180);
+                Chair(f, tbl + new Vector3(-1.15f, 0, 0), 90); Chair(f, tbl + new Vector3(1.15f, 0, 0), 270);
+            }
+            spots["table"] = tight ? tbl + new Vector3(-1.4f, 0, -0.9f) : tbl + new Vector3(0.8f, 0, -1.3f);
+            spots["trade"] = TradeCorner(f, home.trade, new Vector3(xR - 0.6f, 0, (zB + zF) / 2 + (tight ? -0.5f : 0.4f)), 270);
             Vector3 sh = new Vector3(hx0 + 0.3f, 0, zF - 1.2f);
             Shelf(f, sh, 90);
             spots["shelf"] = sh + new Vector3(0.25f, 1.12f, 0);
@@ -631,7 +641,7 @@ public static partial class LuminarSceneBuilder
             f.Put("Ceiling", new Vector3(0, H + 0.06f, 0), new Vector3(wi, 0.12f, di), vCeiling, default, true, true);
             for (float bz = zB + 1.4f; bz < zF - 0.5f; bz += 2.4f)
                 f.Put("Ceiling Beam", new Vector3(0, H - 0.12f, bz), new Vector3(wi, 0.24f, 0.24f), vLogDark, default, false);
-            PlaceFolkAndFind(f, home, spots, null, upperY, false, points);
+            PlaceFolkAndFind(f, home, spots, tbl, upperY, false, points);
             return;
         }
         if (!two)
@@ -1030,7 +1040,7 @@ public static partial class LuminarSceneBuilder
         Chair(f, corner + new Vector3(0.8f, 0, 0), 270);
         f.Put("Candle", corner + new Vector3(0, 0.85f, 0), new Vector3(0.07f, 0.16f, 0.07f), vLampLit, default, false);
         // the panelled bar along the right wall, barrels on their rack behind, mugs on the shelf
-        float barX = xR - 2.1f, barZ0 = zB + 0.8f, barZ1 = 2.4f;
+        float barX = xR - 2.1f, barZ0 = zB + 0.8f, barZ1 = Mathf.Min(2.4f, zF - 2.6f);   // room to walk between its end and the stair
         f.Put("Bar", new Vector3(barX, 0.55f, (barZ0 + barZ1) / 2), new Vector3(0.6f, 1.1f, barZ1 - barZ0), vTimber);
         f.Put("Bar Top", new Vector3(barX, 1.13f, (barZ0 + barZ1) / 2), new Vector3(0.8f, 0.07f, barZ1 - barZ0 + 0.2f), vLogDark);
         for (float z = barZ0 + 0.4f; z < barZ1; z += 0.8f)
@@ -1050,17 +1060,18 @@ public static partial class LuminarSceneBuilder
         RoomLight(f, new Vector3(0, up - 0.8f, 0), 11f, 1.1f);
 
         // the stair: along the front wall from the right corner up toward the door, to the landing above
-        const float stairW = 1.25f, tread = 0.28f;
-        int steps = Mathf.CeilToInt(up / 0.2f);
-        float rise1 = up / steps, run = steps * tread, sz = zF - stairW / 2, sx0 = xR - 0.3f;
-        for (int i = 0; i < steps; i++)
+        // (at its foot a little landing two steps up, reached from the room; over the door the steps are only planks, clear of his head)
+        const float stairW = 1.25f, land = 1.2f; int steps = Mathf.CeilToInt(up / 0.2f), low = 0; float rise1 = up / steps, sz = zF - stairW / 2, sx0 = xR - land; for (int i = 2; i < steps; i++) if ((i + 1) * rise1 < 3.2f) low++;
+        float tread = Mathf.Min(0.28f, (sx0 - doorW / 2 - 0.12f) / low), run = (steps - 2) * tread, sx1 = sx0 - run;
+        f.Put("Stair", new Vector3(xR - land / 2, rise1 / 2, sz - stairW / 2 - 0.17f), new Vector3(land, rise1, 0.36f), vPlank);
+        f.Put("Stair", new Vector3(xR - land / 2, rise1, sz), new Vector3(land, rise1 * 2, stairW), vPlank);
+        for (int i = 2; i < steps; i++)
         {
-            float top = (i + 1) * rise1, x = sx0 - (i + 0.5f) * tread;
-            f.Put("Stair", new Vector3(x, top / 2, sz), new Vector3(tread + 0.02f, top, stairW), vPlank);
+            float top = (i + 1) * rise1, x = sx0 - (i - 1.5f) * tread, deep = top < 3.2f ? top : 0.24f;
+            f.Put("Stair", new Vector3(x, top - deep / 2, sz), new Vector3(tread + 0.02f, deep, stairW), vPlank);
         }
-        float sx1 = sx0 - run;
-        f.Put("Stair Rail", new Vector3((sx0 + sx1) / 2, up * 0.5f + 0.95f, sz - stairW / 2 + 0.04f), new Vector3(run + 0.2f, 0.07f, 0.07f), vLogDark,
-              new Vector3(0, 0, Mathf.Atan2(up, run) * Mathf.Rad2Deg), false);
+        f.Put("Stair Rail", new Vector3((sx0 + sx1) / 2, (up + rise1 * 2) * 0.5f + 0.95f, sz - stairW / 2 + 0.04f), new Vector3(run + 0.2f, 0.07f, 0.07f), vLogDark,
+              new Vector3(0, 0, -Mathf.Atan2(up - rise1 * 2, run) * Mathf.Rad2Deg), false);
 
         // ---- upstairs: a passage along the front, three guest rooms behind it over the river ----
         float uzB = -Du / 2 + tu, uzF = Du / 2 - tu;
@@ -1458,6 +1469,7 @@ public static partial class LuminarSceneBuilder
         {
             // the sawmill: an open shed on a raised deck, the frame saw and a log on its carriage, planks stacked
             f.Put("Deck", new Vector3(0, -0.1f, 0), new Vector3(W, 0.4f, D), vPlank);
+            Way(f, new Vector3(-W / 4f, 0.1f, D / 2 - 0.6f), Vector3.forward, 2.2f, false); Way(f, new Vector3(W / 4f, 0.1f, D / 2 - 0.6f), Vector3.forward, 2.2f, false);
             for (int i = -1; i <= 1; i++)
                 foreach (int s in new[] { -1, 1 })
                     f.Put("Shed Post", new Vector3(s * (W / 2 - 0.2f), 2.3f, i * (D / 2 - 0.2f)), new Vector3(0.34f, 4.6f, 0.34f), vLogDark);
@@ -1530,6 +1542,7 @@ public static partial class LuminarSceneBuilder
             // the big doors stand open
             f.Put("Barn Door", new Vector3(s * 3.9f, 2.2f, D / 2 + 1.2f), new Vector3(0.14f, 4.4f, 2.3f), vTimber, new Vector3(0, s * 10, 0));
         }
+        Way(f, new Vector3(0, 0, D / 2 - 0.5f), Vector3.forward, 4.2f, true);
         f.Put("Door Head", new Vector3(0, 5.2f, D / 2), new Vector3(4.6f, 1.6f, t), vPlank, default, true, true);
         for (float x = -W / 2; x <= W / 2; x += 0.5f)
             f.Put("Board Seam", new Vector3(x, H / 2, -D / 2 - 0.11f), new Vector3(0.04f, H, 0.02f), vLogDark, default, false);
@@ -2154,11 +2167,12 @@ public static partial class LuminarSceneBuilder
             var gates = new List<VBuilding>();
             foreach (VBuilding b in lay.buildings)
             {
+                ClearOfTrunk(b);
                 Vector3 c = Centre(b.x, b.z);
                 c.y = GroundAt(terrain, c);
                 places[b.name] = c;
-                deckLift = b.deck;
-                stiltFloor = b.stilt && b.kind != "boardwalk" ? SeaY + 1.8f : float.NaN;
+                deckLift = b.deck; var tree = b.deck > 0f && b.kind != "ropebridge" ? TreeNear(c, 14f) : null; deckTop = tree != null ? DeckTop(tree, terrain) : float.NaN;
+                stiltFloor = b.stilt && b.kind != "boardwalk" ? SeaY + 1.8f : float.NaN; if (!float.IsNaN(stiltFloor)) for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) stiltFloor = Mathf.Max(stiltFloor, GroundAt(terrain, c + Quaternion.Euler(0, b.yaw, 0) * new Vector3(i * b.w / 2, 0, k * b.d / 2)) + 0.05f); if (!float.IsNaN(stiltFloor)) stiltFloor = Mathf.Max(stiltFloor, BoardsBy(b, terrain) - 0.05f);
                 if (lay.forest != null && ForestPiece(root, b, c, terrain, wallLayer, points)) continue;   // the Forest of Disillusionment's own pieces
                 if (lay.look == "capital" && CapitalPiece(root, b, c, terrain, wallLayer, points)) continue;   // Stormgate's own pieces (Stormgate.cs)
                 switch (b.kind)
@@ -2278,10 +2292,12 @@ public static partial class LuminarSceneBuilder
                 var farm = new GameObject("The Homestead (his to build and farm)").AddComponent<LuminarHomestead>(); farm.transform.SetParent(root, false); farm.transform.position = Centre(0, 0); farm.water = vWater; farm.kin = Household(farm.transform);
             }
             if (lay.forest != null) ForestFinish(root, lay);
-            deckLift = 0f; stiltFloor = float.NaN;
+            deckLift = 0f; deckTop = stiltFloor = float.NaN;
             if (lay.palisade != null && lay.palisade.radius > 0) Palisade(root, lay.palisade, terrain, out gateInside);
             if (lay.market != null && lay.market.stalls != null)
                 MarketDay(root, lay, stallFrames, places, terrain, points);
+
+            MakeWaysIn(root, terrain);   // steps down from every door that stands above the ground outside it (WaysIn.cs)
 
             // folk: porch-sitters go in at dusk and come out at dawn (their routine walks them to the door); workers keep their posts
             int n = 0;
@@ -2331,6 +2347,7 @@ public static partial class LuminarSceneBuilder
                     }
                     n++;
                 }
+            SetOnFloors(root, terrain);   // nobody in a floor, or in the furniture
             if (lay.village == "Hearthvale") { AddChores(root, points); PaintValley(root, lay); Signpost(root, lay, points); }   // the artist's paint over all of it (Paint.cs)
             Debug.Log($"Luminar: built {lay.village} — {lay.buildings.Length} buildings and yards, {n} villagers.");
         }

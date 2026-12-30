@@ -202,12 +202,18 @@ public static partial class LuminarSceneBuilder
         string villages = Path.Combine(dir, "Villages"); if (!Directory.Exists(villages)) return; int n = meta.heightRes; float cx = meta.size[0] / (n - 1), cz = meta.size[2] / (n - 1), tall = meta.size[1]; const float brim = 1.8f, bank = 6f;
         foreach (string file in Directory.GetFiles(villages, "*.json"))
         {
-            var lay = JsonUtility.FromJson<VillageLayout>(File.ReadAllText(file)); var s = lay?.square; if (s == null || s.w <= 0 || lay.centre == null) continue; float mx = lay.centre[0] + s.x, mz = lay.centre[2] + s.z, a = s.yaw * Mathf.Deg2Rad, sin = Mathf.Sin(a), cos = Mathf.Cos(a), far = (s.w + s.d) / 2 + bank + 2f;
+            var lay = JsonUtility.FromJson<VillageLayout>(File.ReadAllText(file)); if (lay?.centre == null) continue; var beds = new List<(float x, float z, float yaw, float w, float d)>(); if (lay.square != null && lay.square.w > 0) beds.Add((lay.square.x, lay.square.z, lay.square.yaw, lay.square.w, lay.square.d));
+            // and a forecourt cut into the hillside before a tomb's door: it stood on the hill's crown with its doorstep seven metres in the air
+            if (lay.buildings != null) foreach (var b in lay.buildings) if (b.kind == "tomb") { Vector3 to = Quaternion.Euler(0, b.yaw, 0) * new Vector3(0, 0, b.d / 2 + 2.2f); beds.Add((b.x + to.x, b.z + to.z, b.yaw, b.w + 3f, 5.4f)); }
+            foreach (var s in beds)
+            {
+            float mx = lay.centre[0] + s.x, mz = lay.centre[2] + s.z, a = s.yaw * Mathf.Deg2Rad, sin = Mathf.Sin(a), cos = Mathf.Cos(a), far = (s.w + s.d) / 2 + bank + 2f;
             int x0 = Mathf.Max(0, (int)((mx - far) / cx)), x1 = Mathf.Min(n - 1, (int)((mx + far) / cx) + 1), z0 = Mathf.Max(0, (int)((mz - far) / cz)), z1 = Mathf.Min(n - 1, (int)((mz + far) / cz) + 1);
             float Out(int x, int z) { float dx = x * cx - mx, dz = z * cz - mz, u = Mathf.Abs(dx * cos - dz * sin) - s.w / 2, v = Mathf.Abs(dx * sin + dz * cos) - s.d / 2; return u <= 0f && v <= 0f ? 0f : new Vector2(Mathf.Max(0f, u), Mathf.Max(0f, v)).magnitude; }   // metres beyond the paving's edge
             var under = new List<float>(); for (int z = z0; z <= z1; z++) for (int x = x0; x <= x1; x++) if (Out(x, z) <= 0f) under.Add(heights[z, x]); if (under.Count == 0) continue; under.Sort(); float level = under[under.Count / 2];
             for (int z = z0; z <= z1; z++) for (int x = x0; x <= x1; x++)
                 { float o = Out(x, z), h = heights[z, x]; if (o <= 0f) heights[z, x] = level; else if (o <= brim) heights[z, x] = h > level || h > level - 0.6f / tall ? level : h; else if (o < bank && h > level) heights[z, x] = Mathf.Lerp(level, h, Mathf.SmoothStep(0f, 1f, (o - brim) / (bank - brim))); }
+            }
         }
     }
 

@@ -126,6 +126,7 @@ public static partial class LuminarSceneBuilder
 
     static void Keep(Transform parent, VBuilding b, Vector3 c, Terrain terrain, int wallLayer, List<LuminarUsePoint> points)
     {
+        b.w = Mathf.Max(b.w, 12.8f); b.d = Mathf.Max(b.d, 9.6f);   // room for its stairs and its tables (Shadowmere's Watch Tower was 4.8 m square, with nowhere to set foot in it)
         Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w, b.d, terrain, wallLayer, 0.2f);
         int storeys = Mathf.Max(3, b.storeys);
         const float S = 5.0f, t = 1.0f, slab = 0.3f, doorW = 2.2f, doorH = 3.4f;
@@ -140,7 +141,9 @@ public static partial class LuminarSceneBuilder
         f.Put("Keep Wall Over Door", new Vector3(0, (doorH + H) / 2, D / 2 - t / 2), new Vector3(doorW, H - doorH, t), tStone, default, true, true);
         SwingDoor(f, new Vector3(0, 0, D / 2 - t / 2), doorW, doorH, t);
         // outside: the plinth as a skirt, buttresses, string courses, battlements, turrets, the flag
-        foreach (int sz in new[] { -1, 1 }) f.Put("Plinth", new Vector3(0, 0.6f, sz * (D / 2 + 0.25f)), new Vector3(W + 1.0f, 1.6f, 0.5f), tStoneDark);
+        f.Put("Plinth", new Vector3(0, 0.6f, -(D / 2 + 0.25f)), new Vector3(W + 1.0f, 1.6f, 0.5f), tStoneDark);
+        foreach (int sx in new[] { -1, 1 }) { float wide = (W + 1.0f - doorW) / 2; f.Put("Plinth", new Vector3(sx * (doorW + wide) / 2, 0.6f, D / 2 + 0.25f), new Vector3(wide, 1.6f, 0.5f), tStoneDark); }   // open at the door
+        f.Put("Door Sill", new Vector3(0, -0.15f, D / 2 + 0.3f), new Vector3(doorW, 0.3f, 0.7f), tStoneDark);
         foreach (int sx in new[] { -1, 1 }) f.Put("Plinth", new Vector3(sx * (W / 2 + 0.25f), 0.6f, 0), new Vector3(0.5f, 1.6f, D), tStoneDark);
         foreach (int sx in new[] { -1, 1 })
             foreach (int sz in new[] { -1, 1 })
@@ -185,15 +188,17 @@ public static partial class LuminarSceneBuilder
         // ---- inside ----
         f.Put("Hall Floor", new Vector3(0, -0.05f, 0), new Vector3(wi, 0.12f, di), tStoneDark, default, true, true);
         const int steps = 25; const float rise = S / steps, tread = 0.28f, stW = 1.3f;
-        float run = steps * tread;
+        float run = (steps - 2) * tread; const float land = 1.1f;   // each stair starts from a little landing two steps up, reached from the room: against the wall there was no room to set foot on the first step
         // stair A, ground to the barracks: up the back wall, right to left; its well in the floor above
-        float aX0 = xR - 0.1f, aZ = zB + stW / 2;
-        for (int i = 0; i < steps; i++) { float top = (i + 1) * rise; f.Put("Stair", new Vector3(aX0 - (i + 0.5f) * tread, top / 2, aZ), new Vector3(tread + 0.02f, top, stW), tStoneDark, default, true, true); }
+        float aX0 = xR - land, aZ = zB + stW / 2;
+        f.Put("Stair", new Vector3(xR - land / 2, rise / 2, aZ + stW / 2 + 0.17f), new Vector3(land, rise, 0.36f), tStoneDark, default, true, true); f.Put("Stair", new Vector3(xR - land / 2, rise, aZ), new Vector3(land, rise * 2, stW), tStoneDark, default, true, true);
+        for (int i = 2; i < steps; i++) { float top = (i + 1) * rise; f.Put("Stair", new Vector3(aX0 - (i - 1.5f) * tread, top / 2, aZ), new Vector3(tread + 0.02f, top, stW), tStoneDark, default, true, true); }
         float aX1 = aX0 - run;   // its top end (about x = 0.7)
         // stair B, barracks to the store: up the left wall, front to back; its well in the floor above
-        float bX = xL + stW / 2, bZ0 = zF - 0.1f;
-        for (int i = 0; i < steps; i++) { float top = (i + 1) * rise; f.Put("Stair", new Vector3(bX, S + top / 2, bZ0 - (i + 0.5f) * tread), new Vector3(stW, top, tread + 0.02f), tStoneDark, default, true, true); }
-        float bZ1 = bZ0 - run;
+        float bX = xL + stW / 2, bZ0 = zF - land, bt = D < 11f ? 0.24f : tread;
+        f.Put("Stair", new Vector3(bX + stW / 2 + 0.17f, S + rise / 2, zF - land / 2), new Vector3(0.36f, rise, land), tStoneDark, default, true, true); f.Put("Stair", new Vector3(bX, S + rise, zF - land / 2), new Vector3(stW, rise * 2, land), tStoneDark, default, true, true);
+        for (int i = 2; i < steps; i++) { float top = (i + 1) * rise; f.Put("Stair", new Vector3(bX, S + top / 2, bZ0 - (i - 1.5f) * bt), new Vector3(stW, top, bt + 0.02f), tStoneDark, default, true, true); }
+        float bZ1 = bZ0 - (steps - 2) * bt;
         // the floors: the barracks (a well over stair A), the store (a well over stair B)
         float wellA0 = aX1 + 0.05f;   // the floor meets the top step
         f.Put("Barracks Floor", new Vector3((xL + wellA0) / 2, S - slab / 2, 0), new Vector3(wellA0 - xL, slab, di), vFloorboard, default, true, true);
@@ -413,6 +418,7 @@ public static partial class LuminarSceneBuilder
             ArmsCloth(f.root, new Vector3(0, top - 0.6f, D / 2 + 0.7f), Quaternion.identity, 1.4f, 1.9f, villageNow, 4f);
             Lantern(f, new Vector3(-G / 2 - 0.4f, archY - 0.6f, D / 2 + 0.4f)); Lantern(f, new Vector3(G / 2 + 0.4f, archY - 0.6f, D / 2 + 0.4f));
         }
+        Way(f, new Vector3(0, 0, D / 2 - 0.6f), Vector3.forward, G - 0.3f, true); Way(f, new Vector3(0, 0, -D / 2 + 0.6f), Vector3.back, G - 0.3f, true);
         f.Put("Gate Floor", new Vector3(0, -0.05f, 0), new Vector3(G, 0.12f, D), vPaving, default, false);
     }
 

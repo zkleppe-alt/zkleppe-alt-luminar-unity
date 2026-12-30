@@ -141,7 +141,7 @@ public static partial class LuminarSceneBuilder
                 Box("Gate Arch", Arc(F, R - 0.5f, ab, hiY + 4.0f + Mathf.Sin(t * Mathf.PI) * 0.6f), new Vector3(Mathf.Deg2Rad * 2 * gx * R / 5f + 0.05f, 0.7f, 1.2f), ab, k % 2 == 0 ? hgAshlar : hgAshlarDark, false);
             }
             Box("Gate Crown", Arc(F, R - 0.5f, gate, hiY + 5.2f), new Vector3(Mathf.Deg2Rad * 2 * gx * R + 1.4f, 0.6f, 1.4f), gate, hgAshlarDark, false);
-            Box("Stair Head", Arc(F, R + 1.95f, gate, hiY - 0.25f), new Vector3(Mathf.Deg2Rad * 2 * gx * R + 2.0f, 0.5f, 3.9f), gate, hgAshlarDark);
+            Box("Stair Head", Arc(F, R + 1.95f, gate, hiY - 0.25f), new Vector3(Mathf.Deg2Rad * 2 * gx * R + 0.1f, 0.5f, 3.9f), gate, hgAshlarDark);   // no wider than the gate: it lay over the last steps and stood up as a ledge
         }
         // the Great Stair's flights: along the face from the circle below, up to the gate
         foreach (float foot in b.stairs ?? new float[0])
@@ -201,9 +201,7 @@ public static partial class LuminarSceneBuilder
         float W = 30f, H = 34f;
         var shutParts = new List<GameObject>();
         f.Put("Cut Face", new Vector3(0, H / 2 - 2f, -4.0f), new Vector3(W, H, 8f), hgRock, default, true, true);
-        f.Put("Steps 1", new Vector3(0, 0.2f, 3.2f), new Vector3(14f, 0.4f, 3.0f), hgAshlarDark);
-        f.Put("Steps 2", new Vector3(0, 0.6f, 2.1f), new Vector3(12f, 0.4f, 2.2f), hgAshlarDark);
-        f.Put("Steps 3", new Vector3(0, 1.0f, 1.0f), new Vector3(10f, 0.4f, 2.0f), hgAshlarDark);
+        for (int k = 0; k < 6; k++) f.Put("Steps " + (k + 1), new Vector3(0, 0.1f + k * 0.2f, 3.2f - k * 0.44f), new Vector3(14f - k * 0.8f, 0.2f, 3.0f - k * 0.2f), hgAshlarDark);   // low enough to walk up
         f.Put("Threshold", new Vector3(0, 1.0f, -0.4f), new Vector3(8f, 0.4f, 1.2f), hgAshlarDark);
         // the doorway: pilasters, a lintel, a pediment, and the doors of bronze, shut, a seam of violet light between them
         foreach (int s in new[] { -1, 1 })

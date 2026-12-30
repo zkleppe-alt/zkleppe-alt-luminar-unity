@@ -242,7 +242,7 @@ public static partial class LuminarSceneBuilder
     {
         Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w + 1f, b.d + 1f, terrain, wallLayer, 0.15f);
         float W = b.w, D = b.d, H = 6.2f;
-        f.Put("Market Floor", new Vector3(0, 0.02f, 0), new Vector3(W, 0.06f, D), sgPave, default, false);
+        f.Put("Market Floor", new Vector3(0, 0.02f, 0), new Vector3(W, 0.06f, D), sgPave);
         int nx = Mathf.Max(3, Mathf.RoundToInt(W / 3.6f)), nz = Mathf.Max(2, Mathf.RoundToInt(D / 3.6f));
         for (int i = 0; i <= nx; i++) foreach (int s in new[] { -1, 1 }) RomanColumn(f.root, f.World(new Vector3(-W / 2 + i * W / nx, 0, s * D / 2)), H, 0.6f, sgStone, sgStoneDark);
         for (int j = 1; j < nz; j++) foreach (int s in new[] { -1, 1 }) RomanColumn(f.root, f.World(new Vector3(s * W / 2, 0, -D / 2 + j * D / nz)), H, 0.6f, sgStone, sgStoneDark);

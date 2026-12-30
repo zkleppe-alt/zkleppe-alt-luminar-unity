@@ -7,6 +7,7 @@ using Object = UnityEngine.Object;
 // that sag in the middle, the fire-ring, the saw-pit, and the Old Stones round their sunken well.
 public static partial class LuminarSceneBuilder
 {
+    static float deckTop = float.NaN;   // the top of that deck
     static float deckLift;   // > 0 while building something up on a tree's deck
 
     // does a rope bridge land on this tree's deck within the 45 degrees of rail centred on this bearing?
@@ -49,26 +50,36 @@ public static partial class LuminarSceneBuilder
         }
         var top = Solid("Crown", t, t.position + Vector3.up * (trunkH + 1f), new Vector3(R * 1.3f, 6f, R * 1.3f), Quaternion.Euler(0, 22, 0), leaves);
         Object.DestroyImmediate(top.GetComponent<Collider>());
+        // the stair comes up through a well in the deck, on the far side of the trunk from the house
+        int n = Mathf.CeilToInt((H + 0.1f) / 0.27f); float lastStep = HouseBearing(b) + 180f + 52f, well = D / 2 + 1.9f;
+        for (int k = 0; k < 24; k++)
+        {
+            float a = k * 15f, back = Mathf.Repeat(lastStep + 6f - a, 360f); Quaternion q = Quaternion.Euler(0, a, 0);
+            if (back < 118f) Solid("Well Rail", t, t.position + Vector3.up * (H + 0.55f) + q * new Vector3(0, 0, well), new Vector3(2f * well * Mathf.Tan(7.5f * Mathf.Deg2Rad), 0.9f, 0.08f), q, vTimber);
+            else { float inner = D / 2 - 0.2f; Solid("Deck", t, t.position + Vector3.up * H + q * new Vector3(0, 0, (inner + well) / 2), new Vector3(2f * well * Mathf.Tan(7.5f * Mathf.Deg2Rad) + 0.05f, 0.2f, well - inner + 0.1f), q, vPlank); }
+        }
         // the deck: a ring of planks in eight pieces, beams under it, a rail round the edge (gaps where bridges land are fine: low rail)
         for (int k = 0; k < 8; k++)
         {
             Quaternion q = Quaternion.Euler(0, k * 45, 0);
-            float inner = D / 2 - 0.2f, wd = R - inner;
+            float inner = well, wd = R - inner;
             Solid("Deck", t, t.position + Vector3.up * H + q * new Vector3(0, 0, inner + wd / 2), new Vector3(2f * R * Mathf.Tan(22.5f * Mathf.Deg2Rad) + 0.1f, 0.2f, wd), q, vPlank);
             var beam = Solid("Deck Beam", t, t.position + Vector3.up * (H - 0.4f) + q * new Vector3(0, 0, inner + wd / 2), new Vector3(0.3f, 0.5f, wd), q, vLogDark);
             Object.DestroyImmediate(beam.GetComponent<Collider>());
             var brace = Solid("Brace", t, t.position + Vector3.up * (H - 2.0f) + q * new Vector3(0, 0, inner + wd * 0.35f), new Vector3(0.24f, 0.24f, wd * 0.9f), q * Quaternion.Euler(-35, 0, 0), vLogDark);
             Object.DestroyImmediate(brace.GetComponent<Collider>());
-            var rail = Solid("Deck Rail", t, t.position + Vector3.up * (H + 0.55f) + q * new Vector3(0, 0, R - 0.1f), new Vector3(2f * R * Mathf.Tan(22.5f * Mathf.Deg2Rad), 0.9f, 0.08f), q, vTimber);
-            if (BridgeLandsAt(t.position, R, k * 45f)) Object.DestroyImmediate(rail.GetComponent<Collider>());   // open where a bridge comes in; solid elsewhere, so no one walks off the deck
+            for (int j = -2; j <= 2; j++)   // the rail, in fifths: open where a bridge comes in or a house stands; solid elsewhere, so no one walks off the deck
+            {
+                float wide = 2f * R * Mathf.Tan(22.5f * Mathf.Deg2Rad) / 5f; Vector3 at = t.position + q * new Vector3(j * wide, 0, R - 0.1f);
+                if (!BridgeLandsAt(t.position, R, Mathf.Atan2(at.x - t.position.x, at.z - t.position.z) * Mathf.Rad2Deg) && !HouseOver(b, at, 0.5f)) Solid("Deck Rail", t, at + Vector3.up * (H + 0.55f), new Vector3(wide, 0.9f, 0.08f), q, vTimber);
+            }
             Lantern(new Frame { root = t, floor = g }, Vector3.up * (H + 1.2f) + q * new Vector3(0, 0, R - 0.2f), 6f);
         }
-        // the stair winding up the trunk: one step every 0.3 m of rise, 0.9 m out from the bark
+        // the stair winding up the trunk: one step every 0.27 m of rise, 0.9 m out from the bark
         float rS = D / 2 + 0.6f;
-        int n = Mathf.CeilToInt(H / 0.3f);
         for (int k = 0; k < n; k++)
         {
-            float a = 180f + k * 12f, y = (k + 1) * H / n;
+            float a = lastStep - (n - 1 - k) * 12f, y = (k + 1) * (H + 0.1f) / n;
             Quaternion q = Quaternion.Euler(0, a, 0);
             Solid("Tree Step", t, t.position + Vector3.up * (y - 0.1f) + q * new Vector3(0, 0, rS + 0.5f), new Vector3(1.2f, 0.2f, 1.2f), q, vPlank);
             if (k % 3 == 0)
@@ -86,8 +97,8 @@ public static partial class LuminarSceneBuilder
         Quaternion q = Quaternion.Euler(0, b.yaw, 0);
         Vector3 fwd = q * Vector3.forward;
         Vector3 a0 = c - fwd * b.d / 2, a1 = c + fwd * b.d / 2;
-        // the decks stand on the ground at their trunks: measure from there
-        float y0 = GroundAt(terrain, a0 - fwd * 3f) + b.h0, y1 = GroundAt(terrain, a1 + fwd * 3f) + b.h1;
+        // from the top of the one tree's deck to the top of the other's
+        VBuilding from = TreeNear(a0, 20f), to = TreeNear(a1, 20f); float y0 = from != null ? DeckTop(from, terrain) - 0.06f : GroundAt(terrain, a0 - fwd * 3f) + b.h0, y1 = to != null ? DeckTop(to, terrain) - 0.06f : GroundAt(terrain, a1 + fwd * 3f) + b.h1;
         var t = new GameObject(b.name).transform; t.SetParent(parent, false);
         int n = Mathf.Max(4, Mathf.RoundToInt(b.d / 0.6f));
         float sag = Mathf.Min(1.4f, b.d * 0.05f);

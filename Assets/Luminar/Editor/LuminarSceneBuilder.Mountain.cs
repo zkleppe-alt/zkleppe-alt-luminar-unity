@@ -380,7 +380,7 @@ public static partial class LuminarSceneBuilder
     static void Lookout(Transform parent, VBuilding b, Vector3 c, Terrain terrain, List<LuminarUsePoint> points)
     {
         MonasteryMaterials();
-        Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w, b.d, terrain, -1, 0.05f);
+        Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w, b.d + 1.6f, terrain, -1, 0.05f);   // (level with the hill behind it, where you come on to it)
         f.Put("Lookout Floor", new Vector3(0, -0.02f, 0), new Vector3(b.w, 0.1f, b.d), mGraniteDark, default, false);
         f.Put("Parapet", new Vector3(0, 0.5f, b.d / 2), new Vector3(b.w, 1.0f, 0.5f), mGranite);
         foreach (int s in new[] { -1, 1 }) f.Put("Parapet", new Vector3(s * b.w / 2, 0.5f, 0), new Vector3(0.5f, 1.0f, b.d), mGranite);

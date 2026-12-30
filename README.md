@@ -1762,3 +1762,12 @@ Checked against both on Dec 24, 2026. The world, the ten towns, every dungeon, n
 - **When the game is nearer done:** raise `Start0` and `Ceiling` in `LuminarSmoothness`, or make Full the default choice.
 - **F7 while playing writes a speed report** to the Console (`LuminarSpeedReport`): the graphics card, what each part of a frame costs, how much is drawn, and the game's slowest scripts. It writes one by itself if the game is under 20 frames a second at Lightest.
 - **Play always starts afresh:** `LuminarLightView` turns off Unity's "Enter Play Mode Options" (skipping the scene reload brought private lists back as empty instead of null, which broke the knight's legs and the talk panel).
+
+## Doors, floors and the knight's walk (Dec 29)
+
+- **Walking** (`LuminarGait.cs`, `Resources/Body/gait.json`, phone: `Web/forge/gait.js`): the knight stands, walks, jogs, runs and creeps with an animator's movements, from the CC0 Universal Animation Library by Quaternius, taken out by `Tools/art/gait.py`. They are blended by speed, and the lower foot is always on the ground. Swings, climbing, swimming and riding are still worked out in `LuminarRig.cs`.
+- **Doors** (`LuminarSceneBuilder.WaysIn.cs`): steps are laid from every door that stands above the ground outside it; gates, barns, boardwalks and piers get ramps. Also mended at the source: the keeps' stone base ran across their doors, the smaller inns' stair stood in the doorway, Thornwood's trunks stood in its houses' doors and its decks had no opening for their stairs, the stairs in the keeps couldn't be stepped onto, the circle walls' stairs ended in a ledge.
+- **People**: once a town is built, everyone standing is set on the floor under them, clear of the furniture.
+- **The check** (`Tools/art/valley/Audit.cs.txt`): builds every town on the real hills without Unity and sends a knight-sized walker everywhere he can go without jumping, then lists each door, person and thing he can't get to. It needs the Unity stand-in to run. Not covered: Homestead's forest beyond its houses, and the dungeons.
+- Still out of reach on foot: three merchants aboard ships at Saltmere, and watchmen up towers and on the walls. Shadowmere's isle is reached by punt.
+- Worlds built before this need building again (`LuminarNear.Newest` is 6).

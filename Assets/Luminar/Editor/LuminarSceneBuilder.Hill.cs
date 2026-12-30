@@ -11,11 +11,13 @@ public static partial class LuminarSceneBuilder
     // hill stands behind it), turf over its roof, a crook carved over the door, and the door ajar.
     static void ShepherdsTomb(Transform parent, VBuilding b, Vector3 c, Terrain terrain, int wallLayer, List<LuminarUsePoint> points)
     {
-        Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w, b.d, terrain, wallLayer, 0.1f);
+        deckLift = 1f; deckTop = GroundAt(terrain, c + Quaternion.Euler(0, b.yaw, 0) * new Vector3(0, 0, b.d / 2 + 2.2f));   // level with the forecourt cut before its door (LevelSquares), and the hill over the rest of it
+        Frame f = MakeFrame(parent, b.name, c, b.yaw, b.w, b.d, terrain, wallLayer, 0.1f); deckLift = 0f; deckTop = float.NaN;
         float W = b.w, D = b.d, H = 3.2f;
         Material old = Matte("Tomb Stone", new Color(0.52f, 0.50f, 0.46f)), moss = Matte("Tomb Moss", new Color(0.30f, 0.38f, 0.20f));
         Material turf = Matte("Tomb Turf", new Color(0.33f, 0.46f, 0.22f)), dark = Matte("Cata Pitch Dark", new Color(0.005f, 0.005f, 0.005f));
         Material gold = Matte("Look Gold", new Color(0.85f, 0.68f, 0.30f));
+        Way(f, new Vector3(0, 0, D / 2 - 0.4f), Vector3.forward, 2.2f, false);
         // the vault: side walls and back wall (the hollow inside is the dark stairwell), the lintel stone over the door
         foreach (int s in new[] { -1, 1 })
             f.Put("Tomb Wall", new Vector3(s * (W / 2 - 0.45f), H / 2, 0), new Vector3(0.9f, H, D), old, default, true, true);
