@@ -33,21 +33,22 @@ public static partial class LuminarSceneBuilder
         {
             var f = r.GetComponent<MeshFilter>(); if (f == null || f.sharedMesh == null || !r.enabled || !f.sharedMesh.isReadable || r.transform.localToWorldMatrix.determinant <= 0f || r.GetComponentInParent<LODGroup>() != null) { left++; continue; }
             bool mine = false; for (var t = r.transform; t != null && !mine; t = t.parent) mine = held.Contains(t); if (mine) { left++; continue; } var mats = r.sharedMaterials; if (mats.Length == 0 || mats.Any(m => m == null || m.renderQueue >= 3000)) { left++; continue; }   // clear things are drawn back to front, one by one
-            Bounds b = r.bounds; float size = Mathf.Max(b.size.x, Mathf.Max(b.size.y, b.size.z)); int kind = size < 1.6f ? 0 : size < 5.5f ? 1 : 2; float cell = kind == 0 ? 32f : kind == 1 ? 48f : 80f; int x = Mathf.FloorToInt(b.center.x / cell), z = Mathf.FloorToInt(b.center.z / cell);
+            // ('Inside': what stands in a house. It needn't be drawn until he is by the house, and casts no shadow)
+            Bounds b = r.bounds; float size = Mathf.Max(b.size.x, Mathf.Max(b.size.y, b.size.z)); int kind = r.name.StartsWith("Inside ", StringComparison.Ordinal) ? 3 : size < 1.6f ? 0 : size < 5.5f ? 1 : 2; float cell = kind == 0 ? 32f : kind == 1 ? 48f : kind == 3 ? 16f : 80f; int x = Mathf.FloorToInt(b.center.x / cell), z = Mathf.FloorToInt(b.center.z / cell);
             for (int s = 0; s < f.sharedMesh.subMeshCount; s++)
             {
                 var key = (mats[Mathf.Min(s, mats.Length - 1)], kind, x, z, r.gameObject.layer, r.shadowCastingMode != ShadowCastingMode.Off); if (!groups.TryGetValue(key, out var list)) groups[key] = list = new List<(CombineInstance, int)>(); list.Add((new CombineInstance { mesh = f.sharedMesh, subMeshIndex = s, transform = r.transform.localToWorldMatrix }, f.sharedMesh.vertexCount));
             }
             gone.Add(r);
         }
-        AssetDatabase.DeleteAsset(path); Transform root = new GameObject("Joined (what never moves)").transform; bool first = true; int made = 0; string[] kinds = { "small", "middling", "large" };
+        AssetDatabase.DeleteAsset(path); Transform root = new GameObject("Joined (what never moves)").transform; bool first = true; int made = 0; string[] kinds = { "small", "middling", "large", "inside" };
         foreach (var g in groups)
         {
             for (int at = 0; at < g.Value.Count;)
             {
                 var take = new List<CombineInstance>(); int points = 0; while (at < g.Value.Count && (take.Count == 0 || points + g.Value[at].points < 200000)) { take.Add(g.Value[at].ci); points += g.Value[at].points; at++; }
                 var mesh = new Mesh { name = $"Joined {made} {kinds[g.Key.Item2]}", indexFormat = points > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 }; mesh.CombineMeshes(take.ToArray(), true, true); mesh.RecalculateBounds(); MeshUtility.Optimize(mesh); if (first) AssetDatabase.CreateAsset(mesh, path); else AssetDatabase.AddObjectToAsset(mesh, path); first = false;
-                var go = new GameObject(mesh.name); go.transform.SetParent(root, false); go.layer = g.Key.Item5; go.isStatic = true; go.AddComponent<MeshFilter>().sharedMesh = mesh; var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = g.Key.Item1; r.shadowCastingMode = g.Key.Item6 && g.Key.Item2 > 0 ? ShadowCastingMode.On : ShadowCastingMode.Off; made++;
+                var go = new GameObject(mesh.name); go.transform.SetParent(root, false); go.layer = g.Key.Item5; go.isStatic = true; go.AddComponent<MeshFilter>().sharedMesh = mesh; var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = g.Key.Item1; r.shadowCastingMode = g.Key.Item6 && g.Key.Item2 > 0 && g.Key.Item2 < 3 ? ShadowCastingMode.On : ShadowCastingMode.Off; made++;
             }
         }
         foreach (var r in gone) { var f = r.GetComponent<MeshFilter>(); if (PrefabUtility.IsPartOfPrefabInstance(r.gameObject)) { r.enabled = false; continue; } Object.DestroyImmediate(r); Object.DestroyImmediate(f); }

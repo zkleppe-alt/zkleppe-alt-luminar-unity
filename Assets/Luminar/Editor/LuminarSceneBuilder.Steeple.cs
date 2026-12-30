@@ -131,7 +131,7 @@ public static partial class LuminarSceneBuilder
         const float up = 4.17f, upH = 4.03f; float Du = D + 1.2f; Vector3 front = q * Vector3.forward;
         switch (nm)
         {
-            case "Wall Side": case "Wall": case "Wall Over Door":  br.Tiled("fieldstone", c0, s, q, 2.7f, 2.7f); return true;
+            case "Wall Side": case "Wall": case "Wall Over Door": br.Tiled("fieldstone", c0 + Vector3.down * 0.02f, s - new Vector3(0, 0.04f, 0), q, 2.7f, 2.7f); return true;
             case "Upper Side": case "Upper Wall":
                 {   // plaster within; his timber frame, two bays to a square, without
                     br.Tiled("plaster", c0, s, q, 2.8f, 2.8f); bool side = nm == "Upper Side"; Vector3 f = side ? new Vector3(Mathf.Sign(c0.x), 0, 0) : new Vector3(0, 0, Mathf.Sign(c0.z)), r = Vector3.Cross(f, Vector3.up); float half = side ? Du / 2 : W / 2, bays = side ? 3f : 4f; Vector3 m = new Vector3(side ? c0.x + f.x * (s.x / 2 + 0.02f) : 0, up, side ? 0 : c0.z + f.z * (s.z / 2 + 0.02f));

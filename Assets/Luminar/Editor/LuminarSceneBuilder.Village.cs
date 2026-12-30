@@ -1423,7 +1423,7 @@ public static partial class LuminarSceneBuilder
     }
 
     // A water wheel turning in the river, its axle running into the building
-    static void WaterWheel(Transform parent, Vector3 wheelAt, Vector3 building, Terrain terrain)
+    static void WaterWheel(Transform parent, Vector3 wheelAt, Vector3 building, Terrain terrain, float stop = 0f)
     {
         Vector3 axis = building - wheelAt; axis.y = 0; axis.Normalize();
         var wheel = new GameObject("Water Wheel").transform;
@@ -1448,7 +1448,7 @@ public static partial class LuminarSceneBuilder
         GameObject hub = Solid("Hub", wheel, wheel.position, new Vector3(0.6f, 0.6f, 1.6f), wheel.rotation, vIron);
         Object.DestroyImmediate(hub.GetComponent<Collider>()); hub.isStatic = false;
         wheel.gameObject.AddComponent<LuminarSpin>().degreesPerSecond = new Vector3(0, 0, -24f);
-        float reach = Vector3.Distance(new Vector3(wheelAt.x, 0, wheelAt.z), new Vector3(building.x, 0, building.z));
+        float reach = Vector3.Distance(new Vector3(wheelAt.x, 0, wheelAt.z), new Vector3(building.x, 0, building.z)) - stop;
         Solid("Axle", parent, wheel.position + axis * reach * 0.5f, new Vector3(0.24f, 0.24f, reach), wheel.rotation, vLogDark);
     }
 
@@ -1462,11 +1462,14 @@ public static partial class LuminarSceneBuilder
             foreach (int s in new[] { -1, 1 })
                 f.Put("Wall Side", new Vector3(s * (W / 2 - 0.3f), 2.2f, 0), new Vector3(0.6f, 4.4f, D), vDarkStone, default, true, true);
             f.Put("Wall Back", new Vector3(0, 2.2f, -D / 2 + 0.3f), new Vector3(W, 4.4f, 0.6f), vDarkStone, default, true, true);
-            f.Put("Wall Front", new Vector3(0, 2.2f, D / 2 - 0.3f), new Vector3(W, 4.4f, 0.6f), vDarkStone, default, true, true);
+            float dx = W * 0.2f; const float dw = 1.9f, dh = 2.9f; f.Put("Wall Front", new Vector3((-W / 2 + dx - dw / 2) / 2, 2.2f, D / 2 - 0.3f), new Vector3(dx - dw / 2 + W / 2, 4.4f, 0.6f), vDarkStone, default, true, true); f.Put("Wall Front", new Vector3((W / 2 + dx + dw / 2) / 2, 2.2f, D / 2 - 0.3f), new Vector3(W / 2 - dx - dw / 2, 4.4f, 0.6f), vDarkStone, default, true, true); f.Put("Wall Over Door", new Vector3(dx, (4.4f + dh) / 2, D / 2 - 0.3f), new Vector3(dw, 4.4f - dh, 0.6f), vDarkStone, default, true, true); SwingDoor(f, new Vector3(dx, 0, D / 2 - 0.3f), dw, dh, 0.6f); Way(f, new Vector3(dx, 0, D / 2 - 0.6f), Vector3.forward, 2.1f, false);
+            // within: the stones in their case with the grain above them, the pit wheel on the axle, the bin the flour falls to, a hoist for the sacks and a ladder to the loft
+            f.Put("Mill Floor", new Vector3(0, -0.03f, 0), new Vector3(W - 1.2f, 0.1f, D - 1.2f), vPlank); for (int i = -1; i <= 1; i++) f.Put("Mill Beam", new Vector3(i * W * 0.28f, 4.26f, 0), new Vector3(0.26f, 0.28f, D - 1.2f), vLogDark, default, false);
+            f.Put("Millstones", new Vector3(-W * 0.2f, 0.6f, -D * 0.12f), new Vector3(2.3f, 1.2f, 1.5f), vPlank); f.Put("Cogwheel", new Vector3(0.15f, 1.75f, D / 2 - 1.05f), new Vector3(0.2f, 2.3f, 0.2f), vTimber, default, false); f.Put("Flour Bin", new Vector3(W * 0.22f, 0.6f, -D / 2 + 1.2f), new Vector3(1.5f, 1.2f, 1.0f), vPlank); f.Put("Sack Hoist", new Vector3(W / 2 - 1.5f, 1.2f, -0.4f), new Vector3(0.4f, 2.4f, 0.4f), vTimber, new Vector3(0, -90, 0));
+            f.Put("Mill Ladder", new Vector3(-W / 2 + 1.0f, 2.15f, -D / 2 + 1.1f), new Vector3(1.0f, 4.3f, 0.5f), vTimber); f.Put("Mill Bench", new Vector3(-W / 2 + 1.0f, 0.4f, 1.6f), new Vector3(1.6f, 0.8f, 0.5f), vPlank, new Vector3(0, 90, 0)); for (int i = 0; i < 4; i++) f.Put("Flour Sack", new Vector3(W * 0.02f + i * 0.62f - (i > 2 ? 1.5f : 0f), 0.4f, -D / 2 + (i > 2 ? 1.65f : 1.0f)), new Vector3(0.5f, 0.8f, 0.45f), vPillow, new Vector3(0, i * 25, 0));
             f.Put("Upper Floor", new Vector3(0, 6.4f, 0), new Vector3(W + 0.4f, 4.0f, D + 0.4f), vPlank, default, true, true);
             Roof(f, 8.4f, W * 0.5f, W + 0.4f, D + 0.4f, 0.6f, vShingle, false);
             Gable(f, "Gables", 8.4f, W + 0.4f, W * 0.5f, D + 0.4f, vPlank, false);
-            f.Put("Mill Door", new Vector3(W * 0.2f, 1.4f, D / 2 + 0.03f), new Vector3(1.8f, 2.8f, 0.08f), vDoor, default, false);
             Window(f, new Vector3(-W * 0.25f, 6.4f, D / 2 + 0.2f), 0, true, false);
             f.Put("Sacks", new Vector3(-W * 0.3f, 0.35f, D / 2 + 0.8f), new Vector3(1.4f, 0.7f, 0.8f), vCloth, default, true);
         }
@@ -1493,7 +1496,7 @@ public static partial class LuminarSceneBuilder
         if (b.wheel != null && b.wheel.Length == 2)
         {
             Vector3 wc = Centre(b.wheel[0], b.wheel[1]);
-            WaterWheel(f.root, wc, f.root.position, terrain);
+            WaterWheel(f.root, wc, f.root.position, terrain, saw ? 0f : D / 2 - 1.3f);   // (into the corn mill only as far as the pit wheel)
         }
         var dp = DoorPoint(f, new Vector3(0, 0, D / 2 + 1.0f), b.resident, b.lines);
         if (dp != null) points.Add(dp);

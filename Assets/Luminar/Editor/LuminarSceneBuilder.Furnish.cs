@@ -43,7 +43,7 @@ public static partial class LuminarSceneBuilder
         br.Card("chairback", At(0, 0.795f, -Z - 0.01f), q * Vector3.forward, 0.505f, 0.46f, q * Vector3.up); br.Tiled("oak", At(0, 0.43f, 0), new Vector3(0.46f, 0.02f, 0.44f), q, 2.6f, 0.45f); Puff(br, "cushion", At(0, 0.485f, 0.01f), new Vector3(0.47f, 0.11f, 0.43f), q);
     }
 
-    static void PaintBed(Brush br, Vector3 p, Quaternion q, float w, float len)
+    static void PaintBed(Brush br, Vector3 p, Quaternion q, float w, float len, string quilt = null)
     {
         Vector3 At(float x, float y, float z) => p + q * new Vector3(x, y, z); float z1 = len / 2, W = w + 0.12f, px = W * 0.42f;
         foreach (int s in new[] { -1, 1 })
@@ -55,7 +55,7 @@ public static partial class LuminarSceneBuilder
         // the quilt: over the top and down both sides
         float[] X = { -w / 2 - 0.035f, -w / 2 - 0.045f, -w / 2 - 0.02f, -w / 2 + 0.05f, -w / 4, 0, w / 4, w / 2 - 0.05f, w / 2 + 0.02f, w / 2 + 0.045f, w / 2 + 0.035f }, Y = { 0.30f, 0.42f, 0.545f, 0.595f, 0.615f, 0.62f, 0.615f, 0.595f, 0.545f, 0.42f, 0.30f }; int A = X.Length; float[] Zs = { z1 - 0.05f, z1 - 0.07f, z1 * 0.55f, 0.1f, -z1 + 0.62f, -z1 + 0.60f }; var pt = new Vector3[A * 6]; var nr = new Vector3[A * 6]; var uv = new Vector2[A * 6]; float full = 0; for (int i = 1; i < A; i++) full += Vector2.Distance(new Vector2(X[i], Y[i]), new Vector2(X[i - 1], Y[i - 1]));
         for (int j = 0; j < 6; j++) { float l = 0; for (int i = 0; i < A; i++) { if (i > 0) l += Vector2.Distance(new Vector2(X[i], Y[i]), new Vector2(X[i - 1], Y[i - 1])); int k = j * A + i, a = Mathf.Max(0, i - 1), b = Mathf.Min(A - 1, i + 1); bool end = j == 0 || j == 5; pt[k] = At(-X[i], Y[i] - (end ? 0.05f : 0f), Zs[j]); nr[k] = (q * new Vector3(Y[a] - Y[b] == 0 ? 0 : -(Y[a] - Y[b]), X[b] - X[a], 0)).normalized; uv[k] = new Vector2(l / full, Mathf.Clamp01((Zs[0] - Zs[j]) / (Zs[0] - Zs[5]))); } }
-        br.Round("quilt", pt, nr, uv, A);
+        if (quilt != null) { Thing t = Its(quilt); for (int i = 0; i < uv.Length; i++) uv[i] = t.At(Mathf.Lerp(0.015f, 0.985f, uv[i].x), Mathf.Lerp(0.015f, 0.985f, uv[i].y)); } br.Round(quilt != null ? Its(quilt).sheet : "quilt", pt, nr, uv, A);
         int many = w > 1.4f ? 2 : 1; for (int i = 0; i < many; i++) Puff(br, "pillow", At(many == 1 ? 0 : (i - 0.5f) * w * 0.47f, 0.66f, -z1 + 0.33f), new Vector3(many == 1 ? 0.78f : w * 0.44f, 0.2f, 0.42f), q * Quaternion.Euler(-14, 180, 0) * Quaternion.identity, 3f);
     }
 

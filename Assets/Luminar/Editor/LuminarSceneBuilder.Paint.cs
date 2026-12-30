@@ -13,19 +13,19 @@ using Object = UnityEngine.Object;
 public static partial class LuminarSceneBuilder
 {
     const string ValleyArt = Root + "/Art/Valley";
-    static readonly HashSet<string> valleyCut = new HashSet<string> { "cryptseal", "cryptweb", "arch", "window", "window2", "flowers", "lantern", "leaf1", "leaf2", "leaf3", "bush1", "bush2", "fringe", "doorframe", "rugB", "chairback", "wheel", "millstone", "bedboard", "chestside", "cupfront", "cupside", "shelf", "cwindow", "glass1", "glass2", "glass3", "east", "chapelarch", "innarch", "belfry", "grave1", "grave2", "grave3", "innwin", "innwin2", "dormer", "innsign", "bracket", "innrail", "flame", "vegtop", "cart", "scale", "benchleg", "arms3", "birchleaf", "pineleaf", "appleleaf", "willowleaf", "treeoak", "treebirch", "treepine", "treeapple", "treewillow" };
+    static readonly HashSet<string> valleyCut = new HashSet<string> { "homea", "homeb", "tradea", "tradeb", "inna", "chapela", "yarda", "bush3", "cryptseal", "cryptweb", "arch", "window", "window2", "flowers", "lantern", "leaf1", "leaf2", "leaf3", "bush1", "bush2", "fringe", "doorframe", "rugB", "chairback", "wheel", "millstone", "bedboard", "chestside", "cupfront", "cupside", "shelf", "cwindow", "glass1", "glass2", "glass3", "east", "chapelarch", "innarch", "belfry", "grave1", "grave2", "grave3", "innwin", "innwin2", "dormer", "innsign", "bracket", "innrail", "flame", "vegtop", "cart", "scale", "benchleg", "arms3", "birchleaf", "pineleaf", "appleleaf", "willowleaf", "treeoak", "treebirch", "treepine", "treeapple", "treewillow" };
 
     static Material Painted(string tex)
     {
         string path = $"{Root}/Materials/Valley {tex}.mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(path);
-        bool cut = valleyCut.Contains(tex); string pic = $"{ValleyArt}/{tex}.{(cut ? "png" : "jpg")}"; if (m != null && m.mainTexture != null && AssetDatabase.GetAssetPath(m.mainTexture) == pic) return m;   // (one made from an older picture is made over)
+        bool glow = tex[tex.Length - 1] == '+'; string of = glow ? tex.Substring(0, tex.Length - 1) : tex; bool cut = valleyCut.Contains(of); string pic = $"{ValleyArt}/{of}.{(cut ? "png" : "jpg")}"; if (m != null && m.mainTexture != null && AssetDatabase.GetAssetPath(m.mainTexture) == pic) return m;   // (one made from an older picture is made over)
         if (AssetImporter.GetAtPath(pic) is TextureImporter ti)
         {
-            ti.wrapMode = cut && tex != "fringe" ? TextureWrapMode.Clamp : TextureWrapMode.Repeat; ti.alphaIsTransparency = cut; ti.mipmapEnabled = true; ti.mipMapsPreserveCoverage = cut; ti.alphaTestReferenceValue = 0.45f; ti.anisoLevel = 8; ti.maxTextureSize = 1024; ti.SaveAndReimport();
+            ti.wrapMode = cut && tex != "fringe" ? TextureWrapMode.Clamp : TextureWrapMode.Repeat; ti.alphaIsTransparency = cut; ti.mipmapEnabled = true; ti.mipMapsPreserveCoverage = cut; ti.alphaTestReferenceValue = 0.45f; ti.anisoLevel = 8; ti.maxTextureSize = thingSheets.Contains(of) ? 2048 : 1024; ti.SaveAndReimport();
         }
         m = Matte("Valley " + tex, Color.white); var t = AssetDatabase.LoadAssetAtPath<Texture2D>(pic); m.mainTexture = t; if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", t); if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.04f);
         if (cut) { m.SetFloat("_AlphaClip", 1f); m.SetFloat("_Cutoff", 0.45f); m.SetFloat("_Cull", 0f); m.doubleSidedGI = true; m.EnableKeyword("_ALPHATEST_ON"); m.SetOverrideTag("RenderType", "TransparentCutout"); m.renderQueue = (int)RenderQueue.AlphaTest; }
-        bool lit = tex == "gold" || tex == "east" || tex == "cwindow" || tex.StartsWith("glass", StringComparison.Ordinal); if (tex == "fire" || tex == "lantern" || tex == "flame" || tex == "lamp" || lit) { m.EnableKeyword("_EMISSION"); m.SetTexture("_EmissionMap", t); m.SetColor("_EmissionColor", Color.white * (tex == "fire" || tex == "flame" ? 0.7f : lit ? 0.35f : 0.45f)); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive; }
+        bool lit = glow || tex == "gold" || tex == "east" || tex == "cwindow" || tex.StartsWith("glass", StringComparison.Ordinal); if (tex == "fire" || tex == "lantern" || tex == "flame" || tex == "lamp" || lit) { m.EnableKeyword("_EMISSION"); m.SetTexture("_EmissionMap", t); m.SetColor("_EmissionColor", Color.white * (tex == "fire" || tex == "flame" ? 0.7f : glow ? 0.75f : lit ? 0.35f : 0.45f)); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive; }
         EditorUtility.SetDirty(m); return m;
     }
 
@@ -129,12 +129,12 @@ public static partial class LuminarSceneBuilder
 
         // the same, picture by picture, for a prefab
         public IEnumerable<(string tex, Mesh mesh)> Meshes() { foreach (var kv in coats) { if (kv.Value.t.Count == 0) continue; var m = new Mesh { name = kv.Key }; m.SetVertices(kv.Value.v); m.SetNormals(kv.Value.n); m.SetUVs(0, kv.Value.uv); m.SetTriangles(kv.Value.t, 0); yield return (kv.Key, m); } }
-        public void Hang(Transform root, int layer, bool still = true)
+        public void Hang(Transform root, int layer, bool still = true, string name = "Paint ")
         {
             foreach (var kv in coats)
             {
                 if (kv.Value.t.Count == 0) continue; var mesh = new Mesh { name = $"{root.name} {kv.Key}" }; mesh.indexFormat = kv.Value.v.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16; mesh.SetVertices(kv.Value.v); mesh.SetNormals(kv.Value.n); mesh.SetUVs(0, kv.Value.uv); mesh.SetTriangles(kv.Value.t, 0); mesh.RecalculateBounds();
-                var go = new GameObject("Paint " + kv.Key); go.transform.SetParent(root, false); go.layer = layer; go.isStatic = still; go.AddComponent<MeshFilter>().sharedMesh = mesh; go.AddComponent<MeshRenderer>().sharedMaterial = Painted(kv.Key);
+                var go = new GameObject(name + kv.Key); go.transform.SetParent(root, false); go.layer = layer; go.isStatic = still; go.AddComponent<MeshFilter>().sharedMesh = mesh; go.AddComponent<MeshRenderer>().sharedMaterial = Painted(kv.Key);
             }
         }
     }
@@ -145,21 +145,27 @@ public static partial class LuminarSceneBuilder
     {
         var kinds = new Dictionary<string, VBuilding>(); foreach (var b in lay.buildings) kinds[b.name] = b; int n = 0;
         for (int i = 0; i < village.childCount; i++) { var t = village.GetChild(i); kinds.TryGetValue(t.name, out VBuilding b); if (b == null && t.name != "Town Square") continue; PaintBuilding(t, b, n++); }
+        PaintWheels(village);
         foreach (var w in village.GetComponentsInChildren<MeshRenderer>(true)) if (w.sharedMaterial != null && (w.name == "Spoke" || w.name == "Rim" || w.name == "Paddle" || w.name == "Axle" || w.name == "Stake" || w.name == "Stake Point" || w.name.StartsWith("Gate ", StringComparison.Ordinal) || w.name.StartsWith("Fence", StringComparison.Ordinal) || w.name == "Rail Post")) w.sharedMaterial = Painted("beam");   // the mill wheel, the palisade and the rails keep their own shapes
         Debug.Log($"Luminar: painted {n} of Hearthvale's buildings and yards.");
     }
 
+    static readonly HashSet<string> indoors = new HashSet<string> { "Table Top", "Chair Seat", "Shelf", "Chest", "Foot Chest", "Linen Chest", "Cupboard", "Barrel", "Sitting Table", "Find Stand", "Wheel Stand", "Flour Sack", "Grain Sack", "Window Inside", "Cask", "Stave", "Threshold" };
+
     static void PaintBuilding(Transform root, VBuilding b, int index)
     {
-        var br = new Brush(); string kind = b == null ? "square" : b.kind; bool log = kind == "log", cot = kind == "cottage", home = log || cot; float W = b == null ? 34 : b.w, D = b == null ? 27 : b.d; float H = log ? b.storeys >= 2 ? 8.2f : 4.4f : 4.4f, eaves = 0f; int pick = root.name.Length > 0 ? root.name[root.name.Length - 1] : 0; bool well = false; int great = 0;
-        var kids = new List<Transform>(); for (int i = 0; i < root.childCount; i++) kids.Add(root.GetChild(i));
+        // (what stands in the rooms is kept by itself: it isn't drawn till he's near the house. See Smooth.cs and LuminarNear)
+        Brush br = new Brush(), outside = br, within = new Brush(); string kind = b == null ? "square" : b.kind; bool log = kind == "log", cot = kind == "cottage", home = log || cot; float W = b == null ? 34 : b.w, D = b == null ? 27 : b.d; float H = log ? b.storeys >= 2 ? 8.2f : 4.4f : 4.4f, eaves = 0f; int pick = root.name.Length > 0 ? root.name[root.name.Length - 1] : 0; bool well = false; int great = 0;
+        var kids = new List<Transform>(); for (int i = 0; i < root.childCount; i++) kids.Add(root.GetChild(i)); var once = new HashSet<string>(); var gone = new List<Transform>(); var set = new List<(string nm, Vector3 at, Vector3 s, Quaternion q)>();
         foreach (var k in kids) if (k.name == "Gables") eaves = k.localPosition.y;
         foreach (var k in kids)
         {
             if (k.name == "Door Hinge") { for (int i = 0; i < k.childCount; i++) { var c = k.GetChild(i); if (c.name == "Door") PaintLeaf(k, c, log ? "door2" : kind == "chapel" ? "chapeldoor" : kind == "inn" ? "inndoor" : "door1"); else if (c.name == "Door Ring") c.GetComponent<MeshRenderer>().enabled = false; } if (cot) Arch(br, k.localPosition + new Vector3(0.7f, 0, 0), D); continue; }
             var r = k.GetComponent<MeshRenderer>(); if (r == null || r.sharedMaterial == null || k.GetComponent<MonoBehaviour>() != null) continue;
             string mat = r.sharedMaterial.name, nm = k.name; Vector3 c0 = k.localPosition, s = k.localScale; Quaternion q = k.localRotation; Vector3 front = q * Vector3.forward; bool done = true;
-            if ((kind == "chapel" && PaintChapelPiece(br, nm, mat, c0, s, q, W, D, ref great)) || (kind == "inn" && PaintInnPiece(br, nm, mat, c0, s, q, W, D))) { Object.DestroyImmediate(r); var gm = k.GetComponent<MeshFilter>(); if (gm != null) Object.DestroyImmediate(gm); continue; }
+            bool room = (home || kind == "inn" || kind == "chapel" || root.name == "The Mill") && nm != "Chimney" && nm != "Axle" && Mathf.Abs(c0.x) < W / 2 - 0.1f && Mathf.Abs(c0.z) < (kind == "chapel" ? 15.4f : D / 2 - 0.1f); br = room ? within : outside;
+            if ((kind == "chapel" && PaintNave(br, nm, mat, c0, s, q, once)) || (kind == "inn" && PaintCommonRoom(br, nm, c0, s, q, root, once, W, D)) || (root.name == "The Mill" && PaintMill(br, nm, c0, s, q, W, D)) || PaintThing(br, kind, nm, mat, c0, s, q, root, once, index, W, D)) { gone.Add(k); set.Add((nm, c0, s, q)); continue; }
+            br = room && indoors.Contains(nm) ? within : outside; set.Add((nm, c0, s, q)); if ((kind == "chapel" && PaintChapelPiece(br, nm, mat, c0, s, q, W, D, ref great)) || (kind == "inn" && PaintInnPiece(br, nm, mat, c0, s, q, W, D))) { Object.DestroyImmediate(r); var gm = k.GetComponent<MeshFilter>(); if (gm != null) Object.DestroyImmediate(gm); continue; }
             if (kind == "stall" && PaintStallPiece(br, nm, c0, s, W, D)) { Object.DestroyImmediate(r); var gs = k.GetComponent<MeshFilter>(); if (gs != null) Object.DestroyImmediate(gs); continue; }
             switch (nm)
             {
@@ -292,6 +298,8 @@ public static partial class LuminarSceneBuilder
             }
             Object.DestroyImmediate(r); var mf = k.GetComponent<MeshFilter>(); if (mf != null) Object.DestroyImmediate(mf);
         }
+        foreach (var k in gone) { var gr = k.GetComponent<MeshRenderer>(); if (gr != null) Object.DestroyImmediate(gr); var gm = k.GetComponent<MeshFilter>(); if (gm != null) Object.DestroyImmediate(gm); }   // (his pieces have taken their place; the blocks stay to stand against)
+        if (home) DressHome(within, set, log, index, W, D); if (kind == "inn") DressInn(within, W, D); br = outside;
         if (kind == "stall") { var op = root.Find("Open"); if (op != null) PaintGoods(op, D); foreach (Transform sh in root) if (sh.Find("Shutter") != null) PaintShut(sh, W, D); }
         if (log) PaintLogHouse(br, W, D, H);
         if (kind == "chapel") PaintChapel(br, W, D); if (kind == "inn") PaintInn(br, W, D);
@@ -306,7 +314,7 @@ public static partial class LuminarSceneBuilder
             for (float x = -W / 2 + 1.6f; x < W / 2 - 1; x += 2.6f) Bush(br, new Vector3(x + br.Rnd(), -0.15f, -D / 2 - 0.4f), 1.1f + br.Rnd() * 0.4f, 0.8f + br.Rnd() * 0.4f, 2, "bush2");
             if (cot) foreach (int e in new[] { -1, 1 }) { br.Card("bush1", new Vector3(e * (W / 2 - 0.35f), 1.35f, D / 2 + 0.24f), Vector3.forward, 1.35f, 3.0f, null, e > 0 ? 1 : 0, 0, e > 0 ? 0 : 1, 1); br.Card("bush1", new Vector3(e * (W / 2 + 0.24f), 1.2f, D / 2 - 0.45f), Vector3.right * e, 1.3f, 2.7f); }
         }
-        br.Hang(root, 0);
+        br.Hang(root, 0); within.Hang(root, 0, true, "Inside ");
     }
 
     // a door that swings: his picture on both faces, its hinges on the side it really hangs from
@@ -368,7 +376,7 @@ public static partial class LuminarSceneBuilder
     }
 
     static void Blooms(Brush br, Vector3 at, Vector3 f) { br.Card("flowers", at + f * 0.16f, f, 1.5f, 0.74f, null, 0, 0, 1, 1, (f + Vector3.up).normalized); br.Card("flowers", at + Vector3.up * 0.1f, (f + Vector3.up * 0.5f).normalized, 1.35f, 0.46f, null, 1, 0.42f, 0, 1, (f + Vector3.up).normalized); }
-    static void Bush(Brush br, Vector3 foot, float w, float h, int cards, string tex) { float a0 = br.Rnd() * 60f; for (int i = 0; i < cards; i++) { Vector3 f = Quaternion.Euler(0, a0 + i * 180f / cards, 0) * Vector3.forward; bool m = br.Rnd() > 0.5f; br.Card(tex, foot + Vector3.up * (h / 2 - 0.03f), f, w, h, null, m ? 1 : 0, 0, m ? 0 : 1, 1, Vector3.up + f * 0.35f); } }
+    static void Bush(Brush br, Vector3 foot, float w, float h, int cards, string tex) { if (tex == "bush2" && br.Rnd() < 0.55f) tex = "bush3"; float a0 = br.Rnd() * 60f; for (int i = 0; i < cards; i++) { Vector3 f = Quaternion.Euler(0, a0 + i * 180f / cards, 0) * Vector3.forward; bool m = br.Rnd() > 0.5f; br.Card(tex, foot + Vector3.up * (h / 2 - 0.03f), f, w, h, null, m ? 1 : 0, 0, m ? 0 : 1, 1, Vector3.up + f * 0.35f); } }
     static void Tub(Brush br, Vector3 foot, float r, float h) { br.Turned("barrel", foot, Quaternion.identity, new[] { 0f, h * 0.5f, h }, new[] { r * 0.86f, r * 1.04f, r }, 12, 4f, 0f, true); Bush(br, foot + Vector3.up * (h - 0.12f), r * 3.1f, r * 2.5f, 3, "bush2"); }
 
     // ---------- the oak ----------

@@ -9,7 +9,7 @@ using UnityEngine;
 public sealed class LuminarNear : MonoBehaviour
 {
     public float reach = 1f;            // draw further (2) or nearer (0.6)
-    public const int Newest = 7; public int built;   // which making of the builder this world came from: put Newest up by one when a change needs the worlds built again
+    public const int Newest = 8; public int built;   // which making of the builder this world came from: put Newest up by one when a change needs the worlds built again
     public int drawn, asleep;           // to look at in the Inspector while playing
     sealed class Seen { public Renderer r; public Vector3 at; public float far; public bool still, off; }
     sealed class Living { public Transform t; public Behaviour[] parts; public Renderer[] skin; public float far; public bool off; }
@@ -35,7 +35,7 @@ public sealed class LuminarNear : MonoBehaviour
         foreach (var m in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (m != null && m.GetType().Name.StartsWith("Luminar", System.StringComparison.Ordinal)) m.useGUILayout = false;   // none of the words on the screen need Unity to lay them out, and it did it twice a frame for each
         Look(true); Debug.Log($"[Luminar] {seen.Count} things and {living.Count} living in the realm: drawn and stirring only as he comes near.");
     }
-    static float Far(string name) => name.EndsWith("small", System.StringComparison.Ordinal) ? 90f : name.EndsWith("middling", System.StringComparison.Ordinal) ? 260f : 1300f;
+    static float Far(string name) => name.EndsWith("inside", System.StringComparison.Ordinal) ? 26f : name.EndsWith("small", System.StringComparison.Ordinal) ? 90f : name.EndsWith("middling", System.StringComparison.Ordinal) ? 260f : 1300f;
 
     // LuminarSmoothness draws it all in: the large and far things most, the small near ones only a little
     float Near(float far) => Mathf.Min(far * reach * Mathf.Lerp(1f, LuminarSmoothness.Reach, Mathf.Clamp01(far / 400f)), LuminarSmoothness.View + 60f);

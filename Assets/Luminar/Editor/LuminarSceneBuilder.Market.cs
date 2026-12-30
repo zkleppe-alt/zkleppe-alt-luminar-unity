@@ -157,7 +157,7 @@ public static partial class LuminarSceneBuilder
                 case "Cheese Wheel": sells = "cheese"; gone.Add(k); break;
                 case "Bolt of Cloth": sells = "cloth"; gone.Add(k); break;
                 case "Basket": case "Produce": sells = "veg"; gone.Add(k); break;
-                case "Fish": sells = "fish"; break;
+                case "Fish": sells = "fish"; gone.Add(k); break;
                 case "Trinket": case "Cart Wheel": gone.Add(k); break;
                 case "Pedlar Cart": sells = "pedlar"; k.localPosition = new Vector3(-0.2f, 0.6f, -1.15f); Object.DestroyImmediate(k.GetComponent<MeshRenderer>()); break;
                 case "Hanging Cloth": case "Ribbons": k.GetComponent<MeshRenderer>().sharedMaterial = Painted(k.name == "Ribbons" ? "stripeC" : "cloth9"); break;
@@ -172,10 +172,16 @@ public static partial class LuminarSceneBuilder
             case "cheese": Wheel(br, On(-1.8f), 0.33f, 0.2f); Wheel(br, On(-1.8f) + Vector3.up * 0.2f, 0.3f, 0.19f); Wheel(br, On(-1.78f) + Vector3.up * 0.39f, 0.25f, 0.18f); Wedge(br, On(-1.28f, 0.1f), 160, 0.36f, 0.2f); Wheel(br, On(-0.72f), 0.31f, 0.2f); Wheel(br, On(-0.7f) + Vector3.up * 0.2f, 0.27f, 0.18f); Wedge(br, On(-0.2f, 0.05f), 215, 0.34f, 0.2f); Scales(br, On(0.42f), 0.62f); Wheel(br, On(1.12f), 0.3f, 0.19f); Wedge(br, On(1.12f) + Vector3.up * 0.19f, 190, 0.32f, 0.17f); BreadBasket(br, On(1.85f), 0.29f); Pot(br, gJug, On(2.35f), 0.36f, true); break;
             case "cloth": ClothPile(br, On(-1.75f), 0.115f, 1.15f); ClothPile(br, On(0.05f), 0.115f, 1.15f); Bolt(br, gRed, On(1.55f, 0.12f) + Vector3.up * 0.12f, 4, 1.1f, 0.12f); Bolt(br, gCream, On(1.55f, -0.13f) + Vector3.up * 0.12f, -3, 1.1f, 0.12f); Bolt(br, gBlue, On(1.58f) + Vector3.up * 0.33f, 2, 1.05f, 0.12f); PaintBasket(br, gWicker, By(-2.1f), 0.34f, 0.36f, 1); Bolt(br, gBlue, By(-2.16f) + Vector3.up * 0.42f, 60, 0.5f, 0.09f); Bolt(br, gRed, By(-2.02f, 0.03f) + Vector3.up * 0.5f, 110, 0.46f, 0.085f); break;
             case "veg": VegBox(br, On(-1.7f), 0, 1.15f); AppleTub(br, On(-0.55f), 0.29f); Scales(br, On(0.2f), 0.6f); VegBox(br, On(1.15f), 0, 1.05f); PaintBasket(br, gWicker, On(2.15f), 0.27f, 0.28f, 1); for (int i = 0; i < 6; i++) Ball(br, gApple, On(2.15f) + Vector3.up * 0.27f + Quaternion.Euler(0, i * 72, 0) * new Vector3(0, i == 5 ? 0.09f : 0, i == 5 ? 0 : 0.15f), 0.09f); AppleTub(br, By(-2.0f), 0.36f); VegBox(br, By(1.9f), 6, 0.95f); break;
-            case "fish": Scales(br, On(2.2f), 0.6f); PaintBasket(br, gWicker, By(-2.0f), 0.36f, 0.4f, 1); break;
+            case "fish": for (int i = 0; i < 4; i++) FishCrate(br, On(-1.95f + i * 1.12f), 1.02f); Scales(br, On(2.2f), 0.6f); PaintBasket(br, gWicker, By(-2.0f), 0.36f, 0.4f, 1); break;
             case "pedlar": HandCart(br, new Vector3(-0.2f, 0, -1.15f), Quaternion.identity); Pot(br, gPotRed, On(-2.2f), 0.52f, true); Pot(br, gPotGreen, On(-1.82f, -0.08f), 0.5f, false); Pot(br, gPotBlue, On(-1.55f, 0.1f), 0.32f, false); Pot(br, gJug, On(-1.2f, -0.03f), 0.4f, true); CandleTray(br, On(-0.5f)); CandleTray(br, On(0.3f)); Scales(br, On(1.0f), 0.55f); PaintBasket(br, gWicker, On(1.65f), 0.25f, 0.27f, 1); Bolt(br, gCream, On(2.2f) + Vector3.up * 0.11f, 8, 0.6f, 0.11f); Pot(br, gPotRed, By(2.2f), 0.62f, true); break;
         }
         br.Hang(open, 0, false);
+    }
+
+    static void FishCrate(Brush br, Vector3 at, float w)
+    {   // his crate of fish: its front, then the catch lying back in it, sloping up behind
+        float h = w / Its("crate-of-fish").aspect; Cut(br, "crate-of-fish", at + Vector3.forward * 0.2f, Quaternion.identity, w, h, 0.05f, 0f, 0.41f); Thing t = Its("crate-of-fish"); float y = 0.40f * h; Vector3 a = at + new Vector3(w / 2, y, 0.18f), b = at + new Vector3(w / 2, y + 0.16f, -0.24f), d = Vector3.left * w; br.Quad(t.sheet, a, b, b + d, a + d, t.At(0, 0.40f), t.At(0, 1), t.At(1, 1), t.At(1, 0.40f), new Vector3(0, 1, 0.35f).normalized);
+        foreach (int e in new[] { -1, 1 }) br.Tiled("crate", at + new Vector3(e * w * 0.47f, y * 0.6f, -0.02f), new Vector3(0.04f, y * 1.2f, 0.42f), Quaternion.identity, 0.8f, 0.8f); br.Tiled("crate", at + new Vector3(0, (y + 0.16f) / 2, -0.24f), new Vector3(w * 0.95f, y + 0.16f, 0.04f), Quaternion.identity, 0.8f, 0.8f);
     }
 
     // shut for the week: carved boards stood along the counter in place of the wares, a bar across them
