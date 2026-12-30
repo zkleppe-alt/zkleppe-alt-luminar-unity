@@ -13,7 +13,8 @@ public sealed class LuminarSuit : MonoBehaviour
     public string key = "";      // whose suit; for the knight, whatever he last chose
     public bool own;             // not the knight: bring the joints as well
     public bool mine;            // the player's own figure in a game (the duel, the joust...): whatever the knight wears
-    const float Leg = 1.17f, Lift = 0.792f * (Leg - 1f), Head = 0.91f;
+    const float Leg = 1.17f, Lift = 0.792f * (Leg - 1f), Head = 0.91f, Deep = 1.26f;   // Deep: his legs from front to back. The artist drew him from the front, and from the side they were no thicker than sticks
+    
     static readonly int[] Ends = { 10, 11, 13, 14, 11, 12, 14, 15, 4, 5, 7, 8, 5, 6, 8, 9 };   // thighs, shins, upper arms, forearms (LuminarCloth's limbs)
 
     // ---------- which one the knight wears ----------
@@ -100,18 +101,19 @@ public sealed class LuminarSuit : MonoBehaviour
         float k = on ? Leg : 1f; foreach (string s in new[] { "l", "r" })
         {
             float side = s == "l" ? -1f : 1f; void Put(string n, float stretch, float outward) { var b = bones[n]; b.t.localPosition = b.p * stretch + b.turned * new Vector3(outward * side, 0f, 0f); } Put("calf_" + s, k, 0f); Put("foot_" + s, k, 0f); Put("upperarm_" + s, 1f, on ? suit.arm : 0f); Put("thigh_" + s, 1f, on ? suit.leg : 0f);
-            Joint("thigh_" + s).localScale = Joint("calf_" + s).localScale = new Vector3(1f, k, 1f);
+            Joint("thigh_" + s).localScale = Joint("calf_" + s).localScale = new Vector3(1f, k, on ? Deep : 1f); Joint("foot_" + s).localScale = new Vector3(1f, 1f, on ? 1.06f : 1f);
         }
         Joint("Head").localScale = Vector3.one * (on ? Head : 1f); if (rig != null) rig.Lengthen(k, on ? Lift : 0f); else { var p = bones["pelvis"]; p.t.localPosition = p.p + new Vector3(0f, on ? Lift : 0f, 0f); }
     }
 
+    float owed;
     void LateUpdate()
     {
         if (!ready) return; if ((knight != null || mine) && Time.frameCount % 5 == 0 && Worn != shown) Wear(Worn); if (suit == null || skinR == null) return; float dt = Time.deltaTime; if (dt <= 0f) return; t += dt; if (!skinR.enabled || skinR.forceRenderingOff) return;
         for (int s = 0; s < 2; s++) { Transform half = at[16 + s], arm = at[s == 0 ? 4 : 7]; half.position = arm.position; half.rotation = Quaternion.Slerp(at[2].rotation, arm.rotation, 0.6f); }   // the pauldrons go six tenths of the way with his arm
         if (suit.sways) Plume(dt); if (net == null) return; var cam = Camera.main; if (cam != null && (cam.transform.position - transform.position).sqrMagnitude > 28f * 28f) return;   // too far off to see it stir
         Put(at[0], net.pelvis); Put(at[2], net.spine); for (int i = 0; i < 16; i++) { Vector3 p = at[Ends[i]].position; net.limbs[i * 3] = p.x; net.limbs[i * 3 + 1] = p.y; net.limbs[i * 3 + 2] = p.z; }
-        Into(transform.worldToLocalMatrix, net.root); float low = 0.17f * transform.lossyScale.y; net.floor = Mathf.Min(transform.position.y, at[12].position.y - low, at[15].position.y - low); net.Tick(t, dt, about > 4 || LuminarSmoothness.Light);
+        Into(transform.worldToLocalMatrix, net.root); float low = 0.17f * transform.lossyScale.y; net.floor = Mathf.Min(transform.position.y, at[12].position.y - low, at[15].position.y - low); owed += dt; if (LuminarSmoothness.Light && Time.frameCount % 2 != 0 && owed < 0.05f) return; net.Tick(t, owed, about > 4 || LuminarSmoothness.Light); owed = 0f;   // (every other frame when the computer is hard put to it)
         var a = piece.P; var b = piece.N; for (int i = 0, j = 0; i < P.Length; i++, j += 3) { P[i] = new Vector3(a[j], a[j + 1], a[j + 2]); N[i] = new Vector3(b[j], b[j + 1], b[j + 2]); } clothMesh.SetVertices(P); clothMesh.SetNormals(N);
     }
     static void Put(Transform j, LuminarCloth.Frame f) => Into(j.localToWorldMatrix, f.e);

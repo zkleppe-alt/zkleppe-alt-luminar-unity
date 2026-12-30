@@ -292,7 +292,7 @@ public static partial class LuminarSceneBuilder
             }
             Object.DestroyImmediate(r); var mf = k.GetComponent<MeshFilter>(); if (mf != null) Object.DestroyImmediate(mf);
         }
-        if (kind == "stall") { var op = root.Find("Open"); if (op != null) PaintGoods(op, D); }
+        if (kind == "stall") { var op = root.Find("Open"); if (op != null) PaintGoods(op, D); foreach (Transform sh in root) if (sh.Find("Shutter") != null) PaintShut(sh, W, D); }
         if (log) PaintLogHouse(br, W, D, H);
         if (kind == "chapel") PaintChapel(br, W, D); if (kind == "inn") PaintInn(br, W, D);
         if (root.name == "The Miller's House")

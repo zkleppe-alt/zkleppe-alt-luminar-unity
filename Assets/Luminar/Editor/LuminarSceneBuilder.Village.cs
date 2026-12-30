@@ -1786,6 +1786,16 @@ public static partial class LuminarSceneBuilder
 
     // ---------- market day ----------
 
+    static readonly (VFolk who, Vector3 at, float turn)[][] Neighbours =
+    {
+        new[] { (new VFolk { name = "A neighbor with news", look = "peasant", lines = new[] { "Quiet, isn't it? You should see this square of a Monday.", "Every stall open, and Miriam's honey cakes gone by noon." } }, new Vector3(-0.8f, 0f, 3.4f), 90f),
+                (new VFolk { name = "The cooper's wife", look = "peasantF", lines = new[] { "We were just saying how long it's been since the chapel bell rang.", "I still wake at the hour and listen for it." } }, new Vector3(0.5f, 0f, 3.5f), 270f) },
+        new[] { (new VFolk { name = "An old shepherd", look = "elder", lines = new[] { "I come down for the company. The sheep don't say much.", "The Lord is my shepherd, lad. I only borrowed the trade." } }, new Vector3(1.4f, 0f, 2.9f), 20f) },
+        new (VFolk, Vector3, float)[0],
+        new[] { (new VFolk { name = "A girl with an apple", look = "child", lines = new[] { "Are you a real knight? Is that a real sword?", "Mama says market's on Monday and I'm to stop asking." } }, new Vector3(-1.6f, 0f, 3.0f), 200f) },
+        new[] { (new VFolk { name = "A traveler from Ironhold", look = "peasant", lines = new[] { "Three days on the road, and I miss the market.", "No matter. The inn's warm, and I'm told the bard is good." } }, new Vector3(0.9f, 0f, 3.2f), 160f) },
+    };
+
     static void MarketDay(Transform root, VillageLayout lay, List<Frame> stalls, Dictionary<string, Vector3> places, Terrain terrain, List<LuminarUsePoint> points)
     {
         VMarket mk = lay.market;
@@ -1793,7 +1803,7 @@ public static partial class LuminarSceneBuilder
         marketGo.transform.SetParent(root, false);
         var market = marketGo.AddComponent<LuminarMarket>();
         market.weekday = mk.weekday; market.village = lay.village;
-        var opens = new List<GameObject>(); var shuts = new List<GameObject>();
+        int i9 = 0; var opens = new List<GameObject>(); var shuts = new List<GameObject>();
         Frame Sub(Frame parent, string name, List<GameObject> list)
         {
             var t = new GameObject(name).transform;
@@ -1843,6 +1853,9 @@ public static partial class LuminarSceneBuilder
             // shut the rest of the week: boards across the counter
             shut.Put("Shutter", new Vector3(0, 1.4f, cz + 0.1f), new Vector3(W - 0.4f, 0.8f, 0.06f), vPlank, default, false);
             shut.Put("Shutter Bar", new Vector3(0, 1.4f, cz + 0.15f), new Vector3(W - 0.2f, 0.1f, 0.06f), vLogDark, default, false);
+            // and on those days a few neighbours about the square, passing the time of day (Hearthvale)
+            if (lay.village == "Hearthvale" && i9 < Neighbours.Length) foreach (var folk9 in Neighbours[i9]) points.Add(Person(shut.root, folk9.who, shut.World(folk9.at), shut.root.eulerAngles.y + folk9.turn, false));
+            i9++;
             // the seller behind the counter, and (for the speciality) something to buy
             if (data.seller != null && !string.IsNullOrEmpty(data.seller.name))
             {

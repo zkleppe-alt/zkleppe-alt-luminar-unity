@@ -24,6 +24,8 @@ public static partial class LuminarSceneBuilder
             if (m == null) continue; if (!(m is LuminarPlace)) Hold(m.transform, m is LuminarFlagShow || m is LuminarFlagSwitch); var so = new SerializedObject(m); var p = so.GetIterator();
             while (p.NextVisible(true)) { if (p.propertyType != SerializedPropertyType.ObjectReference) continue; if (p.objectReferenceValue is GameObject g) Hold(g.transform, true); else if (p.objectReferenceValue is Component c) Hold(c.transform, false); }
         }
+        // anyone who goes about, whole, however many pieces he's made of (the knight has more than forty: his belt was taken for part of the village and left standing by the bridge)
+        foreach (var w in Object.FindObjectsByType<LuminarRig>(FindObjectsInactive.Include, FindObjectsSortMode.None)) held.Add(w.transform); foreach (var w in Object.FindObjectsByType<CharacterController>(FindObjectsInactive.Include, FindObjectsSortMode.None)) held.Add(w.transform); foreach (var w in Object.FindObjectsByType<LuminarFolk>(FindObjectsInactive.Include, FindObjectsSortMode.None)) held.Add(w.transform);
         foreach (var a in Object.FindObjectsByType<Animator>(FindObjectsInactive.Include, FindObjectsSortMode.None)) held.Add(a.transform); foreach (var b in Object.FindObjectsByType<Rigidbody>(FindObjectsInactive.Include, FindObjectsSortMode.None)) held.Add(b.transform);
 
         var groups = new Dictionary<(Material, int, int, int, int, bool), List<(CombineInstance ci, int points)>>(); var gone = new List<MeshRenderer>(); int left = 0;

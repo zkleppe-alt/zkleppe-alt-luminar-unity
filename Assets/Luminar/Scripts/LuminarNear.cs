@@ -9,7 +9,7 @@ using UnityEngine;
 public sealed class LuminarNear : MonoBehaviour
 {
     public float reach = 1f;            // draw further (2) or nearer (0.6)
-    public const int Newest = 4; public int built;   // which making of the builder this world came from: put Newest up by one when a change needs the worlds built again
+    public const int Newest = 5; public int built;   // which making of the builder this world came from: put Newest up by one when a change needs the worlds built again
     public int drawn, asleep;           // to look at in the Inspector while playing
     sealed class Seen { public Renderer r; public Vector3 at; public float far; public bool still, off; }
     sealed class Living { public Transform t; public Behaviour[] parts; public Renderer[] skin; public float far; public bool off; }
@@ -32,6 +32,7 @@ public sealed class LuminarNear : MonoBehaviour
             if (mine.Contains(r) || r.forceRenderingOff || r.GetComponentInParent<LuminarWaterBody>() != null || r.GetComponentInParent<LuminarFx>() != null || r.GetComponentInParent<Canvas>() != null) continue; var b = r.bounds; float size = Mathf.Max(b.size.x, Mathf.Max(b.size.y, b.size.z)); bool still = r.name.StartsWith(Joined, System.StringComparison.Ordinal);
             seen.Add(new Seen { r = r, at = b.center, still = still, far = still ? Far(r.name) + size * 0.5f : Mathf.Clamp(size * 70f, 55f, 1400f) });
         }
+        foreach (var m in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (m != null && m.GetType().Name.StartsWith("Luminar", System.StringComparison.Ordinal)) m.useGUILayout = false;   // none of the words on the screen need Unity to lay them out, and it did it twice a frame for each
         Look(true); Debug.Log($"[Luminar] {seen.Count} things and {living.Count} living in the realm: drawn and stirring only as he comes near.");
     }
     static float Far(string name) => name.EndsWith("small", System.StringComparison.Ordinal) ? 90f : name.EndsWith("middling", System.StringComparison.Ordinal) ? 260f : 1300f;

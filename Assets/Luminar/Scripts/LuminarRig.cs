@@ -115,10 +115,10 @@ public sealed class LuminarRig : MonoBehaviour
         if (knight.IsSliding) { SlidePose(); rate = 20f; }
         else if (!knight.Grounded && Mathf.Abs(knight.VerticalSpeed) > 1.2f) AirPose(knight.VerticalSpeed);
         else if (knight.Crouching) CrouchPose(speed, dt);
-        else Locomotion(speed, dt, knight.Sprinting);
+        else if (speed < 0.15f) Idle(); else { Stride9(speed, dt); rate = 24f; }
 
         // the arms over whatever the legs are doing: the sword and the shield
-        Set(B.ForeR, -18f);                                         // the sword held ready
+        if (!stowed) Set(B.ForeR, -18f);                                         // the sword held ready
         float s = knight.SwingT;
         var kind = LuminarSwing.Of(knight.WeaponId); if (s >= 0f && kind != null)   // his body behind the blow (LuminarSwing); LuminarGrip has the arms
         {
@@ -235,6 +235,24 @@ public sealed class LuminarRig : MonoBehaviour
         float bob = Mathf.Lerp(0.035f, 0.07f, run);
         hipsPosTgt = hipsRest + new Vector3(0, -bob * (1f - Mathf.Abs(c)) + bob * 0.5f, 0);
         hipsRotTgt = Quaternion.Euler(0, 5f * s, 2.5f * c * (1f - run));
+    }
+
+    // The knight's own walk and run. His hips turn with the leg that goes forward and his shoulders turn against them, his weight goes over the foot that's down, the heel lands first and the
+    // toes push off, and the knee folds as the leg comes through. Tried and drawn on the phone's knight first (the same sums; left and right change hands between the two).
+    void Stride9(float speed, float dt)
+    {
+        float run = Mathf.Clamp01((speed - 2.3f) / 2.1f), w = Mathf.Clamp01(speed / 1.6f); phase = (phase + speed * dt / ((1.45f + 0.17f * speed) * Size / 0.92f)) % 1f;
+        float a = phase * Mathf.PI * 2f, s = Mathf.Sin(a), c = Mathf.Cos(a), A = Mathf.Lerp(Mathf.Lerp(10f, 25f, w), 36f, run), fold = Mathf.Lerp(Mathf.Lerp(28f, 52f, w), 84f, run), shin = shinL.localPosition.magnitude, foot = footL.localPosition.magnitude;
+        float Leg(B t, B k, B f, float s1, float c1, float out1)   // gives how far down it reaches
+        {
+            float at = Mathf.Atan2(s1, c1), sw = Mathf.Max(0f, Mathf.Cos(at + 0.42f)), load = s1 > 0f ? Mathf.Max(0f, Mathf.Sin(at - 0.7f)) : 0f, push = Mathf.Max(0f, -s1); push *= push;
+            float th = -A * s1 - (4f + 9f * run), kn = 7f + 7f * run + fold * Mathf.Pow(sw, 1.35f) + (8f + 8f * run) * load; Set(t, th, 0f, out1); Set(k, kn); Set(f, -(th + kn) * 0.55f - (12f - 6f * run) * Mathf.Max(0f, s1) * (1f - load) + (14f + 10f * run) * push);
+            return shin * Mathf.Cos(th * Mathf.Deg2Rad) + foot * Mathf.Cos((th + kn) * Mathf.Deg2Rad) + 0.05f * push;
+        }
+        float reach = Mathf.Max(Leg(B.ThighL, B.ShinL, B.FootL, s, c, -2f), Leg(B.ThighR, B.ShinR, B.FootR, -s, -c, 2f));   // whichever foot is lower is on the ground
+        hipsPosTgt = hipsRest + new Vector3(0.018f * (1f - run) * c, reach - shin - foot + 0.03f * run * Mathf.Max(0f, Mathf.Cos(2f * a + 0.5f)), 0f); hipsRotTgt = Quaternion.Euler(3f * run, (6f + 3f * run) * s, (3.2f - run) * c);
+        Set(B.Spine, 4f + 8f * run, -(5f + 2f * run) * s, -1.6f * c); Set(B.Chest, 1f + 2f * run, -(8f + 5f * run) * s, -1.2f * c); Set(B.Head, -(4f + 8f * run) * 0.8f + 1.4f * Mathf.Sin(2f * a + 0.9f), (6f + 4f * run) * s, 1.2f * c);
+        float arm = Mathf.Lerp(Mathf.Lerp(12f, 24f, w), 40f, run), bend = Mathf.Lerp(16f, 68f, run), more = 12f + 10f * run; Set(B.ArmL, arm * s - 3f, 0f, -7f); Set(B.ArmR, -arm * s - 3f, 0f, 7f); Set(B.ForeL, -(bend + more * Mathf.Max(0f, -s))); Set(B.ForeR, -(bend + more * Mathf.Max(0f, s)));
     }
 
     void CrouchPose(float speed, float dt)

@@ -178,6 +178,14 @@ public static partial class LuminarSceneBuilder
         br.Hang(open, 0, false);
     }
 
+    // shut for the week: carved boards stood along the counter in place of the wares, a bar across them
+    static void PaintShut(Transform shut, float W, float D)
+    {
+        var br = new Brush(); float z = D / 2 - 0.3f, w = (W - 0.4f) / 2; for (int i = shut.childCount - 1; i >= 0; i--) if (shut.GetChild(i).name.StartsWith("Shutter")) Object.DestroyImmediate(shut.GetChild(i).gameObject);
+        foreach (int e in new[] { -1, 1 }) { br.Card("counter", new Vector3(e * w / 2, 1.41f, z + 0.135f), Vector3.forward, w, 0.82f); br.Wood("beam", new Vector3(e * (W / 2 - 0.2f), 1.42f, z + 0.1f), new Vector3(0.1f, 0.9f, 0.1f), Quaternion.identity); }
+        br.Tiled("planks", new Vector3(0, 1.41f, z + 0.1f), new Vector3(W - 0.42f, 0.82f, 0.05f), Quaternion.identity, 2.2f, 2.2f); br.Wood("board", new Vector3(0, 1.84f, z + 0.1f), new Vector3(W - 0.25f, 0.07f, 0.13f), Quaternion.identity); br.Hang(shut, 0, false);
+    }
+
     // ---------- the square ----------
     static readonly float[] lampY = { 0.000f, 0.018f, 0.023f, 0.053f, 0.065f, 0.093f, 0.173f, 0.193f, 0.208f, 0.226f, 0.243f, 0.376f, 0.391f, 0.414f, 0.682f, 0.692f, 0.709f, 0.742f, 0.757f, 0.772f, 0.777f, 0.892f, 0.907f, 0.922f, 0.930f, 0.960f, 0.980f, 1.000f }, lampR = { 0.075f, 0.077f, 0.083f, 0.081f, 0.065f, 0.052f, 0.047f, 0.053f, 0.038f, 0.043f, 0.033f, 0.028f, 0.037f, 0.026f, 0.021f, 0.032f, 0.024f, 0.039f, 0.065f, 0.069f, 0.063f, 0.083f, 0.101f, 0.104f, 0.082f, 0.037f, 0.034f, 0.010f };
     static void LampPost(Brush br, Vector3 foot)
