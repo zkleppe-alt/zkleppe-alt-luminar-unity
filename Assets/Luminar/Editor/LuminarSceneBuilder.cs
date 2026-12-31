@@ -302,6 +302,7 @@ public static partial class LuminarSceneBuilder
     {
         EnsureFolder($"{Root}/Scenes");
         string path = $"{Root}/Scenes/{name}.unity";
+        new GameObject("Made").AddComponent<LuminarMade>().built = LuminarMade.Newest;
         EditorSceneManager.SaveScene(scene, path);
         // Add to Build Settings so File > Build gets a Windows test of it (guide day 7).
         var list = EditorBuildSettings.scenes.ToList();

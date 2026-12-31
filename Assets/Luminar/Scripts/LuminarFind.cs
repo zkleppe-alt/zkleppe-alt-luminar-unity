@@ -63,5 +63,5 @@ public static class LuminarJournal
         Written?.Invoke();
         Debug.Log($"Journal ({place}): {text}");
     }
-    public static void Toast(string text) { ToastText = text; ToastUntil = Time.time + 4f; }
+    public static void Toast(string text, float seconds = 4f) { ToastText = text; ToastUntil = Time.time + seconds; }
 }
