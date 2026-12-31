@@ -83,13 +83,13 @@ public static partial class LuminarSceneBuilder
     static void AddSeats(Transform root, List<LuminarUsePoint> points)
     {
         var sitNames = new HashSet<string> { "Bench Seat", "Chair Seat", "Settle", "Pew Seat", "Stool", "Bench" };
-        var lieNames = new HashSet<string> { "Bed Frame", "Bed" };
+        var lieNames = new HashSet<string> { "Bed Frame", "Bed", "Bunk" };
         int seats = 0, beds = 0; var sitters = new List<Transform>(); foreach (var g in root.GetComponentsInChildren<LuminarRig>(true)) if (g.pose == LuminarRig.Pose.Sit) sitters.Add(g.transform);
         foreach (Transform r in root.GetComponentsInChildren<Transform>(true))   // (by the piece, not by what draws it: a painted one is drawn by its house)
         {
             string n = r.name;
             bool sit = sitNames.Contains(n), lie = lieNames.Contains(n);
-            if (!sit && !lie) continue; if (lie && r.parent != null && (r.parent.name.Contains("Garden") || r.parent.name.Contains("Peas"))) continue;   // (a bed of peas isn't for lying in)
+            if (!sit && !lie) continue; if (n == "Bunk" && r.localPosition.y % 5f > 1f) continue; if (lie && r.parent != null && (r.parent.name.Contains("Garden") || r.parent.name.Contains("Peas"))) continue;   // (a bed of peas isn't for lying in)
             var drawn = r.GetComponent<Renderer>(); Bounds b; if (drawn != null && r.GetComponent<MeshFilter>() != null) b = drawn.bounds; else { if (r.GetComponent<Collider>() == null && r.lossyScale == Vector3.one) continue; Vector3 z = r.lossyScale, x9 = r.right * z.x, y9 = r.up * z.y, z9 = r.forward * z.z; b = new Bounds(r.position, new Vector3(Mathf.Abs(x9.x) + Mathf.Abs(y9.x) + Mathf.Abs(z9.x), Mathf.Abs(x9.y) + Mathf.Abs(y9.y) + Mathf.Abs(z9.y), Mathf.Abs(x9.z) + Mathf.Abs(y9.z) + Mathf.Abs(z9.z))); }
             if (n == "Bed") { bool made = false; if (r.parent != null) foreach (Transform o in r.parent) if (o.name.Contains("Pillow")) made = true; if (!made) continue; }   // a sown bed in a field
             // a long bench or a pew has a place to sit every little way along it
@@ -106,6 +106,7 @@ public static partial class LuminarSceneBuilder
             p.seatKind = lie ? LuminarSeat.Bed : n.StartsWith("Pew") ? LuminarSeat.Pew : n == "Settle" ? LuminarSeat.Settle : n == "Stool" ? LuminarSeat.Stool : !n.StartsWith("Chair") ? LuminarSeat.Bench : drawn == null && r.parent != null && !r.parent.name.Contains("Inn") && Mathf.Abs(Mathf.DeltaAngle(r.localEulerAngles.y, 225f)) < 1f ? LuminarSeat.Armchair : LuminarSeat.Chair;
             if (n == "Settle") { p.seatYaw = (r.parent == null ? 0f : r.parent.eulerAngles.y) + (r.localPosition.z < 0f ? 0f : 180f); if (drawn == null) go.transform.position = new Vector3(go.transform.position.x, b.min.y + 0.355f * 1.75f / Its("settle").aspect + 0.01f, go.transform.position.z); }
             else if (p.seatKind == LuminarSeat.Armchair) go.transform.position += Quaternion.Euler(0, r.eulerAngles.y, 0) * new Vector3(0f, -0.03f, 0.05f) + r.parent.TransformVector(new Vector3(0.18f, 0f, 0.12f)); else if (n == "Chair Seat" && drawn == null) go.transform.position += Vector3.up * 0.02f;
+            if (n == "Bunk" && drawn == null) go.transform.position += Vector3.up * 0.27f;   // (his mattress is thicker than the block was)
             if (lie)
             {
                 // lengthwise along the bed's longer side, head toward whichever end is nearer a wall (the pillow end is good enough unknown)

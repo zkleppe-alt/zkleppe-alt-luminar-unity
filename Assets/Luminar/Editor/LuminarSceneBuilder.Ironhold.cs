@@ -4,7 +4,7 @@ using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-// Ironhold painted, from the artist's batches 1 and 2 (Tools/art/valley/iron.py cuts and carves them). Its cottages, inn and chapel go through the same hands as Hearthvale's (Paint.cs) but in Ironhold's
+// Ironhold painted, from the artist's batches 1 to 4 (Tools/art/valley/iron.py and keep.py cut and carve them). Its cottages, inn and chapel go through the same hands as Hearthvale's (Paint.cs) but in Ironhold's
 // clothes: granite without, slate over, iron-strapped doors, small lit windows, and nothing in flower. What only Ironhold has - the keep, the walls and gates, the forge, the smelter, the mine and its
 // headframe, the great anvil - is painted here. As there, every block keeps its place and its collider; where his piece is bigger than the block it takes a stop of its own.
 public static partial class LuminarSceneBuilder
@@ -84,7 +84,7 @@ public static partial class LuminarSceneBuilder
             case "Flower Tub": case "Flower Box": return true;
             case "Corner Post": return kind == "cottage";   // (its corners are stone)
             case "Flowers": return s.x > 0.3f;
-            case "Chimney" when kind == "cottage": { float top = c.y + s.y / 2; br.Tiled("ihkeep", new Vector3(c.x, (c.y - s.y / 2 + top - 0.9f) / 2, c.z), new Vector3(s.x + 0.06f, top - 0.9f - (c.y - s.y / 2), s.z + 0.06f), squarely, 2.0f, 2.0f); IronChimney(br, new Vector3(c.x, top - 1.15f, c.z), Mathf.Max(s.x, s.z) * 1.55f); } return true;
+            case "Chimney" when kind == "cottage": { float top = c.y + s.y / 2, low = Mathf.Max(4.2f, c.y - s.y / 2); br.Tiled("ihkeep", new Vector3(c.x, (low + top - 0.9f) / 2, c.z), new Vector3(s.x + 0.06f, top - 0.9f - low, s.z + 0.06f), squarely, 2.0f, 2.0f); IronChimney(br, new Vector3(c.x, top - 1.15f, c.z), Mathf.Max(s.x, s.z) * 1.55f); } return true;
         }
         return false;
     }
@@ -110,6 +110,50 @@ public static partial class LuminarSceneBuilder
     {   // the wheel's axle on its two stone piers, as he painted it
         if (wheel.parent == null) return; var br = new Brush(); foreach (int e in new[] { -1, 1 }) { Vector3 at = wheel.localPosition + wheel.localRotation * new Vector3(0, 0, e * 1.32f); for (int i = 0; i < 4; i++) br.Tiled("ihgranite", new Vector3(at.x, at.y - 0.95f - i * 1.15f, at.z), new Vector3(1.5f + i * 0.28f, 1.15f, 0.72f + i * 0.14f), wheel.localRotation, 2.0f, 2.0f); br.Tiled("cryptiron", at + Vector3.down * 0.18f, new Vector3(0.95f, 0.5f, 0.5f), wheel.localRotation, 0.7f, 0.7f, true); }
         br.Hang(wheel.parent, 0);
+    }
+
+    // ---------- within: his furniture for the keep and the houses ----------
+
+    // the keep's hearth. wall: the floor at the foot of the wall behind it; q: the way it faces; roof: how high its chimney goes on
+    static void GreatHearth(Brush br, Vector3 wall, Quaternion q, float w, float h, float deep, float roof)
+    {
+        Vector3 P(float x, float y, float d) => wall + q * new Vector3(x, y, deep * (1 - d)); Carved(br, "ih-fireplace", P(0, 0, 0.5f), q, 0, new Vector3(w, h, deep)); br.Wood("oak", P(0, h * 0.752f, 0.27f), new Vector3(w * 0.985f, 0.05f, deep * 0.43f), q);
+        Flames(br, P(0, h * 0.15f, 0.60f), q, h * 0.25f); if (roof > h) br.Tiled("ihkeep", wall + q * new Vector3(0, (h + roof) / 2 - 0.02f, deep * 0.26f), new Vector3(w * 0.335f, roof - h + 0.04f, deep * 0.52f), q, 2.2f, 2.2f);
+    }
+    static void Flames(Brush br, Vector3 foot, Quaternion q, float h) { var t = Its("hearth-fire"); foreach (float a in new[] { -14f, 14f }) br.Card("bits+", foot + Vector3.up * (h / 2), q * Quaternion.Euler(0, a, 0) * Vector3.forward, h * t.aspect, h, null, t.u0, t.v0, t.u1, t.v1); }
+    // the houses' hearth, the pot hung in it
+    static void HomeHearth(Brush br, Vector3 wall, Quaternion q, float w, float h, float deep, float roof)
+    {
+        Vector3 P(float x, float y, float d) => wall + q * new Vector3(x, y, deep * (1 - d)); Carved(br, "ih-hearth-home", P(0, 0, 0.5f), q, 0, new Vector3(w, h, deep)); br.Wood("oak", P(0, h * 0.965f, 0.55f), new Vector3(w * 0.97f, 0.05f, deep * 0.72f), q);
+        Flames(br, P(0, h * 0.205f, 0.66f), q, h * 0.30f); float r = w * 0.115f; Vector3 pot = P(0, h * 0.33f, 0.52f);
+        br.Turned("cryptiron", pot, q, new[] { 0f, r * 0.25f, r * 0.8f, r * 1.25f, r * 1.45f, r * 1.50f, r * 1.62f, r * 1.62f }, new[] { r * 0.25f, r * 0.75f, r, r * 0.95f, r * 0.80f, r * 0.94f, r * 0.94f, r * 0.80f }, 14, 1f); br.Disc("cryptdark", pot + Vector3.up * (r * 1.52f), Vector3.up, Vector3.forward, r * 0.80f, 14, new Vector2(0.5f, 0.5f), new Vector2(0.2f, 0.2f));
+        float top = h * 0.79f; Vector3 ring = pot + Vector3.up * (r * 2.7f), side = q * Vector3.right * (r * 0.92f); foreach (int e in new[] { -1, 1 }) br.Beam("cryptiron", pot + Vector3.up * (r * 1.55f) + side * e, ring, 0.028f, 0.028f, q * Vector3.forward); br.Beam("cryptiron", ring, new Vector3(ring.x, wall.y + top, ring.z), 0.035f, 0.035f, q * Vector3.forward);
+        if (roof > h) br.Tiled("ihgranite", wall + q * new Vector3(0, (h + roof) / 2 - 0.02f, deep * 0.24f), new Vector3(w * 0.62f, roof - h + 0.04f, deep * 0.48f), q, 2.2f, 2.2f);
+    }
+    static void IronArms(Brush br, Transform root, Vector3 foot, Quaternion q) { Carved(br, "ih-armor-stand", foot, q, 1.86f); Stop(root, "Armour Stand", foot + Vector3.up * 0.9f, new Vector3(0.95f, 1.8f, 0.7f), q); }
+
+    static bool IronThing(Brush br, string nm, Vector3 c0, Vector3 s, Quaternion q, Vector3 foot, Transform root, bool home, bool inn)
+    {
+        switch (nm)
+        {
+            case "Hearth Surround" when home:
+                {
+                    Vector3 wall = new Vector3(c0.x, 0.01f, c0.z - 0.87f); float roof = 4.4f; Transform bt = root.Find("Hearth Breast"); if (bt != null) roof = bt.localPosition.y + bt.localScale.y / 2; float back = wall.z, deep = 1.1f; bool within = false;
+                    for (int i = 0; i < root.childCount; i++) { var x = root.GetChild(i); if (x.name.StartsWith("Inner Wall", StringComparison.Ordinal) && x.localScale.x > x.localScale.z && Mathf.Abs(x.localPosition.z - back - 0.45f) < 0.15f) within = true; }
+                    if (within) { wall.z = back + 0.55f; deep = 0.86f; Stop(root, "Hearth Foot", wall + new Vector3(0, 0.18f, 0.43f), new Vector3(2.25f, 0.36f, 0.84f), squarely); br.Tiled("ihgranite", new Vector3(c0.x, roof / 2, back + 0.28f), new Vector3(1.74f, roof, 0.55f), squarely, 2.2f, 2.2f); }   // it stands against the wall between two rooms: its back is a plain breast in the other
+                    if (root.name == "The Soldiers' Quarters") { GreatHearth(br, wall, squarely, 2.3f, 2.4f, 1.15f, roof); return true; }
+                    HomeHearth(br, wall, squarely, 2.3f, 1.78f, deep, roof); Turn(br, "table-candle", wall + new Vector3(-0.85f, 1.76f, deep * 0.56f), squarely, 0.34f); Turn(br, "jug", wall + new Vector3(0.85f, 1.76f, deep * 0.56f), squarely, 0.32f); Cut(br, "wall-cross", wall + new Vector3(0, 2.05f, deep * 0.48f + 0.03f), squarely, 0.8f * Its("wall-cross").aspect, 0.8f, 0.07f); Cut(br, "broom", wall + new Vector3(1.42f, 0f, 0.16f), Quaternion.Euler(-6, 0, 4), 1.35f * Its("broom").aspect, 1.35f, 0.07f);
+                }
+                return true;
+            case "Bed Frame" when home || inn: Carved(br, "ih-bed", foot, q, 0, new Vector3(s.x + 0.14f, 1.03f, s.z + 0.12f)); return true;
+            case "Chair Seat" when inn || home && Mathf.Abs(Mathf.DeltaAngle(q.eulerAngles.y, 225f)) > 1f: Carved(br, "ih-chair", c0 + Vector3.down * 0.47f, q, 0, new Vector3(0.60f, 1.02f, 0.58f)); return true;
+            case "Table Top": { bool turn = s.z > s.x * 1.1f; Carved(br, root.name == "The Soldiers' Quarters" ? "ih-long-table" : "ih-table", new Vector3(c0.x, c0.y + s.y / 2 - 0.9f, c0.z), turn ? q * Quaternion.Euler(0, 90, 0) : q, 0, new Vector3((turn ? s.z : s.x) + 0.04f, 0.9f, (turn ? s.x : s.z) + 0.04f)); } return true;
+            case "Sitting Table": Carved(br, "ih-table", foot, q, 0, new Vector3(s.x + 0.02f, s.y, s.z + 0.02f)); return true;
+            case "Armour Stand": IronArms(br, root, foot, q); return true;
+            case "Mail Shirt": return true;
+            case "Armourer's Bench": Carved(br, "ih-long-table", foot, q, 0, new Vector3(s.x + 0.06f, s.y, s.z + 0.06f)); return true;
+        }
+        return false;
     }
 
     // ---------- the works ----------
@@ -188,17 +232,25 @@ public static partial class LuminarSceneBuilder
 
             // ---- the keep ----
             case "Door Lintel": if (kind != "keep") return false; br.Tiled("ihgranite", c0, s, q, 2.4f, 2.4f, true); Cut(br, "ih-arch", new Vector3(0, -0.02f, D / 2 + 0.70f), no, 2.2f / 0.601f, 4.06f, 0.22f); foreach (int e in new[] { -1, 1 }) { IronBanner(br, new Vector3(e * 3.35f, 5.7f, D / 2 + 0.10f), no, 3.0f); Cut(br, "ih-plate", new Vector3(e * W / 2, 9.4f, D / 2 + 0.95f), no, 0.85f, 2.7f, 0.10f); } return true;
-            case "Hearth" when kind == "keep": br.Tiled("ihgranite", c0, s, q, 2.4f, 2.4f); br.Wood("oak", c0 + new Vector3(-0.08f, s.y / 2 + 0.1f, 0), new Vector3(s.x + 0.2f, 0.22f, s.z + 0.3f), no); return true;
-            case "Hearth Fire": br.Card("fire", new Vector3(c0.x - s.x / 2 - 0.06f, 0.78f, c0.z), Vector3.left, 1.7f, 1.4f); return true;
+            case "Hearth" when kind == "keep": GreatHearth(br, new Vector3(c0.x + s.x / 2, 0.01f, c0.z), Quaternion.Euler(0, 270, 0), 3.1f, 3.15f, 1.35f, 4.72f); Stop(root, "Great Hearth", new Vector3(c0.x + s.x / 2 - 0.68f, 1.5f, c0.z), new Vector3(1.35f, 3.0f, 3.0f), no); return true;
+            case "Hearth Fire": return true;
             case "High Table": Carved(br, "ih-high-table", new Vector3(c0.x, 0.30f, c0.z), Quaternion.Euler(0, 90, 0), 0, new Vector3(3.7f, 0.88f, 1.15f)); return true;
             case "High Table Trestle": case "Racked Blade": return true;
-            case "Hall Floor": br.Tiled("ihgranite", c0, s, q, 2.8f, 2.8f, true); foreach (float x in new[] { -4.6f, -1.6f }) IronBanner(br, new Vector3(x, 4.5f, -D / 2 + 1.06f), no, 2.6f); return true;
+            case "Hall Floor": br.Tiled("ihgranite", c0, s, q, 2.8f, 2.8f, true); foreach (float x in new[] { -4.6f, -1.6f }) IronBanner(br, new Vector3(x, 4.5f, -D / 2 + 1.06f), no, 2.6f); foreach (float z in new[] { -3.6f, 4.4f }) IronArms(br, root, new Vector3(-W / 2 + 1.65f, 0.01f, z), Quaternion.Euler(0, 90, 0)); return true;   // (his harness stands either side of the high table)
             case "Armour Rack": Carved(br, "ih-weapon-rack", new Vector3(c0.x, foot.y, c0.z - 0.12f), Quaternion.Euler(0, 180, 0), 1.55f); return true;
             case "Spear Rack": Carved(br, "ih-weapon-rack", new Vector3(c0.x, foot.y, c0.z - 0.2f), Quaternion.Euler(0, 180, 0), 2.05f); return true;
-            case "Blanket": Puff(br, "cushion", c0, new Vector3(s.x, 0.16f, s.z), q, 3f); return true;
+            case "Bunk": if (First("bunk" + Mathf.RoundToInt(c0.z * 10))) Carved(br, "ih-bunk", new Vector3(c0.x + 0.5f - 0.60f, c0.y - 0.45f, c0.z), Quaternion.Euler(0, 270, 0), 0, new Vector3(2.2f, 2.08f, 1.2f)); return true;   // (the lower of the two comes first)
+            case "Bunk Post": case "Blanket": return kind == "keep";
+            case "Armour Stand": NoStop(); IronArms(br, root, foot, Quaternion.Euler(0, 180, 0)); return true;
+            case "Bench Seat" when kind == "keep": { float h = s.y / 2 + 0.42f; int many = Mathf.Max(1, Mathf.RoundToInt(s.x / 2.0f)); float w = s.x / many; for (int i = 0; i < many; i++) Carved(br, "ih-bench", c0 + Vector3.down * 0.42f + q * new Vector3((i + 0.5f) * w - s.x / 2, 0, 0), q, 0, new Vector3(w - 0.03f, h, 0.46f)); } return true;
+            case "Store Crate":
+                if (First("store")) { Vector3 a = new Vector3(3.0f, foot.y, -3.05f), b2 = new Vector3(W / 2 - 1.95f, foot.y, 1.6f); Carved(br, "ih-crates", a, no, 1.72f); Stop(root, "Crates", a + Vector3.up * 0.85f, new Vector3(1.9f, 1.7f, 1.4f), no); Quaternion t = Quaternion.Euler(0, 270, 0); Carved(br, "ih-crates", b2, t, 1.72f); Stop(root, "Crates", b2 + Vector3.up * 0.85f, new Vector3(1.9f, 1.7f, 1.4f), t); IronArms(br, root, new Vector3(W / 2 - 1.7f, foot.y, 4.2f), t); }
+                return true;
+            case "Counter" when kind == "keep": Carved(br, "ih-long-table", foot, q, 0, new Vector3(s.x + 0.1f, s.y, s.z + 0.12f)); return true;
+            case "Stairwell Rail": { bool z = s.z > s.x; Vector3 h = (z ? Vector3.forward * s.z : Vector3.right * s.x) / 2; Railing(br, foot - h, foot + h, s.y); } return true;
             case "Foot Chest": PaintChest(br, foot, Quaternion.Euler(0, -90, 0), s.z, s.y * 1.1f, s.x); return true;
-            case "Long Table": case "Barracks Table": case "Map Table": PaintTable(br, c0 + Vector3.up * (s.y / 2 - 0.85f), q, s.x, s.z, 0.85f); return true;
-            case "Bench Leg": return false;
+            case "Long Table": case "Barracks Table": case "Map Table": { float h = nm == "Map Table" ? 0.89f : 0.845f; int many = Mathf.Max(1, Mathf.RoundToInt(s.x / 2.4f)); float w = s.x / many; Vector3 f = c0 + Vector3.up * (s.y / 2 - h); for (int i = 0; i < many; i++) Carved(br, "ih-long-table", f + q * new Vector3((i + 0.5f) * w - s.x / 2, 0, 0), q, 0, new Vector3(many > 1 ? w - 0.02f : w + 0.1f, h, s.z + 0.08f)); } return true;
+            case "Bench Leg": return kind == "keep";
 
             // ---- the forge ----
             case "Hearth" when kind == "forge":

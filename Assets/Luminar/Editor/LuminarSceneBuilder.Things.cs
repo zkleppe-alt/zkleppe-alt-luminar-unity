@@ -128,7 +128,7 @@ public static partial class LuminarSceneBuilder
     // a block of a home, a yard or the inn made from his pieces; false if it isn't one of them (Paint.cs goes on with it)
     static bool PaintThing(Brush br, string kind, string nm, string mat, Vector3 c0, Vector3 s, Quaternion q, Transform root, HashSet<string> once, int index, float W, float D)
     {
-        Vector3 foot = c0 + Vector3.down * (s.y / 2), F = q * Vector3.forward; Vector3 At(float x, float y, float z) => foot + q * new Vector3(x, y, z); bool home = kind == "cottage" || kind == "log", inn = kind == "inn", log = kind == "log"; bool First(string k) => once.Add(k);
+        Vector3 foot = c0 + Vector3.down * (s.y / 2), F = q * Vector3.forward; Vector3 At(float x, float y, float z) => foot + q * new Vector3(x, y, z); bool home = kind == "cottage" || kind == "log", inn = kind == "inn", log = kind == "log"; bool First(string k) => once.Add(k); if (iron && IronThing(br, nm, c0, s, q, foot, root, home, inn)) return true;
         switch (nm)
         {
             // ---- the hearth ----
