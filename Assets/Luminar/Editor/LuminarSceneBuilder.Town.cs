@@ -384,6 +384,7 @@ public static partial class LuminarSceneBuilder
         float WW = G + 2 * T;
         foreach (int s in new[] { -1, 1 })
             f.Put("Gate Tower", new Vector3(s * (G / 2 + T / 2), top / 2 - 0.5f, 0), new Vector3(T, top + 1f - 0.3f, D + (b.small ? 0 : 1.2f)), tStone, default, true, true);
+        foreach (int s in new[] { -1, 1 }) Underpin(f, new Vector3(s * (G / 2 + T / 2), -0.84f, 0), T, D + (b.small ? 0 : 1.2f), terrain, tStone);
         f.Put("Over the Arch", new Vector3(0, (archY + top - 0.3f) / 2, 0), new Vector3(G + 0.2f, top - 0.3f - archY, D), tStone, default, true, true);
         f.Put("Gate Walk", new Vector3(0, top - 0.15f, 0), new Vector3(WW, 0.3f, D + (b.small ? 0 : 1.2f)), tStoneDark, default, true, true);
         f.Put("Arch Ring", new Vector3(0, archY - 0.15f, D / 2 + 0.05f), new Vector3(G + 0.4f, 0.4f, 0.2f), tStoneDark, default, false);

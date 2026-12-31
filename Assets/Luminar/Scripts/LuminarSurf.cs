@@ -161,8 +161,8 @@ public sealed class LuminarSurf : MonoBehaviour
             foreach (var r in knight.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; hidden.Add(r); }
             if (knight.interactions != null) knight.interactions.ExternalLock = true;
         }
-        var body = FindFirstObjectByType<LuminarCompanionBody>();   // the companion waits on the beach (out of sight)
-        if (body != null) foreach (var r in body.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; hidden.Add(r); }
+        foreach (var h in FindObjectsByType<LuminarHud>(FindObjectsSortMode.None)) { var c = h.GetComponentInParent<Canvas>(); if (c == null) c = h.GetComponentInChildren<Canvas>(); if (c != null && c.enabled) { c.enabled = false; screens.Add(c); } }   // the surf has a page of its own: the road's bars and buttons come back with him
+        OutOfSight();
         Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
         var mine = LuminarSurfBoards.Mine(); R.bd = mine.Board; boardNose = mine.Board.N; boardLift = mine.Board.len * mine.Board.len / 5.29f;
         if (board != null && boardMat != null) { foreach (Transform q in board) q.gameObject.SetActive(false); LuminarSurfBoards.Build(mine, boardMat, board); }   // his own board, as he chose it
@@ -171,6 +171,14 @@ public sealed class LuminarSurf : MonoBehaviour
         for (int i = 0; i < rivalRoots.Length; i++) if (rivalRoots[i] != null) rivalRoots[i].gameObject.SetActive(i < R.rivals.Count);
     }
     void OnDestroy() { Running = false; }
+    // the knight and his companion wait on the beach, out of sight: with whatever is put on them after the start too (his shield, his scabbard, the companion itself)
+    readonly List<Canvas> screens = new List<Canvas>(); float lookAgain;
+    void OutOfSight()
+    {
+        if (knight != null) foreach (var r in knight.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; hidden.Add(r); }
+        foreach (var body in FindObjectsByType<LuminarCompanionBody>(FindObjectsSortMode.None)) foreach (var r in body.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; hidden.Add(r); }
+    }
+    void Return() { foreach (var r in hidden) if (r != null) r.enabled = true; hidden.Clear(); foreach (var c in screens) if (c != null) c.enabled = true; screens.Clear(); }
 
     // ---------- the pad ----------
     S.Pad Read()
@@ -201,7 +209,7 @@ public sealed class LuminarSurf : MonoBehaviour
     void Update()
     {
         if (leaving) return;
-        float dt = Time.deltaTime;
+        float dt = Time.deltaTime; if (Time.time > lookAgain) { lookAgain = Time.time + (Time.timeSinceLevelLoad < 3f ? 0f : 0.5f); OutOfSight(); }
         bool done = R.Tick(dt, Read());
         if (R.dragons > slainSeen) { LuminarSurfPrizes.Slay(R.dragons - slainSeen); slainSeen = R.dragons; if (LuminarSurfPrizes.Slain() == 10) LuminarJournal.Toast("Ten dragons slain: the Dragon's Fang is yours"); }
         if (R.dragons > 0 && !LuminarStory.Flags.Contains("surf:dragon")) { LuminarStory.SetFlag("surf:dragon"); LuminarJournal.Toast("New board design: Dragon Scales"); }
@@ -273,7 +281,7 @@ public sealed class LuminarSurf : MonoBehaviour
         if (R.heat)
         {
             leaving = true; Running = false;
-            foreach (var r in hidden) if (r != null) r.enabled = true; hidden.Clear();
+            Return();
             if (orbit != null) orbit.enabled = true;
             if (knight != null && knight.interactions != null) knight.interactions.ExternalLock = false;
             string ord = new[] { "1st", "2nd", "3rd", "4th" }[Mathf.Clamp(R.place - 1, 0, 3)];
@@ -283,7 +291,7 @@ public sealed class LuminarSurf : MonoBehaviour
         }
         leaving = true; Running = false;
         var t = R.tier ?? S.Tiers[S.Tiers.Length - 1];
-        foreach (var r in hidden) if (r != null) r.enabled = true; hidden.Clear();
+        Return();
         if (orbit != null) orbit.enabled = true;
         if (knight != null && knight.interactions != null) knight.interactions.ExternalLock = false;
         if (R.free) LuminarJournal.Toast($"{R.spot.name}: {R.wavesRidden} waves, {R.barrelsMade} barrels. A good session.");
@@ -379,7 +387,7 @@ public sealed class LuminarSurf : MonoBehaviour
     const int NX = 72, NZ = 64; const float Step = 2f;
     static readonly float[] WB = { -15f, -10.5f, -7f, -4.6f, -2.8f, -1.5f, -0.6f }; const int WS = 20, WC = 92;
     // the columns of a wave's skin are dealt out afresh each frame, close-set round both curls
-    readonly float[] cols = new float[WC], dens = new float[181];
+    readonly float[] cols = new float[WC], dens = new float[206];
     void Columns(S.Wave w)
     {
         float sp = w.Span, sum = 0f, acc = 0f; int n = 0;

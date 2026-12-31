@@ -103,6 +103,8 @@ public static partial class LuminarSceneBuilder
                 float g = GroundAt(terrain, p);
                 top = Mathf.Max(top, g); low = Mathf.Min(low, g);
             }
+        bool plinths = Mathf.Abs(raise - 0.2f) < 0.001f && top - low <= 0.05f;   // (a keep and its gates, raised 0.2 on level ground, have plinths of their own)
+        for (int i = -3; i <= 3; i++) for (int j = -3; j <= 3; j++) low = Mathf.Min(low, GroundAt(terrain, centre + t.rotation * new Vector3(i * w / 6f, 0, j * d / 6f)));   // (the dips between, so its footing reaches them)
         if (deckLift > 0f) { top = float.IsNaN(deckTop) ? top + deckLift : deckTop; low = top; }   // up on a tree's deck (Thornwood): the deck is its ground
         bool onStilts = !float.IsNaN(stiltFloor);
         if (onStilts) { top = stiltFloor; }                   // out over the water on stilts (Shadowmere)
@@ -120,9 +122,16 @@ public static partial class LuminarSceneBuilder
                     f.Put("Stilt", new Vector3(sx, -(top + raise - low) / 2 - 0.5f, sz), new Vector3(0.3f, top + raise - low + 1.0f, 0.3f), vLogDark, default, false);
             f.Put("Stilt Deck", new Vector3(0, -0.1f, d / 2 + 1.2f), new Vector3(w * 0.6f, 0.15f, 2.6f), vPlank);
         }
-        else if (top - low > 0.05f || raise > 0.2f)   // a footing down to the lowest ground
-            f.Put("Footing", new Vector3(0, -(top + raise - low) * 0.5f - 0.3f, 0), new Vector3(w + 0.2f, top + raise - low + 0.6f, d + 0.2f), vDarkStone);
+        else if (!plinths && (top - low > 0.05f || raise > (deckLift > 0f ? 0.2f : 0.05f)))   // a footing down to the lowest ground
+            f.Put("Footing", new Vector3(0, -(top + raise - low) * 0.5f - 0.3f, 0), new Vector3(w + 0.3f, top + raise - low + 0.6f, d + 0.3f), vDarkStone);
         return f;
+    }
+
+    // a footing under a part that stands out beyond the house's own (a tower, a porch, a step): from its underside down to the lowest ground beneath it
+    static void Underpin(Frame f, Vector3 under, float w, float d, Terrain terrain, Material m = null)
+    {
+        float low = float.MaxValue; for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) low = Mathf.Min(low, GroundAt(terrain, f.World(under + new Vector3(i * w * 0.25f, 0, j * d * 0.25f))));
+        float drop = f.World(under).y - low; if (drop < 0.03f || drop > 6f) return; f.Put("Footing", under + Vector3.down * (drop + 0.35f) * 0.5f, new Vector3(w, drop + 0.35f, d), m ?? vDarkStone);
     }
 
     // ---------- the pieces ----------
@@ -292,7 +301,7 @@ public static partial class LuminarSceneBuilder
         // the porch: a deck the width of the house, on short stilts, its roof (or the balcony) on posts
         const float porchDepth = 3.6f;
         float pz = D / 2 + porchDepth / 2;
-        f.Put("Porch Deck", new Vector3(0, -0.06f, pz), new Vector3(W + 0.4f, 0.12f, porchDepth), vPlank);
+        f.Put("Porch Deck", new Vector3(0, -0.06f, pz), new Vector3(W + 0.4f, 0.12f, porchDepth), vPlank); Underpin(f, new Vector3(0, -0.12f, pz), W + 0.24f, porchDepth - 0.10f, terrain);
         foreach (int s in new[] { -1, 1 })
         {
             f.Put("Porch Post", new Vector3(s * (W / 2 - 0.05f), 2.0f, D / 2 + porchDepth - 0.15f), new Vector3(0.3f, 4.0f, 0.3f), vLogDark);
@@ -316,6 +325,7 @@ public static partial class LuminarSceneBuilder
                 float top = (i + 1) * rise1, z = D / 2 + porchDepth * 0.5f - (steps - 1 - i) * tread - 0.4f;
                 f.Put("Stair Step", new Vector3(sx, top / 2 - 0.05f, z), new Vector3(1.0f, top + 0.1f, tread + 0.02f), vPlank);
             }
+            Underpin(f, new Vector3(sx, -0.09f, D / 2 + porchDepth * 0.5f - (steps - 1) * tread * 0.5f - 0.4f), 0.96f, steps * tread, terrain);
             f.Put("Stair Rail", new Vector3(sx + 0.5f, by * 0.5f + 0.9f, D / 2 + porchDepth * 0.5f - steps * tread * 0.5f), new Vector3(0.07f, 0.07f, steps * tread + 0.4f), vLogDark,
                   new Vector3(-Mathf.Atan2(by, steps * tread) * Mathf.Rad2Deg, 0, 0), false);
         }
@@ -1331,6 +1341,7 @@ public static partial class LuminarSceneBuilder
         SwingDoor(f, new Vector3(0, 0, tz + tw / 2 - tt / 2), 2.0f, 3.4f, tt, ChapelFlag);   // shut fast until the chapel is free
         f.Put("Door Arch", new Vector3(0, 3.55f, tz + tw / 2 + 0.05f), new Vector3(2.6f, 0.36f, 0.16f), vDarkStone, default, false);
         f.Put("Chapel Steps", new Vector3(0, -0.12f, tz + tw / 2 + 0.9f), new Vector3(4.4f, 0.24f, 1.8f), vDarkStone);
+        Underpin(f, new Vector3(0, -0.01f, tz), tw + 0.2f, tw + 0.2f, terrain); Underpin(f, new Vector3(0, -0.24f, tz + tw / 2 + 0.86f), 4.3f, 1.7f, terrain);   // the tower and its step stand out past the nave's footing
 
         // ---- the nave ----
         f.Put("Nave Floor", new Vector3(0, -0.03f, 0), new Vector3(wi, 0.1f, di), flag);
