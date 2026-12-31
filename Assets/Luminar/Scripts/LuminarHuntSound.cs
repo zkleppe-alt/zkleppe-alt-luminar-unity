@@ -65,7 +65,7 @@ public static class LuminarHuntSound
     public static void Play(string id, float volume = 0.6f)
     {
         if (one == null) { var g = new GameObject("Hunt Sounds"); UnityEngine.Object.DontDestroyOnLoad(g); one = g.AddComponent<AudioSource>(); one.playOnAwake = false; one.spatialBlend = 0f; }
-        one.PlayOneShot(Clip(id), volume);
+        one.PlayOneShot(Clip(id), volume * LuminarSounds.Effects);
     }
     public static AudioSource Loop(GameObject on, string id, float volume, bool inWorld) { var a = on.AddComponent<AudioSource>(); a.clip = Clip(id); a.loop = true; a.playOnAwake = false; a.volume = volume; a.spatialBlend = inWorld ? 1f : 0f; a.minDistance = 2f; a.maxDistance = 22f; a.rolloffMode = AudioRolloffMode.Linear; a.Play(); return a; }
 }

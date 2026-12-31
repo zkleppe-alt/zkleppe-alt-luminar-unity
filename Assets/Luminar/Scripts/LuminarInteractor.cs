@@ -52,6 +52,7 @@ public sealed class LuminarInteractor : MonoBehaviour
         }
         else if (lines != null)
         {
+            if (use) LuminarSounds.Play("blip", 1.5f);
             if (use && ++lineIndex >= lines.Length)
             {
                 var callback = afterLines;

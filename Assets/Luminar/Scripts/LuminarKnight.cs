@@ -370,7 +370,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
         {
             safeUntil = Time.time + 16f / 60f;
             feedback = "Parry! Strike while it reels.";
-            LuminarFx.Pop(gameObject, "Parry!", LuminarFx.Gold, false);
+            LuminarFx.Pop(gameObject, "Parry!", LuminarFx.Gold, false); LuminarSounds.Play("parry", 1.2f);
             if (LuminarSkills.Sum(b => b.counter) > 0) counterReady = true;
             aegisUntil = Time.time + 4f;   // Strong Tower
             Gifts.Parried();
@@ -406,7 +406,7 @@ public sealed partial class LuminarKnight : MonoBehaviour
         safeUntil = Time.time + 26f / 60f + (blocked ? 0f : LuminarSkills.Sum(b => b.safe)); // combat.js: chapel post-hit immunity (+ Rise Up)
         Health.Hurt(damage);
         LuminarFx.Pop(gameObject, blocked ? $"block {damage}" : $"-{damage}", blocked ? LuminarFx.Muted : LuminarFx.Hurt, !blocked);
-        feedback = blocked ? $"Blocked: {damage}" : $"Hit: {damage}";
+        feedback = blocked ? $"Blocked: {damage}" : $"Hit: {damage}"; LuminarSounds.Play(blocked ? "block" : "hurt", blocked ? 1.2f : 1.6f);
         return blocked ? DefenseResult.Block : DefenseResult.Hit;
     }
 

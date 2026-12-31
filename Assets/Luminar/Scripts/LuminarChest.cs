@@ -22,7 +22,7 @@ public sealed class LuminarChest : MonoBehaviour
 
     public void Open(LuminarInteractor actor)
     {
-        if (Opened) return;
+        if (Opened) return; LuminarSounds.Play("chestOpen", 0.8f);
         var knight = actor.GetComponent<LuminarKnight>();
         string title; string[] say;
         switch (contents)

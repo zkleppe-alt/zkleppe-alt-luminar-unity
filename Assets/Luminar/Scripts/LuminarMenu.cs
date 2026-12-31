@@ -482,6 +482,8 @@ public sealed class LuminarMenu : MonoBehaviour
         y += 50;
         bool inv = GUI.Toggle(new Rect(b.x, y, 400, 36), InvertY, "  Invert the camera's up and down", label);
         if (inv != InvertY) PlayerPrefs.SetInt("luminar.invertY", inv ? 1 : 0);
+        GUI.Label(new Rect(b.x + 440, y, 110, 36), $"Music  {LuminarSounds.Music * 100f:0}", label); float mu = GUI.HorizontalSlider(new Rect(b.x + 570, y + 12, 170, 30), LuminarSounds.Music, 0f, 1f); if (!Mathf.Approximately(mu, LuminarSounds.Music)) LuminarSounds.Music = mu;
+        GUI.Label(new Rect(b.x + 770, y, 120, 36), $"Sounds  {LuminarSounds.Effects * 100f:0}", label); float ef = GUI.HorizontalSlider(new Rect(b.x + 900, y + 12, 170, 30), LuminarSounds.Effects, 0f, 1f); if (!Mathf.Approximately(ef, LuminarSounds.Effects)) LuminarSounds.Effects = ef;
         y += 50;
         GUI.Label(new Rect(b.x, y + 4, 360, 36), "How hard the demons fight", label);
         for (int i = 0; i < LuminarDemonRules.Levels.Length; i++) { bool on = LuminarClaw.Hard == i; if (GUI.Toggle(new Rect(b.x + 380 + i * 170, y, 160, 40), on, LuminarDemonRules.Levels[i].name, button) && !on) { LuminarClaw.Hard = i; note = "Their health changes the next time you go in."; } }

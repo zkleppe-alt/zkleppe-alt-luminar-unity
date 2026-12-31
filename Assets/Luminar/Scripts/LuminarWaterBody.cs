@@ -15,6 +15,11 @@ public sealed class LuminarWaterBody : MonoBehaviour
     static readonly List<LuminarWaterBody> all = new List<LuminarWaterBody>();
     void OnEnable() => all.Add(this);
     void OnDisable() => all.Remove(this);
+    // how far to the nearest water of a kind (its edge), as far as `far`: for the sound of it
+    public static float Beside(Vector3 p, Kind kind, float far)
+    {
+        float best = far; foreach (var w in all) { if (w == null || w.kind != kind || w.ribbon == null) continue; for (int i = 0; i + 3 < w.ribbon.Length; i += 4) { float dx = w.ribbon[i] - p.x, dz = w.ribbon[i + 2] - p.z, d = Mathf.Sqrt(dx * dx + dz * dz) - w.ribbon[i + 3]; if (d < best) best = Mathf.Max(0f, d); } } return best;
+    }
 
     public static bool SurfaceAt(Vector3 p, out float y)
     {
