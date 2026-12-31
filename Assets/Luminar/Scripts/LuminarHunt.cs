@@ -128,6 +128,7 @@ public sealed class LuminarHunt : MonoBehaviour
         Transform c = orbit.transform; Vector3 f = c.forward, o = c.position + f * (orbit.Back * 0.8f); var m = wood.Look(o.x, o.y, o.z, f.x, f.y, f.z, 85); if (land == null) m.d = 85;
         foreach (var h in Physics.RaycastAll(o, f, (float)m.d, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) if (h.collider != null && !h.collider.transform.IsChildOf(transform) && h.distance < m.d) m = new R.Mark { x = h.point.x, y = h.point.y, z = h.point.z, d = h.distance };
         foreach (var claw in LuminarClaw.Live) if (Alive(claw)) { Vector3 to = claw.transform.position + Vector3.up * 0.9f - o; float along = Vector3.Dot(to, f); if (along > 0f && along < m.d + 0.5f && (to - f * along).magnitude < 0.6f) return new R.Mark { x = o.x + f.x * along, y = o.y + f.y * along, z = o.z + f.z * along, d = -1 }; }
+        if (knight.chapel != null && knight.chapel.CanTarget) { Vector3 to = knight.chapel.Guardian.position + Vector3.up * 1.5f - o; float along = Vector3.Dot(to, f); if (along > 0f && along < m.d + 1.5f && (to - f * along).magnitude < 0.9f) return new R.Mark { x = o.x + f.x * along, y = o.y + f.y * along, z = o.z + f.z * along, d = -1 }; }
         return m;
     }
     static bool Alive(LuminarClaw c) => c != null && c.isActiveAndEnabled && c.Health != null && c.Health.Alive;
@@ -151,6 +152,7 @@ public sealed class LuminarHunt : MonoBehaviour
             if (!through.ContainsKey(a) && LuminarSkills.Sum(b => b.pierce) > 0f) { through[a] = c; continue; }   // Master of the Bow: on through the first
             a.gone = true; return true;
         }
+        if (knight.chapel != null && knight.chapel.CanTarget && knight.chapel.Arrow(p, q, Mathf.Max(1, Mathf.RoundToInt(knight.attack * (power.TryGetValue(a, out float w9) ? w9 : 1f) * knight.Zeal(false))))) { LuminarHuntSound.Play("hit"); a.gone = true; return true; }   // a sanctum's guardian
         float best = float.MaxValue; foreach (var h in Physics.RaycastAll(p, d, len, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) if (h.collider != null && !h.collider.transform.IsChildOf(transform) && h.distance < best) best = h.distance;
         if (best == float.MaxValue) return false; a.x = p.x + d.x * best; a.y = p.y + d.y * best; a.z = p.z + d.z * best; a.wood = a.y > GroundAt(a.x, a.z) + 0.15; return true;
     }

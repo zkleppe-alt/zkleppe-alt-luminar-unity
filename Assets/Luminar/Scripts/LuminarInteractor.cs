@@ -84,6 +84,8 @@ public sealed class LuminarInteractor : MonoBehaviour
             }
         }
 
+        else if (chapel.RaisePrompt != null) { if (use) chapel.Raise(); else Prompt = "E / Y " + chapel.RaisePrompt; }   // the Imp on the wall by a candle
+
         // Keep input locked for the frame that dismissed a panel too.
         ControlsLocked = modalAtStart || lines != null || answers != null;
         if (lines != null)

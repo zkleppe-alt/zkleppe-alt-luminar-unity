@@ -8,17 +8,17 @@ using UnityEngine;
 public static partial class LuminarSceneBuilder
 {
     const float HallHigh = 10f, HallWay = 3.6f;
-    static void StandInSanctum(Transform level, GameObject gate, int wallLayer)
+    static LuminarPageLamp[] StandInSanctum(Transform level, GameObject gate, int wallLayer)
     {
         const float x0 = 0.75f, x1 = 20.25f, z0 = -14.25f, z1 = -0.75f, cx = 10.5f, cz = -7.5f, ex0 = 8.25f, ex1 = 12.75f, ez0 = -18.75f, ez1 = -15.75f, gx0 = 9.75f, gx1 = 11.25f, D9 = caseDeep;   // the shelves stand back in the walls, their fronts where he's stopped
         const float X0 = x0 - D9, X1 = x1 + D9, Z1 = z1 + D9; float mx = (X0 + X1) / 2, mz = (z0 + Z1) / 2;
-        var hall = new GameObject("Stand-in hall").transform; var keep = cata; cata = hall; cPaint = new Patches(); cSolid = new List<Bounds>();
+        var hall = new GameObject("Stand-in hall").transform; var keep = cata; cata = hall; cPaint = new Patches(); cSolid = new List<Bounds>(); var lamps = new List<LuminarPageLamp>();
 
         // the plan's blocks: walls felt and not seen; its six stands are the six candles; the box chest goes
         for (int i = level.childCount - 1; i >= 0; i--)
         {
             Transform k = level.GetChild(i); var r = k.GetComponent<Renderer>(); if (r != null) r.enabled = false; if (k.name == "Chest 2,2") { Object.DestroyImmediate(k.gameObject); continue; }
-            if (k.name.StartsWith("Stand ", System.StringComparison.Ordinal)) { Vector3 foot = new Vector3(k.position.x, 0.012f, k.position.z); k.position = foot + Vector3.up * 0.7f; k.localScale = new Vector3(0.55f, 1.4f, 0.55f); BookStand(foot); }
+            if (k.name.StartsWith("Stand ", System.StringComparison.Ordinal)) { Vector3 foot = new Vector3(k.position.x, 0.012f, k.position.z); k.position = foot + Vector3.up * 0.7f; k.localScale = new Vector3(0.55f, 1.4f, 0.55f); lamps.Add(BookStand(foot)); }
         }
         void Block(string n, Vector3 c, Vector3 s) { var b = Solid(n, hall, c, s, Quaternion.identity, Mat("Wall", new Color(0.42f, 0.36f, 0.40f)), wallLayer); b.GetComponent<Renderer>().enabled = false; }
         float up = HallHigh - HallWay, um = HallWay + up / 2; Block("Upper Wall S", new Vector3(cx, um, z0 - 0.75f), new Vector3(22.5f, up, 1.5f)); Block("Upper Wall N", new Vector3(cx, um, z1 + 0.75f), new Vector3(22.5f, up, 1.5f)); Block("Upper Wall W", new Vector3(x0 - 0.75f, um, cz), new Vector3(1.5f, up, 16.5f)); Block("Upper Wall E", new Vector3(x1 + 0.75f, um, cz), new Vector3(1.5f, up, 16.5f));
@@ -57,14 +57,16 @@ public static partial class LuminarSceneBuilder
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; RenderSettings.ambientLight = new Color(0.115f, 0.10f, 0.145f); RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Exponential; RenderSettings.fogDensity = 0.010f; RenderSettings.fogColor = new Color(0.03f, 0.022f, 0.045f);
         foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Directional) l.gameObject.SetActive(false); var cam = Camera.main; if (cam != null) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.03f, 0.022f, 0.045f); }
         if (UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset urp && urp.maxAdditionalLightsCount < 8) { urp.maxAdditionalLightsCount = 8; EditorUtility.SetDirty(urp); }
-        cPaint.Hang(hall); cata = keep;
+        cPaint.Hang(hall); cata = keep; return lamps.ToArray();
     }
     // one of the six: a turned post, two books open back to back, and a tall candle over them that lights its own round of floor
-    static void BookStand(Vector3 foot)
+    static LuminarPageLamp BookStand(Vector3 foot)
     {
         var br = cPaint.At(foot + Vector3.up); br.Turned("oak", foot, Quaternion.identity, new[] { 0f, 0.05f, 0.10f, 0.16f, 0.6f, 1.0f, 1.12f }, new[] { 0.30f, 0.30f, 0.20f, 0.07f, 0.05f, 0.065f, 0.10f }, 10, 1f);
         foreach (float s in new[] { -1f, 1f }) { Quaternion q = Quaternion.Euler(s * -32f, 0, 0); Vector3 c = foot + new Vector3(0, 1.20f, s * -0.19f); br.Wood("oak", c, new Vector3(0.62f, 0.035f, 0.42f), q); br.Card("cryptpage", c + q * Vector3.up * 0.045f, q * Vector3.up, 0.54f, 0.36f, q * new Vector3(0, 0, s)); }
-        Candle(br, foot + Vector3.up * 1.28f, 0.045f, 0.42f); FlameCard(br, foot + Vector3.up * 1.71f, 0.2f); Lamp9(foot + Vector3.up * 2.25f, 5.2f, 6.8f, new Color(1f, 0.78f, 0.48f));
+        br.Turned("candle", foot + Vector3.up * 1.28f, Quaternion.identity, new[] { 0f, 0.02f, 0.40f, 0.42f }, new[] { 0.066f, 0.045f, 0.043f, 0.03f }, 8, 1f); br.Disc("candle", foot + Vector3.up * 1.70f, Vector3.up, Vector3.forward, 0.032f, 8, new Vector2(0.3f, 0.7f), new Vector2(0.08f, 0.05f));
+        // its flame and its light are its own, for the Imp to snuff
+        var on = new GameObject("Page lamp").AddComponent<LuminarPageLamp>(); on.transform.SetParent(cata, false); on.transform.position = foot; var fl = new GameObject("Flame").transform; fl.SetParent(on.transform, false); fl.localPosition = Vector3.up * 1.70f; var fb = new Brush(); FlameCard(fb, Vector3.zero, 0.24f); fb.Hang(fl, 0, false); on.flame = fl.gameObject; on.glow = Lamp9(foot + Vector3.up * 2.25f, 5.2f, 6.8f, new Color(1f, 0.78f, 0.48f)); return on;
     }
-    static void Lamp9(Vector3 at, float strength, float range, Color c) { var li = new GameObject("Hall Light").AddComponent<Light>(); li.transform.SetParent(cata, false); li.transform.position = at; li.type = LightType.Point; li.range = range; li.intensity = strength; li.color = c; li.shadows = LightShadows.None; }
+    static Light Lamp9(Vector3 at, float strength, float range, Color c) { var li = new GameObject("Hall Light").AddComponent<Light>(); li.transform.SetParent(cata, false); li.transform.position = at; li.type = LightType.Point; li.range = range; li.intensity = strength; li.color = c; li.shadows = LightShadows.None; return li; }
 }

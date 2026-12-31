@@ -49,8 +49,8 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
     public string BossName => bossName;
     public string GeneralName => generalName;
     public string EarnedRewardId => Cleansed ? rewardId : ""; // Session flag, not an inventory entry.
-    public string MissWord => style == 1 && Ghostly ? "passes through" : style == 2 && Ghostly ? "cuts only water" : style == 3 && Ghostly ? "bites earth" : style == 4 && Ghostly ? "can't reach it" : "braced";
-    public bool Ghostly => (style == 1 && InFight && (beat == Beat.Approach || beat == Beat.Roar)) || ((style == 2 || style == 3) && InFight && sunk) || (style == 4 && InFight && airborne);
+    public string MissWord => Imp && Ghostly ? "too high" : style == 1 && Ghostly ? "passes through" : style == 2 && Ghostly ? "cuts only water" : style == 3 && Ghostly ? "bites earth" : style == 4 && Ghostly ? "can't reach it" : "braced";
+    public bool Ghostly => (Imp && InFight && ImpUp) || (style == 1 && InFight && (beat == Beat.Approach || beat == Beat.Roar)) || ((style == 2 || style == 3) && InFight && sunk) || (style == 4 && InFight && airborne);
 
     public Transform Guardian => guardianHealth == null ? null : guardianHealth.transform;
     public bool InFight => stage == Stage.Fight;
@@ -88,7 +88,7 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
             enabled = false;
             return;
         }
-        tint = new MaterialPropertyBlock(); Dress();
+        tint = new MaterialPropertyBlock(); Dress(); if (Imp && guardianHealth.maxHP < 400) { guardianHealth.maxHP = Mathf.RoundToInt(guardianHealth.maxHP * ImpStrong); guardianHealth.SetHP(guardianHealth.maxHP); }
         guardianHealth.gameObject.SetActive(false);
         if (ring != null) ring.gameObject.SetActive(false);
         if (lashLine != null) lashLine.gameObject.SetActive(false);
@@ -130,12 +130,13 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
         if (stage != Stage.Fight) return;
         if (!player.Health.Alive)
         {
-            stage = Stage.Defeat;
+            stage = Stage.Defeat; ImpOver(false);
             Paint(false);
             Status = "";
             return;
         }
         if (interaction.ControlsLocked) return;
+        if (Imp) { ImpUpdate(Time.deltaTime); return; }
         if (style == 1) { WraithUpdate(Time.deltaTime); return; }
         if (style == 2) { TideUpdate(Time.deltaTime); return; }
         if (style == 3) { RootUpdate(Time.deltaTime); return; }
@@ -216,7 +217,8 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
 
     void Defeated()
     {
-        Paint(false); if (look != null) { look.Fall(); look = null; }
+        ImpOver(style == 0);
+        var dying = look; Paint(false); if (look != null) { look.Fall(); look = null; }
         guardianHealth.gameObject.SetActive(false);
         if (ring != null) ring.gameObject.SetActive(false);
         if (lashLine != null) lashLine.gameObject.SetActive(false);
@@ -227,7 +229,7 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
         PaladinHide(); VoidHide(); AbaddonHide();
         // the binding breaks, and the general drops to the floor, lies still, takes the light and gets up (LuminarGeneralFall)
         var fall = chainedGeneral != null ? chainedGeneral.GetComponent<LuminarGeneralFall>() : null;
-        if (fall != null) fall.Begin(freedGeneral);
+        if (fall != null) { fall.onLight = ImpBright; fall.Begin(freedGeneral, dying); }
         else
         {
             if (chainedGeneral != null) chainedGeneral.SetActive(false);
@@ -243,13 +245,14 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
     {
         if (!CanTarget || beat == Beat.Roar || (Time.time < nextSword && !crush)) return 0;
         if (style == 7) { Status = "You will not strike your king. Turn his blows: guard as they land, and the storm comes out of him."; return 0; }
-        if (Ghostly) { Status = style == 4 ? "It's high over the hall, out of reach. Watch for the burning line." : style == 3 ? "Your blade bites only earth. Wait for it to come up." : style == 2 ? "Your blade cuts only water. Wait for it to rise." : "The blade passes through it. It's only solid while it acts: strike as it swings, or as it recovers."; return 0; }
+        if (Ghostly) { Status = style == 0 ? "It's out of reach up there. Bring it down!" : style == 4 ? "It's high over the hall, out of reach. Watch for the burning line." : style == 3 ? "Your blade bites only earth. Wait for it to come up." : style == 2 ? "Your blade cuts only water. Wait for it to rise." : "The blade passes through it. It's only solid while it acts: strike as it swings, or as it recovers."; return 0; }
         if (style == 10 && AbShielded) { Status = "Your blade turns on the dark round him. Destroy his shades first."; return 0; }
-        if (beat == Beat.Stagger) damage = Mathf.RoundToInt(damage * 1.5f);
+        if (ImpGuarded && !crush) { damage = Mathf.Max(1, Mathf.RoundToInt(damage * 0.3f)); Status = "Its guard is up. Wait for its opening!"; }   // its guard is up while it stalks and winds up (bossfight.js)
+        if (beat == Beat.Stagger) damage = Mathf.RoundToInt(damage * (Imp ? 1.3f : 1.5f));
         if (style == 10) damage = AbaddonBite(damage);   // no more than 8% of him a blow; a third of that while he winds up
-        if (!guardianHealth.Hurt(damage)) return 0;
+        if (!guardianHealth.Hurt(damage)) return 0; ImpStruck();
         if (style == 9) VoidStruck(damage);   // the Void Champion: every blow that lands gives hope back
-        nextSword = Time.time + (style == 10 ? 0.30f : beat == Beat.Approach || beat == Beat.Tell ? 0.65f : 0.20f);
+        nextSword = Time.time + (Snuffing ? 0.15f : style == 10 ? 0.30f : beat == Beat.Approach || beat == Beat.Tell ? 0.65f : 0.20f);
         if (!guardianHealth.Alive) Defeated();
         return damage;
     }
@@ -263,7 +266,7 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
         if (style == 10) damage = AbaddonBite(damage);
         if (!guardianHealth.Hurt(damage)) return 0;
         if (style == 9) VoidStruck(damage);
-        if (stagger > 0f && guardianHealth.Alive && (beat == Beat.Approach || beat == Beat.Tell)) { Enter(Beat.Stagger, stagger); Status = "Your companion knocks it reeling. Strike!"; }
+        ImpStruck(); if (stagger > 0f && guardianHealth.Alive && errand == null && (beat == Beat.Approach || beat == Beat.Tell)) { Enter(Beat.Stagger, stagger); Status = "Your companion knocks it reeling. Strike!"; }
         if (!guardianHealth.Alive) Defeated();
         return damage;
     }

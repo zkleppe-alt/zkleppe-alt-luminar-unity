@@ -30,7 +30,7 @@ public static partial class LuminarSceneBuilder
 
         Material wallMat = Mat("Gate", new Color(0.35f, 0.25f, 0.18f));
         GameObject gate = Wall(new Vector3(gateX, 0, -gateY) * T, new Vector3(T, WallHeight, T), wallMat, wallLayer, "Gate");
-        StandInSanctum(level, gate, wallLayer);   // the hall round it, until the artist's own
+        var pageLamps = StandInSanctum(level, gate, wallLayer);   // the hall round it, until the artist's own
 
         // Knight + interactor
         LuminarKnight knight = MakeKnight(new Vector3(gateX, 0, -(gateY + 2)) * T);
@@ -57,6 +57,7 @@ public static partial class LuminarSceneBuilder
         encounter.tellMesh = guardian.GetComponentInChildren<MeshRenderer>();
         encounter.walls = 1 << wallLayer;
         encounter.guardianLevel = Mathf.Max(1, imp.level); // 6
+        encounter.lamps = pageLamps; encounter.arenaMin = new Vector3(0.75f, 0f, -14.25f); encounter.arenaMax = new Vector3(20.25f, 0f, -0.75f);
         knight.chapel = encounter;
         interactor.chapel = encounter;
 
@@ -79,21 +80,14 @@ public static partial class LuminarSceneBuilder
         var heldAiden = new GameObject("Lumin Aiden (held by the scroll-straps)");
         {
             Vector3 gateAt = new Vector3(gateX, 0, -(gateY + 1)) * T, back = altar - gateAt; back.y = 0; back = back.sqrMagnitude > 0.01f ? back.normalized : Vector3.back;
-            Vector3 at = altar + back * 0.25f + Vector3.up * 3.2f;
+            Vector3 at = altar + back * 0.25f + Vector3.up * 1.9f, side = Vector3.Cross(Vector3.up, back);   // (his feet; he's hung by the wrists from two rings in the window's frame, LuminarGeneralFall)
             GameObject held = Npc("Lumin Aiden", at, null, 1f, "soldier");
-            held.transform.SetParent(heldAiden.transform, true); held.transform.rotation = Quaternion.LookRotation(-back);
-            Material strap = Matte("Scroll-strap Vellum", new Color(0.82f, 0.74f, 0.56f));
-            Vector3 side = Vector3.Cross(Vector3.up, back);
-            foreach (var (sx, sy, ex, ey) in new[] { (-0.35f, 1.5f, -1.8f, 3.2f), (0.35f, 1.5f, 1.8f, 3.2f), (-0.2f, 0.4f, -1.1f, 1.0f), (0.2f, 0.4f, 1.1f, 1.0f) })
+            held.transform.SetParent(heldAiden.transform, true); held.transform.rotation = Quaternion.LookRotation(-back); var fall = heldAiden.AddComponent<LuminarGeneralFall>(); fall.floorY = 0.012f; fall.iron = Mat("Chain Iron", new Color(0.42f, 0.42f, 0.46f)); fall.vellum = Matte("Scroll-strap Vellum", new Color(0.82f, 0.74f, 0.56f)); var pane = GameObject.Find("Violet Panes"); if (pane != null) fall.window = pane.GetComponent<Renderer>(); fall.anchors = new Transform[2];
+            foreach (int e in new[] { 0, 1 })
             {
-                Vector3 from = at + side * sx + Vector3.up * sy, to = at + side * ex + Vector3.up * ey + back * 0.4f;
-                var st = GameObject.CreatePrimitive(PrimitiveType.Cube); st.name = "Scroll-strap"; Object.DestroyImmediate(st.GetComponent<Collider>());
-                st.transform.SetParent(heldAiden.transform, false); st.transform.position = (from + to) / 2; st.transform.rotation = Quaternion.FromToRotation(Vector3.up, to - from);
-                st.transform.localScale = new Vector3(0.16f, Vector3.Distance(from, to), 0.03f); st.GetComponent<Renderer>().sharedMaterial = strap;
+                var ring = new GameObject("Ring in the wall"); ring.transform.SetParent(freedAiden.transform.parent, false); ring.transform.position = altar + side * (e == 0 ? -1.42f : 1.42f) + Vector3.up * 5.1f + back * 0.42f; fall.anchors[e] = ring.transform;
+                var plate = GameObject.CreatePrimitive(PrimitiveType.Cube); plate.name = "Plate"; Object.DestroyImmediate(plate.GetComponent<Collider>()); plate.transform.SetParent(ring.transform, false); plate.transform.localPosition = back * 0.05f; plate.transform.localScale = new Vector3(0.3f, 0.3f, 0.08f); plate.GetComponent<Renderer>().sharedMaterial = Mat("Knight Gold", new Color(0.83f, 0.66f, 0.29f));
             }
-            var wrap = GameObject.CreatePrimitive(PrimitiveType.Cube); wrap.name = "Scroll-strap (wound about him)"; Object.DestroyImmediate(wrap.GetComponent<Collider>());
-            wrap.transform.SetParent(heldAiden.transform, false); wrap.transform.position = at + Vector3.up * 1.0f; wrap.transform.localScale = new Vector3(0.7f, 0.18f, 0.5f); wrap.GetComponent<Renderer>().sharedMaterial = strap;
-            heldAiden.AddComponent<LuminarGeneralFall>();
         }
         encounter.chainedGeneral = heldAiden; encounter.freedGeneral = freedAiden;
         var aidenUse = new GameObject("Lumin Aiden Use");
@@ -260,7 +254,7 @@ public static partial class LuminarSceneBuilder
         var root = new GameObject(name);
         root.transform.position = at;
         LuminarRig rig = BuildFolk(root.transform, name, look ?? "peasant", scale, look == null && m != null ? m.color : (Color?)null);
-        if (WearBody(root, rig, look ?? "peasant", name, scale) && look == "soldier") ArmGuard(root, rig);   // the new body over the rig (stays boxes without Art/People/people.bytes)
+        if (WearBody(root, rig, look ?? "peasant", name, scale) && look == "soldier" && !LuminOf(" " + (name ?? "").ToLowerInvariant() + " ", out _)) ArmGuard(root, rig);   // the new body over the rig (stays boxes without Art/People/people.bytes)
         if (name == "Sir Joshua") { var suit = root.AddComponent<LuminarSuit>(); suit.key = "joshua"; suit.own = true; }   // the artist's own painting of him (Zak: his friend; six foot three, brown hair, a full beard)
         float h = LuminarScale.KnightHeight * scale, r = LuminarScale.ActorRadius * scale;
         var col = root.AddComponent<CapsuleCollider>();

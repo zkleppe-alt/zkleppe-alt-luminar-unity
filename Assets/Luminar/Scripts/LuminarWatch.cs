@@ -26,6 +26,15 @@ public sealed class LuminarWatch : MonoBehaviour
         w.cut = (w.eye - from).magnitude > 16f || Physics.Linecast(from, w.eye, w.orbit.walls, QueryTriggerInteraction.Ignore); w.actor.ExternalLock = true; return true;
     }
 
+    // a scene, played out while he and everything else stands still: shot says where it's seen from and what's looked at, moment by moment; done is called once, at the end or when it's cut short
+    public delegate void Shot(float at, out Vector3 eye, out Vector3 look, out bool cut);
+    public static float White; Shot shot; float runs; Action done; Vector3 sEye, sLook; bool shown;
+    public static bool Film(float secs, Shot shot, Action done)
+    {
+        var knight = LuminarKnight.Main; if (knight == null || knight.orbit == null || knight.interactions == null) return false; if (one != null) one.Done(); White = 0f; var w = new GameObject("A scene").AddComponent<LuminarWatch>(); one = w; w.orbit = knight.orbit; w.actor = knight.interactions; w.shot = shot; w.runs = secs; w.done = done; w.told = true; w.part = Part.See; w.actor.ExternalLock = true; return true;
+    }
+    void Finish() { var d = done; done = null; d?.Invoke(); }
+
     // where to see it from: square on or a little to one side, on the side he's on, as far back as the room allows, and not through his back
     public static void Place(Bounds b, Vector3 man, LayerMask walls, out Vector3 eye, out Vector3 at)
     {
@@ -44,19 +53,20 @@ public sealed class LuminarWatch : MonoBehaviour
     void Update()
     {
         if (one != this) { Destroy(gameObject); return; }
-        t += Time.deltaTime; float go = cut ? Blink * 2f : Fly;
+        t += Time.deltaTime; if (shot != null) { if (t > 1f && Pressed()) t = Mathf.Max(t, runs); if (t >= runs && done != null) Finish(); if (t >= runs + 0.7f) Done(); return; } float go = cut ? Blink * 2f : Fly;
         if (part != Part.Back && t > 0.35f && Pressed()) { Tell(); part = Part.Back; t = 0f; cut = true; return; }
         if (part == Part.Go && t >= go) { part = Part.See; t = 0f; }
         else if (part == Part.See) { if (t >= Before) Tell(); if (t >= Before + opens + After) { part = Part.Back; t = 0f; } }
         else if (part == Part.Back && t >= go) Done();
     }
-    void Done() { Tell(); if (one == this) one = null; if (actor != null) actor.ExternalLock = false; actor = null; Destroy(gameObject); }
+    void Done() { Finish(); Tell(); if (one == this) one = null; if (actor != null) actor.ExternalLock = false; actor = null; Destroy(gameObject); }
     void OnDestroy() { if (one == this) one = null; if (actor != null) actor.ExternalLock = false; if (white != null) Destroy(white); }
 
     // LuminarOrbit calls this last thing, once it has put the camera behind him
     public static void Frame(Transform cam) { if (one != null) one.Shoot(cam); }
     void Shoot(Transform cam)
     {
+        if (shot != null) { if (t < runs || !shown) { shot(Mathf.Min(t, runs), out sEye, out sLook, out _); shown = true; } float w9 = Mathf.Clamp01(t / 0.7f) * (1f - Mathf.Clamp01((t - runs) / 0.7f)); w9 = w9 * w9 * (3f - 2f * w9); Vector3 line = sLook - sEye; if (line.sqrMagnitude > 0.001f) cam.SetPositionAndRotation(Vector3.Lerp(cam.position, sEye, w9), Quaternion.Slerp(cam.rotation, Quaternion.LookRotation(line), w9)); return; }
         float u = part == Part.See ? 1f : cut ? (part == Part.Go ? (t >= Blink ? 1f : 0f) : t >= Blink ? 0f : 1f) : part == Part.Go ? Mathf.Clamp01(t / Fly) : 1f - Mathf.Clamp01(t / Fly); u = u * u * (3f - 2f * u); if (u <= 0f) return;
         Vector3 e = eye + drift * Mathf.Clamp01(part == Part.See ? t / (Before + opens + After) : part == Part.Back ? 1f : 0f); cam.SetPositionAndRotation(Vector3.Lerp(cam.position, e, u), Quaternion.Slerp(cam.rotation, look, u));
     }
@@ -65,8 +75,9 @@ public sealed class LuminarWatch : MonoBehaviour
     void OnGUI()
     {
         if (Event.current.type != EventType.Repaint) return; if (white == null) { white = new Texture2D(1, 1); white.SetPixel(0, 0, Color.white); white.Apply(); }
-        float go = cut ? Blink * 2f : Fly, k = part == Part.Go ? Mathf.Clamp01(t / go) : part == Part.Back ? 1f - Mathf.Clamp01(t / go) : 1f, h = Screen.height * 0.095f * k; var keep = GUI.color; GUI.depth = -50; GUI.color = Color.black;
+        float go = cut ? Blink * 2f : Fly, k = part == Part.Go ? Mathf.Clamp01(t / go) : part == Part.Back ? 1f - Mathf.Clamp01(t / go) : 1f, h = Screen.height * 0.095f * (shot != null ? Mathf.Clamp01(t / 0.5f) * (1f - Mathf.Clamp01((t - runs) / 0.5f)) : k); var keep = GUI.color; GUI.depth = -50; GUI.color = Color.black;
         GUI.DrawTexture(new Rect(0, 0, Screen.width, h), white); GUI.DrawTexture(new Rect(0, Screen.height - h, Screen.width, h), white);
+        if (shot != null && White > 0.005f) { GUI.color = new Color(1f, 0.97f, 0.88f, White); GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), white); }
         if (cut && part != Part.See) { GUI.color = new Color(0f, 0f, 0f, Mathf.Clamp01(1f - Mathf.Abs(t - Blink) / Blink)); GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), white); } GUI.color = keep;
     }
 

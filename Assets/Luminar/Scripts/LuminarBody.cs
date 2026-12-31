@@ -45,6 +45,7 @@ public sealed class LuminarBody : MonoBehaviour
         return rig.pose != LuminarRig.Pose.Stand && folk.Speed < 0.25f;
     }
 
+    public void Now() => LateUpdate();   // at once, for whoever has just posed the joints and wants to know where he is
     void LateUpdate()
     {
         if (bones == null || pivots == null || offsets == null) return;
