@@ -130,7 +130,7 @@
   <h2>Design colour</h2><div class="strip" id="shSecond"></div>
 </div><button class="go" id="shDone">That's the one</button></div>
 
-<script src="../nozoom.js?v=1"></script><script src="../desk.js?v=1"></script><script src="../audio_files.js?v=1"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="../forge/hands.js?v=1"></script>
+<script src="../nozoom.js?v=1"></script><script src="../sharp.js?v=1"></script><script src="../desk.js?v=1"></script><script src="../audio_files.js?v=1"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="../forge/hands.js?v=1"></script>
 <script src="rules.js?v=20"></script>
 <script src="boards.js?v=3"></script>
 <script src="prizes.js?v=4"></script>
@@ -1245,8 +1245,8 @@
   }
   var last = performance.now(), resultsShown = false;
   // if the phone can't keep up, the picture gets a little softer rather than slower
-  var slowN = 0, slowS = 0, ratio = Math.min(window.devicePixelRatio || 1, 2);
-  function pace(ms) { if (ms > 200) return; slowS += ms; if (++slowN < 120) return; var avg = slowS / slowN; slowN = slowS = 0; if (avg > 23 && ratio > 1) { ratio = Math.max(1, ratio - 0.35); renderer.setPixelRatio(ratio); resize(); } }
+  var ratio = Math.min(window.devicePixelRatio || 1, 2);
+  var pace = window.SHARP(ratio, ratio, Math.min(1.2, ratio), function (v) { ratio = v; renderer.setPixelRatio(v); resize(); });
   function frame(now) {
     requestAnimationFrame(frame); if (window.innerWidth !== seenW || window.innerHeight !== seenH) resize(); if (running) pace(now - last);
     var dt = Math.min(0.05, (now - last) / 1000); last = now;

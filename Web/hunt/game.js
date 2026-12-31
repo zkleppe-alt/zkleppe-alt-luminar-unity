@@ -247,6 +247,6 @@
     if (tipT > 0 && (tipT -= dt) <= 0) $("tip").style.opacity = 0; if (callT > 0 && (callT -= dt) <= 0) $("call").style.opacity = 0; R.render(scene, cam);
   }
   // keep it smooth: only after a while of truly slow frames is the picture made a little coarser
-  var last = 0, slow = 0, seen = 0; function loop(t) { if (window.HUNT_STOP) return; requestAnimationFrame(loop); var dt = clamp((t - last) / 1000, 0.001, 0.05); if (last && ++seen > 150) { slow = slow * 0.97 + (t - last) * 0.03; if (slow > 25 && ratio > 0.9 && seen > 400) { ratio = Math.max(0.9, ratio - 0.25); size(); slow = 16; seen = 151; } } last = t; if (innerWidth !== SW || innerHeight !== SH) size(); step(dt); draw(dt); }
+  var last = 0, sharp9 = window.SHARP(ratio, ratio, 1.2, function (v) { ratio = v; size(); }), seen = 0; function loop(t) { if (window.HUNT_STOP) return; requestAnimationFrame(loop); var dt = clamp((t - last) / 1000, 0.001, 0.05); if (last && ++seen > 150) sharp9(t - last); last = t; if (innerWidth !== SW || innerHeight !== SH) size(); step(dt); draw(dt); }
   stock(); menu(false); window.GAME = { W: W, P: P, A: A, S: S, K: K, step: step, draw: draw, cam: cam, scene: scene, R: R, use: function () { useNow = findUse(); use(); }, sit: function () { return sit; }, ray: ray, loose: loose, mode: function (m) { mode = m; }, hud: hud, night: function (n) { night = nightTo = n; }, fire: function () { return fire; } }; requestAnimationFrame(loop);
 })();

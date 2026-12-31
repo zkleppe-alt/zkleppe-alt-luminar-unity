@@ -107,6 +107,6 @@
     else ringI.visible = ringO.visible = tellS.visible = false;
     R.render(scene, cam);
   }
-  var last = 0, slowF = 0, seen = 0; function loop(t) { if (window.JOUST_STOP) return; requestAnimationFrame(loop); var dt = clamp((t - last) / 1000, 0.001, 0.05); if (last && ++seen > 150) { slowF = slowF * 0.97 + (t - last) * 0.03; if (slowF > 25 && ratio > 0.9 && seen > 400) { ratio = Math.max(0.9, ratio - 0.25); size(); slowF = 16; seen = 151; } } last = t; if (innerWidth !== SW || innerHeight !== SH) size(); step(dt); draw(dt); }
+  var last = 0, sharp9 = window.SHARP(ratio, ratio, 1.2, function (v) { ratio = v; size(); }), seen = 0; function loop(t) { if (window.JOUST_STOP) return; requestAnimationFrame(loop); var dt = clamp((t - last) / 1000, 0.001, 0.05); if (last && ++seen > 150) sharp9(t - last); last = t; if (innerWidth !== SW || innerHeight !== SH) size(); step(dt); draw(dt); }
   menu(); window.GAME = { step: step, draw: draw, begin: begin, IN: IN, S: S, menu: menu, get B() { return B; }, get ph() { return ph; }, strike: strike, spur: spur, cam: cam, me: me, him: him }; requestAnimationFrame(loop);
 })();
