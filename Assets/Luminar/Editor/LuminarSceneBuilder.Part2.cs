@@ -26,10 +26,11 @@ public static partial class LuminarSceneBuilder
 
         // The real 15 x 11 sanctum from head.js, plus a short entry hall below it so there is a gate to open.
         Floor f = WithEntryHall(source, out int gateX, out int gateY);
-        PlaceTiles(f, wallLayer);
+        Transform level = PlaceTiles(f, wallLayer);
 
         Material wallMat = Mat("Gate", new Color(0.35f, 0.25f, 0.18f));
         GameObject gate = Wall(new Vector3(gateX, 0, -gateY) * T, new Vector3(T, WallHeight, T), wallMat, wallLayer, "Gate");
+        StandInSanctum(level, gate, wallLayer);   // the hall round it, until the artist's own
 
         // Knight + interactor
         LuminarKnight knight = MakeKnight(new Vector3(gateX, 0, -(gateY + 2)) * T);
@@ -78,7 +79,7 @@ public static partial class LuminarSceneBuilder
         var heldAiden = new GameObject("Lumin Aiden (held by the scroll-straps)");
         {
             Vector3 gateAt = new Vector3(gateX, 0, -(gateY + 1)) * T, back = altar - gateAt; back.y = 0; back = back.sqrMagnitude > 0.01f ? back.normalized : Vector3.back;
-            Vector3 at = altar + back * 0.9f + Vector3.up * 3.2f;
+            Vector3 at = altar + back * 0.25f + Vector3.up * 3.2f;
             GameObject held = Npc("Lumin Aiden", at, null, 1f, "soldier");
             held.transform.SetParent(heldAiden.transform, true); held.transform.rotation = Quaternion.LookRotation(-back);
             Material strap = Matte("Scroll-strap Vellum", new Color(0.82f, 0.74f, 0.56f));
