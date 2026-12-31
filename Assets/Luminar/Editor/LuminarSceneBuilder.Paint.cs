@@ -161,6 +161,7 @@ public static partial class LuminarSceneBuilder
         foreach (var k in kids) if (k.name == "Gables") eaves = k.localPosition.y; if (root.name == "The Lake House") outside.wear = silvered; PaintOwn(outside, root, root.name, W, D);
         foreach (var k in kids)
         {
+            if (k == null) continue;   // (taken down while something else was painted: the old arms come off the gate tower with its new roof)
             if (k.name == "Door Hinge") { for (int i = 0; i < k.childCount; i++) { var c = k.GetChild(i); if (c.name == "Door") PaintLeaf(k, c, log ? "door2" : kind == "chapel" ? "chapeldoor" : kind == "inn" ? "inndoor" : "door1"); else if (c.name == "Door Ring") c.GetComponent<MeshRenderer>().enabled = false; } if (cot) Arch(br, k.localPosition + new Vector3(0.7f, 0, 0), D); continue; }
             var r = k.GetComponent<MeshRenderer>(); if (r == null || r.sharedMaterial == null || k.GetComponent<MonoBehaviour>() != null) continue;
             string mat = r.sharedMaterial.name, nm = k.name; Vector3 c0 = k.localPosition, s = k.localScale; Quaternion q = k.localRotation; Vector3 front = q * Vector3.forward; bool done = true;
@@ -299,7 +300,7 @@ public static partial class LuminarSceneBuilder
             }
             Object.DestroyImmediate(r); var mf = k.GetComponent<MeshFilter>(); if (mf != null) Object.DestroyImmediate(mf);
         }
-        foreach (var k in gone) { var gr = k.GetComponent<MeshRenderer>(); if (gr != null) Object.DestroyImmediate(gr); var gm = k.GetComponent<MeshFilter>(); if (gm != null) Object.DestroyImmediate(gm); }   // (his pieces have taken their place; the blocks stay to stand against)
+        foreach (var k in gone) { if (k == null) continue; var gr = k.GetComponent<MeshRenderer>(); if (gr != null) Object.DestroyImmediate(gr); var gm = k.GetComponent<MeshFilter>(); if (gm != null) Object.DestroyImmediate(gm); }   // (his pieces have taken their place; the blocks stay to stand against)
         if (home) DressHome(within, set, log, index, W, D); if (kind == "inn") DressInn(within, W, D); br = outside;
         if (kind == "stall") { var op = root.Find("Open"); if (op != null) PaintGoods(op, D); foreach (Transform sh in root) if (sh.Find("Shutter") != null) PaintShut(sh, W, D); }
         if (log) PaintLogHouse(br, W, D, H);
