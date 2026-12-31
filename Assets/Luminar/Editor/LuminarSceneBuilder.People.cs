@@ -354,6 +354,8 @@ public static partial class LuminarSceneBuilder
             }
         }
 
+        if (art && CapeOf(name, out Mesh capeMesh, out Material capeMat)) { var go = new GameObject("Cape"); go.transform.SetParent(root.transform, false); var smr = go.AddComponent<SkinnedMeshRenderer>(); smr.sharedMesh = capeMesh; smr.bones = bones; smr.rootBone = bones[0]; smr.sharedMaterial = capeMat; Bounds b = capeMesh.bounds; b.Expand(0.8f); smr.localBounds = b; }
+
         var anim = root.AddComponent<Animation>();
         foreach (var kv in d.clips[L.body]) anim.AddClip(kv.Value, kv.Key);
         anim.clip = d.clips[L.body].TryGetValue("idleCalm", out AnimationClip idle) ? idle : null;
@@ -447,7 +449,7 @@ public static partial class LuminarSceneBuilder
         var kinds = new (string look, string name)[] {
             ("peasant", "A villager"), ("peasantF", "A villager"), ("peasant", "Uncle Barnabas"), ("peasantF", "Martha"),
             ("elder", "Old Jethro"), ("elder", "Grandmother Lois"), ("child", "Pip"), ("child", "Ellie"),
-            ("soldier", "Caleb the watchman"), ("brother", "Brother Silas"), ("peasantF", "Bess the innkeeper"), ("peasant", "The innkeeper"), ("peasant", "Joel the carpenter"), ("peasant", "Jethro the trader"), ("soldier", "General Miriam") };
+            ("soldier", "Caleb the watchman"), ("brother", "Brother Silas"), ("peasantF", "Bess the innkeeper"), ("peasant", "The innkeeper"), ("peasant", "Joel the carpenter"), ("peasant", "Jethro the trader"), ("soldier", "General Aiden"), ("soldier", "General Miriam"), ("soldier", "General Caleb"), ("soldier", "General Deborah"), ("soldier", "General Josiah"), ("soldier", "General Lydia"), ("soldier", "General Gideon"), ("soldier", "General Ruth"), ("soldier", "General Samuel"), ("soldier", "General Michael") };
         for (int i = 0; i < kinds.Length; i++)
         {
             var spot = new GameObject($"Spot {i}").transform;

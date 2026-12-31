@@ -70,6 +70,7 @@ public static partial class LuminarSceneBuilder
         dye = -1; string n = " " + (name ?? "").ToLowerInvariant().Replace('-', ' ').Replace('’', '\'').Replace(",", "") + " "; bool woman = IsWoman(look, name);
         bool Any(params string[] words) { foreach (string w in words) if (n.Contains(" " + w)) return true; return false; }
         if (look == "knight" || look == "kin" || kinNow || Any("eldan", "green hooded", "sir joshua")) return null;
+        if (LuminOf(n, out string lumin)) { dye = 0; return "lumin-" + lumin; }
         if (look == "child") return woman ? "girl" : "boy";
         if (Any("brother ", "monk ", "abbot ") || look == "brother" || look == "monk") { if (woman) return "old-woman"; if (look == "elder" || Any("abbot ")) dye = 1; return "brother"; }
         if (look == "soldier") return woman ? "town-guard-woman" : "town-guard-man";
@@ -79,6 +80,15 @@ public static partial class LuminarSceneBuilder
         if (Any("merchant", "trader", "seller", "money changer", "pedlar", "peddler", "guildmaster", "caravan", "harbourmaster", "tutor", "clerk", "scribe", "horse dealer", "herald")) return "merchant";
         if (Any("smith", "armour", "armor", "cooper", "carpenter", "sawyer", "miller", "baker", "ferrier", "bellows", "miner", "mason", "wright", "glazier", "potter", "builder", "chandler", "fletcher", "foreman", "founder", "apprentice", "boatwright", "shipwright", "burner", "netmender", "stablemaster")) return "craftsman";
         return "working-man";
+    }
+
+    // the ten who kept the ten truths (batch 5; Zak: "the Lumins"): by title and name, so another Ruth or Caleb stays a villager. Each wears the order's armour with his own colour, and the cape of it
+    static readonly string[] Lumins = { "aiden", "miriam", "caleb", "deborah", "josiah", "lydia", "gideon", "ruth", "samuel", "michael" };
+    static bool LuminOf(string n, out string who) { foreach (string q in Lumins) foreach (string title in new[] { "general", "lumin" }) if (n.StartsWith(" " + title + " " + q + " ")) { who = q; return true; } who = null; return false; }
+    static bool CapeOf(string name, out Mesh mesh, out Material mat)
+    {
+        mesh = null; mat = null; if (kinNow || !LuminOf(" " + (name ?? "").ToLowerInvariant() + " ", out string who) || !PaintedFolk().TryGetValue("cape-" + who, out var one)) return false; mesh = one.mesh;
+        mat = Matte($"Painted cape {who}", Color.white); if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", one.dyes[0]); mat.mainTexture = one.dyes[0]; EditorUtility.SetDirty(mat); return true;
     }
 
     static bool IsWoman(string look, string name)
