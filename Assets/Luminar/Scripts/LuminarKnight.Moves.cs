@@ -192,6 +192,25 @@ public sealed partial class LuminarKnight
                && h.collider.GetComponentInParent<LuminarClimbable>() is LuminarClimbable c && c.ladder;
     }
 
+    // how far the middle of the ladder is to his right: he climbs up the middle of it, whichever side he took hold of, so the gap at the top is over his head
+    float OffLadder(Vector3 feet, Vector3 dir, Vector3 right) =>
+        Physics.Raycast(feet + Vector3.up * 1.0f, dir, out RaycastHit h, R + 0.6f, Mask, NoTriggers) ? Vector3.Dot(h.collider.bounds.center - feet, right) : 0f;
+
+    // the top of a ladder over the edge ahead of him: walk at it and he climbs down
+    bool DownLadder(Vector3 feet, Vector3 dir)
+    {
+        if (!Physics.Raycast(feet + dir * (R + 1.2f) + Vector3.down * 1.2f, -dir, out RaycastHit h, R + 1.2f, Mask, NoTriggers)
+            || !(h.collider.GetComponentInParent<LuminarClimbable>() is LuminarClimbable c) || !c.ladder) return false;
+        Vector3 n = h.normal; n.y = 0f; if (n.sqrMagnitude < 1e-4f) return false; n.Normalize(); if (Vector3.Dot(n, dir) < 0.6f) return false;
+        Vector3 right = Vector3.Cross(Vector3.up, -n); float off = Vector3.Dot(h.collider.bounds.center - feet, right); if (Mathf.Abs(off) > 0.9f) return false;
+        ForceStand(); Move = Moves.Mantle; modeSince = Time.time; vy = 0f; sprint = false; wallN = n; ontoLadder = true;
+        mFrom = feet; mTo = h.point + right * Vector3.Dot(h.collider.bounds.center - h.point, right) + n * (R + 0.05f); mTo.y = Mathf.Min(feet.y, h.collider.bounds.max.y) - 1.25f;
+        mCtrl = new Vector3(mTo.x, feet.y + 0.1f, mTo.z); mT = 0f; mDur = 0.6f;
+        transform.rotation = Quaternion.LookRotation(-n); motor.enabled = false; feedback = "Down the ladder";
+        return true;
+    }
+    bool ontoLadder;
+
     bool Held(ref float since, float seconds)
     {
         if (since < 0f) since = Time.time;
@@ -242,8 +261,10 @@ public sealed partial class LuminarKnight
     // crouched at an edge: stop there; keep going and he lowers himself over it to hang
     Vector3 EdgeGuard(Vector3 move, Vector3 wish)
     {
-        if (!crouch || slideLeft > 0f || !motor.isGrounded || wish.sqrMagnitude < 0.05f) { dropAt = -1f; return move; }
+        if (slideLeft > 0f || !motor.isGrounded || wish.sqrMagnitude < 0.05f) { dropAt = -1f; return move; }
         Vector3 dir = wish.normalized, feet = transform.position;
+        if ((crouch || !sprint) && Carried == null && Move == Moves.Free && !Physics.Raycast(feet + dir * (R + 0.3f) + Vector3.up * 0.3f, Vector3.down, 1.6f, Mask, NoTriggers) && DownLadder(feet, dir)) { dropAt = -1f; return Vector3.zero; }
+        if (!crouch) { dropAt = -1f; return move; }
         if (Physics.Raycast(feet + dir * (R + 0.2f) + Vector3.up * 0.3f, Vector3.down, 1.1f, Mask, NoTriggers)) { dropAt = -1f; return move; }
         feedback = "At the edge. Keep going to lower yourself over.";
         if (Held(ref dropAt, LuminarMoves.PushToDrop)
@@ -355,7 +376,7 @@ public sealed partial class LuminarKnight
             float u = Mathf.Clamp01(mT), e = u * u * (3f - 2f * u);
             Vector3 a = Vector3.Lerp(mFrom, mCtrl, e), b = Vector3.Lerp(mCtrl, mTo, e);
             transform.position = Vector3.Lerp(a, b, e);
-            if (u >= 1f) { transform.position = mTo; motor.enabled = true; Move = Moves.Free; vy = -2f; groundedAt = Time.time; }
+            if (u >= 1f) { transform.position = mTo; motor.enabled = true; Move = Moves.Free; vy = -2f; groundedAt = Time.time; if (ontoLadder) { ontoLadder = false; StartClimb(wallN); } }
             return;
         }
 
@@ -404,6 +425,7 @@ public sealed partial class LuminarKnight
         {
             wallN = n;
             Vector3 hold = -wallN * (dist - (R + 0.05f));            // keep a hand's distance from the surface
+            if (ladder) hold += right * Mathf.Clamp(OffLadder(feet, -wallN, right), -1.5f * dt, 1.5f * dt);
             motor.Move(delta + hold);
             transform.rotation = Quaternion.LookRotation(-wallN);
             if (upIn < -0.1f && motor.isGrounded) { Move = Moves.Free; feedback = ""; }
@@ -412,6 +434,8 @@ public sealed partial class LuminarKnight
         if (upIn > 0.1f)    // run out of ivy going up: over the top
         {
             if (FindLedge(feet, -wallN, 0.3f, 2.4f, R + 0.6f, out Vector3 face, out Vector3 n3, out float top)) { StartMantle(face, n3, top, 0.45f); return; }
+            if (ladder) foreach (Vector3 way in new[] { right, -right, wallN })   // up through a hatch: the floor to step off onto is beside him, or behind
+                if (FindLedge(feet, way, 0.3f, 2.4f, R + 1.0f, out face, out n3, out top)) { StartMantle(face, n3, top, 0.6f); return; }
         }
         else if (upIn < -0.1f && Physics.Raycast(feet + Vector3.up * 0.1f, Vector3.down, 0.35f, Mask, NoTriggers)) { Move = Moves.Free; feedback = ""; }
     }

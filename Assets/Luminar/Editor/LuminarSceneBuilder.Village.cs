@@ -192,6 +192,13 @@ public static partial class LuminarSceneBuilder
         lg.gameObject.AddComponent<LuminarNightLight>();
     }
 
+    // where someone sits who doesn't take up the middle of their bench
+    static Vector3 OneEnd(Transform root, Vector3 seat, Vector3 at)
+    {
+        foreach (Transform t in root.GetComponentsInChildren<Transform>(true)) if (t.name == "Bench Seat" && t.lossyScale.x >= 1.5f && (t.position - seat).sqrMagnitude < 0.36f) return at - t.right * (t.lossyScale.x / 2 - 0.4f);
+        return at;
+    }
+
     static void Bench(Frame f, Vector3 at, float yaw, float length = 1.6f)
     {
         Vector3 e = new Vector3(0, yaw, 0);
@@ -1622,13 +1629,13 @@ public static partial class LuminarSceneBuilder
         {
             f.Put("Parapet", new Vector3(s * (W / 2 + 0.25f), H + 0.55f, 0), new Vector3(0.1f, 0.9f, W + 0.6f), vPlank);
             if (s < 0) f.Put("Parapet", new Vector3(0, H + 0.55f, s * (W / 2 + 0.25f)), new Vector3(W + 0.6f, 0.9f, 0.1f), vPlank);
-            else foreach (int q in new[] { -1, 1 }) f.Put("Parapet", new Vector3(q * (W / 4 + 0.4f), H + 0.55f, W / 2 + 0.25f), new Vector3(W / 2 - 0.2f, 0.9f, 0.1f), vPlank);
+            else foreach (int q in new[] { -1, 1 }) f.Put("Parapet", new Vector3(q * (W / 4 + 0.5f), H + 0.55f, W / 2 + 0.25f), new Vector3(W / 2 - 0.4f, 0.9f, 0.1f), vPlank);
         }
         f.Put("Tower Roof", new Vector3(0, H + 3.4f, 0), new Vector3(W + 1.4f, 0.2f, W + 1.4f), vShingle);
         f.Put("Brazier", new Vector3(W / 2 - 0.4f, H + 0.5f, -W / 2 + 0.4f), new Vector3(0.6f, 0.4f, 0.6f), vIron);
         Lantern(f, new Vector3(W / 2 - 0.4f, H + 0.85f, -W / 2 + 0.4f), 14f);
         // the ladder up the front, and a gap in the parapet to climb in at
-        var climb = f.Put("Tower Ladder", new Vector3(0, H / 2, W / 2 + 0.38f), new Vector3(0.8f, H, 0.12f), vTimber); climb.GetComponent<Renderer>().enabled = false; climb.AddComponent<LuminarClimbable>().ladder = true;
+        var climb = f.Put("Tower Ladder", new Vector3(0, H / 2 + 0.055f, W / 2 + 0.38f), new Vector3(0.8f, H + 0.11f, 0.12f), vTimber); climb.GetComponent<Renderer>().enabled = false; climb.AddComponent<LuminarClimbable>().ladder = true;
         f.Put("Ladder Rail L", new Vector3(-0.35f, H / 2, W / 2 + 0.25f), new Vector3(0.08f, H, 0.08f), vTimber, new Vector3(-6, 0, 0), false);
         f.Put("Ladder Rail R", new Vector3(0.35f, H / 2, W / 2 + 0.25f), new Vector3(0.08f, H, 0.08f), vTimber, new Vector3(-6, 0, 0), false);
         for (float y = 0.3f; y < H; y += 0.35f)
@@ -2337,6 +2344,7 @@ public static partial class LuminarSceneBuilder
                     if (who.sit && seats.TryGetValue(who.at, out Vector3 seat))
                     {
                         at = seat + Vector3.down * 0.42f; yaw = Quaternion.LookRotation(doors[who.at] - seat).eulerAngles.y + 180f;
+                        at = OneEnd(root, seat, at);   // toward one end of the bench: there's room for the knight beside them
                     }
                     else if (who.top && towerTop != Vector3.zero) { at = towerTop; yaw = 160f; }
                     else if (who.at == "gate" && gateInside != Vector3.zero) { at = gateInside; yaw = 0f; }
