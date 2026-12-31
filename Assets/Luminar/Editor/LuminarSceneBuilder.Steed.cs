@@ -79,6 +79,13 @@ public static partial class LuminarSceneBuilder
         return steed;
     }
 
+    // a bench is sat on across its length; which side of it: the one with the more room before it
+    static float OpenSide(Transform bench, Vector3 top)
+    {
+        Vector3 size = bench.lossyScale, f = Vector3.ProjectOnPlane(size.x >= size.z ? bench.forward : bench.right, Vector3.up).normalized; Physics.SyncTransforms();
+        float Room(Vector3 d) => Physics.Raycast(top + Vector3.up * 0.45f, d, out RaycastHit h, 6f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ? h.distance : 6f; return Quaternion.LookRotation(Room(f) + 0.01f >= Room(-f) ? f : -f).eulerAngles.y;
+    }
+
     // every seat and bed under a root: an E point on top of it (sit facing back the way you came; lie along the bed)
     static void AddSeats(Transform root, List<LuminarUsePoint> points)
     {
@@ -119,6 +126,9 @@ public static partial class LuminarSceneBuilder
                 beds++;
             }
             else { seats++; if (n != "Settle" && n != "Bench") p.seatYaw = r.transform.eulerAngles.y + (n == "Pew Seat" ? 180f : 0f); }   // facing the table, the bar or the altar
+            if (n == "Bench") p.seatYaw = OpenSide(r, go.transform.position);   // (left to face the way he'd come, he sat along it when he came from its end: Zak, Dec 31)
+            if (n == "Bench Seat" && r.parent != null && r.parent.Find("Lamp Post") != null)   // the square's: they stand with their backs to its edge, and he sits looking in. The two at the front are the ones with backs to lean on
+            { p.seatYaw = Quaternion.LookRotation(Vector3.ProjectOnPlane(r.parent.right * -Mathf.Sign(r.localPosition.x), Vector3.up)).eulerAngles.y; if (drawn == null && r.localPosition.z >= 0f) { p.seatKind = LuminarSeat.Settle; go.transform.position += Quaternion.Euler(0, p.seatYaw, 0) * Vector3.forward * 0.03f; } }
             points.Add(p); }
         }
         Debug.Log($"[Luminar] {seats} seats and {beds} beds can be sat and lain on (E).");
