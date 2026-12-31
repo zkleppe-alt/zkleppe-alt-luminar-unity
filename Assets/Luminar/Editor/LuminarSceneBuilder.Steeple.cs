@@ -12,6 +12,7 @@ public static partial class LuminarSceneBuilder
     // an arched picture standing off a wall by 'deep', its edge carried back to the wall in stone. foot: the middle of its foot, on the wall
     static void Relief(Brush br, string tex, string stone, Vector3 foot, Vector3 face, float w, float h, float[] X, float deep)
     {
+        if (iron && IronRelief(br, tex, foot, face, w, h)) return;
         br.Card(tex, foot + Vector3.up * (h / 2) + face * deep, face, w, h); Vector3 r = Vector3.Cross(face, Vector3.up); float L = 0;
         for (int i = 0; i + 1 < X.Length; i++)
         {
@@ -61,6 +62,12 @@ public static partial class LuminarSceneBuilder
             case "East Window": Relief(br, "east", "cstone", new Vector3(0, 1.75f, c0.z - 0.02f), Vector3.forward, 3.3f, 5.85f, eastX, 0.10f); Relief(br, "east", "cstone", new Vector3(0, 1.75f, -D / 2), Vector3.back, 3.3f, 5.85f, eastX, 0.14f); return true;
             case "Wall Cross Upright": case "Wall Cross Arm": case "Belfry Opening": case "Door Arch": case "Cross Arm": case "Spire": return true;   // in the glass, or made in PaintChapel
             case "Cross Upright": GoldCross(br, c0 + Vector3.down * 0.55f, 2.3f, Quaternion.identity); return true;
+            case "Buttress" when iron:
+                {
+                    float z = c0.z; foreach (var (y0, y1, w9, d9) in new[] { (0f, 1.3f, 1.35f, 0.95f), (1.3f, 4.3f, 0.95f, 0.70f), (4.3f, 6.3f, 0.75f, 0.46f) }) { br.Tiled("ihgranite", new Vector3(o.x * (W / 2 + d9 / 2), (y0 + y1) / 2, z), new Vector3(d9, y1 - y0, w9), Quaternion.identity, 2.4f, 2.4f); br.Tiled("ihgranite", new Vector3(o.x * (W / 2 + d9 / 2 + 0.03f), y1, z), new Vector3(d9 + 0.10f, 0.16f, w9 + 0.14f), Quaternion.identity, 1.7f, 1.7f, true); }
+                }
+                return true;
+            case "Gravestone" when iron: { string g = new[] { "ih-cross-iron", "ih-headstone", "ih-cross-stone" }[n++ % 3]; float h = g == "ih-headstone" ? 1.55f : 1.75f; Cut(br, g, c0 + Vector3.down * 0.72f, q, h * Its(g).aspect, h, 0.20f); } return true;
             case "Buttress":
                 {
                     Vector3 f = new Vector3(o.x * W / 2, 0, c0.z); const float F = 1.42f, H = 6.75f; float[] y = { 0, 0.155f, 0.39f, 0.415f, 0.645f, 0.68f, 0.83f, 0.86f }; void B(int i, float w0, float w1, float d0, float d1) => Block(br, "buttress", "cstone", f, o, y[i] * H, y[i + 1] * H, w0 * F, w1 * F, d0, d1, F, y[i], y[i + 1]);
@@ -95,7 +102,7 @@ public static partial class LuminarSceneBuilder
         const float TH = 17f, tw = 4.8f; float tz = D / 2 + 2.2f, front = tz + tw / 2, rise = W * 0.75f; Quaternion no = Quaternion.identity; void Stone(Vector3 c, Vector3 s) => br.Tiled("cstone", c, s, no, 2.4f, 2.4f, true);
         // the door: his arch, the corners behind it filled, a gable over it, lamps either side, broad steps
         ArchFill(br, "cstone", 1.0f, 2.38f, 3.33f, 3.46f, front - 0.58f, front + 0.02f, true); Relief(br, "chapelarch", "cstone", new Vector3(0, -0.02f, front), Vector3.forward, 3.14f, 4.10f, chapelArchX, 0.22f);
-        foreach (int e in new[] { -1, 1 }) { Vector3 a = new Vector3(e * 2.0f, 3.75f, front + 0.16f), b = new Vector3(0, 5.35f, front + 0.16f), d = (b - a).normalized; br.Tiled("cstone", (a + b) / 2, new Vector3(0.26f, (b - a).magnitude + 0.2f, 0.34f), Quaternion.LookRotation(Vector3.forward, d), 2.4f, 2.4f, true); foreach (float r in new[] { 0f, 90f }) br.Card("lantern", new Vector3(e * 1.95f, 2.75f, front + 0.32f), Quaternion.Euler(0, r, 0) * Vector3.forward, 0.52f, 0.86f, null, 0.345f, 0f, 1f, 0.8f); br.Wood("beam", new Vector3(e * 1.95f, 3.2f, front + 0.17f), new Vector3(0.07f, 0.07f, 0.34f), no); }
+        if (!iron) foreach (int e in new[] { -1, 1 }) { Vector3 a = new Vector3(e * 2.0f, 3.75f, front + 0.16f), b = new Vector3(0, 5.35f, front + 0.16f), d = (b - a).normalized; br.Tiled("cstone", (a + b) / 2, new Vector3(0.26f, (b - a).magnitude + 0.2f, 0.34f), Quaternion.LookRotation(Vector3.forward, d), 2.4f, 2.4f, true); foreach (float r in new[] { 0f, 90f }) br.Card("lantern", new Vector3(e * 1.95f, 2.75f, front + 0.32f), Quaternion.Euler(0, r, 0) * Vector3.forward, 0.52f, 0.86f, null, 0.345f, 0f, 1f, 0.8f); br.Wood("beam", new Vector3(e * 1.95f, 3.2f, front + 0.17f), new Vector3(0.07f, 0.07f, 0.34f), no); }
         GoldCross(br, new Vector3(0, 5.35f, front + 0.16f), 0.95f, no); for (int i = 0; i < 2; i++) Stone(new Vector3(0, -0.16f - i * 0.17f, front + 1.25f + i * 0.35f), new Vector3(4.8f + i * 0.7f, 0.17f, 1.9f + i * 0.7f));
         // windows in the front: one over the door, one each side of the tower
         Relief(br, "cwindow", "cstone", new Vector3(0, 6.75f, front), Vector3.forward, 1.95f, 4.40f, cwindowX, 0.14f); foreach (int e in new[] { -1, 1 }) Relief(br, "cwindow", "cstone", new Vector3(e * (tw / 2 + (W - tw) / 4), 1.7f, D / 2), Vector3.forward, 1.75f, 3.95f, cwindowX, 0.14f);
@@ -109,15 +116,16 @@ public static partial class LuminarSceneBuilder
         }
         Stone(new Vector3(0, 0.24f, -D / 2), new Vector3(W, 0.75f, 0.36f)); GoldCross(br, new Vector3(0, 8f + rise + 0.6f, -D / 2 - 0.42f), 1.5f, no);
         // the bell stage: his arch and bell on every side, a gable to each, pinnacles at the corners, and the spire
-        const float half = 2.52f, cw = 5.14f; float ch = cw * 900f / 652f, foot = TH - ch * 221f / 297f, gable = ch * 76f / 297f; Stone(new Vector3(0, (foot + TH) / 2, tz), new Vector3(half * 2, TH - foot, half * 2)); Stone(new Vector3(0, foot - 0.12f, tz), new Vector3(half * 2 + 0.3f, 0.3f, half * 2 + 0.3f)); Stone(new Vector3(0, TH - 0.02f, tz), new Vector3(half * 2 + 0.12f, 0.22f, half * 2 + 0.12f));
+        const float half = 2.52f, cw = 5.14f; float ch = cw * 900f / 652f, foot = TH - ch * 221f / 297f, gable = ch * 76f / 297f; if (iron) { foot = 13.1f; ch = 5f; } else Stone(new Vector3(0, (foot + TH) / 2, tz), new Vector3(half * 2, TH - foot, half * 2)); Stone(new Vector3(0, foot - 0.12f, tz), new Vector3(half * 2 + 0.3f, 0.3f, half * 2 + 0.3f)); Stone(new Vector3(0, TH - 0.02f, tz), new Vector3(half * 2 + 0.12f, 0.22f, half * 2 + 0.12f));
         for (int i = 0; i < 4; i++)
         {
+            if (iron) { Quaternion t9 = Quaternion.Euler(0, i * 90, 0); float w9 = 5.0f, h9 = w9 / Its("ih-bell").aspect; Cut(br, "ih-bell", new Vector3(0, 13.1f, tz) + t9 * new Vector3(0, 0, half - 0.05f), t9, w9, h9, 0.5f); br.Tiled("cryptdark", new Vector3(0, 13.1f + h9 * 0.26f, tz) + t9 * new Vector3(0, 0, half - 0.9f), new Vector3(3.6f, h9 * 0.5f, 0.05f), t9, 3f, 3f); continue; }
             Vector3 f = Quaternion.Euler(0, i * 90, 0) * Vector3.forward, r = Vector3.Cross(f, Vector3.up), c = new Vector3(0, 0, tz); br.Card("belfry", c + f * (half + 0.10f) + Vector3.up * (foot + ch / 2), f, cw, ch);
             float gw = cw * 0.36f; Vector3 bl = c + f * half + Vector3.up * TH; br.Quad("cstone", bl + r * gw - f * 0.5f, bl + Vector3.up * gable * 0.93f - f * 0.5f, bl + Vector3.up * gable * 0.93f - f * 0.5f, bl - r * gw - f * 0.5f, new Vector2(0, 0), new Vector2(0.7f, 0.8f), new Vector2(0.7f, 0.8f), new Vector2(1.5f, 0), -f);
             foreach (int e in new[] { -1, 1 }) { Vector3 a = bl + r * (e * gw), t = bl + Vector3.up * gable * 0.96f; br.Quad("cstone", a + f * 0.1f, t + f * 0.1f, t - f * 0.5f, a - f * 0.5f, new Vector2(0, 0), new Vector2(0, 1.1f), new Vector2(0.25f, 1.1f), new Vector2(0.25f, 0), (r * (e * gable) + Vector3.up * gw).normalized); }
             GoldCross(br, bl + Vector3.up * (gable - 0.08f) - f * 0.1f, 0.8f, Quaternion.LookRotation(f)); Pinnacle(br, c + (f + r) * (half - 0.22f) + Vector3.up * TH, 0.56f, 0.85f);
         }
-        Pyramid(br, "slate", new Vector3(0, TH, tz), 2.3f, 9.0f, 3.2f, 3.3f);
+        Pyramid(br, iron ? "ihslatered" : "slate", new Vector3(0, TH, tz), 2.3f, 9.0f, 3.2f, 3.3f); if (iron) IronChapelFront(br, front, tw);
         for (int i = 0; i < 4; i++) { Vector3 e = Quaternion.Euler(0, 45 + i * 90, 0) * Vector3.forward * (2.3f * 1.4142f), a = new Vector3(0, TH, tz) + e, b = new Vector3(0, TH + 9f, tz); Vector3 d = (b - a).normalized; br.Beam("cstone", a, b, 0.16f, 0.16f, (e - d * Vector3.Dot(e, d)).normalized); }
         Stone(new Vector3(0, TH + 8.75f, tz), new Vector3(0.34f, 0.3f, 0.34f));
     }
@@ -162,6 +170,7 @@ public static partial class LuminarSceneBuilder
                 return true;
             case "Sign":
                 {   // hung out over the road, his picture on both faces, the board and post with their own thickness
+                    if (iron) { const float h9 = 2.7f; Cut(br, "ih-inn-sign", new Vector3(c0.x, 4.45f, Du / 2 + h9 * Its("ih-inn-sign").aspect / 2), Quaternion.Euler(0, -90, 0), h9 * Its("ih-inn-sign").aspect, h9, 0.14f); return true; }
                     Vector3 m = new Vector3(c0.x, 5.75f, Du / 2); const float w = 2.35f, h = 2.02f; foreach (int e in new[] { -1, 1 }) { Vector3 f = new Vector3(e, 0, 0); br.Card("innsign", m + new Vector3(e * 0.055f, 0, w / 2), f, w, h, null, e < 0 ? 0 : 1, 0, e < 0 ? 1 : 0, 1); }
                     br.Tiled("board", m + new Vector3(0, -h * 0.17f, w * 0.565f), new Vector3(0.10f, h * 0.64f, w * 0.585f), Quaternion.identity, 2f, 0.4f, true); br.Wood("board", m + new Vector3(0, 0, w * 0.05f), new Vector3(0.10f, h * 0.98f, w * 0.085f), Quaternion.identity); br.Tiled("beam", m + new Vector3(0, h * 0.317f, w * 0.48f), new Vector3(0.07f, 0.055f, w * 0.72f), Quaternion.identity, 9f, 9f, true);
                 }
@@ -172,7 +181,8 @@ public static partial class LuminarSceneBuilder
     }
 
     static void InnWindow(Brush br, Vector3 at, Vector3 f, bool shutters)
-    {   // his window on the wall: a heavy head and sill, the glass back between them; upstairs it goes without its shutters
+    {   if (iron) { if (shutters) IronWindow(br, at, f, 1.75f); else IronPane(br, at + Vector3.down * 0.1f, f); return; }
+        // his window on the wall: a heavy head and sill, the glass back between them; upstairs it goes without its shutters
         Quaternion q = Quaternion.LookRotation(f); Vector3 r = Vector3.Cross(f, Vector3.up); const float w = 3.0f, h = 2.27f; Vector3 m = at + Vector3.down * 0.22f; float a = shutters ? 0f : 0.163f; br.Tiled("oak", m + Vector3.up * 0.16f + f * 0.03f, new Vector3(w * 0.62f, h * 0.78f, 0.08f), q, 2.6f, 0.45f, true);
         br.Card(shutters ? "innwin" : "innwin2", m + f * 0.10f, f, w * (1 - 2 * a), h, null, a, 0, 1 - a, 1); br.Wood("oak", m + Vector3.up * (h * 0.44f) + f * 0.09f, new Vector3(w * 0.675f, h * 0.115f, 0.16f), q);
         if (shutters) foreach (int s in new[] { -1, 1 }) br.Tiled("boards", m + r * (s * w * 0.39f) + Vector3.up * h * 0.055f + f * 0.045f, new Vector3(w * 0.19f, h * 0.66f, 0.09f), q, 1.25f, 0.92f, true);
@@ -187,7 +197,7 @@ public static partial class LuminarSceneBuilder
 
     static void InnDormer(Brush br, Vector3 at, float Du)
     {
-        const float w = 3.3f, h = 3.09f, zf = 5.5f, y0 = 9.25f; Vector3 m = new Vector3(at.x, y0, 0); br.Card("dormer", m + new Vector3(0, h / 2, zf), Vector3.forward, w, h); br.Tiled("plaster", m + new Vector3(0, h * 0.30f, zf - 1.42f), new Vector3(w * 0.60f, h * 0.62f, 2.7f), Quaternion.identity, 2.8f, 2.8f);
+        const float w = 3.3f, h = 3.09f, zf = 5.5f, y0 = 9.25f; Vector3 m = new Vector3(at.x, y0, 0); br.Card("dormer", m + new Vector3(0, h / 2, zf), Vector3.forward, w, h); if (iron) br.Wood("oak", m + new Vector3(0, h * 0.215f, zf + 0.12f), new Vector3(w * 0.60f, h * 0.24f, 0.24f), Quaternion.identity); br.Tiled("plaster", m + new Vector3(0, h * 0.30f, zf - 1.42f), new Vector3(w * 0.60f, h * 0.62f, 2.7f), Quaternion.identity, 2.8f, 2.8f);
         foreach (int s in new[] { -1, 1 }) { Vector3 top = m + new Vector3(0, h * 0.90f, zf - 1.6f), foot = m + new Vector3(s * w * 0.485f, h * 0.435f, zf - 1.6f), d = (foot - top).normalized; br.Slope("shingle", (top + foot) / 2, Vector3.forward, d, 3.16f, (foot - top).magnitude + 0.06f, 0.10f, 0.42f, 0.05f, 3.0f, 3.0f); br.Wood("board", m + new Vector3(s * w * 0.29f, h * 0.32f, zf - 0.09f), new Vector3(0.18f, h * 0.55f, 0.16f), Quaternion.identity); }
         br.Wood("board", m + new Vector3(0, h * 0.945f, zf - 1.5f), new Vector3(0.24f, 0.2f, 3.1f), Quaternion.identity); br.Wood("oak", m + new Vector3(0, 0.12f, zf + 0.08f), new Vector3(w * 0.42f, 0.2f, 0.26f), Quaternion.identity); br.Card("flowers", m + new Vector3(0, h * 0.20f, zf + 0.22f), Vector3.forward, 1.55f, 0.75f, null, 0, 0, 1, 1, new Vector3(0, 1, 1).normalized);
     }
@@ -195,7 +205,7 @@ public static partial class LuminarSceneBuilder
     static void PaintInn(Brush br, float W, float D)
     {
         // the door: his round arch, stone going in, tubs of flowers by it
-        ArchFill(br, "fieldstone", 0.8f, 2.12f, 2.86f, 2.95f, D / 2 - 0.5f, D / 2 + 0.02f, false); Relief(br, "innarch", "fieldstone", new Vector3(0, -0.02f, D / 2), Vector3.forward, 2.52f, 3.42f, innArchX, 0.20f); br.Tiled("fieldstone", new Vector3(0, -0.10f, D / 2 + 0.7f), new Vector3(3.2f, 0.2f, 1.3f), Quaternion.identity, 2.7f, 2.7f);
+        ArchFill(br, "fieldstone", 0.8f, 2.12f, 2.86f, 2.95f, D / 2 - 0.5f, D / 2 + 0.02f, false); if (iron) IronPorch(br, D); else Relief(br, "innarch", "fieldstone", new Vector3(0, -0.02f, D / 2), Vector3.forward, 2.52f, 3.42f, innArchX, 0.20f); br.Tiled("fieldstone", new Vector3(0, -0.10f, D / 2 + 0.7f), new Vector3(3.2f, 0.2f, 1.3f), Quaternion.identity, 2.7f, 2.7f);
         InnWindow(br, new Vector3(4.6f, 2.0f, D / 2), Vector3.forward, true); foreach (int e in new[] { -1, 1 }) { Tub(br, new Vector3(e * 4.55f, -0.05f, D / 2 + 0.75f), 0.36f, 0.56f); Tub(br, new Vector3(e * 1.62f, -0.05f, D / 2 + 0.55f), 0.27f, 0.42f); Bush(br, new Vector3(e * (W / 2 + 0.3f), -0.15f, D / 2 + 0.35f), 1.5f, 1.3f, 3, "bush2"); }
         // the terrace: his railing, bay by bay, on three sides
         float z1 = -D / 2 - 3.92f, z0 = -D / 2; void Rail(Vector3 a, Vector3 b)

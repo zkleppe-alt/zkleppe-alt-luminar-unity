@@ -2385,6 +2385,7 @@ public static partial class LuminarSceneBuilder
                     n++;
                 }
             SetOnFloors(root, terrain);   // nobody in a floor, or in the furniture
+            if (lay.village == "Ironhold") PaintIronhold(root, lay, terrain);   // and his Ironhold (Ironhold.cs)
             if (lay.village == "Hearthvale") { AddChores(root, points); PaintValley(root, lay, terrain); Signpost(root, lay, points); }   // the artist's paint over all of it (Paint.cs)
             Debug.Log($"Luminar: built {lay.village} — {lay.buildings.Length} buildings and yards, {n} villagers.");
         }

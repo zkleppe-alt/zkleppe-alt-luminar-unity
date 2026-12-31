@@ -133,10 +133,10 @@ public static partial class LuminarSceneBuilder
         foreach (var spin in village.GetComponentsInChildren<LuminarSpin>(true))
         {
             Transform w = spin.transform; if (w.name != "Water Wheel") continue; for (int i = w.childCount - 1; i >= 0; i--) Object.DestroyImmediate(w.GetChild(i).gameObject);
-            var br = new Brush(); const float R = 4.15f; foreach (int e in new[] { -1, 1 }) Cut(br, "waterwheel-front", new Vector3(0, -R, e * 0.68f), Quaternion.Euler(0, e > 0 ? 0 : 180, 0), R * 2, R * 2, 0.14f);
+            var br = new Brush(); const float R = 4.15f; foreach (int e in new[] { -1, 1 }) Cut(br, iron ? "ih-wheel" : "waterwheel-front", new Vector3(0, -R, e * 0.68f), Quaternion.Euler(0, e > 0 ? 0 : 180, 0), R * 2, R * 2, 0.14f);
             for (int k = 0; k < 12; k++) { Quaternion a = Quaternion.Euler(0, 0, k * 30); br.Tiled("oak", a * new Vector3(0, R * 0.885f, 0), new Vector3(0.10f, R * 0.22f, 1.30f), a, 2.6f, 0.45f, true); Quaternion b = Quaternion.Euler(0, 0, k * 30 + 15); br.Tiled("oak", b * new Vector3(0, R * 0.735f, 0), new Vector3(R * 0.40f, 0.05f, 1.30f), b, 2.6f, 0.45f, true); }
             br.Turned("oak", new Vector3(0, 0, -0.95f), Quaternion.Euler(90, 0, 0), new[] { 0f, 1.9f }, new[] { 0.30f, 0.30f }, 14, 2f); foreach (int e in new[] { -1, 1 }) br.Disc("oak", new Vector3(0, 0, e * 0.95f), new Vector3(0, 0, e), Vector3.up, 0.30f, 14, new Vector2(0.5f, 0.5f), new Vector2(0.1f, 0.4f));
-            br.Hang(w, 0, false);
+            br.Hang(w, 0, false); if (iron) IronPiers(w);
         }
     }
 }

@@ -16,6 +16,7 @@ def three(X, Y, Z): a = np.degrees(np.arctan2(X, Z)); return np.where(Y > .66, X
 MORE = {'sheep': lambda X, Y, Z: (Y < .60) | (np.abs(X) < .62) | (Z > .40), 'abigail': lambda X, Y, Z: (Y < .58) | (np.abs(X) < .60) | (Z > .30), 'goat': lambda X, Y, Z: (Y < .58) | (np.abs(X) < .60) | (Z > .30), 'tomb-door': lambda X, Y, Z: Z < .50, 'milking-stool': three, 'bar-stool': lambda X, Y, Z: (Y < .80) | (X ** 2 + Z ** 2 < .92), 'sawdust-pile': lambda X, Y, Z: X ** 2 + Z ** 2 < 1, 'guard-helmet': lambda X, Y, Z: X ** 2 + Z ** 2 < 1.02,
         'swing': lambda X, Y, Z: np.where((np.abs(X) > .56) | (Y > .87), Z > .02, Z < .35), 'strikers-bell': lambda X, Y, Z: (Y > .60) | (Y < .13) | np.where(np.abs(X) > .80, (np.abs(Z) < .22) & (X < 0), np.where(np.abs(X) > .42, np.abs(Z) < .32, True)),
         'log-carriage': lambda X, Y, Z: np.where(Y > .56, (np.abs(Z) > .50) & (np.abs(Z) < .80), np.where((Y > .16) & (Y < .40), (np.abs(Z) > .62) & (np.abs(Z) < .84) | (np.abs(Z) < .5), np.where(Y < .16, (np.abs(Z) > .6) | (Y < .075), True)))}
+FLAT = {'strikers-bell', 'swing', 'saw-frame', 'antlers', 'farm-gate', 'guard-helmet', 'sawdust-pile', 'sawn-planks', 'log-pile', 'milking-stool', 'tomb-door'}   # not cut to their outline from above
 LEGS = {'abigail': (.36, .16), 'sheep': (.42, .16), 'goat': (.36, .16), 'hen': (.34, .11)}   # up to where, and where they're clear of the body
 TOPS = {'guard-helmet': .5, 'sheep': .8}   # how readily the picture from above is taken
 SHEET = {'a': 2048, 'b': 2048}; WIDE = {'a': 330, 'b': 250}
@@ -43,7 +44,7 @@ def carve(n, tris, soft, look):
     if s is not None and look == 'r': s = s[:, ::-1]   # now its front is to the left
     G = 120 / max(wide, deep, 1); nx, ny, nz = [max(8, int(round(v * G))) for v in (wide, H, deep)]; R = max(1.5, soft * G)
     F = fit(f[..., 3], nx, ny) & (fit(b[..., 3][:, ::-1], nx, ny) if n in ('sheep', 'goat', 'abigail', 'hen') else True); F = F[::-1, ::-1]   # [y, x], x to the right as you look along it from behind
-    S = fit(s[..., 3], nz, ny)[::-1, ::-1] if s is not None else np.ones((ny, nz), bool); T = fit(t[..., 3], nx, nz)[::-1, ::-1] if t is not None and n not in ('strikers-bell', 'swing', 'saw-frame', 'antlers', 'farm-gate', 'guard-helmet', 'sawdust-pile', 'sawn-planks', 'log-pile', 'milking-stool', 'tomb-door') else np.ones((nz, nx), bool)
+    S = fit(s[..., 3], nz, ny)[::-1, ::-1] if s is not None else np.ones((ny, nz), bool); T = fit(t[..., 3], nx, nz)[::-1, ::-1] if t is not None and n not in FLAT else np.ones((nz, nx), bool)
     if T.shape == (nz, nx) and not T.all(): T = T[::-1]; T = nd.binary_dilation(T, iterations=2)
     T = T[::-1] if not T.all() else T
     e1, e2, e3 = edge(F, R), edge(S, R), (edge(T, R) if not T.all() else np.zeros((nz, nx))); V = np.zeros((ny, nz, nx), np.float32)

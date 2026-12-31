@@ -1,17 +1,17 @@
 # The realm's ground paint and rivers round Hearthvale, for the browser's Web/valley: land0.png and land1.png (how much of each painting), rivers.json, and the grounds' paintings.
-#   python3 Tools/art/valley/land.py        (land.bin and far.bin, the hills themselves, come from Show.cs.txt)
+#   python3 Tools/art/valley/land.py [ironhold ironhold]   (land.bin and far.bin, the hills themselves, come from Show.cs.txt)
 import json, os, sys
 import numpy as np
 from PIL import Image
-R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'); W = R + '/Assets/Luminar/World/'; O = R + '/Web/valley/'; REACH = 1150
-w = json.load(open(W + 'world.json')); cx, cy, cz = json.load(open(W + 'Villages/hearthvale.json'))['centre']; n = w['alphaRes']; sx, sz = w['size'][0] / n, w['size'][2] / n
+R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'); W = R + '/Assets/Luminar/World/'; TOWN, FOLDER = (sys.argv + ['hearthvale', 'valley'])[1:3] if len(sys.argv) > 2 else ('hearthvale', 'valley'); O = R + f'/Web/{FOLDER}/'; REACH = 1150
+w = json.load(open(W + 'world.json')); cx, cy, cz = json.load(open(W + f'Villages/{TOWN}.json'))['centre']; n = w['alphaRes']; sx, sz = w['size'][0] / n, w['size'][2] / n
 a = np.concatenate([np.array(Image.open(W + f'splat{k}.png').convert('RGBA')) for k in range(w['splats'])], 2).astype(float)[::-1]; a /= a.sum(2, keepdims=True) + 1e-9
 i0, i1 = max(0, int((cx - REACH) / sx)), min(n, int((cx + REACH) / sx)); j0, j1 = max(0, int((cz - REACH) / sz)), min(n, int((cz + REACH) / sz)); a = a[j0:j1, i0:i1]
 L = [l['name'] for l in w['layers']]; g = lambda *k: sum(a[..., L.index(x)] for x in k)
 for f, ch in (('land0', (g('Road dirt'), g('Fell grass', 'Marsh'), g('Iron rock'))), ('land1', (g('Rock', 'Ash'), g('Desert sand', 'Sand and salt', 'Snow'), g('Dry scrub')))):
-    Image.fromarray((np.stack(ch, 2)[::-1] * 255 + 0.5).astype(np.uint8)).save(O + f'art/{f}.png')
+    Image.fromarray((np.stack(ch, 2)[::-1] * 255 + 0.5).astype(np.uint8)).save(O + f'art/{f}.png' if FOLDER == 'valley' else O + f'{f}.png')
 for t in ('road_dirt', 'fell_grass', 'iron_rock', 'rock', 'desert_sand', 'dry_scrub', 'forest_floor'):
-    im = Image.open(R + f'/Assets/Luminar/Art/Ground/{t}.jpg').convert('RGB'); im.resize((512, 512), Image.LANCZOS).save(O + f'art/{t}.jpg', quality=88)
+    im = Image.open(R + f'/Assets/Luminar/Art/Ground/{t}.jpg').convert('RGB'); im.resize((512, 512), Image.LANCZOS).save(R + f'/Web/valley/art/{t}.jpg', quality=88)
 import gzip
 H = np.frombuffer(gzip.open(W + 'heights.r16.gz').read(), '<u2').reshape(w['heightRes'], -1) / 65535 * w['size'][1]
 def ground(x, z):

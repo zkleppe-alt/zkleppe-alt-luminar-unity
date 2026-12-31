@@ -13,9 +13,9 @@ public static partial class LuminarSceneBuilder
     static Dictionary<string, Hewn> carvedBook; static DateTime carvedWhen;
     static Hewn CarvedOf(string name)
     {
-        string f = ValleyArt + "/carved.bytes"; if (!File.Exists(f)) return null; if (carvedBook == null || File.GetLastWriteTimeUtc(f) != carvedWhen)
+        string f0 = ValleyArt + "/carved.bytes", f1 = ValleyArt + "/carvedi.bytes"; if (!File.Exists(f0)) return null; DateTime when = File.GetLastWriteTimeUtc(f0) > File.GetLastWriteTimeUtc(f1) ? File.GetLastWriteTimeUtc(f0) : File.GetLastWriteTimeUtc(f1); if (carvedBook == null || when != carvedWhen)
         {
-            carvedWhen = File.GetLastWriteTimeUtc(f); carvedBook = new Dictionary<string, Hewn>(); using (var r = new BinaryReader(File.OpenRead(f)))
+            carvedWhen = when; carvedBook = new Dictionary<string, Hewn>(); foreach (string f in new[] { f0, f1 }) if (File.Exists(f)) using (var r = new BinaryReader(File.OpenRead(f)))
                 for (int left = r.ReadInt32(); left > 0; left--)
                 {
                     string nm = System.Text.Encoding.ASCII.GetString(r.ReadBytes(r.ReadByte())); var b = new Hewn { sheet = "carved" + (char)r.ReadByte(), wide = r.ReadSingle(), deep = r.ReadSingle() }; int nv = r.ReadInt32(), nt = r.ReadInt32(); b.v = new Vector3[nv]; b.n = new Vector3[nv]; b.uv = new Vector2[nv]; b.t = new int[nt];
