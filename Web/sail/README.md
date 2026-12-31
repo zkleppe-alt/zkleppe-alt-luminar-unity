@@ -16,6 +16,14 @@ A relaxed sailing game for phone and computer: the trial version of what the pla
 
 The Dark Eddy: the handbell from the Broken Ship calls the Sea Dragon, and she carries him down. In Unity it must be the player's own Steadfast companion, full grown.
 
+## The companions aboard, in Unity (Zak, December 30; not built yet)
+
+- **Steadfast** (Turtle, Tortoise, Sea Dragon) swims in the sea beside the ship, moving as it does now.
+- **Grace** (Dove, Falcon, Great Dove) roosts at the top of the ship, and now and then takes off, circles and flies about before coming back to roost.
+- **Faithful** (Cub, Young Lion, Lion) curls up on a bed near the bow.
+
+For the build: every ship body needs a masthead roost and a bed by the bow, each clear of the sails, props and walking room, and sized for all three forms (the Great Dove and the Lion are full-size mounts). `LuminarCompanion` now sends the companion to the knight's heels and warps it there past 28 m, so aboard it needs a place on the ship to go to instead, and to go back to his heels when he steps ashore. `LuminarCompanionBody` has no curled-up or roosting pose yet.
+
 The two surf breaks, Elim Point and the Outer Bank, open `../surf` with `?spot=...&from=sail`, and the gold comes home in `sail:purse`.
 
 The ship is a stand-in until the artist draws one. His painted planks are on the deck.
