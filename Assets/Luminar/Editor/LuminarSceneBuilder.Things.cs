@@ -14,7 +14,7 @@ public static partial class LuminarSceneBuilder
     [Serializable] class Thing { public string name, sheet; public float u0, v0, u1, v1, aspect, axis; public Outline[] loops, more; public float[] rows, ry, rr; public Vector2 At(float u, float v) => new Vector2(u0 + (u1 - u0) * u, v0 + (v1 - v0) * v); }
     [Serializable] class ThingBook { public Thing[] things; }
     static Dictionary<string, Thing> thingBook; static DateTime thingWhen;
-    static readonly HashSet<string> thingSheets = new HashSet<string> { "homea", "homeb", "tradea", "tradeb", "inna", "chapela", "yarda", "yardb", "keeps" };
+    static readonly HashSet<string> thingSheets = new HashSet<string> { "homea", "homeb", "tradea", "tradeb", "inna", "chapela", "yarda", "yardb", "keeps", "bits", "carveda", "carvedb" };
     static Thing Its(string name)
     {
         string f = ValleyArt + "/things.json"; if (File.Exists(f) && (thingBook == null || File.GetLastWriteTimeUtc(f) != thingWhen)) { thingWhen = File.GetLastWriteTimeUtc(f); thingBook = new Dictionary<string, Thing>(); foreach (var t in JsonUtility.FromJson<ThingBook>(File.ReadAllText(f)).things) thingBook[t.name] = t; }
@@ -135,6 +135,7 @@ public static partial class LuminarSceneBuilder
             case "Hearth Surround":
                 if (!home) return false;
                 { Vector3 at = new Vector3(c0.x, 0, c0.z + 0.30f); float roof = 4.4f; Transform bt = root.Find("Hearth Breast"); if (bt != null) roof = bt.localPosition.y + bt.localScale.y / 2;
+                    { var hf = Its("hearth-fire"); foreach (float turn9 in new[] { -13f, 13f }) br.Card("bits+", at + new Vector3(0, (log ? 0.40f : 0.36f) + 0.36f, 0.10f), Quaternion.Euler(0, turn9, 0) * Vector3.forward, 0.60f, 0.72f, null, hf.u0, hf.v0, hf.u1, hf.v1); }   // (his fire, standing in the hearth)
                     if (log) { Fireplace(br, "hearth-grand-front", at, Quaternion.identity, 2.25f, 3.1f, 0.53f, 0.36f, 0.85f, roof, 0.29f, 0.17f, 0.76f); Lit(br, "hearth-grand-front", at, Quaternion.identity, 2.25f, 3.1f, 0.004f, 0.30f, 0.12f, 0.70f, 0.40f); foreach (float u in new[] { 0.22f, 0.70f }) Lit(br, "hearth-grand-front", at + Vector3.back * 0.24f, Quaternion.identity, 2.25f, 3.1f, 0.004f, u, 0.55f, u + 0.10f, 0.68f); }
                     else { Fireplace(br, "hearth-plain-front", at, Quaternion.identity, 2.5f, 2.75f, 0.63f, 0.36f, 0.85f, roof, 0.38f, 0.27f, 1.3f); Lit(br, "hearth-plain-front", at, Quaternion.identity, 2.5f, 2.75f, 0.004f, 0.26f, 0.11f, 0.74f, 0.44f); Turn(br, "table-candle", at + new Vector3(-0.85f, 1.73f, -0.22f), Quaternion.identity, 0.34f); Turn(br, "jug", at + new Vector3(0.85f, 1.73f, -0.22f), Quaternion.identity, 0.32f); }
                     Turn(br, "kettle", at + new Vector3(0.86f, 0.24f, 0.30f), Quaternion.Euler(0, 25, 0), 0.38f); Cut(br, "broom", at + new Vector3(1.42f, 0f, -0.55f), Quaternion.Euler(-6, 0, 4), 1.35f * Its("broom").aspect, 1.35f, 0.07f); br.Tiled("stone", at + new Vector3(0, 0.10f, 0.10f), new Vector3(2.3f, 0.28f, 0.5f), Quaternion.identity, 1.9f, 1.9f); }

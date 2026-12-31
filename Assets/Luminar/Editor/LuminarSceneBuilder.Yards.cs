@@ -79,13 +79,12 @@ public static partial class LuminarSceneBuilder
         {   // things found in more than one yard
             case "Fence Post": return true;
             case "Fence Rail": if (Lowest(root, k)) PenBays(br, new Vector3(c0.x, c0.y - 0.45f, c0.z), along, s.z, 1.22f); return true;
-            case "Gate": if (root.name != "The Sheep Pasture") return false; PenBays(br, c0 + Vector3.down * 0.7f, along, s.z, 1.15f); return true;
+            case "Gate": if (root.name != "The Sheep Pasture") return false; { float w = s.z * 1.06f; Cut(br, "farm-gate", c0 + Vector3.down * 0.74f, Quaternion.LookRotation(Vector3.Cross(along, Vector3.up)), w, w / A("farm-gate") * 1.02f, 0.13f); } return true;
             case "Trough": { bool x = s.x > s.z; TroughOf(br, foot, x ? q : q * Quaternion.Euler(0, 90, 0), Mathf.Max(s.x, s.z) * 1.05f, Mathf.Min(s.x, s.z) * 1.15f); } return true;
-            case "Sheep": Puff(br, "linen", c0, s * 1.12f, q, 2.4f, 0.5f); for (int i = 0; i < 7; i++) Puff(br, "linen", c0 + q * Vector3.Scale(s, new Vector3((i & 1) * 0.5f - 0.25f, 0.30f + 0.1f * (i % 3), i * 0.15f - 0.45f)), s * 0.52f, q, 2f, 0.4f); return true;
-            case "Sheep Head": Puff(br, "cryptdark", c0, s * 1.15f, q, 2.2f, 0.6f); Puff(br, "linen", c0 + q * new Vector3(0, s.y * 0.5f, -s.z * 0.2f), s * 0.75f, q, 2f, 0.4f); foreach (int e in new[] { -1, 1 }) Puff(br, "cryptdark", c0 + q * new Vector3(e * s.x * 0.72f, s.y * 0.15f, -s.z * 0.15f), new Vector3(0.20f, 0.06f, 0.10f), q * Quaternion.Euler(0, 0, -e * 22), 2f, 0.6f); return true;
-            case "Goat": case "Abigail": { string fur = nm == "Goat" ? "sack" : "linen"; Puff(br, fur, c0, new Vector3(s.x * 1.1f, s.y * 1.25f, s.z * 1.1f), q, 2.5f, 0.5f); Puff(br, fur, c0 + q * new Vector3(0, s.y * 0.6f, -s.z * 0.55f), new Vector3(0.09f, 0.20f, 0.09f), q * Quaternion.Euler(-30, 0, 0), 2f, 0.5f); } return true;
-            case "Goat Head": { string fur = mat.Contains("Goat") ? "sack" : "linen"; Puff(br, fur, c0, s * 1.05f, q, 2.4f, 0.5f); br.Beam(fur, c0 + q * new Vector3(0, -s.y * 0.2f, -s.z * 0.3f), c0 + q * new Vector3(0, -s.y * 1.1f, -s.z * 1.2f), 0.18f, 0.16f, q * Vector3.up); foreach (int e in new[] { -1, 1 }) { br.Beam("cryptbone", c0 + q * new Vector3(e * 0.06f, s.y * 0.45f, -0.03f), c0 + q * new Vector3(e * 0.10f, s.y * 1.15f, -0.17f), 0.045f, 0.045f, q * Vector3.right); Puff(br, fur, c0 + q * new Vector3(e * s.x * 0.75f, s.y * 0.2f, -0.05f), new Vector3(0.18f, 0.05f, 0.08f), q * Quaternion.Euler(0, 0, -e * 20), 2f, 0.5f); } if (mat.Contains("Goat")) br.Beam("linen", c0 + q * new Vector3(0, -s.y * 0.4f, s.z * 0.3f), c0 + q * new Vector3(0, -s.y * 0.95f, s.z * 0.28f), 0.05f, 0.03f, along); } return true;
-            case "Sheep Leg": case "Goat Leg": br.Turned(nm == "Sheep Leg" ? "cryptdark" : "beam", foot, q, new[] { 0f, s.y }, new[] { s.x * 0.45f, s.x * 0.55f }, 6, 1f); return true;
+            case "Sheep": { float h = s.z * 1.02f; Carved(br, "sheep", new Vector3(c0.x, c0.y - 0.62f * s.z, c0.z), q, h); } return true;   // (the bodies the artist drew stand in for the plain ones, legs, head and all)
+            case "Sheep Head": case "Goat Head": return true;
+            case "Goat": case "Abigail": { float k9 = s.z / 0.9f; Vector3 g9 = new Vector3(c0.x, c0.y - 0.55f * k9, c0.z); Carved(br, nm == "Goat" ? "goat" : "abigail", g9, q, 1.06f * k9); if (nm == "Abigail") Carved(br, "milking-stool", g9 + new Vector3(0.95f, 0, 0.35f), Quaternion.Euler(0, 40, 0), 0.40f); } return true;
+            case "Sheep Leg": case "Goat Leg": return true;
             case "Bed" when mat.Contains("Soil"): br.Tiled("soil", c0, s + new Vector3(0, 0.06f, 0), q, 2.4f, 2.4f); return true;
             case "Crop Row": { int i = Mathf.RoundToInt((c0.x + W / 2) / 0.9f); string what = root.name.Contains("Peas") ? "row-peas" : new[] { "row-cabbages", "row-carrots", "row-pumpkins", "row-peas" }[i % 4]; CropRow(br, what, new Vector3(c0.x, 0.05f, c0.z), s.z, what == "row-peas" ? 1.15f : what == "row-carrots" ? 0.62f : 0.52f); } return true;
             case "Garden Rail": br.Wood("oak", c0, s.x > s.z ? new Vector3(s.x, 0.11f, 0.08f) : new Vector3(0.08f, 0.11f, s.z), no); if (First("posts")) { foreach (int x in new[] { -1, 1 }) foreach (int z in new[] { -1, 1 }) Post9(br, new Vector3(x * W / 2, 0, z * D / 2), 0.15f, 0.72f, no); GardenThings(br, root, W, D); } return true;
@@ -94,11 +93,11 @@ public static partial class LuminarSceneBuilder
             case "Split Wood": Dress(k, b => { b.Tiled("oak", Vector3.zero, new Vector3(s.x, s.y * 0.8f, s.z), squarely, 2.6f, 0.45f, true); RoundLog(b, new Vector3(0, -0.02f, -s.z / 2), new Vector3(0, -0.02f, s.z / 2), s.y * 0.52f); }); return true;
             case "Log Round": Dress(k, b => RoundLog(b, Vector3.down * (s.y / 2), Vector3.up * (s.y / 2), 0.21f)); return true;
             case "Chopping Block": if (First("block")) { float w = 0.80f; Vector3 f = new Vector3(c0.x, 0, c0.z); RoundLog(br, f, f + Vector3.up * 0.60f, 0.30f); Cut(br, "chopping-block", f + new Vector3(0.12f, -0.02f, 0), no, w * 1.35f, w * 1.35f / A("chopping-block"), 0.05f, 0.46f, 1f, true, 0.10f, 1f); } return true;
-            case "Washing Basket": Dress(k, b => Turn(b, "hannah-basket-cloth", Vector3.down * (s.y / 2), squarely, 0.36f, 0.47f)); return true;
-            case "Washing in the Basket": Dress(k, b => { Puff(b, "linen", Vector3.zero, new Vector3(0.52f, 0.20f, 0.44f), squarely, 2.4f, 0.8f); Puff(b, "cushion", new Vector3(0.08f, 0.05f, 0.05f), new Vector3(0.30f, 0.16f, 0.26f), Quaternion.Euler(0, 30, 0), 2.4f, 0.8f); }); return true;
-            case "Washing": { int i = Mathf.RoundToInt(c0.x * 2f); Dress(k, b => Cut(b, new[] { "wash-white", "wash-blue", "wash-check", "wash-blue" }[Mathf.Abs(i) % 4], new Vector3(0, -0.72f, 0), squarely, 0.86f, 1.16f, 0f)); } return true;
+            case "Washing Basket": Dress(k, b => { float h = 0.46f; Turn(b, "laundry-basket", Vector3.down * (s.y / 2), squarely, h, 0.80f); }); return true;
+            case "Washing in the Basket": Dress(k, b => { Puff(b, "linen", new Vector3(0, -0.02f, 0), new Vector3(0.44f, 0.18f, 0.40f), squarely, 2.4f, 0.8f); Puff(b, "cushion", new Vector3(0.08f, 0.03f, 0.05f), new Vector3(0.28f, 0.14f, 0.24f), Quaternion.Euler(0, 30, 0), 2.4f, 0.8f); }); return true;
+            case "Washing": { int i = Mathf.Abs(Mathf.RoundToInt((c0.x + W / 2 - 0.9f) / 1.4f)); string what = new[] { "wash-sheet", "wash-dress", "wash-tunic", "wash-trousers", "wash-shirt" }[i % 5]; float h = what == "wash-sheet" ? 1.15f : what == "wash-dress" ? 1.02f : 0.86f; Dress(k, b => Cut(b, what, new Vector3(0, 0.46f - h, 0), squarely, h * A(what), h, 0.02f)); } return true;
             case "Line": br.Tiled("sack", c0, new Vector3(s.x, 0.025f, 0.025f), q, 0.5f, 0.5f, true); return true;
-            case "Line Post": Post9(br, foot, 0.13f, s.y, no); return true;
+            case "Line Post": Cut(br, "washing-post", foot + Vector3.down * 0.12f, Quaternion.Euler(0, 90, 0), (s.y + 0.24f) * A("washing-post"), s.y + 0.24f, 0.15f); return true;
             case "Banner Finial": br.Turned("gold", c0 + Vector3.down * 0.1f, no, new[] { 0f, 0.05f, 0.12f, 0.19f, 0.22f }, new[] { 0.02f, 0.09f, 0.11f, 0.06f, 0.005f }, 10, 1f); return true;
         }
         switch (root.name)
@@ -232,13 +231,12 @@ public static partial class LuminarSceneBuilder
                 // the logs waiting at the back, his heap of sawn boards in a crib
                 for (int j = 0; j < 3; j++) for (int i = 0; i < 4 - j; i++) RoundLog(br, new Vector3(-W / 2 + 1.4f + (i + j * 0.5f) * 0.92f, 0.56f + j * 0.80f, -4.95f), new Vector3(-W / 2 + 1.4f + (i + j * 0.5f) * 0.92f, 0.56f + j * 0.80f, -1.6f - (i * 7 + j * 5) % 4 * 0.12f), 0.45f); Stop(root, "Log Pile", new Vector3(-W / 2 + 2.8f, 1.2f, -3.3f), new Vector3(3.7f, 2.2f, 3.4f), no);
                 return true;
-            case "Saw Frame L": case "Saw Frame R": br.Wood("oak", c0, new Vector3(0.30f, s.y, 0.34f), no); foreach (float y in new[] { 0.6f, 2.9f }) Band(br, new Vector3(c0.x, y, c0.z), 0.38f, no); return true;
-            case "Saw Head": br.Wood("oak", c0, new Vector3(1.9f, 0.3f, 0.34f), no); br.Wood("oak", c0 + Vector3.down * 0.55f, new Vector3(1.3f, 0.2f, 0.26f), no); return true;
-            case "Saw Blade": Cut(br, "saw-blade", foot9(c0, s), Quaternion.Euler(0, 90, 0), 0.46f, s.y, 0.02f); return true;
-            case "Carriage": foreach (int e in new[] { -1, 1 }) { br.Wood("oak", c0 + new Vector3(e * 0.42f, 0, 0), new Vector3(0.20f, 0.24f, s.z), no); br.Tiled("cryptiron", new Vector3(e * 0.42f, 0.14f, 0), new Vector3(0.08f, 0.10f, s.z + 0.6f), no, 0.7f, 0.7f); for (int i = -2; i <= 2; i++) br.Turned("cryptiron", new Vector3(e * 0.42f - 0.05f, 0.31f, i * 2.1f), Quaternion.Euler(0, 0, -90), new[] { 0f, 0.1f }, new[] { 0.15f, 0.15f }, 12, 1f, 0f, true); } for (int i = -4; i <= 4; i++) br.Wood("oak", new Vector3(0, 0.62f, i * 1.15f), new Vector3(1.05f, 0.10f, 0.22f), no); return true;
+            case "Saw Frame L": if (First("frame")) { Carved(br, "saw-frame", new Vector3(0, 0.05f, c0.z), no, 0, new Vector3(2.55f, 3.75f, 1.05f)); Cut(br, "saw-disc", new Vector3(W / 2 - 1.6f, 0.08f, 2.3f), Quaternion.Euler(0, -90, 0), 1.35f, 1.35f / Its("saw-disc").aspect, 0.10f); Stop(root, "Spare Blade", new Vector3(W / 2 - 1.6f, 0.65f, 2.3f), new Vector3(0.5f, 1.3f, 1.35f), no); } return true;
+            case "Saw Frame R": case "Saw Head": case "Saw Blade": return true;
+            case "Carriage": foreach (int e in new[] { -1, 1 }) br.Tiled("cryptiron", new Vector3(e * 0.52f, 0.14f, 0), new Vector3(0.08f, 0.10f, s.z + 0.6f), no, 0.7f, 0.7f); for (int i = -5; i <= 5; i++) br.Wood("oak", new Vector3(0, 0.10f, i * 0.95f), new Vector3(1.5f, 0.07f, 0.24f), no); foreach (float z in new[] { 2.3f, -2.3f }) Carved(br, "log-carriage", new Vector3(0, 0.12f, z), Quaternion.Euler(0, 90, 0), 0, new Vector3(2.2f, 1.30f, 1.25f)); return true;
             case "Log": RoundLog(br, c0 - along * (s.z / 2), c0 + along * (s.z / 2), s.x * 0.56f); return true;
-            case "Planks": br.Tiled("oak", c0, s, q, 2.6f, 0.45f, true); if (First("crib")) { for (int j = 0; j < 9; j++) br.Tiled("oak", new Vector3(5.5f, 0.17f + j * 0.12f, -3.6f), new Vector3((j & 1) == 0 ? 2.6f : 0.3f, 0.09f, 1.7f), Quaternion.Euler(0, j * 0.7f, 0), 2.6f, 0.45f, true); Stop(root, "Sawn Boards", new Vector3(5.5f, 0.65f, -3.6f), new Vector3(2.6f, 1.2f, 1.7f), no); } return true;
-            case "Sawdust": br.Turned("sawdust", new Vector3(c0.x, 0.10f, c0.z), no, new[] { 0f, 0.12f, 0.45f, 0.72f, 0.84f }, new[] { 1.30f, 1.12f, 0.58f, 0.20f, 0.005f }, 16, 4f, 0.8f); return true;
+            case "Planks": br.Tiled("oak", c0, s, q, 2.6f, 0.45f, true); if (First("crib")) { Carved(br, "sawn-planks", new Vector3(5.5f, 0.08f, -3.6f), no, 0, new Vector3(2.5f, 1.35f, 1.8f)); Stop(root, "Sawn Boards", new Vector3(5.5f, 0.65f, -3.6f), new Vector3(2.6f, 1.2f, 1.7f), no); } return true;
+            case "Sawdust": Carved(br, "sawdust-pile", new Vector3(c0.x, 0.06f, c0.z), no, 0, new Vector3(2.7f, 0.92f, 2.6f)); return true;
         }
         return false;
     }
@@ -264,7 +262,7 @@ public static partial class LuminarSceneBuilder
             case "Tomb Lintel": br.Tiled("mossy", c0 + Vector3.up * 0.13f, new Vector3(5.5f, 0.52f, 1.0f), no, 2.4f, 2.4f, true); return true;
             case "Tomb Pediment": { Vector3 m = new Vector3(0, 3.92f, 3.05f); br.Tiled("mossy", m, new Vector3(4.6f, 1.06f, 0.86f), no, 2.4f, 2.4f, true); Cut(br, "tomb-crooks", m + new Vector3(0, -0.52f, 0.44f), no, 3.0f, 1.04f, 0.03f, 0, 1, false); foreach (int e in new[] { -1, 1 }) br.Tiled("mossy", m + new Vector3(e * 2.35f, -0.05f, 0.02f), new Vector3(0.72f, 0.94f, 0.96f), no, 1.9f, 1.9f); for (int i = -2; i <= 2; i++) Wild(br, i % 2 == 0 ? "tall-grass" : "wildflowers", m + new Vector3(i * 1.05f, 0.42f, -0.1f), 0.5f, i * 33); } return true;
             case "Tomb Door (ajar)":
-                { Vector3 d = new Vector3(-1.18f, c0.y, 3.28f); br.Tiled("cstone", d, new Vector3(1.35f, s.y, 0.18f), q, 3.2f, 3.2f, true); foreach (int e in new[] { -1, 1 }) br.Tiled("cryptiron", d + q * new Vector3(0.38f, 0, e * 0.12f), new Vector3(0.12f, 0.34f, 0.06f), q, 0.7f, 0.7f, true); } return true;
+                { Vector3 d = new Vector3(-1.18f, c0.y, 3.28f); Carved(br, "tomb-door", d + Vector3.down * (s.y / 2), q, 0, new Vector3(1.42f, s.y, 0.34f)); } return true;
             case "Old Gravestone": { bool a = First("grave" + Mathf.RoundToInt(c0.x)) && c0.x < 0; string g = a ? "gravestone-a" : "gravestone-b"; float h = 1.55f; cutRim = "cstone"; Cut(br, g, new Vector3(c0.x, -0.32f, c0.z), q, h * A(g), h, 0.24f); cutRim = null; foreach (int e in new[] { -1, 1 }) Wild(br, e < 0 ? "wildflowers" : "tall-grass", new Vector3(c0.x + e * 0.6f, -0.12f, c0.z + 0.25f), 0.45f, c0.x * 40); } return true;
         }
         return false;
@@ -291,15 +289,19 @@ public static partial class LuminarSceneBuilder
             if (r.sharedMaterial == null || r.sharedMaterial.name.StartsWith("Valley", StringComparison.Ordinal)) continue; Transform k = r.transform; Vector3 s = k.localScale, at = k.localPosition; string mat = r.sharedMaterial.name;
             if (k.name == "Bunting")
             {
-                float u = mat.Contains("Blue") ? 0.12f : 0.37f; bool cloth = mat.Contains("Red"); Quaternion up = Quaternion.Inverse(k.localRotation);
-                Dress(k, b => { foreach (int e in new[] { -1, 1 }) { Vector3 f = up * Vector3.forward * e, side = up * Vector3.right * (e * 0.22f), top = up * Vector3.up * 0.2f, tip = up * Vector3.down * 0.32f; b.Quad(cloth ? "linen" : "stripeA", top - side, tip, tip, top + side, new Vector2(u - 0.06f, 0.9f), new Vector2(u, 0.3f), new Vector2(u, 0.3f), new Vector2(u + 0.06f, 0.9f), f); } });
+                int w9 = mat.Contains("Blue") ? 4 : mat.Contains("Red") ? 3 : new[] { 5, 6, 9 }[Mathf.Abs(Mathf.RoundToInt(at.x * 1.7f + at.z)) % 3]; float u9 = new[] { 0.044f, 0.104f, 0.201f, 0.295f, 0.389f, 0.482f, 0.575f, 0.669f, 0.761f, 0.854f }[w9]; var pn = Its("pennants"); Quaternion up = Quaternion.Inverse(k.localRotation);
+                Dress(k, b => { foreach (int e in new[] { -1, 1 }) { Vector3 f = up * Vector3.forward * e, side = up * Vector3.right * (e * 0.22f), top = up * Vector3.up * 0.2f, tip = up * Vector3.down * 0.32f; Vector3 low = up * Vector3.down * 0.34f; b.Quad(pn.sheet, low - side * 1.15f, top - side * 1.15f, top + side * 1.15f, low + side * 1.15f, pn.At(u9 - 0.042f, 0f), pn.At(u9 - 0.042f, 1f), pn.At(u9 + 0.042f, 1f), pn.At(u9 + 0.042f, 0f), f); } });
                 continue;
             }
+            // the gate's own guards wear his kettle hat and carry his spear
+            if (k.name == "Kettle Helm" && CarvedOf("guard-helmet") != null) { Dress(k, b => Carved(b, "guard-helmet", new Vector3(0, -0.25f, 0.01f), squarely, 0, new Vector3(0.40f, 0.38f, 0.41f))); continue; }
+            if (k.name == "Helm Brim" || k.name == "Spearhead") { r.enabled = false; continue; }
+            if (k.name == "Shaft" && k.parent != null && k.parent.name == "Spear") { float h9 = 2.25f; Dress(k, b => Cut(b, "guard-spear", new Vector3(0.135f, -1.02f, 0), Quaternion.Euler(0, 180, 0), h9 * Its("guard-spear").aspect, h9, 0.03f)); continue; }
             bool fair = false; for (Transform t = k.parent; t != null && !fair; t = t.parent) fair = t.name == "Fair"; if (!fair || r.GetComponentInParent<LuminarRig>() != null) continue;
             switch (k.name)
             {   // the two games: painted oak, iron and rope
                 case "Striker Base": Dress(k, b => { b.Tiled("boardwall", Vector3.zero, s * 0.96f, squarely, 1.6f, 1.6f, true); foreach (int e in new[] { -1, 1 }) { b.Wood("oak", new Vector3(e * s.x * 0.47f, 0, 0), new Vector3(0.12f, s.y * 1.06f, s.z), squarely); b.Wood("oak", new Vector3(0, 0, e * s.z * 0.47f), new Vector3(s.x, s.y * 1.06f, 0.12f), squarely); } }); break;
-                case "Striker Post": Dress(k, b => { b.Wood("oak", Vector3.zero, s, squarely); foreach (float y in new[] { -0.44f, 0f, 0.44f }) b.Tiled("cryptiron", new Vector3(0, y * s.y, 0), new Vector3(s.x * 1.12f, 0.12f, s.z * 1.15f), squarely, 0.8f, 0.8f, true); }); break;
+                case "Striker Post": Dress(k, b => { Carved(b, "strikers-bell", new Vector3(0, s.y * 0.5f - 0.05f, 0), squarely, 1.25f); b.Wood("oak", Vector3.zero, s, squarely); foreach (float y in new[] { -0.44f, 0f, 0.44f }) b.Tiled("cryptiron", new Vector3(0, y * s.y, 0), new Vector3(s.x * 1.12f, 0.12f, s.z * 1.15f), squarely, 0.8f, 0.8f, true); }); break;
                 case "Mark": r.sharedMaterial = Painted("gold"); break;
                 case "Pad": Dress(k, b => { b.Turned("oak", Vector3.down * 0.03f, squarely, new[] { 0f, 0.10f }, new[] { 0.30f, 0.28f }, 14, 1f, 0f, true); }); break;
                 case "Mallet": case "Ring Table": case "Peg Board": case "Board Leg": Dress(k, b => b.Wood("oak", Vector3.zero, s, squarely)); break;
@@ -357,11 +359,11 @@ public static partial class LuminarSceneBuilder
             case "The High House":
                 Boxes(); { float w = 1.9f; Vector3 b = new Vector3(-W / 2 + 2.9f, deck, D / 2 + 0.85f); Bench9(br, "long-bench-front", b, no, w, 0.52f, 0.46f, 0.995f); Cut(br, "toys", b + Vector3.up * 0.50f, no, 1.5f, 1.5f / A("toys"), 0.14f); Stop(root, "Toy Bench", b + Vector3.up * 0.26f, new Vector3(w, 0.52f, 0.46f), no); }
                 {   // the swing at the side of the house: a frame off the porch, two ropes, a seat
-                    Vector3 b = new Vector3(W / 2 + 2.3f, 0, D / 2 - 1.2f); foreach (int e in new[] { -1, 1 }) { Post9(br, b + new Vector3(0, -0.2f, e * 1.25f), 0.2f, 3.1f, no); Stop(root, "Swing Post", b + new Vector3(0, 1.4f, e * 1.25f), new Vector3(0.22f, 2.8f, 0.22f), no); foreach (int x in new[] { -1, 1 }) Timber(br, b + new Vector3(x * 0.85f, -0.1f, e * 1.25f), b + new Vector3(x * 0.05f, 2.0f, e * 1.25f), 0.13f, Vector3.forward); br.Tiled("sack", b + new Vector3(0, 1.62f, e * 0.36f), new Vector3(0.045f, 2.3f, 0.045f), no, 0.4f, 0.4f); } br.Wood("oak", b + Vector3.up * 2.82f, new Vector3(0.2f, 0.2f, 3.0f), no); br.Wood("oak", b + Vector3.up * 0.48f, new Vector3(0.34f, 0.07f, 0.95f), no);
+                    Vector3 b = new Vector3(W / 2 + 2.4f, 0, D / 2 - 5.2f); if (paintLand != null) { float low = 9e9f; foreach (int e in new[] { -1, 1 }) low = Mathf.Min(low, GroundAt(paintLand, root.TransformPoint(b + new Vector3(0, 0, e * 1.25f)))); b.y = low - root.position.y; } Carved(br, "swing", b + Vector3.down * 0.12f, Quaternion.Euler(0, 90, 0), 2.85f); foreach (int e in new[] { -1, 1 }) Stop(root, "Swing Post", b + new Vector3(0, 1.4f, e * 1.25f), new Vector3(0.3f, 2.8f, 0.3f), no);
                 }
                 break;
             case "Hilltop Lodge": Boxes(); { float w = 3.5f; Cut(br, "oak-carving", new Vector3(0, eave + rise * 0.46f, zg), no, w, w / A("oak-carving") , 0.14f); } break;
-            case "The Watchman's House": { float h = 2.15f; Cut(br, "shield-spear", new Vector3(1.75f, deck, zf + 0.25f), Quaternion.Euler(-6, 0, 0), h * A("shield-spear"), h, 0.08f); } break;
+            case "The Watchman's House": { float h = 2.2f; Quaternion lean = Quaternion.Euler(-8, 0, 0); foreach (float x in new[] { 1.45f, 2.35f }) Cut(br, "porch-spear", new Vector3(x, deck, zf + 0.34f), lean * Quaternion.Euler(0, 0, x < 2 ? -9 : 9), h * A("porch-spear"), h, 0.05f); Carved(br, "porch-shield", new Vector3(1.9f, deck + 0.02f, zf + 0.44f), lean, 0.95f); } break;
         }
     }
     static void PeltFrame(Brush br, Vector3 foot, Quaternion q)

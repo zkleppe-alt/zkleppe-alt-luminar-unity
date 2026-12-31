@@ -73,12 +73,12 @@ public static partial class LuminarSceneBuilder
                         if (i == 1) Cut(br, "bar-front", new Vector3(6.86f, 1.78f - 0.53f * 2.3f, m.z + 0.15f), toBar, bay, 2.3f, 0.26f, 0.53f, 1f);
                     }
                     br.Tiled("oak", b + Vector3.up * (top * 0.47f), new Vector3(s.x - 0.12f, top * 0.94f, len - 0.1f), no, 2.6f, 0.45f); foreach (int e in new[] { -1, 1 }) br.Tiled("oak", b + new Vector3(0, top * 0.47f, e * (len / 2 - 0.02f)), new Vector3(s.x - 0.02f, top * 0.94f, 0.06f), no, 2.6f, 0.45f);
-                    Turn(br, "pewter-jug", b + new Vector3(0.05f, top, 1.5f), no, 0.32f); Turn(br, "tankard", b + new Vector3(-0.1f, top, 0.9f), toBar, 0.2f, 1f, 0f, 1f, 12, 0.12f); Turn(br, "tankard", b + new Vector3(-0.05f, top, -2.4f), no, 0.2f, 1f, 0f, 1f, 12, 0.12f); Turn(br, "bowls", b + new Vector3(0, top, 2.4f), no, 0.22f);
+                    Turn(br, "pewter-jug", b + new Vector3(0.05f, top, 1.5f), no, 0.32f); Turn(br, "tankard", b + new Vector3(-0.1f, top, 0.9f), toBar, 0.2f, 1f, 0f, 1f, 12, 0.12f); Turn(br, "tankard", b + new Vector3(-0.05f, top, -2.4f), no, 0.2f, 1f, 0f, 1f, 12, 0.12f); Turn(br, "bowls", b + new Vector3(0, top, 2.4f), no, 0.22f); Cut(br, "shelf-jars", b + new Vector3(0.12f, top, -1.1f), toBar, 0.95f, 0.95f / Its("shelf-jars").aspect, 0.13f); Turn(br, "cider-jug", b + new Vector3(0.08f, top, -0.2f), toBar, 0.32f); Turn(br, "milk-jug", b + new Vector3(0.08f, top, 0.25f), toBar, 0.28f); foreach (float z9 in new[] { -1.9f, 0.55f }) Turn(br, "clay-cup", b + new Vector3(-0.1f, top, z9), no, 0.13f, 0.92f, 0.10f);
                 }
                 return true;
             case "Bar Top": br.Tiled("oak", c0, s, q, 2.6f, 0.45f, true); return true;
             case "Mug Shelf": return true;
-            case "Stool": br.Turned("oak", c0 + Vector3.down * 0.035f, no, new[] { 0f, 0.012f, 0.06f, 0.07f }, new[] { 0.17f, 0.20f, 0.20f, 0.18f }, 14, 3f); br.Disc("tabletop", c0 + Vector3.up * 0.036f, Vector3.up, Vector3.forward, 0.185f, 14, new Vector2(0.4f, 0.5f), new Vector2(0.10f, 0.2f)); foreach (int x in new[] { -1, 1 }) foreach (int z in new[] { -1, 1 }) br.Beam("oak", new Vector3(c0.x + x * 0.17f, 0, c0.z + z * 0.17f), new Vector3(c0.x + x * 0.09f, c0.y - 0.02f, c0.z + z * 0.09f), 0.045f, 0.045f, Vector3.forward); return true;
+            case "Stool": { float h = c0.y + 0.035f; Carved(br, "bar-stool", new Vector3(c0.x, 0, c0.z), Quaternion.Euler(0, 90 + c0.z * 50, 0), 0, new Vector3(0.50f, h, 0.50f)); } return true;
             case "Barrel Rack": foreach (int e in new[] { -1, 1 }) br.Wood("oak", new Vector3(c0.x + e * 0.27f, 0.62f, c0.z), new Vector3(0.12f, 0.14f, 0.80f), no); br.Wood("oak", new Vector3(c0.x, 0.30f, c0.z), new Vector3(0.66f, 0.60f, 0.09f), no); br.Wood("oak", new Vector3(c0.x - 0.27f, 0.12f, c0.z), new Vector3(0.09f, 0.12f, 0.80f), no); return true;
             case "Cask":
                 {

@@ -13,7 +13,7 @@ using Object = UnityEngine.Object;
 public static partial class LuminarSceneBuilder
 {
     const string ValleyArt = Root + "/Art/Valley";
-    static readonly HashSet<string> valleyCut = new HashSet<string> { "yardb", "keeps", "puppets", "homea", "homeb", "tradea", "tradeb", "inna", "chapela", "yarda", "bush3", "cryptseal", "cryptweb", "arch", "window", "window2", "flowers", "lantern", "leaf1", "leaf2", "leaf3", "bush1", "bush2", "fringe", "doorframe", "rugB", "chairback", "wheel", "millstone", "bedboard", "chestside", "cupfront", "cupside", "shelf", "cwindow", "glass1", "glass2", "glass3", "east", "chapelarch", "innarch", "belfry", "grave1", "grave2", "grave3", "innwin", "innwin2", "dormer", "innsign", "bracket", "innrail", "flame", "vegtop", "cart", "scale", "benchleg", "arms3", "birchleaf", "pineleaf", "appleleaf", "willowleaf", "treeoak", "treebirch", "treepine", "treeapple", "treewillow", "viewsoak", "viewsbirch", "viewspine", "viewsapple", "viewswillow", "wilds", "lane", "pathedge", "riverbank", "foamedge" };
+    static readonly HashSet<string> valleyCut = new HashSet<string> { "yardb", "keeps", "puppets", "homea", "homeb", "tradea", "tradeb", "inna", "chapela", "yarda", "bush3", "cryptseal", "cryptweb", "arch", "window", "window2", "flowers", "lantern", "leaf1", "leaf2", "leaf3", "bush1", "bush2", "fringe", "doorframe", "rugB", "chairback", "wheel", "millstone", "bedboard", "chestside", "cupfront", "cupside", "shelf", "cwindow", "glass1", "glass2", "glass3", "east", "chapelarch", "innarch", "belfry", "grave1", "grave2", "grave3", "innwin", "innwin2", "dormer", "innsign", "bracket", "innrail", "flame", "vegtop", "cart", "scale", "benchleg", "arms3", "birchleaf", "pineleaf", "appleleaf", "willowleaf", "treeoak", "treebirch", "treepine", "treeapple", "treewillow", "viewsoak", "viewsbirch", "viewspine", "viewsapple", "viewswillow", "bits", "wilds", "lane", "pathedge", "riverbank", "foamedge" };
     static readonly List<string> laidOn = new List<string> { "lane", "pathedge", "riverbank", "foamedge" };   // strips that lie on the ground, each over the one before (Shaders/LuminarLaid)
 
     static Material Painted(string tex)
@@ -52,6 +52,7 @@ public static partial class LuminarSceneBuilder
             var o = Of(tex); int k = o.v.Count, rows = p.Length / across; o.v.AddRange(p); o.n.AddRange(n); o.uv.AddRange(uv);
             for (int j = 0; j + 1 < rows; j++) for (int i = 0; i + 1 < across; i++) { int a = k + j * across + i, b = a + across; o.t.AddRange(new[] { a, b, b + 1, a, b + 1, a + 1 }); }
         }
+        public void Mass(string tex, Vector3[] v, Vector3[] n, Vector2[] uv, int[] t) { var o = Of(tex); int k = o.v.Count; o.v.AddRange(v); o.n.AddRange(n); o.uv.AddRange(uv); foreach (int i in t) o.t.Add(k + i); }   // a whole body
         // a picture standing in a place: its middle, the way it faces, its size, the part of the picture wanted
         public void Card(string tex, Vector3 at, Vector3 face, float w, float h, Vector3? up = null, float u0 = 0, float v0 = 0, float u1 = 1, float v1 = 1, Vector3? light = null)
         {
@@ -144,11 +145,12 @@ public static partial class LuminarSceneBuilder
 
     // ---------- going over the village ----------
 
+    static Terrain paintLand;   // the ground the painted things stand on
     static void PaintValley(Transform village, VillageLayout lay, Terrain terrain)
     {
-        var kinds = new Dictionary<string, VBuilding>(); foreach (var b in lay.buildings) kinds[b.name] = b; int n = 0;
+        paintLand = terrain; var kinds = new Dictionary<string, VBuilding>(); foreach (var b in lay.buildings) kinds[b.name] = b; int n = 0;
         for (int i = 0; i < village.childCount; i++) { var t = village.GetChild(i); kinds.TryGetValue(t.name, out VBuilding b); if (b == null && t.name != "Town Square") continue; PaintBuilding(t, b, n++); }
-        PaintWheels(village); PaintGateway(village); PaintBunting(village); PaintWilds(village, lay, terrain);
+        PaintWheels(village); PaintGateway(village); PaintBunting(village); PaintLife(village, terrain); PaintWilds(village, lay, terrain);
         foreach (var w in village.GetComponentsInChildren<MeshRenderer>(true)) if (w.sharedMaterial != null && (w.name == "Spoke" || w.name == "Rim" || w.name == "Paddle" || w.name == "Axle" || w.name.StartsWith("Fence", StringComparison.Ordinal) || w.name == "Rail Post")) w.sharedMaterial = Painted("beam");   // the mill wheel, the palisade and the rails keep their own shapes
         Debug.Log($"Luminar: painted {n} of Hearthvale's buildings and yards.");
     }
