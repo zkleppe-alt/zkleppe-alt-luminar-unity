@@ -14,7 +14,7 @@ public static partial class LuminarSceneBuilder
     [Serializable] class Thing { public string name, sheet; public float u0, v0, u1, v1, aspect, axis; public Outline[] loops, more; public float[] rows, ry, rr; public Vector2 At(float u, float v) => new Vector2(u0 + (u1 - u0) * u, v0 + (v1 - v0) * v); }
     [Serializable] class ThingBook { public Thing[] things; }
     static Dictionary<string, Thing> thingBook; static DateTime thingWhen;
-    static readonly HashSet<string> thingSheets = new HashSet<string> { "homea", "homeb", "tradea", "tradeb", "inna", "chapela", "yarda", "yardb", "keeps", "bits", "rooms", "carveda", "carvedb", "carvedc", "carvedd", "irona", "ironb" };
+    static readonly HashSet<string> thingSheets = new HashSet<string> { "homea", "homeb", "tradea", "tradeb", "inna", "chapela", "yarda", "yardb", "keeps", "bits", "rooms", "carveda", "carvedb", "carvedc", "carvedd", "carvede", "carvedf", "carvedg", "irona", "ironb", "ironr" };
     static Thing Its(string name)
     {
         string f = ValleyArt + "/things.json"; if (File.Exists(f) && (thingBook == null || File.GetLastWriteTimeUtc(f) != thingWhen)) { thingWhen = File.GetLastWriteTimeUtc(f); thingBook = new Dictionary<string, Thing>(); foreach (var t in JsonUtility.FromJson<ThingBook>(File.ReadAllText(f)).things) thingBook[t.name] = t; }
