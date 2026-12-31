@@ -1,0 +1,12 @@
+import sys,json,base64,cv2,numpy as np,io,os
+from playwright.sync_api import sync_playwright
+def shot(figs,out,cam=((0,1.0,4.6),(0,.95,0)),size=(420,620),cols=6,fov=24):   # figs: list of (verts,normals,uv,tris,tex bgr or path, yaw, offset)
+    data=[]
+    for v,n,uv,t,T,yaw,cm in figs:
+        ok,b=cv2.imencode('.jpg',T,[1,92]); data.append(dict(p=(np.asarray(v)*[-1,1,1]).round(4).ravel().tolist(),n=(np.asarray(n)*[-1,1,1]).round(3).ravel().tolist(),u=np.asarray(uv).round(5).ravel().tolist(),i=np.asarray(t)[:,::-1].ravel().tolist(),t='data:image/jpeg;base64,'+base64.b64encode(b).decode(),yaw=yaw,cam=cm or cam))
+    html='''<script src="http://x/three.min.js"></script><script>async function go(D,w,h,fov){const T=THREE,r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(w,h,false);r.setClearColor(0xb9c0c8);const out=[];for(const d of D){const s=new T.Scene();s.add(new T.AmbientLight(0xffffff,.78));const l=new T.DirectionalLight(0xfff4e0,.42);l.position.set(1.5,3,2.5);s.add(l);const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(d.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(d.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(d.u,2));g.setIndex(d.i);const im=new Image();await new Promise(q=>{im.onload=q;im.src=d.t});const x=new T.Texture(im);x.needsUpdate=true;const m=new T.Mesh(g,new T.MeshLambertMaterial({map:x}));m.rotation.y=d.yaw*Math.PI/180;s.add(m);const c=new T.PerspectiveCamera(fov,w/h,.05,50);c.position.set(...d.cam[0]);c.lookAt(...d.cam[1]);r.render(s,c);out.push(r.domElement.toDataURL('image/png'))}return out}</script>'''
+    with sync_playwright() as p:
+        b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']); pg=b.new_page(); pg.on('pageerror',lambda e:print('ERR',str(e)[:200])); pg.route('http://x/*',lambda r:r.fulfill(path='/tmp/l3/w/three.min.js',content_type='text/javascript') if 'three' in r.request.url else r.fulfill(body=html,content_type='text/html')); pg.goto('http://x/a.html'); res=pg.evaluate('([D,w,h,f])=>go(D,w,h,f)',[data,size[0],size[1],fov]); b.close()
+    ims=[cv2.imdecode(np.frombuffer(base64.b64decode(q.split(',')[1]),np.uint8),1) for q in res]
+    while len(ims)%cols: ims.append(ims[0]*0+120)
+    cv2.imwrite(out,np.vstack([np.hstack(ims[i:i+cols]) for i in range(0,len(ims),cols)]))

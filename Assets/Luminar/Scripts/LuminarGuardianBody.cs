@@ -8,7 +8,7 @@ using UnityEngine;
 // the ground its blow will take is painted before it falls: gold can be guarded, red can't.
 public sealed class LuminarGuardianBody : MonoBehaviour
 {
-    sealed class Part { public string name; public Vector3 at; public Mesh mesh; } sealed class Shape { public float low, high; public List<Part> parts = new List<Part>(); public List<(Vector3 p, float r, int c)> eyes = new List<(Vector3, float, int)>(); }
+    sealed class Part { public string name; public Vector3 at; public Mesh mesh; } sealed class Shape { public LuminarPaintedFoe.Solid art; public float low, high; public List<Part> parts = new List<Part>(); public List<(Vector3 p, float r, int c)> eyes = new List<(Vector3, float, int)>(); }
     static readonly Dictionary<string, Shape> shapes = new Dictionary<string, Shape>(); static Material glow, skin; static Mesh ball; static readonly int Colour = Shader.PropertyToID("_Color"), Emission = Shader.PropertyToID("_EmissionColor");
     static Material Glow { get { if (glow == null) glow = new Material(Shader.Find("Sprites/Default")) { name = "Guardian glow" }; return glow; } }
     static Material Skin { get { if (skin == null) { skin = new Material(LuminarHuntArt.Painted) { name = "Guardian" }; skin.EnableKeyword("_EMISSION"); if (skin.HasProperty(Emission)) skin.SetColor(Emission, Color.black); } return skin; } }
@@ -28,7 +28,7 @@ public sealed class LuminarGuardianBody : MonoBehaviour
             }
             int e = r.ReadByte(); for (int i = 0; i < e; i++) o.eyes.Add((new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()), r.ReadSingle(), r.ReadInt32()));
         }
-        LuminarHuntArt.Settle(); return shapes[id] = o;
+        LuminarHuntArt.Settle(); o.art = LuminarPaintedFoe.Whole(id); if (o.art != null) { o.low = o.art.low; o.high = o.art.high; o.eyes = o.art.eyes; foreach (var p in o.parts) { var q = o.art.parts.Find(b => b.name == p.name); if (q != null) { p.at = q.at; p.mesh = q.mesh; } } } return shapes[id] = o;   // (the artist's own Shadow Imp)
     }
 
     // a wing, out to +x, a metre long: its skin between four fingers, seen from both sides
@@ -47,7 +47,7 @@ public sealed class LuminarGuardianBody : MonoBehaviour
         }
     }
 
-    LuminarChapelEncounter W; Transform guard, art, ground; Shape form; readonly Dictionary<string, Transform> by = new Dictionary<string, Transform>(); readonly List<MeshRenderer> skins = new List<MeshRenderer>(); readonly Transform[] wings = new Transform[2]; readonly List<Transform> fires = new List<Transform>(); readonly Renderer[] paint = new Renderer[3]; readonly MeshFilter[] marks = new MeshFilter[3]; SpriteRenderer ring; Light fire;
+    LuminarChapelEncounter W; Transform guard, art, ground; Shape form; readonly Dictionary<string, Transform> by = new Dictionary<string, Transform>(); readonly List<MeshRenderer> skins = new List<MeshRenderer>(); readonly Transform[] wings = new Transform[2]; readonly List<Transform> fires = new List<Transform>(); readonly SpriteRenderer[] crown = new SpriteRenderer[2]; readonly Renderer[] paint = new Renderer[3]; readonly MeshFilter[] marks = new MeshFilter[3]; SpriteRenderer ring; Light fire;
     MaterialPropertyBlock block, tint; float size, own, t, spin, wake, dead = -1f, after, hurt, hp = -1f, walked, side = 1f; int drawn = -1; Vector3 was; LuminarChapelEncounter.Doing last; readonly float[] cur = new float[11];
 
     public static LuminarGuardianBody Make(LuminarChapelEncounter w, string id, float tall)
@@ -60,14 +60,17 @@ public sealed class LuminarGuardianBody : MonoBehaviour
     {
         if (ball == null) ball = new LuminarHuntArt.Shape().Ball(0xffffff, Vector3.zero, Vector3.one, default, 0f, 10, 7).Mesh("Guardian ball");
         block = new MaterialPropertyBlock(); tint = new MaterialPropertyBlock(); art = new GameObject("Sculpt").transform; art.SetParent(transform, false); art.localScale = Vector3.one * size; Vector3 Of(string n) => form.parts.Find(p => p.name == n).at;
-        foreach (var p in form.parts) { var g = new GameObject(p.name).transform; g.SetParent(p.name == "body" ? art : by["body"], false); g.localPosition = p.at; by[p.name] = g; skins.Add(LuminarHuntArt.Put("Hide", g, p.mesh, Skin).GetComponent<MeshRenderer>()); }
+        foreach (var p in form.parts) { var g = new GameObject(p.name).transform; g.SetParent(p.name == "body" ? art : by["body"], false); g.localPosition = p.at; by[p.name] = g; skins.Add(LuminarHuntArt.Put("Hide", g, p.mesh, form.art != null ? form.art.skin : Skin).GetComponent<MeshRenderer>()); }
         foreach (var (p, r, c) in form.eyes) { var col = new Color((c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f); var e = LuminarHuntArt.Put("Eye", by["hd"], ball, LuminarFx.Glow(col)).transform; e.localPosition = p - Of("hd") + Vector3.forward * (r * 0.3f); e.localScale = new Vector3(r * 0.8f, r * 0.62f, r * 0.6f); Soft("Eye glow", by["hd"], p - Of("hd") + Vector3.forward * (r * 1.2f), r * 7f, new Color(col.r, col.g, col.b, 0.35f)); }
-        foreach (int i in new[] { 0, 1 }) { float s = i == 0 ? 1f : -1f; var g = new GameObject("Wing").transform; g.SetParent(by["body"], false); g.localPosition = new Vector3(s * 0.16f, 1.3f, -0.1f); skins.Add(LuminarHuntArt.Put("Hide", g, Wing, Skin).GetComponent<MeshRenderer>()); g.localScale = new Vector3(s * 1.1f, 1.1f, 1.1f); wings[i] = g; }
+        if (form.art != null && form.art.wing != null) { var a = form.art.wing; for (int i = 0; i < 2; i++) { float s = i == 0 ? 1f : -1f; var g = new GameObject("Wing").transform; g.SetParent(by["body"], false); g.localPosition = new Vector3(-s * a.at.x, a.at.y, a.at.z); g.localScale = new Vector3(-s, 1f, 1f); skins.Add(LuminarHuntArt.Put("Hide", g, a.mesh, form.art.wingSkin).GetComponent<MeshRenderer>()); wings[i] = g; } }   // (drawn as his left)
+        else foreach (int i in new[] { 0, 1 }) { float s = i == 0 ? 1f : -1f; var g = new GameObject("Wing").transform; g.SetParent(by["body"], false); g.localPosition = new Vector3(s * 0.16f, 1.3f, -0.1f); skins.Add(LuminarHuntArt.Put("Hide", g, Wing, Skin).GetComponent<MeshRenderer>()); g.localScale = new Vector3(s * 1.1f, 1.1f, 1.1f); wings[i] = g; }
         for (int i = 0; i < 9; i++) fires.Add(Soft("Violet fire", by["hd"], new Vector3(0, 1.72f, 0.02f) - Of("hd"), 0.2f, new Color(0.42f, 0.17f, 1f, 0.7f)).transform);   // its crown
+        if (form.art != null) for (int i = 0; i < 2; i++) { var tx = Resources.Load<Texture2D>(i == 0 ? "Demons/crown_back" : "Demons/crown_front"); if (tx == null) continue; var g = new GameObject("Crown of fire"); g.transform.SetParent(by["hd"], false); var r = g.AddComponent<SpriteRenderer>(); r.sprite = Sprite.Create(tx, new Rect(0, 0, tx.width, tx.height), new Vector2(0.5f, 0.32f), tx.width); crown[i] = r; }   // (the artist's: its far side behind the horns, its near side before them)
         fire = new GameObject("Its fire").AddComponent<Light>(); fire.transform.SetParent(by["hd"], false); fire.transform.localPosition = new Vector3(0, 0.5f, 0.4f); fire.type = LightType.Point; fire.range = 7f; fire.intensity = 2f; fire.color = new Color(0.62f, 0.42f, 1f); fire.shadows = LightShadows.None;
         ground = new GameObject("Guardian's ground").transform; for (int i = 0; i < 3; i++) { var g = new GameObject("Paint"); g.transform.SetParent(ground, false); g.transform.localPosition = Vector3.up * (0.05f + i * 0.006f); marks[i] = g.AddComponent<MeshFilter>(); var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = Glow; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.sortingOrder = i; r.enabled = false; paint[i] = r; }
         var k = new GameObject("Its mark"); k.transform.SetParent(ground, false); ring = k.AddComponent<SpriteRenderer>(); ring.sprite = LuminarDemon.Ring; ring.enabled = false; was = guard.position;
     }
+    static readonly Vector3 CrownAt = new Vector3(0f, 0.45f, -0.02f);   // from the joint of its head: round the horns
     void OnEnable() { wake = 0f; }
     void OnDisable() { if (ground != null) ground.gameObject.SetActive(false); }
     void OnDestroy() { if (ground != null) Destroy(ground.gameObject); foreach (var f in marks) if (f != null && f.sharedMesh != null) Destroy(f.sharedMesh); }
@@ -92,7 +95,8 @@ public sealed class LuminarGuardianBody : MonoBehaviour
         float up = gone ? Mathf.Clamp01(1.25f - dead / 1.9f) : Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(wake / 0.9f)); art.localScale = Vector3.one * (size * Mathf.Max(0.001f, up)); Pose(dt, now, gone);
         float fl = hurt > 0.18f ? now == LuminarChapelEncounter.Doing.Reels ? 0.5f : 0.28f : 0f, hot = !gone && W.Phase > 2 ? 0.06f + 0.04f * Mathf.Sin(t * 7f) : 0f, red = now == LuminarChapelEncounter.Doing.Winds && W.BlowRed ? 0.14f * W.Through : 0f; block.SetColor(Emission, new Color(fl + hot + red, fl, fl + hot * 1.4f)); foreach (var r in skins) r.SetPropertyBlock(block);
         for (int i = 0; i < fires.Count; i++) { float u = (t * 1.6f + i * 0.37f) % 1f, a = i / (float)fires.Count * Mathf.PI * 2f, s = 0.2f * (1.4f - u) * 1.15f; fires[i].localPosition = new Vector3(Mathf.Cos(a) * 0.2f * (1f - u * 0.6f), 0.32f + u * 0.40f, 0.04f + Mathf.Sin(a) * 0.12f * (1f - u * 0.6f)); fires[i].localScale = new Vector3(s, s * 1.5f, 1f); var r = fires[i].GetComponent<SpriteRenderer>(); var c = i % 3 == 0 ? new Color(1f, 0.85f, 0.66f) : new Color(0.45f, 0.2f, 1f); c.a = 0.75f * (1f - u) * up; r.color = c; }
-        var cam = Camera.main; if (cam != null) foreach (var s in art.GetComponentsInChildren<SpriteRenderer>()) s.transform.rotation = cam.transform.rotation; fire.intensity = 2f * up * (now == LuminarChapelEncounter.Doing.Reels ? 0.4f : 1f);
+        var cam = Camera.main; if (cam != null) foreach (var s in art.GetComponentsInChildren<SpriteRenderer>()) s.transform.rotation = cam.transform.rotation; if (cam != null) for (int i = 0; i < 2; i++) if (crown[i] != null) { var c = crown[i].transform; float big = 0.52f, lick = 1f + 0.07f * Mathf.Sin(t * 9f + i * 1.7f) + 0.05f * Mathf.Sin(t * 14.3f); Vector3 near = cam.transform.forward; near.y = 0f; near.Normalize(); c.position = by["hd"].TransformPoint(CrownAt) + near * ((i == 0 ? 0.15f : -0.15f) * art.lossyScale.x); c.localScale = new Vector3((Mathf.FloorToInt(t * 6f) % 2 == 1 ? -big : big) * (1f + 0.02f * Mathf.Sin(t * 11f)), big * lick, 1f); crown[i].color = new Color(1f, 1f, 1f, up * (0.88f + 0.12f * Mathf.Sin(t * 17f + i))); }
+        fire.intensity = 2f * up * (now == LuminarChapelEncounter.Doing.Reels ? 0.4f : 1f);
         if (gone) return; if (!ground.gameObject.activeSelf) ground.gameObject.SetActive(true); Vector3 at = guard.position;
         ring.enabled = true; ring.transform.SetPositionAndRotation(at + Vector3.up * 0.04f, Quaternion.Euler(90f, t * 28f, 0f)); ring.transform.localScale = Vector3.one * 1.3f; ring.color = now == LuminarChapelEncounter.Doing.Reels || now == LuminarChapelEncounter.Doing.Rests ? new Color(1f, 0.85f, 0.38f, 0.75f) : new Color(0.54f, 0.29f, 0.85f, 0.5f);
         // the ground its blow will take
