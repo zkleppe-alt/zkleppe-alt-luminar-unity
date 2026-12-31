@@ -287,7 +287,8 @@ public static partial class LuminarSceneBuilder
         PeopleData d = People();
         if (d == null) return null;
         var rnd = new System.Random(seed >= 0 ? seed : (name ?? look ?? "").GetHashCode() & 0x7fffffff);
-        FolkLook L = LookFor(look, name, rnd);
+        FolkLook L = LookFor(look, name, rnd); bool art = WearPainted(look, name, rnd, out string artBody, out Mesh artMesh, out Material artMat, out float artScale);
+        if (art) L = new FolkLook { body = artBody, parts = new[] { "Painted" }, scale = artScale };   // (the artist's own painting of him: LuminarSceneBuilder.Painted.cs)
         var sk = d.skel[L.body];
 
         var root = new GameObject(string.IsNullOrEmpty(name) ? $"Folk ({look})" : name);
@@ -333,14 +334,14 @@ public static partial class LuminarSceneBuilder
 
         foreach (string part in L.parts)
         {
-            if (!d.meshes.TryGetValue($"{L.body}/{part}", out PMesh m)) continue;
+            PMesh m; if (art) m = new PMesh { name = part, kind = "skinned", mesh = artMesh }; else if (!d.meshes.TryGetValue($"{L.body}/{part}", out m)) continue;
             if (m.kind == "skinned")
             {
                 var go = new GameObject(part);
                 go.transform.SetParent(root.transform, false);
                 var smr = go.AddComponent<SkinnedMeshRenderer>();
                 smr.sharedMesh = m.mesh; smr.bones = bones; smr.rootBone = bones[0];
-                smr.sharedMaterial = Slot(m);
+                smr.sharedMaterial = art ? artMat : Slot(m);
                 Bounds b = m.mesh.bounds; b.Expand(0.8f); smr.localBounds = b;   // room for a swing or a roll
             }
             else
@@ -446,12 +447,12 @@ public static partial class LuminarSceneBuilder
         var kinds = new (string look, string name)[] {
             ("peasant", "A villager"), ("peasantF", "A villager"), ("peasant", "Uncle Barnabas"), ("peasantF", "Martha"),
             ("elder", "Old Jethro"), ("elder", "Grandmother Lois"), ("child", "Pip"), ("child", "Ellie"),
-            ("soldier", "Caleb the watchman"), ("brother", "Brother Silas"), ("peasantF", "Hester the beekeeper"), ("peasant", "Amos the Shepherd") };
+            ("soldier", "Caleb the watchman"), ("brother", "Brother Silas"), ("peasantF", "Bess the innkeeper"), ("peasant", "The innkeeper"), ("peasant", "Joel the carpenter"), ("peasant", "Jethro the trader"), ("soldier", "General Miriam") };
         for (int i = 0; i < kinds.Length; i++)
         {
             var spot = new GameObject($"Spot {i}").transform;
             spot.SetParent(row, false);
-            spot.localPosition = new Vector3(-13.2f + i * 2.4f, 0, 0);
+            spot.localPosition = new Vector3(-(kinds.Length - 1) * 1.1f + i * 2.2f, 0, 0);
             spot.localRotation = Quaternion.Euler(0, 180, 0);   // facing the camera
             MakeFolk(kinds[i].look, kinds[i].name, spot, i * 7 + 3);
         }
