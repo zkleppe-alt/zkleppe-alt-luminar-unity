@@ -4,6 +4,7 @@ public static class Show {
   static readonly System.Globalization.CultureInfo ci=System.Globalization.CultureInfo.InvariantCulture; static string N(float v)=>v.ToString("0.###",ci);
   static void Main(string[] a){ var B=typeof(LuminarForgeRules).Assembly.GetTypes().First(t=>t.Name=="LuminarSceneBuilder"); var F=BindingFlags.Static|BindingFlags.NonPublic|BindingFlags.Public;
     Audit.Land(B,"Assets/Luminar/World"); var terrain=new GameObject("T").AddComponent<Terrain>(); try{ B.GetMethods(F).First(x=>x.Name=="BuildVillages").Invoke(null,new object[]{terrain,8,null,new List<LuminarUsePoint>()}); }catch(Exception e){ Console.WriteLine((e.InnerException??e).ToString()); }
+    GameObject.all.RemoveAll(g=>g.dead);
     var root=GameObject.all.First(g=>g.name.StartsWith("Hearthvale (village)")).transform; var c9=System.Text.Json.JsonDocument.Parse(File.ReadAllText("Assets/Luminar/World/Villages/hearthvale.json")).RootElement.GetProperty("centre"); var mid=new Vector3(c9[0].GetSingle(),c9[1].GetSingle(),c9[2].GetSingle()); /* (its own middle, whichever town was built last) */
     var paint=new SortedDictionary<string,(List<Vector3> v,List<Vector3> n,List<Vector2> u,List<int> t)>(); var doors=new List<string>(); var walls=new List<string>(); var lost=new SortedDictionary<string,int>();
     (List<Vector3> v,List<Vector3> n,List<Vector2> u,List<int> t) Of(string k){ if(!paint.TryGetValue(k,out var p)) paint[k]=p=(new List<Vector3>(),new List<Vector3>(),new List<Vector2>(),new List<int>()); return p; }

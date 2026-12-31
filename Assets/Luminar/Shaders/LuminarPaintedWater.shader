@@ -46,7 +46,7 @@ Shader "Luminar/Painted Water"
                 float2 q = float2(0.82 * at.x - 0.57 * at.y, 0.57 * at.x + 0.82 * at.y) * 0.61 + 0.37;
                 float3 a = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, at + run * d * (_Flow > 0.5 ? 3.0 : 1.0)).rgb, b = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, q - run.yx * d * 0.7).rgb, plain = SAMPLE_TEXTURE2D_LOD(_MainTex, sampler_MainTex, at, 9).rgb;
                 float3 paint = max(a, b) * 0.5 + (a + b) * 0.25; float far = distance(i.positionWS, _WorldSpaceCameraPos); paint = lerp(paint, plain, smoothstep(45, 190, far) * 0.92);
-                float bank = _Flow > 0.5 ? smoothstep(0.80, 0.97, abs(i.uv.z * 2 - 1) + (dot(a, float3(0.3, 0.6, 0.1)) - 0.5) * 0.25) * (1 - smoothstep(60, 160, far)) : 0; paint = lerp(paint, float3(0.90, 0.97, 0.95), bank * 0.6);
+                float bank = _Flow > 0.5 ? smoothstep(0.88, 0.99, abs(i.uv.z * 2 - 1) + (dot(a, float3(0.3, 0.6, 0.1)) - 0.5) * 0.25) * (1 - smoothstep(60, 160, far)) : 0; paint = lerp(paint, float3(0.90, 0.97, 0.95), bank * 0.4);
                 float3 n = float3(0, 1, 0), v = GetWorldSpaceNormalizeViewDir(i.positionWS); Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
                 float3 light = SampleSH(n) + sun.color * saturate(sun.direction.y * 0.75 + 0.2) * lerp(0.55, 1, sun.shadowAttenuation); float fr = pow(1 - saturate(v.y), 4);
                 float3 col = paint * _BaseColor.rgb * light; col = lerp(col, _Sky.rgb * saturate(light), fr * 0.55);

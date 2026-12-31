@@ -12,8 +12,24 @@ for f, ch in (('land0', (g('Road dirt'), g('Fell grass', 'Marsh'), g('Iron rock'
     Image.fromarray((np.stack(ch, 2)[::-1] * 255 + 0.5).astype(np.uint8)).save(O + f'art/{f}.png')
 for t in ('road_dirt', 'fell_grass', 'iron_rock', 'rock', 'desert_sand', 'dry_scrub', 'forest_floor'):
     im = Image.open(R + f'/Assets/Luminar/Art/Ground/{t}.jpg').convert('RGB'); im.resize((512, 512), Image.LANCZOS).save(O + f'art/{t}.jpg', quality=88)
+import gzip
+H = np.frombuffer(gzip.open(W + 'heights.r16.gz').read(), '<u2').reshape(w['heightRes'], -1) / 65535 * w['size'][1]
+def ground(x, z):
+    m = w['heightRes'] - 1; u, v = min(max(x / w['size'][0] * m, 0), m - 1e-6), min(max(z / w['size'][2] * m, 0), m - 1e-6); i, j = int(u), int(v); u -= i; v -= j
+    return (H[j, i] * (1 - u) + H[j, i + 1] * u) * (1 - v) + (H[j + 1, i] * (1 - u) + H[j + 1, i + 1] * u) * v
+def reach(p):   # each side of the water reaches out to where the bank comes up out of it (LuminarSceneBuilder.World.cs: RiverMesh)
+    q = [a + (b - a) * k / n for a, b in zip(p[:-1], p[1:]) for n in [max(1, int(np.ceil(np.hypot(b[0] - a[0], b[2] - a[2]) / 2.5)))] for k in range(n)] + [p[-1]]; out = []
+    for i, c in enumerate(q):
+        d = q[min(i + 1, len(q) - 1)] - q[max(i - 1, 0)]; d = d[[0, 2]] / (np.hypot(d[0], d[2]) + 1e-9); e = []
+        for s in (-1, 1): o = next((o for o in np.arange(c[3] / 2, c[3] + 5, .1) if ground(c[0] + s * d[1] * o, c[2] - s * d[0] * o) > c[1] + .01), None); e.append(0 if o is None else max(0, o + .35 - c[3]))
+        out.append(e)
+    for r in (range(1, len(q)), range(len(q) - 2, -1, -1)):
+        for i in r:
+            j = i - 1 if r.step > 0 else i + 1
+            for s in (0, 1): out[i][s] = min(out[i][s], out[j][s] + .9)
+    return [[round(float(c[0] - cx), 2), round(float(c[1] - cy), 2), round(float(c[2] - cz), 2), round(float(c[3] + e[0]), 2), round(float(c[3] + e[1]), 2)] for c, e in zip(q, out)]
 riv = []
 for r in w['rivers']:
     p = np.array(r['points']).reshape(-1, 4); near = (abs(p[:, 0] - cx) < REACH) & (abs(p[:, 2] - cz) < REACH)
-    if near.sum() > 1: riv.append({'name': r['name'], 'p': [[round(float(q[0] - cx), 2), round(float(q[1] - cy), 2), round(float(q[2] - cz), 2), float(q[3])] for q, k in zip(p, near) if k]})
+    if near.sum() > 1: riv.append({'name': r['name'], 'p': reach(p[near])})
 json.dump({'box': [i0 * sx - cx, j0 * sz - cz, i1 * sx - cx, j1 * sz - cz], 'sea': w['seaLevel'] - cy, 'rivers': riv}, open(O + 'rivers.json', 'w'))

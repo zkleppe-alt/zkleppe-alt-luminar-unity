@@ -16,7 +16,8 @@ public static partial class LuminarSceneBuilder
     const string WorldDir = Root + "/World";
 
     [Serializable] class WorldMeta
-    {
+    { public WorldRun[] roads;   // (x and z, turn about)
+       
         public float[] size; public int heightRes; public int alphaRes; public float seaLevel; public int splats;
         public WorldLayer[] layers; public WorldVillage[] villages; public WorldLandmark[] landmarks; public WorldRiver[] rivers; public WorldLake[] lakes; public WorldBridge[] bridges; public WorldStairs[] stairs; public WorldPeakTrail peakTrail; public WorldLift lift;
     }
@@ -77,7 +78,7 @@ public static partial class LuminarSceneBuilder
             }
 
             EditorUtility.DisplayProgressBar("Luminar world", "Water", 0.8f);
-            BuildWater(meta);
+            BuildWater(meta, terrain);
             EditorUtility.DisplayProgressBar("Luminar world", "Village plots", 0.9f);
             Transform[] villagePlots = VillagePlots(meta, terrain);
             Bridges(meta);
@@ -327,7 +328,7 @@ public static partial class LuminarSceneBuilder
         m.shader = shader; m.SetTexture("_MainTex", tex); m.SetColor("_BaseColor", tint); m.SetFloat("_Tile", tile); m.SetFloat("_Drift", drift); m.SetFloat("_Flow", river ? 1f : 0f); EditorUtility.SetDirty(m); return m;
     }
 
-    static void BuildWater(WorldMeta meta)
+    static void BuildWater(WorldMeta meta, Terrain terrain)
     {
         Transform root = new GameObject("Water").transform;
         Material sea = PaintedWater("Painted Sea", new Color(0.80f, 0.90f, 1.0f), 16f, 0.5f, false) ?? WaterMat("Look Sea", new Color(0.17f, 0.43f, 0.54f));
@@ -361,7 +362,7 @@ public static partial class LuminarSceneBuilder
         {
             var go = new GameObject(river.name);
             go.transform.SetParent(root, false);
-            go.AddComponent<MeshFilter>().sharedMesh = RiverMesh(river);
+            go.AddComponent<MeshFilter>().sharedMesh = RiverMesh(river, terrain);
             go.AddComponent<MeshRenderer>().sharedMaterial = running;
             var rw = go.AddComponent<LuminarWaterBody>(); rw.kind = LuminarWaterBody.Kind.River; rw.ribbon = river.points;
         }
@@ -374,11 +375,20 @@ public static partial class LuminarSceneBuilder
         return m;
     }
 
+    // how far to one side the ground comes up out of the water, if it does so by a few metres past the ribbon's edge (otherwise -1)
+    static float Shore(Terrain terrain, Vector3 c, Vector3 side, float w) { for (float o = w * 0.5f; o <= w + 5f; o += 0.1f) if (GroundAt(terrain, c + side * o) > c.y + 0.01f) return o; return -1f; }
+
     // A flat ribbon along the river at its water height, saved as a mesh asset so the scene keeps it.
-    static Mesh RiverMesh(WorldRiver river)
+    // Its sides reach out to where the bank comes up out of it (the ribbon itself, that he swims in, keeps to the deeper middle).
+    static Mesh RiverMesh(WorldRiver river, Terrain terrain)
     {
-        float[] p = river.points;
-        int count = p.Length / 4;
+        var fine = new List<float>(); float[] whole = river.points; for (int i = 0; i + 7 < whole.Length; i += 4) { int steps = Mathf.Max(1, Mathf.CeilToInt(new Vector2(whole[i + 4] - whole[i], whole[i + 6] - whole[i + 2]).magnitude / 2.5f)); for (int k = 0; k < steps; k++) for (int c = 0; c < 4; c++) fine.Add(Mathf.Lerp(whole[i + c], whole[i + 4 + c], k / (float)steps)); }
+        for (int c = 0; c < 4; c++) fine.Add(whole[whole.Length - 4 + c]); float[] p = fine.ToArray(); int count = p.Length / 4;
+        var reach = new float[2, count]; for (int e = 0; e < 2; e++)
+        {
+            for (int i = 0; i < count; i++) { int a = Mathf.Max(0, i - 1), b = Mathf.Min(count - 1, i + 1); Vector3 along9 = new Vector3(p[b * 4] - p[a * 4], 0, p[b * 4 + 2] - p[a * 4 + 2]).normalized; float w = p[i * 4 + 3], s = Shore(terrain, new Vector3(p[i * 4], p[i * 4 + 1], p[i * 4 + 2]), new Vector3(along9.z, 0, -along9.x) * (e == 0 ? -1f : 1f), w); reach[e, i] = s < 0 ? 0f : Mathf.Max(0f, s + 0.35f - w); }
+            for (int i = 1; i < count; i++) reach[e, i] = Mathf.Min(reach[e, i], reach[e, i - 1] + 0.9f); for (int i = count - 2; i >= 0; i--) reach[e, i] = Mathf.Min(reach[e, i], reach[e, i + 1] + 0.9f);   // no sudden corners where a bank begins
+        }
         var verts = new Vector3[count * 2]; var uv = new Vector2[count * 2]; var uv2 = new Vector2[count * 2]; float along = 0f;   // uv: metres across and along; uv2: bank to bank
         var tris = new int[(count - 1) * 6];
         for (int i = 0; i < count; i++)
@@ -386,10 +396,10 @@ public static partial class LuminarSceneBuilder
             Vector3 at = new Vector3(p[i * 4], p[i * 4 + 1], p[i * 4 + 2]);
             int a = Mathf.Max(0, i - 1), b = Mathf.Min(count - 1, i + 1);
             Vector3 dir = new Vector3(p[b * 4] - p[a * 4], 0, p[b * 4 + 2] - p[a * 4 + 2]).normalized;
-            Vector3 side = new Vector3(dir.z, 0, -dir.x) * p[i * 4 + 3];   // to the right of the flow
-            verts[i * 2] = at - side;
-            verts[i * 2 + 1] = at + side; if (i > 0) along += Vector3.Distance(at, new Vector3(p[i * 4 - 4], p[i * 4 - 3], p[i * 4 - 2])); float w9 = p[i * 4 + 3];
-            uv[i * 2] = new Vector2(-w9, along); uv[i * 2 + 1] = new Vector2(w9, along); uv2[i * 2 + 1] = new Vector2(1f, 0f);
+            Vector3 side = new Vector3(dir.z, 0, -dir.x);   // to the right of the flow
+            float w9 = p[i * 4 + 3] + reach[0, i], w8 = p[i * 4 + 3] + reach[1, i]; verts[i * 2] = at - side * w9;
+            verts[i * 2 + 1] = at + side * w8; if (i > 0) along += Vector3.Distance(at, new Vector3(p[i * 4 - 4], p[i * 4 - 3], p[i * 4 - 2]));
+            uv[i * 2] = new Vector2(-w9, along); uv[i * 2 + 1] = new Vector2(w8, along); uv2[i * 2 + 1] = new Vector2(1f, 0f);
         }
         for (int i = 0; i < count - 1; i++)
         {

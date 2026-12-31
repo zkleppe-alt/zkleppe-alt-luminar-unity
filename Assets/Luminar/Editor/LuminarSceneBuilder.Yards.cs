@@ -60,6 +60,17 @@ public static partial class LuminarSceneBuilder
         Quaternion q = Quaternion.Euler(0, yaw, 0); foreach (var (x, z, d, h) in new[] { (0.05f, 0f, 0.62f, 0.56f), (-0.36f, 0.14f, 0.46f, 0.36f), (0.40f, 0.18f, 0.34f, 0.26f) }) { Vector3 c = foot + q * new Vector3(x * w, h * w * 0.34f, z * w); Quaternion t = q * Quaternion.Euler(x * 30, x * 200, 8); Puff(br, "rockface", c, new Vector3(d * w, h * w, d * w * 0.82f), t, 2.5f, 1.5f * w * d); Puff(br, "turf", c + Vector3.up * (h * w * 0.13f), new Vector3(d * w * 0.72f, h * w * 0.80f, d * w * 0.58f), t, 2.3f, 0.9f); }
     }
 
+    // one of his river stones made round: his picture lies on it before and behind, and its foot is in the ground
+    static void Boulder(Brush br, string what, Vector3 foot, float w, float yaw)
+    {
+        Thing t = Its(what); float h = w / t.aspect; Quaternion q = Quaternion.Euler(0, yaw, 0); const int A = 9, R = 6; foreach (int s in new[] { 1, -1 })
+        {
+            var p = new Vector3[A * R]; var n = new Vector3[A * R]; var uv = new Vector2[A * R]; for (int j = 0; j < R; j++) for (int i = 0; i < A; i++)
+                { float a = Mathf.PI * i / (A - 1), b = Mathf.Lerp(-0.42f, Mathf.PI / 2, j / (R - 1f)), x = Mathf.Cos(b) * Mathf.Cos(a), y = Mathf.Sin(b), z = Mathf.Cos(b) * Mathf.Sin(a) * s; p[j * A + i] = foot + q * new Vector3(x * w / 2, (y + 0.25f) / 1.25f * h, z * w * 0.42f); n[j * A + i] = q * new Vector3(x, y * 1.2f + 0.2f, z).normalized; uv[j * A + i] = t.At(0.5f + 0.45f * x, 0.06f + 0.89f * Mathf.Clamp01((y + 0.41f) / 1.41f)); }
+            br.Round(t.sheet, p, n, uv, A);
+        }
+    }
+
     // ---------- the yards and the village's own buildings ----------
     static bool PaintYard(Brush br, Transform root, Transform k, string nm, string mat, Vector3 c0, Vector3 s, Quaternion q, HashSet<string> once, float W, float D)
     {
@@ -364,7 +375,7 @@ public static partial class LuminarSceneBuilder
     {
         var meta = JsonUtility.FromJson<WorldMeta>(File.ReadAllText($"{WorldDir}/world.json")); var patches = new Dictionary<(int, int), Brush>(); var home = new GameObject("Wild Growth").transform; home.SetParent(village, false); uint seed = 9001; float Rnd() { seed = seed * 1664525u + 1013904223u; return (seed >> 8) / 16777216f; } const float cell = 16f, reach = 112f;
         Vector3 mid = Centre(0, 0); Brush At(Vector3 p, out Vector3 o) { var k = (Mathf.FloorToInt(p.x / cell), Mathf.FloorToInt(p.z / cell)); if (!patches.TryGetValue(k, out var b)) patches[k] = b = new Brush(); o = new Vector3((k.Item1 + 0.5f) * cell, mid.y, (k.Item2 + 0.5f) * cell); return b; }
-        var water = new List<(Vector3 a, Vector3 b, float w)>(); if (meta.rivers != null) foreach (var r in meta.rivers) for (int i = 0; i + 7 < r.points.Length; i += 4) { var a = new Vector3(r.points[i], r.points[i + 1], r.points[i + 2]); var b = new Vector3(r.points[i + 4], r.points[i + 5], r.points[i + 6]); if (Off(a, mid) < reach + 40 || Off(b, mid) < reach + 40) water.Add((a, b, (r.points[i + 3] + r.points[i + 7]) / 2)); }
+        var water = new List<(Vector3 a, Vector3 b, float w, int of)>(); if (meta.rivers != null) for (int q9 = 0; q9 < meta.rivers.Length; q9++) for (int i = 0; i + 7 < meta.rivers[q9].points.Length; i += 4) { var r = meta.rivers[q9]; var a = new Vector3(r.points[i], r.points[i + 1], r.points[i + 2]); var b = new Vector3(r.points[i + 4], r.points[i + 5], r.points[i + 6]); if (Off(a, mid) < reach + 40 || Off(b, mid) < reach + 40) water.Add((a, b, (r.points[i + 3] + r.points[i + 7]) / 2, q9)); }
         float Off(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude; float Seg(Vector3 p, Vector3 a, Vector3 b) { Vector2 q = new Vector2(p.x - a.x, p.z - a.z), d = new Vector2(b.x - a.x, b.z - a.z); float u = d.sqrMagnitude < 1e-6f ? 0 : Mathf.Clamp01(Vector2.Dot(q, d) / d.sqrMagnitude); return (q - d * u).magnitude; }
         float ToWater(Vector3 p) { float m = 999; foreach (var s in water) m = Mathf.Min(m, Seg(p, s.a, s.b) - s.w); return m; }
         float ToLane(Vector3 p) { float m = 999; if (lay.lanes != null) foreach (var l in lay.lanes) for (int i = 0; i + 3 < l.points.Length; i += 2) m = Mathf.Min(m, Seg(p, Centre(l.points[i], l.points[i + 1]), Centre(l.points[i + 2], l.points[i + 3]))); return m; }
@@ -377,21 +388,76 @@ public static partial class LuminarSceneBuilder
         {
             Vector3 d = s.b - s.a; d.y = 0; float L = d.magnitude; if (L < 0.1f) continue; d /= L; Vector3 side = new Vector3(d.z, 0, -d.x); for (float t = 0; t < L; t += 2.3f) foreach (int e in new[] { -1, 1 })
                 {
-                    float dice = Rnd(); Vector3 c = s.a + d * (t + Rnd() * 1.6f); float wy = Mathf.Lerp(s.a.y, s.b.y, t / L); if (Off(c, mid) > reach) continue; Vector3 bank = c + side * (e * (s.w + 0.1f + Rnd() * 0.7f)); if (ToHouse(bank) < 2.6f || ToLane(bank) < 2.4f || ToWater(bank) < -0.6f) continue; float g = GroundAt(terrain, bank); bool real = Mathf.Abs(g - wy) < 9f;
-                    if (dice < 0.34f) for (int i = 0; i < 2; i++) { Vector3 p = bank + d * (i * 0.8f - 0.4f) + side * (-e * i * 0.3f); Put("reeds", p, 1.35f + Rnd() * 0.5f, 0.12f); }
-                    else if (dice < 0.50f) { bank.y = g - 0.18f; var br = At(bank, out var o); float w = 1.1f + Rnd() * 0.9f; Rocks(br, bank - o, w, Rnd() * 360); }
-                    else if (dice < 0.62f && real) { Vector3 p = c + side * (e * (s.w * (0.55f + Rnd() * 0.28f))); p.y = wy + 0.035f; var br = At(p, out var o); float w = 1.5f + Rnd() * 0.8f; Laid(br, "lily-pads", p - o, Quaternion.Euler(0, Rnd() * 360, 0), w, w * 0.72f); }
-                    else if (dice < 0.74f) Put("tall-grass", bank + side * (e * 0.7f), 0.8f + Rnd() * 0.4f);
+                    float dice = Rnd(); Vector3 c = s.a + d * (t + Rnd() * 1.6f); float wy = Mathf.Lerp(s.a.y, s.b.y, t / L); if (Off(c, mid) > reach) continue; float shore = Shore(terrain, new Vector3(c.x, wy, c.z), side * e, s.w); if (shore < 0) shore = s.w + 0.4f; Vector3 bank = c + side * (e * (shore - 0.55f + Rnd() * 0.7f)); if (ToHouse(bank) < 2.6f || ToLane(bank) < 2.4f || ToWater(bank) < -0.6f) continue; float g = GroundAt(terrain, bank); bool real = Mathf.Abs(g - wy) < 9f;
+                    if (dice < 0.34f) for (int i = 0; i < 2; i++) { Vector3 p = bank + d * (i * 0.8f - 0.4f) + side * (-e * i * 0.3f); Put(Rnd() < 0.5f ? "cattails" : "reeds", p, 1.35f + Rnd() * 0.5f, 0.12f); }
+                    else if (dice < 0.50f) { bank.y = g - 0.18f; var br = At(bank, out var o); float w = 1.1f + Rnd() * 0.9f; if (dice < 0.39f) Rocks(br, bank - o, w, Rnd() * 360); else for (int i = 0; i < 2; i++) { Vector3 p = bank + d * (i * 0.95f) + side * (e * i * 0.25f); p.y = GroundAt(terrain, p) - 0.05f; Boulder(br, "river-stone-" + (1 + (int)(Rnd() * 2.99f)), p - o, 0.55f + Rnd() * 0.55f, Rnd() * 360); } }
+                    else if (dice < 0.62f && real) { Vector3 p = c + side * (e * (s.w * (0.55f + Rnd() * 0.28f))); p.y = wy + 0.035f; var br = At(p, out var o); float w = 1.5f + Rnd() * 0.8f; if (Rnd() < 0.5f) Laid(br, "lily-pads", p - o, Quaternion.Euler(0, Rnd() * 360, 0), w, w * 0.72f); else for (int i = 0; i < 4; i++) { float a = i * 1.7f + Rnd(), k = 0.55f + Rnd() * 0.4f; Laid(br, "lily-pad", p - o + new Vector3(Mathf.Cos(a), 0.004f * i, Mathf.Sin(a)) * (i * 0.26f + 0.1f), Quaternion.Euler(0, Rnd() * 360, 0), k, k * 0.86f); } }
+                    else if (dice < 0.80f) Put(Rnd() < 0.4f ? "tall-grass" : "grass-tuft-2", bank + side * (e * 1.5f), 0.8f + Rnd() * 0.4f);
                 }
         }
         // the meadow: clumps of flowers, long grass between
-        for (int i = 0; i < 150; i++) { float a = Rnd() * Mathf.PI * 2, r = 14 + Mathf.Sqrt(Rnd()) * (reach - 18); Vector3 c = mid + new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r); bool bloom = Rnd() < 0.55f; int n = bloom ? 3 : 2; for (int j = 0; j < n; j++) { Vector3 p = c + new Vector3(Rnd() - 0.5f, 0, Rnd() - 0.5f) * 3.4f; if (ToHouse(p) < 2.2f || ToLane(p) < 2.0f || ToWater(p) < 1.2f || ToPale(p) < 1.6f) continue; Put(bloom ? "wildflowers" : "tall-grass", p, bloom ? 0.42f + Rnd() * 0.22f : 0.6f + Rnd() * 0.35f); } }
+        for (int i = 0; i < 150; i++) { float a = Rnd() * Mathf.PI * 2, r = 14 + Mathf.Sqrt(Rnd()) * (reach - 18); Vector3 c = mid + new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r); bool bloom = Rnd() < 0.55f; int n = bloom ? 3 : 2; for (int j = 0; j < n; j++) { Vector3 p = c + new Vector3(Rnd() - 0.5f, 0, Rnd() - 0.5f) * 3.4f; if (ToHouse(p) < 2.2f || ToLane(p) < 2.0f || ToWater(p) < 4.4f || ToPale(p) < 1.6f) continue; Put(bloom ? (Rnd() < 0.5f ? "flower-patch" : "wildflowers") : Rnd() < 0.35f ? "tall-grass" : Rnd() < 0.5f ? "grass-tuft-1" : "grass-tuft-2", p, bloom ? 0.42f + Rnd() * 0.22f : 0.6f + Rnd() * 0.35f); } }
+        PaintStrips();
         // his hedge, behind each cottage and down one side, wherever nothing else is
         foreach (var b in lay.buildings) if (b.kind == "cottage")
             {
                 Quaternion q = Quaternion.Euler(0, b.yaw, 0); Vector3 c = Centre(b.x, b.z); const float bay = 1.86f; float w = b.w / 2 + 2.6f, z0 = -b.d / 2 - 3.0f; var run = new List<(Vector3, float)>(); for (float x = -w; x <= w; x += bay) run.Add((new Vector3(x, 0, z0), 180f)); for (float z = z0 + bay; z < b.d / 2 - 2; z += bay) run.Add((new Vector3(-w - bay / 2, 0, z), -90f));
-                foreach (var (l, yaw) in run) { Vector3 p = c + q * l; if (ToHouse(p, b.name) < 2.4f || ToLane(p) < 2.7f || ToWater(p) < 1.5f || ToPale(p) < 2f) continue; p.y = GroundAt(terrain, p) - 0.06f; if (trees.Exists(t9 => Off(t9, p) < 1.5f)) continue; var br = At(p, out var o); Quaternion t = q * Quaternion.Euler(0, yaw, 0); foreach (float z in new[] { -0.24f, 0f, 0.24f }) Plant(br, "hedge", p - o + t * new Vector3(z * 0.6f, z == 0 ? 0.05f : 0, z), t.eulerAngles.y, bay * 1.10f, 1.12f); var g = new GameObject("Hedge"); g.transform.SetParent(home, false); g.transform.SetPositionAndRotation(p + Vector3.up * 0.55f, t); g.transform.localScale = new Vector3(bay, 1.1f, 0.55f); g.AddComponent<BoxCollider>(); g.isStatic = true; }
+                foreach (var (l, yaw) in run) { Vector3 p = c + q * l; if (ToHouse(p, b.name) < 2.4f || ToLane(p) < 2.7f || ToWater(p) < 4f || ToPale(p) < 2f) continue; p.y = GroundAt(terrain, p) - 0.06f; if (trees.Exists(t9 => Off(t9, p) < 1.5f)) continue; var br = At(p, out var o); Quaternion t = q * Quaternion.Euler(0, yaw, 0); foreach (float z in new[] { -0.24f, 0f, 0.24f }) Plant(br, "hedge", p - o + t * new Vector3(z * 0.6f, z == 0 ? 0.05f : 0, z), t.eulerAngles.y, bay * 1.10f, 1.12f); var g = new GameObject("Hedge"); g.transform.SetParent(home, false); g.transform.SetPositionAndRotation(p + Vector3.up * 0.55f, t); g.transform.localScale = new Vector3(bay, 1.1f, 0.55f); g.AddComponent<BoxCollider>(); g.isStatic = true; }
             }
+        // ---- the strips that lie on the ground: the lanes and the grass that hangs over their sides, the river's bank, the foam along it
+        void PaintStrips()
+        {
+            var laid = new Dictionary<(int, int), Brush>(); const float big = 40f;
+            void Piece(string tex, Vector3[] a, Vector3[] b, float[] v, float ua, float ub)
+            {
+                var k = (Mathf.FloorToInt(a[0].x / big), Mathf.FloorToInt(a[0].z / big)); if (!laid.TryGetValue(k, out var br)) laid[k] = br = new Brush(); Vector3 o = new Vector3((k.Item1 + 0.5f) * big, mid.y, (k.Item2 + 0.5f) * big);
+                for (int i = 0; i + 1 < v.Length; i++) br.Quad(tex, a[i] - o, a[i + 1] - o, b[i + 1] - o, b[i] - o, new Vector2(ua, v[i]), new Vector2(ua, v[i + 1]), new Vector2(ub, v[i + 1]), new Vector2(ub, v[i]), Vector3.up);
+            }
+            // a strip along a line: at each step, how far out its near and far sides are (or nothing there)
+            void Strip(string tex, List<Vector3> at, Func<int, Vector3> side, Func<int, float> from, float wide, float v0, float v1, float every, Func<Vector3, float> height)
+            {
+                const int K = 4; Vector3[] had = null; float hadU = 0, run = 0; var v = new float[K]; for (int q = 0; q < K; q++) v[q] = Mathf.Lerp(v0, v1, q / (K - 1f));
+                for (int i = 0; i < at.Count; i++)
+                {
+                    if (i > 0) run += Off(at[i], at[i - 1]); float f = from(i); if (float.IsNaN(f)) { had = null; continue; } Vector3 s = side(i); var row = new Vector3[K]; for (int q = 0; q < K; q++) { Vector3 p = at[i] + s * (f + wide * q / (K - 1f)); p.y = height(p); row[q] = p; }
+                    if (had != null) Piece(tex, had, row, v, hadU, run / every); had = row; hadU = run / every;
+                }
+            }
+            Func<int, Vector3> Across(List<Vector3> at, float e) => i => { Vector3 d = at[Mathf.Min(at.Count - 1, i + 1)] - at[Mathf.Max(0, i - 1)]; d.y = 0; d.Normalize(); return new Vector3(d.z, 0, -d.x) * e; };
+            List<Vector3> Steps(List<Vector3> p, float step) { var o = new List<Vector3>(); for (int i = 0; i + 1 < p.Count; i++) { int n = Mathf.Max(1, Mathf.RoundToInt(Off(p[i], p[i + 1]) / step)); for (int k = 0; k < n; k++) o.Add(Vector3.Lerp(p[i], p[i + 1], k / (float)n)); } o.Add(p[p.Count - 1]); return o; }
+            List<Vector3> Eased(List<Vector3> p) { for (int go = 0; go < 2 && p.Count > 2; go++) { var o = new List<Vector3> { p[0] }; for (int i = 0; i + 1 < p.Count; i++) { if (i > 0) o.Add(Vector3.Lerp(p[i], p[i + 1], 0.25f)); if (i + 2 < p.Count) o.Add(Vector3.Lerp(p[i], p[i + 1], 0.75f)); } o.Add(p[p.Count - 1]); p = o; } return p; }
+            float Lie(Vector3 p) => GroundAt(terrain, p) + 0.02f;
+
+            // the lanes, and the realm's road where it comes through
+            var ways = new List<(List<Vector3> at, float half)>();
+            void Way(float[] pts, float half, bool own) { var p = new List<Vector3>(); for (int i = 0; i + 1 < pts.Length; i += 2) p.Add(own ? Centre(pts[i], pts[i + 1]) : new Vector3(pts[i], mid.y, pts[i + 1])); if (p.Count < 2) return; var fine = Steps(Eased(p), 1f); var part = new List<Vector3>(); foreach (var q in fine) { if (Off(q, mid) < reach + 20) part.Add(q); else { if (part.Count > 1) ways.Add((part, half)); part = new List<Vector3>(); } } if (part.Count > 1) ways.Add((part, half)); }
+            if (meta.roads != null) foreach (var r in meta.roads) Way(r.points, 2.0f, false); if (lay.lanes != null) foreach (var l in lay.lanes) Way(l.points, 1.5f, true);
+            bool OnOther(Vector3 p, int but, float more) { for (int w = 0; w < ways.Count; w++) { if (w == but || Off(ways[w].at[0], p) > 400) continue; foreach (var q in ways[w].at) if (Off(q, p) < ways[w].half + more) return true; } return false; }
+            for (int w = 0; w < ways.Count; w++)
+            {
+                var (at, half) = ways[w]; var side = Across(at, 1); int me = w; bool Bare(Vector3 p) => ToHouse(p) < 0.25f || ToWater(p) < 3.4f;
+                Strip("lane", at, side, i => Bare(at[i]) ? float.NaN : -half - 0.1f, half * 2 + 0.2f, 0, 1, 5.5f, Lie);
+                foreach (int e in new[] { -1, 1 })
+                {
+                    var out9 = Across(at, e); Strip("pathedge", at, out9, i => { Vector3 p = at[i] + out9(i) * half; return Bare(at[i]) || Bare(p) || OnOther(p, me, 0.1f) ? float.NaN : half - 0.42f; }, 1.0f, 0, 1, 8f, Lie);
+                    for (int i = 0; i < at.Count; i += 2) { if (Rnd() > 0.34f) continue; Vector3 p = at[i] + out9(i) * (half + 0.45f + Rnd() * 0.7f); if (ToHouse(p) < 0.9f || ToWater(p) < 4f || ToPale(p) < 1.2f || OnOther(p, me, 0.35f)) continue; Put(Rnd() < 0.7f ? "grass-tuft-1" : Rnd() < 0.6f ? "grass-tuft-2" : "flower-patch", p, 0.30f + Rnd() * 0.22f, 0.04f); }
+                }
+            }
+            // the water's edge
+            if (meta.rivers != null) for (int r = 0; r < meta.rivers.Length; r++)
+                {
+                    var raw = new List<Vector3>(); var wide = new List<float>(); var pts = meta.rivers[r].points; for (int i = 0; i + 7 < pts.Length; i += 4) { Vector3 a = new Vector3(pts[i], pts[i + 1], pts[i + 2]), b = new Vector3(pts[i + 4], pts[i + 5], pts[i + 6]); int n = Mathf.Max(1, Mathf.RoundToInt(Off(a, b) / 1.2f)); for (int k = 0; k < n; k++) { Vector3 c = Vector3.Lerp(a, b, k / (float)n); if (Off(c, mid) > reach + 30) continue; raw.Add(c); wide.Add(Mathf.Lerp(pts[i + 3], pts[i + 7], k / (float)n)); } }
+                    if (raw.Count < 6) continue; foreach (int e in new[] { -1, 1 })
+                    {
+                        var side = Across(raw, e); var edge = new float[raw.Count]; for (int i = 0; i < raw.Count; i++) { float s = i > 0 && Off(raw[i], raw[i - 1]) > 3f ? -1 : Shore(terrain, raw[i], side(i), wide[i]); Vector3 p = raw[i] + side(i) * Mathf.Max(s, 0); bool gone = s < 0 || ToHouse(p) < 0.3f; if (!gone) foreach (var o in water) if (o.of != r && Seg(p, o.a, o.b) < o.w + 0.6f) { gone = true; break; } edge[i] = gone ? float.NaN : s; }
+                        var even = new float[raw.Count]; for (int i = 0; i < raw.Count; i++) { if (float.IsNaN(edge[i])) { even[i] = float.NaN; continue; } float sum = 0; int n = 0; for (int k = -2; k <= 2; k++) if (i + k >= 0 && i + k < raw.Count && !float.IsNaN(edge[i + k])) { sum += edge[i + k]; n++; } even[i] = sum / n; }
+                        float Top(Vector3 p) { float best = 1e9f, y = 0; for (int i = 0; i < raw.Count; i++) { float d = Off(raw[i], p); if (d < best) { best = d; y = raw[i].y; } } return y; }
+                        Strip("riverbank", raw, side, i => even[i] - 0.12f, 1.55f, 0, 1, 13f, p => Mathf.Max(GroundAt(terrain, p), Top(p)) + 0.02f);
+                        Strip("foamedge", raw, side, i => even[i] - 0.72f, 0.9f, -0.5f, 1.5f, 12f, p => Top(p) + 0.02f);
+                    }
+                }
+            foreach (var kv in laid) { var g = new GameObject("Laid Patch").transform; g.SetParent(home, false); g.position = new Vector3((kv.Key.Item1 + 0.5f) * big, mid.y, (kv.Key.Item2 + 0.5f) * big); kv.Value.Hang(g, 0, true, "Laid "); foreach (var r in g.GetComponentsInChildren<MeshRenderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; }
+        }
         foreach (var kv in patches) { var g = new GameObject("Wild Patch").transform; g.SetParent(home, false); g.position = new Vector3((kv.Key.Item1 + 0.5f) * cell, mid.y, (kv.Key.Item2 + 0.5f) * cell); kv.Value.Hang(g, 0, true, "Wild "); }   // ("Wild": not drawn from far off, and casts no shadow; see Smooth.cs)
     }
 }

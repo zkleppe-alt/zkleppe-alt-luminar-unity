@@ -9,7 +9,7 @@ using UnityEngine;
 public sealed class LuminarNear : MonoBehaviour
 {
     public float reach = 1f;            // draw further (2) or nearer (0.6)
-    public const int Newest = 10; public int built;   // which making of the builder this world came from: put Newest up by one when a change needs the worlds built again
+    public const int Newest = 11; public int built;   // which making of the builder this world came from: put Newest up by one when a change needs the worlds built again
     public int drawn, asleep;           // to look at in the Inspector while playing
     sealed class Seen { public Renderer r; public Vector3 at; public float far; public bool still, off; }
     sealed class Living { public Transform t; public Behaviour[] parts; public Renderer[] skin; public float far; public bool off; }
