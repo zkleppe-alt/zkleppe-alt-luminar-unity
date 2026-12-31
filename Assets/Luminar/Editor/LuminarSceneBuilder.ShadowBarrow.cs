@@ -109,7 +109,7 @@ public static partial class LuminarSceneBuilder
             var (surf, body) = TideWater("The Black Water", t.x, t.z, t.x1, t.z1, t.y);
             tide = new GameObject("The Drowned Galleries (their water)").AddComponent<LuminarTide>(); tide.transform.SetParent(cata, false);
             tide.dungeon = Cata; tide.id = "galleries"; tide.startLow = false; tide.high = t.y; tide.low = t.low; tide.water = surf; tide.body = body; tide.crates = new Transform[0]; tide.speed = 1.0f;
-            tide.noBell = new[] { "A post over the black water with an iron bracket at the top. The bell that hung from it is gone.", "“General Samuel had a bell for the water. Rung once, the water went down.”" };
+            tide.noBell = new[] { "A post over the black water with an iron bracket at the top. The bell that hung from it is gone.", "“Lumin Samuel had a bell for the water. Rung once, the water went down.”" };
             wetRect = UnityEngine.Rect.MinMaxRect(t.x, t.z, t.x1, t.z1);
         }
         var lowWater = new GameObject("At Low Water (the Drowned Warden and its demons come up off the floor)").transform; lowWater.SetParent(cata, false);
@@ -578,7 +578,7 @@ public static partial class LuminarSceneBuilder
         var light = new GameObject("A Light that throws no Shadow").AddComponent<Light>(); light.transform.SetParent(cata, false); light.transform.position = at + Vector3.up * 8f;
         light.type = LightType.Spot; light.spotAngle = 45f; light.range = 16f; light.intensity = 2.6f; light.color = new Color(1f, 0.97f, 0.88f); light.transform.rotation = Quaternion.Euler(90, 0, 0);
         light.shadows = LightShadows.None;
-        var ghostRoot = new GameObject("General Samuel (in light)"); ghostRoot.transform.SetParent(cata, false);
+        var ghostRoot = new GameObject("Lumin Samuel (in light)"); ghostRoot.transform.SetParent(cata, false);
         ghostRoot.transform.SetPositionAndRotation(at + new Vector3(0, 0.3f, 2.4f), Quaternion.Euler(0, 180f, 0));
         Material glow = Glow("Cata Ghost Light", new Color(0.95f, 0.92f, 0.80f), 1.6f);
         BuildHuman(ghostRoot.transform, new HumanLook { skin = glow, hair = glow, top = glow, top2 = glow, legs = glow, boots = glow, belt = glow, dark = Glow("Cata Ghost Eyes", new Color(1f, 1f, 1f), 3f) });
@@ -586,7 +586,7 @@ public static partial class LuminarSceneBuilder
         ghostLight.type = LightType.Point; ghostLight.range = 12f; ghostLight.intensity = 2.5f; ghostLight.color = new Color(1f, 0.95f, 0.82f);
         var tombGo = new GameObject("The Tomb"); tombGo.transform.SetParent(cata, false); tombGo.transform.position = at + Vector3.back * 1.6f;
         var tomb = tombGo.AddComponent<LuminarTomb>();
-        tomb.dungeon = Cata; tomb.general = "General Samuel"; tomb.tool = "oil"; tomb.place = "the knights' barrow under Shadowmere"; tomb.cleanFlag = "chapel:8";
+        tomb.dungeon = Cata; tomb.general = "Lumin Samuel"; tomb.tool = "oil"; tomb.place = "the knights' barrow under Shadowmere"; tomb.cleanFlag = "chapel:8";
         tomb.ghost = ghostRoot; tomb.relicInDust = relic.gameObject;
         tomb.open = new[] { "The tomb lies open, the lid pushed aside, and it is empty. Only a horn, capped in gold, lies where he was laid. It smells of olive oil.", "You kneel. And the dome fills with a light that throws no shadow at all." };
         tomb.vision = new[] {
@@ -611,10 +611,10 @@ public static partial class LuminarSceneBuilder
             "Then the great door in the barrow hall, and the brothers' way, and the nave.",
             "The thing up there will wear your shape. Do not admire it. Do not look at it any longer than it takes to strike it." };
         tomb.clean = new[] { "Still empty, and now it always will be. The knights' widows have left a little flask of oil on it, the way you anoint a thing that is set apart.",
-            "“He is not here: for he is risen.” (Matthew 28:6) The General rides the marsh road again, and does not look at the dark too long." };
-        tomb.journal = "Down in the barrow under Shadowmere I found General Samuel's tomb empty: his body hangs in the nave. The Lord gave me a vision of him. He studied the enemy until he admired it; the lie he came to believe was that there are no devils at all, and Ephesians 6:12 answers it: we wrestle against principalities and powers, real and fallen. He gave me his horn of oil to anoint the knights' seal on the vault, and told me the thing in the nave will wear my shape.";
+            "“He is not here: for he is risen.” (Matthew 28:6) The Lumin rides the marsh road again, and does not look at the dark too long." };
+        tomb.journal = "Down in the barrow under Shadowmere I found Lumin Samuel's tomb empty: his body hangs in the nave. The Lord gave me a vision of him. He studied the enemy until he admired it; the lie he came to believe was that there are no devils at all, and Ephesians 6:12 answers it: we wrestle against principalities and powers, real and fallen. He gave me his horn of oil to anoint the knights' seal on the vault, and told me the thing in the nave will wear my shape.";
         tomb.toast = "Samuel's Horn of Oil is yours. Anoint the knights' seal on the vault in the drowned galleries.";
-        var kneel = tombGo.AddComponent<LuminarUsePoint>(); kneel.action = LuminarUsePoint.ActionKind.Kneel; kneel.label = "the General's tomb"; kneel.tomb = tomb; kneel.reach = 2.4f;
+        var kneel = tombGo.AddComponent<LuminarUsePoint>(); kneel.action = LuminarUsePoint.ActionKind.Kneel; kneel.label = "the Lumin's tomb"; kneel.tomb = tomb; kneel.reach = 2.4f;
         cPoints.Add(kneel);
     }
 }

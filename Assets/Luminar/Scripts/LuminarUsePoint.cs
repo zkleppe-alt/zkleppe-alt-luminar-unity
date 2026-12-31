@@ -141,7 +141,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
                 if (spot != null && knight != null) { LuminarGame.Place(knight, spot.transform.position, spot.transform.eulerAngles.y); return; }
                 if (linesAfter != null && linesAfter.Length > 0) { actor.Say(label, linesAfter); return; }
             }
-            if (blessingRequired && (chapel == null || !chapel.Cleansed)) { actor.Say(label, new[] { "Receive the general's blessing first." }); return; }
+            if (blessingRequired && (chapel == null || !chapel.Cleansed)) { actor.Say(label, new[] { "Receive the Lumin's blessing first." }); return; }
             if (string.IsNullOrEmpty(scene)) { actor.Say(label, lines); return; }   // a door that won't open (yet): just what it says
             if (!Application.CanStreamedLevelBeLoaded(scene))   // its scene isn't built (or added to the build) yet
             {
@@ -212,7 +212,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
         if (action == ActionKind.General) { chapel.OpenTrial(actor); return; }
         if (blessingRequired && (chapel == null || !chapel.Cleansed))
         {
-            actor.Say(label, new[] { "Receive the general's blessing first." });
+            actor.Say(label, new[] { "Receive the Lumin's blessing first." });
             return;
         }
         if (action == ActionKind.GuardianDoor && (chapel == null || !chapel.Begin(actor))) return;

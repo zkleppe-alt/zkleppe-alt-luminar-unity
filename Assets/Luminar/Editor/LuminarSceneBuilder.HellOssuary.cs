@@ -482,7 +482,7 @@ public static partial class LuminarSceneBuilder
             var mp = go.AddComponent<LuminarUsePoint>(); mp.action = LuminarUsePoint.ActionKind.Errand; mp.errand = "q9b"; mp.verb = "Talk to"; mp.label = "a soldier of the watch, sitting with his back to the wall"; mp.reach = 2.2f;
             mp.lines = new[] {
                 "(A soldier of Hellgate's watch sits against the wall behind the lightning, his spear across his knees, staring at the bolt.)",
-                "“I came for the General's trumpet. I thought if I found it I'd blow it, and the end would come, and we could all stop.”",
+                "“I came for the Lumin's trumpet. I thought if I found it I'd blow it, and the end would come, and we could all stop.”",
                 "“Then the lightning shut me in, and I sat here two days with nothing to do but wait. And I thought: that's all he ever asked of us. Keep the gate till the end comes. Not bring it.”",
                 "(You hold Ruth's shield up in the bolt, and he comes through behind it, and goes back up to the gate.)" };
             cPoints.Add(mp);
@@ -588,7 +588,7 @@ public static partial class LuminarSceneBuilder
         Deco2(relic, "Trumpet (the mouthpiece)", h0 + new Vector3(-0.2f, 0, -0.2f), new Vector3(0.09f, 0.09f, 0.14f), Quaternion.Euler(0, -15, 0), gold);
         var light = new GameObject("A Light like Morning").AddComponent<Light>(); light.transform.SetParent(cata, false); light.transform.position = at + Vector3.up * 8f;
         light.type = LightType.Spot; light.spotAngle = 45f; light.range = 16f; light.intensity = 2.8f; light.color = new Color(1f, 0.93f, 0.80f); light.transform.rotation = Quaternion.Euler(90, 0, 0);
-        var ghostRoot = new GameObject("General Michael (in light)"); ghostRoot.transform.SetParent(cata, false);
+        var ghostRoot = new GameObject("Lumin Michael (in light)"); ghostRoot.transform.SetParent(cata, false);
         ghostRoot.transform.SetPositionAndRotation(at + new Vector3(0, 0.3f, 2.4f), Quaternion.Euler(0, 180f, 0));
         Material glow = Glow("Cata Ghost Light", new Color(1f, 0.92f, 0.78f), 1.6f);
         BuildHuman(ghostRoot.transform, new HumanLook { skin = glow, hair = glow, top = glow, top2 = glow, legs = glow, boots = glow, belt = glow, dark = Glow("Cata Ghost Eyes", new Color(1f, 1f, 1f), 3f) });
@@ -596,7 +596,7 @@ public static partial class LuminarSceneBuilder
         ghostLight.type = LightType.Point; ghostLight.range = 12f; ghostLight.intensity = 2.5f; ghostLight.color = new Color(1f, 0.92f, 0.78f);
         var tombGo = new GameObject("The Tomb"); tombGo.transform.SetParent(cata, false); tombGo.transform.position = at + Vector3.back * 1.6f;
         var tomb = tombGo.AddComponent<LuminarTomb>();
-        tomb.dungeon = Cata; tomb.general = "General Michael"; tomb.tool = "trumpet"; tomb.place = "the pilgrims' ossuary under Hellgate"; tomb.cleanFlag = "chapel:9";
+        tomb.dungeon = Cata; tomb.general = "Lumin Michael"; tomb.tool = "trumpet"; tomb.place = "the pilgrims' ossuary under Hellgate"; tomb.cleanFlag = "chapel:9";
         tomb.ghost = ghostRoot; tomb.relicInDust = relic.gameObject;
         tomb.open = new[] { "The tomb lies open, the lid pushed aside, and it is empty. Only a long trumpet of old gold lies where he was laid, and the dust has not settled on it.", "You kneel. And the dome fills with a light like morning." };
         tomb.vision = new[] {
@@ -621,10 +621,10 @@ public static partial class LuminarSceneBuilder
             "Then the great door in the pilgrims' hall, and the long stair, and the nave.",
             "The thing up there will offer you rest. Do not take rest from it. Take it from Him, and keep striking." };
         tomb.clean = new[] { "Still empty, and now it always will be. The pilgrims' children have laid palm branches over it.",
-            "“He is not here: for he is risen.” (Matthew 28:6) The General keeps the gate again, and sleeps at night." };
-        tomb.journal = "Down in the ossuary under Hellgate I found General Michael's tomb empty: his body hangs in the nave. The Lord gave me a vision of him. He held up the ending by the strength of his arm until the Void Champion offered him an ending with nothing after it; 1 Thessalonians 4:16 answers that lie: the Lord Himself shall descend with a shout and the trump of God, and the dead in Christ shall rise. He gave me his trumpet to sound at the sealed vault, and told me the ending is not mine to hold up.";
+            "“He is not here: for he is risen.” (Matthew 28:6) The Lumin keeps the gate again, and sleeps at night." };
+        tomb.journal = "Down in the ossuary under Hellgate I found Lumin Michael's tomb empty: his body hangs in the nave. The Lord gave me a vision of him. He held up the ending by the strength of his arm until the Void Champion offered him an ending with nothing after it; 1 Thessalonians 4:16 answers that lie: the Lord Himself shall descend with a shout and the trump of God, and the dead in Christ shall rise. He gave me his trumpet to sound at the sealed vault, and told me the ending is not mine to hold up.";
         tomb.toast = "Michael's Trumpet is yours. Sound it at the sealed vault in the void galleries.";
-        var kneel = tombGo.AddComponent<LuminarUsePoint>(); kneel.action = LuminarUsePoint.ActionKind.Kneel; kneel.label = "the General's tomb"; kneel.tomb = tomb; kneel.reach = 2.4f;
+        var kneel = tombGo.AddComponent<LuminarUsePoint>(); kneel.action = LuminarUsePoint.ActionKind.Kneel; kneel.label = "the Lumin's tomb"; kneel.tomb = tomb; kneel.reach = 2.4f;
         cPoints.Add(kneel);
     }
 

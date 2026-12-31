@@ -266,7 +266,7 @@ home("The Sailmaker's Cottage", "sm_home9", "weaver", ["double"], [dict(name="Sa
      "A new sail spread across the floor, half its seams sewn, a palm-thimble left on it.",
      "Stitched into the corner patch: “The wind bloweth where it listeth.” — John 3:8"],
      "Sailmaker Tabitha of Saltmere stitches John 3:8 into every sail’s corner patch: “The wind bloweth where it listeth.”")
-home("The Cooper's House", "sm_home10", "cooper", ["double", "single"], [dict(name="Cooper Hiram", look="peasant", at="trade", lines=["Herring barrels. Ten thousand of them, give or take. I stopped counting. The General never did."])])
+home("The Cooper's House", "sm_home10", "cooper", ["double", "single"], [dict(name="Cooper Hiram", look="peasant", at="trade", lines=["Herring barrels. Ten thousand of them, give or take. I stopped counting. The Lumin never did."])])
 home("The Boatwright's House", "sm_home8", "carpenter", ["double", "single"], [dict(name="Boatwright Ebed", look="peasant", at="trade", lines=["Oak for the keel, larch for the planks, and patience for the rest."])],
      "trade", "boat", "A model of a boat", [
      "A model boat on the bench, every rib in place, the planking half on so you can see inside her.",
@@ -297,7 +297,7 @@ v.get("The Smokehouse").update(resident="The smoker", lines=["Oak chips and pati
 v.get("The Widow's House").update(resident="Widow Naamah", lines=["My man went out under the Gull Head with old Mattan’s father, forty years since, and came home. That’s the right way round."])
 for i in (1, 2, 3): v.get(f"Net Loft {i}").update(resident="A net-hand", lines=["Nets up here to dry, out of the rats’ reach. Mind the hatch."])
 
-# --- the chapel and its general (chapter 3: General Caleb) ---
+# --- the chapel and its general (chapter 3: Lumin Caleb) ---
 v.extra["chapel"] = dict(index=v.chapel["index"], general=v.chapel["general"], door=[
     "The doors are barred from within. Salt water seeps out from under them, though the chapel stands high and dry.",
     "Someone on the quay may know another way down."],

@@ -18,7 +18,7 @@ public static partial class LuminarSceneBuilder
 {
     const float CNW = 10.5f, CND = 21f, CNH = 15f;   // half-width, depth and height of the nave
 
-    [MenuItem("Luminar/20. Build Crystalpeak Sanctum (the Frost Revenant + General Lydia)", priority = 20)]
+    [MenuItem("Luminar/20. Build Crystalpeak Sanctum (the Frost Revenant + Lumin Lydia)", priority = 20)]
     public static void BuildCrystalpeakSanctum()
     {
         if (!TmpReady()) return;
@@ -96,8 +96,8 @@ public static partial class LuminarSceneBuilder
         { var sd = Solid("Drifted Frost", cata, new Vector3(x, 0.06f, z), new Vector3(1.9f, 0.12f, 1.2f), Quaternion.Euler(0, a, 2), frost); Object.DestroyImmediate(sd.GetComponent<Collider>()); }
 
         // ----- General Lydia: in chains of ice over the altar, and (later) set down before it -----
-        var chained = new GameObject("General Lydia (in chains)"); chained.transform.SetParent(cata, false);
-        GameObject lydHung = Npc("General Lydia", new Vector3(0, 4.8f, 19.3f), null, 1f, "soldier");
+        var chained = new GameObject("Lumin Lydia (in chains)"); chained.transform.SetParent(cata, false);
+        GameObject lydHung = Npc("Lumin Lydia", new Vector3(0, 4.8f, 19.3f), null, 1f, "soldier");
         lydHung.transform.SetParent(chained.transform, true); lydHung.transform.rotation = Quaternion.Euler(0, 180f, 0);
         { var casing = Solid("Ice (frozen to the wall)", chained.transform, new Vector3(0, 5.6f, 19.45f), new Vector3(1.0f, 2.1f, 0.55f), Quaternion.identity, ice); Object.DestroyImmediate(casing.GetComponent<Collider>()); }
         foreach (var (dx, dy, ex) in new[] { (-0.35f, 1.5f, -2.6f), (0.35f, 1.5f, 2.6f), (-0.2f, 0.4f, -1.6f), (0.2f, 0.4f, 1.6f) })
@@ -106,8 +106,8 @@ public static partial class LuminarSceneBuilder
             var link = Solid("Chain of Ice", chained.transform, (from + to) / 2, new Vector3(0.12f, Vector3.Distance(from, to), 0.12f), Quaternion.FromToRotation(Vector3.up, to - from), ice);
             Object.DestroyImmediate(link.GetComponent<Collider>());
         }
-        var freed = new GameObject("General Lydia (freed)"); freed.transform.SetParent(cata, false);
-        GameObject lyd = Npc("General Lydia", new Vector3(0, 0.4f, 18.0f), null, 1f, "soldier");
+        var freed = new GameObject("Lumin Lydia (freed)"); freed.transform.SetParent(cata, false);
+        GameObject lyd = Npc("Lumin Lydia", new Vector3(0, 0.4f, 18.0f), null, 1f, "soldier");
         lyd.transform.SetParent(freed.transform, true); lyd.transform.rotation = Quaternion.Euler(0, 180f, 0);
         foreach (var (x, a) in new[] { (-1.4f, 20f), (1.2f, -35f) })
         { var bc = Solid("Broken Chain of Ice", freed.transform, new Vector3(x, 0.45f, 18.7f), new Vector3(1.1f, 0.1f, 0.1f), Quaternion.Euler(0, a, 0), ice); Object.DestroyImmediate(bc.GetComponent<Collider>()); }
@@ -165,13 +165,13 @@ public static partial class LuminarSceneBuilder
         encounter.walls = 1 << cWall;
         encounter.guardianLevel = 15;
         encounter.chapelIndex = 5; encounter.style = 5;
-        encounter.bossName = "Frost Revenant"; encounter.generalName = "General Lydia"; encounter.townName = "Crystalpeak"; encounter.rewardId = "ring_lydia";
+        encounter.bossName = "Frost Revenant"; encounter.generalName = "Lumin Lydia"; encounter.townName = "Crystalpeak"; encounter.rewardId = "ring_lydia";
         encounter.tune = 0.75f;
         encounter.introLines = new[] {
-            "The Frost Revenant holds the Mountain Cathedral: old ice in a monk's cowl, a lantern of cold fire where its heart should be. Over the altar, General Lydia hangs in chains of ice.",
+            "The Frost Revenant holds the Mountain Cathedral: old ice in a monk's cowl, a lantern of cold fire where its heart should be. Over the altar, Lumin Lydia hangs in chains of ice.",
             "The brothers' notes: its spread throws bolts every way at once (close in: inside the ring you're safe); its volley goes straight down its facing (step aside, don't back away along it).",
             "Its slam throws a ring along the floor (get distance, or jump it). Read the tell, not the blow. Strike after it has committed." };
-        encounter.trialTitle = "General Lydia's trial\nJustification, as the Reformers taught it, means:";
+        encounter.trialTitle = "Lumin Lydia's trial\nJustification, as the Reformers taught it, means:";
         encounter.answers = new[] { "God makes the sinner inwardly righteous through a process of moral improvement", "God declares the sinner righteous on account of Christ's righteousness, counted to them through faith alone",
                                     "Faith and baptism together bring about our right standing before God", "God forgives our sins but leaves us to earn our standing through obedience" };
         encounter.rightAnswer = 1;
@@ -192,9 +192,9 @@ public static partial class LuminarSceneBuilder
         var gatePoint = gateUse.AddComponent<LuminarUsePoint>();
         gatePoint.action = LuminarUsePoint.ActionKind.GuardianDoor; gatePoint.label = "the sanctum"; gatePoint.reach = 1.6f;
         gatePoint.barrier = gate; gatePoint.chapel = encounter;
-        var lydUse = new GameObject("General Lydia Use"); lydUse.transform.SetParent(freed.transform, false); lydUse.transform.position = new Vector3(0, 0, 16.5f);
+        var lydUse = new GameObject("Lumin Lydia Use"); lydUse.transform.SetParent(freed.transform, false); lydUse.transform.position = new Vector3(0, 0, 16.5f);
         var lydPoint = lydUse.AddComponent<LuminarUsePoint>();
-        lydPoint.action = LuminarUsePoint.ActionKind.General; lydPoint.label = "General Lydia"; lydPoint.chapel = encounter; lydPoint.reach = 2.2f;
+        lydPoint.action = LuminarUsePoint.ActionKind.General; lydPoint.label = "Lumin Lydia"; lydPoint.chapel = encounter; lydPoint.reach = 2.2f;
         var exitUse = new GameObject("Out to Crystalpeak"); exitUse.transform.SetParent(cata, false); exitUse.transform.position = new Vector3(-CNW + 0.9f, 0, 18.5f);
         var exitPoint = exitUse.AddComponent<LuminarUsePoint>();
         exitPoint.action = LuminarUsePoint.ActionKind.Enter; exitPoint.label = "Crystalpeak (the west door, to the cloister)"; exitPoint.scene = "LuminarWorld"; exitPoint.arriveAt = "Chapel Arrival 5";
@@ -214,7 +214,7 @@ public static partial class LuminarSceneBuilder
         new GameObject("Luminar Game (save)").AddComponent<LuminarGame>();
         BuildHud(knight, interactor, encounter);
         Save(scene, CrystalNaveScene);
-        Debug.Log("[Luminar] Crystalpeak's nave built: the Frost Revenant, General Lydia, the way down to the crypts and out to the cloister.");
+        Debug.Log("[Luminar] Crystalpeak's nave built: the Frost Revenant, Lumin Lydia, the way down to the crypts and out to the cloister.");
     }
 
     // what a knight has on reaching the nave after Dusthaven (only used when the scene is played on its own)

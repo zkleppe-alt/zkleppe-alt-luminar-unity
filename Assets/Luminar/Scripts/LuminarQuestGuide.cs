@@ -28,7 +28,7 @@ public sealed class LuminarQuestGuide : MonoBehaviour
         if (errand != null) { var q = LuminarErrands.Get(errand); if (q == null) return ""; string s = LuminarErrands.Found(errand) ? "go back to " + q.giver : LuminarErrands.Short(q); return char.ToUpper(s[0]) + s.Substring(1); }
         var st = LuminarStory.CurrentStep; if (st == null) return "";
         if (st.kind != "chapel") return (st.kind == "go" ? st.who.StartsWith("Behind ") ? "Go " : "Go to " : "Speak with ") + Lower(st.who);
-        return st.chapel >= 10 ? "Cast down Abaddon" : "Free " + (LuminarStory.ChapelData(st.chapel)?.general ?? "the general");
+        return st.chapel >= 10 ? "Cast down Abaddon" : "Free " + (LuminarStory.ChapelData(st.chapel)?.general ?? "the Lumin");
     }
     static string Lower(string who) => who != null && (who.StartsWith("The ") || who.StartsWith("Behind ")) ? char.ToLower(who[0]) + who.Substring(1) : who;
     public static string Words(string errand)

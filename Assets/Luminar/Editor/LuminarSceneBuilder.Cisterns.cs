@@ -482,7 +482,7 @@ public static partial class LuminarSceneBuilder
         { var mr = Solid("Round Bronze Mirror", relic, at + new Vector3(1.5f, 0.33f, -1.3f), new Vector3(0.6f, 0.04f, 0.6f), Quaternion.Euler(0, 20, 0), dBronze); Object.DestroyImmediate(mr.GetComponent<Collider>()); }
         var oculus = new GameObject("Light from the Oculus").AddComponent<Light>(); oculus.transform.SetParent(cata, false); oculus.transform.position = at + Vector3.up * 9f;
         oculus.type = LightType.Spot; oculus.spotAngle = 40f; oculus.range = 16f; oculus.intensity = 3f; oculus.color = new Color(1f, 0.9f, 0.7f); oculus.transform.rotation = Quaternion.Euler(90, 0, 0);
-        var ghostRoot = new GameObject("General Josiah (in light)"); ghostRoot.transform.SetParent(cata, false);
+        var ghostRoot = new GameObject("Lumin Josiah (in light)"); ghostRoot.transform.SetParent(cata, false);
         ghostRoot.transform.SetPositionAndRotation(at + new Vector3(0, 0.3f, 2.4f), Quaternion.Euler(0, 180f, 0));
         Material glow = Glow("Cata Ghost Light", new Color(0.70f, 0.82f, 1f), 1.6f);
         BuildHuman(ghostRoot.transform, new HumanLook { skin = glow, hair = glow, top = glow, top2 = glow, legs = glow, boots = glow, belt = glow, dark = Glow("Cata Ghost Eyes", new Color(1f, 1f, 1f), 3f) });
@@ -490,7 +490,7 @@ public static partial class LuminarSceneBuilder
         ghostLight.type = LightType.Point; ghostLight.range = 12f; ghostLight.intensity = 2.5f; ghostLight.color = new Color(0.75f, 0.85f, 1f);
         var tombGo = new GameObject("The Tomb"); tombGo.transform.SetParent(cata, false); tombGo.transform.position = at + Vector3.back * 1.6f;
         var tomb = tombGo.AddComponent<LuminarTomb>();
-        tomb.dungeon = Cata; tomb.general = "General Josiah"; tomb.tool = "mirror"; tomb.place = "the cisterns under Dusthaven's dry well"; tomb.cleanFlag = "chapel:4";
+        tomb.dungeon = Cata; tomb.general = "Lumin Josiah"; tomb.tool = "mirror"; tomb.place = "the cisterns under Dusthaven's dry well"; tomb.cleanFlag = "chapel:4";
         tomb.ghost = ghostRoot; tomb.relicInDust = relic.gameObject;
         tomb.open = new[] { "The tomb lies open, the lid pushed aside, and it is empty. Only a round mirror of polished bronze lies in the dust where he was laid, turned up to the light.", "You kneel. And the dome fills with a light that is brighter than the noon." };
         tomb.vision = new[] {
@@ -513,10 +513,10 @@ public static partial class LuminarSceneBuilder
             "There is an empty bracket in the hall where a mirror used to hang. Set mine in it, and turn the sun on the images. They are only plaster under the gilt.",
             "When the last of them falls, the vault in the hall will open, and the great key with it. Then the great door in the cisterns, and the nave, where my body hangs." };
         tomb.clean = new[] { "Still empty, and now it always will be. The caravan-folk have set a little bronze mirror in it, turned up to the oculus, the way they mark a grave they are glad of.",
-            "“He is not here: for he is risen.” (Matthew 28:6) The General preaches in Dusthaven again, and this time he preaches the whole of Him." };
-        tomb.journal = "Down in the dry cisterns under Dusthaven's chapel I found General Josiah's tomb empty: the shadow has his body in the nave. The Lord gave me a vision of him. He preached a Christ who was only a good teacher; the answer to that lie is John 1:14: the Word was made flesh. He gave me his Sun Mirror, and told me it only gives back the light that falls on it.";
+            "“He is not here: for he is risen.” (Matthew 28:6) The Lumin preaches in Dusthaven again, and this time he preaches the whole of Him." };
+        tomb.journal = "Down in the dry cisterns under Dusthaven's chapel I found Lumin Josiah's tomb empty: the shadow has his body in the nave. The Lord gave me a vision of him. He preached a Christ who was only a good teacher; the answer to that lie is John 1:14: the Word was made flesh. He gave me his Sun Mirror, and told me it only gives back the light that falls on it.";
         tomb.toast = "Josiah's Sun Mirror is yours. Set it in an empty bracket and turn the sun where you will.";
-        var kneel = tombGo.AddComponent<LuminarUsePoint>(); kneel.action = LuminarUsePoint.ActionKind.Kneel; kneel.label = "the General's tomb"; kneel.tomb = tomb; kneel.reach = 2.4f;
+        var kneel = tombGo.AddComponent<LuminarUsePoint>(); kneel.action = LuminarUsePoint.ActionKind.Kneel; kneel.label = "the Lumin's tomb"; kneel.tomb = tomb; kneel.reach = 2.4f;
         cPoints.Add(kneel);
     }
 }

@@ -446,7 +446,7 @@ public static partial class LuminarSceneBuilder
         var relic = new GameObject("The Lantern in the Leaves").transform; relic.SetParent(cata, false);
         { var lb = Solid("Old Iron Lantern", relic, at + new Vector3(1.6f, 0.45f, -1.2f), new Vector3(0.24f, 0.32f, 0.24f), Quaternion.Euler(0, 0, 70), cIron); Object.DestroyImmediate(lb.GetComponent<Collider>()); }
         for (int i = 0; i < 8; i++) { var lf = Solid("Leaf-litter", cata, at + new Vector3(1.2f + (i % 3) * 0.3f, 0.32f, -1.6f + (i / 3) * 0.35f), new Vector3(0.3f, 0.02f, 0.22f), Quaternion.Euler(0, i * 40, 0), i % 2 == 0 ? rRoot : rMoss); Object.DestroyImmediate(lf.GetComponent<Collider>()); }
-        var ghostRoot = new GameObject("General Deborah (in light)"); ghostRoot.transform.SetParent(cata, false);
+        var ghostRoot = new GameObject("Lumin Deborah (in light)"); ghostRoot.transform.SetParent(cata, false);
         ghostRoot.transform.SetPositionAndRotation(at + new Vector3(0, 0.3f, 2.4f), Quaternion.Euler(0, 180f, 0));
         Material glow = Glow("Cata Ghost Light", new Color(0.70f, 0.82f, 1f), 1.6f);
         BuildHuman(ghostRoot.transform, new HumanLook { skin = glow, hair = glow, top = glow, top2 = glow, legs = glow, boots = glow, belt = glow, dark = Glow("Cata Ghost Eyes", new Color(1f, 1f, 1f), 3f) });
@@ -454,7 +454,7 @@ public static partial class LuminarSceneBuilder
         ghostLight.type = LightType.Point; ghostLight.range = 12f; ghostLight.intensity = 2.5f; ghostLight.color = new Color(0.75f, 0.85f, 1f);
         var tombGo = new GameObject("The Tomb"); tombGo.transform.SetParent(cata, false); tombGo.transform.position = at + Vector3.back * 1.6f;
         var tomb = tombGo.AddComponent<LuminarTomb>();
-        tomb.dungeon = Cata; tomb.general = "General Deborah"; tomb.tool = "lantern"; tomb.place = "the root-crypts under the Old Stones"; tomb.cleanFlag = "chapel:3";
+        tomb.dungeon = Cata; tomb.general = "Lumin Deborah"; tomb.tool = "lantern"; tomb.place = "the root-crypts under the Old Stones"; tomb.cleanFlag = "chapel:3";
         tomb.ghost = ghostRoot; tomb.relicInDust = relic.gameObject;
         tomb.open = new[] { "The tomb lies open, split through by roots, and it is empty. Only an old iron lantern lies in the leaf-litter where she was laid, unlit.", "You kneel. And the dome fills with a light that no lamp gave." };
         tomb.vision = new[] {
@@ -476,10 +476,10 @@ public static partial class LuminarSceneBuilder
             "It is not outside the walls. It never was. It is under the chapel, in the middle of the dark, and it has been there the whole time.",
             "Burn it, and every root that grew from it will wither. Then the great key, the great door, and the nave, where my body hangs." };
         tomb.clean = new[] { "Still empty, and now it always will be. The woodsmen keep a lamp burning in it, the way they mark a grave they are glad of.",
-            "“He is not here: for he is risen.” (Matthew 28:6) The General walks the woods of Thornwood again, and carries her lamp indoors first." };
-        tomb.journal = "Down among the roots under Thornwood's chapel I found General Deborah's tomb empty: the shadow has her body in the nave. The Lord gave me a vision of her. She had hunted the rot everywhere but in herself; the answer to that lie is Jeremiah 17:9: the heart is deceitful above all things. She gave me her lantern, and told me the root was never outside the walls.";
+            "“He is not here: for he is risen.” (Matthew 28:6) The Lumin walks the woods of Thornwood again, and carries her lamp indoors first." };
+        tomb.journal = "Down among the roots under Thornwood's chapel I found Lumin Deborah's tomb empty: the shadow has her body in the nave. The Lord gave me a vision of her. She had hunted the rot everywhere but in herself; the answer to that lie is Jeremiah 17:9: the heart is deceitful above all things. She gave me her lantern, and told me the root was never outside the walls.";
         tomb.toast = "Deborah's Lantern is yours. It lights the dark where no torch will burn, and it burns the roots.";
-        var kneel = tombGo.AddComponent<LuminarUsePoint>(); kneel.action = LuminarUsePoint.ActionKind.Kneel; kneel.label = "the General's tomb"; kneel.tomb = tomb; kneel.reach = 2.4f;
+        var kneel = tombGo.AddComponent<LuminarUsePoint>(); kneel.action = LuminarUsePoint.ActionKind.Kneel; kneel.label = "the Lumin's tomb"; kneel.tomb = tomb; kneel.reach = 2.4f;
         cPoints.Add(kneel);
     }
 }

@@ -657,7 +657,19 @@
        "I copy the King's letters. He writes plainly, and he always asks after the villages."
       ]
      }
-    ]
+    ],
+    "find": {
+     "kind": "book",
+     "who": "A page cut short",
+     "lines": [
+      "A chronicle of the kings, in the Scribe’s neat columns. One heading is larger than the rest:",
+      "“OF THE LUMINS, AND OF HIM WHO FIRST ENTRUSTED TO THEM THE TEN TRUTHS; and of the road by which they came into Luminar.”",
+      "The rest of the page isn’t torn. It has been cut out, very carefully, with a small knife. In the margin: “By the King’s own order, and at the Lumin’s asking. Safe.”"
+     ],
+     "journal": "In Stormgate’s chronicle, the page that tells who first gave the Lumins the ten truths has been cut out, “by the King’s own order, and at the Lumin’s asking. Safe.” My father asked for it.",
+     "give": "",
+     "at": "table"
+    }
    }
   },
   {
@@ -831,7 +843,18 @@
        "Thirty years on the wall. I still wake at the change of the watch."
       ]
      }
-    ]
+    ],
+    "find": {
+     "kind": "book",
+     "who": "The guard’s old roll",
+     "lines": [
+      "A muster roll fifteen years old, the names gone brown. At the head: “ALDRIC, General of Luminar’s armies, Head of the Lumins.”",
+      "The old guard has written beside it, not long ago: “Saw a young knight in the square this week. Same walk. Same way of standing at a door. I nearly saluted.”"
+     ],
+     "journal": "An old guard of Stormgate keeps the muster roll with my father’s name at its head. He wrote beside it that he saw a young knight with the same walk, and nearly saluted.",
+     "give": "",
+     "at": "table"
+    }
    }
   },
   {
@@ -1750,7 +1773,7 @@
    "work": true,
    "after": [
     "The storm-columns went quiet the day the cathedral was cleansed. The king came down here himself the next morning, to the tombs of his fathers, and then to hers. He stood a long time.",
-    "The General walks the crypt with the king now, of an evening. They do not count the stones. They talk about the people."
+    "The Lumin walks the crypt with the king now, of an evening. They do not count the stones. They talk about the people."
    ],
    "offset": [
     5.16,
@@ -1763,7 +1786,7 @@
    "look": "elder",
    "at": "The Guard Barracks",
    "lines": [
-    "I served under the General's father in the guard. My brother Ira's buried in the royal crypt, with the guard. His shield's hung on his tomb.",
+    "I served under the Lumin's father in the guard. My brother Ira's buried in the royal crypt, with the guard. His shield's hung on his tomb.",
     "\"Who kept the gate and the people in it,\" they cut on it. He made them."
    ],
    "offset": [
@@ -3668,7 +3691,7 @@
  ],
  "chapel": {
   "index": 7,
-  "general": "General Ruth",
+  "general": "Lumin Ruth",
   "door": [
    "The great doors are barred from within. Behind them, very faintly, a congregation is singing — every voice a little apart from the rest.",
    "Someone in the capital may know another way in."

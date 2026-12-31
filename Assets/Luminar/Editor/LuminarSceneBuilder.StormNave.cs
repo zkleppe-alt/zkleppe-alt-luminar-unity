@@ -18,7 +18,7 @@ public static partial class LuminarSceneBuilder
 {
     const float SNW = 11.5f, SND = 24f, SNH = 17f;   // half-width, depth and height of the nave
 
-    [MenuItem("Luminar/24. Build Stormgate Sanctum (the Thunder Lord in King Karl + General Ruth)", priority = 24)]
+    [MenuItem("Luminar/24. Build Stormgate Sanctum (the Thunder Lord in King Karl + Lumin Ruth)", priority = 24)]
     public static void BuildStormgateSanctum()
     {
         if (!TmpReady()) return;
@@ -108,8 +108,8 @@ public static partial class LuminarSceneBuilder
 
         // ----- General Ruth: in chains of lightning over the altar, and (later) set down before it -----
         float gz = SND - 1.7f;
-        var chained = new GameObject("General Ruth (in chains)"); chained.transform.SetParent(cata, false);
-        GameObject ruthHung = Npc("General Ruth", new Vector3(0, 4.8f, gz), null, 1f, "soldier");
+        var chained = new GameObject("Lumin Ruth (in chains)"); chained.transform.SetParent(cata, false);
+        GameObject ruthHung = Npc("Lumin Ruth", new Vector3(0, 4.8f, gz), null, 1f, "soldier");
         ruthHung.transform.SetParent(chained.transform, true); ruthHung.transform.rotation = Quaternion.Euler(0, 180f, 0);
         foreach (var (dx, dy, ex) in new[] { (-0.35f, 1.5f, -2.6f), (0.35f, 1.5f, 2.6f), (-0.2f, 0.4f, -1.6f), (0.2f, 0.4f, 1.6f) })
         {
@@ -117,8 +117,8 @@ public static partial class LuminarSceneBuilder
             var link = Solid("Chain of Lightning", chained.transform, (from + to) / 2, new Vector3(0.1f, Vector3.Distance(from, to), 0.1f), Quaternion.FromToRotation(Vector3.up, to - from), seam);
             Object.DestroyImmediate(link.GetComponent<Collider>());
         }
-        var freed = new GameObject("General Ruth (freed)"); freed.transform.SetParent(cata, false);
-        GameObject ruth = Npc("General Ruth", new Vector3(0, 0.4f, SND - 3.0f), null, 1f, "soldier");
+        var freed = new GameObject("Lumin Ruth (freed)"); freed.transform.SetParent(cata, false);
+        GameObject ruth = Npc("Lumin Ruth", new Vector3(0, 0.4f, SND - 3.0f), null, 1f, "soldier");
         ruth.transform.SetParent(freed.transform, true); ruth.transform.rotation = Quaternion.Euler(0, 180f, 0);
         // King Karl himself, the storm gone out of him, on his knees before the altar (shown when the Thunder Lord falls)
         var kingFree = new GameObject("King Karl (the storm gone out of him)"); kingFree.transform.SetParent(cata, false);
@@ -177,13 +177,13 @@ public static partial class LuminarSceneBuilder
         encounter.walls = 1 << cWall;
         encounter.guardianLevel = 24;
         encounter.chapelIndex = 7; encounter.style = 7; encounter.parriesToFree = 8;
-        encounter.bossName = "the Thunder Lord"; encounter.generalName = "General Ruth"; encounter.townName = "Stormgate"; encounter.rewardId = "shield_ruth";
+        encounter.bossName = "the Thunder Lord"; encounter.generalName = "Lumin Ruth"; encounter.townName = "Stormgate"; encounter.rewardId = "shield_ruth";
         encounter.tune = 0.75f;
         encounter.introLines = new[] {
-            "King Karl stands in the middle of his cathedral's nave in his armour and his crown, and the storm crawls over him: the Thunder Lord is in him. Over the altar, General Ruth hangs in chains of lightning.",
+            "King Karl stands in the middle of his cathedral's nave in his armour and his crown, and the storm crawls over him: the Thunder Lord is in him. Over the altar, Lumin Ruth hangs in chains of lightning.",
             "Ruth said it in the crypt: do not strike him. A blade only wounds the man. Turn his blows: guard just as each one lands, and every blow turned drives the storm out of him.",
             "His sword comes two and three cuts at a time; his bolts go down his facing, or out in a ring (close in); and when he lifts both hands, the thunder rolls along the floor, and no guard turns it: get distance, or jump it." };
-        encounter.trialTitle = "General Ruth's trial\nWhat are the two marks of a true church (according to the Reformation tradition)?";
+        encounter.trialTitle = "Lumin Ruth's trial\nWhat are the two marks of a true church (according to the Reformation tradition)?";
         encounter.answers = new[] { "Apostolic succession and valid sacraments administered by ordained clergy", "Large membership and a visible impact on the surrounding community",
                                     "The right preaching of the Word and the right administration of the sacraments", "Spiritual gifts including tongues and prophecy being practiced regularly" };
         encounter.rightAnswer = 2;
@@ -204,9 +204,9 @@ public static partial class LuminarSceneBuilder
         var gatePoint = gateUse.AddComponent<LuminarUsePoint>();
         gatePoint.action = LuminarUsePoint.ActionKind.GuardianDoor; gatePoint.label = "the sanctum"; gatePoint.reach = 1.6f;
         gatePoint.barrier = gate; gatePoint.chapel = encounter;
-        var ruthUse = new GameObject("General Ruth Use"); ruthUse.transform.SetParent(freed.transform, false); ruthUse.transform.position = new Vector3(0, 0, SND - 4.5f);
+        var ruthUse = new GameObject("Lumin Ruth Use"); ruthUse.transform.SetParent(freed.transform, false); ruthUse.transform.position = new Vector3(0, 0, SND - 4.5f);
         var ruthPoint = ruthUse.AddComponent<LuminarUsePoint>();
-        ruthPoint.action = LuminarUsePoint.ActionKind.General; ruthPoint.label = "General Ruth"; ruthPoint.chapel = encounter; ruthPoint.reach = 2.2f;
+        ruthPoint.action = LuminarUsePoint.ActionKind.General; ruthPoint.label = "Lumin Ruth"; ruthPoint.chapel = encounter; ruthPoint.reach = 2.2f;
         var exitUse = new GameObject("Out to Stormgate"); exitUse.transform.SetParent(cata, false); exitUse.transform.position = new Vector3(-SNW + 0.9f, 0, 21.5f);
         var exitPoint = exitUse.AddComponent<LuminarUsePoint>();
         exitPoint.action = LuminarUsePoint.ActionKind.Enter; exitPoint.label = "Stormgate (the west door, to the Temple court)"; exitPoint.scene = "LuminarWorld"; exitPoint.arriveAt = "Chapel Arrival 7";
@@ -226,7 +226,7 @@ public static partial class LuminarSceneBuilder
         new GameObject("Luminar Game (save)").AddComponent<LuminarGame>();
         BuildHud(knight, interactor, encounter);
         Save(scene, StormNaveScene);
-        Debug.Log("[Luminar] Stormgate's nave built: the Thunder Lord in King Karl, General Ruth, the way down to the crypt and out to the Temple court.");
+        Debug.Log("[Luminar] Stormgate's nave built: the Thunder Lord in King Karl, Lumin Ruth, the way down to the crypt and out to the Temple court.");
     }
 
     // what a knight has on reaching the nave after Ashfield (only used when the scene is played on its own)

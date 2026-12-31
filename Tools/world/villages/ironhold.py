@@ -168,7 +168,7 @@ v.folk("Brother Tubal", "elder", "Ironhold Chapel", near=(-45.5, 23.5), face_to=
     "Fifteen years in that cage, knight. I knocked three times every morning so I'd not lose count of the days.",
     "And every morning I said the same verse, so I'd not lose count of Him."],
     after=["We lit the forge-lamps again the day the chapel was cleansed. Fifteen years cold. I had forgotten the sound of a bellows.",
-           "She comes down sometimes, the General, and works the bellows for us. She asks for help with the heavy pieces now. You would not believe what that costs her, or how glad she is to pay it."])
+           "She comes down sometimes, the Lumin, and works the bellows for us. She asks for help with the heavy pieces now. You would not believe what that costs her, or how glad she is to pay it."])
 
 # --- inside the homes: who's at home (the browser's interiors), and one thing worth a look ---
 def home(name, id_, trade, bedrooms, folk, find_at, kind, who, lines, journal, give=""):
@@ -231,7 +231,7 @@ for name, who, lines in [("Collier Dov's Cottage", None, None), ("The Ore-Carter
                          ("The Charcoal-Burner's House", "Tamar the charcoal-burner", ["Charcoal’s burning in the stack by the beck. Three days and three nights, and you never let it flare. Patience is a fire you can’t see."])]:
     if who: b = v.get(name); b["resident"] = who; b["lines"] = lines
 
-# --- the chapel and its general (chapter 2: General Miriam; the browser's "Fallen General" of Ironhold) ---
+# --- the chapel and its general (chapter 2: Lumin Miriam; the browser's "Fallen General" of Ironhold) ---
 G = v.chapel
 v.extra["chapel"] = dict(index=G["index"], general=G["general"], door=[
     "The doors are barred from within. Heat comes off the iron of them, like a forge banked for the night.",

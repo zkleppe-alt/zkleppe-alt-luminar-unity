@@ -15,12 +15,12 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
     public int chapelIndex = 0;
     public int style = 0;                                // 0 the Shadow Imp, 1 the Iron Wraith, 2 the Tide Specter, 3 the Root Fiend, 4 the Ember Hollow, 5 the Frost Revenant
     public string bossName = "Shadow Imp";
-    public string generalName = "General Aiden";
+    public string generalName = "Lumin Aiden";
     public string townName = "Hearthvale";
     public string rewardId = "staff_aiden";
     public float tune = 0.70f;                           // combat.js town tune on the guardian's damage
-    [TextArea] public string[] introLines = { "Shadow Imp holds this chapel. Free General Aiden.", "Watch the ground at its feet. Gold: guard it, or turn it aside as it lands. Red: the tail and the slam can't be stopped, so roll." };
-    public string trialTitle = "General Aiden's trial\nWhat does the inspiration of Scripture (2 Tim 3:16) mean?";
+    [TextArea] public string[] introLines = { "Shadow Imp holds this chapel. Free Lumin Aiden.", "Watch the ground at its feet. Gold: guard it, or turn it aside as it lands. Red: the tail and the slam can't be stopped, so roll." };
+    public string trialTitle = "Lumin Aiden's trial\nWhat does the inspiration of Scripture (2 Tim 3:16) mean?";
     public string[] answers =
     {
         "The Bible only contains helpful ideas from wise people.",
@@ -116,7 +116,7 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
         interaction = actor;
         stage = Stage.Intro;
         guardianHealth.gameObject.SetActive(true);
-        actor.Say("The general's sanctum", introLines, () =>
+        actor.Say("The Lumin's sanctum", introLines, () =>
         {
             stage = Stage.Fight;
             Enter(Beat.Approach, 50f / 60f);

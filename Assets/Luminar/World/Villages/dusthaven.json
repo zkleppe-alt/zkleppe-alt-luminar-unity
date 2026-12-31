@@ -569,7 +569,19 @@
        "These walls keep out the noon heat."
       ]
      }
-    ]
+    ],
+    "find": {
+     "kind": "book",
+     "who": "A caravan letter",
+     "lines": [
+      "A letter folded small, from a son on the long roads.",
+      "“You’ll laugh, Mother. I showed our sign to an old gatekeeper, a very long way off, to ask if there was a chapel. He didn’t laugh. He looked at it a good while.",
+      "“He asked who keeps the ten in our country now. I said I didn’t know what he meant. He said, ‘Then someone has been careless,’ and gave me bread, and would say no more.”"
+     ],
+     "journal": "A letter in Dusthaven tells of a gatekeeper in a far country who knew our sign, and asked who keeps the ten there now. How would he know there are ten?",
+     "give": "",
+     "at": "table"
+    }
    }
   },
   {
@@ -4278,7 +4290,7 @@
  ],
  "chapel": {
   "index": 4,
-  "general": "General Josiah",
+  "general": "Lumin Josiah",
   "door": [
    "The doors are barred from within. Sand has drifted against them from the inside — fine and pale, the sand from deep down.",
    "Someone in the market may know another way in."

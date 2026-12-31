@@ -230,7 +230,7 @@
    "resident": "The chapel",
    "lines": [
     "The door is barred from inside. Something stirs beneath the floor.",
-    "(The trial of General Aiden is built in its own scene for now: Luminar menu 3.)"
+    "(The trial of Lumin Aiden is built in its own scene for now: Luminar menu 3.)"
    ]
   },
   {
@@ -929,7 +929,9 @@
          "Awake at last! Sit a moment before the road takes you. Wait here.",
          "…There. This was your father’s lyre. He played it in this very room the night before he rode out, and I have kept it in the chest ever since.",
          "It will win you no fights, and it is not meant to. When the darkness lay heavy on Saul, David took his lyre and played, and Saul was refreshed, and was well.",
-         "Play when you are weary. And when you meet a bard at an inn, ask him for the old hymns. The whole room will sing."
+         "Play when you are weary. And when you meet a bard at an inn, ask him for the old hymns. The whole room will sing.",
+         "You know what your father was. General Aldric, head of the Lumins: ten knights, and him over them, entrusted with keeping the truths. What all of that means, child, I was never told. He said it wasn’t his to say.",
+         "But he was a great one for letters, and they won’t all have burned. Keep your eyes open on the road."
         ]
        }
       ]

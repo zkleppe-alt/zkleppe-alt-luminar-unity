@@ -5,7 +5,7 @@ Assets/Luminar/Resources/Story/story.json, which Unity loads at play (Resources.
 
   stages     the browser's story stages: c0..c10 (chapels cleansed), won, hunt, pret, taken (engine/dialogue.js)
   chapels    the ten town chapels: general, guardian, doctrine, the false doctrine and its verses, the trial
-             question, the general's fall, the books, the reward (CHAPELS)
+             question, the Lumin's fall, the books, the reward (CHAPELS)
   sideQuests every town's side quests: giver, ask / wait / found / done lines, journal, verse (SIDEQUEST_DATA)
   quests     the main story as Unity runs it, written here (chapter 1 first): steps of talk / go / chapel
 
@@ -73,7 +73,7 @@ QUESTS = [
          steps=[
              dict(kind="talk", who="Old Jethro", skipIf="chapel:0", text="Ask Old Jethro on the bakehouse bench why the bell is silent.", lines=[
                  "You’ve noticed the bell. Everyone has. It’s not rung since the new moon.",
-                 "General Aiden kept the chapel — kept it nine years. Then something came up out of the floor and he went quiet, and the doors barred themselves from inside.",
+                 "Lumin Aiden kept the chapel — kept it nine years. Then something came up out of the floor and he went quiet, and the doors barred themselves from inside.",
                  "Folk who put their ear to the door say there’s a voice under the floor, asking one thing over and over: “Yea, hath God said?”",
                  "You’re a knight. Will you go and see? Up Chapel Lane from the square — you can’t miss the tower.",
                  "And if the doors won’t give — ask about. Amos the shepherd swears he’s heard things up on the sheep hill, of a night."]),
@@ -85,14 +85,14 @@ QUESTS = [
                  "My father said when a shepherd died they carried him up here to that tomb, and the brothers took him down a stair, and laid him under the chapel. One house above the ground, and one below.",
                  "If you mean to go in, the track goes on up through the pasture to the tomb. Mind the ewes — and God go with you."]),
              dict(kind="go", who="The Shepherds' Tomb", skipIf="chapel:0", text="Climb through the pasture to the old shepherds’ tomb on the hillside. Its door stands ajar, and a stair goes down."),
-             dict(kind="chapel", chapel=0, text="Find the way up through the catacombs into the nave, and free General Aiden from the Shadow Imp."),
+             dict(kind="chapel", chapel=0, text="Find the way up through the catacombs into the nave, and free Lumin Aiden from the Shadow Imp."),
              dict(kind="talk", who="Old Jethro", text="Tell Old Jethro the chapel is free.", lines=[
                  "I heard it! The bell, this morning — the whole vale stopped in the street to listen.",
-                 "The General’s himself again? Thank God. Thank God, and thank you.",
+                 "The Lumin’s himself again? Thank God. Thank God, and thank you.",
                  "“The grass withereth, the flower fadeth: but the word of our God shall stand for ever.” That’s what my mother used to say when the bell rang.",
                  "There are nine other chapels in Luminar, knight, and I hear the same silence on the road from Ironhold."]),
          ],
-         journal="Hearthvale’s chapel bell rings again. The Shadow Imp held General Aiden with the oldest question there is — “yea, hath God said?” — and the answer was the Word itself, written down and kept.",
+         journal="Hearthvale’s chapel bell rings again. The Shadow Imp held Lumin Aiden with the oldest question there is — “yea, hath God said?” — and the answer was the Word itself, written down and kept.",
          xp=60, gold=25, next="c2"),
     dict(id="c2", chapter=2, title="The Silence on the Road",
          start="Old Jethro hears the same silence from Ironhold.",
@@ -105,7 +105,7 @@ QUESTS = [
                  "Since the dark came there’s been knocking down there of a night. Three knocks, then quiet. Like somebody keeping count.",
                  "The grate’s bent outward. If there’s a way into that chapel, knight, it’s down the Deepcut. Follow the old line from the rails — and God go with you."]),
              dict(kind="go", who="The Deepcut", skipIf="chapel:1", text="Follow the old rail line to the Deepcut, the sealed mine at the foot of the cliff."),
-             dict(kind="chapel", chapel=1, text="Go down through the Deepcut and its galleries into the chapel, and free General Miriam."),
+             dict(kind="chapel", chapel=1, text="Go down through the Deepcut and its galleries into the chapel, and free Lumin Miriam."),
          ],
          journal="Ironhold’s chapel is barred. Long ago the town’s colliers, digging the Deepcut, broke through into the galleries where the smiths are buried, and the Elders sealed the mine. Since the dark came there has been knocking in it at night — three knocks, then quiet.",
          xp=80, gold=30, next="c3"),
@@ -120,7 +120,7 @@ QUESTS = [
                  "There’s a bell in there now, at the turn of the tide. There is no bell in there, knight.",
                  "There’s no path round the Head. Ask Bart the harbourmaster for your boat — slack water’s at noon."]),
              dict(kind="talk", who="Harbourmaster Bart", skipIf="chapel:2", text="Ask Harbourmaster Bart on the quay for your boat."),
-             dict(kind="chapel", chapel=2, text="Row in under the Gull Head, climb the sea-stair, and free General Caleb."),
+             dict(kind="chapel", chapel=2, text="Row in under the Gull Head, climb the sea-stair, and free Lumin Caleb."),
          ],
          journal="Saltmere’s chapel is barred. The fisherfolk used to row their dead in under the Gull Head, the headland west of the harbour, to a landing where the brothers carried them down the sea-stair into the caves under the town. Since the dark came a small bell rings in there at the turn of the tide.",
          xp=90, gold=35, next="c4"),
@@ -134,7 +134,7 @@ QUESTS = [
                  "The woodsmen carried their dead out there, to the stone well in the middle of the ring, and down the stair into the root-crypts. Under the village. Under the Oak.",
                  "There’s singing in the ground there of a night. Cross the brook bridge and keep west, knight."]),
              dict(kind="go", who="The Old Stones", skipIf="chapel:3", text="Cross the brook and go west into the deep wood to the Old Stones."),
-             dict(kind="chapel", chapel=3, text="Go down the well into the root-crypts and free General Deborah."),
+             dict(kind="chapel", chapel=3, text="Go down the well into the root-crypts and free Lumin Deborah."),
          ],
          journal="Thornwood’s chapel, up in the Chapel Oak, is barred. The woodsmen used to carry their dead out to the Old Stones — a ring in the deep wood, older than the village — and down the stair in the stone well at its middle, into the crypts under the village.",
          xp=100, gold=40, next="c5"),
@@ -148,7 +148,7 @@ QUESTS = [
                  "The town’s fathers cut cisterns under Dusthaven, and the caravan-folk bury their dead in them. The well goes down into them. So does whatever’s singing.",
                  "There’s a rope ladder pegged to the lip. I wouldn’t. But you’re a knight."]),
              dict(kind="go", who="The Old Town Well", skipIf="chapel:4", text="Go to the dry well in the middle of the market square."),
-             dict(kind="chapel", chapel=4, text="Climb down the well into the cisterns and free General Josiah."),
+             dict(kind="chapel", chapel=4, text="Climb down the well into the cisterns and free Lumin Josiah."),
          ],
          journal="Dusthaven’s chapel is barred. The town well in the market square ran dry the night it was barred, and the cisterns the town’s fathers cut — where the caravan-folk bury their dead — are under it. Since then, things answer from the bottom of the well.",
          xp=110, gold=45, next="c6"),
@@ -162,7 +162,7 @@ QUESTS = [
                  "The pilgrims and brothers who died on the mountain were carried in behind the waterfall at the west end of the town. There’s a cave there, down into the crypts.",
                  "Walk in under the falling water, knight. You’ll be soaked. You’ll live."]),
              dict(kind="go", who="Behind the Falls", skipIf="chapel:5", text="Go to the falls at the town’s western end and in behind the falling water."),
-             dict(kind="chapel", chapel=5, text="Go down through the ice-crypts and free General Lydia."),
+             dict(kind="chapel", chapel=5, text="Go down through the ice-crypts and free Lumin Lydia."),
          ],
          journal="Crystalpeak’s cathedral is barred. The pilgrims and brothers who died on the mountain were carried in behind the waterfall at the west end of the town, where a cave goes down into the crypts under the cathedral. Since the dark came there has been singing behind the water, and a cold blue light.",
          xp=120, gold=50, next="c7"),
@@ -176,13 +176,13 @@ QUESTS = [
                  "The cellars ran under half the town, and that’s where Ashfield buries its dead. The way down was the old cooper’s cellar, over the road.",
                  "Its door’s half-sunk in the ash now. Snow won’t lie on it. Go and look, knight — and mind the heat."]),
              dict(kind="go", who="The Cellar Door", skipIf="chapel:6", text="Cross the road to the old cooper’s ruin and find the cellar door in the ash."),
-             dict(kind="chapel", chapel=6, text="Go down through the cellars under the burnt quarter, and free General Gideon."),
+             dict(kind="chapel", chapel=6, text="Go down through the cellars under the burnt quarter, and free Lumin Gideon."),
          ],
          journal="Ashfield’s chapel is barred. The cellars under the town — where Ashfield buries its dead — were reached from the old cooper’s cellar in the burnt quarter, its door now half-sunk in the ash. Since the dark came, a horn sounds under the ash at night, and the snow will not lie there.",
          xp=130, gold=55, next="c8"),
     dict(id="c8", chapter=8, title="The Assembly Behind the Doors",
          start="The cathedral of Stormgate is barred, and its seven bells are silent.",
-         steps=[{'kind': 'go', 'who': 'Stormgate', 'skipIf': 'chapel:7', 'text': 'Take the road to Stormgate, the capital on its hill where the Great River meets the sea.'}, {'kind': 'go', 'who': 'Stormgate Cathedral', 'skipIf': 'chapel:7', 'text': 'Climb the city: round the Lower City to the Royal Stair, round the Royal Circle to the Temple Stair, and up onto the Temple Mount to the cathedral.'}, {'kind': 'talk', 'who': 'Sergeant Abner', 'skipIf': 'chapel:7', 'text': 'The cathedral is barred. The monk on its steps says to ask Sergeant Abner at the mausoleum on the Royal Circle.', 'lines': ['The kings of Stormgate lie under the Royal Circle, and their guard with them. The stair goes down inside the mausoleum.', 'At night I hear singing down there, knight, and something under it like thunder. And the King goes down to the cathedral doors and stands there with the air crackling round him.', "If there's a way up into the cathedral that isn't through its doors, it's down there. Mind yourself."]}, {'kind': 'go', 'who': 'The Royal Mausoleum', 'skipIf': 'chapel:7', 'text': "Go to the Royal Mausoleum on the Royal Circle, behind it the King's Balcony over the Grand Courtyard."}, {'kind': 'chapel', 'chapel': 7, 'text': 'Go down through the royal crypt and free General Ruth.'}],
+         steps=[{'kind': 'go', 'who': 'Stormgate', 'skipIf': 'chapel:7', 'text': 'Take the road to Stormgate, the capital on its hill where the Great River meets the sea.'}, {'kind': 'go', 'who': 'Stormgate Cathedral', 'skipIf': 'chapel:7', 'text': 'Climb the city: round the Lower City to the Royal Stair, round the Royal Circle to the Temple Stair, and up onto the Temple Mount to the cathedral.'}, {'kind': 'talk', 'who': 'Sergeant Abner', 'skipIf': 'chapel:7', 'text': 'The cathedral is barred. The monk on its steps says to ask Sergeant Abner at the mausoleum on the Royal Circle.', 'lines': ['The kings of Stormgate lie under the Royal Circle, and their guard with them. The stair goes down inside the mausoleum.', 'At night I hear singing down there, knight, and something under it like thunder. And the King goes down to the cathedral doors and stands there with the air crackling round him.', "If there's a way up into the cathedral that isn't through its doors, it's down there. Mind yourself."]}, {'kind': 'go', 'who': 'The Royal Mausoleum', 'skipIf': 'chapel:7', 'text': "Go to the Royal Mausoleum on the Royal Circle, behind it the King's Balcony over the Grand Courtyard."}, {'kind': 'chapel', 'chapel': 7, 'text': 'Go down through the royal crypt and free Lumin Ruth.'}],
          journal="Stormgate's cathedral on its Temple Mount is barred, and its seven bells have been silent since the dark came. The whole capital prays outside its doors. The kings of Stormgate are buried in a crypt under the Royal Circle, reached by a stair inside the Royal Mausoleum.",
          xp=140, gold=60, next="c9"),
     dict(id="c9", chapter=9, title="The Watch-Bell on the Isle",
@@ -199,7 +199,7 @@ QUESTS = [
                  "They say the tomb door opens to a bell. Not the little one on its frame; that one only rings by itself. A bell that turns water, my father said.",
                  "Step into the punt when you’re ready. I’ll take you, and I’ll wait."]),
              dict(kind="go", who="The Knights' Tomb", skipIf="chapel:8", text="Step aboard Asa’s punt at the end of the jetty and cross to the knights’ isle."),
-             dict(kind="chapel", chapel=8, text="Ring the Tide Bell at the knights’ watch-bell beside the barrow door, go down through the barrow and under the mere, and free General Samuel in the chapel."),
+             dict(kind="chapel", chapel=8, text="Ring the Tide Bell at the knights’ watch-bell beside the barrow door, go down through the barrow and under the mere, and free Lumin Samuel in the chapel."),
          ],
          journal="Shadowmere’s chapel is barred. The old knights were rowed out to their tomb on the islet past the jetty, and their barrow goes down under the mere to the chapel. Since the dark came, a bell rings out there in the mist, and a light walks on the islet.",
          xp=150, gold=65, next="c10"),
@@ -208,7 +208,7 @@ QUESTS = [
          steps=[
              dict(kind="go", who="Hellgate", skipIf="chapel:9", text="Take the Ash Road up the volcano’s south flank to Hellgate, the fallen fortress city."),
              dict(kind="talk", who="Captain Joab", skipIf="chapel:9", text="Find Captain Joab’s watch by the broken Outer Gate.", lines=[
-                 "Abaddon sits up there under the crater. The cathedral is his too; the General’s in it, bound.",
+                 "Abaddon sits up there under the crater. The cathedral is his too; the Lumin’s in it, bound.",
                  "You’ll not get in by the front. The brothers always said the way to the cathedral was down first: through the pilgrims’ ossuary, just inside the Great Gate, and up through the mountain.",
                  "It’s sealed with a stone. Ask Brother Jude at the hospice; he keeps the pilgrims’ dead."]),
              dict(kind="talk", who="Brother Jude", skipIf="chapel:9", text="Ask Brother Jude at the pilgrims’ hospice about the ossuary.", lines=[
@@ -216,7 +216,7 @@ QUESTS = [
                  "None of us could shift it since. A shepherd’s crook might: the ring was made for one.",
                  "Go carefully below. The lightning came down there, and the void with it."]),
              dict(kind="go", who="The Pilgrims' Ossuary", skipIf="chapel:9", text="Climb the Great Stair to the Great Gate; the pilgrims’ ossuary is just inside it, in the First Circle."),
-             dict(kind="chapel", chapel=9, text="Drag the seal-stone clear with the Shepherd’s Staff, go down through the ossuary and up through the mountain, and free General Michael in the cathedral."),
+             dict(kind="chapel", chapel=9, text="Drag the seal-stone clear with the Shepherd’s Staff, go down through the ossuary and up through the mountain, and free Lumin Michael in the cathedral."),
          ],
          journal="Hellgate’s cathedral on the Citadel is barred. The way to it is down first: through the pilgrims’ ossuary just inside the Great Gate, sealed with a stone and an iron ring, and then up through the mountain.",
          xp=170, gold=75, next="c11"),
@@ -227,7 +227,7 @@ QUESTS = [
              dict(kind="chapel", chapel=10, text="Go down the Hall of the Ten to the throne room, cast down Abaddon, and free Sir Aldric."),
              dict(kind="go", who="The King's Hall", skipIf="homestead:key", text="Go to King Karl in his hall at Stormgate."),
          ],
-         journal="All ten generals are raised up, and every chapel in Luminar stands free. Only the throne of the old kings is left, under Hellgate’s crater, where Abaddon sits, and where my father has been his prisoner fifteen years.",
+         journal="All ten Lumins are raised up, and every chapel in Luminar stands free. Only the throne of the old kings is left, under Hellgate’s crater, where Abaddon sits, and where my father has been his prisoner fifteen years.",
          xp=300, gold=200, next=""),
 ]
 

@@ -137,7 +137,7 @@ v.get("The Lookout").update(resident="Benji", lines=[
 v.folk("Brother Hollis", "brother", "The Chapel Oak", near=ON("The Chapel Oak", 140, 9.0), face_to=ON("The Chapel Oak", 250, 8.5), lines=[
     "I sweep the deck before the chapel every morning, though no one can go in. Roots have grown over the door, knight — up here, fifty feet from the ground."], deck=co[2])
 
-# --- the chapel and its general (chapter 4: General Deborah) ---
+# --- the chapel and its general (chapter 4: Lumin Deborah) ---
 v.extra["chapel"] = dict(index=v.chapel["index"], general=v.chapel["general"], door=[
     "The doors are barred from within. Roots have grown over the threshold — and they are moving, very slowly.",
     "Perhaps someone down in the village knows another way in."],

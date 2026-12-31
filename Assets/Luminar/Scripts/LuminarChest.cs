@@ -50,7 +50,7 @@ public sealed class LuminarChest : MonoBehaviour
             case Contents.AidenBlade:
                 LuminarStory.SetFlag("gear:aiden-blade");
                 if (knight != null) { LuminarProgress.Recalc(knight); gold = LuminarProgress.AddGold(knight, gold); }
-                title = "General Aiden's blade";
+                title = "Lumin Aiden's blade";
                 say = new[] { "His own sword, laid in the chest at the foot of the altar, the edge kept bright all these years.", $"“Take it, knight. I have the Word now; I need the blade less than you.” (+6 attack, +{gold} gold)" };
                 break;
             case Contents.MiriamArmour:

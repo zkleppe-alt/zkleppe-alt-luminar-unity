@@ -441,7 +441,7 @@ public static partial class LuminarSceneBuilder
         Column(relic, "Shield Boss", at + new Vector3(1.4f, 0.44f, -1.2f), 0.24f, 0.08f, sgGold);
         var light = new GameObject("Light like after a Storm").AddComponent<Light>(); light.transform.SetParent(cata, false); light.transform.position = at + Vector3.up * 8f;
         light.type = LightType.Spot; light.spotAngle = 45f; light.range = 16f; light.intensity = 2.6f; light.color = new Color(0.86f, 0.92f, 1f); light.transform.rotation = Quaternion.Euler(90, 0, 0);
-        var ghostRoot = new GameObject("General Ruth (in light)"); ghostRoot.transform.SetParent(cata, false);
+        var ghostRoot = new GameObject("Lumin Ruth (in light)"); ghostRoot.transform.SetParent(cata, false);
         ghostRoot.transform.SetPositionAndRotation(at + new Vector3(0, 0.3f, 2.4f), Quaternion.Euler(0, 180f, 0));
         Material glow = Glow("Cata Ghost Light", new Color(0.70f, 0.82f, 1f), 1.6f);
         BuildHuman(ghostRoot.transform, new HumanLook { skin = glow, hair = glow, top = glow, top2 = glow, legs = glow, boots = glow, belt = glow, dark = Glow("Cata Ghost Eyes", new Color(1f, 1f, 1f), 3f), skirt = true, bun = true });
@@ -449,7 +449,7 @@ public static partial class LuminarSceneBuilder
         ghostLight.type = LightType.Point; ghostLight.range = 12f; ghostLight.intensity = 2.5f; ghostLight.color = new Color(0.75f, 0.85f, 1f);
         var tombGo = new GameObject("The Tomb"); tombGo.transform.SetParent(cata, false); tombGo.transform.position = at + Vector3.back * 1.6f;
         var tomb = tombGo.AddComponent<LuminarTomb>();
-        tomb.dungeon = Cata; tomb.general = "General Ruth"; tomb.tool = "shield"; tomb.place = "the royal crypt under Stormgate's Royal Circle"; tomb.cleanFlag = "chapel:7";
+        tomb.dungeon = Cata; tomb.general = "Lumin Ruth"; tomb.tool = "shield"; tomb.place = "the royal crypt under Stormgate's Royal Circle"; tomb.cleanFlag = "chapel:7";
         tomb.ghost = ghostRoot; tomb.relicInDust = relic.gameObject;
         tomb.open = new[] { "The tomb lies open, the lid pushed aside, and it is empty. Only a round shield lies where she was laid, and the damp has not touched it.", "You kneel. And the dome fills with a light like the sky after a storm." };
         tomb.vision = new[] {
@@ -474,10 +474,10 @@ public static partial class LuminarSceneBuilder
             "And turn the shield to the copper rods, and the bolt will go where you send it. Three rods, and the vault with the great key opens. There is a little room behind the lightning, too, for anyone with a shield.",
             "Then the great door in the crypt, and the nave. The king is there, knight. It is in him. Do not strike him. Turn his blows, and the storm will come out of him." };
         tomb.clean = new[] { "Still empty, and now it always will be. The guard have hung a shield over it, the way they mark a grave they are glad of.",
-            "“He is not here: for he is risen.” (Matthew 28:6) The General keeps the king's door again, and knows the name of everyone who passes it." };
-        tomb.journal = "Down in the royal crypt under Stormgate I found General Ruth's tomb empty: her body hangs in the nave. The Lord gave me a vision of her. She kept the king's door and the city's stones and never asked after his soul; the answer to that lie is 1 Peter 2:5: the church is lively stones, the people, built up a spiritual house. She gave me her shield, and told me the king is in the nave with the storm inside him, and not to strike him.";
+            "“He is not here: for he is risen.” (Matthew 28:6) The Lumin keeps the king's door again, and knows the name of everyone who passes it." };
+        tomb.journal = "Down in the royal crypt under Stormgate I found Lumin Ruth's tomb empty: her body hangs in the nave. The Lord gave me a vision of her. She kept the king's door and the city's stones and never asked after his soul; the answer to that lie is 1 Peter 2:5: the church is lively stones, the people, built up a spiritual house. She gave me her shield, and told me the king is in the nave with the storm inside him, and not to strike him.";
         tomb.toast = "Ruth's Shield is yours. Raise it (hold Guard) in a storm-column's bolt, and turn it to a copper rod.";
-        var kneel = tombGo.AddComponent<LuminarUsePoint>(); kneel.action = LuminarUsePoint.ActionKind.Kneel; kneel.label = "the General's tomb"; kneel.tomb = tomb; kneel.reach = 2.4f;
+        var kneel = tombGo.AddComponent<LuminarUsePoint>(); kneel.action = LuminarUsePoint.ActionKind.Kneel; kneel.label = "the Lumin's tomb"; kneel.tomb = tomb; kneel.reach = 2.4f;
         cPoints.Add(kneel);
     }
 }

@@ -272,7 +272,7 @@ public static partial class LuminarSceneBuilder
             f.World(new Vector3(-2.0f, P + 0.05f, bz + 4.2f)), f.root.eulerAngles.y, false));
         points.Add(Person(after, new VFolk { name = "King Karl", look = "soldier", lines = new[] {
             "Knight. Come up, come up; no kneeling on my account, I have had enough of men kneeling to me and nobody kneeling to God.",
-            "I had the storm in me. I kept the walls and the treasury and the fleet, and I let the cathedral go quiet, and the dark came in by the door I left open. You and General Ruth turned it out.",
+            "I had the storm in me. I kept the walls and the treasury and the fleet, and I let the cathedral go quiet, and the dark came in by the door I left open. You and Lumin Ruth turned it out.",
             "This hall is open to any subject who wants to be heard. That was my father's rule; it is mine again. And the balcony over the courtyard: I speak from it once a month now, and I do not shout.",
             "Go with God, knight. The realm is in your debt, and so am I." } },
             f.World(new Vector3(0f, P + 0.9f, bz + 1.0f)), f.root.eulerAngles.y, true));

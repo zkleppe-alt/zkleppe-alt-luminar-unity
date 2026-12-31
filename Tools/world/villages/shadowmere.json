@@ -198,7 +198,19 @@
        "Alone, but never truly alone here."
       ]
      }
-    ]
+    ],
+    "find": {
+     "kind": "book",
+     "who": "An oath, struck through",
+     "lines": [
+      "A strip of black cloth with an oath stitched in red: “I will smash the wheel. I will burn the thorns. I will set the crown on what is left.”",
+      "Every line of it is struck through with plain white thread, small patient stitches. Under them, in the same white:",
+      "“He put the thorns on His own head. What was left for me to burn?”"
+     ],
+     "journal": "The hermit of Shadowmere once swore the cult’s oath, to smash the wheel and burn the thorns. He has stitched through every word: “He put the thorns on His own head. What was left for me to burn?”",
+     "give": "",
+     "at": "table"
+    }
    }
   },
   {
@@ -1222,7 +1234,7 @@
  ],
  "chapel": {
   "index": 8,
-  "general": "General Samuel",
+  "general": "Lumin Samuel",
   "door": [
    "The doors are barred from within. Black water seeps out from under them, though the chapel stands on the dry rise.",
    "Someone in the town may know another way in."

@@ -15,7 +15,7 @@ using Object = UnityEngine.Object;
 // its roots over the altar until it falls; then her question (original sin), the blessing (chapel:3), and her helm.
 public static partial class LuminarSceneBuilder
 {
-    [MenuItem("Luminar/15. Build Thornwood Sanctum (the Root Fiend + General Deborah)", priority = 15)]
+    [MenuItem("Luminar/15. Build Thornwood Sanctum (the Root Fiend + Lumin Deborah)", priority = 15)]
     public static void BuildThornwoodSanctum()
     {
         if (!TmpReady()) return;
@@ -123,8 +123,8 @@ public static partial class LuminarSceneBuilder
         altarLight.transform.rotation = Quaternion.Euler(80f, 0, 0);
 
         // ----- General Deborah: bound in its roots over the altar, and (later) set down before it -----
-        var chained = new GameObject("General Deborah (in the roots)"); chained.transform.SetParent(cata, false);
-        GameObject debHung = Npc("General Deborah", new Vector3(0, 4.2f, 14.1f), null, 1f, "soldier");
+        var chained = new GameObject("Lumin Deborah (in the roots)"); chained.transform.SetParent(cata, false);
+        GameObject debHung = Npc("Lumin Deborah", new Vector3(0, 4.2f, 14.1f), null, 1f, "soldier");
         debHung.transform.SetParent(chained.transform, true); debHung.transform.rotation = Quaternion.Euler(0, 180f, 0);
         foreach (var (dx, dy, ex) in new[] { (-0.35f, 1.5f, -2.6f), (0.35f, 1.5f, 2.6f), (-0.2f, 0.4f, -1.6f), (0.2f, 0.4f, 1.6f), (0f, 0.9f, 0f) })
         {
@@ -132,8 +132,8 @@ public static partial class LuminarSceneBuilder
             var link = Solid("Binding Root", chained.transform, (from + to) / 2, new Vector3(0.14f, Vector3.Distance(from, to), 0.14f), Quaternion.FromToRotation(Vector3.up, to - from), root);
             Object.DestroyImmediate(link.GetComponent<Collider>());
         }
-        var freed = new GameObject("General Deborah (freed)"); freed.transform.SetParent(cata, false);
-        GameObject deb = Npc("General Deborah", new Vector3(0, 0.4f, 12.9f), null, 1f, "soldier");
+        var freed = new GameObject("Lumin Deborah (freed)"); freed.transform.SetParent(cata, false);
+        GameObject deb = Npc("Lumin Deborah", new Vector3(0, 0.4f, 12.9f), null, 1f, "soldier");
         deb.transform.SetParent(freed.transform, true); deb.transform.rotation = Quaternion.Euler(0, 180f, 0);
         foreach (var (x, a) in new[] { (-1.4f, 20f), (1.2f, -35f), (0.3f, 70f) })
         { var bc = Solid("Withered Root", freed.transform, new Vector3(x, 0.45f, 13.6f), new Vector3(1.1f, 0.12f, 0.12f), Quaternion.Euler(0, a, 0), root); Object.DestroyImmediate(bc.GetComponent<Collider>()); }
@@ -209,13 +209,13 @@ public static partial class LuminarSceneBuilder
         encounter.walls = 1 << cWall;
         encounter.guardianLevel = 11;
         encounter.chapelIndex = 3; encounter.style = 3;
-        encounter.bossName = "Root Fiend"; encounter.generalName = "General Deborah"; encounter.townName = "Thornwood"; encounter.rewardId = "helm_deborah";
+        encounter.bossName = "Root Fiend"; encounter.generalName = "Lumin Deborah"; encounter.townName = "Thornwood"; encounter.rewardId = "helm_deborah";
         encounter.tune = 0.75f;
         encounter.introLines = new[] {
-            "The Root Fiend holds Thornwood's chapel. Over the altar, General Deborah hangs in its roots.",
+            "The Root Fiend holds Thornwood's chapel. Over the altar, Lumin Deborah hangs in its roots.",
             "Read the tell, not the blow. Roll from its pound (it can't be blocked), step off the lines of root, and break sideways from the charge. When it sinks into the floor your blade bites only earth: when the floor heaves under you, roll clear.",
             "And it puts up shoots behind you, from under the floor. Every one alive knits it back together. Cut them down." };
-        encounter.trialTitle = "General Deborah's trial\nWhat is 'original sin' in Christian theology?";
+        encounter.trialTitle = "Lumin Deborah's trial\nWhat is 'original sin' in Christian theology?";
         encounter.answers = new[] { "The specific sins of Adam and Eve in the Garden only", "The tendency humans have to sin that is learned from bad examples", "The inherited guilt and corrupted nature all humans possess because of Adam's first sin", "The first sin a person commits when they reach the age of accountability" };
         encounter.rightAnswer = 2;
         encounter.wrongLines = new[] { "No. Look further in, knight. It is not learned on the road, and it did not stay in the Garden." };
@@ -239,9 +239,9 @@ public static partial class LuminarSceneBuilder
         var gatePoint = gateUse.AddComponent<LuminarUsePoint>();
         gatePoint.action = LuminarUsePoint.ActionKind.GuardianDoor; gatePoint.label = "the sanctum"; gatePoint.reach = 1.6f;
         gatePoint.barrier = gate; gatePoint.chapel = encounter;
-        var debUse = new GameObject("General Deborah Use"); debUse.transform.SetParent(freed.transform, false); debUse.transform.position = new Vector3(0, 0, 11.4f);
+        var debUse = new GameObject("Lumin Deborah Use"); debUse.transform.SetParent(freed.transform, false); debUse.transform.position = new Vector3(0, 0, 11.4f);
         var debPoint = debUse.AddComponent<LuminarUsePoint>();
-        debPoint.action = LuminarUsePoint.ActionKind.General; debPoint.label = "General Deborah"; debPoint.chapel = encounter; debPoint.reach = 2.2f;
+        debPoint.action = LuminarUsePoint.ActionKind.General; debPoint.label = "Lumin Deborah"; debPoint.chapel = encounter; debPoint.reach = 2.2f;
         var exitUse = new GameObject("Out to Thornwood"); exitUse.transform.SetParent(cata, false); exitUse.transform.position = new Vector3(-9.6f, 0, 13f);
         var exitPoint = exitUse.AddComponent<LuminarUsePoint>();
         exitPoint.action = LuminarUsePoint.ActionKind.Enter; exitPoint.label = "Thornwood (the chapel door, out onto the Chapel Oak)"; exitPoint.scene = "LuminarWorld"; exitPoint.arriveAt = "Chapel Arrival 3";
@@ -261,7 +261,7 @@ public static partial class LuminarSceneBuilder
         new GameObject("Luminar Game (save)").AddComponent<LuminarGame>();
         BuildHud(knight, interactor, encounter);
         Save(scene, "ThornwoodSanctum");
-        Debug.Log("[Luminar] Thornwood's nave built: the Root Fiend and its shoots, General Deborah, the way down to the crypts and out onto the Chapel Oak.");
+        Debug.Log("[Luminar] Thornwood's nave built: the Root Fiend and its shoots, Lumin Deborah, the way down to the crypts and out onto the Chapel Oak.");
     }
 
     // what a knight has on reaching the nave after Hearthvale, Ironhold, Saltmere and the root-crypts (only used when the scene

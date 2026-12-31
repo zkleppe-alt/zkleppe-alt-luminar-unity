@@ -164,7 +164,7 @@ home("The Herbalist's Cave-House", "cp_home4", "beekeeper", ["single"], [dict(na
      "Herbalist Mara of Crystalpeak labels her pine salve with Jeremiah 8:22: “Is there no balm in Gilead?”", give="potion")
 home("The Terrace-Farmer's House", "cp_home5", "farmer", ["double", "twin"], [dict(name="Farmer Obed", look="peasant", at="table", lines=["Potatoes on the high terraces, barley on the low. Every wall you see, my fathers built."])])
 
-# --- the chapel and its general (chapter 6: General Lydia) ---
+# --- the chapel and its general (chapter 6: Lumin Lydia) ---
 v.extra["chapel"] = dict(index=v.chapel["index"], general=v.chapel["general"], door=[
     "The doors are barred from within. Frost has crept out from under them, though the sun is on the steps.",
     "Someone in the town may know another way in."],

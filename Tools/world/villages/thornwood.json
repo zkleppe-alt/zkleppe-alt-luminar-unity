@@ -136,7 +136,19 @@
        "Benji sleeps up in the crook of the tree when it’s warm. Says he can see the Old Stones from there."
       ]
      }
-    ]
+    ],
+    "find": {
+     "kind": "book",
+     "who": "A trapper’s daybook",
+     "lines": [
+      "A daybook of weather and snares. One page is different, and the ink is old:",
+      "“Ten riders through today, going north. Each wore a colour of his own, and all of them the same wheel on the breast. Lumins, the boy says, and was struck dumb.",
+      "“Their General came last. He bought nothing, asked my name, and thanked me for the water. I’ve thought about it since. A man could follow someone like that a long way.”"
+     ],
+     "journal": "In a trapper’s daybook at Thornwood I read of ten Lumins riding north, each in his own colour, all with the wheel on the breast. Their General came last. He thanked her for the water.",
+     "give": "",
+     "at": "table"
+    }
    }
   },
   {
@@ -1665,7 +1677,7 @@
  ],
  "chapel": {
   "index": 3,
-  "general": "General Deborah",
+  "general": "Lumin Deborah",
   "door": [
    "The doors are barred from within. Roots have grown over the threshold — and they are moving, very slowly.",
    "Perhaps someone down in the village knows another way in."

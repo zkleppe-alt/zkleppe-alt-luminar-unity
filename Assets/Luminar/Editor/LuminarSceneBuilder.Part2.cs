@@ -71,15 +71,15 @@ public static partial class LuminarSceneBuilder
 
         // General Aiden at the altar, with his own floor-level use point.
         Vector3 altar = AltarPosition(source) * T;
-        var freedAiden = new GameObject("General Aiden (freed)");
-        GameObject aiden = Npc("General Aiden", altar, null, 1f, "soldier");
+        var freedAiden = new GameObject("Lumin Aiden (freed)");
+        GameObject aiden = Npc("Lumin Aiden", altar, null, 1f, "soldier");
         aiden.transform.SetParent(freedAiden.transform, true);
         // held: over the altar, against the back of the sanctum, bound by the scroll-straps of his own books (the 2D game, Dec 2026)
-        var heldAiden = new GameObject("General Aiden (held by the scroll-straps)");
+        var heldAiden = new GameObject("Lumin Aiden (held by the scroll-straps)");
         {
             Vector3 gateAt = new Vector3(gateX, 0, -(gateY + 1)) * T, back = altar - gateAt; back.y = 0; back = back.sqrMagnitude > 0.01f ? back.normalized : Vector3.back;
             Vector3 at = altar + back * 0.9f + Vector3.up * 3.2f;
-            GameObject held = Npc("General Aiden", at, null, 1f, "soldier");
+            GameObject held = Npc("Lumin Aiden", at, null, 1f, "soldier");
             held.transform.SetParent(heldAiden.transform, true); held.transform.rotation = Quaternion.LookRotation(-back);
             Material strap = Matte("Scroll-strap Vellum", new Color(0.82f, 0.74f, 0.56f));
             Vector3 side = Vector3.Cross(Vector3.up, back);
@@ -95,12 +95,12 @@ public static partial class LuminarSceneBuilder
             heldAiden.AddComponent<LuminarGeneralFall>();
         }
         encounter.chainedGeneral = heldAiden; encounter.freedGeneral = freedAiden;
-        var aidenUse = new GameObject("General Aiden Use");
+        var aidenUse = new GameObject("Lumin Aiden Use");
         aidenUse.transform.SetParent(freedAiden.transform, true);
         aidenUse.transform.position = altar + Vector3.back * (0.6f * T);
         var aidenPoint = aidenUse.AddComponent<LuminarUsePoint>();
         aidenPoint.action = LuminarUsePoint.ActionKind.General;
-        aidenPoint.label = "General Aiden";
+        aidenPoint.label = "Lumin Aiden";
         aidenPoint.chapel = encounter;
 
         // the way back to Hearthvale (the world scene), once the general has blessed you

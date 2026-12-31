@@ -18,7 +18,7 @@ public static partial class LuminarSceneBuilder
 {
     const float HNW = 10f, HND = 24f, HNH = 15f;   // half-width, depth and height of the nave
 
-    [MenuItem("Luminar/26. Build Shadowmere Sanctum (the Dark Paladin + General Samuel)", priority = 26)]
+    [MenuItem("Luminar/26. Build Shadowmere Sanctum (the Dark Paladin + Lumin Samuel)", priority = 26)]
     public static void BuildShadowmereSanctum()
     {
         if (!TmpReady()) return;
@@ -119,8 +119,8 @@ public static partial class LuminarSceneBuilder
 
         // ----- General Samuel: hanging in chains of shadow over the altar, and (later) set down before it -----
         float gz = HND - 1.7f;
-        var chained = new GameObject("General Samuel (in chains)"); chained.transform.SetParent(cata, false);
-        GameObject samHung = Npc("General Samuel", new Vector3(0, 4.6f, gz), null, 1f, "soldier");
+        var chained = new GameObject("Lumin Samuel (in chains)"); chained.transform.SetParent(cata, false);
+        GameObject samHung = Npc("Lumin Samuel", new Vector3(0, 4.6f, gz), null, 1f, "soldier");
         samHung.transform.SetParent(chained.transform, true); samHung.transform.rotation = Quaternion.Euler(0, 180f, 0);
         foreach (var (dx, dy, ex) in new[] { (-0.35f, 1.5f, -2.6f), (0.35f, 1.5f, 2.6f), (-0.2f, 0.4f, -1.6f), (0.2f, 0.4f, 1.6f) })
         {
@@ -128,8 +128,8 @@ public static partial class LuminarSceneBuilder
             var link = Solid("Chain of Shadow", chained.transform, (from + to) / 2, new Vector3(0.12f, Vector3.Distance(from, to), 0.12f), Quaternion.FromToRotation(Vector3.up, to - from), shadowChain);
             Object.DestroyImmediate(link.GetComponent<Collider>());
         }
-        var freed = new GameObject("General Samuel (freed)"); freed.transform.SetParent(cata, false);
-        GameObject sam = Npc("General Samuel", new Vector3(0, 0.4f, HND - 3.0f), null, 1f, "soldier");
+        var freed = new GameObject("Lumin Samuel (freed)"); freed.transform.SetParent(cata, false);
+        GameObject sam = Npc("Lumin Samuel", new Vector3(0, 0.4f, HND - 3.0f), null, 1f, "soldier");
         sam.transform.SetParent(freed.transform, true); sam.transform.rotation = Quaternion.Euler(0, 180f, 0);
 
         // ----- the Dark Paladin: a knight in black plate, in your shape -----
@@ -174,15 +174,15 @@ public static partial class LuminarSceneBuilder
         encounter.walls = 1 << cWall;
         encounter.guardianLevel = 26;
         encounter.chapelIndex = 8; encounter.style = 8;
-        encounter.bossName = "the Dark Paladin"; encounter.generalName = "General Samuel"; encounter.townName = "Shadowmere"; encounter.rewardId = "bow_samuel";
+        encounter.bossName = "the Dark Paladin"; encounter.generalName = "Lumin Samuel"; encounter.townName = "Shadowmere"; encounter.rewardId = "bow_samuel";
         encounter.tune = 0.72f;
         encounter.reflections = reflections.ToArray(); encounter.reflectionTells = tells.ToArray();
         encounter.shadowMark = shadowDisc.transform; encounter.angelLight = angel; encounter.angelBeam = beam.transform;
         encounter.introLines = new[] {
-            "In the middle of the nave stands a knight in black plate, the cross on its surcoat gone the colour of old bronze. It lifts its head when you lift yours. It has your shape. Over the altar, General Samuel hangs in chains of shadow, among the helms of the knights he lost.",
+            "In the middle of the nave stands a knight in black plate, the cross on its surcoat gone the colour of old bronze. It lifts its head when you lift yours. It has your shape. Over the altar, Lumin Samuel hangs in chains of shadow, among the helms of the knights he lost.",
             "Samuel said it in the tomb: it will copy you. Its reflections will step out of the mirrors and stand round you, every one the same. Strike the one that is not a reflection. Only the real one casts a shadow on the water; and now and then a light will fall on it from the roof.",
             "You cannot fix your eyes on it (no lock-on): look only as long as it takes to strike. Its sword comes two and three cuts at a time: guard just as the real one's lands. From further off it lunges: roll aside." };
-        encounter.trialTitle = "General Samuel's trial\nWhat does Scripture teach about demons?";
+        encounter.trialTitle = "Lumin Samuel's trial\nWhat does Scripture teach about demons?";
         encounter.answers = new[] { "Demons are symbolic representations of evil impulses within the human heart",
                                     "Demons are fallen angels who rebelled with Satan and actively work to oppose God's purposes and deceive humanity",
                                     "Demons can possess Christians and permanently steal their salvation",
@@ -204,9 +204,9 @@ public static partial class LuminarSceneBuilder
         var gatePoint = gateUse.AddComponent<LuminarUsePoint>();
         gatePoint.action = LuminarUsePoint.ActionKind.GuardianDoor; gatePoint.label = "the sanctum"; gatePoint.reach = 1.6f;
         gatePoint.barrier = gate; gatePoint.chapel = encounter;
-        var samUse = new GameObject("General Samuel Use"); samUse.transform.SetParent(freed.transform, false); samUse.transform.position = new Vector3(0, 0, HND - 4.5f);
+        var samUse = new GameObject("Lumin Samuel Use"); samUse.transform.SetParent(freed.transform, false); samUse.transform.position = new Vector3(0, 0, HND - 4.5f);
         var samPoint = samUse.AddComponent<LuminarUsePoint>();
-        samPoint.action = LuminarUsePoint.ActionKind.General; samPoint.label = "General Samuel"; samPoint.chapel = encounter; samPoint.reach = 2.2f;
+        samPoint.action = LuminarUsePoint.ActionKind.General; samPoint.label = "Lumin Samuel"; samPoint.chapel = encounter; samPoint.reach = 2.2f;
         var exitUse = new GameObject("Out to Shadowmere"); exitUse.transform.SetParent(cata, false); exitUse.transform.position = new Vector3(-HNW + 0.9f, 0, 21.5f);
         var exitPoint = exitUse.AddComponent<LuminarUsePoint>();
         exitPoint.action = LuminarUsePoint.ActionKind.Enter; exitPoint.label = "Shadowmere (the west door, onto the dry rise)"; exitPoint.scene = "LuminarWorld"; exitPoint.arriveAt = "Chapel Arrival 8";
@@ -226,7 +226,7 @@ public static partial class LuminarSceneBuilder
         new GameObject("Luminar Game (save)").AddComponent<LuminarGame>();
         BuildHud(knight, interactor, encounter);
         Save(scene, ShadowNaveScene);
-        Debug.Log("[Luminar] Shadowmere's nave built: the Dark Paladin and its reflections, General Samuel, the way down to the barrow and out onto the dry rise.");
+        Debug.Log("[Luminar] Shadowmere's nave built: the Dark Paladin and its reflections, Lumin Samuel, the way down to the barrow and out onto the dry rise.");
     }
 
     // the Dark Paladin's look, on the guardian and on each of its reflections: your shape, in black

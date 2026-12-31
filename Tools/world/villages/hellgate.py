@@ -203,18 +203,18 @@ v.folk("Silent Jael", "peasantF", "The Far West Camp", near=P(165.0, 43.0), face
            "“He hath put a new song in my mouth, even praise unto our God.” That's the one I sang."])
 # the free folk at the gate: the watch, the pilgrims (the chapter's errand-givers)
 v.folk("Captain Joab", "soldier", "Captain Joab's Watch", near=P(183.0, -8.0), face_to=P(186, 0), lines=[
-    "General Michael held this gate for the realm when the city fell, and we've held it since. A hundred men once. Forty now.",
-    "Abaddon sits up there under the crater. The cathedral is his too; the General's in it, bound. Go carefully, knight."])
+    "Lumin Michael held this gate for the realm when the city fell, and we've held it since. A hundred men once. Forty now.",
+    "Abaddon sits up there under the crater. The cathedral is his too; the Lumin's in it, bound. Go carefully, knight."])
 v.folk("A sentry", "soldier", "The Outer Wall", near=P(188.5, 4.5), face_to=P(196, 0), lines=["The Ash Road's quiet tonight. Quiet's worse."])
 v.folk("Brother Jude", "brother", "The Pilgrims' Hospice", near=v.door("The Pilgrims' Hospice", 1.6), face_to=P(163, -45), lines=[
     "Ten thousand pilgrims came up the Ash Road to pray at this gate against the dark, before the city fell. We keep their names.",
     "Rest here when you need to. The beds are hard but the walls are thick."])
 v.folk("Widow Naomi", "peasantF", "The Pilgrims' Hospice", near=P(163.0, -45.0), face_to=P(170, -50), lines=[
     "I walked here from Saltmere after my husband. I'm still deciding whether to walk home."])
-v.folk("General Michael's banner-bearer", "soldier", "The Desecrated Cathedral", near=P(5.0, -62.0), face_to=P(17, -84), lines=[
-    "I carried the General's banner up here. Now I stand at his door and can't go in. The doors won't have me.",
+v.folk("Lumin Michael's banner-bearer", "soldier", "The Desecrated Cathedral", near=P(5.0, -62.0), face_to=P(17, -84), lines=[
+    "I carried the Lumin's banner up here. Now I stand at his door and can't go in. The doors won't have me.",
     "“For the Lord himself shall descend from heaven with a shout.” He used to say it every morning on the wall."], after=[
-    "The General walks the walls again, every morning, saying it. I carry the banner behind him."])
+    "The Lumin walks the walls again, every morning, saying it. I carry the banner behind him."])
 
 v.check(260, far={"circlewall": 400})
 

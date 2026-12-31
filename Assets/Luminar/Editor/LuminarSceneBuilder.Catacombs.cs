@@ -562,7 +562,7 @@ public static partial class LuminarSceneBuilder
         Bones(new Vector3(-14f, -6f, 45.5f)); Bones(new Vector3(-6f, -6f, 58.5f));
 
         // ===== General Aiden's tomb =====
-        CRoom("General Aiden's Tomb", -14f, 60.5f, -6f, 70f, -6f, 9f, skip: "S");
+        CRoom("Lumin Aiden's Tomb", -14f, 60.5f, -6f, 70f, -6f, 9f, skip: "S");
         Sarcophagus(new Vector3(-10f, -6f, 66f), 0f, open: true);
         var crook = new GameObject("The Crook in the Dust").transform; crook.SetParent(cata, false);
         var c1 = Solid("Crook", crook, new Vector3(-10.6f, -5.95f, 64.2f), new Vector3(0.05f, 0.05f, 1.6f), Quaternion.Euler(0, 20, 0), Matte("Staff Wood", new Color(0.45f, 0.32f, 0.19f)));
@@ -572,7 +572,7 @@ public static partial class LuminarSceneBuilder
         oculus.type = LightType.Spot; oculus.range = 12f; oculus.spotAngle = 40f; oculus.intensity = 3f; oculus.color = new Color(0.85f, 0.9f, 1f);
         Sconce(new Vector3(-13.7f, -3.5f, 63f), 90f); Sconce(new Vector3(-6.3f, -3.5f, 63f), -90f);
         // his ghost: the general, in light
-        var ghostRoot = new GameObject("General Aiden (in light)");
+        var ghostRoot = new GameObject("Lumin Aiden (in light)");
         ghostRoot.transform.SetParent(cata, false);
         ghostRoot.transform.SetPositionAndRotation(new Vector3(-10f, -6f, 68.2f), Quaternion.Euler(0, 180f, 0));
         Material glow = Glow("Cata Ghost Light", new Color(0.70f, 0.82f, 1f), 1.6f);
@@ -601,12 +601,12 @@ public static partial class LuminarSceneBuilder
             "The great key lies across the chasm in the crypt off the east gallery. Then the great doors at the head of the stair, the brothers' fire, and the nave, where my body hangs in its chains.",
             "“Thy rod and thy staff they comfort me.” (Psalm 23:4)" };
         tomb.again = new[] { "Go up, knight. The crook will carry you over the chasms the brothers cut.", "The great key is across the chasm off the east gallery. Then the great doors, the brothers' fire, and the nave, where my body hangs.", "Break the chains. And trust the One who raises the dead." };
-        tomb.clean = new[] { "Still empty, and now it always will be. The brothers have laid flowers in it anyway, and left the lid where it lies.", "“He is not here: for he is risen.” (Matthew 28:6) The General walks the wall of Hearthvale again." };
-        tomb.journal = "Down in the catacombs under Hearthvale's chapel I found General Aiden's tomb empty: the shadow has his body chained in the nave. The Lord gave me a vision of him, and he asked me what a knight should do when the shadow asks, “Yea, hath God said?” Open the Word itself, and trust the One who spoke it. He gave me his crook: the Shepherd's Staff.";
+        tomb.clean = new[] { "Still empty, and now it always will be. The brothers have laid flowers in it anyway, and left the lid where it lies.", "“He is not here: for he is risen.” (Matthew 28:6) The Lumin walks the wall of Hearthvale again." };
+        tomb.journal = "Down in the catacombs under Hearthvale's chapel I found Lumin Aiden's tomb empty: the shadow has his body chained in the nave. The Lord gave me a vision of him, and he asked me what a knight should do when the shadow asks, “Yea, hath God said?” Open the Word itself, and trust the One who spoke it. He gave me his crook: the Shepherd's Staff.";
         var kneel = tombGo.AddComponent<LuminarUsePoint>();
-        kneel.action = LuminarUsePoint.ActionKind.Kneel; kneel.label = "the General's tomb"; kneel.tomb = tomb; kneel.reach = 2.2f;
+        kneel.action = LuminarUsePoint.ActionKind.Kneel; kneel.label = "the Lumin's tomb"; kneel.tomb = tomb; kneel.reach = 2.2f;
         cPoints.Add(kneel);
-        Tablet(new Vector3(-13f, -6f, 61.5f), 90f, "a name cut over the door", "AIDEN, GENERAL OF HEARTHVALE. HE KEPT THE WALL.", "“Thy word is a lamp unto my feet, and a light unto my path.” (Psalm 119:105)");
+        Tablet(new Vector3(-13f, -6f, 61.5f), 90f, "a name cut over the door", "AIDEN, LUMIN OF HEARTHVALE. HE KEPT THE WALL.", "“Thy word is a lamp unto my feet, and a light unto my path.” (Psalm 119:105)");
 
         // ===== Hearthvale's errands, down here =====
         // Hannah's (q0a): Old Ezra's tomb in the great hall, a lamb carved at its head like all the shepherds', and on the

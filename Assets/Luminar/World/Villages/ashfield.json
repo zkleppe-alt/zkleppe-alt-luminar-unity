@@ -277,7 +277,19 @@
        "We lost much to the fire. Not our hope."
       ]
      }
-    ]
+    ],
+    "find": {
+     "kind": "book",
+     "who": "A scorched leaf",
+     "lines": [
+      "Half a printed leaf, burned along one side, a crown over a broken wheel at the head of it.",
+      "“WHO TOLD YOU that you must turn on another’s hub? BREAK THE WHEEL, and every man is his own king…”",
+      "Below it, in pencil, in a shaking hand: “I broke it. I was my own king for one night. Then it was only dark, and there was nobody in it but me.”"
+     ],
+     "journal": "At Ashfield I read a leaf of the cult’s, a crown over a broken wheel: “every man his own king.” Someone had written under it: “I was my own king for one night. Then it was only dark.”",
+     "give": "",
+     "at": "table"
+    }
    }
   },
   {
@@ -726,7 +738,7 @@
    ],
    "work": true,
    "after": [
-    "The great bellows under the market — the General says they'll go back in, when the cellars are swept. A wind for the forges again. My father would have liked that."
+    "The great bellows under the market — the Lumin says they'll go back in, when the cellars are swept. A wind for the forges again. My father would have liked that."
    ],
    "offset": [
     -7.0,
@@ -739,12 +751,12 @@
    "look": "brother",
    "at": "Ashfield Chapel",
    "lines": [
-    "The General had the dove taken down off the chapel wall and his own banner put up. A fire. Just a fire.",
+    "The Lumin had the dove taken down off the chapel wall and his own banner put up. A fire. Just a fire.",
     "The dove's still down in the cellars, I think. Under the ash."
    ],
    "after": [
     "The fires in the floors went out the day the chapel was cleansed — all of them at once, like a breath blown out. We have swept the cellars since. There is green coming up in the churchyard.",
-    "The General comes down to the galleries sometimes and stands under the vanes and watches them turn. He does not say anything. He says he is learning to listen."
+    "The Lumin comes down to the galleries sometimes and stands under the vanes and watches them turn. He does not say anything. He says he is learning to listen."
    ],
    "offset": [
     12.0,
@@ -1783,7 +1795,7 @@
  ],
  "chapel": {
   "index": 6,
-  "general": "General Gideon",
+  "general": "Lumin Gideon",
   "door": [
    "The doors are barred from within. They are hot to the touch, and the ash at the threshold is still smoking.",
    "Someone in the town may know another way in."

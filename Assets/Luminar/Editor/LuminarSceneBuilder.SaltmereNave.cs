@@ -20,7 +20,7 @@ public static partial class LuminarSceneBuilder
 {
     const float NaveWater = 0.18f;   // the flood over the nave floor (ankle-deep; the stones stand 0.28 high)
 
-    [MenuItem("Luminar/13. Build Saltmere Sanctum (the Tide Specter + General Caleb)", priority = 13)]
+    [MenuItem("Luminar/13. Build Saltmere Sanctum (the Tide Specter + Lumin Caleb)", priority = 13)]
     public static void BuildSaltmereSanctum()
     {
         if (!TmpReady()) return;
@@ -130,8 +130,8 @@ public static partial class LuminarSceneBuilder
         altarLight.transform.rotation = Quaternion.Euler(80f, 0, 0);
 
         // ----- General Caleb: hung in the old bell-nets over the altar, and (later) set down before it -----
-        var chained = new GameObject("General Caleb (in the nets)"); chained.transform.SetParent(cata, false);
-        GameObject calebHung = Npc("General Caleb", new Vector3(0, 4.2f, 15.6f), null, 1f, "soldier");
+        var chained = new GameObject("Lumin Caleb (in the nets)"); chained.transform.SetParent(cata, false);
+        GameObject calebHung = Npc("Lumin Caleb", new Vector3(0, 4.2f, 15.6f), null, 1f, "soldier");
         calebHung.transform.SetParent(chained.transform, true); calebHung.transform.rotation = Quaternion.Euler(0, 180f, 0);
         var wrap = Solid("Net Wrapped Round Him", chained.transform, new Vector3(0, 5.0f, 15.6f), new Vector3(0.9f, 1.9f, 0.7f), Quaternion.identity, net);
         Object.DestroyImmediate(wrap.GetComponent<Collider>());
@@ -141,8 +141,8 @@ public static partial class LuminarSceneBuilder
             var line = Solid("Net Line", chained.transform, (from + to) / 2, new Vector3(0.05f, Vector3.Distance(from, to), 0.05f), Quaternion.FromToRotation(Vector3.up, to - from), net);
             Object.DestroyImmediate(line.GetComponent<Collider>());
         }
-        var freed = new GameObject("General Caleb (freed)"); freed.transform.SetParent(cata, false);
-        GameObject caleb = Npc("General Caleb", new Vector3(0, 0.4f, 14.4f), null, 1f, "soldier");
+        var freed = new GameObject("Lumin Caleb (freed)"); freed.transform.SetParent(cata, false);
+        GameObject caleb = Npc("Lumin Caleb", new Vector3(0, 0.4f, 14.4f), null, 1f, "soldier");
         caleb.transform.SetParent(freed.transform, true); caleb.transform.rotation = Quaternion.Euler(0, 180f, 0);
         var cut = Solid("Cut Net", freed.transform, new Vector3(1.3f, 0.43f, 15.0f), new Vector3(1.2f, 0.05f, 0.8f), Quaternion.Euler(0, 25f, 0), net); Object.DestroyImmediate(cut.GetComponent<Collider>());
 
@@ -208,13 +208,13 @@ public static partial class LuminarSceneBuilder
         encounter.walls = 1 << cWall;
         encounter.guardianLevel = 8;
         encounter.chapelIndex = 2; encounter.style = 2;
-        encounter.bossName = "Tide Specter"; encounter.generalName = "General Caleb"; encounter.townName = "Saltmere"; encounter.rewardId = "gauntlets_caleb";
+        encounter.bossName = "Tide Specter"; encounter.generalName = "Lumin Caleb"; encounter.townName = "Saltmere"; encounter.rewardId = "gauntlets_caleb";
         encounter.tune = 0.75f;
         encounter.introLines = new[] {
-            "The Tide Specter holds Saltmere's chapel. Over the altar, General Caleb hangs in the old bell-nets.",
+            "The Tide Specter holds Saltmere's chapel. Over the altar, Lumin Caleb hangs in the old bell-nets.",
             "It comes and goes like the water. When it sinks, your blade cuts only water: watch the fin, and when the water bulges under you, be up on a counting-stone. It will strike the rock.",
             "Its tidal wall breaks only on a stone. As it loses, the water takes the stones, one by one. Strike when it has spent itself." };
-        encounter.trialTitle = "General Caleb's trial\nWhat does the Imago Dei (the Image of God) in man primarily refer to?";
+        encounter.trialTitle = "Lumin Caleb's trial\nWhat does the Imago Dei (the Image of God) in man primarily refer to?";
         encounter.answers = new[] { "That humans physically resemble God in their bodies", "That humans are rational, moral, relational beings who reflect God's character and represent Him", "That only Adam and Eve bore God's image, before the fall", "That only the immortal soul is made in God's image" };
         encounter.rightAnswer = 1;
         encounter.wrongLines = new[] { "No. Think on the names on the stones below, knight. What is it in a man that God made like Himself?" };
@@ -235,9 +235,9 @@ public static partial class LuminarSceneBuilder
         var gatePoint = gateUse.AddComponent<LuminarUsePoint>();
         gatePoint.action = LuminarUsePoint.ActionKind.GuardianDoor; gatePoint.label = "the sanctum"; gatePoint.reach = 1.6f;
         gatePoint.barrier = gate; gatePoint.chapel = encounter;
-        var calebUse = new GameObject("General Caleb Use"); calebUse.transform.SetParent(freed.transform, false); calebUse.transform.position = new Vector3(0, 0, 13f);
+        var calebUse = new GameObject("Lumin Caleb Use"); calebUse.transform.SetParent(freed.transform, false); calebUse.transform.position = new Vector3(0, 0, 13f);
         var calebPoint = calebUse.AddComponent<LuminarUsePoint>();
-        calebPoint.action = LuminarUsePoint.ActionKind.General; calebPoint.label = "General Caleb"; calebPoint.chapel = encounter; calebPoint.reach = 2.2f;
+        calebPoint.action = LuminarUsePoint.ActionKind.General; calebPoint.label = "Lumin Caleb"; calebPoint.chapel = encounter; calebPoint.reach = 2.2f;
         var exitUse = new GameObject("Out to Saltmere"); exitUse.transform.SetParent(cata, false); exitUse.transform.position = new Vector3(-8.9f, 0, 15f);
         var exitPoint = exitUse.AddComponent<LuminarUsePoint>();
         exitPoint.action = LuminarUsePoint.ActionKind.Enter; exitPoint.label = "Saltmere (the west door, to the churchyard)"; exitPoint.scene = "LuminarWorld"; exitPoint.arriveAt = "Chapel Arrival 2";
@@ -257,7 +257,7 @@ public static partial class LuminarSceneBuilder
         new GameObject("Luminar Game (save)").AddComponent<LuminarGame>();
         BuildHud(knight, interactor, encounter);
         Save(scene, "SaltmereSanctum");
-        Debug.Log("[Luminar] Saltmere's nave built: the Tide Specter, the counting-stones, General Caleb, the way down to the sea-caves and out to the churchyard.");
+        Debug.Log("[Luminar] Saltmere's nave built: the Tide Specter, the counting-stones, Lumin Caleb, the way down to the sea-caves and out to the churchyard.");
     }
 
     // what a knight has on reaching the nave after Hearthvale, Ironhold and the sea-caves (only used when the scene is

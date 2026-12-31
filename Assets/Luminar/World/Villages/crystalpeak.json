@@ -255,7 +255,20 @@
        "The spring is a gift. Use it, then go in strength."
       ]
      }
-    ]
+    ],
+    "find": {
+     "kind": "book",
+     "who": "The Rule of the Lumins",
+     "lines": [
+      "A fair copy in the Abbot’s own hand, the capitals in blue and gold: THE RULE OF THE LUMINS.",
+      "“A Lumin keeps one truth, and knows all ten. He owns nothing that he guards. He teaches it to the least before the greatest.",
+      "“He does not say that he is strong. If he falls, let another take up the watch; for the truth has not fallen.",
+      "“He is called a Lumin because he gives light, and because the light is not his own.” — “Ye are the light of the world.” (Matthew 5:14)"
+     ],
+     "journal": "The Abbot of Crystalpeak keeps a copy of the Rule of the Lumins: “He is called a Lumin because he gives light, and because the light is not his own.”",
+     "give": "",
+     "at": "table"
+    }
    }
   },
   {
@@ -1989,7 +2002,7 @@
  ],
  "chapel": {
   "index": 5,
-  "general": "General Lydia",
+  "general": "Lumin Lydia",
   "door": [
    "The doors are barred from within. Frost has crept out from under them, though the sun is on the steps.",
    "Someone in the town may know another way in."

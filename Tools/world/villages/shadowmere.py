@@ -126,7 +126,7 @@ home("The Lamplighter's House", "sh_home5", "watch", ["double", "single"], [dict
      "On the pole: “Thy word is a lamp unto my feet.” — Psalm 119:105. Below, scratched smaller: “5,479 nights.”"],
      "Lamplighter Hosea of Shadowmere has lit the boardwalk lamps for fifteen years without missing a night. His taper-pole bears Psalm 119:105.")
 
-# --- the chapel and its general (chapter 9: General Samuel) ---
+# --- the chapel and its general (chapter 9: Lumin Samuel) ---
 v.extra["chapel"] = dict(index=v.chapel["index"], general=v.chapel["general"], door=[
     "The doors are barred from within. Black water seeps out from under them, though the chapel stands on the dry rise.",
     "Someone in the town may know another way in."],

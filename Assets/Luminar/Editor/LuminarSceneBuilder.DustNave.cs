@@ -20,7 +20,7 @@ public static partial class LuminarSceneBuilder
     const float DNW = 11.25f, DND = 16.5f, DNH = 12f;   // half-width, depth and height of the nave (the browser's 15 x 11 tiles)
     static Vector3 DnCell(int bx, int by) => new Vector3(-DNW + (bx + 0.5f) * 1.5f, 0f, DND - (by + 0.5f) * 1.5f);
 
-    [MenuItem("Luminar/17. Build Dusthaven Sanctum (the Ember Hollow + General Josiah)", priority = 17)]
+    [MenuItem("Luminar/17. Build Dusthaven Sanctum (the Ember Hollow + Lumin Josiah)", priority = 17)]
     public static void BuildDusthavenSanctum()
     {
         if (!TmpReady()) return;
@@ -134,8 +134,8 @@ public static partial class LuminarSceneBuilder
         }
 
         // ----- General Josiah: in gilt chains over the altar, and (later) set down before it -----
-        var chained = new GameObject("General Josiah (in chains)"); chained.transform.SetParent(cata, false);
-        GameObject josHung = Npc("General Josiah", new Vector3(0, 4.4f, 15.1f), null, 1f, "soldier");
+        var chained = new GameObject("Lumin Josiah (in chains)"); chained.transform.SetParent(cata, false);
+        GameObject josHung = Npc("Lumin Josiah", new Vector3(0, 4.4f, 15.1f), null, 1f, "soldier");
         josHung.transform.SetParent(chained.transform, true); josHung.transform.rotation = Quaternion.Euler(0, 180f, 0);
         foreach (var (dx, dy, ex) in new[] { (-0.35f, 1.5f, -2.6f), (0.35f, 1.5f, 2.6f), (-0.2f, 0.4f, -1.6f), (0.2f, 0.4f, 1.6f) })
         {
@@ -143,8 +143,8 @@ public static partial class LuminarSceneBuilder
             var link = Solid("Gilt Chain", chained.transform, (from + to) / 2, new Vector3(0.1f, Vector3.Distance(from, to), 0.1f), Quaternion.FromToRotation(Vector3.up, to - from), cGold);
             Object.DestroyImmediate(link.GetComponent<Collider>());
         }
-        var freed = new GameObject("General Josiah (freed)"); freed.transform.SetParent(cata, false);
-        GameObject jos = Npc("General Josiah", new Vector3(0, 0.4f, 13.9f), null, 1f, "soldier");
+        var freed = new GameObject("Lumin Josiah (freed)"); freed.transform.SetParent(cata, false);
+        GameObject jos = Npc("Lumin Josiah", new Vector3(0, 0.4f, 13.9f), null, 1f, "soldier");
         jos.transform.SetParent(freed.transform, true); jos.transform.rotation = Quaternion.Euler(0, 180f, 0);
         foreach (var (x, a) in new[] { (-1.4f, 20f), (1.2f, -35f) })
         { var bc = Solid("Broken Gilt Chain", freed.transform, new Vector3(x, 0.45f, 14.6f), new Vector3(1.1f, 0.08f, 0.08f), Quaternion.Euler(0, a, 0), cGold); Object.DestroyImmediate(bc.GetComponent<Collider>()); }
@@ -215,13 +215,13 @@ public static partial class LuminarSceneBuilder
         encounter.walls = 1 << cWall;
         encounter.guardianLevel = 13;
         encounter.chapelIndex = 4; encounter.style = 4;
-        encounter.bossName = "Ember Hollow"; encounter.generalName = "General Josiah"; encounter.townName = "Dusthaven"; encounter.rewardId = "cloak_josiah";
+        encounter.bossName = "Ember Hollow"; encounter.generalName = "Lumin Josiah"; encounter.townName = "Dusthaven"; encounter.rewardId = "cloak_josiah";
         encounter.tune = 0.75f;
         encounter.introLines = new[] {
-            "The Ember Hollow holds Dusthaven's chapel: a husk of black glass with a furnace where its heart should be. Over the altar, General Josiah hangs in gilt chains.",
+            "The Ember Hollow holds Dusthaven's chapel: a husk of black glass with a furnace where its heart should be. Over the altar, Lumin Josiah hangs in gilt chains.",
             "Its claws and its slam you know. Its breath you can't block: get behind it, or put a stack of grain between you (the grain takes the fire, and burns).",
             "And when it takes wing, it is out of reach. Watch the floor: it draws a burning line through you and swoops down it. Get out of the line. After its last run its furnace is spent and it comes down, open." };
-        encounter.trialTitle = "General Josiah's trial\nThe Hypostatic Union (defined at Chalcedon, 451 AD) teaches that Jesus Christ is:";
+        encounter.trialTitle = "Lumin Josiah's trial\nThe Hypostatic Union (defined at Chalcedon, 451 AD) teaches that Jesus Christ is:";
         encounter.answers = new[] { "Fully divine but only appeared to be human (Docetism)", "A great human elevated to divine status at His baptism (Adoptionism)",
                                     "Truly and fully God AND truly and fully human in one person, without confusion or separation", "Half divine and half human, a blended mixture of the two natures" };
         encounter.rightAnswer = 2;
@@ -243,9 +243,9 @@ public static partial class LuminarSceneBuilder
         var gatePoint = gateUse.AddComponent<LuminarUsePoint>();
         gatePoint.action = LuminarUsePoint.ActionKind.GuardianDoor; gatePoint.label = "the sanctum"; gatePoint.reach = 1.6f;
         gatePoint.barrier = gate; gatePoint.chapel = encounter;
-        var josUse = new GameObject("General Josiah Use"); josUse.transform.SetParent(freed.transform, false); josUse.transform.position = new Vector3(0, 0, 12.4f);
+        var josUse = new GameObject("Lumin Josiah Use"); josUse.transform.SetParent(freed.transform, false); josUse.transform.position = new Vector3(0, 0, 12.4f);
         var josPoint = josUse.AddComponent<LuminarUsePoint>();
-        josPoint.action = LuminarUsePoint.ActionKind.General; josPoint.label = "General Josiah"; josPoint.chapel = encounter; josPoint.reach = 2.2f;
+        josPoint.action = LuminarUsePoint.ActionKind.General; josPoint.label = "Lumin Josiah"; josPoint.chapel = encounter; josPoint.reach = 2.2f;
         var exitUse = new GameObject("Out to Dusthaven"); exitUse.transform.SetParent(cata, false); exitUse.transform.position = new Vector3(-DNW + 0.9f, 0, 14.2f);
         var exitPoint = exitUse.AddComponent<LuminarUsePoint>();
         exitPoint.action = LuminarUsePoint.ActionKind.Enter; exitPoint.label = "Dusthaven (the west door, to the churchyard)"; exitPoint.scene = "LuminarWorld"; exitPoint.arriveAt = "Chapel Arrival 4";
@@ -265,7 +265,7 @@ public static partial class LuminarSceneBuilder
         new GameObject("Luminar Game (save)").AddComponent<LuminarGame>();
         BuildHud(knight, interactor, encounter);
         Save(scene, "DusthavenSanctum");
-        Debug.Log("[Luminar] Dusthaven's nave built: the Ember Hollow and the grain, General Josiah, the way down to the cisterns and out to the churchyard.");
+        Debug.Log("[Luminar] Dusthaven's nave built: the Ember Hollow and the grain, Lumin Josiah, the way down to the cisterns and out to the churchyard.");
     }
 
     // what a knight has on reaching the nave after Thornwood (only used when the scene is played on its own)

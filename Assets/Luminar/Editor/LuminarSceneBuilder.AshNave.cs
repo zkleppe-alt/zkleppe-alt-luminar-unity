@@ -18,7 +18,7 @@ public static partial class LuminarSceneBuilder
 {
     const float ANW = 10.5f, AND = 21f, ANH = 14f;   // half-width, depth and height of the nave
 
-    [MenuItem("Luminar/22. Build Ashfield Sanctum (the Char Demon + General Gideon)", priority = 22)]
+    [MenuItem("Luminar/22. Build Ashfield Sanctum (the Char Demon + Lumin Gideon)", priority = 22)]
     public static void BuildAshfieldSanctum()
     {
         if (!TmpReady()) return;
@@ -88,7 +88,7 @@ public static partial class LuminarSceneBuilder
         CB("Altar Top (scorched)", -1.45f, 1.4f, 18.5f, 1.45f, 1.55f, 19.7f, Matte("Scorched Linen", new Color(0.46f, 0.40f, 0.34f)));
         CB("Altar Step", -2.5f, 0f, 17f, 2.5f, 0.2f, 17.5f, cDark);
         { var c = Solid("Altar Candle", cata, new Vector3(0, 1.85f, 19.1f), new Vector3(0.08f, 0.5f, 0.08f), Quaternion.identity, candle); Object.DestroyImmediate(c.GetComponent<Collider>()); var f = Flame(cata, Vector3.zero, 0.1f, 5f); f.transform.position = new Vector3(0, 2.15f, 19.1f); }
-        { var bn = Solid("The General's Fire Banner", cata, new Vector3(0, 9.5f, AND - 0.1f), new Vector3(3.2f, 4.5f, 0.05f), Quaternion.identity, banner); Object.DestroyImmediate(bn.GetComponent<Collider>()); }
+        { var bn = Solid("The Lumin's Fire Banner", cata, new Vector3(0, 9.5f, AND - 0.1f), new Vector3(3.2f, 4.5f, 0.05f), Quaternion.identity, banner); Object.DestroyImmediate(bn.GetComponent<Collider>()); }
         { var fl = Solid("Flame on the Banner", cata, new Vector3(0, 9.3f, AND - 0.14f), new Vector3(1.2f, 2.2f, 0.02f), Quaternion.identity, fire); Object.DestroyImmediate(fl.GetComponent<Collider>()); }
         var naveGlow = new GameObject("Nave Fire-light").AddComponent<Light>();
         naveGlow.transform.SetParent(cata, false); naveGlow.transform.position = new Vector3(0, 10f, 10f);
@@ -101,8 +101,8 @@ public static partial class LuminarSceneBuilder
         { var sd = Solid("Drifted Ash", cata, new Vector3(x, 0.07f, z), new Vector3(2.1f, 0.14f, 1.3f), Quaternion.Euler(0, a, 2), ash); Object.DestroyImmediate(sd.GetComponent<Collider>()); }
 
         // ----- General Gideon: in chains over the altar, and (later) set down before it -----
-        var chained = new GameObject("General Gideon (in chains)"); chained.transform.SetParent(cata, false);
-        GameObject gidHung = Npc("General Gideon", new Vector3(0, 4.8f, 19.3f), null, 1f, "soldier");
+        var chained = new GameObject("Lumin Gideon (in chains)"); chained.transform.SetParent(cata, false);
+        GameObject gidHung = Npc("Lumin Gideon", new Vector3(0, 4.8f, 19.3f), null, 1f, "soldier");
         gidHung.transform.SetParent(chained.transform, true); gidHung.transform.rotation = Quaternion.Euler(0, 180f, 0);
         foreach (var (dx, dy, ex) in new[] { (-0.35f, 1.5f, -2.6f), (0.35f, 1.5f, 2.6f), (-0.2f, 0.4f, -1.6f), (0.2f, 0.4f, 1.6f) })
         {
@@ -110,8 +110,8 @@ public static partial class LuminarSceneBuilder
             var link = Solid("Chain (red-hot)", chained.transform, (from + to) / 2, new Vector3(0.1f, Vector3.Distance(from, to), 0.1f), Quaternion.FromToRotation(Vector3.up, to - from), seam);
             Object.DestroyImmediate(link.GetComponent<Collider>());
         }
-        var freed = new GameObject("General Gideon (freed)"); freed.transform.SetParent(cata, false);
-        GameObject gid = Npc("General Gideon", new Vector3(0, 0.4f, 18.0f), null, 1f, "soldier");
+        var freed = new GameObject("Lumin Gideon (freed)"); freed.transform.SetParent(cata, false);
+        GameObject gid = Npc("Lumin Gideon", new Vector3(0, 0.4f, 18.0f), null, 1f, "soldier");
         gid.transform.SetParent(freed.transform, true); gid.transform.rotation = Quaternion.Euler(0, 180f, 0);
         foreach (var (x, a) in new[] { (-1.4f, 20f), (1.2f, -35f) })
         { var bc = Solid("Broken Chain (cooling)", freed.transform, new Vector3(x, 0.45f, 18.7f), new Vector3(1.1f, 0.1f, 0.1f), Quaternion.Euler(0, a, 0), cIron); Object.DestroyImmediate(bc.GetComponent<Collider>()); }
@@ -179,13 +179,13 @@ public static partial class LuminarSceneBuilder
         encounter.walls = 1 << cWall;
         encounter.guardianLevel = 19;
         encounter.chapelIndex = 6; encounter.style = 6;
-        encounter.bossName = "Char Demon"; encounter.generalName = "General Gideon"; encounter.townName = "Ashfield"; encounter.rewardId = "sword_gideon";
+        encounter.bossName = "Char Demon"; encounter.generalName = "Lumin Gideon"; encounter.townName = "Ashfield"; encounter.rewardId = "sword_gideon";
         encounter.tune = 0.75f;
         encounter.introLines = new[] {
-            "The Char Demon holds Ashfield's chapel: a hulk of clinker and coal, split with fire. Over the altar, General Gideon hangs in red-hot chains, under the fire banner he hung where the dove was.",
+            "The Char Demon holds Ashfield's chapel: a hulk of clinker and coal, split with fire. Over the altar, Lumin Gideon hangs in red-hot chains, under the fire banner he hung where the dove was.",
             "The brothers' notes: it lowers itself and charges, and cannot turn once committed (break sideways at the last moment). It calls lesser things up out of the floor (kill them quickly).",
             "It throws a ring of bolts every way at once (close in: inside the ring you're safe), and a volley straight down its facing (step aside). Read the tell, not the blow. Strike after it has committed." };
-        encounter.trialTitle = "General Gideon's trial\nWhat is regeneration (the 'new birth') in pneumatology?";
+        encounter.trialTitle = "Lumin Gideon's trial\nWhat is regeneration (the 'new birth') in pneumatology?";
         encounter.answers = new[] { "The process of spiritual growth that happens over a lifetime of obedience", "Baptism, which washes away original sin and begins the Christian life",
                                     "The Spirit's sovereign work of giving spiritual life to the dead sinner, enabling repentance and faith", "The point when a Christian reaches full spiritual maturity and stops sinning" };
         encounter.rightAnswer = 2;
@@ -210,9 +210,9 @@ public static partial class LuminarSceneBuilder
         var gatePoint = gateUse.AddComponent<LuminarUsePoint>();
         gatePoint.action = LuminarUsePoint.ActionKind.GuardianDoor; gatePoint.label = "the sanctum"; gatePoint.reach = 1.6f;
         gatePoint.barrier = gate; gatePoint.chapel = encounter;
-        var gidUse = new GameObject("General Gideon Use"); gidUse.transform.SetParent(freed.transform, false); gidUse.transform.position = new Vector3(0, 0, 16.5f);
+        var gidUse = new GameObject("Lumin Gideon Use"); gidUse.transform.SetParent(freed.transform, false); gidUse.transform.position = new Vector3(0, 0, 16.5f);
         var gidPoint = gidUse.AddComponent<LuminarUsePoint>();
-        gidPoint.action = LuminarUsePoint.ActionKind.General; gidPoint.label = "General Gideon"; gidPoint.chapel = encounter; gidPoint.reach = 2.2f;
+        gidPoint.action = LuminarUsePoint.ActionKind.General; gidPoint.label = "Lumin Gideon"; gidPoint.chapel = encounter; gidPoint.reach = 2.2f;
         var exitUse = new GameObject("Out to Ashfield"); exitUse.transform.SetParent(cata, false); exitUse.transform.position = new Vector3(-ANW + 0.9f, 0, 18.5f);
         var exitPoint = exitUse.AddComponent<LuminarUsePoint>();
         exitPoint.action = LuminarUsePoint.ActionKind.Enter; exitPoint.label = "Ashfield (the west door, to the churchyard)"; exitPoint.scene = "LuminarWorld"; exitPoint.arriveAt = "Chapel Arrival 6";
@@ -232,7 +232,7 @@ public static partial class LuminarSceneBuilder
         new GameObject("Luminar Game (save)").AddComponent<LuminarGame>();
         BuildHud(knight, interactor, encounter);
         Save(scene, AshNaveScene);
-        Debug.Log("[Luminar] Ashfield's nave built: the Char Demon and what it calls up, General Gideon, the way down to the cellars and out to the churchyard.");
+        Debug.Log("[Luminar] Ashfield's nave built: the Char Demon and what it calls up, Lumin Gideon, the way down to the cellars and out to the churchyard.");
     }
 
     // what a knight has on reaching the nave after Crystalpeak (only used when the scene is played on its own)

@@ -78,20 +78,25 @@ public static partial class LuminarSceneBuilder
             "THE TAIL. Hurt, it crouches and spreads its arms, and a red ring lies all about it. No shield will hold. Roll clear, or be out of the ring before it turns.",
             "THE SLAM. Near its end it rears with both arms over its head, and the red lies only before it. Roll past it, never back, and you will be behind it when it lands.",
             "IN ALL OF IT. Read the body, not the blow. When it stoops and hangs its head after a stroke, that is your time, and it is long enough for two.");
-        Book9(new Vector3(-8f, y, 30.7f), "a worn book of doctrine", "The doctrine General Aiden kept",
-            "The General will ask you what you know. He will not ask it kindly. Read, then.",
+        Book9(new Vector3(-8f, y, 30.7f), "a worn book of doctrine", "The doctrine Lumin Aiden kept",
+            "The Lumin will ask you what you know. He will not ask it kindly. Read, then.",
             "Scripture is God-breathed. He so carried along the men who wrote it that they wrote freely, in their own voices, and wrote exactly what He meant: wholly from God, and truly from men. (2 Timothy 3:16-17; 2 Peter 1:20-21)",
             "So it is true in all it says, and enough for all of life and godliness.",
             "Learn it; do not only memorise it. He can tell the difference. He died for the difference.");
         // the General's story: a puppet book standing open on the table (LuminarPuppetBook; Tools/story/books/aiden.js). Its last pages change once he's freed
-        var show = Point9("Book: How General Aiden Fell", libTable + new Vector3(0.45f, 0, 0.85f), LuminarUsePoint.ActionKind.Talk, "the puppet book: How General Aiden Fell", 1.5f); show.verb = "Open"; show.speaker = "How General Aiden Fell"; show.custom = show.gameObject.AddComponent<LuminarPuppetBook>();
+        var show = Point9("Book: How Lumin Aiden Fell", libTable + new Vector3(0.45f, 0, 0.85f), LuminarUsePoint.ActionKind.Talk, "the puppet book: How Lumin Aiden Fell", 1.5f); show.verb = "Open"; show.speaker = "How Lumin Aiden Fell"; show.custom = show.gameObject.AddComponent<LuminarPuppetBook>();
         Book9(libTable + new Vector3(-0.45f, 0, -0.85f), "the keeper's notebook", "The keeper's notebook",
             "“Before you go up: sit by the fire and mend. It keeps your place too, so if you fall, you begin again from here and not from the stair.”",
             "“Fix your eyes on one foe and circle it (R, or the middle mouse). A man who looks at two things is struck by a third.”",
             "“Drink before you need to, not after. And do not chase the thing. It will come to you; that is its whole trouble.”",
             "“Thy word is a lamp unto my feet, and a light unto my path.” (Psalm 119:105)");
+        Book9(new Vector3(-9.6f, y, 30.7f), "a little book with a wheel stamped on it", "Of the sign over the door",
+            "“You will find it over every chapel in Luminar, and every market, and every court: a wheel, a crown of thorns, and a crown.",
+            "“It is not the mark of a house or a king. It is the people's own, and it says that they have put their whole life on God, as a house is put on its foundation.",
+            "“The Lumins wear it because they are entrusted with what it stands on. We do not know all that they were told. They say so little.”",
+            "“For other foundation can no man lay than that is laid, which is Jesus Christ.” (1 Corinthians 3:11)");
         Tablet(new Vector3(2.7f, y, 31.78f), 180f, "the brothers' last entry, cut in haste",
-            "Fifteen years ago the shadow came, and the General fell with Hearthvale. We laid him here. Not a month later we heard the lid of his tomb grind open below us.",
+            "Fifteen years ago the shadow came, and the Lumin fell with Hearthvale. We laid him here. Not a month later we heard the lid of his tomb grind open below us.",
             "In the morning the tomb was empty. Only his crook lay in the dust: the thing would not touch it.", "We do not know where they have laid him. (John 20:13)");
     }
 

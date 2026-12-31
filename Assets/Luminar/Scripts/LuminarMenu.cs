@@ -178,7 +178,7 @@ public sealed class LuminarMenu : MonoBehaviour
         }
         y += 6;
         var rows = new List<(string, string, string)>();
-        string[,] tools = { { "staff", "The Shepherd's Staff", "General Aiden's crook. Sprint and jump to vault the chasms." },
+        string[,] tools = { { "staff", "The Shepherd's Staff", "Lumin Aiden's crook. Sprint and jump to vault the chasms." },
                             { "hammer", "The Smith's Hammer", "Breaks a cracked wall. (Ironhold's.)" },
                             { "bell", "The Tide Bell", "Rung at a bell-post, turns the tide in the sea-caves. (Saltmere's.)" },
                             { "lantern", "Deborah's Lantern", "Lights the dark where no torch will burn, and burns the roots. (Thornwood's.)" },
@@ -426,7 +426,7 @@ public sealed class LuminarMenu : MonoBehaviour
         var s = LuminarChapters.Of(chapterSeen); if (s == null) return; Rect d = new Rect(b.x, y0 + 3 * (ch + gap) + 4, b.width, b.yMax - y0 - 3 * (ch + gap) - 4); Fill(d, Box);
         GUI.Label(new Rect(d.x + 22, d.y + 14, d.width - 420, 40), $"Chapter {chapterSeen}: {s.title}", head); GUI.Label(new Rect(d.x + 22, d.y + 54, d.width - 420, 60), s.start, label);
         GUI.Label(new Rect(d.x + 22, d.yMax - 56, d.width - 420, 50), chapterSeen == 1 ? "The storybook opening, then you wake at your grandfather Tobias's house. Level 1."
-            : chapterSeen > 10 ? $"You start at the door of Hellgate's cathedral. Level {LuminarChapters.Level(chapterSeen)}, with every general's gift and tool." : $"You start on the road outside {LuminarChapters.Town(chapterSeen)}. Level {LuminarChapters.Level(chapterSeen)}, with the gifts and tools from the chapters before.", small);
+            : chapterSeen > 10 ? $"You start at the door of Hellgate's cathedral. Level {LuminarChapters.Level(chapterSeen)}, with every Lumin's gift and tool." : $"You start on the road outside {LuminarChapters.Town(chapterSeen)}. Level {LuminarChapters.Level(chapterSeen)}, with the gifts and tools from the chapters before.", small);
         if (GUI.Button(new Rect(d.xMax - 350, d.center.y - 32, 328, 64), chapterSeen == 1 ? "Start from the beginning" : $"Start chapter {chapterSeen}", button)) { string why = LuminarChapters.Start(chapterSeen); if (why == "") Close(); else note = why; }
     }
 

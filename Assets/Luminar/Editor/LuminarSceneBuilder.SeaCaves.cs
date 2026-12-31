@@ -329,7 +329,7 @@ public static partial class LuminarSceneBuilder
             "The Tide Specter: it comes and goes like the water. When it draws back, it is gathering itself; when it comes in, it comes all at once.",
             "Do not stand where the floor is wet when it rises. Strike when it has spent itself, not before.");
         Tablet(new Vector3(31.4f, 6f, 36f), -90f, "over the stair to the nave",
-            "The brothers' resting-room is here, and above it the nave, where the shadow hangs the General in chains, his ledger at his feet.");
+            "The brothers' resting-room is here, and above it the nave, where the shadow hangs the Lumin in chains, his ledger at his feet.");
         var nave = new GameObject("Up to the Nave"); nave.transform.SetParent(cata, false); nave.transform.position = new Vector3(27.2f, 6f, 37.4f);
         var navePoint = nave.AddComponent<LuminarUsePoint>(); navePoint.action = LuminarUsePoint.ActionKind.Enter; navePoint.label = "the stair to the nave"; navePoint.reach = 2f;
         navePoint.scene = "SaltmereSanctum";   // menu 13 builds it
@@ -359,7 +359,7 @@ public static partial class LuminarSceneBuilder
         BellPost(new Vector3(17f, 0f, 74f), gTide);
         Tablet(new Vector3(-19.4f, 0f, 53f), 90f, "scratched on the ledge wall",
             "The tide comes in under the town twice a day, and the crates the brothers roped together ride up on it: a bridge, at high water, between the ledges.",
-            "At low water you can walk the floor of the galleries. They say the General hung a bell here once, to call the tide. The bracket is empty now.");
+            "At low water you can walk the floor of the galleries. They say the Lumin hung a bell here once, to call the tide. The bracket is empty now.");
         // the floor, at low water: mooring posts, nets, two of the names, Brother Andrew's seal in the silt
         var lowOnly = new GameObject("On the Floor (low water)").transform; lowOnly.SetParent(cata, false);
         lowOnly.gameObject.AddComponent<LuminarFlagShow>().flag = Cata + ":low:gallery";
@@ -415,7 +415,7 @@ public static partial class LuminarSceneBuilder
             new[] { "You swing Miriam's hammer and the mortar cracks, and the stones come away. Behind them, a name cut in the rock." });
         UseNetCrypt();
         NameStone("asher", new Vector3(0f, -3f, 102.4f), 180f, new Vector3(1.0f, 1.6f, 0.3f), "a name, behind the stone that was mortared over it",
-            "Asher, the General's own clerk, who kept the ledgers for him. He was the first to stop being counted. Caleb did not notice he was gone until the column would not balance.",
+            "Asher, the Lumin's own clerk, who kept the ledgers for him. He was the first to stop being counted. Caleb did not notice he was gone until the column would not balance.",
             "“I have graven thee upon the palms of my hands.” (Isaiah 49:16)");
         UseSea();
         SeaGlow(new Vector3(0f, -1.5f, 93f), 12f, 0.8f);
@@ -456,7 +456,7 @@ public static partial class LuminarSceneBuilder
         Tablet(new Vector3(-20.9f, 0f, 84.1f), 0f, "over the ledger-vault gate, on the gallery side",
             "Five names the ledgers lost. Read them, every one, and the vault will open.");
         Tablet(new Vector3(-24.9f, 0f, 85.5f), -90f, "cut into the lintel of the ledger-vault",
-            "This gate was set by the General to keep the town's accounts. It opens to no key.",
+            "This gate was set by the Lumin to keep the town's accounts. It opens to no key.",
             "The brothers have cut under it: “He calleth his own sheep by name.” (John 10:3)");
         var gk = MakeChest("great-key", LuminarChest.Contents.BossKey, new Vector3(-30.6f, 0f, 83f), 90f);
         gk.lines = new[] { "Heavy, gold, and warm to the touch. A bell and a cross are cut into its bow.", "It opens the great door at the side of the net-menders' hall, and the stair to the nave, where the guardian waits." };
@@ -500,7 +500,7 @@ public static partial class LuminarSceneBuilder
         CRoom("The Tomb Stair", 44.5f, 79.7f, 52f, 82.3f, -4f, 8f, skip: "WE", floor: false);
         StairsX("Tomb Steps", 79.7f, 82.3f, 44.5f, 51.5f, 0f, -4f, -4.4f);
         CB("Tomb Stair Foot", 51.5f, -4.4f, 79.7f, 52f, -4f, 82.3f, cFloor);
-        CRoom("General Caleb's Tomb", 52.5f, 74f, 66f, 88f, -4f, 9f, gaps: new[] { new Gap('W', 81f, 2.6f, 3.5f) });
+        CRoom("Lumin Caleb's Tomb", 52.5f, 74f, 66f, 88f, -4f, 9f, gaps: new[] { new Gap('W', 81f, 2.6f, 3.5f) });
         foreach (float z in new[] { 76f, 86f }) foreach (float x in new[] { 55f, 63.5f }) SmithPillar(x, z, -4f, 9f);
         CB("Tomb Dais", 56f, -4f, 78f, 63f, -3.7f, 84f, sCryptDark);
         Sarcophagus(new Vector3(61f, -3.7f, 81f), 90f, open: true);
@@ -509,7 +509,7 @@ public static partial class LuminarSceneBuilder
         { var bv = Solid("Small Bronze Bell", bellInWet, new Vector3(59.2f, -3.55f, 80.2f), new Vector3(0.28f, 0.3f, 0.28f), Quaternion.Euler(0, 0, 70), cGold); Object.DestroyImmediate(bv.GetComponent<Collider>()); }
         TidePool(new Vector3(58.6f, -3.7f, 80.4f), 1.6f, 1.2f);
         Sconce(new Vector3(52.8f, -1f, 77f), 90f); Sconce(new Vector3(65.7f, -1f, 85f), -90f);
-        var ghostRoot = new GameObject("General Caleb (in light)"); ghostRoot.transform.SetParent(cata, false);
+        var ghostRoot = new GameObject("Lumin Caleb (in light)"); ghostRoot.transform.SetParent(cata, false);
         ghostRoot.transform.SetPositionAndRotation(new Vector3(63.4f, -3.7f, 81f), Quaternion.Euler(0, -90f, 0));
         Material glow = Glow("Cata Ghost Light", new Color(0.70f, 0.82f, 1f), 1.6f);
         BuildHuman(ghostRoot.transform, new HumanLook { skin = glow, hair = glow, top = glow, top2 = glow, legs = glow, boots = glow, belt = glow, dark = Glow("Cata Ghost Eyes", new Color(1f, 1f, 1f), 3f) });
@@ -517,7 +517,7 @@ public static partial class LuminarSceneBuilder
         ghostLight.type = LightType.Point; ghostLight.range = 9f; ghostLight.intensity = 2.5f; ghostLight.color = new Color(0.75f, 0.85f, 1f);
         var tombGo = new GameObject("The Tomb"); tombGo.transform.SetParent(cata, false); tombGo.transform.position = new Vector3(58.4f, -3.7f, 81f);
         var tomb = tombGo.AddComponent<LuminarTomb>();
-        tomb.dungeon = Cata; tomb.general = "General Caleb"; tomb.tool = "bell"; tomb.place = "the sea-caves under the Gull Head"; tomb.cleanFlag = "chapel:2";
+        tomb.dungeon = Cata; tomb.general = "Lumin Caleb"; tomb.tool = "bell"; tomb.place = "the sea-caves under the Gull Head"; tomb.cleanFlag = "chapel:2";
         tomb.ghost = ghostRoot; tomb.relicInDust = bellInWet.gameObject;
         tomb.open = new[] { "The tomb lies open, the lid dragged aside, and it is empty. Only a small bronze bell lies in the wet where he was laid.", "You kneel. And the tomb fills with a light that does not come off the water." };
         tomb.vision = new[] {
@@ -539,13 +539,13 @@ public static partial class LuminarSceneBuilder
             "On the floor of the galleries, in the crypts, and behind the stone they mortared over are the people I stopped counting. Read their names. All of them.",
             "Then the ledger-vault will open, and the great key, and the great door, and the nave, where my body hangs." };
         tomb.clean = new[] { "Still empty, and now it always will be. The fisherfolk have hung a net over it, the way they mark a grave they are glad of.",
-            "“He is not here: for he is risen.” (Matthew 28:6) The General walks the quay of Saltmere again, and knows every name on it." };
-        tomb.journal = "In the sea-caves under the Gull Head I found General Caleb's tomb empty: the shadow has his body chained in the nave. The Lord gave me a vision of him. He had let souls become numbers; the answer to that lie is Genesis 1:27: God made man, every one, in His image. He gave me his Tide Bell and asked me to find the people he stopped counting, by name.";
+            "“He is not here: for he is risen.” (Matthew 28:6) The Lumin walks the quay of Saltmere again, and knows every name on it." };
+        tomb.journal = "In the sea-caves under the Gull Head I found Lumin Caleb's tomb empty: the shadow has his body chained in the nave. The Lord gave me a vision of him. He had let souls become numbers; the answer to that lie is Genesis 1:27: God made man, every one, in His image. He gave me his Tide Bell and asked me to find the people he stopped counting, by name.";
         tomb.toast = "The Tide Bell is yours. Ring it at a bell-post and the tide turns.";
-        var kneel = tombGo.AddComponent<LuminarUsePoint>(); kneel.action = LuminarUsePoint.ActionKind.Kneel; kneel.label = "the General's tomb"; kneel.tomb = tomb; kneel.reach = 2.2f;
+        var kneel = tombGo.AddComponent<LuminarUsePoint>(); kneel.action = LuminarUsePoint.ActionKind.Kneel; kneel.label = "the Lumin's tomb"; kneel.tomb = tomb; kneel.reach = 2.2f;
         cPoints.Add(kneel);
         Tablet(new Vector3(53f, -4f, 84.5f), 90f, "the brothers' last entry, salt-stained",
-            "Fifteen years ago the shadow came in on the tide, and the General fell with Saltmere, still at his ledgers. We laid him here, his bell beside him.",
+            "Fifteen years ago the shadow came in on the tide, and the Lumin fell with Saltmere, still at his ledgers. We laid him here, his bell beside him.",
             "Within the month his tomb stood open and empty. The bell lay in the wet, where it had been flung. The thing would not touch it.");
         MakeChest("tomb-gold", LuminarChest.Contents.Gold, new Vector3(64.8f, -4f, 75.4f), -90f, 80);
 
@@ -556,7 +556,7 @@ public static partial class LuminarSceneBuilder
         for (float z = 12f; z < 70f; z += 14f) MineLamp(new Vector3(34.55f, 2.6f, z));
         MineLamp(new Vector3(20f, 2.6f, 4.05f));
         Tablet(new Vector3(34.6f, 0f, 40f), -90f, "along the sea-tunnel",
-            "The smugglers' old way, under the quay and up into the sea-caves. Brandy and lace came in this way, and the General's men never once looked.");
+            "The smugglers' old way, under the quay and up into the sea-caves. Brandy and lace came in this way, and the Lumin's men never once looked.");
         Fiend(new Vector3(33.5f, 0f, 30f), 48, 6, "Claw (tunnel)", other);
 
         // ===== the knight, the save, the map =====

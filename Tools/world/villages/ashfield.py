@@ -100,12 +100,12 @@ v.folk("Old Naomi", "elder", "The Cinder Rest", near=(27.0, 17.0), face_to=(34, 
 v.folk("Joab the bellows-man", "peasant", "The Emberforge", near=(57.0, -1.0), face_to=(64, -4), work=True, lines=[
     "I work the forge bellows. Forty years. My father worked the great bellows under the market, before the fire.",
     "My boy Eli keeps going off on his own. Listening, he says. To what, I ask him."],
-    after=["The great bellows under the market — the General says they'll go back in, when the cellars are swept. A wind for the forges again. My father would have liked that."])
+    after=["The great bellows under the market — the Lumin says they'll go back in, when the cellars are swept. A wind for the forges again. My father would have liked that."])
 v.folk("Brother Hadad", "brother", "Ashfield Chapel", near=(4.0, 44.0), face_to=(-8, 54), lines=[
-    "The General had the dove taken down off the chapel wall and his own banner put up. A fire. Just a fire.",
+    "The Lumin had the dove taken down off the chapel wall and his own banner put up. A fire. Just a fire.",
     "The dove's still down in the cellars, I think. Under the ash."],
     after=["The fires in the floors went out the day the chapel was cleansed — all of them at once, like a breath blown out. We have swept the cellars since. There is green coming up in the churchyard.",
-           "The General comes down to the galleries sometimes and stands under the vanes and watches them turn. He does not say anything. He says he is learning to listen."])
+           "The Lumin comes down to the galleries sometimes and stands under the vanes and watches them turn. He does not say anything. He says he is learning to listen."])
 v.folk("A survivor", "peasant", "The New Well", near=(30.0, -2.0), face_to=(34, -6), lines=["The mountain burns, but we endure.", "Faith is what the fire could not take."],
     after=["No smoke over the old quarter this morning. First morning in fifteen years. I didn't know the sky was that colour."])
 v.folk("A rebuilder", "peasantF", "The New Well", near=(40.0, 0.0), face_to=(34, -6), lines=["We rebuild, stone by blackened stone."],
@@ -137,7 +137,7 @@ home("The Glazier's House", "af_home5", "builder", ["double", "single"], [dict(n
      "Etched in the corner: “Beauty for ashes.” — Isaiah 61:3"],
      "Glazier Seth of Ashfield makes glass from the ash the fire left. His first pane is etched “Beauty for ashes” (Isaiah 61:3).")
 
-# --- the chapel and its general (chapter 7: General Gideon) ---
+# --- the chapel and its general (chapter 7: Lumin Gideon) ---
 v.extra["chapel"] = dict(index=v.chapel["index"], general=v.chapel["general"], door=[
     "The doors are barred from within. They are hot to the touch, and the ash at the threshold is still smoking.",
     "Someone in the town may know another way in."],

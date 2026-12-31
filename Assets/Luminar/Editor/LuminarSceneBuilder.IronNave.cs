@@ -16,7 +16,7 @@ using Object = UnityEngine.Object;
 // brothers' rest in the Deepcut; the way out, once blessed, is the west door into Ironhold's churchyard.
 public static partial class LuminarSceneBuilder
 {
-    [MenuItem("Luminar/11. Build Ironhold Sanctum (the Iron Wraith + General Miriam)", priority = 11)]
+    [MenuItem("Luminar/11. Build Ironhold Sanctum (the Iron Wraith + Lumin Miriam)", priority = 11)]
     public static void BuildIronholdSanctum()
     {
         if (!TmpReady()) return;
@@ -106,8 +106,8 @@ public static partial class LuminarSceneBuilder
         altarLight.transform.rotation = Quaternion.Euler(80f, 0, 0);
 
         // ----- General Miriam: hung in the Wraith's chains over the altar, and (later) set down before it -----
-        var chained = new GameObject("General Miriam (in chains)"); chained.transform.SetParent(cata, false);
-        GameObject miriamHung = Npc("General Miriam", new Vector3(0, 4.2f, 12.6f), null, 1f, "soldier");
+        var chained = new GameObject("Lumin Miriam (in chains)"); chained.transform.SetParent(cata, false);
+        GameObject miriamHung = Npc("Lumin Miriam", new Vector3(0, 4.2f, 12.6f), null, 1f, "soldier");
         miriamHung.transform.SetParent(chained.transform, true); miriamHung.transform.rotation = Quaternion.Euler(0, 180f, 0);
         foreach (var (dx, dy, ex) in new[] { (-0.35f, 1.5f, -2.2f), (0.35f, 1.5f, 2.2f), (-0.15f, 0.1f, -1.2f), (0.15f, 0.1f, 1.2f) })
         {
@@ -115,8 +115,8 @@ public static partial class LuminarSceneBuilder
             var link = Solid("Binding Chain", chained.transform, (from + to) / 2, new Vector3(0.07f, Vector3.Distance(from, to), 0.07f), Quaternion.FromToRotation(Vector3.up, to - from), chainMat);
             Object.DestroyImmediate(link.GetComponent<Collider>());
         }
-        var freed = new GameObject("General Miriam (freed)"); freed.transform.SetParent(cata, false);
-        GameObject miriam = Npc("General Miriam", new Vector3(0, 0.4f, 11.4f), null, 1f, "soldier");
+        var freed = new GameObject("Lumin Miriam (freed)"); freed.transform.SetParent(cata, false);
+        GameObject miriam = Npc("Lumin Miriam", new Vector3(0, 0.4f, 11.4f), null, 1f, "soldier");
         miriam.transform.SetParent(freed.transform, true); miriam.transform.rotation = Quaternion.Euler(0, 180f, 0);
         foreach (var (x, a) in new[] { (-1.2f, 20f), (1.4f, -35f), (0.4f, 70f) })   // her chains, broken on the dais
         { var bc = Solid("Broken Chain", freed.transform, new Vector3(x, 0.45f, 12f), new Vector3(0.9f, 0.07f, 0.07f), Quaternion.Euler(0, a, 0), chainMat); Object.DestroyImmediate(bc.GetComponent<Collider>()); }
@@ -168,13 +168,13 @@ public static partial class LuminarSceneBuilder
         encounter.walls = 1 << cWall;
         encounter.guardianLevel = 8;
         encounter.chapelIndex = 1; encounter.style = 1;
-        encounter.bossName = "Iron Wraith"; encounter.generalName = "General Miriam"; encounter.townName = "Ironhold"; encounter.rewardId = "armor_miriam";
+        encounter.bossName = "Iron Wraith"; encounter.generalName = "Lumin Miriam"; encounter.townName = "Ironhold"; encounter.rewardId = "armor_miriam";
         encounter.tune = 0.75f;
         encounter.introLines = new[] {
-            "The Iron Wraith holds Ironhold's chapel. Above the altar, General Miriam hangs in its chains.",
+            "The Iron Wraith holds Ironhold's chapel. Above the altar, Lumin Miriam hangs in its chains.",
             "It is only solid while it acts: drifting, the blade passes through it. Strike as it swings, or in the moment after.",
             "Read the red flash. Roll from the iron slam (it can't be blocked), step out of the chain's line, and break sideways from the charge." };
-        encounter.trialTitle = "General Miriam's trial\nThe attribute of God's aseity (self-existence) means:";
+        encounter.trialTitle = "Lumin Miriam's trial\nThe attribute of God's aseity (self-existence) means:";
         encounter.answers = new[] { "God is all-powerful and can do anything He wills", "God exists completely from Himself, needing nothing outside Himself", "God is present everywhere at all times", "God has always existed and had no beginning" };
         encounter.rightAnswer = 1;
         encounter.wrongLines = new[] { "No. That is true of Him, knight, but it is not His aseity. Ask yourself what He needs." };
@@ -193,9 +193,9 @@ public static partial class LuminarSceneBuilder
         var gatePoint = gateUse.AddComponent<LuminarUsePoint>();
         gatePoint.action = LuminarUsePoint.ActionKind.GuardianDoor; gatePoint.label = "the sanctum"; gatePoint.reach = 1.6f;
         gatePoint.barrier = gate; gatePoint.chapel = encounter;
-        var miriamUse = new GameObject("General Miriam Use"); miriamUse.transform.SetParent(freed.transform, false); miriamUse.transform.position = new Vector3(0, 0, 10f);
+        var miriamUse = new GameObject("Lumin Miriam Use"); miriamUse.transform.SetParent(freed.transform, false); miriamUse.transform.position = new Vector3(0, 0, 10f);
         var miriamPoint = miriamUse.AddComponent<LuminarUsePoint>();
-        miriamPoint.action = LuminarUsePoint.ActionKind.General; miriamPoint.label = "General Miriam"; miriamPoint.chapel = encounter; miriamPoint.reach = 2.2f;
+        miriamPoint.action = LuminarUsePoint.ActionKind.General; miriamPoint.label = "Lumin Miriam"; miriamPoint.chapel = encounter; miriamPoint.reach = 2.2f;
         var exitUse = new GameObject("Out to Ironhold"); exitUse.transform.SetParent(cata, false); exitUse.transform.position = new Vector3(-9.6f, 0, 1.5f);
         var exitPoint = exitUse.AddComponent<LuminarUsePoint>();
         exitPoint.action = LuminarUsePoint.ActionKind.Enter; exitPoint.label = "Ironhold (the west door, to the churchyard)"; exitPoint.scene = "LuminarWorld"; exitPoint.arriveAt = "Chapel Arrival 1";
@@ -215,7 +215,7 @@ public static partial class LuminarSceneBuilder
         new GameObject("Luminar Game (save)").AddComponent<LuminarGame>();
         BuildHud(knight, interactor, encounter);
         Save(scene, "IronholdSanctum");
-        Debug.Log("[Luminar] Ironhold's nave built: the Iron Wraith, General Miriam, the way down to the Deepcut and out to the churchyard.");
+        Debug.Log("[Luminar] Ironhold's nave built: the Iron Wraith, Lumin Miriam, the way down to the Deepcut and out to the churchyard.");
     }
 
     static void ColdTorch(Vector3 at, float yaw, Material fire)

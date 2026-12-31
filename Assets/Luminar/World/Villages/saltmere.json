@@ -994,10 +994,23 @@
       "look": "peasant",
       "at": "trade",
       "lines": [
-       "Herring barrels. Ten thousand of them, give or take. I stopped counting. The General never did."
+       "Herring barrels. Ten thousand of them, give or take. I stopped counting. The Lumin never did."
       ]
      }
-    ]
+    ],
+    "find": {
+     "kind": "book",
+     "who": "A child’s primer",
+     "lines": [
+      "A thin primer, much chewed at one corner, for teaching children their answers.",
+      "“What hangs over the door? — The wheel, the thorns and the crown.",
+      "“What does the wheel say? — That we go round together. What do the thorns say? — That He was wounded for us. What does the crown say? — That God is King.",
+      "“And what holds up the town? — Not the wall, and not the watch. The LORD holds up the town.”"
+     ],
+     "journal": "Children in Saltmere learn the sign from a primer: the wheel, the thorns and the crown. “What holds up the town? Not the wall, and not the watch. The LORD holds up the town.”",
+     "give": "",
+     "at": "table"
+    }
    }
   },
   {
@@ -2980,7 +2993,7 @@
  ],
  "chapel": {
   "index": 2,
-  "general": "General Caleb",
+  "general": "Lumin Caleb",
   "door": [
    "The doors are barred from within. Salt water seeps out from under them, though the chapel stands high and dry.",
    "Someone on the quay may know another way down."

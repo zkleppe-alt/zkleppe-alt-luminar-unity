@@ -667,8 +667,8 @@ public static partial class LuminarSceneBuilder
         CB("Plain Dais", 85f, -10f, 103.5f, 91f, -9.7f, 106.6f, kDark);
         Tablet(new Vector3(88f, -9.7f, 105.6f), 180f, "the smiths' rule, cut square and deep",
             "WORK. WORSHIP. WASTE NOTHING.", "“Whatsoever thy hand findeth to do, do it with thy might.” (Ecclesiastes 9:10)");
-        Book(new Vector3(77.4f, -10f, 98.6f), 90f, "a brother's notes: the doctrine General Miriam kept",
-            "General Miriam will ask you what you know. She will not ask it kindly, and she will not ask it twice. Read, then.",
+        Book(new Vector3(77.4f, -10f, 98.6f), 90f, "a brother's notes: the doctrine Lumin Miriam kept",
+            "Lumin Miriam will ask you what you know. She will not ask it kindly, and she will not ask it twice. Read, then.",
             "God's aseity (from the Latin a se, “of Himself”) means He is entirely self-sufficient: the uncaused cause, who depends on nothing for His existence or His perfection.",
             "He is I AM THAT I AM (Exodus 3:14). Everything else exists because He wills it. He exists because He is.",
             "Learn it; do not merely memorise it.");
@@ -738,7 +738,7 @@ public static partial class LuminarSceneBuilder
         CRoom("The Key Vault", 92.5f, 124f, 97.5f, 128.5f, -10f, 3.6f, skip: "S");
         MakeChest("vault-greatkey", LuminarChest.Contents.BossKey, new Vector3(95f, -10f, 127.4f), 180f).lines = new[] { "Heavy, black iron, with an anvil cut into its bow.", "It opens the great door at the head of the Hall of the Smiths." };
         Tablet(new Vector3(93.5f, -10f, 125f), 90f, "in the vault behind the portcullis",
-            "The General kept the great key here, behind a gate she could never raise alone. The brothers think she meant it as a sermon.");
+            "The Lumin kept the great key here, behind a gate she could never raise alone. The brothers think she meant it as a sermon.");
         Tablet(new Vector3(91.2f, -10f, 122.6f), 180f, "cut between the two winches",
             "“Two are better than one… For if they fall, the one will lift up his fellow: but woe to him that is alone when he falleth; for he hath not another to help him up.” (Ecclesiastes 4:9–10)",
             "(The winches stand too far apart for one pair of hands.)");
@@ -816,7 +816,7 @@ public static partial class LuminarSceneBuilder
             "“A knight. A real one. Fifteen years I've counted, and you're the first thing through that wall that wasn't the dark.”",
             "(You strike the lock with the Smith's Hammer, and it falls in two.)",
             "“I'm Tubal. I kept the forge-lamps in the chapel. I came down for oil the night it came, and it walled me in here to hear me knock.”",
-            "“The portcullis in the forge hall? I know it. Two winches, and the General would never let anyone take the other. I'll take it. Go on ahead: I'll be at the far drum.”",
+            "“The portcullis in the forge hall? I know it. Two winches, and the Lumin would never let anyone take the other. I'll take it. Go on ahead: I'll be at the far drum.”",
             "“Two are better than one.” (Ecclesiastes 4:9) I've had fifteen years to learn that one by heart." };
         cPoints.Add(fp);
         var tally = Solid("Tally Marks", cata, new Vector3(142.95f, -8.6f, 95.6f), new Vector3(0.02f, 1.2f, 2.6f), Quaternion.identity, Matte("Deepcut Scratches", new Color(0.55f, 0.53f, 0.5f)));
@@ -838,8 +838,8 @@ public static partial class LuminarSceneBuilder
         CRoom("The Iron Stair", 86.5f, 70f, 89.5f, 82.5f, -14f, 8f, skip: "N", floor: false, gaps: new[] { new Gap('S', 88f, 3f, 3.6f) });
         StairsZ("Iron Steps", 86.5f, 89.5f, 82.5f, 74f, -10f, -14f, -14.4f);
         CB("Iron Stair Foot", 86.5f, -14.4f, 70f, 89.5f, -14f, 74f, cFloor);
-        Book(new Vector3(87f, -14f, 72.4f), 90f, "a brother's notes: how General Miriam fell",
-            "General Miriam of Ironhold forged her own armour and would take no gift she had not earned. She prayed as a soldier reports: stating her position, requesting nothing.",
+        Book(new Vector3(87f, -14f, 72.4f), 90f, "a brother's notes: how Lumin Miriam fell",
+            "Lumin Miriam of Ironhold forged her own armour and would take no gift she had not earned. She prayed as a soldier reports: stating her position, requesting nothing.",
             "The Iron Wraith did not break her guard. It simply stood, and let her swing, and waited for the end of a strength that had never come from anywhere but herself.");
         Sconce(new Vector3(89.2f, -11.2f, 78f), -90f);
 
@@ -864,7 +864,7 @@ public static partial class LuminarSceneBuilder
         foreach (var (x, z, yaw) in new[] { (80.3f, 59f, 90f), (80.3f, 66f, 90f), (95.7f, 59f, -90f), (95.7f, 66f, -90f) }) Sconce(new Vector3(x, -11.2f, z), yaw);
 
         // ----- General Miriam's tomb: square, plain, deep; her hammer in the dust -----
-        CRoom("General Miriam's Tomb", 82f, 45f, 94f, 55.5f, -14f, 9f, skip: "N");
+        CRoom("Lumin Miriam's Tomb", 82f, 45f, 94f, 55.5f, -14f, 9f, skip: "N");
         CB("Tomb Wall N (above the Deep's roof)", 81.5f, -6f, 55.5f, 94.5f, -4.6f, 56f, cStone);
         foreach (float x in new[] { 84f, 92f }) SmithPillar(x, 47f, -14f, 9f);
         CB("Tomb Dais", 85f, -14f, 46f, 91f, -13.7f, 52f, kDark);
@@ -873,7 +873,7 @@ public static partial class LuminarSceneBuilder
         var hh = Solid("Hammer Haft", hammerInDust, new Vector3(87.2f, -13.64f, 51.2f), new Vector3(0.06f, 0.06f, 0.7f), Quaternion.Euler(0, 25, 0), cWood); Object.DestroyImmediate(hh.GetComponent<Collider>());
         var hd = Solid("Hammer Head", hammerInDust, new Vector3(87.05f, -13.62f, 50.88f), new Vector3(0.36f, 0.16f, 0.16f), Quaternion.Euler(0, 25, 0), cIron); Object.DestroyImmediate(hd.GetComponent<Collider>());
         Sconce(new Vector3(82.3f, -11f, 51f), 90f); Sconce(new Vector3(93.7f, -11f, 51f), -90f);
-        var ghostRoot = new GameObject("General Miriam (in light)");
+        var ghostRoot = new GameObject("Lumin Miriam (in light)");
         ghostRoot.transform.SetParent(cata, false);
         ghostRoot.transform.SetPositionAndRotation(new Vector3(88f, -13.7f, 46.8f), Quaternion.identity);
         Material glow = Glow("Cata Ghost Light", new Color(0.70f, 0.82f, 1f), 1.6f);
@@ -883,7 +883,7 @@ public static partial class LuminarSceneBuilder
         ghostLight.type = LightType.Point; ghostLight.range = 9f; ghostLight.intensity = 2.5f; ghostLight.color = new Color(0.75f, 0.85f, 1f);
         var tombGo = new GameObject("The Tomb"); tombGo.transform.SetParent(cata, false); tombGo.transform.position = new Vector3(88f, -14f, 52.6f);
         var tomb = tombGo.AddComponent<LuminarTomb>();
-        tomb.dungeon = Cata; tomb.general = "General Miriam"; tomb.tool = "hammer"; tomb.place = "the Deepcut under Ironhold"; tomb.cleanFlag = "chapel:1";
+        tomb.dungeon = Cata; tomb.general = "Lumin Miriam"; tomb.tool = "hammer"; tomb.place = "the Deepcut under Ironhold"; tomb.cleanFlag = "chapel:1";
         tomb.ghost = ghostRoot; tomb.relicInDust = hammerInDust.gameObject;
         tomb.open = new[] { "The tomb lies open, the lid shoved aside, and it is empty. Only a smith's hammer lies in the dust where she was laid.", "You kneel. And the tomb fills with a light that does not come from the forges." };
         tomb.vision = new[] {
@@ -905,14 +905,14 @@ public static partial class LuminarSceneBuilder
             "Free him. Then the two winches in the forge hall, the great key, the great door, and the nave, where my body hangs.",
             "You cannot raise that gate alone. Neither could I. That was the whole of my trouble." };
         tomb.clean = new[] { "Still empty, and now it always will be. The smiths have laid a new-forged nail in it, the way they mark a grave they are glad of.",
-            "“He is not here: for he is risen.” (Matthew 28:6) The General keeps the gate of Ironhold again, and lets others help her hold it." };
-        tomb.journal = "Deep in the Deepcut under Ironhold I found General Miriam's tomb empty: the shadow has her body chained in the nave. The Lord gave me a vision of her. The lie that undid her was that God has need of us; the answer is Acts 17:25: He is not served by men's hands as though He needed anything. She gave me her hammer, the Smith's Hammer, and told me I would not raise the gate alone.";
+            "“He is not here: for he is risen.” (Matthew 28:6) The Lumin keeps the gate of Ironhold again, and lets others help her hold it." };
+        tomb.journal = "Deep in the Deepcut under Ironhold I found Lumin Miriam's tomb empty: the shadow has her body chained in the nave. The Lord gave me a vision of her. The lie that undid her was that God has need of us; the answer is Acts 17:25: He is not served by men's hands as though He needed anything. She gave me her hammer, the Smith's Hammer, and told me I would not raise the gate alone.";
         tomb.toast = "The Smith's Hammer is yours. Cracked stone gives way to it.";
         var kneel = tombGo.AddComponent<LuminarUsePoint>();
-        kneel.action = LuminarUsePoint.ActionKind.Kneel; kneel.label = "the General's tomb"; kneel.tomb = tomb; kneel.reach = 2.2f;
+        kneel.action = LuminarUsePoint.ActionKind.Kneel; kneel.label = "the Lumin's tomb"; kneel.tomb = tomb; kneel.reach = 2.2f;
         cPoints.Add(kneel);
         Tablet(new Vector3(83f, -14f, 54.4f), 90f, "the brothers' last entry, cut deep",
-            "Fifteen years ago the shadow came, and the General fell with Ironhold. She would not let us help her hold the gate. We laid her here, in the armour she forged.",
+            "Fifteen years ago the shadow came, and the Lumin fell with Ironhold. She would not let us help her hold the gate. We laid her here, in the armour she forged.",
             "Within the month her tomb stood open and empty. Her hammer lay where they had thrown it down. The thing would not touch it.");
         MakeChest("tomb-gold", LuminarChest.Contents.Gold, new Vector3(93f, -14f, 50.5f), -90f, 80);
 

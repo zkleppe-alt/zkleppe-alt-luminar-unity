@@ -370,7 +370,7 @@
   },
   {
    "id": "blade_aiden",
-   "name": "General Aiden's blade",
+   "name": "Lumin Aiden's blade",
    "slot": "weapon",
    "price": 0,
    "atk": 0,
@@ -446,7 +446,7 @@
    "defence": 8,
    "hp": 8,
    "crit": 0.0,
-   "note": "Forged by the General of Ironhold; given, not earned.",
+   "note": "Forged by the Lumin of Ironhold; given, not earned.",
    "kind": "gear",
    "heal": 0,
    "type": "",

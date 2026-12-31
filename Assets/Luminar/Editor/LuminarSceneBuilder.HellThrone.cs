@@ -45,7 +45,7 @@ public static partial class LuminarSceneBuilder
         cRooms = new List<LuminarDungeonMap.Room>();
         Material ashlar = Matte("Hellgate Ashlar", new Color(0.55f, 0.52f, 0.47f)), bronze = Mat("Hellgate Bronze", new Color(0.36f, 0.27f, 0.17f)), gold = Mat("Hellgate Gold", new Color(0.80f, 0.64f, 0.30f));
         Material violet = Glow("Abaddon's Violet", new Color(0.62f, 0.25f, 0.95f), 3.0f), fireVein = Glow("Old Fire in the Floor", new Color(0.95f, 0.35f, 0.12f), 2.2f), chasmGlow = Glow("The Chasm", new Color(0.30f, 0.08f, 0.40f), 1.0f);
-        Material lampGold = Glow("A General's Lamp", new Color(1f, 0.82f, 0.45f), 2.4f), shadowM = Matte("The Creeping Shadow", new Color(0f, 0f, 0f)), boltM = Glow("Violet Bolt", new Color(0.75f, 0.35f, 1f), 2.6f);
+        Material lampGold = Glow("A Lumin's Lamp", new Color(1f, 0.82f, 0.45f), 2.4f), shadowM = Matte("The Creeping Shadow", new Color(0f, 0f, 0f)), boltM = Glow("Violet Bolt", new Color(0.75f, 0.35f, 1f), 2.6f);
 
         // ----- the doors (inside), and the way back out -----
         CRoom("The Doors", -3f, -6f, 3f, 4f, 0f, 9f, gaps: new[] { new Gap('N', 0f, 6f, 8f) });
@@ -58,16 +58,16 @@ public static partial class LuminarSceneBuilder
         const float HW = 6f, H0 = 4f, H1 = 62f, HH = 14f;
         CRoom("The Hall of the Ten", -HW, H0, HW, H1, 0f, HH, gaps: new[] { new Gap('S', 0f, 6f, 8f), new Gap('N', 0f, 8f, 10f) });
         string[,] gens = {
-            { "General Aiden", "Hearthvale", "Bibliology: the doctrine of Scripture", "“All scripture is given by inspiration of God.” (2 Timothy 3:16)", "the Shepherd's Staff" },
-            { "General Miriam", "Ironhold", "Theology proper: the doctrine of God", "“Hear, O Israel: The LORD our God is one LORD.” (Deuteronomy 6:4)", "the Smith's Hammer" },
-            { "General Caleb", "Saltmere", "Christology: the doctrine of Christ", "“The Word was made flesh, and dwelt among us.” (John 1:14)", "the Tide Bell" },
-            { "General Deborah", "Thornwood", "Pneumatology: the doctrine of the Spirit", "“Ye shall receive power, after that the Holy Ghost is come upon you.” (Acts 1:8)", "the Lantern" },
-            { "General Josiah", "Dusthaven", "Anthropology: the doctrine of man", "“So God created man in his own image.” (Genesis 1:27)", "the Sun Mirror" },
-            { "General Lydia", "Crystalpeak", "Soteriology: the doctrine of salvation", "“By grace are ye saved through faith.” (Ephesians 2:8)", "the Rope" },
-            { "General Gideon", "Ashfield", "The Spirit's work in the believer", "“Not by might, nor by power, but by my spirit, saith the LORD.” (Zechariah 4:6)", "the Horn" },
-            { "General Ruth", "Stormgate", "Ecclesiology: the doctrine of the church", "“Ye also, as lively stones, are built up a spiritual house.” (1 Peter 2:5)", "the Shield" },
-            { "General Samuel", "Shadowmere", "Angelology: angels, and the fallen", "“We wrestle not against flesh and blood, but against principalities, against powers.” (Ephesians 6:12)", "the Horn of Oil" },
-            { "General Michael", "Hellgate", "Eschatology: the last things", "“The Lord himself shall descend from heaven with a shout.” (1 Thessalonians 4:16)", "the Trumpet" } };
+            { "Lumin Aiden", "Hearthvale", "Bibliology: the doctrine of Scripture", "“All scripture is given by inspiration of God.” (2 Timothy 3:16)", "the Shepherd's Staff" },
+            { "Lumin Miriam", "Ironhold", "Theology proper: the doctrine of God", "“Hear, O Israel: The LORD our God is one LORD.” (Deuteronomy 6:4)", "the Smith's Hammer" },
+            { "Lumin Caleb", "Saltmere", "Anthropology: the doctrine of man", "“So God created man in his own image.” (Genesis 1:27)", "the Tide Bell" },
+            { "Lumin Deborah", "Thornwood", "Hamartiology: the doctrine of sin", "“By one man sin entered into the world, and death by sin.” (Romans 5:12)", "the Lantern" },
+            { "Lumin Josiah", "Dusthaven", "Christology: the doctrine of Christ", "“The Word was made flesh, and dwelt among us.” (John 1:14)", "the Sun Mirror" },
+            { "Lumin Lydia", "Crystalpeak", "Soteriology: the doctrine of salvation", "“By grace are ye saved through faith.” (Ephesians 2:8)", "the Rope" },
+            { "Lumin Gideon", "Ashfield", "Pneumatology: the doctrine of the Spirit", "“Not by might, nor by power, but by my spirit, saith the LORD.” (Zechariah 4:6)", "the Horn" },
+            { "Lumin Ruth", "Stormgate", "Ecclesiology: the doctrine of the church", "“Ye also, as lively stones, are built up a spiritual house.” (1 Peter 2:5)", "the Shield" },
+            { "Lumin Samuel", "Shadowmere", "Angelology: angels, and the fallen", "“We wrestle not against flesh and blood, but against principalities, against powers.” (Ephesians 6:12)", "the Horn of Oil" },
+            { "Lumin Michael", "Hellgate", "Eschatology: the last things", "“The Lord himself shall descend from heaven with a shout.” (1 Thessalonians 4:16)", "the Trumpet" } };
         for (int i = 0; i < 10; i++)
         {
             int s = i % 2 == 0 ? -1 : 1; float z = 8f + (i / 2) * 10.5f;
@@ -77,7 +77,7 @@ public static partial class LuminarSceneBuilder
             var fl = Flame(cata, Vector3.zero, 0.3f, 12f); fl.transform.position = p + Vector3.up * 3.7f;
             var glow = Solid("The Light of " + gens[i, 0], cata, p + Vector3.up * 3.75f, new Vector3(0.4f, 0.5f, 0.4f), Quaternion.identity, lampGold); Object.DestroyImmediate(glow.GetComponent<Collider>());
             Tablet(p + new Vector3(-s * 1.0f, 0, 0), s < 0 ? 90f : 270f, gens[i, 0] + " of " + gens[i, 1],
-                gens[i, 2] + ".", gens[i, 3], "This lamp was lit when " + gens[i, 0].Substring(8) + " was raised up, and it gave you " + gens[i, 4] + ".");
+                gens[i, 2] + ".", gens[i, 3], "This lamp was lit when " + gens[i, 0].Split(new[] { ' ' })[1] + " was raised up, and it gave you " + gens[i, 4] + ".");
             var banner = Solid(gens[i, 1] + "'s Banner", cata, new Vector3(s * (HW - 0.06f), 7.5f, z), new Vector3(0.06f, 4.2f, 1.6f), Quaternion.identity, Matte(gens[i, 1] + " Banner", Color.HSVToRGB(i / 10f, 0.45f, 0.55f)));
             Object.DestroyImmediate(banner.GetComponent<Collider>());
         }
@@ -269,17 +269,18 @@ public static partial class LuminarSceneBuilder
         encounter.showOnDefeat = new[] { shaft };
         encounter.introLines = new[] {
             "The throne room is cut into the heart of the mountain. Veins of old fire run in the floor; four broken pillars stand in each half; and on the dais, on the throne of the old kings, sits the one who promised the city the stars.",
-            "Abaddon rises, and his wings unfold, almost courtly. At the foot of the throne, in chains, a grey knight lifts his head: Sir Aldric, who rode out fifteen years ago and did not return.",
+            "Abaddon rises, and his wings unfold, almost courtly. At the foot of the throne, in chains, a grey knight lifts his head: General Aldric, head of the Lumins. Your father, who rode out fifteen years ago and did not return.",
             "“I am the morning star,” Abaddon says. “Did your God not also fall?”",
             "(His bolts come down a line, or out in a ring. Later he charges, slams the floor so a ring rolls out (jump it), and calls up shades: destroy them, for nothing touches him while they stand. Do not crowd him while he winds up. The floor will give way as he weakens, and from the second phase the shadow creeps in from the walls.)" };
         encounter.trialTitle = "Sir Aldric\nWhose doing is this, child?";
-        encounter.answers = new[] { "My own: the strength of my arm, and all I have learned", "The ten generals', and the tools they gave me",
+        encounter.answers = new[] { "My own: the strength of my arm, and all I have learned", "The ten Lumins', and the tools they gave me",
                                     "“This is the LORD's doing; it is marvellous in our eyes.” (Psalm 118:23)", "No one's. The dark simply ran its course" };
         encounter.rightAnswer = 2;
         encounter.wrongLines = new[] { "No, child. Think again whose strength was in your arm, and whose light was in those ten lamps." };
         encounter.rightLines = new[] {
             "My child… it is done. The Destroyer is fallen, and the long night with him.",
             "Fifteen years at his feet. He could beat me, child, and shame me, and make me watch; but he could never make me stop hoping. The Lord held on to me.",
+            "You found my letters, then. I can see it in your face. There is more to tell, and it is a longer road than Luminar. But not tonight.",
             "Blessed be the Lord my Rock! “This is the LORD's doing; it is marvellous in our eyes.”",
             "Through your hand He has delivered us: Luminar is free. Come; King Karl himself would honour you. Kneel first, and give thanks with me. (E / Y)" };
         encounter.gate = gate;

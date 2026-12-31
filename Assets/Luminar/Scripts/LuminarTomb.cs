@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class LuminarTomb : MonoBehaviour
 {
     public string dungeon = "cata0";
-    public string general = "General Aiden";
+    public string general = "Lumin Aiden";
     public string tool = "staff";
     public string place = "Hearthvale's catacombs";   // for the journal
     public string cleanFlag = "chapel:0";           // once this chapel is free, the tomb is only a tomb
@@ -24,8 +24,8 @@ public sealed class LuminarTomb : MonoBehaviour
 
     public void Kneel(LuminarInteractor actor)
     {
-        if (LuminarStory.Flags.Contains(cleanFlag)) { actor.Say("The tomb", clean); return; }
-        if (LuminarDungeon.HasTool(tool)) { actor.Say(general, again); return; }
+        if (LuminarStory.Flags.Contains(cleanFlag)) { actor.Say("The tomb", clean, () => LuminarLetters.Read(actor, dungeon, general)); return; }
+        if (LuminarDungeon.HasTool(tool)) { actor.Say(general, again, () => LuminarLetters.Read(actor, dungeon, general)); return; }
         actor.Say("The tomb", open, () =>
         {
             if (ghost != null) ghost.SetActive(true);
@@ -37,7 +37,7 @@ public sealed class LuminarTomb : MonoBehaviour
     {
         actor.Ask(general + "\n" + question, answers, pick =>
         {
-            if (pick == right) actor.Say(general, give, Grant);
+            if (pick == right) actor.Say(general, give, () => { Grant(); LuminarLetters.Read(actor, dungeon, general); });
             else actor.Say(general, wrong, () => Ask(actor));
         });
     }

@@ -301,7 +301,7 @@ DOORS = {   # knock at a door: who answers (the browser's interiors, V379)
     "The Down House": ("Phoebe the dairywoman", ["Churning since dawn. Butter won’t come if you hurry it — like most good things."]),
     "The Lake House": ("Master Ferrier", ["Our eldest went to sea, off past Saltmere. His letters come twice a year. My wife reads them till the ink wears off."]),
     "Hearthvale Chapel": ("The chapel", ["The door is barred from inside. Something stirs beneath the floor.",
-                                         "(The trial of General Aiden is built in its own scene for now: Luminar menu 3.)"]),
+                                         "(The trial of Lumin Aiden is built in its own scene for now: Luminar menu 3.)"]),
 }
 # Inside: the homes are laid out as real houses (Zak: "bedrooms in the homes"), keeping the browser's V379 idea:
 # the folk at home and one find each (their words from hearthvale_homes_browser.json, copied from hearthvale.js PLANS).

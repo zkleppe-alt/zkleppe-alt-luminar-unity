@@ -14,7 +14,7 @@ public sealed class LuminarTide : MonoBehaviour
     public LuminarWaterBody body;               // what the knight swims in (its level follows)
     public Transform[] crates;                  // ride the water: their tops at water + 0.25, never below where they rest
     public float speed = 0.7f;                  // metres a second
-    [TextArea] public string[] noBell = { "A post over the water with an iron bracket at the top. The bell that hung from it is gone.", "“They say the General rang a bell here once, to call the tide.”" };
+    [TextArea] public string[] noBell = { "A post over the water with an iron bracket at the top. The bell that hung from it is gone.", "“They say the Lumin rang a bell here once, to call the tide.”" };
 
     float level; float[] restY;
     public bool Low => LuminarStory.Flags.Contains(dungeon + ":low:" + id) || (startLow && !LuminarStory.Flags.Contains(dungeon + ":high:" + id));

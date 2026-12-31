@@ -1307,8 +1307,8 @@
    "look": "soldier",
    "at": "Captain Joab's Watch",
    "lines": [
-    "General Michael held this gate for the realm when the city fell, and we've held it since. A hundred men once. Forty now.",
-    "Abaddon sits up there under the crater. The cathedral is his too; the General's in it, bound. Go carefully, knight."
+    "Lumin Michael held this gate for the realm when the city fell, and we've held it since. A hundred men once. Forty now.",
+    "Abaddon sits up there under the crater. The cathedral is his too; the Lumin's in it, bound. Go carefully, knight."
    ],
    "offset": [
     -19.74,
@@ -1357,15 +1357,15 @@
    "face": 113.2
   },
   {
-   "name": "General Michael's banner-bearer",
+   "name": "Lumin Michael's banner-bearer",
    "look": "soldier",
    "at": "The Desecrated Cathedral",
    "lines": [
-    "I carried the General's banner up here. Now I stand at his door and can't go in. The doors won't have me.",
+    "I carried the Lumin's banner up here. Now I stand at his door and can't go in. The doors won't have me.",
     "“For the Lord himself shall descend from heaven with a shout.” He used to say it every morning on the wall."
    ],
    "after": [
-    "The General walks the walls again, every morning, saying it. I carry the banner behind him."
+    "The Lumin walks the walls again, every morning, saying it. I carry the banner behind him."
    ],
    "offset": [
     -9.24,
@@ -4422,6 +4422,6 @@
  },
  "chapel": {
   "index": 9,
-  "general": "General Michael"
+  "general": "Lumin Michael"
  }
 }

@@ -1397,13 +1397,13 @@ public static partial class LuminarSceneBuilder
         altarLight.type = LightType.Point; altarLight.range = 7f; altarLight.intensity = 1.6f; altarLight.color = new Color(1f, 0.85f, 0.55f); altarLight.shadows = LightShadows.None;
 
         // General Aiden, keeping the chapel again
-        var aiden = new VFolk { name = "General Aiden", look = "soldier", lines = new[] {
+        var aiden = new VFolk { name = "Lumin Aiden", look = "soldier", lines = new[] {
             "Welcome, knight. You found me with my book shut and my head full of the memory of it. Never again.",
             "It lies open on the lectern now, where anyone can read it — and I read it first, every morning, before the door opens.",
             "“All scripture is given by inspiration of God, and is profitable for doctrine, for reproof, for correction, for instruction in righteousness.” Not the words of men, knight. The breath of God.",
-            "Nine more chapels, nine more generals. Go carefully — and take the Word with you, not just the memory of it." } };
+            "Nine more chapels, nine more Lumins. Go carefully — and take the Word with you, not just the memory of it." } };
         VChapel ch = layNow != null ? layNow.chapel : null;
-        if (ch != null && !string.IsNullOrEmpty(ch.general) && ch.general != "General Aiden")
+        if (ch != null && !string.IsNullOrEmpty(ch.general) && ch.general != "Lumin Aiden")
             aiden = new VFolk { name = ch.general, look = "soldier", lines = ch.lines != null && ch.lines.Length > 0 ? ch.lines : new[] { "God keep you, knight." } };
         points.Add(Person(f.root, aiden, f.World(new Vector3(2.2f, 0.24f, az + 1.2f)), f.root.eulerAngles.y, false));
 

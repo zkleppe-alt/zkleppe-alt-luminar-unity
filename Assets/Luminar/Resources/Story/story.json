@@ -21,7 +21,7 @@
   {
    "index": 0,
    "town": "Hearthvale",
-   "general": "General Aiden",
+   "general": "Lumin Aiden",
    "guardian": "Shadow Imp",
    "guardianHp": 30,
    "level": 3,
@@ -59,7 +59,7 @@
    ],
    "trialRight": 1,
    "trialExplain": "Bibliology teaches that Scripture is 'God-breathed' (theopneustos) — God so superintended the human authors that they freely wrote exactly what He intended, making the Bible fully divine AND fully human in authorship. It is therefore inerrant in all it affirms and sufficient for all of life and godliness (2 Tim 3:16–17; 2 Pet 1:20–21).",
-   "fall": "General Aiden held the wall at Hearthvale for nine years and never once opened the book he swore by. He had it all by heart, he said, and the heart is a warm place to keep a thing. When the Shadow Imp came it asked him only what it had asked in the garden — yea, hath God said? — and he reached for the page and found he had only ever had the memory of it.",
+   "fall": "Lumin Aiden held the wall at Hearthvale for nine years and never once opened the book he swore by. He had it all by heart, he said, and the heart is a warm place to keep a thing. When the Shadow Imp came it asked him only what it had asked in the garden — yea, hath God said? — and he reached for the page and found he had only ever had the memory of it.",
    "reward": "staff_aiden",
    "books": [
     {
@@ -72,19 +72,19 @@
      ]
     },
     {
-     "title": "The doctrine General Aiden kept",
+     "title": "The doctrine Lumin Aiden kept",
      "lines": [
-      "General Aiden will ask you what you know.He will not ask it kindly, and he will not ask it twice. Read, then.",
+      "Lumin Aiden will ask you what you know.He will not ask it kindly, and he will not ask it twice. Read, then.",
       "Bibliology teaches that Scripture is 'God-breathed' (theopneustos) — God so superintended the human authors that they freely wrote exactly what He intended, making the Bible fully divine AND fully human in authorship. It is therefore inerrant in all it affirms and sufficient for all of life and godliness (2 Tim 3:16–17; 2 Pet 1:20–21).",
       "Learn it, do not memorise it.He can tell the difference. He died for the difference."
      ]
     },
     {
-     "title": "How General Aiden fell",
+     "title": "How Lumin Aiden fell",
      "lines": [
-      "How General Aiden fell",
-      "General Aiden held the wall at Hearthvale for nine years and never once opened the book he swore by. He had it all by heart, he said, and the heart is a warm place to keep a thing. When the Shadow Imp came it asked him only what it had asked in the garden — yea, hath God said? — and he reached for the page and found he had only ever had the memory of it.",
-      "And so the chapel is uncleanand Shadow Imp keeps the sanctum, and General Aiden waits bound above it for a knight who will answer better than he did."
+      "How Lumin Aiden fell",
+      "Lumin Aiden held the wall at Hearthvale for nine years and never once opened the book he swore by. He had it all by heart, he said, and the heart is a warm place to keep a thing. When the Shadow Imp came it asked him only what it had asked in the garden — yea, hath God said? — and he reached for the page and found he had only ever had the memory of it.",
+      "And so the chapel is uncleanand Shadow Imp keeps the sanctum, and Lumin Aiden waits bound above it for a knight who will answer better than he did."
      ]
     }
    ]
@@ -92,7 +92,7 @@
   {
    "index": 1,
    "town": "Ironhold",
-   "general": "General Miriam",
+   "general": "Lumin Miriam",
    "guardian": "Iron Wraith",
    "guardianHp": 45,
    "level": 5,
@@ -130,7 +130,7 @@
    ],
    "trialRight": 1,
    "trialExplain": "Theology Proper studies the nature and attributes of God. God's aseity (from Latin a se — 'of Himself') means He is entirely self-sufficient — the uncaused cause who depends on nothing for His existence or perfection. He is 'I AM WHO I AM' (Exodus 3:14). Everything else exists contingently; God exists necessarily. This grounds all other doctrines.",
-   "fall": "General Miriam of Ironhold forged her own armour and would take no gift she had not earned. She prayed as a soldier reports: stating her position, requesting nothing. The Iron Wraith did not break her guard. It simply stood, and let her swing, and waited for the end of a strength that had never come from anywhere but herself.",
+   "fall": "Lumin Miriam of Ironhold forged her own armour and would take no gift she had not earned. She prayed as a soldier reports: stating her position, requesting nothing. The Iron Wraith did not break her guard. It simply stood, and let her swing, and waited for the end of a strength that had never come from anywhere but herself.",
    "reward": "armor_miriam",
    "books": [
     {
@@ -144,19 +144,19 @@
      ]
     },
     {
-     "title": "The doctrine General Miriam kept",
+     "title": "The doctrine Lumin Miriam kept",
      "lines": [
-      "General Miriam will ask you what you know.She will not ask it kindly, and she will not ask it twice. Read, then.",
+      "Lumin Miriam will ask you what you know.She will not ask it kindly, and she will not ask it twice. Read, then.",
       "Theology Proper studies the nature and attributes of God. God's aseity (from Latin a se — 'of Himself') means He is entirely self-sufficient — the uncaused cause who depends on nothing for His existence or perfection. He is 'I AM WHO I AM' (Exodus 3:14). Everything else exists contingently; God exists necessarily. This grounds all other doctrines.",
       "Learn it, do not memorise it.He can tell the difference. He died for the difference."
      ]
     },
     {
-     "title": "How General Miriam fell",
+     "title": "How Lumin Miriam fell",
      "lines": [
-      "How General Miriam fell",
-      "General Miriam of Ironhold forged her own armour and would take no gift she had not earned. She prayed as a soldier reports: stating her position, requesting nothing. The Iron Wraith did not break her guard. It simply stood, and let her swing, and waited for the end of a strength that had never come from anywhere but herself.",
-      "And so the chapel is uncleanand Iron Wraith keeps the sanctum, and General Miriam waits bound above it for a knight who will answer better than she did."
+      "How Lumin Miriam fell",
+      "Lumin Miriam of Ironhold forged her own armour and would take no gift she had not earned. She prayed as a soldier reports: stating her position, requesting nothing. The Iron Wraith did not break her guard. It simply stood, and let her swing, and waited for the end of a strength that had never come from anywhere but herself.",
+      "And so the chapel is uncleanand Iron Wraith keeps the sanctum, and Lumin Miriam waits bound above it for a knight who will answer better than she did."
      ]
     }
    ]
@@ -164,7 +164,7 @@
   {
    "index": 2,
    "town": "Saltmere",
-   "general": "General Caleb",
+   "general": "Lumin Caleb",
    "guardian": "Tide Specter",
    "guardianHp": 55,
    "level": 8,
@@ -202,7 +202,7 @@
    ],
    "trialRight": 1,
    "trialExplain": "Anthropology teaches that humans are made in the Imago Dei (Gen 1:26–27) — we uniquely reflect God in rationality, morality, creativity, relational capacity, and dominion (representing God on earth). The Fall marred but did not erase the image (Gen 9:6; James 3:9). Christ is the perfect image of God (Col 1:15) and redeems us into conformity to that image (Rom 8:29).",
-   "fall": "General Caleb kept the ledgers of Saltmere and came, by degrees, to read his people as tonnage. Souls became hands, hands became numbers, numbers became acceptable losses. The Tide Specter took the ones he had stopped counting first, and he did not know they were gone until the column would not balance.",
+   "fall": "Lumin Caleb kept the ledgers of Saltmere and came, by degrees, to read his people as tonnage. Souls became hands, hands became numbers, numbers became acceptable losses. The Tide Specter took the ones he had stopped counting first, and he did not know they were gone until the column would not balance.",
    "reward": "gaunt_caleb",
    "books": [
     {
@@ -217,19 +217,19 @@
      ]
     },
     {
-     "title": "The doctrine General Caleb kept",
+     "title": "The doctrine Lumin Caleb kept",
      "lines": [
-      "General Caleb will ask you what you know.He will not ask it kindly, and he will not ask it twice. Read, then.",
+      "Lumin Caleb will ask you what you know.He will not ask it kindly, and he will not ask it twice. Read, then.",
       "Anthropology teaches that humans are made in the Imago Dei (Gen 1:26–27) — we uniquely reflect God in rationality, morality, creativity, relational capacity, and dominion (representing God on earth). The Fall marred but did not erase the image (Gen 9:6; James 3:9). Christ is the perfect image of God (Col 1:15) and redeems us into conformity to that image (Rom 8:29).",
       "Learn it, do not memorise it.He can tell the difference. He died for the difference."
      ]
     },
     {
-     "title": "How General Caleb fell",
+     "title": "How Lumin Caleb fell",
      "lines": [
-      "How General Caleb fell",
-      "General Caleb kept the ledgers of Saltmere and came, by degrees, to read his people as tonnage. Souls became hands, hands became numbers, numbers became acceptable losses. The Tide Specter took the ones he had stopped counting first, and he did not know they were gone until the column would not balance.",
-      "And so the chapel is uncleanand Tide Specter keeps the sanctum, and General Caleb waits bound above it for a knight who will answer better than he did."
+      "How Lumin Caleb fell",
+      "Lumin Caleb kept the ledgers of Saltmere and came, by degrees, to read his people as tonnage. Souls became hands, hands became numbers, numbers became acceptable losses. The Tide Specter took the ones he had stopped counting first, and he did not know they were gone until the column would not balance.",
+      "And so the chapel is uncleanand Tide Specter keeps the sanctum, and Lumin Caleb waits bound above it for a knight who will answer better than he did."
      ]
     }
    ]
@@ -237,7 +237,7 @@
   {
    "index": 3,
    "town": "Thornwood",
-   "general": "General Deborah",
+   "general": "Lumin Deborah",
    "guardian": "Root Fiend",
    "guardianHp": 65,
    "level": 11,
@@ -275,7 +275,7 @@
    ],
    "trialRight": 2,
    "trialExplain": "Hamartiology (the study of sin) teaches that in Adam's fall, all humanity fell with him — both his guilt (imputed sin) and a corrupted nature (inherited depravity) passed to all people (Rom 5:12–19). This is not just imitation of Adam; it is real legal and moral solidarity with him as our representative head. We are 'by nature children of wrath' (Eph 2:3) before personal transgressions.",
-   "fall": "General Deborah burned the rot out of Thornwood twice and both times looked outward for the root. She was certain the corruption came in over the wall, because she had examined the wall and not herself. The Root Fiend had been under her own floor since the first spring, and it grew, as such things do, in the dark she never brought a lamp to.",
+   "fall": "Lumin Deborah burned the rot out of Thornwood twice and both times looked outward for the root. She was certain the corruption came in over the wall, because she had examined the wall and not herself. The Root Fiend had been under her own floor since the first spring, and it grew, as such things do, in the dark she never brought a lamp to.",
    "reward": "helm_deborah",
    "books": [
     {
@@ -289,19 +289,19 @@
      ]
     },
     {
-     "title": "The doctrine General Deborah kept",
+     "title": "The doctrine Lumin Deborah kept",
      "lines": [
-      "General Deborah will ask you what you know.She will not ask it kindly, and she will not ask it twice. Read, then.",
+      "Lumin Deborah will ask you what you know.She will not ask it kindly, and she will not ask it twice. Read, then.",
       "Hamartiology (the study of sin) teaches that in Adam's fall, all humanity fell with him — both his guilt (imputed sin) and a corrupted nature (inherited depravity) passed to all people (Rom 5:12–19). This is not just imitation of Adam; it is real legal and moral solidarity with him as our representative head. We are 'by nature children of wrath' (Eph 2:3) before personal transgressions.",
       "Learn it, do not memorise it.He can tell the difference. He died for the difference."
      ]
     },
     {
-     "title": "How General Deborah fell",
+     "title": "How Lumin Deborah fell",
      "lines": [
-      "How General Deborah fell",
-      "General Deborah burned the rot out of Thornwood twice and both times looked outward for the root. She was certain the corruption came in over the wall, because she had examined the wall and not herself. The Root Fiend had been under her own floor since the first spring, and it grew, as such things do, in the dark she never brought a lamp to.",
-      "And so the chapel is uncleanand Root Fiend keeps the sanctum, and General Deborah waits bound above it for a knight who will answer better than she did."
+      "How Lumin Deborah fell",
+      "Lumin Deborah burned the rot out of Thornwood twice and both times looked outward for the root. She was certain the corruption came in over the wall, because she had examined the wall and not herself. The Root Fiend had been under her own floor since the first spring, and it grew, as such things do, in the dark she never brought a lamp to.",
+      "And so the chapel is uncleanand Root Fiend keeps the sanctum, and Lumin Deborah waits bound above it for a knight who will answer better than she did."
      ]
     }
    ]
@@ -309,7 +309,7 @@
   {
    "index": 4,
    "town": "Dusthaven",
-   "general": "General Josiah",
+   "general": "Lumin Josiah",
    "guardian": "Ember Hollow",
    "guardianHp": 75,
    "level": 13,
@@ -347,7 +347,7 @@
    ],
    "trialRight": 2,
    "trialExplain": "Christology — the study of Christ's person and work — culminates in Chalcedon: one person (hypostasis), two complete natures (divine and human), without confusion, change, division, or separation. This is vital: only one who is truly God can save, and only one who is truly man can represent us (Heb 2:14–17; 4:15; John 1:14). The heresy Docetism denied His humanity; Arianism denied His divinity.",
-   "fall": "General Josiah of Dusthaven preached a Christ he found easier to carry: a fine teacher, a brave man, a lamp for the road — and nothing that a man might need saving by. His people loved the sermons. When the Ember Hollow came through the grain it burned everything that could not save them, and there was a great deal of it.",
+   "fall": "Lumin Josiah of Dusthaven preached a Christ he found easier to carry: a fine teacher, a brave man, a lamp for the road — and nothing that a man might need saving by. His people loved the sermons. When the Ember Hollow came through the grain it burned everything that could not save them, and there was a great deal of it.",
    "reward": "cloak_josiah",
    "books": [
     {
@@ -361,19 +361,19 @@
      ]
     },
     {
-     "title": "The doctrine General Josiah kept",
+     "title": "The doctrine Lumin Josiah kept",
      "lines": [
-      "General Josiah will ask you what you know.He will not ask it kindly, and he will not ask it twice. Read, then.",
+      "Lumin Josiah will ask you what you know.He will not ask it kindly, and he will not ask it twice. Read, then.",
       "Christology — the study of Christ's person and work — culminates in Chalcedon: one person (hypostasis), two complete natures (divine and human), without confusion, change, division, or separation. This is vital: only one who is truly God can save, and only one who is truly man can represent us (Heb 2:14–17; 4:15; John 1:14). The heresy Docetism denied His humanity; Arianism denied His divinity.",
       "Learn it, do not memorise it.He can tell the difference. He died for the difference."
      ]
     },
     {
-     "title": "How General Josiah fell",
+     "title": "How Lumin Josiah fell",
      "lines": [
-      "How General Josiah fell",
-      "General Josiah of Dusthaven preached a Christ he found easier to carry: a fine teacher, a brave man, a lamp for the road — and nothing that a man might need saving by. His people loved the sermons. When the Ember Hollow came through the grain it burned everything that could not save them, and there was a great deal of it.",
-      "And so the chapel is uncleanand Ember Hollow keeps the sanctum, and General Josiah waits bound above it for a knight who will answer better than he did."
+      "How Lumin Josiah fell",
+      "Lumin Josiah of Dusthaven preached a Christ he found easier to carry: a fine teacher, a brave man, a lamp for the road — and nothing that a man might need saving by. His people loved the sermons. When the Ember Hollow came through the grain it burned everything that could not save them, and there was a great deal of it.",
+      "And so the chapel is uncleanand Ember Hollow keeps the sanctum, and Lumin Josiah waits bound above it for a knight who will answer better than he did."
      ]
     }
    ]
@@ -381,7 +381,7 @@
   {
    "index": 5,
    "town": "Crystalpeak",
-   "general": "General Lydia",
+   "general": "Lumin Lydia",
    "guardian": "Frost Revenant",
    "guardianHp": 85,
    "level": 15,
@@ -419,7 +419,7 @@
    ],
    "trialRight": 1,
    "trialExplain": "Soteriology (the study of salvation) distinguishes justification (legal declaration) from sanctification (moral transformation). Justification is forensic: God declares guilty sinners righteous because Christ's perfect obedience is credited (imputed) to them through faith alone — not faith plus works (Rom 3:21–24; 4:5). This is the article by which the Church stands or falls (Luther).",
-   "fall": "General Lydia of Crystalpeak was pardoned and could not believe it, so she set out to deserve it. Every night she rose to pay down a debt that had been torn up years before. The Frost Revenant never struck her once. It only let her work, out in the cold, until she had earned everything and could no longer feel her hands.",
+   "fall": "Lumin Lydia of Crystalpeak was pardoned and could not believe it, so she set out to deserve it. Every night she rose to pay down a debt that had been torn up years before. The Frost Revenant never struck her once. It only let her work, out in the cold, until she had earned everything and could no longer feel her hands.",
    "reward": "ring_lydia",
    "books": [
     {
@@ -433,19 +433,19 @@
      ]
     },
     {
-     "title": "The doctrine General Lydia kept",
+     "title": "The doctrine Lumin Lydia kept",
      "lines": [
-      "General Lydia will ask you what you know.She will not ask it kindly, and she will not ask it twice. Read, then.",
+      "Lumin Lydia will ask you what you know.She will not ask it kindly, and she will not ask it twice. Read, then.",
       "Soteriology (the study of salvation) distinguishes justification (legal declaration) from sanctification (moral transformation). Justification is forensic: God declares guilty sinners righteous because Christ's perfect obedience is credited (imputed) to them through faith alone — not faith plus works (Rom 3:21–24; 4:5). This is the article by which the Church stands or falls (Luther).",
       "Learn it, do not memorise it.He can tell the difference. He died for the difference."
      ]
     },
     {
-     "title": "How General Lydia fell",
+     "title": "How Lumin Lydia fell",
      "lines": [
-      "How General Lydia fell",
-      "General Lydia of Crystalpeak was pardoned and could not believe it, so she set out to deserve it. Every night she rose to pay down a debt that had been torn up years before. The Frost Revenant never struck her once. It only let her work, out in the cold, until she had earned everything and could no longer feel her hands.",
-      "And so the chapel is uncleanand Frost Revenant keeps the sanctum, and General Lydia waits bound above it for a knight who will answer better than she did."
+      "How Lumin Lydia fell",
+      "Lumin Lydia of Crystalpeak was pardoned and could not believe it, so she set out to deserve it. Every night she rose to pay down a debt that had been torn up years before. The Frost Revenant never struck her once. It only let her work, out in the cold, until she had earned everything and could no longer feel her hands.",
+      "And so the chapel is uncleanand Frost Revenant keeps the sanctum, and Lumin Lydia waits bound above it for a knight who will answer better than she did."
      ]
     }
    ]
@@ -453,7 +453,7 @@
   {
    "index": 6,
    "town": "Ashfield",
-   "general": "General Gideon",
+   "general": "Lumin Gideon",
    "guardian": "Char Demon",
    "guardianHp": 95,
    "level": 19,
@@ -491,7 +491,7 @@
    ],
    "trialRight": 2,
    "trialExplain": "Pneumatology (the study of the Holy Spirit) teaches that regeneration is the Spirit's sovereign, monergistic act of making spiritually dead sinners alive (John 3:3–8; Ezek 36:26–27). It precedes and enables saving faith — we do not choose to be born again any more than we chose natural birth. The Spirit 'blows where He wills' (John 3:8). This is why election is unconditional and grace irresistible.",
-   "fall": "General Gideon of Ashfield mistook the heat of his own zeal for the fire that fell at Pentecost. He was loud, and tireless, and certain, and he called all of it the Spirit because it felt like power. The Char Demon gave him every bit of the fire he had been asking for, and Ashfield burned for eleven days.",
+   "fall": "Lumin Gideon of Ashfield mistook the heat of his own zeal for the fire that fell at Pentecost. He was loud, and tireless, and certain, and he called all of it the Spirit because it felt like power. The Char Demon gave him every bit of the fire he had been asking for, and Ashfield burned for eleven days.",
    "reward": "sword_gideon",
    "books": [
     {
@@ -506,19 +506,19 @@
      ]
     },
     {
-     "title": "The doctrine General Gideon kept",
+     "title": "The doctrine Lumin Gideon kept",
      "lines": [
-      "General Gideon will ask you what you know.He will not ask it kindly, and he will not ask it twice. Read, then.",
+      "Lumin Gideon will ask you what you know.He will not ask it kindly, and he will not ask it twice. Read, then.",
       "Pneumatology (the study of the Holy Spirit) teaches that regeneration is the Spirit's sovereign, monergistic act of making spiritually dead sinners alive (John 3:3–8; Ezek 36:26–27). It precedes and enables saving faith — we do not choose to be born again any more than we chose natural birth. The Spirit 'blows where He wills' (John 3:8). This is why election is unconditional and grace irresistible.",
       "Learn it, do not memorise it.He can tell the difference. He died for the difference."
      ]
     },
     {
-     "title": "How General Gideon fell",
+     "title": "How Lumin Gideon fell",
      "lines": [
-      "How General Gideon fell",
-      "General Gideon of Ashfield mistook the heat of his own zeal for the fire that fell at Pentecost. He was loud, and tireless, and certain, and he called all of it the Spirit because it felt like power. The Char Demon gave him every bit of the fire he had been asking for, and Ashfield burned for eleven days.",
-      "And so the chapel is uncleanand Char Demon keeps the sanctum, and General Gideon waits bound above it for a knight who will answer better than he did."
+      "How Lumin Gideon fell",
+      "Lumin Gideon of Ashfield mistook the heat of his own zeal for the fire that fell at Pentecost. He was loud, and tireless, and certain, and he called all of it the Spirit because it felt like power. The Char Demon gave him every bit of the fire he had been asking for, and Ashfield burned for eleven days.",
+      "And so the chapel is uncleanand Char Demon keeps the sanctum, and Lumin Gideon waits bound above it for a knight who will answer better than he did."
      ]
     }
    ]
@@ -526,7 +526,7 @@
   {
    "index": 7,
    "town": "Stormgate",
-   "general": "General Ruth",
+   "general": "Lumin Ruth",
    "guardian": "Thunder Lord",
    "guardianHp": 110,
    "level": 24,
@@ -564,7 +564,7 @@
    ],
    "trialRight": 2,
    "trialExplain": "Ecclesiology (the study of the Church) identifies two marks of the true Church: (1) the pure preaching of the Gospel, and (2) the right administration of the sacraments (baptism and the Lord's Supper). Some add church discipline as a third mark. The Church is the covenant community — the Body of Christ, the Bride of the Lamb — gathered by the Spirit around Word and sacrament (Eph 2:19–22; 1 Tim 3:15).",
-   "fall": "General Ruth, captain of the king’s guard at Stormgate, kept King Karl’s door for ten years and never once asked after his soul. She counted stones and not sheep; she mended the gates while the word went unpreached in his hall. The thing she guarded him from was already inside him. When the dark came, it was the king’s own hand, crackling with storm-light, that struck her down at his side.",
+   "fall": "Lumin Ruth, captain of the king’s guard at Stormgate, kept King Karl’s door for ten years and never once asked after his soul. She counted stones and not sheep; she mended the gates while the word went unpreached in his hall. The thing she guarded him from was already inside him. When the dark came, it was the king’s own hand, crackling with storm-light, that struck her down at his side.",
    "reward": "shield_ruth",
    "books": [
     {
@@ -579,19 +579,19 @@
      ]
     },
     {
-     "title": "The doctrine General Ruth kept",
+     "title": "The doctrine Lumin Ruth kept",
      "lines": [
-      "General Ruth will ask you what you know.She will not ask it kindly, and she will not ask it twice. Read, then.",
+      "Lumin Ruth will ask you what you know.She will not ask it kindly, and she will not ask it twice. Read, then.",
       "Ecclesiology (the study of the Church) identifies two marks of the true Church: (1) the pure preaching of the Gospel, and (2) the right administration of the sacraments (baptism and the Lord's Supper). Some add church discipline as a third mark. The Church is the covenant community — the Body of Christ, the Bride of the Lamb — gathered by the Spirit around Word and sacrament (Eph 2:19–22; 1 Tim 3:15).",
       "Learn it, do not memorise it.He can tell the difference. He died for the difference."
      ]
     },
     {
-     "title": "How General Ruth fell",
+     "title": "How Lumin Ruth fell",
      "lines": [
-      "How General Ruth fell",
-      "General Ruth, captain of the king’s guard at Stormgate, kept King Karl’s door for ten years and never once asked after his soul. She counted stones and not sheep; she mended the gates while the word went unpreached in his hall. The thing she guarded him from was already inside him. When the dark came, it was the king’s own hand, crackling with storm-light, that struck her down at his side.",
-      "And so the chapel is uncleanand Thunder Lord keeps the sanctum in the king it wears, and General Ruth waits bound above it for a knight who will answer better than she did."
+      "How Lumin Ruth fell",
+      "Lumin Ruth, captain of the king’s guard at Stormgate, kept King Karl’s door for ten years and never once asked after his soul. She counted stones and not sheep; she mended the gates while the word went unpreached in his hall. The thing she guarded him from was already inside him. When the dark came, it was the king’s own hand, crackling with storm-light, that struck her down at his side.",
+      "And so the chapel is uncleanand Thunder Lord keeps the sanctum in the king it wears, and Lumin Ruth waits bound above it for a knight who will answer better than she did."
      ]
     }
    ]
@@ -599,7 +599,7 @@
   {
    "index": 8,
    "town": "Shadowmere",
-   "general": "General Samuel",
+   "general": "Lumin Samuel",
    "guardian": "Dark Paladin",
    "guardianHp": 130,
    "level": 29,
@@ -637,7 +637,7 @@
    ],
    "trialRight": 1,
    "trialExplain": "Angelology/Demonology teaches that demons are real spiritual beings — fallen angels who followed Satan in his rebellion (Jude 6; Rev 12:9; 2 Pet 2:4). They actively oppose God's work and can afflict, tempt, and oppress (but not possess true believers who are sealed by the Spirit, 1 John 4:4). Satan is not God's equal — he is a created being operating only within God's sovereign permission (Job 1–2; Luke 10:18).",
-   "fall": "General Samuel of Shadowmere studied the enemy longer than any man living, and study became familiarity, and familiarity became a kind of respect. He could name every rank of them and admired the discipline of several. The Dark Paladin came to him wearing the shape he had learned to admire, and he lowered his sword to look closer.",
+   "fall": "Lumin Samuel of Shadowmere studied the enemy longer than any man living, and study became familiarity, and familiarity became a kind of respect. He could name every rank of them and admired the discipline of several. The Dark Paladin came to him wearing the shape he had learned to admire, and he lowered his sword to look closer.",
    "reward": "bow_samuel",
    "books": [
     {
@@ -652,19 +652,19 @@
      ]
     },
     {
-     "title": "The doctrine General Samuel kept",
+     "title": "The doctrine Lumin Samuel kept",
      "lines": [
-      "General Samuel will ask you what you know.He will not ask it kindly, and he will not ask it twice. Read, then.",
+      "Lumin Samuel will ask you what you know.He will not ask it kindly, and he will not ask it twice. Read, then.",
       "Angelology/Demonology teaches that demons are real spiritual beings — fallen angels who followed Satan in his rebellion (Jude 6; Rev 12:9; 2 Pet 2:4). They actively oppose God's work and can afflict, tempt, and oppress (but not possess true believers who are sealed by the Spirit, 1 John 4:4). Satan is not God's equal — he is a created being operating only within God's sovereign permission (Job 1–2; Luke 10:18).",
       "Learn it, do not memorise it.He can tell the difference. He died for the difference."
      ]
     },
     {
-     "title": "How General Samuel fell",
+     "title": "How Lumin Samuel fell",
      "lines": [
-      "How General Samuel fell",
-      "General Samuel of Shadowmere studied the enemy longer than any man living, and study became familiarity, and familiarity became a kind of respect. He could name every rank of them and admired the discipline of several. The Dark Paladin came to him wearing the shape he had learned to admire, and he lowered his sword to look closer.",
-      "And so the chapel is uncleanand Dark Paladin keeps the sanctum, and General Samuel waits bound above it for a knight who will answer better than he did."
+      "How Lumin Samuel fell",
+      "Lumin Samuel of Shadowmere studied the enemy longer than any man living, and study became familiarity, and familiarity became a kind of respect. He could name every rank of them and admired the discipline of several. The Dark Paladin came to him wearing the shape he had learned to admire, and he lowered his sword to look closer.",
+      "And so the chapel is uncleanand Dark Paladin keeps the sanctum, and Lumin Samuel waits bound above it for a knight who will answer better than he did."
      ]
     }
    ]
@@ -672,7 +672,7 @@
   {
    "index": 9,
    "town": "Hellgate",
-   "general": "General Michael",
+   "general": "Lumin Michael",
    "guardian": "Void Champion",
    "guardianHp": 160,
    "level": 35,
@@ -710,7 +710,7 @@
    ],
    "trialRight": 1,
    "trialExplain": "Eschatology (last things) teaches that the Christian hope is bodily resurrection — not escape from creation but its renewal. At Christ's return (parousia), the dead in Christ are raised, the living transformed (1 Cor 15:51–54; 1 Thess 4:16–17), and God establishes a new heavens and new earth where He dwells face-to-face with His people forever (Rev 21:1–5). The resurrection of Christ is the 'firstfruits' that guarantees ours (1 Cor 15:20–23).",
-   "fall": "General Michael of Hellgate fought as though the last day hung on the strength of his arm, and so he had no rest in him and no joy either. Hope, for him, was a thing he was holding up. The Void Champion offered to take the weight, and showed him an ending with nothing on the other side of it, and for one moment he was grateful.",
+   "fall": "Lumin Michael of Hellgate fought as though the last day hung on the strength of his arm, and so he had no rest in him and no joy either. Hope, for him, was a thing he was holding up. The Void Champion offered to take the weight, and showed him an ending with nothing on the other side of it, and for one moment he was grateful.",
    "reward": "armor_michael",
    "books": [
     {
@@ -726,19 +726,19 @@
      ]
     },
     {
-     "title": "The doctrine General Michael kept",
+     "title": "The doctrine Lumin Michael kept",
      "lines": [
-      "General Michael will ask you what you know.He will not ask it kindly, and he will not ask it twice. Read, then.",
+      "Lumin Michael will ask you what you know.He will not ask it kindly, and he will not ask it twice. Read, then.",
       "Eschatology (last things) teaches that the Christian hope is bodily resurrection — not escape from creation but its renewal. At Christ's return (parousia), the dead in Christ are raised, the living transformed (1 Cor 15:51–54; 1 Thess 4:16–17), and God establishes a new heavens and new earth where He dwells face-to-face with His people forever (Rev 21:1–5). The resurrection of Christ is the 'firstfruits' that guarantees ours (1 Cor 15:20–23).",
       "Learn it, do not memorise it.He can tell the difference. He died for the difference."
      ]
     },
     {
-     "title": "How General Michael fell",
+     "title": "How Lumin Michael fell",
      "lines": [
-      "How General Michael fell",
-      "General Michael of Hellgate fought as though the last day hung on the strength of his arm, and so he had no rest in him and no joy either. Hope, for him, was a thing he was holding up. The Void Champion offered to take the weight, and showed him an ending with nothing on the other side of it, and for one moment he was grateful.",
-      "And so the chapel is uncleanand Void Champion keeps the sanctum, and General Michael waits bound above it for a knight who will answer better than he did."
+      "How Lumin Michael fell",
+      "Lumin Michael of Hellgate fought as though the last day hung on the strength of his arm, and so he had no rest in him and no joy either. Hope, for him, was a thing he was holding up. The Void Champion offered to take the weight, and showed him an ending with nothing on the other side of it, and for one moment he was grateful.",
+      "And so the chapel is uncleanand Void Champion keeps the sanctum, and Lumin Michael waits bound above it for a knight who will answer better than he did."
      ]
     }
    ]
@@ -821,7 +821,7 @@
    "level": 0,
    "giver": "Old Jabal",
    "ask": [
-    "My father's buried down in the undercroft, by the old rails. Tubalcain, they called him — the best smith in Ironhold before the General.",
+    "My father's buried down in the undercroft, by the old rails. Tubalcain, they called him — the best smith in Ironhold before the Lumin.",
     "His anvil's down there with him. They'd not let us bring it up when the dark came. Would you go and see him, knight? Tell him his boy's still at the forge."
    ],
    "wait": [
@@ -935,7 +935,7 @@
    "level": 0,
    "giver": "Brother Andrew",
    "ask": [
-    "The old bell-founder's seal was lost when the galleries flooded — the stamp the General used on every ledger. It went down under the water.",
+    "The old bell-founder's seal was lost when the galleries flooded — the stamp the Lumin used on every ledger. It went down under the water.",
     "At low tide the floor of the galleries shows. If you can turn the tide, knight, look for it on the floor."
    ],
    "wait": [
@@ -945,7 +945,7 @@
     "Half buried in the silt on the gallery floor — a heavy bronze seal. Not a ledger seal. On its face, instead of numbers, a fish and a name: “Every one.”"
    ],
    "done": [
-    "“Every one.” I never knew what was on it. The General had it turned to the wall, they say.",
+    "“Every one.” I never knew what was on it. The Lumin had it turned to the wall, they say.",
     "We'll seal the new name-books with it. Thank you, knight."
    ],
    "journal": "Brother Andrew asked me to find the old seal lost in Saltmere's flooded galleries. At low tide I found it on the floor — not numbers on it, but a fish and the words “Every one.”",
@@ -1118,7 +1118,7 @@
    "level": 0,
    "giver": "Sister Phoebe",
    "ask": [
-    "Brother Matthias went down to the frozen falls to pray. He does it to punish himself, I think — the way the General did.",
+    "Brother Matthias went down to the frozen falls to pray. He does it to punish himself, I think — the way the Lumin did.",
     "He's been down there all night. It's so cold, knight."
    ],
    "wait": [
@@ -1139,7 +1139,7 @@
    "level": 0,
    "giver": "Brother Simeon",
    "ask": [
-    "The cathedral's pardon-book is up on the high ledge in the frost hall. The General put it up there herself, the night she was pardoned — then never let herself climb up to read it.",
+    "The cathedral's pardon-book is up on the high ledge in the frost hall. The Lumin put it up there herself, the night she was pardoned — then never let herself climb up to read it.",
     "If you can get up there, knight, bring it down."
    ],
    "wait": [
@@ -1217,7 +1217,7 @@
     "In the corner of the side vault, folded small and only a little scorched — a white banner, a dove worked on it in silver thread."
    ],
    "done": [
-    "The dove! The General had it taken down and his own banner put up — a fire. Just a fire.",
+    "The dove! The Lumin had it taken down and his own banner put up — a fire. Just a fire.",
     "The dove goes back up over the altar. Thank you, knight."
    ],
    "journal": "Brother Hadad told me the old Pentecost banner was buried in an ash-choked vault under Ashfield. I blew the ash away with Gideon's horn and brought out the dove.",
@@ -1230,7 +1230,7 @@
    "level": 0,
    "giver": "Old Benaiah",
    "ask": [
-    "I served under the General's father in the guard. My brother Ira is buried in the royal crypt, with the guard.",
+    "I served under the Lumin's father in the guard. My brother Ira is buried in the royal crypt, with the guard.",
     "His shield's hung on his tomb. I'd like it home. Would you go down, knight? Tell him the guard is still keeping."
    ],
    "wait": [
@@ -1390,7 +1390,7 @@
    "level": 0,
    "giver": "Captain Joab",
    "ask": [
-    "One of my sergeants, Ira, went down into the void galleries after the General's old trumpet. He says if he finds it he'll blow it and end all this himself.",
+    "One of my sergeants, Ira, went down into the void galleries after the Lumin's old trumpet. He says if he finds it he'll blow it and end all this himself.",
     "He's not come up. Find him, knight, before he finds something worse."
    ],
    "wait": [
@@ -1442,7 +1442,7 @@
      "text": "Speak with your grandfather Tobias. He has something of your father’s to give you."
     }
    ],
-   "journal": "I woke in my grandfather Tobias’s house by the mill, where he has raised me in the sword and the Word since I was three years old. He gave me my father’s lyre. The road is before me.",
+   "journal": "I woke in my grandfather Tobias’s house by the mill, where he has raised me in the sword and the Word since I was three years old. He gave me my father’s lyre. My father was General Aldric, head of the Lumins, who were entrusted with keeping the truths. Tobias doesn’t know what all of that means, and neither do I. The road is before me.",
    "xp": 10,
    "gold": 0,
    "next": "c1"
@@ -1460,7 +1460,7 @@
      "text": "Ask Old Jethro on the bakehouse bench why the bell is silent.",
      "lines": [
       "You’ve noticed the bell. Everyone has. It’s not rung since the new moon.",
-      "General Aiden kept the chapel — kept it nine years. Then something came up out of the floor and he went quiet, and the doors barred themselves from inside.",
+      "Lumin Aiden kept the chapel — kept it nine years. Then something came up out of the floor and he went quiet, and the doors barred themselves from inside.",
       "Folk who put their ear to the door say there’s a voice under the floor, asking one thing over and over: “Yea, hath God said?”",
       "You’re a knight. Will you go and see? Up Chapel Lane from the square — you can’t miss the tower.",
       "And if the doors won’t give — ask about. Amos the shepherd swears he’s heard things up on the sheep hill, of a night."
@@ -1494,7 +1494,7 @@
     {
      "kind": "chapel",
      "chapel": 0,
-     "text": "Find the way up through the catacombs into the nave, and free General Aiden from the Shadow Imp."
+     "text": "Find the way up through the catacombs into the nave, and free Lumin Aiden from the Shadow Imp."
     },
     {
      "kind": "talk",
@@ -1502,13 +1502,13 @@
      "text": "Tell Old Jethro the chapel is free.",
      "lines": [
       "I heard it! The bell, this morning — the whole vale stopped in the street to listen.",
-      "The General’s himself again? Thank God. Thank God, and thank you.",
+      "The Lumin’s himself again? Thank God. Thank God, and thank you.",
       "“The grass withereth, the flower fadeth: but the word of our God shall stand for ever.” That’s what my mother used to say when the bell rang.",
       "There are nine other chapels in Luminar, knight, and I hear the same silence on the road from Ironhold."
      ]
     }
    ],
-   "journal": "Hearthvale’s chapel bell rings again. The Shadow Imp held General Aiden with the oldest question there is — “yea, hath God said?” — and the answer was the Word itself, written down and kept.",
+   "journal": "Hearthvale’s chapel bell rings again. The Shadow Imp held Lumin Aiden with the oldest question there is — “yea, hath God said?” — and the answer was the Word itself, written down and kept.",
    "xp": 60,
    "gold": 25,
    "next": "c2"
@@ -1552,7 +1552,7 @@
     {
      "kind": "chapel",
      "chapel": 1,
-     "text": "Go down through the Deepcut and its galleries into the chapel, and free General Miriam."
+     "text": "Go down through the Deepcut and its galleries into the chapel, and free Lumin Miriam."
     }
    ],
    "journal": "Ironhold’s chapel is barred. Long ago the town’s colliers, digging the Deepcut, broke through into the galleries where the smiths are buried, and the Elders sealed the mine. Since the dark came there has been knocking in it at night — three knocks, then quiet.",
@@ -1599,7 +1599,7 @@
     {
      "kind": "chapel",
      "chapel": 2,
-     "text": "Row in under the Gull Head, climb the sea-stair, and free General Caleb."
+     "text": "Row in under the Gull Head, climb the sea-stair, and free Lumin Caleb."
     }
    ],
    "journal": "Saltmere’s chapel is barred. The fisherfolk used to row their dead in under the Gull Head, the headland west of the harbour, to a landing where the brothers carried them down the sea-stair into the caves under the town. Since the dark came a small bell rings in there at the turn of the tide.",
@@ -1645,7 +1645,7 @@
     {
      "kind": "chapel",
      "chapel": 3,
-     "text": "Go down the well into the root-crypts and free General Deborah."
+     "text": "Go down the well into the root-crypts and free Lumin Deborah."
     }
    ],
    "journal": "Thornwood’s chapel, up in the Chapel Oak, is barred. The woodsmen used to carry their dead out to the Old Stones — a ring in the deep wood, older than the village — and down the stair in the stone well at its middle, into the crypts under the village.",
@@ -1691,7 +1691,7 @@
     {
      "kind": "chapel",
      "chapel": 4,
-     "text": "Climb down the well into the cisterns and free General Josiah."
+     "text": "Climb down the well into the cisterns and free Lumin Josiah."
     }
    ],
    "journal": "Dusthaven’s chapel is barred. The town well in the market square ran dry the night it was barred, and the cisterns the town’s fathers cut — where the caravan-folk bury their dead — are under it. Since then, things answer from the bottom of the well.",
@@ -1737,7 +1737,7 @@
     {
      "kind": "chapel",
      "chapel": 5,
-     "text": "Go down through the ice-crypts and free General Lydia."
+     "text": "Go down through the ice-crypts and free Lumin Lydia."
     }
    ],
    "journal": "Crystalpeak’s cathedral is barred. The pilgrims and brothers who died on the mountain were carried in behind the waterfall at the west end of the town, where a cave goes down into the crypts under the cathedral. Since the dark came there has been singing behind the water, and a cold blue light.",
@@ -1783,7 +1783,7 @@
     {
      "kind": "chapel",
      "chapel": 6,
-     "text": "Go down through the cellars under the burnt quarter, and free General Gideon."
+     "text": "Go down through the cellars under the burnt quarter, and free Lumin Gideon."
     }
    ],
    "journal": "Ashfield’s chapel is barred. The cellars under the town — where Ashfield buries its dead — were reached from the old cooper’s cellar in the burnt quarter, its door now half-sunk in the ash. Since the dark came, a horn sounds under the ash at night, and the snow will not lie there.",
@@ -1829,7 +1829,7 @@
     {
      "kind": "chapel",
      "chapel": 7,
-     "text": "Go down through the royal crypt and free General Ruth."
+     "text": "Go down through the royal crypt and free Lumin Ruth."
     }
    ],
    "journal": "Stormgate's cathedral on its Temple Mount is barred, and its seven bells have been silent since the dark came. The whole capital prays outside its doors. The kings of Stormgate are buried in a crypt under the Royal Circle, reached by a stair inside the Royal Mausoleum.",
@@ -1886,7 +1886,7 @@
     {
      "kind": "chapel",
      "chapel": 8,
-     "text": "Ring the Tide Bell at the knights’ watch-bell beside the barrow door, go down through the barrow and under the mere, and free General Samuel in the chapel."
+     "text": "Ring the Tide Bell at the knights’ watch-bell beside the barrow door, go down through the barrow and under the mere, and free Lumin Samuel in the chapel."
     }
    ],
    "journal": "Shadowmere’s chapel is barred. The old knights were rowed out to their tomb on the islet past the jetty, and their barrow goes down under the mere to the chapel. Since the dark came, a bell rings out there in the mist, and a light walks on the islet.",
@@ -1912,7 +1912,7 @@
      "skipIf": "chapel:9",
      "text": "Find Captain Joab’s watch by the broken Outer Gate.",
      "lines": [
-      "Abaddon sits up there under the crater. The cathedral is his too; the General’s in it, bound.",
+      "Abaddon sits up there under the crater. The cathedral is his too; the Lumin’s in it, bound.",
       "You’ll not get in by the front. The brothers always said the way to the cathedral was down first: through the pilgrims’ ossuary, just inside the Great Gate, and up through the mountain.",
       "It’s sealed with a stone. Ask Brother Jude at the hospice; he keeps the pilgrims’ dead."
      ]
@@ -1937,7 +1937,7 @@
     {
      "kind": "chapel",
      "chapel": 9,
-     "text": "Drag the seal-stone clear with the Shepherd’s Staff, go down through the ossuary and up through the mountain, and free General Michael in the cathedral."
+     "text": "Drag the seal-stone clear with the Shepherd’s Staff, go down through the ossuary and up through the mountain, and free Lumin Michael in the cathedral."
     }
    ],
    "journal": "Hellgate’s cathedral on the Citadel is barred. The way to it is down first: through the pilgrims’ ossuary just inside the Great Gate, sealed with a stone and an iron ring, and then up through the mountain.",
@@ -1960,7 +1960,7 @@
     {
      "kind": "chapel",
      "chapel": 10,
-     "text": "Go down the Hall of the Ten to the throne room, cast down Abaddon, and free Sir Aldric."
+     "text": "Go down the Hall of the Ten to the throne room, cast down Abaddon, and free your father, General Aldric."
     },
     {
      "kind": "go",
@@ -1969,7 +1969,7 @@
      "text": "Go to King Karl in his hall at Stormgate."
     }
    ],
-   "journal": "All ten generals are raised up, and every chapel in Luminar stands free. Only the throne of the old kings is left, under Hellgate’s crater, where Abaddon sits, and where my father has been his prisoner fifteen years.",
+   "journal": "All ten Lumins are raised up, and every chapel in Luminar stands free. Only the throne of the old kings is left, under Hellgate’s crater, where Abaddon sits, and where my father has been his prisoner fifteen years.",
    "xp": 300,
    "gold": 200,
    "next": ""

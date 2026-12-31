@@ -248,7 +248,7 @@ home("The Date-Grower's House", "dh_home8", "farmer", ["double"], [dict(name="Da
      "Date-grower Uzzi of Dusthaven burns Psalm 92:12 into his baskets: “The righteous shall flourish like the palm tree.”", give="potion")
 home("The Adobe Dwelling", "dh_home1", "family", ["double", "single"], [dict(name="An elder", look="elder", at="hearth", lines=["These walls keep out the noon heat."])])
 
-# --- the chapel and its general (chapter 5: General Josiah) ---
+# --- the chapel and its general (chapter 5: Lumin Josiah) ---
 v.extra["chapel"] = dict(index=v.chapel["index"], general=v.chapel["general"], door=[
     "The doors are barred from within. Sand has drifted against them from the inside — fine and pale, the sand from deep down.",
     "Someone in the market may know another way in."],

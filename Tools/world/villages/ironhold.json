@@ -1290,7 +1290,7 @@
    "flag": "cata1:helper",
    "after": [
     "We lit the forge-lamps again the day the chapel was cleansed. Fifteen years cold. I had forgotten the sound of a bellows.",
-    "She comes down sometimes, the General, and works the bellows for us. She asks for help with the heavy pieces now. You would not believe what that costs her, or how glad she is to pay it."
+    "She comes down sometimes, the Lumin, and works the bellows for us. She asks for help with the heavy pieces now. You would not believe what that costs her, or how glad she is to pay it."
    ],
    "offset": [
     10.5,
@@ -2770,7 +2770,7 @@
  ],
  "chapel": {
   "index": 1,
-  "general": "General Miriam",
+  "general": "Lumin Miriam",
   "door": [
    "The doors are barred from within. Heat comes off the iron of them, like a forge banked for the night.",
    "Someone in Ironhold may know another way down."

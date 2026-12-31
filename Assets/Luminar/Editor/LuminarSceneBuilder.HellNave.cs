@@ -17,7 +17,7 @@ public static partial class LuminarSceneBuilder
 {
     const float VNW = 12f, VND = 26f, VNH = 18f;   // half-width, depth and height of the nave
 
-    [MenuItem("Luminar/28. Build Hellgate Sanctum (the Void Champion + General Michael)", priority = 28)]
+    [MenuItem("Luminar/28. Build Hellgate Sanctum (the Void Champion + Lumin Michael)", priority = 28)]
     public static void BuildHellgateSanctum()
     {
         if (!TmpReady()) return;
@@ -102,8 +102,8 @@ public static partial class LuminarSceneBuilder
 
         // ----- General Michael: hanging in chains of void over the altar, and (later) set down before it -----
         float gz = VND - 1.7f;
-        var chained = new GameObject("General Michael (in chains)"); chained.transform.SetParent(cata, false);
-        GameObject samHung = Npc("General Michael", new Vector3(0, 4.6f, gz), null, 1f, "soldier");
+        var chained = new GameObject("Lumin Michael (in chains)"); chained.transform.SetParent(cata, false);
+        GameObject samHung = Npc("Lumin Michael", new Vector3(0, 4.6f, gz), null, 1f, "soldier");
         samHung.transform.SetParent(chained.transform, true); samHung.transform.rotation = Quaternion.Euler(0, 180f, 0);
         foreach (var (dx, dy, ex) in new[] { (-0.35f, 1.5f, -2.6f), (0.35f, 1.5f, 2.6f), (-0.2f, 0.4f, -1.6f), (0.2f, 0.4f, 1.6f) })
         {
@@ -111,8 +111,8 @@ public static partial class LuminarSceneBuilder
             var link = Solid("Chain of Void", chained.transform, (from + to) / 2, new Vector3(0.12f, Vector3.Distance(from, to), 0.12f), Quaternion.FromToRotation(Vector3.up, to - from), voidChain);
             Object.DestroyImmediate(link.GetComponent<Collider>());
         }
-        var freed = new GameObject("General Michael (freed)"); freed.transform.SetParent(cata, false);
-        GameObject sam = Npc("General Michael", new Vector3(0, 0.4f, VND - 3.0f), null, 1f, "soldier");
+        var freed = new GameObject("Lumin Michael (freed)"); freed.transform.SetParent(cata, false);
+        GameObject sam = Npc("Lumin Michael", new Vector3(0, 0.4f, VND - 3.0f), null, 1f, "soldier");
         sam.transform.SetParent(freed.transform, true); sam.transform.rotation = Quaternion.Euler(0, 180f, 0);
 
         // ----- the Void Champion: a great black knight, the void showing violet through the cracks in its plate -----
@@ -171,14 +171,14 @@ public static partial class LuminarSceneBuilder
         encounter.walls = 1 << cWall;
         encounter.guardianLevel = 30;
         encounter.chapelIndex = 9; encounter.style = 9;
-        encounter.bossName = "the Void Champion"; encounter.generalName = "General Michael"; encounter.townName = "Hellgate"; encounter.rewardId = "armor_michael";
+        encounter.bossName = "the Void Champion"; encounter.generalName = "Lumin Michael"; encounter.townName = "Hellgate"; encounter.rewardId = "armor_michael";
         encounter.tune = 0.72f;
         encounter.voids = voidPools.ToArray(); encounter.ring = ring.transform; encounter.bolts = orbs.ToArray();
         encounter.introLines = new[] {
-            "The cathedral is black with old fire, and violet light stands in its windows where the glass was. In the middle of the nave waits a great knight in black plate, and the void shows through the cracks in it. Over the altar, General Michael hangs in chains of void.",
+            "The cathedral is black with old fire, and violet light stands in its windows where the glass was. In the middle of the nave waits a great knight in black plate, and the void shows through the cracks in it. Over the altar, Lumin Michael hangs in chains of void.",
             "Michael said it in the tomb: it drains your hope while you hold back, and gives it back while you strike. Strike. And its voids will offer you rest: the pools in the floor. They mend it, not you. Do not stand in them.",
             "Its great blade comes two and three cuts at a time: guard just as each lands. When the air goes dead round it, the silence will roll out along the floor: jump it. And it throws slow dark orbs: step between them." };
-        encounter.trialTitle = "General Michael's trial\nWhat is the Christian hope of resurrection?";
+        encounter.trialTitle = "Lumin Michael's trial\nWhat is the Christian hope of resurrection?";
         encounter.answers = new[] { "The soul is immortal and escapes the body at death for eternity in heaven; the body is left behind",
                                     "At Christ's return the dead are raised bodily, the living transformed, and a new creation is established in which God dwells with His people forever",
                                     "Resurrection is a spiritual metaphor for moral renewal in this life",
@@ -200,9 +200,9 @@ public static partial class LuminarSceneBuilder
         var gatePoint = gateUse.AddComponent<LuminarUsePoint>();
         gatePoint.action = LuminarUsePoint.ActionKind.GuardianDoor; gatePoint.label = "the sanctum"; gatePoint.reach = 1.6f;
         gatePoint.barrier = gate; gatePoint.chapel = encounter;
-        var samUse = new GameObject("General Michael Use"); samUse.transform.SetParent(freed.transform, false); samUse.transform.position = new Vector3(0, 0, VND - 4.5f);
+        var samUse = new GameObject("Lumin Michael Use"); samUse.transform.SetParent(freed.transform, false); samUse.transform.position = new Vector3(0, 0, VND - 4.5f);
         var samPoint = samUse.AddComponent<LuminarUsePoint>();
-        samPoint.action = LuminarUsePoint.ActionKind.General; samPoint.label = "General Michael"; samPoint.chapel = encounter; samPoint.reach = 2.2f;
+        samPoint.action = LuminarUsePoint.ActionKind.General; samPoint.label = "Lumin Michael"; samPoint.chapel = encounter; samPoint.reach = 2.2f;
         var exitUse = new GameObject("Out to the Citadel"); exitUse.transform.SetParent(cata, false); exitUse.transform.position = new Vector3(-VNW + 0.9f, 0, 23.5f);
         var exitPoint = exitUse.AddComponent<LuminarUsePoint>();
         exitPoint.action = LuminarUsePoint.ActionKind.Enter; exitPoint.label = "Hellgate (the west door, onto the Citadel)"; exitPoint.scene = "LuminarWorld"; exitPoint.arriveAt = "Chapel Arrival 9";
@@ -222,7 +222,7 @@ public static partial class LuminarSceneBuilder
         new GameObject("Luminar Game (save)").AddComponent<LuminarGame>();
         BuildHud(knight, interactor, encounter);
         Save(scene, HellNaveScene);
-        Debug.Log("[Luminar] Hellgate's nave built: the Void Champion and its voids, General Michael, the long stair down to the ossuary and out onto the Citadel.");
+        Debug.Log("[Luminar] Hellgate's nave built: the Void Champion and its voids, Lumin Michael, the long stair down to the ossuary and out onto the Citadel.");
     }
 
     // what a knight has on reaching the nave after Shadowmere (only used when the scene is played on its own)

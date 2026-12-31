@@ -461,7 +461,7 @@ public static partial class LuminarSceneBuilder
         }
         var light = new GameObject("Warm Light in the Dome").AddComponent<Light>(); light.transform.SetParent(cata, false); light.transform.position = at + Vector3.up * 8f;
         light.type = LightType.Spot; light.spotAngle = 45f; light.range = 16f; light.intensity = 2.6f; light.color = new Color(1f, 0.86f, 0.66f); light.transform.rotation = Quaternion.Euler(90, 0, 0);
-        var ghostRoot = new GameObject("General Gideon (in light)"); ghostRoot.transform.SetParent(cata, false);
+        var ghostRoot = new GameObject("Lumin Gideon (in light)"); ghostRoot.transform.SetParent(cata, false);
         ghostRoot.transform.SetPositionAndRotation(at + new Vector3(0, 0.3f, 2.4f), Quaternion.Euler(0, 180f, 0));
         Material glow = Glow("Cata Ghost Light", new Color(0.70f, 0.82f, 1f), 1.6f);
         BuildHuman(ghostRoot.transform, new HumanLook { skin = glow, hair = glow, top = glow, top2 = glow, legs = glow, boots = glow, belt = glow, dark = Glow("Cata Ghost Eyes", new Color(1f, 1f, 1f), 3f) });
@@ -469,7 +469,7 @@ public static partial class LuminarSceneBuilder
         ghostLight.type = LightType.Point; ghostLight.range = 12f; ghostLight.intensity = 2.5f; ghostLight.color = new Color(0.75f, 0.85f, 1f);
         var tombGo = new GameObject("The Tomb"); tombGo.transform.SetParent(cata, false); tombGo.transform.position = at + Vector3.back * 1.6f;
         var tomb = tombGo.AddComponent<LuminarTomb>();
-        tomb.dungeon = Cata; tomb.general = "General Gideon"; tomb.tool = "horn"; tomb.place = "the cellars under Ashfield's chapel"; tomb.cleanFlag = "chapel:6";
+        tomb.dungeon = Cata; tomb.general = "Lumin Gideon"; tomb.tool = "horn"; tomb.place = "the cellars under Ashfield's chapel"; tomb.cleanFlag = "chapel:6";
         tomb.ghost = ghostRoot; tomb.relicInDust = relic.gameObject;
         tomb.open = new[] { "The tomb lies open, the lid pushed aside, and it is empty. Only a ram's horn lies in the ash where he was laid, and no ash has settled on it.", "You kneel. And the dome fills with a light, and a stir of air like a breath." };
         tomb.vision = new[] {
@@ -495,10 +495,10 @@ public static partial class LuminarSceneBuilder
             "Blow my horn at them: not as I blew it. Not to call the town to me. Blow it, and let the breath go where it will.",
             "Blow away the ash that chokes the last of them. When all three turn the smoke will go, and the vault with the great key will open. Then the great door in the hearth-hall, and the nave, where my body hangs." };
         tomb.clean = new[] { "Still empty, and now it always will be. The brothers have set a sprig of green in it, the way they mark a grave they are glad of.",
-            "“He is not here: for he is risen.” (Matthew 28:6) The General keeps Ashfield again, and listens before he speaks." };
-        tomb.journal = "Down in the ash-choked cellars under Ashfield's chapel I found General Gideon's tomb empty: his body hangs in the nave. The Lord gave me a vision of him. He took the heat of his own zeal for the Spirit; the answer to that lie is Zechariah 4:6: not by might, nor by power, but by my spirit. He gave me his ram's horn, and told me to let the breath go where it is sent.";
+            "“He is not here: for he is risen.” (Matthew 28:6) The Lumin keeps Ashfield again, and listens before he speaks." };
+        tomb.journal = "Down in the ash-choked cellars under Ashfield's chapel I found Lumin Gideon's tomb empty: his body hangs in the nave. The Lord gave me a vision of him. He took the heat of his own zeal for the Spirit; the answer to that lie is Zechariah 4:6: not by might, nor by power, but by my spirit. He gave me his ram's horn, and told me to let the breath go where it is sent.";
         tomb.toast = "Gideon's Horn is yours. Blow it at ash to clear it, and at a wind-vane to turn it.";
-        var kneel = tombGo.AddComponent<LuminarUsePoint>(); kneel.action = LuminarUsePoint.ActionKind.Kneel; kneel.label = "the General's tomb"; kneel.tomb = tomb; kneel.reach = 2.4f;
+        var kneel = tombGo.AddComponent<LuminarUsePoint>(); kneel.action = LuminarUsePoint.ActionKind.Kneel; kneel.label = "the Lumin's tomb"; kneel.tomb = tomb; kneel.reach = 2.4f;
         cPoints.Add(kneel);
     }
 }

@@ -190,7 +190,7 @@ public static partial class LuminarSceneBuilder
                     cPoints.Add(up); cPoints.Add(dn);
                     lift.gameObject.SetActive(false);
                     ToolGate("pulley" + ringN, "rope", "An iron pulley high over the ledge", p + r * Vector3.back * 1.1f, new GameObject[0], new[] { lift.gameObject },
-                        new[] { "An iron pulley on a bracket at the lip of the ledge, far over your head. The face under it is sheeted in ice; nothing could climb it.", "(A rope cast over the pulley would lift you. General Lydia's, perhaps.)" },
+                        new[] { "An iron pulley on a bracket at the lip of the ledge, far over your head. The face under it is sheeted in ice; nothing could climb it.", "(A rope cast over the pulley would lift you. Lumin Lydia's, perhaps.)" },
                         new[] { "You cast Lydia's rope over the pulley. It runs true, and hangs waiting. Don't climb it, she said. Let it lift you." });
                     break;
                 }
@@ -370,8 +370,8 @@ public static partial class LuminarSceneBuilder
             var mp = go.AddComponent<LuminarUsePoint>(); mp.action = LuminarUsePoint.ActionKind.Errand; mp.errand = "q5b"; mp.verb = "Talk to"; mp.label = "a brother kneeling by the frozen falls"; mp.reach = 2.2f;
             mp.lines = new[] {
                 "(A brother kneels on the stone before the frozen falls, his hands blue, his habit stiff with frost. He doesn't look round.)",
-                "“I have to stay until it's paid. The General stayed. Every night, she stayed.”",
-                "(You tell him what General Lydia's tomb says: that it was paid before she ever came down here. That the rope was for letting go.)",
+                "“I have to stay until it's paid. The Lumin stayed. Every night, she stayed.”",
+                "(You tell him what Lumin Lydia's tomb says: that it was paid before she ever came down here. That the rope was for letting go.)",
                 "“…Then what have I been doing?” (He tries to stand, and can't, and laughs, and you help him up.) “Sister Phoebe will have soup on. She always has soup on.”",
                 "He goes off up the passage, slow and stiff, toward the fire." };
             cPoints.Add(mp);
@@ -451,7 +451,7 @@ public static partial class LuminarSceneBuilder
         for (int k = 0; k < 4; k++) { var coil = Solid("Coil of Rope", relic, at + new Vector3(1.4f, 0.34f + k * 0.06f, -1.2f), new Vector3(0.7f - k * 0.1f, 0.06f, 0.7f - k * 0.1f), Quaternion.Euler(0, k * 30, 0), Matte("Rope", new Color(0.66f, 0.55f, 0.36f))); Object.DestroyImmediate(coil.GetComponent<Collider>()); }
         var light = new GameObject("Warm Light in the Dome").AddComponent<Light>(); light.transform.SetParent(cata, false); light.transform.position = at + Vector3.up * 8f;
         light.type = LightType.Spot; light.spotAngle = 45f; light.range = 16f; light.intensity = 2.6f; light.color = new Color(1f, 0.88f, 0.7f); light.transform.rotation = Quaternion.Euler(90, 0, 0);
-        var ghostRoot = new GameObject("General Lydia (in light)"); ghostRoot.transform.SetParent(cata, false);
+        var ghostRoot = new GameObject("Lumin Lydia (in light)"); ghostRoot.transform.SetParent(cata, false);
         ghostRoot.transform.SetPositionAndRotation(at + new Vector3(0, 0.3f, 2.4f), Quaternion.Euler(0, 180f, 0));
         Material glow = Glow("Cata Ghost Light", new Color(0.70f, 0.82f, 1f), 1.6f);
         BuildHuman(ghostRoot.transform, new HumanLook { skin = glow, hair = glow, top = glow, top2 = glow, legs = glow, boots = glow, belt = glow, dark = Glow("Cata Ghost Eyes", new Color(1f, 1f, 1f), 3f), skirt = true, bun = true });
@@ -459,7 +459,7 @@ public static partial class LuminarSceneBuilder
         ghostLight.type = LightType.Point; ghostLight.range = 12f; ghostLight.intensity = 2.5f; ghostLight.color = new Color(0.75f, 0.85f, 1f);
         var tombGo = new GameObject("The Tomb"); tombGo.transform.SetParent(cata, false); tombGo.transform.position = at + Vector3.back * 1.6f;
         var tomb = tombGo.AddComponent<LuminarTomb>();
-        tomb.dungeon = Cata; tomb.general = "General Lydia"; tomb.tool = "rope"; tomb.place = "the frost-crypts behind Crystalpeak's falls"; tomb.cleanFlag = "chapel:5";
+        tomb.dungeon = Cata; tomb.general = "Lumin Lydia"; tomb.tool = "rope"; tomb.place = "the frost-crypts behind Crystalpeak's falls"; tomb.cleanFlag = "chapel:5";
         tomb.ghost = ghostRoot; tomb.relicInDust = relic.gameObject;
         tomb.open = new[] { "The tomb lies open, the lid pushed aside, and it is empty. Only a coil of rope lies where she was laid, and no frost has touched it.", "You kneel. And the dome fills with a light that is warm." };
         tomb.vision = new[] {
@@ -485,10 +485,10 @@ public static partial class LuminarSceneBuilder
             "There is a pulley over it. Cast my rope over the pulley and let it take you up. Do not climb. You cannot climb it. Let it lift you.",
             "The great chest is on the ledge. Then the great door in the frost hall, and the nave, where my body hangs." };
         tomb.clean = new[] { "Still empty, and now it always will be. The brothers have hung a rope over it, the way they mark a grave they are glad of.",
-            "“He is not here: for he is risen.” (Matthew 28:6) The General walks Crystalpeak again, and sleeps through the night." };
-        tomb.journal = "Down in the frost-crypts under Crystalpeak's cathedral I found General Lydia's tomb empty: the shadow has her body in the nave. The Lord gave me a vision of her. She was pardoned and spent her life trying to earn it; the answer to that lie is Ephesians 2:8–9: by grace, through faith, not of works. She gave me her rope, and told me not to climb it, but to let it lift me.";
+            "“He is not here: for he is risen.” (Matthew 28:6) The Lumin walks Crystalpeak again, and sleeps through the night." };
+        tomb.journal = "Down in the frost-crypts under Crystalpeak's cathedral I found Lumin Lydia's tomb empty: the shadow has her body in the nave. The Lord gave me a vision of her. She was pardoned and spent her life trying to earn it; the answer to that lie is Ephesians 2:8–9: by grace, through faith, not of works. She gave me her rope, and told me not to climb it, but to let it lift me.";
         tomb.toast = "Lydia's Rope is yours. Cast it over an iron pulley and let it lift you.";
-        var kneel = tombGo.AddComponent<LuminarUsePoint>(); kneel.action = LuminarUsePoint.ActionKind.Kneel; kneel.label = "the General's tomb"; kneel.tomb = tomb; kneel.reach = 2.4f;
+        var kneel = tombGo.AddComponent<LuminarUsePoint>(); kneel.action = LuminarUsePoint.ActionKind.Kneel; kneel.label = "the Lumin's tomb"; kneel.tomb = tomb; kneel.reach = 2.4f;
         cPoints.Add(kneel);
     }
 }
