@@ -563,7 +563,7 @@
   }
   // his own ship, riding at anchor in the channel (drawn by the sailing's look.js, dressed as he left her)
   var hull9 = null; function shipHere(key) {
-    if (hull9) { scene.remove(hull9.g); hull9 = null; } if (!SR.spotFor(key).sea) return; var need = ["rules.js?v=12", "look.js?v=12"], go9 = function () { if (window.SAILOOK) return up9(); var f = need.shift(); if (!f) return; var sc = document.createElement("script"); sc.src = "../sail/" + f; sc.onload = go9; document.head.appendChild(sc); };
+    if (hull9) { scene.remove(hull9.g); hull9 = null; } if (!SR.spotFor(key).sea) return; var need = ["rules.js?v=13", "look.js?v=13"], go9 = function () { if (window.SAILOOK) return up9(); var f = need.shift(); if (!f) return; var sc = document.createElement("script"); sc.src = "../sail/" + f; sc.onload = go9; document.head.appendChild(sc); };
     function up9() { if (key !== spotKey && key !== (S && S.spot && S.spot.key)) return; if (hull9) return; var eq = window.SAIL.START, k = null; try { k = JSON.parse(store("luminar.sail") || "null"); } catch (e) { } if (k && k.eq) eq = Object.assign({}, eq, k.eq, { name: k.name }); hull9 = new window.SAILOOK.Ship(eq); hull9.g.rotation.order = "YXZ"; hull9.key = key; scene.add(hull9.g); hull9.at = key === "outerbank" ? [70, 165, 2.0] : [-62, 142, 1.2]; }
     go9();
   }
