@@ -51,6 +51,7 @@ public static partial class LuminarSceneBuilder
         AfternoonLight();
         RenderSettings.fogStartDistance = 250f;   // see across the realm, softened by distance
         RenderSettings.fogEndDistance = 2600f;
+        OpenAir();
 
         EditorUtility.DisplayProgressBar("Luminar world", "Reading heights", 0.1f);
         try

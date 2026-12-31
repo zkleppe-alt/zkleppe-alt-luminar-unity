@@ -6,7 +6,7 @@ using UnityEngine;
 using Object = UnityEngine.Object;
 
 // The trees round Hearthvale, painted: oak, birch, pine, apple in blossom, willow. Each is a trunk and limbs in his bark with his clumps of leaves about them;
-// far off, his picture of the whole tree stands in for it. They take the places of the plain ones within a walk of the village (the rest of the world keeps its own).
+// far off, a picture taken of that very tree stands in for it, and the one dissolves into the other as you walk up (Shaders/LuminarTree). They take the places of the plain ones within a walk of the village (the rest of the world keeps its own).
 public static partial class LuminarSceneBuilder
 {
     const float groveReach = 240f;
@@ -90,19 +90,43 @@ public static partial class LuminarSceneBuilder
             Bough(br, bark, k, k + Vector3.up * 1.6f, new Vector3(0.1f, 5.7f, 0), 0.25f, 0.07f); Mass(br, kind, new Vector3(0, 5.95f, 0), 1.15f, 10, h, 0.2f); for (int j = 0; j < 9; j++) { Vector3 g = Out(j * 40); Clump(br, kind, j % 2, new Vector3(0, 5.0f, 0) + g * 1.0f, g, 2.1f, Vector3.up, (g + Vector3.up * 0.8f).normalized); }
         }
     }
+    // the artist's own picture of the tree, on two crossed cards (the phone's Hearthvale still uses it)
     static void PaintFarTree(Brush br, string kind) { foreach (var g in Grove) if (g.name == kind) for (int i = 0; i < 4; i++) { Vector3 f = Quaternion.Euler(0, i * 90 + 20, 0) * Vector3.forward; if (i < 2) br.Card("tree" + kind, Vector3.up * (g.tall / 2 - 0.05f), f, g.tall * g.wide, g.tall, null, 0, 0, 1, 1, (f * 0.5f + Vector3.up * 0.8f).normalized); } }
 
+    // his picture of the built tree, from eight sides (Tools/art/valley/views.py takes them): half the width of what's in it, the height of its middle, the
+    // tree's top, how wide it is about its trunk, and the height of the heart its leaves are lit from (below 0: a pine, lit from its trunk), and how much the picture is dimmed to stand as bright as the tree (measured with the sun all round)
+    static readonly Dictionary<string, float[]> Views = new Dictionary<string, float[]>
+    {
+        { "oak", new[] { 4.0118f, 3.5787f, 7.39f, 3.767f, 4.6f, 0.802f } }, { "birch", new[] { 4.4496f, 4.0129f, 8.24f, 3.61f, 5f, 0.765f } }, { "pine", new[] { 5.0856f, 4.6437f, 9.475f, 3.537f, -1f, 0.736f } },
+        { "apple", new[] { 2.5596f, 2.1384f, 4.57f, 2.471f, 2.7f, 0.827f } }, { "willow", new[] { 4.5883f, 2.7861f, 7.145f, 4.455f, 4.2f, 0.77f } },
+    };
+    static Material TreePaint(string kind, string tex)   // the picture, in the paint that lets a tree dissolve (Shaders/LuminarTree)
+    {
+        var plain = Painted(tex); var shader = Shader.Find("Luminar/Tree"); if (shader == null) return plain; string path = $"{Root}/Materials/Tree {kind} {tex}.mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (m == null) { m = new Material(shader); AssetDatabase.CreateAsset(m, path); } m.shader = shader; var v = Views[kind]; m.SetTexture("_BaseMap", plain.mainTexture); m.SetFloat("_Cutoff", valleyCut.Contains(tex) ? 0.45f : 0f);
+        m.SetFloat("_Size", Mathf.Max(v[2], v[3] * 2f)); m.SetFloat("_Centre", v[2] * 0.5f); m.SetVector("_Round", new Vector4(v[4], v[3], v[5], 0)); m.SetVector("_Swap", new Vector4(0.155f, 0.12f, 0, 0)); m.enableInstancing = true; EditorUtility.SetDirty(m); return m;
+    }
     static GameObject PaintedTreePrefab(string kind, float colliderR)
     {
-        string dir = $"{WorldDir}/Generated/Trees"; var go = new GameObject("Painted " + kind); var far = new GameObject("Far"); far.transform.SetParent(go.transform, false);
-        foreach (bool near in new[] { true, false })
+        // three makings of it: the whole tree; the whole tree and its picture, one dissolving into the other; the picture alone
+        string dir = $"{WorldDir}/Generated/Trees"; var go = new GameObject("Painted " + kind); var v = Views[kind]; var shown = new Renderer[3]; bool fades = Shader.Find("Luminar/Tree") != null;
+        for (int step = 0; step < 3; step++)
         {
-            var br = new Brush(); if (near) PaintTree(br, kind); else PaintFarTree(br, kind); var subs = new List<CombineInstance>(); var mats = new List<Material>();
-            foreach (var (tex, m) in br.Meshes()) { subs.Add(new CombineInstance { mesh = m, transform = Matrix4x4.identity }); var mt = Painted(tex); mt.enableInstancing = true; mats.Add(mt); }
-            var mesh = new Mesh { name = $"Painted {kind}{(near ? "" : " far")}" }; mesh.CombineMeshes(subs.ToArray(), false, false); mesh.RecalculateBounds(); string path = $"{dir}/Painted_{kind}{(near ? "" : "_far")}.asset"; AssetDatabase.DeleteAsset(path); AssetDatabase.CreateAsset(mesh, path);
-            var g = near ? go : far; g.AddComponent<MeshFilter>().sharedMesh = mesh; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterials = mats.ToArray(); if (!near) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var subs = new List<CombineInstance>(); var mats = new List<Material>();
+            void Add(string tex, Mesh m, float part, float picture) { var parts = new List<Vector2>(); for (int i = 0; i < m.vertexCount; i++) parts.Add(new Vector2(part, picture)); m.SetUVs(1, parts); subs.Add(new CombineInstance { mesh = m, transform = Matrix4x4.identity }); mats.Add(TreePaint(kind, tex)); }
+            var br = new Brush(); if (step < 2) PaintTree(br, kind); else if (!fades) PaintFarTree(br, kind); foreach (var (tex, m) in br.Meshes()) Add(tex, m, step == 1 ? 1f : 0f, 0f);
+            if (step > 0 && fades)
+            {
+                float h = v[0], y = v[1]; var q = new Mesh(); q.SetVertices(new List<Vector3> { new Vector3(-h, y - h, 0), new Vector3(-h, y + h, 0), new Vector3(h, y + h, 0), new Vector3(h, y - h, 0) }); q.SetNormals(new List<Vector3> { Vector3.up, Vector3.up, Vector3.up, Vector3.up });
+                q.SetUVs(0, new List<Vector2> { new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0) }); q.SetTriangles(new List<int> { 0, 1, 2, 0, 2, 3 }, 0); Add("views" + kind, q, step == 1 ? 2f : 0f, 1f);
+            }
+            string what = step == 0 ? "" : step == 1 ? " between" : " far"; var mesh = new Mesh { name = $"Painted {kind}{what}" }; mesh.CombineMeshes(subs.ToArray(), false, false); mesh.bounds = new Bounds(new Vector3(0, v[2] * 0.5f, 0), new Vector3(v[3] * 2f, v[2], v[3] * 2f));   // (the picture turns, so it needs room all round)
+            string path = $"{dir}/Painted_{kind}{what.Replace(' ', '_')}.asset"; AssetDatabase.DeleteAsset(path); AssetDatabase.CreateAsset(mesh, path);
+            var g = go; if (step > 0) { g = new GameObject(step == 1 ? "Between" : "Far"); g.transform.SetParent(go.transform, false); }
+            g.AddComponent<MeshFilter>().sharedMesh = mesh; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterials = mats.ToArray(); if (step > 0) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; shown[step] = r;
         }
-        var lods = go.AddComponent<LODGroup>(); lods.SetLODs(new[] { new LOD(0.13f, new Renderer[] { go.GetComponent<MeshRenderer>() }), new LOD(0.007f, new Renderer[] { far.GetComponent<MeshRenderer>() }) }); lods.RecalculateBounds();
+        // the middle one is up a little before the dissolving starts and stays a little after it's done (TreePaint: _Swap)
+        var lods = go.AddComponent<LODGroup>(); lods.SetLODs(new[] { new LOD(0.16f, new[] { shown[0] }), new LOD(0.115f, new[] { shown[1] }), new LOD(0.007f, new[] { shown[2] }) }); lods.RecalculateBounds();
         var cap = go.AddComponent<CapsuleCollider>(); cap.radius = colliderR; cap.height = 3f; cap.center = new Vector3(0, 1.5f, 0);
         GameObject prefab = PrefabUtility.SaveAsPrefabAsset(go, $"{dir}/Painted_{kind}.prefab"); Object.DestroyImmediate(go); return prefab;
     }

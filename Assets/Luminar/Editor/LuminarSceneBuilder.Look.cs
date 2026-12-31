@@ -119,6 +119,13 @@ public static partial class LuminarSceneBuilder
         RenderSettings.fogEndDistance = 380f;
     }
 
+    // the sky over the open realm: its horizon is the haze's own colour, so the far hills melt into it (Shaders/LuminarSky)
+    static void OpenAir()
+    {
+        var shader = Shader.Find("Luminar/Sky"); if (shader == null) return; string path = $"{Root}/Materials/Open Sky.mat"; EnsureFolder($"{Root}/Materials"); var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (m == null) { m = new Material(shader); AssetDatabase.CreateAsset(m, path); } m.shader = shader; m.SetColor("_Horizon", RenderSettings.fogColor); EditorUtility.SetDirty(m); RenderSettings.skybox = m;
+    }
+
     // ---------- pieces ----------
 
     static Material Matte(string name, Color c)
