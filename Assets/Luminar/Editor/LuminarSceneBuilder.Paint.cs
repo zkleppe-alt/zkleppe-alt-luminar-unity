@@ -13,7 +13,7 @@ using Object = UnityEngine.Object;
 public static partial class LuminarSceneBuilder
 {
     const string ValleyArt = Root + "/Art/Valley";
-    static readonly HashSet<string> valleyCut = new HashSet<string> { "yardb", "keeps", "puppets", "homea", "homeb", "tradea", "tradeb", "inna", "chapela", "yarda", "bush3", "cryptseal", "cryptweb", "arch", "window", "window2", "flowers", "lantern", "leaf1", "leaf2", "leaf3", "bush1", "bush2", "fringe", "doorframe", "rugB", "chairback", "wheel", "millstone", "bedboard", "chestside", "cupfront", "cupside", "shelf", "cwindow", "glass1", "glass2", "glass3", "east", "chapelarch", "innarch", "belfry", "grave1", "grave2", "grave3", "innwin", "innwin2", "dormer", "innsign", "bracket", "innrail", "flame", "vegtop", "cart", "scale", "benchleg", "arms3", "birchleaf", "pineleaf", "appleleaf", "willowleaf", "treeoak", "treebirch", "treepine", "treeapple", "treewillow", "viewsoak", "viewsbirch", "viewspine", "viewsapple", "viewswillow", "bits", "wilds", "lane", "pathedge", "riverbank", "foamedge" };
+    static readonly HashSet<string> valleyCut = new HashSet<string> { "yardb", "keeps", "puppets", "homea", "homeb", "tradea", "tradeb", "inna", "chapela", "yarda", "bush3", "cryptseal", "cryptweb", "arch", "window", "window2", "flowers", "lantern", "leaf1", "leaf2", "leaf3", "bush1", "bush2", "fringe", "doorframe", "rugB", "chairback", "wheel", "millstone", "bedboard", "chestside", "cupfront", "cupside", "shelf", "cwindow", "glass1", "glass2", "glass3", "east", "chapelarch", "innarch", "belfry", "grave1", "grave2", "grave3", "innwin", "innwin2", "dormer", "innsign", "bracket", "innrail", "flame", "vegtop", "cart", "scale", "benchleg", "arms3", "birchleaf", "pineleaf", "appleleaf", "willowleaf", "treeoak", "treebirch", "treepine", "treeapple", "treewillow", "viewsoak", "viewsbirch", "viewspine", "viewsapple", "viewswillow", "bits", "rooms", "wilds", "lane", "pathedge", "riverbank", "foamedge" };
     static readonly List<string> laidOn = new List<string> { "lane", "pathedge", "riverbank", "foamedge" };   // strips that lie on the ground, each over the one before (Shaders/LuminarLaid)
 
     static Material Painted(string tex)
@@ -162,7 +162,7 @@ public static partial class LuminarSceneBuilder
         // (what stands in the rooms is kept by itself: it isn't drawn till he's near the house. See Smooth.cs and LuminarNear)
         Brush br = new Brush(), outside = br, within = new Brush(); string kind = b == null ? "square" : b.kind; bool log = kind == "log", cot = kind == "cottage", home = log || cot; float W = b == null ? 34 : b.w, D = b == null ? 27 : b.d; float H = log ? b.storeys >= 2 ? 8.2f : 4.4f : 4.4f, eaves = 0f; int pick = root.name.Length > 0 ? root.name[root.name.Length - 1] : 0; bool well = false; int great = 0;
         var kids = new List<Transform>(); for (int i = 0; i < root.childCount; i++) kids.Add(root.GetChild(i)); var once = new HashSet<string>(); var gone = new List<Transform>(); var set = new List<(string nm, Vector3 at, Vector3 s, Quaternion q)>();
-        foreach (var k in kids) if (k.name == "Gables") eaves = k.localPosition.y; if (root.name == "The Lake House") outside.wear = silvered; PaintOwn(outside, root, root.name, W, D);
+        halls.TryGetValue(root.name, out hallNow); foreach (var k in kids) if (k.name == "Gables") eaves = k.localPosition.y; if (root.name == "The Lake House") outside.wear = silvered; PaintOwn(outside, root, root.name, W, D);
         foreach (var k in kids)
         {
             if (k == null) continue;   // (taken down while something else was painted: the old arms come off the gate tower with its new roof)
@@ -259,7 +259,7 @@ public static partial class LuminarSceneBuilder
                 case "Bed Frame": PaintBed(br, new Vector3(c0.x, c0.y - s.y / 2, c0.z), q, s.x, s.z); break;
                 case "Table Top": PaintTable(br, new Vector3(c0.x, c0.y + s.y / 2 - 0.9f, c0.z), q, s.x, s.z, 0.9f); break;
                 case "Sitting Table": case "Bedside Table": case "Find Stand": PaintTable(br, c0 + Vector3.down * (s.y / 2), q, s.x, s.z, s.y); break;
-                case "Chair Seat": if (home && Mathf.Abs(Mathf.DeltaAngle(q.eulerAngles.y, 225f)) < 1f) PaintArmchair(br, c0 + Vector3.down * 0.47f + new Vector3(0.18f, 0, 0.12f), q); else PaintChair(br, c0 + Vector3.down * 0.47f, q); break;
+                case "Chair Seat": if (home && Mathf.Abs(Mathf.DeltaAngle(q.eulerAngles.y, 225f)) < 1f) { if (hallNow != null) PaintFireside(br, c0 + Vector3.down * 0.47f + new Vector3(0.18f, 0, 0.12f), q, hallNow); else PaintArmchair(br, c0 + Vector3.down * 0.47f + new Vector3(0.18f, 0, 0.12f), q); } else PaintChair(br, c0 + Vector3.down * 0.47f, q); break;
                 case "Shelf": br.Tiled("beam", c0 - front * 0.02f, s - new Vector3(0.05f, 0.04f, 0.06f), q, 2.6f, 0.45f); br.Card("shelf", c0 + front * (s.z / 2 - 0.045f), front, s.x, s.y); foreach (int e in new[] { -1, 1 }) br.Wood("beam", c0 + q * new Vector3(e * (s.x / 2 - 0.07f), 0, 0), new Vector3(0.14f, s.y, s.z), q); br.Wood("beam", c0 + Vector3.up * (s.y / 2), new Vector3(s.x + 0.06f, 0.07f, s.z + 0.04f), q); break;
                 case "Chest": case "Foot Chest": case "Linen Chest": case "Toy Chest": PaintChest(br, c0 + Vector3.down * (s.y / 2), q, s.x, s.y * 1.12f, s.z); break;
                 case "Cupboard":
@@ -305,7 +305,7 @@ public static partial class LuminarSceneBuilder
             Object.DestroyImmediate(r); var mf = k.GetComponent<MeshFilter>(); if (mf != null) Object.DestroyImmediate(mf);
         }
         foreach (var k in gone) { if (k == null) continue; var gr = k.GetComponent<MeshRenderer>(); if (gr != null) Object.DestroyImmediate(gr); var gm = k.GetComponent<MeshFilter>(); if (gm != null) Object.DestroyImmediate(gm); }   // (his pieces have taken their place; the blocks stay to stand against)
-        if (home) DressHome(within, set, log, index, W, D); if (kind == "inn") DressInn(within, W, D); br = outside;
+        if (home) { DressHome(within, set, log, index, W, D); DressHall(within, root, set, log, W, D); hallNow = null; } if (kind == "inn") DressInn(within, W, D); br = outside;
         if (kind == "stall") { var op = root.Find("Open"); if (op != null) PaintGoods(op, D); foreach (Transform sh in root) if (sh.Find("Shutter") != null) PaintShut(sh, W, D); }
         if (log) PaintLogHouse(br, W, D, H);
         if (kind == "chapel") PaintChapel(br, W, D); if (kind == "inn") PaintInn(br, W, D);

@@ -14,7 +14,7 @@ public static partial class LuminarSceneBuilder
     [Serializable] class Thing { public string name, sheet; public float u0, v0, u1, v1, aspect, axis; public Outline[] loops, more; public float[] rows, ry, rr; public Vector2 At(float u, float v) => new Vector2(u0 + (u1 - u0) * u, v0 + (v1 - v0) * v); }
     [Serializable] class ThingBook { public Thing[] things; }
     static Dictionary<string, Thing> thingBook; static DateTime thingWhen;
-    static readonly HashSet<string> thingSheets = new HashSet<string> { "homea", "homeb", "tradea", "tradeb", "inna", "chapela", "yarda", "yardb", "keeps", "bits", "carveda", "carvedb" };
+    static readonly HashSet<string> thingSheets = new HashSet<string> { "homea", "homeb", "tradea", "tradeb", "inna", "chapela", "yarda", "yardb", "keeps", "bits", "rooms", "carveda", "carvedb" };
     static Thing Its(string name)
     {
         string f = ValleyArt + "/things.json"; if (File.Exists(f) && (thingBook == null || File.GetLastWriteTimeUtc(f) != thingWhen)) { thingWhen = File.GetLastWriteTimeUtc(f); thingBook = new Dictionary<string, Thing>(); foreach (var t in JsonUtility.FromJson<ThingBook>(File.ReadAllText(f)).things) thingBook[t.name] = t; }
@@ -149,6 +149,7 @@ public static partial class LuminarSceneBuilder
             case "Peg Rail": { Vector3 n = Side(c0, s, W); Cut(br, "peg-rail-cloak", c0 + Vector3.down * 1.22f + n * 0.03f, Quaternion.LookRotation(n), 1.38f * Its("peg-rail-cloak").aspect, 1.38f, 0.07f); } return true;
             case "Cloak": return true;
             case "Bedroom Rug": Laid(br, "rug-plain-wool", c0 + Vector3.up * (s.y / 2 + 0.004f), q * Quaternion.Euler(0, 180, 0), s.x, s.z); return true;
+            case "Hearth Rug" when hallNow != null: return true;   // (each family has its own: Halls.cs)
             case "Sitting Rug": case "Hearth Rug": Laid(br, "rug-green", c0 + Vector3.up * (s.y / 2 + 0.004f), q * Quaternion.Euler(0, 180, 0), s.x, s.z); return true;
             case "Passage Runner": if (!inn) return false; Runner(br, "runner-rug", c0 + Vector3.up * (s.y / 2 + 0.004f), Quaternion.Euler(0, 90, 0), s.z, s.x); return true;
             case "Toy Horse": Cut(br, "toy-horse", foot, q * Quaternion.Euler(0, 90, 0), 0.62f * Its("toy-horse").aspect, 0.62f, 0.12f); return true;
@@ -209,7 +210,7 @@ public static partial class LuminarSceneBuilder
             case "Crock": if (Has("Dairy Table") && s.x < 0.28f) return true; Turn(br, "jug", foot, q, 0.34f); return true;
             case "Flask": case "Oil Flask": Turn(br, "pewter-jug", foot, q, 0.2f); return true;
             case "Cheese Wheel": return Has("Dairy Table");
-            case "Trap Bench": Bench9(br, "trapper-bench", foot, q, 1.85f, s.y + 0.05f, s.z, 0.585f, 0.15f, 0.10f, -0.22f); Cut(br, "trapper-pelts", At(0, 1.62f, -0.40f), q, 1.75f, 1.75f / A("trapper-pelts"), 0.06f); return true;
+            case "Trap Bench": Bench9(br, "trapper-bench", foot, q, 1.85f, s.y + 0.05f, s.z, 0.585f, 0.15f, 0.10f, -0.22f); if (hallNow == null) Cut(br, "trapper-pelts", At(0, 1.62f, -0.40f), q, 1.75f, 1.75f / A("trapper-pelts"), 0.06f); return true;
             case "Pelt": return true;
             case "Snowshoes": Cut(br, "trapper-snowshoes", new Vector3(c0.x, 0.02f, c0.z), q * Quaternion.Euler(-5, 0, 0), 1.0f * A("trapper-snowshoes"), 1.0f, 0.05f); return true;
             case "Weapon Rack": { float w = 2.0f, h = w / A("watch-weapon-rack"); foreach (float z in new[] { -0.12f, 0.12f }) Cut(br, "watch-weapon-rack", At(0, 0, z), q, w, h, 0.07f); foreach (float y in new[] { 0.10f, 0.36f }) br.Wood("oak", At(0, y * h, 0), new Vector3(w * 0.9f, 0.09f, 0.26f), q); } return true;
@@ -266,7 +267,8 @@ public static partial class LuminarSceneBuilder
                     break;
                 case "Linen Chest": { Vector3 w = b.at - f * 0.36f; w.y = b.at.y + 0.85f; Cut(br, "small-mirror", w, b.q, 1.0f * A("small-mirror"), 1.0f, 0.06f); } break;
                 case "Cupboard": { Vector3 n = b.at.x < 0 ? Vector3.right : Vector3.left; Cut(br, "copper-pots", b.at + Vector3.up * (b.s.y / 2 + 0.02f) - n * 0.05f, Quaternion.LookRotation(n), 0.95f, 0.95f / A("copper-pots"), 0.12f); } break;
-                case "Door Lintel": foreach (int e in new[] { -1, 1 }) { Quaternion q = b.s.x > b.s.z ? Quaternion.Euler(0, e > 0 ? 0 : 180, 0) : Quaternion.Euler(0, 90 * e, 0); Vector3 n = q * Vector3.forward; Cut(br, "wall-cross", b.at + n * 0.15f + Vector3.up * 0.18f, q, 0.62f * A("wall-cross"), 0.62f, 0.06f); if (e > 0) { float h = 0.75f, w = h * A("wall-lamp"); Vector3 at = b.at + n * 0.22f + q * new Vector3(-1.05f, -0.75f, 0); Turn(br, "wall-lamp", at, q, h, 1f, 0f, 1f, 12); Lit(br, "wall-lamp", at, q, w, h, w * 0.43f, 0.16f, 0.17f, 0.84f, 0.50f); } } break;
+                case "Door Lintel": foreach (int e in new[] { -1, 1 }) { Quaternion q = b.s.x > b.s.z ? Quaternion.Euler(0, e > 0 ? 0 : 180, 0) : Quaternion.Euler(0, 90 * e, 0); Vector3 n = q * Vector3.forward; if (hallNow == null) Cut(br, "wall-cross", b.at + n * 0.15f + Vector3.up * 0.18f, q, 0.62f * A("wall-cross"), 0.62f, 0.06f); if (e > 0) { float h = 0.75f, w = h * A("wall-lamp"); Vector3 at = b.at + n * 0.22f + q * new Vector3(hallNow != null && b.at.x < 0 && b.s.x > b.s.z ? 1.05f : -1.05f, -0.75f, 0);   // (toward the hearth: the corners are full)
+                             Turn(br, "wall-lamp", at, q, h, 1f, 0f, 1f, 12); Lit(br, "wall-lamp", at, q, w, h, w * 0.43f, 0.16f, 0.17f, 0.84f, 0.50f); } } break;
                 case "Table Top": if (Mathf.Abs(b.at.z) > D / 2 || table++ > 0) break; { float under = twoFloors ? 3.92f : 4.36f; HangLamp(br, new Vector3(b.at.x, under, b.at.z), under - 3.2f); } break;
             }
         }
