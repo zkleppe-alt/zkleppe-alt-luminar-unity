@@ -107,6 +107,12 @@ public sealed class LuminarCarry : MonoBehaviour
             else { board.SetPositionAndRotation(s, q); grip.Take(false, s - f * 0.06f, transform.up, Dir(0.7f, -1f, 0f), 0.95f, 1f); }
         }
         suit.Press(away > 0.97f || over ? over ? -0.205f : -0.285f : (double?)null);
-        bool seen = knight.Move != LuminarKnight.Moves.Lie; if (board.gameObject.activeSelf != seen) { board.gameObject.SetActive(seen); } if (hang != null && hang.activeSelf != seen) hang.SetActive(seen);
+        var rest = knight.Rest; bool seen = knight.Move != LuminarKnight.Moves.Lie || rest != null; if (rest != null && !rest.Walking && (rest.HasBack || rest.kind == LuminarSeat.Bed))   // sitting back against something: his shield off his back, and leant by the seat
+        {
+            var f9 = board.GetComponentInChildren<MeshFilter>(); float tall9 = f9 == null || f9.sharedMesh == null ? 0.45f : -f9.sharedMesh.bounds.min.y * f9.transform.lossyScale.y; if (tall9 < 0.2f) tall9 = 0.45f; if (rest.Lean(tall9, out Vector3 la, out Quaternion lq)) { float a9 = rest.Aside; Vector3 c9 = Vector3.Lerp(board.position, la, a9) + transform.right * (-0.25f * Mathf.Sin(a9 * Mathf.PI)); board.SetPositionAndRotation(c9, Quaternion.Slerp(board.rotation, lq, a9)); } else seen = rest.Aside < 0.4f;
+            suit.Press(-0.19f);
+        }
+        suit.Lay(rest == null || rest.Walking || rest.U < 0.6f || !rest.HasBack && rest.kind != LuminarSeat.Bed ? (float?)null : rest.SeatTop, rest != null && rest.V > 0.35f, rest == null ? null : rest.Back); if (hang != null && (rest == null ? knight.Move == LuminarKnight.Moves.Lie : rest.V > 0.04f)) { if (hang.activeSelf) hang.SetActive(false); } else if (hang != null && !hang.activeSelf) hang.SetActive(true);
+        if (board.gameObject.activeSelf != seen) board.gameObject.SetActive(seen);
     }
 }

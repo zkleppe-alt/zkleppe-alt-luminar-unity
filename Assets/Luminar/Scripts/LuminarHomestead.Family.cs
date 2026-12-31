@@ -121,7 +121,7 @@ public sealed partial class LuminarHomestead
     }
     void Seat(float x, float z, int face)   // he gets up again on whichever side is clear: in front of a chair, behind a bench at table
     {
-        Quaternion q = Quaternion.Euler(0, face * 90f, 0); Vector3 to = q * Vector3.forward * 0.8f; if (inn.f.items.Any(i => i.tall > 0 && Mathf.Abs(x + to.x - i.x) < i.w / 2f + 0.25f && Mathf.Abs(z + to.z - i.z) < i.d / 2f + 0.25f)) to = -to; LuminarGame.Place(knight, RoomAt + new Vector3(x + to.x, 0.05f, z + to.z), face * 90f); knight.SitOn(RoomAt + new Vector3(x, 0.47f, z), float.NaN, false); knight.transform.rotation = q;
+        Quaternion q = Quaternion.Euler(0, face * 90f, 0); Vector3 to = q * Vector3.forward * 0.8f; if (inn.f.items.Any(i => i.tall > 0 && Mathf.Abs(x + to.x - i.x) < i.w / 2f + 0.25f && Mathf.Abs(z + to.z - i.z) < i.d / 2f + 0.25f)) to = -to; LuminarGame.Place(knight, RoomAt + new Vector3(x + to.x, 0.05f, z + to.z), face * 90f); knight.SitOn(RoomAt + new Vector3(x, 0.47f, z), face * 90f, false);
     }
     bool Beside(float r) => folk.Any(p => p.go.activeSelf && (p.go.transform.position - knight.transform.position).magnitude < r);   // someone to talk to comes before something to use
     void Sleep() { if (knight.Health != null) knight.Health.RestoreFull(); if (clock != null) clock.SkipToMorning(); LuminarJournal.Toast("“This is the day which the LORD hath made; we will rejoice and be glad in it.” (Psalm 118:24) Your strength is full."); foreach (var p in folk) p.goal = null; resettle = 2; Keep(true); }

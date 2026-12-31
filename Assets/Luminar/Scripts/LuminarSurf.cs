@@ -585,7 +585,7 @@ public sealed class LuminarSurf : MonoBehaviour
                 Vector3 fw = rv.state == 2 ? new Vector3(rv.hx - rv.px, 0f, 4f - rv.pz) : Vector3.forward; if (fw.sqrMagnitude < 0.01f) fw = Vector3.forward;
                 Vector3 up = SeaNormal(at.x, at.z); fw = (fw.normalized - up * Vector3.Dot(fw.normalized, up)).normalized;
                 root.rotation = Quaternion.Slerp(root.rotation, transform.rotation * Quaternion.LookRotation(fw, up), Mathf.Min(1f, dt * 4f));
-                rig.pose = rv.state == 2 ? LuminarRig.Pose.Paddle : LuminarRig.Pose.Sit;
+                rig.pose = rv.state == 2 ? LuminarRig.Pose.Paddle : LuminarRig.Pose.Sit; rig.afloat = true;
                 if (rv.state == 2) { rig.transform.localRotation = Quaternion.Euler(90f, 0f, 0f); rig.transform.localPosition = new Vector3(0f, 0.14f, -0.35f); }
                 else { rig.transform.localRotation = Quaternion.identity; rig.transform.localPosition = new Vector3(0f, -0.55f, -0.1f); }   // sitting astride, legs in the water
             }

@@ -24,6 +24,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
     [TextArea] public string[] linesAfter; // ... they say these instead
     public Transform seat;                 // Sit / Lie: where (this object if empty); Lie: lengthwise along its longer side
     public float seatYaw = float.NaN;      // Lie: which way the bed runs (degrees); NaN: sit facing back the way he came
+    public LuminarSeat seatKind; public float seatHalf = 0.55f;   // Sit / Lie: what sort of seat; half the bed's width (LuminarRest)
     public LuminarSteed steed;             // Mount: the horse
     public LuminarCarryable carry;         // PickUp: the thing to lift
     public LuminarSocket socket;           // Place / Take: the niche, pen or wagon
@@ -157,7 +158,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
         {
             var sitter = actor.GetComponent<LuminarKnight>();
             Transform at = seat != null ? seat : transform;
-            if (sitter != null) sitter.SitOn(at.position, seatYaw, action == ActionKind.Lie);
+            if (sitter != null) sitter.SitOn(at.position, seatYaw, action == ActionKind.Lie, seatKind, seatHalf);
             return;
         }
         if (action == ActionKind.Chore) { chore.DoPart(part, actor); return; }

@@ -63,6 +63,7 @@ public sealed class LuminarRig : MonoBehaviour
         hipsPosTgt = hipsRest; hipsRotTgt = Quaternion.identity;
         float rate = 14f; snap = false;
 
+        if (knight != null) { if (knight.Rest != null) knight.RestOn(dt); rest = knight.Rest; } else Bench();
         easy = false; if (knight != null) KnightPose(speed, dt, ref rate);
         else FolkPose(speed, dt);
 
@@ -88,10 +89,18 @@ public sealed class LuminarRig : MonoBehaviour
         }
         hips.localPosition = stand;
         hips.localRotation = knight != null && knight.Spin != 0f ? Quaternion.Euler(0f, knight.Spin, 0f) * facing : facing;   // the whirling cut, the leg sweep: round he goes
+        if (rest != null && !rest.Walking) { rest.Pose(dt, t); hipsPos = hips.localPosition; hipsRot = hips.localRotation; }   // sitting, lying, and on the way there and back (LuminarRest)
         if (knight != null && knight.Hunt != null && knight.Hunt.Out && !knight.Traversing && handL != null && handR != null) BowArms();
         if (knight != null && knight.Mug != null && knight.Mug.InHand && armR != null && handR != null) knight.Mug.Arm(this);
         after?.Invoke();
     }
+    LuminarRest rest; public Vector3 HipsRest => hipsRest; public bool afloat;   // afloat: sat astride a board (the surf), not on a seat
+    void Bench()   // a villager who sits: he settles on his bench as the knight does
+    {
+        bool sat = pose == Pose.Sit && !afloat && seatHeight > 0.3f && thighL != null && shinL != null && footL != null && head != null && handL != null && handR != null && vel.sqrMagnitude < 0.06f; if (!sat) { rest = null; return; }
+        if (rest == null || (transform.position - benchAt).sqrMagnitude > 1e-4f) { rest = new LuminarRest(this, seatHeight, sway); benchAt = transform.position; }
+    }
+    Vector3 benchAt;
     public System.Action after;          // called once the body has settled this frame (the joust's shield and lance: LuminarJoust)
     public bool grips;                   // a rider with a shield and a lance: his fists stay closed (LuminarBody)
     public float rideLean, flail;        // the joust: leaning into the charge (or rocked back by a blow), degrees; and how wildly he throws his limbs as he falls
@@ -103,11 +112,12 @@ public sealed class LuminarRig : MonoBehaviour
         var mv = knight.Move;
         bool sweeping = mv == LuminarKnight.Moves.Work && knight.Working == LuminarKnight.Chores.Sweep, chopping = mv == LuminarKnight.Moves.Work && knight.Working == LuminarKnight.Chores.Chop;
         bool bowOut = knight.Hunt != null && knight.Hunt.Out;
-        if (carry == null) carry = knight.GetComponent<LuminarCarry>(); bool stowed = carry != null && carry.enabled && !carry.InHand; bool swordOut = knight.Mug != null && knight.Mug.InHand && !stowed ? false : stowed ? mv != LuminarKnight.Moves.Lie : !knight.Carrying && mv != LuminarKnight.Moves.Work && !bowOut && !LuminarCampfire.IsOpen;
+        if (carry == null) carry = knight.GetComponent<LuminarCarry>(); bool stowed = carry != null && carry.enabled && !carry.InHand; bool lying = mv == LuminarKnight.Moves.Lie && (knight.Rest == null || knight.Rest.V > 0.04f), swordOut = knight.Mug != null && knight.Mug.InHand && !stowed ? false : stowed ? !lying : knight.Rest == null && !knight.Carrying && mv != LuminarKnight.Moves.Work && !bowOut && !LuminarCampfire.IsOpen;
         if (sword != null && sword.activeSelf != swordOut) sword.SetActive(swordOut);
         if (broom != null && broom.activeSelf != sweeping) broom.SetActive(sweeping);
         if (axe != null && axe.activeSelf != chopping) axe.SetActive(chopping);
         if (mv == LuminarKnight.Moves.Work) { WorkPose(knight.Working); rate = 18f; return; }
+        if (knight.Rest != null) { if (!knight.Rest.Walking) { Idle(); Set(B.Cape, -4f); return; } Locomotion(speed, dt, false); easy = true; CapeFollow(speed); return; }
         if (mv == LuminarKnight.Moves.Lie) { LiePose(); return; }
         if (mv == LuminarKnight.Moves.Sit) { SitPose(knight.SeatHeight); return; }
         if (mv == LuminarKnight.Moves.Ride) { RidePose(); return; }

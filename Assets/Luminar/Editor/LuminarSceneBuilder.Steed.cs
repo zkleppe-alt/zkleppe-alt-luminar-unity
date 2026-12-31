@@ -91,6 +91,7 @@ public static partial class LuminarSceneBuilder
             bool sit = sitNames.Contains(n), lie = lieNames.Contains(n);
             if (!sit && !lie) continue; if (lie && r.parent != null && (r.parent.name.Contains("Garden") || r.parent.name.Contains("Peas"))) continue;   // (a bed of peas isn't for lying in)
             var drawn = r.GetComponent<Renderer>(); Bounds b; if (drawn != null && r.GetComponent<MeshFilter>() != null) b = drawn.bounds; else { if (r.GetComponent<Collider>() == null && r.lossyScale == Vector3.one) continue; Vector3 z = r.lossyScale, x9 = r.right * z.x, y9 = r.up * z.y, z9 = r.forward * z.z; b = new Bounds(r.position, new Vector3(Mathf.Abs(x9.x) + Mathf.Abs(y9.x) + Mathf.Abs(z9.x), Mathf.Abs(x9.y) + Mathf.Abs(y9.y) + Mathf.Abs(z9.y), Mathf.Abs(x9.z) + Mathf.Abs(y9.z) + Mathf.Abs(z9.z))); }
+            if (n == "Bed") { bool made = false; if (r.parent != null) foreach (Transform o in r.parent) if (o.name.Contains("Pillow")) made = true; if (!made) continue; }   // a sown bed in a field
             // a long bench or a pew has a place to sit every little way along it
             Vector3 size = r.lossyScale; int places = sit && size.x > 1.9f ? Mathf.Clamp(Mathf.FloorToInt(size.x / 0.85f), 2, 6) : 1; for (int k = 0; k < places; k++) {
             var go = new GameObject(lie ? "Lie Here" : "Sit Here");
@@ -100,11 +101,17 @@ public static partial class LuminarSceneBuilder
             p.action = lie ? LuminarUsePoint.ActionKind.Lie : LuminarUsePoint.ActionKind.Sit;
             p.label = lie ? "the bed" : n.StartsWith("Pew") ? "the pew" : n.StartsWith("Chair") ? "the chair" : n.StartsWith("Settle") ? "the settle" : n == "Stool" ? "the stool" : "the bench";
             p.reach = lie ? 1.9f : 1.5f;
+            // what sort of seat it is, and where its top really is now it's painted (the settle's block is as high as its back; cushions stand a little proud)
+            p.seatKind = lie ? LuminarSeat.Bed : n.StartsWith("Pew") ? LuminarSeat.Pew : n == "Settle" ? LuminarSeat.Settle : n == "Stool" ? LuminarSeat.Stool : !n.StartsWith("Chair") ? LuminarSeat.Bench : drawn == null && r.parent != null && !r.parent.name.Contains("Inn") && Mathf.Abs(Mathf.DeltaAngle(r.localEulerAngles.y, 225f)) < 1f ? LuminarSeat.Armchair : LuminarSeat.Chair;
+            if (n == "Settle") { p.seatYaw = (r.parent == null ? 0f : r.parent.eulerAngles.y) + (r.localPosition.z < 0f ? 0f : 180f); if (drawn == null) go.transform.position = new Vector3(go.transform.position.x, b.min.y + 0.355f * 1.75f / Its("settle").aspect + 0.01f, go.transform.position.z); }
+            else if (p.seatKind == LuminarSeat.Armchair) go.transform.position += Quaternion.Euler(0, r.eulerAngles.y, 0) * new Vector3(0f, -0.03f, 0.05f) + r.parent.TransformVector(new Vector3(0.18f, 0f, 0.12f)); else if (n == "Chair Seat" && drawn == null) go.transform.position += Vector3.up * 0.02f;
             if (lie)
             {
                 // lengthwise along the bed's longer side, head toward whichever end is nearer a wall (the pillow end is good enough unknown)
                 Vector3 len = r.transform.lossyScale;
-                Vector3 axis = len.z >= len.x ? r.transform.forward : r.transform.right;
+                Vector3 axis = len.z >= len.x ? r.transform.forward : r.transform.right; p.seatHalf = Mathf.Min(len.x, len.z) * 0.5f;
+                float best9 = float.MaxValue; Transform pillow = null; if (r.parent != null) foreach (Transform o in r.parent) if (o.name.Contains("Pillow") || o.name == "Headboard") { float d9 = (o.position - r.position).sqrMagnitude; if (d9 < best9 && d9 < 4f) { best9 = d9; pillow = o; } }
+                if (pillow != null ? Vector3.Dot(pillow.position - r.position, axis) < 0f : n == "Bed Frame") axis = -axis;   // his head to the pillow: a bed frame's is always at its back end, though the painted bed has taken the block itself away
                 axis.y = 0f;
                 p.seatYaw = Quaternion.LookRotation(axis.normalized).eulerAngles.y;
                 beds++;

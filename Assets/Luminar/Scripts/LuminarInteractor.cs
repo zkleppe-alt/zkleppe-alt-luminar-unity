@@ -73,7 +73,9 @@ public sealed class LuminarInteractor : MonoBehaviour
         }
         else if (chapel == null || !chapel.InFight)
         {
-            var point = Nearest();
+            bool sat = player.Move == LuminarKnight.Moves.Sit || player.Move == LuminarKnight.Moves.Lie;   // no asking him to sit down when he's sat: E gets him up, unless there's someone to talk to
+            var point = sat ? Nearest(p => p.action == LuminarUsePoint.ActionKind.Talk) : Nearest();
+            if (sat && point == null && use) player.GetUp();
             if (point != null)
             {
                 if (use) point.Use(this);

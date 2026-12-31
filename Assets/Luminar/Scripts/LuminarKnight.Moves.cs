@@ -19,7 +19,7 @@ public sealed partial class LuminarKnight
 {
     public enum Moves { Free, Hang, Climb, Mantle, Swim, Sit, Lie, Ride, Work }
     public Moves Move { get; private set; }
-    public void Upright() { if (Move != Moves.Free) { Move = Moves.Free; noGrabUntil = Time.time + 0.5f; } vy = -2f; feedback = ""; }   // on his feet again, whatever he was hanging from (LuminarFallen)
+    public void Upright() { if (Move != Moves.Free) { Move = Moves.Free; Rest = null; noGrabUntil = Time.time + 0.5f; } vy = -2f; feedback = ""; }   // on his feet again, whatever he was hanging from (LuminarFallen)
     public bool Traversing => Move != Moves.Free;
 
     float groundedAt = -9f, jumpPressedAt = -9f, pushAt = -1f, dropAt = -1f, noGrabUntil, modeSince;
@@ -166,6 +166,8 @@ public sealed partial class LuminarKnight
     }
 
     static Vector3 Flat(Vector3 v) { v.y = 0f; return v.sqrMagnitude < 1e-4f ? Vector3.forward : v; }
+
+    internal static bool ClearAt(Vector3 feet) => !Blocked(feet + Vector3.up * 0.62f, feet + Vector3.up * 1.45f, 0.17f);   // from the knee up: somewhere to stand before a seat (LuminarRest)
 
     static bool RoomToStand(Vector3 feet) =>
         !Blocked(feet + Vector3.up * (R + 0.08f), feet + Vector3.up * (LuminarScale.KnightHeight - R), R * 0.95f);
@@ -545,11 +547,18 @@ public sealed partial class LuminarKnight
     }
 
     // sit on a bench or chair, or lie on a bed (from a use point); seatTop is the top of the seat or the bed
-    public void SitOn(Vector3 seatTop, float bedYaw, bool lie)
+    public LuminarRest Rest { get; private set; }   // how far he is into sitting or lying down on something (LuminarRest); nothing on the ground
+    public void SitOn(Vector3 seatTop, float bedYaw, bool lie, LuminarSeat kind = LuminarSeat.Bench, float half = 0.55f)
     {
         if (Move != Moves.Free) return;
         ForceStand();
         standSpot = transform.position; seatedOnSomething = true;
+        if (rig != null)
+        {
+            Vector3 off = transform.position - seatTop; off.y = 0f; float face = !float.IsNaN(bedYaw) ? bedYaw : off.sqrMagnitude > 0.01f ? Quaternion.LookRotation(off).eulerAngles.y : transform.eulerAngles.y + 180f;
+            motor.enabled = false; Rest = new LuminarRest(this, rig, lie ? LuminarSeat.Bed : kind, seatTop, face, half);
+            Move = lie ? Moves.Lie : Moves.Sit; modeSince = seatedAt = Time.time; vy = 0f; sprint = false; seatHeight = Mathf.Max(0.2f, Rest.SeatTop - transform.position.y); feedback = lie ? "Lying down. E, Space or walk to get up" : "Sitting. E, Space or walk to get up"; return;
+        }
         if (lie)
         {
             float yaw = float.IsNaN(bedYaw) ? transform.eulerAngles.y : bedYaw;
@@ -566,7 +575,7 @@ public sealed partial class LuminarKnight
 
     void Seat(Moves mode, Vector3 rootAt, float yaw, float seatHeight_)
     {
-        Move = mode; modeSince = seatedAt = Time.time; vy = 0f; sprint = false; seatHeight = seatHeight_;
+        Rest = null; Move = mode; modeSince = seatedAt = Time.time; vy = 0f; sprint = false; seatHeight = seatHeight_;
         motor.enabled = false;
         transform.SetPositionAndRotation(rootAt, Quaternion.Euler(0, yaw, 0));
         PoseBody(mode, seatHeight_);
@@ -599,8 +608,16 @@ public sealed partial class LuminarKnight
         if (jumpPressed || crouchPressed || (wish.sqrMagnitude > 0.25f && Time.time - seatedAt > 0.4f)) StandUp();
     }
 
+    public void GetUp() { if (Move == Moves.Sit || Move == Moves.Lie) StandUp(); }
+    // LuminarRig, once a frame: carries him on through it, and lets him go when he's on his feet
+    internal void RestOn(float dt)
+    {
+        if (Rest == null) return; if (Move != Moves.Sit && Move != Moves.Lie) { Rest = null; return; } if (!Rest.Tick(dt)) return;
+        if (!RoomToStand(transform.position) && RoomToStand(standSpot)) transform.position = standSpot; Rest = null; motor.enabled = true; Move = Moves.Free; vy = -2f; feedback = "";
+    }
     void StandUp()
     {
+        if (Rest != null) { Rest.Rise(); feedback = ""; return; }
         PoseBody(Moves.Free, 0f);
         Vector3 at = seatedOnSomething ? standSpot : transform.position;
         if (Move == Moves.Lie && !seatedOnSomething) at = transform.position + transform.forward * 0.9f;   // up where his middle was

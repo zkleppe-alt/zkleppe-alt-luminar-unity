@@ -70,7 +70,7 @@ public sealed class LuminarCloth
     // a joint's place in the world: its three axes (as long as he is scaled), then where it is
     public sealed class Frame { public readonly double[] e = new double[12]; internal double[] a; internal double s, k; internal void Ready() { s = Sqrt(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]); k = 1 / (s * s); } }
     public readonly Frame pelvis = new Frame(), spine = new Frame(); public readonly double[] limbs = new double[8 * 6]; public readonly double[] root = new double[12];   // limbs: both ends of each, in the world, in Limb's order; root: into his own space (three axes, then the shift)
-    public double floor, windX, windZ; public double? hold;   // hold: how far behind his chest something on his back presses the cape
+    public double floor, windX, windZ; public double? hold, capeFloor; public double[] capeWall;   // hold: how far behind his chest something on his back presses the cape
     public double[] scabbard;                                 // the scabbard at his hip, end to end in the world, or null
     readonly double side; readonly Panel[] list; readonly List<Piece> pieces = new List<Piece>(); double age = -1, left, sc; double[] was;
 
@@ -146,7 +146,7 @@ public sealed class LuminarCloth
     // out of his body, his legs, his arms and the ground
     void Keep(Panel p)
     {
-        var x = p.x; int n = p.n, W = p.nu + 1; var d = p.d; bool cape = d.kind == 1; double pad = d.pad, gy = floor + 0.014; Frame S = spine, H = pelvis; var hit = p.hit; var sk = p.over; var L = limbs; Array.Clear(hit, 0, n);
+        var x = p.x; int n = p.n, W = p.nu + 1; var d = p.d; bool cape = d.kind == 1; double pad = d.pad, gy = (cape && capeFloor.HasValue ? capeFloor.Value : floor) + 0.014; Frame S = spine, H = pelvis; var hit = p.hit; var sk = p.over; var L = limbs; Array.Clear(hit, 0, n);
         if (sk != null) { if (sk.lz == null) sk.lz = new double[sk.n * 3]; for (int k = 0; k < sk.n; k++) { var l = Into(H, sk.x, k * 3); sk.lz[k * 3] = l[0]; sk.lz[k * 3 + 1] = l[1]; sk.lz[k * 3 + 2] = l[2]; } }
         for (int k = d.pin * W; k < n; k++)
         {
@@ -165,6 +165,7 @@ public sealed class LuminarCloth
             // the front stays in front and the back behind; and the cape outside the skirt under it
             l = Into(H, x, m); if (l[1] > 0.45 && l[1] < 1.0 && d.side != 0 && Math.Abs(l[0]) < 0.17 && l[2] * d.side < 0.10) { l[2] = 0.10 * d.side; Out(H, l[0], l[1], l[2], x, m); l = Into(H, x, m); }
             if (sk != null) { double z = l[2]; var Z = sk.lz; for (int i = 0; i < Z.Length; i += 3) { double a = l[0] - Z[i], b = l[1] - Z[i + 1], w = a * a + b * b; if (w < 0.0049 && Z[i + 2] < 0) z = Math.Min(z, Z[i + 2] - 0.030 + w * 3); } if (z < l[2]) { Out(H, l[0], l[1], z, x, m); hit[k] = 1; } }
+            if (cape && capeWall != null) { double cw = (x[m] - capeWall[0]) * capeWall[2] + (x[m + 2] - capeWall[1]) * capeWall[3]; if (cw < 0) { x[m] -= cw * capeWall[2]; x[m + 2] -= cw * capeWall[3]; hit[k] = 1; } }   // the back of the chair he's sat in
             if (x[m + 1] < gy) { x[m + 1] = gy; hit[k] = 1; }
         }
     }
