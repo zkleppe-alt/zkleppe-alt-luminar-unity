@@ -259,7 +259,7 @@ public static partial class LuminarSceneBuilder
         var root = new GameObject(name);
         root.transform.position = at;
         LuminarRig rig = BuildFolk(root.transform, name, look ?? "peasant", scale, look == null && m != null ? m.color : (Color?)null);
-        WearBody(root, rig, look ?? "peasant", name, scale);   // the new body over the rig (stays boxes without Art/People/people.bytes)
+        if (WearBody(root, rig, look ?? "peasant", name, scale) && look == "soldier") ArmGuard(root, rig);   // the new body over the rig (stays boxes without Art/People/people.bytes)
         if (name == "Sir Joshua") { var suit = root.AddComponent<LuminarSuit>(); suit.key = "joshua"; suit.own = true; }   // the artist's own painting of him (Zak: his friend; six foot three, brown hair, a full beard)
         float h = LuminarScale.KnightHeight * scale, r = LuminarScale.ActorRadius * scale;
         var col = root.AddComponent<CapsuleCollider>();
@@ -385,7 +385,7 @@ public static partial class LuminarSceneBuilder
         // Status (outside the boss group), panel, prompt
         hud.statusText = Text(root, "Status Text", new Vector2(0.5f, 1), new Vector2(0, -125), new Vector2(1000, 40), 26, TextAlignmentOptions.Top);
         hud.panelText = Text(root, "Panel Text", new Vector2(0.5f, 0), new Vector2(0, 150), new Vector2(1300, 260), 30, TextAlignmentOptions.BottomLeft);
-        hud.promptText = Text(root, "Prompt Text", new Vector2(0.5f, 0), new Vector2(0, 50), new Vector2(900, 50), 28, TextAlignmentOptions.Bottom);
+        hud.promptText = Text(root, "Prompt Text", new Vector2(0.5f, 0), new Vector2(0, 96), new Vector2(900, 50), 28, TextAlignmentOptions.Bottom);
     }
 
     static RectTransform Rect(Transform parent, string name, Vector2 anchor, Vector2 pos, Vector2 size)

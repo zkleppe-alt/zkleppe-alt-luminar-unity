@@ -83,7 +83,7 @@ public sealed class LuminarRig : MonoBehaviour
             ease9 = Mathf.MoveTowards(ease9, easy ? 1f : 0f, dt / (easy ? 0.22f : 0.10f)); if (ease9 > 0f)
             {
                 if (gait == null) gait = new LuminarGait(); float u = ease9 * ease9 * (3f - 2f * ease9); gait.Pose(speed / Size, dt, knight.Crouching, thighL.localPosition, thighR.localPosition, shinL.localPosition.magnitude, footL.localPosition.magnitude, hipsRest);
-                for (int i = 1; i < Walks.Length; i++) { var b = bones[(int)Walks[i]]; bool arm = Walks[i] == B.ArmL || Walks[i] == B.ArmR || Walks[i] == B.ForeL || Walks[i] == B.ForeR; if (b != null && !(arm && knight.Carrying)) b.localRotation = Quaternion.Slerp(b.localRotation, gait.turns[i], u); }
+                for (int i = 1; i < Walks.Length; i++) { var b = bones[(int)Walks[i]]; bool arm = Walks[i] == B.ArmL || Walks[i] == B.ArmR || Walks[i] == B.ForeL || Walks[i] == B.ForeR; if (b != null && !(arm && knight.Carrying && (knight.HandsFull || Walks[i] == B.ArmR || Walks[i] == B.ForeR))) b.localRotation = Quaternion.Slerp(b.localRotation, gait.turns[i], u); }
                 stand = Vector3.Lerp(hipsPos, gait.hips, u); facing = Quaternion.Slerp(hipsRot, gait.turns[0], u);
             }
         }
@@ -159,7 +159,8 @@ public sealed class LuminarRig : MonoBehaviour
         }
         if (carry != null && carry.Twist.sqrMagnitude > 0f) { Add(B.Spine, carry.Twist.x * 0.6f, carry.Twist.y * 0.5f, 0f); Add(B.Chest, carry.Twist.x * 0.4f, carry.Twist.y * 0.5f, 0f); }
         if (knight.Guarding && !knight.TwoHanded) { Set(B.ArmL, -78f, 0f, 30f); Set(B.ForeL, -75f, 0f, 0f); }
-        if (knight.Carrying)   // both hands under it, held out in front
+        if (knight.Carrying && !knight.HandsFull) { Set(B.ArmR, -30f, 0f, -8f); Set(B.ForeR, -70f); }   // (a torch, a skull: LuminarHands puts his hand where it goes)
+        else if (knight.Carrying)   // both hands under it, held out in front
         { Set(B.ArmL, -72f, 0f, 14f); Set(B.ArmR, -72f, 0f, -14f); Set(B.ForeL, -38f, 0f, 10f); Set(B.ForeR, -38f, 0f, -10f); Add(B.Spine, -4f); }
         CapeFollow(speed);
         if (bowOut && knight.Hunt.Aim > 0.01f)   // side on to the mark: the hips turn, the head turns back along the arrow

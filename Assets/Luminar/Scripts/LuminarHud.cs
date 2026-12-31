@@ -12,6 +12,9 @@ public sealed class LuminarHud : MonoBehaviour
     public GameObject bossGroup;         // Child of Canvas with bossText, bossFill and its background.
     public TMP_Text questTitle, questStep;   // the story's current quest (LuminarStory), when there is one
 
+    // scenes built before had the prompt on the same line as his health, gold and XP: up clear of it
+    void Start() { if (promptText != null && promptText.rectTransform.anchoredPosition.y < 90f) promptText.rectTransform.anchoredPosition = new Vector2(promptText.rectTransform.anchoredPosition.x, 96f); }
+
     void LateUpdate()
     {
         if (player == null || player.Health == null) return;

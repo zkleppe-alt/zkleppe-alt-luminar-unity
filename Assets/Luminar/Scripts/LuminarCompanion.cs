@@ -55,7 +55,7 @@ public sealed class LuminarCompanion : MonoBehaviour
     }
 
     LuminarKnight knight; LuminarSteed steed; LuminarCompanionBody bodyNow; string builtKey; int builtForm = -1; bool builtBarded;
-    float sceneSince, cd, wall, tick, dart, nextGrow; bool choosing, putOff; int openedAt; int pick; bool said;
+    float sceneSince, cd, wall, tick, dart, nextGrow; bool choosing, putOff; float stickAt; int openedAt; int pick; bool said;
     Vector3 dartTo; CursorLockMode cursorBefore;
 
     void OnEnable() => SceneManager.sceneLoaded += Loaded;
@@ -350,9 +350,11 @@ public sealed class LuminarCompanion : MonoBehaviour
         }
         if (pad != null)
         {
-            if (pad.dpad.down.wasPressedThisFrame) step = 1;
-            if (pad.dpad.up.wasPressedThisFrame) step = -1;
-            go |= pad.buttonSouth.wasPressedThisFrame; no |= pad.buttonEast.wasPressedThisFrame;
+            if (pad.dpad.down.wasPressedThisFrame || pad.dpad.right.wasPressedThisFrame) step = 1;
+            if (pad.dpad.up.wasPressedThisFrame || pad.dpad.left.wasPressedThisFrame) step = -1;
+            Vector2 s = pad.leftStick.ReadValue(); float lean = Mathf.Abs(s.y) >= Mathf.Abs(s.x) ? -s.y : s.x;   // a push of the stick is one step; held, it goes on
+            if (Mathf.Abs(lean) < 0.35f) stickAt = 0f; else if (Mathf.Abs(lean) > 0.55f && Time.unscaledTime >= stickAt) { step = lean > 0f ? 1 : -1; stickAt = Time.unscaledTime + (stickAt == 0f ? 0.42f : 0.22f); }
+            go |= pad.buttonSouth.wasPressedThisFrame || pad.buttonNorth.wasPressedThisFrame || pad.buttonWest.wasPressedThisFrame; no |= pad.buttonEast.wasPressedThisFrame;
         }
         pick = (pick + step + st.Length) % st.Length;
         if (go) Choose(st[pick]); else if (no) NotNow();
@@ -431,7 +433,7 @@ public sealed class LuminarCompanion : MonoBehaviour
             GUI.Label(new Rect(r.x + 24, r.y + 82, r.width - 300, 80), $"{l.desc} Command: {l.cmd.name}. Final form: the {f3.name}, which {(f3.ability == "ride" ? "carries you at a gallop" : f3.ability == "fly" ? "flies over trees, water and cliffs" : "swims across water")}.", small);
             if (GUI.Button(new Rect(r.xMax - 250, r.y + 58, 220, 56), i == pick ? "Chosen ✓" : "Choose", button)) pick = i;
         }
-        GUI.Label(new Rect(p.x + 30, p.yMax - 62, 640, 34), "1, 2, 3 to look at each  ·  Enter to begin  ·  Esc: not now", small);
+        GUI.Label(new Rect(p.x + 30, p.yMax - 62, 800, 34), Gamepad.current != null ? "Stick or d-pad to look at each  ·  A to begin  ·  B: not now        (keys: 1, 2, 3, Enter, Esc)" : "1, 2, 3 to look at each  ·  Enter to begin  ·  Esc: not now", small);
         if (GUI.Button(new Rect(p.xMax - 560, p.yMax - 76, 180, 56), "Not now", button)) { NotNow(); return; }
         if (starters.Length > 0 && GUI.Button(new Rect(p.xMax - 360, p.yMax - 76, 330, 56), $"Begin with the {starters[pick].forms[FormNow].name}", button)) Choose(starters[pick]);
     }

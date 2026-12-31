@@ -21,6 +21,9 @@ public sealed class LuminarCarryable : MonoBehaviour
     public bool givePotion;
     public GameObject reveal;                // hidden until it breaks, then left where it broke
 
+    // how he holds it (LuminarHands): the small things in one hand, by the shaft or sat in his palm; the rest in both
+    public bool InFist => kind == "torch" || kind.StartsWith("cross-", System.StringComparison.Ordinal);
+    public bool OneHand => !heavy && (InFist || kind == "skull" || kind == "water");
     public bool Held { get; private set; }
     public bool Broken { get; private set; }
     public bool Socketed { get; private set; }

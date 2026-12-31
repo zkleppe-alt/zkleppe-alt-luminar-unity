@@ -91,6 +91,28 @@ public static partial class LuminarSceneBuilder
         mat = Matte($"Painted cape {who}", Color.white); if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", one.dyes[0]); mat.mainTexture = one.dyes[0]; EditorUtility.SetDirty(mat); return true;
     }
 
+    // a guard's helmet goes with the head you see, and his spear into his hand (they were the box figure's)
+    static void ArmGuard(GameObject man, LuminarRig rig)
+    {
+        var body = man.GetComponent<LuminarBody>(); if (body == null) return; Transform head = System.Array.Find(body.bones, b => b != null && b.name == "Head"), spear = null; if (head != null && rig.head != null) foreach (string n in new[] { "Kettle Helm", "Helm Brim" }) { var k = rig.head.Find(n); if (k != null) k.SetParent(head, true); }
+        if (rig.handR != null) spear = rig.handR.Find("Spear"); if (spear == null) return; spear.SetParent(man.transform, false); spear.localPosition = new Vector3(0.37f, 1.05f, 0.17f); spear.localRotation = Quaternion.identity; var pike = man.AddComponent<LuminarPike>(); pike.spear = spear;
+    }
+    // the artist's kettle hat, down over the hood to the brow (the hood is 21 cm across there and 26 deep; it stands clear of it all round). The chin strap would come out through the hood: left off. k: the box it takes the place of, 1.84 m up
+    static void GuardHelm(Brush br)
+    {
+        var b = CarvedOf("guard-helmet"); Vector3 size = new Vector3(0.322f, 0.33f, 0.385f); const float brim = 0.42f; Quaternion tilt = Quaternion.Euler(-4f, 0, 0); var v = new Vector3[b.v.Length]; var n = new Vector3[v.Length]; var t = new List<int>();
+        for (int i = 0; i < v.Length; i++) { v[i] = tilt * (Vector3.Scale(b.v[i], size) - Vector3.up * (brim * size.y)) + new Vector3(0, 1.735f - 1.84f, -0.005f); n[i] = (tilt * new Vector3(b.n[i].x / size.x, b.n[i].y / size.y, b.n[i].z / size.z)).normalized; }
+        for (int i = 0; i < b.t.Length; i += 3) if (Mathf.Max(b.v[b.t[i]].y, b.v[b.t[i + 1]].y, b.v[b.t[i + 2]].y) > 0.37f) { t.Add(b.t[i]); t.Add(b.t[i + 1]); t.Add(b.t[i + 2]); } br.Mass(b.sheet, v, n, b.uv, t.ToArray());
+    }
+    // his spear: a round shaft a hand can close on, shod with iron, and the artist's head and pennant on it at a man's size. y0: its butt
+    static void GuardSpear(Brush br, float y0)
+    {
+        br.Turned("oak", new Vector3(0, y0 + 0.05f, 0), Quaternion.identity, new[] { 0f, 1.77f }, new[] { 0.019f, 0.017f }, 9, 0.6f); br.Turned("cryptiron", new Vector3(0, y0, 0), Quaternion.identity, new[] { 0f, 0.03f, 0.12f, 0.14f }, new[] { 0.006f, 0.022f, 0.025f, 0.02f }, 9, 1f);
+        float a = Its("guard-spear").aspect; void Piece(float h, float v0, float v1, float u0, float u1, float at, Quaternion q, float thin) { float w = h * a * thin; Cut(br, "guard-spear", new Vector3(0, y0 + at - v0 * h, 0) + q * new Vector3((0.1667f - 0.5f) * w, 0, 0), q, w, h, 0.004f, v0, v1, true, u0, u1); }
+        foreach (float yaw in new[] { 0f, 90f }) Piece(1.42f, 0.70f, 1f, 0f, 0.335f, 1.80f, Quaternion.Euler(0, yaw + 180f, 0), 0.92f);   // (two ways, so it's a spearhead from every side)
+        Piece(1.6f, 0.485f, 0.705f, 0.20f, 1f, 1.44f, Quaternion.Euler(0, 180, 0), 1f);
+    }
+
     static bool IsWoman(string look, string name)
     {
         if (look == "peasantF" || WomanName(name)) return true;

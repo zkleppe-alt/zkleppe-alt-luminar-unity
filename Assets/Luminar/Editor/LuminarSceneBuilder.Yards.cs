@@ -315,9 +315,10 @@ public static partial class LuminarSceneBuilder
                 continue;
             }
             // the gate's own guards wear his kettle hat and carry his spear
-            if (k.name == "Kettle Helm" && CarvedOf("guard-helmet") != null) { Dress(k, b => Carved(b, "guard-helmet", new Vector3(0, -0.25f, 0.01f), squarely, 0, new Vector3(0.40f, 0.38f, 0.41f))); continue; }
+            if (k.name == "Kettle Helm" && CarvedOf("guard-helmet") != null) { Dress(k, GuardHelm); continue; }
             if (k.name == "Helm Brim" || k.name == "Spearhead") { r.enabled = false; continue; }
-            if (k.name == "Shaft" && k.parent != null && k.parent.name == "Spear") { float h9 = 2.25f; Dress(k, b => Cut(b, "guard-spear", new Vector3(0.135f, -1.02f, 0), Quaternion.Euler(0, 180, 0), h9 * Its("guard-spear").aspect, h9, 0.03f)); continue; }
+            if (k.name == "Shaft" && k.parent != null && k.parent.name == "Spear") { Dress(k, b => GuardSpear(b, -1.60f));   // (its butt 1.05 m under his hand: LuminarPike)
+                continue; }
             bool fair = false; for (Transform t = k.parent; t != null && !fair; t = t.parent) fair = t.name == "Fair"; if (!fair || r.GetComponentInParent<LuminarRig>() != null) continue;
             switch (k.name)
             {   // the two games: painted oak, iron and rope

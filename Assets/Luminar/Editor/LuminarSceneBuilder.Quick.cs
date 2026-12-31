@@ -16,6 +16,9 @@ public static partial class LuminarSceneBuilder
     static void Quick(string village) { try { quickVillage = village; RaiseWorld(); } finally { quickVillage = null; } }
 
     const string QuickMenu = "Luminar/6b. Quick test: one village by itself/";
+    // everything of Hearthvale's, one after another: the chapel's sanctum and the Ossuary are scenes of their own, and 6 and 6b build neither (Zak: "I probably have to load other things first?")
+    [MenuItem("Luminar/6a. Build ALL of Hearthvale (sanctum, Ossuary, village)", priority = 6)]
+    static void AllOfHearthvale() { BuildHearthvaleSanctum(); BuildCatacombs(); Quick("Hearthvale"); }
     [MenuItem(QuickMenu + "Hearthvale", priority = 6)] static void QuickHearthvale() => Quick("Hearthvale");
     [MenuItem(QuickMenu + "Ironhold", priority = 6)] static void QuickIronhold() => Quick("Ironhold");
     [MenuItem(QuickMenu + "Saltmere", priority = 6)] static void QuickSaltmere() => Quick("Saltmere");

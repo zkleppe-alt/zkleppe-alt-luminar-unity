@@ -704,10 +704,11 @@ public sealed partial class LuminarKnight
 
     // ---------- carrying, setting down, throwing ----------
 
-    Transform carryPoint;
+    Transform carryPoint; public Transform CarryPoint => carryPoint;
     public LuminarCarryable Carried { get; private set; }
     public static LuminarKnight Main { get; private set; }   // the player's knight (use points ask what he's holding)
     public bool Carrying => Carried != null;
+    public bool HandsFull => Carried != null && !Carried.OneHand;   // both of them
 
     public bool PickUp(LuminarCarryable item)
     {
@@ -715,6 +716,7 @@ public sealed partial class LuminarKnight
         ForceStand();
         Carried = item;
         carryPoint.localPosition = new Vector3(0, item.heavy ? 1.0f : 1.15f, R + 0.12f + item.HalfDepth);   // out in front, clear of his chest
+        if (GetComponent<LuminarHands>() != null) carryPoint.SetPositionAndRotation(item.transform.position, item.transform.rotation);   // from where it stood, into his hands
         item.Hold(carryPoint, this);
         feedback = item.heavy ? $"Carrying the {item.itemName}. E set it down" : $"Carrying the {item.itemName}. E set it down · J / click throw";
         return true;

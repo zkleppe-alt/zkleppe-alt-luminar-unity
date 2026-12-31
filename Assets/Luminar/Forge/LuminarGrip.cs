@@ -58,6 +58,7 @@ public sealed class LuminarGrip : MonoBehaviour
     LuminarCarry carry;
     public void Ready(string id, out Vector3 g, out Vector3 d, out Vector3 e) { var r = LuminarSwing.Of(id).rest; Vector3 d0 = new Vector3(r[3], r[4], r[5]), e0 = Vector3.Cross(Vector3.right, d0); if (e0.sqrMagnitude < 0.0001f) e0 = Vector3.forward; d = W(d0.x, d0.y, d0.z).normalized; e = W(e0.x, e0.y, e0.z).normalized; g = transform.TransformPoint(new Vector3(-r[0], r[1] + rig.Lift + rig.HipDrop * 0.6f, r[2])) + d * LuminarSwing.Of(id).slide; }
     public float Second(string id) => LuminarSwing.Of(id).rest[6];
+    public bool Has => ready;
     public Vector3 Palm(bool his) => Fist(his ? right : left);
     public void Take(bool his, Vector3 at, Vector3 along, Vector3 pole, float bend, float close) { var a = his ? right : left; Grab(a, at, along, pole, bend); Close(a, close); if (body != null) body.Pauldrons(); }
     void Ease(float[] to, float u) { for (int i = 0; i < 7; i++) grip[i] += (to[i] - grip[i]) * u; }
@@ -88,6 +89,12 @@ public sealed class LuminarGrip : MonoBehaviour
     {
         Transform hand = right ? rig.handR : rig.handL; float side = right ? -1f : 1f; Bend(right ? rig.armR : rig.armL, right ? rig.foreR : rig.foreL, hand, Quaternion.identity, side, rig.transform, at, d.normalized, pole, bend);
         return hand.position + hand.rotation * Vector3.Scale(new Vector3(Hollow.x * side, Hollow.y, Hollow.z), rig.transform.lossyScale);
+    }
+    // and for a villager, on the bones you see (LuminarPike). Gives where his fist came to
+    public static Vector3 Bones(LuminarBody body, Transform man, bool right, Vector3 at, Vector3 d, Vector3 pole, float bend = 0.95f)
+    {
+        string s = right ? "_r" : "_l"; int a = Array.FindIndex(body.bones, b => b != null && b.name == "upperarm" + s), l = Array.FindIndex(body.bones, b => b != null && b.name == "lowerarm" + s), h = Array.FindIndex(body.bones, b => b != null && b.name == "hand" + s); if (a < 0 || l < 0 || h < 0) return at;
+        float side = right ? -1f : 1f; Transform hand = body.bones[h]; Quaternion rest = body.offsets[h]; Bend(body.bones[a], body.bones[l], hand, rest, side, man, at, d.normalized, pole, bend); return hand.position + hand.rotation * Quaternion.Inverse(rest) * Vector3.Scale(new Vector3(Hollow.x * side, Hollow.y, Hollow.z), man.lossyScale);
     }
     void Close(Arm a, float u) { if (body != null) body.Fist(a.side < 0f, u); }
 }
