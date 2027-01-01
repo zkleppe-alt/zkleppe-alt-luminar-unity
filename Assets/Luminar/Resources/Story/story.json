@@ -1486,7 +1486,7 @@
       "THE SQUARE. Market every Monday, morning till evening: honey cakes, cheese, cloth, fish, and the pedlar’s cart. Fair games by the stage.",
       "HELP WANTED. Many in the vale have an errand they can’t manage alone. Ask at any door. — The Elders",
       "FOR WOODWORK see Joel the carpenter, on the lane below the square, or his uncle Barnabas on the porch, who will tell you how he taught him.",
-      "And lower down, in an older hand: THERE WILL BE NO BELL UNTIL FURTHER NOTICE."
+      "And lower down, in an older hand: NO BELL UNTIL THE CHAPEL IS OPENED. — The Elders. The ink has nearly faded away. It has hung here fifteen years."
      ]
     },
     {
@@ -1509,12 +1509,12 @@
      "lines": [
       "Come here and let me look at you. You have your father’s way of standing. I’d know it anywhere.",
       "Naomi’s at the loom inside. Every cloak in the vale comes off it, and the blue ones are mine.",
-      "You want to know about the bell. It stopped at the new moon. And since then, of a night, there’s a voice under the ground, and it is asking something.",
-      "I don’t like to say it out loud. Old Jethro will. He’s on the bench at Martha’s Bakehouse, and he was first at that chapel door every Lord’s day of his life. Ask him."
+      "You want to know about the bell. It stopped fifteen years ago, the same spring Tobias carried you home. You were three. You’ll never have heard it ring. And of a night there’s a voice under the ground, asking something. Lately it’s been louder.",
+      "I don’t like to say it out loud. Old Jethro will. He’s on the bench at Martha’s Bakehouse, and in the old days he was first through that chapel door every Lord’s day. Ask him."
      ]
     }
    ],
-   "journal": "I went round Hearthvale to say my goodbyes: Asher at the mill, Bess at the inn, Barnabas and his porch, Grandmother Lois. They all said the same thing when I asked. The chapel bell has been silent since the new moon, and something is speaking under the ground at night.",
+   "journal": "I went round Hearthvale to say my goodbyes: Asher at the mill, Bess at the inn, Barnabas and his porch, Grandmother Lois. They all said the same thing when I asked. The chapel bell has been silent for fifteen years, since the spring I came here, and something is speaking under the ground at night. Lately it’s been louder.",
    "xp": 20,
    "gold": 30,
    "next": "c1"
@@ -1523,7 +1523,7 @@
    "id": "c1",
    "chapter": 1,
    "title": "Yea, Hath God Said?",
-   "start": "The chapel bell of Hearthvale has been silent since the new moon.",
+   "start": "The chapel bell of Hearthvale has been silent for fifteen years.",
    "steps": [
     {
      "kind": "talk",
@@ -1531,8 +1531,8 @@
      "skipIf": "chapel:0",
      "text": "Ask Old Jethro on the bakehouse bench why the bell is silent.",
      "lines": [
-      "You’ve noticed the bell. Everyone has. It’s not rung since the new moon.",
-      "Lumin Aiden kept the chapel — kept it nine years. Then something came up out of the floor and he went quiet, and the doors barred themselves from inside.",
+      "You’re asking about the bell. Nobody your age has ever heard it. It’s not rung in fifteen years.",
+      "Lumin Aiden kept the chapel — kept it nine years. Then the shadow came up out of the floor, and the doors barred themselves from inside, and that was the last any of us saw of him.",
       "Folk who put their ear to the door say there’s a voice under the floor, asking one thing over and over: “Yea, hath God said?”",
       "You’re a knight. Will you go and see? Up Chapel Lane from the square — you can’t miss the tower.",
       "And if the doors won’t give — ask about. Amos the shepherd swears he’s heard things up on the sheep hill, of a night."

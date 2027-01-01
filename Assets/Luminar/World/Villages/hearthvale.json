@@ -1384,7 +1384,7 @@
    "at": "The Carpenter's House",
    "sit": true,
    "lines": [
-    "The chapel’s been barred from the inside since the new moon. Nobody’s found another way in. Mind you, nobody’s asked Amos.",
+    "The chapel’s been barred from the inside for fifteen years. Nobody’s found another way in. Mind you, nobody’s asked Amos.",
     "Whittling a whistle for the miller’s boy. Hold still and you’ll hear it when it’s done.",
     "Barnabas means “son of encouragement”. I try to live up to it — come by any time you need a kind word.",
     "The sawmill’s brought work to the vale. Good timber off the hill, good planks for the porches."
@@ -1413,7 +1413,7 @@
    "lines": [
     "Martha lets me sit on her bench. Best spot in the vale for watching the road.",
     "I’ve seen knights come through before. None so polite as you.",
-    "When the bell rings on the Lord’s day, I’m first through the chapel door. Slowest, too."
+    "When the bell used to ring on the Lord’s day, I was first through the chapel door. Slowest, too."
    ],
    "after": [
     "The bell! You did that, didn’t you. Sit a minute — it sounds better from Martha’s bench.",

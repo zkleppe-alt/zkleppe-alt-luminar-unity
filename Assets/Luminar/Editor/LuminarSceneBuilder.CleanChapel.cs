@@ -25,12 +25,12 @@ public static partial class LuminarSceneBuilder
         // the people in the pews, facing the altar: which side of the aisle, how many rows from the front, and how far along
         var rows = new List<float>(); for (float z = di / 2 - 3.2f; z > -di / 2 + 5.2f; z -= 1.6f) rows.Add(z); rows.Reverse(); float px = 1.2f + (wi / 2 - 1.6f) / 2, pw = wi / 2 - 1.8f;
         var who = new (string name, string look, int side, int row, float along, string[] lines)[] {
-            ("An old woman in the front pew", "elder", -1, 0, -0.3f, new[] { "I kept coming. All those weeks the doors were barred, I came and sat on the step. Somebody ought to, I thought.", "And now look at it. Look at the light." }),
-            ("An old shepherd", "elder", 1, 0, 0.3f, new[] { "Shh. Listen. Hear that? Nothing under the floor. Not a whisper.", "That's the sweetest sound I've heard all year." }),
-            ("A mother with her boy", "peasantF", 1, 1, -0.32f, new[] { "He was afraid to come in. I told him there's nothing here now but the Lord and a few neighbours.", "Thank you, knight. I mean it." }),
+            ("An old woman in the front pew", "elder", -1, 0, -0.3f, new[] { "I kept coming. Fifteen years the doors were barred, and every Lord's day I came and sat on the step. Somebody ought to, I thought.", "And now look at it. Look at the light." }),
+            ("An old shepherd", "elder", 1, 0, 0.3f, new[] { "Shh. Listen. Hear that? Nothing under the floor. Not a whisper.", "That's the sweetest sound I've heard in fifteen years." }),
+            ("A mother with her boy", "peasantF", 1, 1, -0.32f, new[] { "He's never been inside a chapel. None of the little ones have. I told him there's nothing here now but the Lord and a few neighbours.", "Thank you, knight. I mean it." }),
             ("Her boy", "child", 1, 1, 0.22f, new[] { "Did it have teeth? Mama says I'm not to ask in church. Did it, though?" }),
             ("A farmer at prayer", "peasant", -1, 1, 0.25f, new[] { "Came straight from the field. He won't mind the mud.", "“I was glad when they said unto me, Let us go into the house of the LORD.” Well, I am." }),
-            ("A young woman singing under her breath", "peasantF", -1, 2, -0.2f, new[] { "Oh! Was I loud? I've missed the hymns so much. I've had to hum them over the washing.", "We'll sing all of them on the Lord's day. You should come." }) };
+            ("A young woman singing under her breath", "peasantF", -1, 2, -0.2f, new[] { "Oh! Was I loud? I was small when they barred the doors. My mother taught me the hymns over the washing, so I'd have them when it opened.", "We'll sing all of them on the Lord's day. You should come." }) };
         foreach (var w in who) if (w.row < rows.Count) points.Add(Person(flock, new VFolk { name = w.name, look = w.look, lines = w.lines }, f.World(new Vector3(w.side * (px + w.along * pw), 0.02f, rows[w.row] + 0.02f)), yaw + 180f, true));
 
         // the gift, before the altar
