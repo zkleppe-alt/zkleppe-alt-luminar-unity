@@ -1,5 +1,6 @@
 // Luminar/Painted Water: rivers, lakes and the sea, from one seamless painting (_MainTex: Art/Ground/water.jpg, the artist's when he has made one). Two layers of it drift over each other; a river's run
 // with the current and pale along its banks. The sky lies on it where you look along it. Far off it settles to its plain colour, so it never shows its repeats. Lit and fogged as everything else is.
+// Where it's shallow you see through it to the bed: how deep it is comes from the land's own heights (LuminarShallows tells it where they are; without them it's as thick as paint).
 Shader "Luminar/Painted Water"
 {
     Properties
@@ -13,11 +14,12 @@ Shader "Luminar/Painted Water"
     }
     SubShader
     {
-        Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "Queue" = "Geometry" }
+        Tags { "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" "Queue" = "AlphaTest+1" "IgnoreProjector" = "True" }
         Pass
         {
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
+            Blend SrcAlpha OneMinusSrcAlpha ZWrite On
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
@@ -26,7 +28,12 @@ Shader "Luminar/Painted Water"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
-            TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
+            TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex); TEXTURE2D(_LandHeights); SAMPLER(sampler_LandHeights); float4 _LandBox, _LandUp;   // _LandBox: one over how far the land goes east and north, and its corner; _LandUp: metres to the picture's red, and to its green, half a dot of it, and how high the land stands
+            float Under(float3 p)   // how much water there is below here, in metres; 99 where nobody knows
+            {
+                float2 uv = (p.xz - _LandBox.zw) * _LandBox.xy; if (_LandBox.x <= 0.0 || any(uv < 0.0) || any(uv > 1.0)) return 99.0;
+                float2 h = SAMPLE_TEXTURE2D_LOD(_LandHeights, sampler_LandHeights, uv * (1.0 - 2.0 * _LandUp.z) + _LandUp.z, 0).rg; return max(0.0, p.y - dot(h, _LandUp.xy) - _LandUp.w);
+            }
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseColor; float4 _MainTex_ST; float4 _Sky; float _Tile; float _Drift; float _Flow;
             CBUFFER_END
@@ -50,11 +57,13 @@ Shader "Luminar/Painted Water"
                 float3 n = float3(0, 1, 0), v = GetWorldSpaceNormalizeViewDir(i.positionWS); Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
                 float3 light = SampleSH(n) + sun.color * saturate(sun.direction.y * 0.75 + 0.2) * lerp(0.55, 1, sun.shadowAttenuation); float fr = pow(1 - saturate(v.y), 4);
                 float3 col = paint * _BaseColor.rgb * light; col = lerp(col, _Sky.rgb * saturate(light), fr * 0.55);
-                return half4(MixFog(col, i.fog), 1);
+                
+                // the painting's brightest strokes float on top; between them the bed shows, less the deeper it lies and the lower you look across it
+                float deep = Under(i.positionWS), strokes = smoothstep(0.02, 0.22, dot(paint - plain, float3(0.3, 0.59, 0.11))), clear = exp(-deep * 0.45 / max(v.y, 0.3)); clear *= 1 - smoothstep(70, 200, far);
+                float body = 1 - clear * 0.90; body = saturate(body + clear * (strokes * 0.30 + bank * 0.35 + fr * 0.6)); return half4(MixFog(col, i.fog), body);
             }
             ENDHLSL
         }
-        UsePass "Universal Render Pipeline/Lit/DepthOnly"
     }
     FallBack "Universal Render Pipeline/Lit"
 }

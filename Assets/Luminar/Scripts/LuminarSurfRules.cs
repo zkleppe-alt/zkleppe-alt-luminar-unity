@@ -423,6 +423,8 @@ public class LuminarSurfRules
         if (heat && W != null) Judge(score - rideStart);
         px = spot.dir * 5f; pz = Lineup; heading = 0f; pspeed = 0f; W = null; phase = Phase.Paddle; commit = offer = null; backT = 0f; returns++;
     }
+    // he's had enough, wherever he is (the menu): what he's done so far is counted up
+    public void ComeIn() { if (phase == Phase.Results) return; if (phase != Phase.Paddle) { tube = 0f; dragon = false; air = null; sigT = 0f; BackToPaddle(); } Results(); }
     void Results()
     {
         if (heat) { HeatResults(); return; }

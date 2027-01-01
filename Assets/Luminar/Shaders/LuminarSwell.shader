@@ -28,18 +28,24 @@ Shader "Luminar/Swell"
     ENDHLSL
     SubShader
     {
-        Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "Queue" = "Geometry" }
+        Tags { "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" "Queue" = "AlphaTest+1" "IgnoreProjector" = "True" }
         Pass
         {
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
-            Cull Off
+            Cull Off Blend SrcAlpha OneMinusSrcAlpha ZWrite On
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            TEXTURE2D(_LandHeights); SAMPLER(sampler_LandHeights); float4 _LandBox, _LandUp;   // _LandBox: one over how far the land goes east and north, and its corner; _LandUp: metres to the picture's red, and to its green, half a dot of it, and how high the land stands
+            float Under(float3 p)   // how much water there is below here, in metres; 99 where nobody knows
+            {
+                float2 uv = (p.xz - _LandBox.zw) * _LandBox.xy; if (_LandBox.x <= 0.0 || any(uv < 0.0) || any(uv > 1.0)) return 99.0;
+                float2 h = SAMPLE_TEXTURE2D_LOD(_LandHeights, sampler_LandHeights, uv * (1.0 - 2.0 * _LandUp.z) + _LandUp.z, 0).rg; return max(0.0, p.y - dot(h, _LandUp.xy) - _LandUp.w);
+            }
             struct Attributes { float4 positionOS : POSITION; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; float3 normalWS : TEXCOORD1; float2 up : TEXCOORD2; float fog : TEXCOORD3; };
             Varyings vert(Attributes i)
@@ -58,22 +64,11 @@ Shader "Luminar/Swell"
                 float3 n = normalize(i.normalWS), v = GetWorldSpaceNormalizeViewDir(i.positionWS); Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS)); float slope = saturate(dot(n, sun.direction)) - saturate(sun.direction.y);
                 float3 light = SampleSH(float3(0, 1, 0)) + sun.color * saturate(sun.direction.y * 0.75 + 0.2 + slope * 0.9) * lerp(0.55, 1, sun.shadowAttenuation); float fr = pow(1 - saturate(dot(v, n)), 4);
                 col *= light; col = lerp(col, _Sky.rgb * saturate(light), fr * 0.5); float3 r = reflect(-v, normalize(n + float3(b.g - 0.5, 0, a.g - 0.5) * 0.25)); col += sun.color * smoothstep(0.35, 0.75, pow(saturate(dot(r, sun.direction)), 140.0)) * 0.45 * sun.shadowAttenuation * near;
-                return half4(MixFog(col, i.fog), 1);
+                
+                // clear over the shoals: the sand shows through, and is gone three metres down (beyond the land's own edge, the chart says how deep: the isles' beaches run down that far)
+                float deep = Under(i.positionWS); if (deep > 50.0) deep = dn; float clear = exp(-deep * 0.55 / max(v.y, 0.3)) * smoothstep(3.4, 2.2, deep) * (1.0 - smoothstep(90.0, 260.0, far)) * step(0.0, v.y);
+                float body = 1.0 - clear * 0.88; body = saturate(body + clear * (max(shore, crest) * 0.9 + smoothstep(1.03, 1.25, L) * 0.25 + fr * 0.6)); return half4(MixFog(col, i.fog), body);
             }
-            ENDHLSL
-        }
-        Pass
-        {
-            Name "DepthOnly"
-            Tags { "LightMode" = "DepthOnly" }
-            ZWrite On ColorMask R Cull Off
-            HLSLPROGRAM
-            #pragma vertex vert
-            #pragma fragment frag
-            struct Attributes { float4 positionOS : POSITION; };
-            struct Varyings { float4 positionCS : SV_POSITION; };
-            Varyings vert(Attributes i) { Varyings o; float3 w = TransformObjectToWorld(i.positionOS.xyz); float h = Floor(w.xz); w.y += Waves(w.xz, distance(w.xz, _WorldSpaceCameraPos.xz)).x * _SeaAmp * Damp(w.xz, h); o.positionCS = TransformWorldToHClip(w); return o; }
-            half4 frag(Varyings i) : SV_Target { return 0; }
             ENDHLSL
         }
     }

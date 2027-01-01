@@ -106,7 +106,7 @@ public sealed class LuminarSmoothness : MonoBehaviour
         if (settle > 0f) { settle -= dt; frames = 0; time = 0f; return; }
         frames++; time += dt; if (time < 2f) return; fps = frames / time; frames = 0; time = 0f; if (fps < 20f && Now == 0 && report != null) report.Once(); if (Choice >= 0) return;
         if (fps < Slow) { good = 0; if (Now > 0) { ceiling = Mathf.Min(ceiling, Now - 1); patience = Mathf.Min(120, patience * 2); settle = 3f; Set(Now - 1); } }   // what was too much once isn't tried again for a while, and longer each time
-        else if (fps > Quick && Now < Ceiling) { if (++good >= (Now < ceiling ? 4 : patience)) { good = 0; settle = 3f; ceiling = Mathf.Max(ceiling, Now + 1); Set(Now + 1); } } else good = 0;
+        else if (fps > Quick && Now < Ceiling && atSea <= 0f) { if (++good >= (Now < ceiling ? 4 : patience)) { good = 0; settle = 3f; ceiling = Mathf.Max(ceiling, Now + 1); Set(Now + 1); } } else good = 0;
     }
 
     float shown = 12f; GUIStyle style;
