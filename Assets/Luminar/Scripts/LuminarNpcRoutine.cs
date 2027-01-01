@@ -16,7 +16,7 @@ public sealed class LuminarNpcRoutine : MonoBehaviour
     static readonly int Walking = Animator.StringToHash("Walking");
     float go, back, speed;
     int index;
-    bool outside, walking, towardDoor;
+    bool outside, walking, towardDoor, asked; LuminarFolk folk;
 
     void Start()
     {
@@ -40,6 +40,7 @@ public sealed class LuminarNpcRoutine : MonoBehaviour
     void Update()
     {
         if (clock.Paused) return;
+        if (folk == null && !asked) { asked = true; folk = actor.GetComponentInChildren<LuminarFolk>(true); } if (folk != null && folk.Attending) return;   // someone is talking to him: home can wait
         if (!walking)
         {
             if (outside == ShouldBeOutside()) return;

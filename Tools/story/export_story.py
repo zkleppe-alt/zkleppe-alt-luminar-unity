@@ -67,7 +67,37 @@ QUESTS = [
          start="You wake at your grandfather Tobias’s house in Hearthvale.",
          steps=[dict(kind="meet", who="Tobias the miller", skipIf="lyre", text="Speak with your grandfather Tobias. He has something of your father’s to give you.")],   # done when he gives the lyre (his own talk, in the village's layout)
          journal="I woke in my grandfather Tobias’s house by the mill, where he has raised me in the sword and the Word since I was three years old. He gave me my father’s lyre. The road is before me.",
-         xp=10, gold=0, next="c1"),
+         xp=10, gold=0, next="c0t"),
+    dict(id="c0t", chapter=0, title="Round the Village",
+         start="Your grandfather has sent you round to say your goodbyes. Everyone in Hearthvale has a word for you before the road.",
+         steps=[
+             dict(kind="talk", who="Asher the mill-boy", skipIf="chapel:0", text="Say goodbye to Asher at the Mill, just down the lane from your grandfather’s house.", lines=[
+                 "You’re really going? Tobias said. He’s been pretending to check the millstones all morning so nobody sees his face.",
+                 "This is the best place in the vale, you know. The river turns the wheel, the wheel turns the stone, and everybody’s bread starts here.",
+                 "If your purse is ever empty, ask about. There’s always sweeping or splitting or weeding to be done, and folk pay fair.",
+                 "Go and see Bess at the Hearth & Home, over the bridge. She’ll cry if you leave without eating."]),
+             dict(kind="talk", who="Bess the innkeeper", skipIf="chapel:0", text="Cross the bridge to the Hearth & Home Inn, and say goodbye to Bess at the bar.", lines=[
+                 "There you are! I held you on this bar when you were three years old and wouldn’t say a word to anyone.",
+                 "Now listen. There’s an inn in every town on the road. A bed mends you, a hot supper goes with you, and there’s always someone at a table who wants a game.",
+                 "And keep your ears open. Travelers talk, and an inn hears everything first.",
+                 "Now, before you go: look at the notice board on the square as you go by. It’s how the village asks for help."]),
+             dict(kind="talk", who="The notice board", skipIf="chapel:0", text="Read the notice board on the square.", lines=[
+                 "THE SQUARE. Market every Monday, morning till evening: honey cakes, cheese, cloth, fish, and the pedlar’s cart. Fair games by the stage.",
+                 "HELP WANTED. Many in the vale have an errand they can’t manage alone. Ask at any door. — The Elders",
+                 "FOR WOODWORK see Joel the carpenter, on the lane below the square, or his uncle Barnabas on the porch, who will tell you how he taught him.",
+                 "And lower down, in an older hand: THERE WILL BE NO BELL UNTIL FURTHER NOTICE."]),
+             dict(kind="talk", who="Uncle Barnabas", skipIf="chapel:0", text="Find Uncle Barnabas on the porch of the Carpenter’s House, on the lane below the square.", lines=[
+                 "Off at last! I made your first wooden sword on this porch. You broke it on Gideon’s fence the same afternoon.",
+                 "Joel’s inside at the bench. If it’s wood, he makes it. Gideon saws it for him, over at the Sawmill by the stream.",
+                 "For steel you’ll want the smiths at Ironhold. Carry them what you find on the road and they’ll make something of it.",
+                 "You saw the notice about the bell? Talk to Grandmother Lois, on the Weaver’s porch. She sleeps lightly, and she’s heard things."]),
+             dict(kind="talk", who="Grandmother Lois", skipIf="chapel:0", text="Ask Grandmother Lois, on the porch of the Weaver’s House, what she has heard in the night.", lines=[
+                 "Come here and let me look at you. You have your father’s way of standing. I’d know it anywhere.",
+                 "Naomi’s at the loom inside. Every cloak in the vale comes off it, and the blue ones are mine.",
+                 "You want to know about the bell. It stopped at the new moon. And since then, of a night, there’s a voice under the ground, and it is asking something.",
+                 "I don’t like to say it out loud. Old Jethro will. He’s on the bench at Martha’s Bakehouse, and he was first at that chapel door every Lord’s day of his life. Ask him."])],
+         journal="I went round Hearthvale to say my goodbyes: Asher at the mill, Bess at the inn, Barnabas and his porch, Grandmother Lois. They all said the same thing when I asked. The chapel bell has been silent since the new moon, and something is speaking under the ground at night.",
+         xp=20, gold=30, next="c1"),
     dict(id="c1", chapter=1, title="Yea, Hath God Said?",
          start="The chapel bell of Hearthvale has been silent since the new moon.",
          steps=[

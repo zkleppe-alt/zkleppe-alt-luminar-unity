@@ -13,6 +13,15 @@ using Object = UnityEngine.Object;
 // LuminarNear does the rest while it plays.
 public static partial class LuminarSceneBuilder
 {
+    // Two blocks of different stuff that end in the very same plane flicker through each other as he walks (a floor let into a footing, a beam flush with its wall).
+    // So every plain block is drawn a hair bigger than it is, by its stuff, and a thin one a hair more than a thick one: which of the two is seen is settled, and no gap opens anywhere.
+    static Matrix4x4 Apart(MeshFilter f, Material m, Dictionary<Material, int> stuffs)
+    {
+        Matrix4x4 at = f.transform.localToWorldMatrix; if (f.sharedMesh.vertexCount != 24 || !f.sharedMesh.name.StartsWith("Cube", StringComparison.Ordinal)) return at;
+        if (!stuffs.TryGetValue(m, out int n)) stuffs[m] = n = stuffs.Count; Vector3 s = f.transform.lossyScale; s = new Vector3(Mathf.Abs(s.x), Mathf.Abs(s.y), Mathf.Abs(s.z)); float least = Mathf.Min(s.x, Mathf.Min(s.y, s.z)); if (least < 0.004f) return at;
+        float more = 2f * (0.0006f * (n % 5) + (least < 0.2f ? 0.003f : 0f)); return at * Matrix4x4.Scale(new Vector3(1f + more / s.x, 1f + more / s.y, 1f + more / s.z));
+    }
+
     static void Smooth(string name)
     {
         Scene scene = SceneManager.GetActiveScene(); string folder = $"{WorldDir}/Generated", path = $"{folder}/{name} joined.asset"; EnsureFolder(folder);
@@ -28,6 +37,7 @@ public static partial class LuminarSceneBuilder
         foreach (var w in Object.FindObjectsByType<LuminarRig>(FindObjectsInactive.Include, FindObjectsSortMode.None)) held.Add(w.transform); foreach (var w in Object.FindObjectsByType<CharacterController>(FindObjectsInactive.Include, FindObjectsSortMode.None)) held.Add(w.transform); foreach (var w in Object.FindObjectsByType<LuminarFolk>(FindObjectsInactive.Include, FindObjectsSortMode.None)) held.Add(w.transform);
         foreach (var a in Object.FindObjectsByType<Animator>(FindObjectsInactive.Include, FindObjectsSortMode.None)) held.Add(a.transform); foreach (var b in Object.FindObjectsByType<Rigidbody>(FindObjectsInactive.Include, FindObjectsSortMode.None)) held.Add(b.transform);
 
+        var stuffs = new Dictionary<Material, int>();
         var groups = new Dictionary<(Material, int, int, int, int, bool), List<(CombineInstance ci, int points)>>(); var gone = new List<MeshRenderer>(); int left = 0;
         foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
         {
@@ -37,7 +47,7 @@ public static partial class LuminarSceneBuilder
             Bounds b = r.bounds; float size = Mathf.Max(b.size.x, Mathf.Max(b.size.y, b.size.z)); int kind = r.name.StartsWith("Inside ", StringComparison.Ordinal) ? 3 : size < 1.6f || r.name.StartsWith("Wild ", StringComparison.Ordinal) ? 0 : size < 5.5f ? 1 : 2; float cell = kind == 0 ? 32f : kind == 1 ? 48f : kind == 3 ? 16f : 80f; int x = Mathf.FloorToInt(b.center.x / cell), z = Mathf.FloorToInt(b.center.z / cell);
             for (int s = 0; s < f.sharedMesh.subMeshCount; s++)
             {
-                var key = (mats[Mathf.Min(s, mats.Length - 1)], kind, x, z, r.gameObject.layer, r.shadowCastingMode != ShadowCastingMode.Off); if (!groups.TryGetValue(key, out var list)) groups[key] = list = new List<(CombineInstance, int)>(); list.Add((new CombineInstance { mesh = f.sharedMesh, subMeshIndex = s, transform = r.transform.localToWorldMatrix }, f.sharedMesh.vertexCount));
+                var key = (mats[Mathf.Min(s, mats.Length - 1)], kind, x, z, r.gameObject.layer, r.shadowCastingMode != ShadowCastingMode.Off); if (!groups.TryGetValue(key, out var list)) groups[key] = list = new List<(CombineInstance, int)>(); list.Add((new CombineInstance { mesh = f.sharedMesh, subMeshIndex = s, transform = Apart(f, key.Item1, stuffs) }, f.sharedMesh.vertexCount));
             }
             gone.Add(r);
         }

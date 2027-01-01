@@ -59,6 +59,8 @@ public sealed class LuminarCompanion : MonoBehaviour
     float sceneSince, cd, wall, tick, dart, nextGrow; bool choosing, putOff; float stickAt; int openedAt; int pick; bool said;
     bool aboard; Vector3 dartTo; CursorLockMode cursorBefore;
 
+    public Transform Body => steed != null ? steed.transform : null;   // the companion itself, where it stands
+
     void OnEnable() => SceneManager.sceneLoaded += Loaded;
     void OnDisable() => SceneManager.sceneLoaded -= Loaded;
     void Loaded(Scene s, LoadSceneMode m) { sceneSince = Time.time; builtKey = null; wall = 0f; }

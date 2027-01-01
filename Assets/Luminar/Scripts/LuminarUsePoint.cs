@@ -100,14 +100,15 @@ public sealed class LuminarUsePoint : MonoBehaviour
         : !string.IsNullOrEmpty(verb) ? verb + " " + label
         : (action == ActionKind.Talk || action == ActionKind.General ? "Talk to " : "Open ") + label;
 
+    LuminarFolk Folk { get { var f = GetComponentInParent<LuminarFolk>(); if (f == null && transform.parent != null) f = transform.parent.GetComponentInChildren<LuminarFolk>(); return f; } }   // whoever it is that talks here
+
     public void Use(LuminarInteractor actor)
     {
         if (!Visible) return;
         if (action == ActionKind.Talk)
         {
             string who = string.IsNullOrEmpty(speaker) ? label : speaker;
-            var folk = GetComponentInParent<LuminarFolk>() ?? (transform.parent != null ? transform.parent.GetComponentInChildren<LuminarFolk>() : null);
-            if (folk != null) folk.Talk(5f);   // they talk with their hands while they answer
+            var folk = Folk; if (folk != null) { folk.Talk(5f); folk.Attend(actor); }   // they turn to him, and talk with their hands while they answer
             if (LuminarStory.TryTalk(who, actor)) return;   // the quest has something for them to say
             if (!string.IsNullOrEmpty(errand) && LuminarErrands.TryTalk(errand, actor)) return;   // their errand
             if (shop != null && !LuminarShop.IsOpen) { var sh = shop; actor.Say(who, sh.greet, () => sh.Open(actor)); return; }   // a shop, a smithy, an inn's counter
@@ -209,7 +210,7 @@ public sealed class LuminarUsePoint : MonoBehaviour
             if (LuminarGame.Current != null) { LuminarGame.Current.Rested(knight); LuminarGame.Current.Save(); }
             return;
         }
-        if (action == ActionKind.General) { chapel.OpenTrial(actor); return; }
+        if (action == ActionKind.General) { var lumin = Folk; if (lumin != null) lumin.Attend(actor); chapel.OpenTrial(actor); return; }
         if (blessingRequired && (chapel == null || !chapel.Cleansed))
         {
             actor.Say(label, new[] { "Receive the Lumin's blessing first." });

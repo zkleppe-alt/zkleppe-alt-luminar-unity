@@ -123,7 +123,7 @@ public static partial class LuminarSceneBuilder
             f.Put("Stilt Deck", new Vector3(0, -0.1f, d / 2 + 1.2f), new Vector3(w * 0.6f, 0.15f, 2.6f), vPlank);
         }
         else if (!plinths && (top - low > 0.05f || raise > (deckLift > 0f ? 0.2f : 0.05f)))   // a footing down to the lowest ground
-            f.Put("Footing", new Vector3(0, -(top + raise - low) * 0.5f - 0.3f, 0), new Vector3(w + 0.3f, top + raise - low + 0.6f, d + 0.3f), vDarkStone);
+            f.Put("Footing", new Vector3(0, -(top + raise - low) * 0.5f - 0.33f, 0), new Vector3(w + 0.3f, top + raise - low + 0.54f, d + 0.3f), vDarkStone);   // (its top 6 cm down: level with the porch boards, the two flickered through each other)
         return f;
     }
 
@@ -2124,7 +2124,7 @@ public static partial class LuminarSceneBuilder
 
     // Tobias the miller's house: where a new knight wakes (LuminarGame finds the start by name), and outside its door the
     // hooded stranger who offers him a companion (LuminarCompanionMeet)
-    static void TobiasDoor(Transform root, Dictionary<string, Vector3> places, Dictionary<string, Vector3> doors)
+    static void TobiasDoor(Transform root, Dictionary<string, Vector3> places, Dictionary<string, Vector3> doors, VillageLayout lay, Terrain terrain)
     {
         const string house = "The Miller's House";
         if (!places.TryGetValue(house, out Vector3 c) || !doors.TryGetValue(house, out Vector3 d)) return;
@@ -2138,6 +2138,11 @@ public static partial class LuminarSceneBuilder
         mark.transform.position = d;
         var meet = mark.AddComponent<LuminarCompanionMeet>();
         meet.door = mark.transform; meet.outward = o;
+        float nearest = 30f; if (lay.lanes != null) foreach (var ln in lay.lanes)   // the lane that passes nearest his door
+            {
+                var at = new List<Vector3>(); for (int i = 0; i + 1 < ln.points.Length; i += 2) { Vector3 p = Centre(ln.points[i], ln.points[i + 1]); p.y = GroundAt(terrain, p); at.Add(p); }
+                for (int i = 0; i + 1 < at.Count; i++) { Vector3 a = at[i], b = at[i + 1], q = d; a.y = b.y = q.y = 0f; Vector3 ab = b - a; float off = (a + ab * Mathf.Clamp01(Vector3.Dot(q - a, ab) / Mathf.Max(0.01f, ab.sqrMagnitude)) - q).magnitude; if (off < nearest) { nearest = off; meet.lane = at.ToArray(); } }
+            }
         var who = MakeFolk("elder", "A green-hooded traveller", mark.transform, 7);
         if (who != null)
         {
@@ -2303,7 +2308,7 @@ public static partial class LuminarSceneBuilder
                     default: Yard(root, b, c, terrain); break;
                 }
             }
-            if (lay.village == "Hearthvale") TobiasDoor(root, places, doors);   // a new game wakes here; out of the door, the stranger with the companions
+            if (lay.village == "Hearthvale") TobiasDoor(root, places, doors, lay, terrain);   // a new game wakes here; out of the door, the stranger with the companions
             // the town walls (the gates stand in them), and the rails
             float wallH = 7f;
             walkTops.Clear();

@@ -5,6 +5,7 @@ using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use
 // menu builders put them together from Art/People/people.bytes). It plays the Universal Animation Library's motions on
 // the skeleton: stands, walks or runs by how fast the person is actually moving, talks when spoken to, and now and
 // then nods or shakes its head while it waits.
+[DefaultExecutionOrder(60)]   // after the body has settled for the frame (LuminarBody, 50), so a turned head stays turned
 public class LuminarFolk : MonoBehaviour
 {
     public Animation anim;
@@ -40,8 +41,57 @@ public class LuminarFolk : MonoBehaviour
     // Someone is talking to this person: the talking motion for a while.
     public void Talk(float seconds = 4f) => talkUntil = Time.time + seconds;
 
+    // ---------- looking at whoever he's talking to ----------
+    // Spoken to, he turns to the knight, and the knight to him, until the talk is over; then he goes back to facing as he did. Sitting, he stays in his
+    // seat and turns his head and shoulders. And anyone the knight comes close to, in front of him, looks up.
+    LuminarInteractor with; LuminarRig rig; bool looked, turned; float atLeast, over, gaze, gYaw, gPitch; Quaternion home; Transform body, head, neck, chest;
+    public bool Attending => with != null;
+    void Bones()
+    {
+        looked = true; rig = GetComponentInParent<LuminarRig>(); body = rig != null ? rig.transform : transform;
+        foreach (var t in GetComponentsInChildren<Transform>(true)) { if (t.name == "Head" && head == null) head = t; else if (t.name == "neck_01" && neck == null) neck = t; else if (t.name == "spine_03" && chest == null) chest = t; }
+    }
+    bool Seated => rig != null && (rig.pose == LuminarRig.Pose.Sit || rig.pose == LuminarRig.Pose.SitGround);
+    bool Free => rig == null || rig.pose == LuminarRig.Pose.Stand || rig.pose == LuminarRig.Pose.Work;
+    public void Attend(LuminarInteractor actor)
+    {
+        if (actor == null) return; if (!looked) Bones(); if (!turned && Free) { turned = true; home = body.rotation; }
+        with = actor; atLeast = Time.time + 1.2f; over = 0f;
+    }
+    void Turning()
+    {
+        if (with != null)
+        {
+            Vector3 to = with.transform.position - body.position; to.y = 0f; bool going = Time.time < atLeast || with.ControlsLocked; if (going) over = Time.time + 0.5f;
+            if (Time.time > over || to.magnitude > 7f) with = null;
+            else if (to.sqrMagnitude > 0.04f)
+            {
+                if (Free) body.rotation = Quaternion.RotateTowards(body.rotation, Quaternion.LookRotation(to), 300f * Time.deltaTime);
+                var k = LuminarKnight.Main; if (going && Time.time < atLeast && k != null && k.transform == with.transform && k.Steed == null && k.Move != LuminarKnight.Moves.Sit && k.Move != LuminarKnight.Moves.Lie) k.transform.rotation = Quaternion.RotateTowards(k.transform.rotation, Quaternion.LookRotation(-to), 480f * Time.deltaTime);
+            }
+            if (with != null && with.Speaker != null) talkUntil = Mathf.Max(talkUntil, Time.time + 0.2f);
+        }
+        else if (turned)
+        {
+            if (speed > 0.25f) turned = false;   // (he has walked off: his own road turns him)
+            else { body.rotation = Quaternion.RotateTowards(body.rotation, home, 130f * Time.deltaTime); if (Quaternion.Angle(body.rotation, home) < 0.5f) turned = false; }
+        }
+    }
+    void LateUpdate()
+    {
+        var k = LuminarKnight.Main; if (k == null || circleRadius > 0f || cycleAll) return; Vector3 me = transform.position; float d = (k.transform.position - me).sqrMagnitude; if (d > 64f && gaze <= 0f) return;
+        if (!looked) Bones(); if (head == null || body == null || rig != null && !Free && !Seated) return;
+        Vector3 to = k.transform.position + Vector3.up * 1.6f - head.position; Vector3 flat = Quaternion.Inverse(Quaternion.Euler(0f, body.eulerAngles.y, 0f)) * to; float yaw = Mathf.Atan2(flat.x, flat.z) * Mathf.Rad2Deg, pitch = -Mathf.Atan2(flat.y, new Vector2(flat.x, flat.z).magnitude) * Mathf.Rad2Deg;
+        bool talking = with != null, want = talking || d < 3.4f * 3.4f && Mathf.Abs(yaw) < 70f && speed < 0.25f && (rig == null || rig.pose != LuminarRig.Pose.Work); float ease = 1f - Mathf.Exp(-6f * Time.deltaTime);
+        gaze = Mathf.MoveTowards(gaze, want ? talking ? 1f : 0.75f : 0f, 2.2f * Time.deltaTime); if (want) { gYaw = Mathf.Lerp(gYaw, Mathf.Clamp(yaw, -92f, 92f), ease); gPitch = Mathf.Lerp(gPitch, Mathf.Clamp(pitch, -22f, 24f), ease); } if (gaze <= 0f) { gYaw = gPitch = 0f; return; }
+        float g = gaze * gaze * (3f - 2f * gaze), y = gYaw * g, hy = Mathf.Clamp(y, -58f, 58f), cy = y - hy; Vector3 side = Quaternion.Euler(0f, body.eulerAngles.y + y, 0f) * Vector3.right;   // the head as far as a neck goes, the shoulders the rest of the way
+        if (chest != null && Mathf.Abs(cy) > 0.1f) chest.rotation = Quaternion.AngleAxis(cy, Vector3.up) * chest.rotation;
+        if (neck != null) neck.rotation = Quaternion.AngleAxis(hy * 0.4f, Vector3.up) * neck.rotation; head.rotation = Quaternion.AngleAxis(gPitch * g, side) * Quaternion.AngleAxis(hy * (neck != null ? 0.6f : 1f), Vector3.up) * head.rotation;
+    }
+
     void Update()
     {
+        Turning();
         if (anim == null) return;
         if (cycleAll && cycleClips != null && cycleClips.Length > 0) { Cycle(); return; }
         if (circleRadius > 0f)
