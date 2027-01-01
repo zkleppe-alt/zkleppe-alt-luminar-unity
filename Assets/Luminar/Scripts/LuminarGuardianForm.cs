@@ -23,6 +23,13 @@ public sealed class LuminarGuardianForm : MonoBehaviour
         new Kind { id = "g_void", name = "Void Champion", tall = 4.3f, light = new Color(0.65f, 0.4f, 1f) },
         null,
     };
+    // Abaddon, a shape for each phase: the Deceiver, the Destroyer, the last of him
+    public static readonly Kind[] Abaddon =
+    {
+        new Kind { id = "g_ab1", name = "The Deceiver", tall = 5.6f, hover = 0.12f, heavy = 1.2f, glides = true, light = new Color(1f, 0.4f, 0.3f) },
+        new Kind { id = "g_ab2", name = "The Destroyer", tall = 6.6f, hover = 0.25f, heavy = 1.1f, lead = -1, glides = true, light = new Color(1f, 0.35f, 0.2f) },
+        new Kind { id = "g_ab3", name = "The last of him", tall = 6.7f, hover = 0.12f, glides = true, light = new Color(1f, 0.5f, 0.15f) },
+    };
 
     LuminarChapelEncounter W; Kind kind; Transform follow, art; LuminarPaintedFoe.Solid form; readonly Dictionary<string, Transform> by = new Dictionary<string, Transform>(); readonly Dictionary<string, Quaternion> turn = new Dictionary<string, Quaternion>(); readonly List<MeshRenderer> skins = new List<MeshRenderer>();
     readonly Transform[] tents = new Transform[8]; Transform heart; Light fire; MaterialPropertyBlock block; float t, walk, pace, hurt, hp = -1f, dead = -1f, wake, size, spin, own = 1f; Vector3 was; readonly float[] cur = new float[16]; static Mesh ball; static readonly int Emission = Shader.PropertyToID("_EmissionColor");

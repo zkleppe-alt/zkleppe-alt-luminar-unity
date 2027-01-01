@@ -46,7 +46,7 @@ public sealed partial class LuminarChapelEncounter
         if (phaseLooks != null) for (int i = 0; i < phaseLooks.Length; i++) if (phaseLooks[i] != null) phaseLooks[i].SetActive(i == Phase - 1);
         if (Phase >= 2 && breakAtPhase2 != null) foreach (var g in breakAtPhase2) if (g != null) g.SetActive(false);
         if (Phase >= 3 && breakAtPhase3 != null) foreach (var g in breakAtPhase3) if (g != null) g.SetActive(false);
-        abPhaseShown = Phase;
+        abPhaseShown = Phase; if (worn >= 0) Abaddon9();
     }
 
     void AbaddonUpdate(float dt)

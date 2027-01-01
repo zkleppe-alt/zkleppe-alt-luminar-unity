@@ -18,9 +18,10 @@ public sealed partial class LuminarChapelEncounter
     LuminarGuardianForm form; readonly System.Collections.Generic.List<LuminarGuardianForm> mirages = new System.Collections.Generic.List<LuminarGuardianForm>();
     void Dress()
     {
-        if (style == 0) { if (look == null) look = LuminarGuardianBody.Make(this, "guard0", 2.9f); return; } if (form != null || Guardian == null || style >= LuminarGuardianForm.Kinds.Length) return; var kind = LuminarGuardianForm.Kinds[style]; form = LuminarGuardianForm.Make(this, Guardian, kind);
+        if (style == 0) { if (look == null) look = LuminarGuardianBody.Make(this, "guard0", 2.9f); return; } if (style == 10) { Abaddon9(); return; } if (form != null || Guardian == null || style >= LuminarGuardianForm.Kinds.Length) return; var kind = LuminarGuardianForm.Kinds[style]; form = LuminarGuardianForm.Make(this, Guardian, kind);
         if (form != null && style == 8 && reflections != null) foreach (var r in reflections) { var m = LuminarGuardianForm.Make(this, r, kind, true); if (m != null) mirages.Add(m); }
     }
+    int worn = -1; void Abaddon9() { int k = Mathf.Clamp(Phase - 1, 0, 2); if (worn == k || Guardian == null) return; var was = form; var now = LuminarGuardianForm.Make(this, Guardian, LuminarGuardianForm.Abaddon[k]); if (now == null) return; form = now; worn = k; if (was != null) Destroy(was.gameObject); }   // a shape for each phase
     // how far through its wind-up it is, by the clock the fight itself keeps; and what sort of blow it is
     public float Winding => beat == Beat.Tell ? Mathf.Clamp01(since9 / Mathf.Max(0.05f, since9 + Mathf.Max(0f, timer))) : 0f; float since9 => Time.time - began; float began;
     public LuminarGuardianForm.Way Wave
