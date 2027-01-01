@@ -31,10 +31,10 @@ public sealed class LuminarLockOn : MonoBehaviour
             Vector3 p = cam.WorldToScreenPoint(at); if (p.z > 0.1f)
             {
                 float u = Mathf.Clamp01(t / 0.18f), h = boss ? 2.3f : tall, px = Screen.height / (2f * p.z * Mathf.Tan(cam.fieldOfView * Mathf.Deg2Rad * 0.5f)), size = Mathf.Clamp(h * px * (0.62f + 0.55f * (1f - u) * (1f - u)) * (1f + 0.03f * Mathf.Sin(Time.time * 4f)), 34f, Screen.height * 0.8f); var c = new Vector2(p.x, Screen.height - p.y);
-                GUIUtility.RotateAroundPivot((1f - u) * 46f, c); GUI.color = new Color(0f, 0f, 0f, 0.35f * u); GUI.DrawTexture(new Rect(c.x - size / 2f + 2f, c.y - size / 2f + 2f, size, size), corners); GUI.color = new Color(1f, 0.85f, 0.38f, 0.35f + 0.6f * u); GUI.DrawTexture(new Rect(c.x - size / 2f, c.y - size / 2f, size, size), corners); GUI.matrix = keep;
+                LuminarUi.Turn((1f - u) * 46f, c); GUI.color = new Color(0f, 0f, 0f, 0.35f * u); GUI.DrawTexture(new Rect(c.x - size / 2f + 2f, c.y - size / 2f + 2f, size, size), corners); GUI.color = new Color(1f, 0.85f, 0.38f, 0.35f + 0.6f * u); GUI.DrawTexture(new Rect(c.x - size / 2f, c.y - size / 2f, size, size), corners); GUI.matrix = keep;
             }
         }
-        for (int i = 0; i < 2; i++) if (warn[i] > 0f) { float s = Screen.height * 0.11f, y = Screen.height * 0.46f; GUI.color = red[i] ? new Color(1f, 0.29f, 0.19f, warn[i]) : new Color(1f, 0.85f, 0.38f, warn[i]); var r = new Rect(i == 0 ? s * 0.25f : Screen.width - s * 1.25f, y, s, s); if (i == 0) GUIUtility.RotateAroundPivot(180f, r.center); GUI.DrawTexture(r, edge); GUI.matrix = keep; }
+        for (int i = 0; i < 2; i++) if (warn[i] > 0f) { float s = Screen.height * 0.11f, y = Screen.height * 0.46f; GUI.color = red[i] ? new Color(1f, 0.29f, 0.19f, warn[i]) : new Color(1f, 0.85f, 0.38f, warn[i]); var r = new Rect(i == 0 ? s * 0.25f : Screen.width - s * 1.25f, y, s, s); if (i == 0) LuminarUi.Turn(180f, r.center); GUI.DrawTexture(r, edge); GUI.matrix = keep; }
         GUI.color = col;
     }
 }

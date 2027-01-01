@@ -140,7 +140,7 @@ public sealed class LuminarQuestGuide : MonoBehaviour
             Vector3 v = target.Value - me; v.y = 0f; far = v.magnitude; float off = Mathf.DeltaAngle(facing, Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg), t = Mathf.Clamp(off / Span, -1f, 1f); float x = cx + t * half;
             if (far < 1.5f) { x = cx; off = 0f; }
             if (Mathf.Abs(off) <= Span) { Fill(new Rect(x - 18f, y - 4f, 36f, 36f), glow, Gold, a * 0.45f); Fill(new Rect(x - 11f, y + 3f, 22f, 22f), diamond, Gold, a); }
-            else { var m = GUI.matrix; float side = Mathf.Sign(off); GUIUtility.RotateAroundPivot(side * 90f, new Vector2(cx + side * (half + 14f), y + 14f)); Fill(new Rect(cx + side * (half + 14f) - 11f, y + 3f, 22f, 22f), chevron, Gold, a); GUI.matrix = m; }   // it's behind him: turn this way
+            else { var m = GUI.matrix; float side = Mathf.Sign(off); LuminarUi.Turn(side * 90f, new Vector2(cx + side * (half + 14f), y + 14f)); Fill(new Rect(cx + side * (half + 14f) - 11f, y + 3f, 22f, 22f), chevron, Gold, a); GUI.matrix = m; }   // it's behind him: turn this way
         }
         Write(new Rect(cx - 420f, y + 27f, 840f, 34f), line + (target != null && far > 3f ? $"   <color=#F5C75C>{Far(far)}</color>" : barred ? "   <color=#C9B98F>(find the compass, or Tab: map)</color>" : ""), mid, a);
         // over the place itself

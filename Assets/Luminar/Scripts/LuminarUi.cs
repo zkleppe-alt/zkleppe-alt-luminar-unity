@@ -9,6 +9,8 @@ using UnityEngine.InputSystem;
 // A screen that has its own way with the pad says "using var quiet = GUI.Quiet();" before it draws its buttons.
 public static class LuminarUi
 {
+    // turn what's drawn next about a place on the page. (Unity's own RotateAroundPivot takes the place in the screen's dots, so on a page drawn to another size, as ours are, things flew off round the wrong one)
+    public static void Turn(float degrees, Vector2 at) { var keep = UnityEngine.GUI.matrix; UnityEngine.GUI.matrix = Matrix4x4.identity; GUIUtility.RotateAroundPivot(degrees, at); UnityEngine.GUI.matrix = keep * UnityEngine.GUI.matrix; }
     // ---------- as Unity's own ----------
     public static Matrix4x4 matrix { get => UnityEngine.GUI.matrix; set => UnityEngine.GUI.matrix = value; }
     public static Color color { get => UnityEngine.GUI.color; set => UnityEngine.GUI.color = value; }

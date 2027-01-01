@@ -32,7 +32,7 @@ public sealed class LuminarWeather : MonoBehaviour
     const int N = 420; Vector3[] at, line; Mesh drops; MeshRenderer pour; Material wet;
     void Pour(float dt, float a, float dir)
     {
-        bool on = a > 0.5f; if (!on) { if (pour != null) pour.enabled = false; return; } var cam = Camera.main; if (cam == null) return;
+        bool on = a > 0.5f && !LuminarShip.Below; if (!on) { if (pour != null) pour.enabled = false; return; } var cam = Camera.main; if (cam == null) return;
         if (drops == null)
         {
             at = new Vector3[N]; line = new Vector3[N * 2]; var ix = new int[N * 2]; for (int i = 0; i < N; i++) at[i] = new Vector3(Random.value * 44f - 22f, Random.value * 20f, Random.value * 44f - 22f); for (int i = 0; i < N * 2; i++) ix[i] = i; drops = new Mesh { name = "Rain" }; drops.MarkDynamic(); drops.vertices = line; drops.SetIndices(ix, MeshTopology.Lines, 0); drops.bounds = new Bounds(Vector3.zero, Vector3.one * 1e5f);

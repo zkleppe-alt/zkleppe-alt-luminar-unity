@@ -3,12 +3,13 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using S = LuminarSail;
+using D9 = LuminarDeep;
 using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // Your ship. She lies at Saltmere's Long Pier; go aboard, take the wheel, and sail the southern sea and its isles (Zak's sailing game on the phone, brought into the realm: the same ship, the same sea, the same
 // places). At the wheel: A and D (or the stick) steer, W and S make and take in sail. E brings her alongside a pier, or drops the anchor and rows you ashore; Q leaves the wheel to walk about her deck while she lies
 // at anchor; F (X) fishes over her side when she's slow
-// (LuminarShip.Fishing); M opens the chart. What she's made of, and the shipwright who changes it: LuminarShip.Yard. Where she lies is saved.
+// (LuminarShip.Fishing); R (A) over the blue mark on the chart dives (LuminarShip.Dive); M opens the chart. What she's made of, and the shipwright who changes it: LuminarShip.Yard. Where she lies is saved.
 [DefaultExecutionOrder(-10)]
 public sealed partial class LuminarShip : MonoBehaviour
 {
@@ -18,9 +19,9 @@ public sealed partial class LuminarShip : MonoBehaviour
     public Transform hull, wheel, flag, helmSpot, eyes, dinghy; public MeshFilter flagCloth; public Canvas9[] sails; public Berth[] berths; public Place[] places; public GameObject board, takeWheel, stepOff; public GameObject[] calls; public Material wakeMat; public float mastTop = 9.9f;
 
     public static LuminarShip Aboard { get; private set; }   // the ship he's on, if he is
-    public static bool HandsFull => Aboard != null && (Aboard.he == Where.Helm || Aboard.he == Where.Fish);   // his hands are on the wheel, or the rod: no sword in them
+    public static bool HandsFull => Aboard != null && (Aboard.he == Where.Helm || Aboard.he == Where.Fish || Aboard.he == Where.Dive);   // his hands are on the wheel, or the rod: no sword in them
     public float Speed => Mathf.Abs(boat.v); public float Knots => boat.Knots;
-    enum Where { Off, Helm, Deck, Fish } Where he = Where.Off; readonly S.Boat boat = new S.Boat(); LuminarKnight knight; LuminarInteractor actor; CharacterController motor; LuminarRig rig; LuminarOrbit orbit; bool busy, leaving, chart, sits; float back0, high0; Transform eye0; LayerMask walls0; float idle, veil, veilTo, swing, steer, canvas, saveIn; bool swung; Berth nearBerth; Vector3 shore; bool shoreNear; static float Level => LuminarSea.Main != null ? LuminarSea.Main.level : 20f;
+    enum Where { Off, Helm, Deck, Fish, Dive } Where he = Where.Off; readonly S.Boat boat = new S.Boat(); LuminarKnight knight; LuminarInteractor actor; CharacterController motor; LuminarRig rig; LuminarOrbit orbit; bool busy, leaving, chart, sits; float back0, high0; Transform eye0; LayerMask walls0; float idle, veil, veilTo, swing, steer, canvas, saveIn; bool swung; Berth nearBerth; Vector3 shore; bool shoreNear; static float Level => LuminarSea.Main != null ? LuminarSea.Main.level : 20f;
     S.Sky Sky => LuminarSea.Main != null ? LuminarSea.Main.sky : still; readonly S.Sky still = new S.Sky();
 
     void Awake() { Settle9(); foreach (var s in sails) { s.cloth.sharedMesh = Cloth(); } if (flagCloth != null) flagCloth.sharedMesh = FlagMesh(); BuildWake(); Moor(0); if (dinghy != null) dinghy.gameObject.SetActive(false); }
@@ -36,7 +37,7 @@ public sealed partial class LuminarShip : MonoBehaviour
     void Restore()
     {
         told = null; Dress(); bool on = false; string at = null; foreach (var f in LuminarStory.Flags) { if (f == "ship:aboard") on = true; else if (f.StartsWith("ship:at=")) at = f.Substring(8); } if (at == null) { if (he == Where.Off) Moor(0); return; } var p = at.Split(';'); if (p.Length != 3 || !int.TryParse(p[0], out int x) || !int.TryParse(p[1], out int z) || !int.TryParse(p[2], out int y)) return;
-        if (he == Where.Helm || he == Where.Fish) Release(); he = Where.Off; if (Aboard == this) Aboard = null; Put(x / 10f, z / 10f, y); if (on) StartCoroutine(Resume());
+        if (he == Where.Helm || he == Where.Fish || he == Where.Dive) Release(); he = Where.Off; if (Aboard == this) Aboard = null; Put(x / 10f, z / 10f, y); if (on) StartCoroutine(Resume());
     }
     IEnumerator Resume() { yield return null; yield return null; var k = LuminarKnight.Main; bool home = ComingHome; ComingHome = false; if (k != null && home) { var c = k.GetComponent<CharacterController>(); if (c != null) c.enabled = false; k.transform.position = helmSpot.position; } if (k != null && (home || Far(k.transform.position) < 60f) && Take(k.GetComponent<LuminarInteractor>())) { AtWheel(); } }   // he saved at sea: back at the wheel
     float Far(Vector3 p) { Vector3 d = p - transform.position; d.y = 0f; return d.magnitude; }
@@ -59,7 +60,7 @@ public sealed partial class LuminarShip : MonoBehaviour
     }
     void Release()   // his own feet, and his own eyes, again
     {
-        if (he == Where.Fish) StopFishing(false); if (rig != null) { rig.after -= Hands; rig.carried = false; } if (orbit != null && eye0 != null) { orbit.target = eye0; orbit.distance = back0; orbit.pivotHeight = high0; eye0 = null; } chart = false; if (motor != null) motor.enabled = true; if (knight != null) knight.enabled = true; if (actor != null) actor.ExternalLock = false;
+        if (he == Where.Fish) StopFishing(false); if (he == Where.Dive) Surface(); if (rig != null) { rig.after -= Hands; rig.carried = false; } if (orbit != null && eye0 != null) { orbit.target = eye0; orbit.distance = back0; orbit.pivotHeight = high0; eye0 = null; } chart = false; if (motor != null) motor.enabled = true; if (knight != null) knight.enabled = true; if (actor != null) actor.ExternalLock = false;
     }
     IEnumerator Board(LuminarInteractor who)
     {
@@ -99,7 +100,7 @@ public sealed partial class LuminarShip : MonoBehaviour
         else if (he == Where.Fish) { for (float left = dt; left > 0f; left -= 0.034f) boat.Tick(Mathf.Min(left, 0.034f), 0f, 0f, Sky); }
         else boat.Rest(dt);
         Pose();   // (here, before the camera looks: left till later the view trailed her by a frame, and every uneven frame showed as a jolt)
-        FishTick(dt); Asked(); Buzz(dt); Gulls(dt); Drops(dt); Places(); Marks(); Turned(); if (he == Where.Deck) { Vector3 l = transform.InverseTransformPoint(knight.transform.position); if (Mathf.Abs(l.x) > 2.7f || Mathf.Abs(l.z) > LN + 1.8f || l.y < 0.2f) { he = Where.Off; Aboard = null; LuminarSmoothness.AtSea = 0f; Remember(); } }
+        FishTick(dt); DiveTick(dt); Asked(); Buzz(dt); Gulls(dt); Drops(dt); Places(); Marks(); Reef(); Turned(); if (he == Where.Deck) { Vector3 l = transform.InverseTransformPoint(knight.transform.position); if (Mathf.Abs(l.x) > 2.7f || Mathf.Abs(l.z) > LN + 1.8f || l.y < 0.2f) { he = Where.Off; Aboard = null; LuminarSmoothness.AtSea = 0f; Remember(); } }
         bool off = he == Where.Off && !busy && page == Page.Shut; var k = LuminarKnight.Main; Show(board, off); Show(takeWheel, he == Where.Deck && !busy); Show(stepOff, he == Where.Deck && !busy && Alongside(3f) != null); if (calls != null) for (int i = 0; i < calls.Length; i++) Show(calls[i], off && Far(berths[i].at) > 12f); if (dinghy != null && dinghy.gameObject.activeSelf && Far(dinghy.position) > 90f) dinghy.gameObject.SetActive(false);
         if (he != Where.Off && (saveIn -= dt) < 0f) { saveIn = 10f; Remember(); } sayT -= dt; bannerT -= dt;
     }
@@ -115,12 +116,12 @@ public sealed partial class LuminarShip : MonoBehaviour
         var m = Mouse.current; if (m != null && m.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; } if (k != null && k.escapeKey.wasPressedThisFrame) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
         bool looked = (m != null && m.delta.ReadValue().sqrMagnitude > 4f) || (g != null && g.rightStick.ReadValue().sqrMagnitude > 0.05f); idle = looked ? 0f : idle + dt; if (orbit != null && idle > 2.5f && Speed > 1f) orbit.Drift(Yaw, 1f - Mathf.Exp(-dt * 0.9f), 13f, 1f - Mathf.Exp(-dt * 0.5f));
         nearBerth = Alongside(55f); if (Speed > 6f) { shoreNear = false; bearing = 0; landBest = 64f; } else LookAshore();
-        bool e = (k != null && k.eKey.wasPressedThisFrame) || (g != null && g.buttonNorth.wasPressedThisFrame), q = (k != null && k.qKey.wasPressedThisFrame) || (g != null && g.buttonEast.wasPressedThisFrame); if ((k != null && k.fKey.wasPressedThisFrame) || (g != null && g.buttonWest.wasPressedThisFrame)) { Fish(); return; } if (atBreak != null && ((k != null && k.rKey.wasPressedThisFrame) || (g != null && g.buttonSouth.wasPressedThisFrame))) { Paddle(); return; } Weather9(k); if (leaving && (canvas > 0f || e)) leaving = false;
+        bool e = (k != null && k.eKey.wasPressedThisFrame) || (g != null && g.buttonNorth.wasPressedThisFrame), q = (k != null && k.qKey.wasPressedThisFrame) || (g != null && g.buttonEast.wasPressedThisFrame); if ((k != null && k.fKey.wasPressedThisFrame) || (g != null && g.buttonWest.wasPressedThisFrame)) { Fish(); return; } if (atBreak != null && ((k != null && k.rKey.wasPressedThisFrame) || (g != null && g.buttonSouth.wasPressedThisFrame))) { Paddle(); return; } if (overReef && ((k != null && k.rKey.wasPressedThisFrame) || (g != null && g.buttonSouth.wasPressedThisFrame))) { Plunge(); return; } Weather9(k); if (leaving && (canvas > 0f || e)) leaving = false;
         if (e) { if (nearBerth != null) { if (Speed < 5f) StartCoroutine(StepOff(nearBerth.land)); else Say("Slow her down first. S takes in sail."); } else if (shoreNear) { if (Speed < 5f) StartCoroutine(RowAshore()); else Say("Slow her down first. S takes in sail."); } } else if (q) { leaving = true; Say("Down goes the anchor."); LuminarHuntSound.Play("earth", 0.4f); }
     }
     // (in the test world only: B brings the next weather, so that a storm needn't be waited for)
     void Weather9(Keyboard k) { if (k == null || !k.bKey.wasPressedThisFrame || LuminarVillageClock.Main == null || !LuminarVillageClock.Main.testKeys) return; Sky.Turn(Sky.Kind + 1); Say("(Testing) " + Sky.Name + ". Give it half a minute to come on."); }
-    int weather = -1; void Turned() { int k = Sky.Kind; if (weather >= 0 && k != weather && he != Where.Off) { if (k == S.Sky.Mist) Say("A mist is coming down on the water."); else if (k == S.Sky.Storm) Say("The sky blackens to windward. Here comes a blow."); else if (weather == S.Sky.Storm) Say("The worst of it has gone by."); else if (weather == S.Sky.Mist) Say("The mist is lifting."); } weather = k; }
+    int weather = -1; void Turned() { int k = Sky.Kind; if (weather >= 0 && k != weather && he != Where.Off && he != Where.Dive) { if (k == S.Sky.Mist) Say("A mist is coming down on the water."); else if (k == S.Sky.Storm) Say("The sky blackens to windward. Here comes a blow."); else if (weather == S.Sky.Storm) Say("The worst of it has gone by."); else if (weather == S.Sky.Mist) Say("The mist is lifting."); } weather = k; }
     void Places()
     {
         if (he == Where.Off || places == null) return; Vector3 p = transform.position; foreach (var q in places) { Vector3 d = q.at - p; d.y = 0f; float far = q.r * 1.25f + 70f; if (d.sqrMagnitude > far * far || LuminarStory.Flags.Contains("sea:seen:" + q.id)) continue; LuminarStory.Flags.Add("sea:seen:" + q.id); Banner(q.name, q.line, q.verse, q.where); LuminarSounds.Play("levelUp", 0.5f); string word = ""; foreach (var w in LuminarShipParts.Words) if (w.place == q.id) { bLine += $"   {w.greek}, {w.said}: {w.means}"; word = $" A word to keep: {w.greek}, {w.said}, {w.means}."; } LuminarJournal.Write("sea:" + q.id, "The southern sea", q.name + ". " + q.line + word); return; }
@@ -131,7 +132,7 @@ public sealed partial class LuminarShip : MonoBehaviour
     float even = -1f, owing;
     float Even(float dt) { if (even < 0f || Mathf.Abs(owing) > 0.25f) { even = dt; owing = 0f; } even += (dt - even) * 0.12f; owing += dt - even; float back = owing * 0.08f; owing -= back; return Mathf.Max(0.001f, even + back); }
 
-    void LateUpdate() { Rig(Time.deltaTime); Wake(Time.deltaTime); if (he == Where.Helm || he == Where.Fish) Stand(); StringOut(); }
+    void LateUpdate() { Rig(Time.deltaTime); Wake(Time.deltaTime); if (he == Where.Helm || he == Where.Fish || he == Where.Dive) Stand(); StringOut(); }
     void Pose()
     {
         transform.SetPositionAndRotation(new Vector3(boat.x, Level + boat.y, -boat.z), Quaternion.Euler(-boat.pitch * Mathf.Rad2Deg, Yaw, (boat.heel - boat.roll) * Mathf.Rad2Deg)); if (eyes != null) { eyes.position = new Vector3(boat.x, Level + boat.y * 0.4f + 3.9f, -boat.z) + Quaternion.Euler(0, Yaw, 0) * Vector3.forward * 1.5f; eyes.rotation = Quaternion.Euler(0, Yaw, 0); }
@@ -213,24 +214,24 @@ public sealed partial class LuminarShip : MonoBehaviour
     void Styles() { if (big != null) return; big = new GUIStyle(GUI.skin.label) { fontSize = 52, alignment = TextAnchor.MiddleCenter }; mid = new GUIStyle(big) { fontSize = 27, wordWrap = true }; small = new GUIStyle(big) { fontSize = 22, wordWrap = true }; left = new GUIStyle(small) { alignment = TextAnchor.MiddleLeft }; foreach (var s in new[] { big, mid, small, left }) s.normal.textColor = Color.white; dot = Texture2D.whiteTexture; }
     void Words(Rect r, string s, GUIStyle st, Color c) { var keep = st.normal.textColor; st.normal.textColor = new Color(0.03f, 0.10f, 0.16f, c.a * 0.85f); GUI.Label(new Rect(r.x + 2, r.y + 2, r.width, r.height), s, st); st.normal.textColor = c; GUI.Label(r, s, st); st.normal.textColor = keep; }
     void Fill(Rect r, Color c) { var k = GUI.color; GUI.color = c; GUI.DrawTexture(r, dot); GUI.color = k; }
-    void Arrow(Vector2 at, float degrees, float size, Color c) { var k = GUI.matrix; GUIUtility.RotateAroundPivot(degrees, at); Fill(new Rect(at.x - 2, at.y - size * 0.35f, 4, size * 0.85f), c); var k2 = GUI.matrix; foreach (float s in new[] { -1f, 1f }) { GUI.matrix = k2; Vector2 tip = new Vector2(at.x, at.y - size * 0.5f); GUIUtility.RotateAroundPivot(s * 32f, tip); Fill(new Rect(tip.x - 2, tip.y, 4, size * 0.42f), c); } GUI.matrix = k; }
+    void Arrow(Vector2 at, float degrees, float size, Color c) { var k = GUI.matrix; LuminarUi.Turn(degrees, at); Fill(new Rect(at.x - 2, at.y - size * 0.35f, 4, size * 0.85f), c); var k2 = GUI.matrix; foreach (float s in new[] { -1f, 1f }) { GUI.matrix = k2; Vector2 tip = new Vector2(at.x, at.y - size * 0.5f); LuminarUi.Turn(s * 32f, tip); Fill(new Rect(tip.x - 2, tip.y, 4, size * 0.42f), c); } GUI.matrix = k; }
     void OnGUI()
     {
         if (LuminarMenu.IsOpen) return; if (he == Where.Off && veil <= 0f && bannerT <= 0f && page == Page.Shut && sayT <= 0f) return; Styles(); var keep = GUI.matrix; float sc = Screen.height / 1080f, W = Screen.width / sc; GUI.matrix = Matrix4x4.Scale(new Vector3(sc, sc, 1f)); Color cream = new Color(1f, 0.97f, 0.88f), gold = new Color(1f, 0.87f, 0.5f);
-        if (page != Page.Shut && page != Page.Build && !busy) YardPage(W); if (he == Where.Fish && !busy) FishPage(W, cream);
+        if (page != Page.Shut && page != Page.Build && !busy) YardPage(W); if (he == Where.Fish && !busy) FishPage(W, cream); if (he == Where.Dive) DivePage(W, cream);
         if (he == Where.Helm && chart) Chart(W, cream); else if (he == Where.Helm && !busy && !asking)
         {
             // the glass: how fast, how much sail, and which way the wind blows on her (up is ahead)
             Vector2 c = new Vector2(W - 130, 930); Fill(new Rect(c.x - 92, c.y - 92, 184, 184), new Color(0.05f, 0.16f, 0.24f, 0.55f)); Arrow(c, -S.Wrap(Sky.dir - boat.yaw) * Mathf.Rad2Deg, 96f, new Color(0.62f, 0.87f, 1f)); Words(new Rect(c.x - 92, c.y - 90, 184, 26), Sky.Name, small, cream); Words(new Rect(c.x - 92, c.y + 60, 184, 30), $"{Mathf.RoundToInt(boat.Knots)} knots", small, cream); Fill(new Rect(c.x - 112, c.y - 92, 12, 184), new Color(0.05f, 0.16f, 0.24f, 0.55f)); Fill(new Rect(c.x - 112, c.y + 92 - 184 * boat.sail, 12, 184 * boat.sail), new Color(1f, 0.97f, 0.88f, 0.9f));
-            string can = atBreak != null ? "R / A Paddle out and surf   ·   " : ""; can += nearBerth != null ? $"E / Y Tie up at {nearBerth.name}   ·   " : shoreNear ? "E / Y Anchor, and row ashore   ·   " : ""; Words(new Rect(0, 1018, W, 34), (boat.anchor && !leaving ? "W makes sail   ·   " : "W S sail   ·   A D steer   ·   ") + can + "F / X fish   ·   Q / B leave the wheel   ·   M / D-pad up chart", small, cream); if (boat.Gusting) { Vector3 d = boat.GustAt - transform.position; float b = Mathf.DeltaAngle(Yaw, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg); if (Mathf.Abs(b) < 90f) Words(new Rect(0, 980, W, 30), b < -14f ? "A gust on the water, off to the left" : b > 14f ? "A gust on the water, off to the right" : "A gust on the water, dead ahead", small, new Color(0.7f, 0.9f, 1f)); } else { var birds = Birds(); if (birds != null) Words(new Rect(0, 980, W, 30), birds, small, new Color(0.7f, 0.9f, 1f)); }
+            string can = atBreak != null ? "R / A Paddle out and surf   ·   " : overReef ? "R / A Dive   ·   " : ""; can += nearBerth != null ? $"E / Y Tie up at {nearBerth.name}   ·   " : shoreNear ? "E / Y Anchor, and row ashore   ·   " : ""; Words(new Rect(0, 1018, W, 34), (boat.anchor && !leaving ? "W makes sail   ·   " : "W S sail   ·   A D steer   ·   ") + can + "F / X fish   ·   Q / B leave the wheel   ·   M / D-pad up chart", small, cream); if (boat.Gusting) { Vector3 d = boat.GustAt - transform.position; float b = Mathf.DeltaAngle(Yaw, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg); if (Mathf.Abs(b) < 90f) Words(new Rect(0, 980, W, 30), b < -14f ? "A gust on the water, off to the left" : b > 14f ? "A gust on the water, off to the right" : "A gust on the water, dead ahead", small, new Color(0.7f, 0.9f, 1f)); } else { var birds = Birds(); if (birds != null) Words(new Rect(0, 980, W, 30), birds, small, new Color(0.7f, 0.9f, 1f)); }
         }
         if (bannerT > 0f) { float a = Mathf.Clamp01(bannerT); Words(new Rect(0, 170, W, 70), bTitle, big, new Color(gold.r, gold.g, gold.b, a)); Words(new Rect(W / 2 - 560, 240, 1120, 60), bLine, mid, new Color(1, 1, 1, a)); if (bVerse != "") Words(new Rect(W / 2 - 520, 304, 1040, 90), bVerse, small, new Color(1f, 0.9f, 0.68f, a)); }
-        if (sayT > 0f && (he != Where.Off || page == Page.Build || shutAt > 0)) Words(new Rect(0, 900, W, 40), say, mid, new Color(1f, 1f, 1f, Mathf.Clamp01(sayT))); if (veil > 0f) Fill(new Rect(0, 0, W, 1080), new Color(0.05f, 0.14f, 0.20f, veil)); GUI.matrix = keep;
+        if (sayT > 0f && (he != Where.Off || page == Page.Build || shutAt > 0)) Words(he == Where.Dive ? new Rect(W / 2 - 600, 888, 1200, 74) : new Rect(0, 900, W, 40), say, mid, new Color(1f, 1f, 1f, Mathf.Clamp01(sayT))); if (veil > 0f) Fill(new Rect(0, 0, W, 1080), new Color(0.05f, 0.14f, 0.20f, veil)); GUI.matrix = keep;
     }
     void Chart(float W, Color cream)
     {
         if (chartPic == null) chartPic = Resources.Load<Texture2D>("Sail/chart"); const float z = 940f; var r = new Rect(W / 2 - z / 2, 66, z, z); Fill(new Rect(r.x - 14, r.y - 14, z + 28, z + 28), new Color(0.42f, 0.28f, 0.14f)); if (chartPic != null) GUI.DrawTexture(r, chartPic); Vector2 P(float X, float Z) => new Vector2(r.x + (X - S.West) / 4000f * z, r.y + (1f - (Z - S.South) / 4000f) * z); Color ink = new Color(0.24f, 0.15f, 0.08f); void Name(Vector2 p, string s, Color c) { var k = small.normal.textColor; small.normal.textColor = c; GUI.Label(new Rect(p.x - 150, p.y, 300, 30), s, small); small.normal.textColor = k; }
-        foreach (var q in places) { bool seen = LuminarStory.Flags.Contains("sea:seen:" + q.id); Vector2 p = P(q.at.x, q.at.z); Name(new Vector2(p.x, p.y + q.r / 4000f * z + 2f), seen ? q.name : "?", ink); } foreach (var b in S.Breaks) { Vector2 p = P(b.mx, -b.mz); Fill(new Rect(p.x - 6, p.y - 6, 12, 12), new Color(0.90f, 0.50f, 0.16f)); Name(new Vector2(p.x, p.y + 6f), LuminarStory.Flags.Contains("sea:seen:" + b.id) ? b.name : "?", ink); } foreach (var b in berths) { Vector2 p = P(b.at.x, b.at.z); Fill(new Rect(p.x - 5, p.y - 5, 10, 10), new Color(0.72f, 0.20f, 0.16f)); if (b.name == "Saltmere") Name(new Vector2(p.x, p.y - 34), b.name, ink); }
+        foreach (var q in places) { bool seen = LuminarStory.Flags.Contains("sea:seen:" + q.id); Vector2 p = P(q.at.x, q.at.z); Name(new Vector2(p.x, p.y + q.r / 4000f * z + 2f), seen ? q.name : "?", ink); } foreach (var b in S.Breaks) { Vector2 p = P(b.mx, -b.mz); Fill(new Rect(p.x - 6, p.y - 6, 12, 12), new Color(0.90f, 0.50f, 0.16f)); Name(new Vector2(p.x, p.y + 6f), LuminarStory.Flags.Contains("sea:seen:" + b.id) ? b.name : "?", ink); } { Vector2 p = P(D9.MarkX, -D9.MarkZ); Fill(new Rect(p.x - 6, p.y - 6, 12, 12), new Color(0.16f, 0.50f, 0.72f)); Name(new Vector2(p.x, p.y + 6f), LuminarStory.Flags.Contains("sea:seen:coral") ? "The Coral Gardens" : "?", ink); } foreach (var b in berths) { Vector2 p = P(b.at.x, b.at.z); Fill(new Rect(p.x - 5, p.y - 5, 10, 10), new Color(0.72f, 0.20f, 0.16f)); if (b.name == "Saltmere") Name(new Vector2(p.x, p.y - 34), b.name, ink); }
         Vector2 me = P(transform.position.x, transform.position.z); Arrow(me, Yaw, 34f, new Color(0.62f, 0.12f, 0.10f)); Words(new Rect(0, 1030, W, 34), "M / D-pad up: back to the wheel", small, cream);
     }
 }
