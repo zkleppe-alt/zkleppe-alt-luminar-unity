@@ -1860,3 +1860,9 @@ Build menus 8 and 3 again (the other dungeons get the door camera without it). R
 - Seats and beds (`AddSeats`) are found by the piece, not its renderer: once a house was painted none could be used.
 - The menu's Map (`LuminarMenu.Map`, `Resources/Map`): pictures drawn from the land by `Tools/world/map_pictures.py`; run it again when the land or a town's plan changes.
 - `Audit.cs.txt -story` plays chapter 1 above ground: every person and place the story asks for, on foot, and everything that answers E. The Ossuary's errands and the nave (gate, fight, trial, sword, way out) were played with stand-ins too. None of it has been run in Unity.
+
+## The named people, and what they carry (Jan 1 2027)
+- The artist's own General Aldric (and as he hangs in chains), Lady Elara, Princess Madison, King Karl, Squire Matthew, Tobias, Dame Elspeth, Eldan, Tirzah the forager, the bard, heralds, royal guards, captains, the marshal, librarians and tutors, the abbot and chaplains, Reuben and the peddlers: `NamedLook` in `LuminarSceneBuilder.Painted.cs` says who wears which, by name. Made by `Tools/art/folk.py` (names on the command line make only those again).
+- **Carried** (`LuminarCarried`, `Resources/Demons/staff|halberd|lute_painted.*`, from `Tools/art/foes/props.py`): Eldan's staff and the royal guards' halberd stand in the hand (`LuminarPike`); the bard holds his lute and strums it while he plays.
+- `Tools/art/foes/solid.py` makes a solid of anything drawn from before, the side and behind: cut from a block along the outlines, or for a wing or a cape hung as a thin sheet, and the pictures laid on.
+- Worlds need building again to show them (`LuminarNear.Newest` 24).

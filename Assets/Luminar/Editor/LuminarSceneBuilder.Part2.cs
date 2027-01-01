@@ -254,7 +254,7 @@ public static partial class LuminarSceneBuilder
         var root = new GameObject(name);
         root.transform.position = at;
         LuminarRig rig = BuildFolk(root.transform, name, look ?? "peasant", scale, look == null && m != null ? m.color : (Color?)null);
-        if (WearBody(root, rig, look ?? "peasant", name, scale) && look == "soldier" && !LuminOf(" " + (name ?? "").ToLowerInvariant() + " ", out _)) ArmGuard(root, rig);   // the new body over the rig (stays boxes without Art/People/people.bytes)
+        if (WearBody(root, rig, look ?? "peasant", name, scale) && !LuminOf(Spoken(name), out _)) { if (NamedLook(Spoken(name), out string known)) { Unarm(rig); Equip(root, rig, known); } else if (look == "soldier") ArmGuard(root, rig); } else if (LuminOf(Spoken(name), out _)) Unarm(rig);   // the new body over the rig (stays boxes without Art/People/people.bytes)
         if (name == "Sir Joshua") { var suit = root.AddComponent<LuminarSuit>(); suit.key = "joshua"; suit.own = true; }   // the artist's own painting of him (Zak: his friend; six foot three, brown hair, a full beard)
         float h = LuminarScale.KnightHeight * scale, r = LuminarScale.ActorRadius * scale;
         var col = root.AddComponent<CapsuleCollider>();

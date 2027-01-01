@@ -2150,6 +2150,7 @@ public static partial class LuminarSceneBuilder
     // on the hooded stranger outside Tobias's door, and on the sage in his glade.
     static void EldanDress(Transform who)
     {
+        if (who.Find("Eldan's staff") != null) return;   // (he's as the artist painted him, his staff in his hand: LuminarSceneBuilder.Painted)
         Material green = Matte("Eldan Robe", new Color(0.16f, 0.32f, 0.18f)), beard = Matte("Eldan Beard", new Color(0.93f, 0.92f, 0.88f)), wood = Matte("Eldan Staff", new Color(0.36f, 0.24f, 0.14f));
         GameObject Part(PrimitiveType k, string n, Vector3 at, Vector3 size, Material m, Vector3 rot = default)
         {

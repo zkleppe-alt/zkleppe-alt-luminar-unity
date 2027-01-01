@@ -167,12 +167,12 @@ public static partial class LuminarSceneBuilder
 
         // ----- Sir Aldric: chained fifteen years at the foot of the throne; freed when Abaddon falls -----
         var chained = new GameObject("Sir Aldric (in chains, at the throne's foot)"); chained.transform.SetParent(cata, false);
-        GameObject aldC = Npc("Sir Aldric", new Vector3(3.2f, 0.6f, AZ1 - 1.6f), null, 1f, "soldier");
+        GameObject aldC = Npc("Sir Aldric in chains", new Vector3(3.2f, 0.6f, AZ1 - 1.6f), null, 1f, "soldier");
         aldC.transform.SetParent(chained.transform, true); aldC.transform.rotation = Quaternion.Euler(0, 200f, 0);
         aldC.GetComponent<LuminarRig>().pose = LuminarRig.Pose.SitGround;
         { var ch = Solid("Chain to the Throne", chained.transform, new Vector3(2.0f, 0.9f, AZ1 - 1.4f), new Vector3(2.4f, 0.08f, 0.08f), Quaternion.Euler(0, 10, 0), cIron); Object.DestroyImmediate(ch.GetComponent<Collider>()); }
         var freed = new GameObject("Sir Aldric (free)"); freed.transform.SetParent(cata, false);
-        GameObject ald = Npc("Sir Aldric", new Vector3(0, 0.05f, AZ1 - 6f), null, 1f, "soldier");
+        GameObject ald = Npc("Sir Aldric out of his chains", new Vector3(0, 0.05f, AZ1 - 6f), null, 1f, "soldier");
         ald.transform.SetParent(freed.transform, true); ald.transform.rotation = Quaternion.Euler(0, 180f, 0);
         var shaft = new GameObject("The Shaft of Light (when he falls)"); shaft.transform.SetParent(cata, false);
         { var l = shaft.AddComponent<Light>(); shaft.transform.position = new Vector3(0, 18f, (AZ0 + AZ1) / 2); shaft.transform.rotation = Quaternion.Euler(90, 0, 0);

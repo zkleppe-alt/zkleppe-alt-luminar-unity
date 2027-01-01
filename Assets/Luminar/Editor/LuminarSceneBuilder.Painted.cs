@@ -64,12 +64,13 @@ public static partial class LuminarSceneBuilder
     }
 
     // Which of them a villager is, by what the village file says he is and what he's called; null for those who keep a look of their own
-    // (the knights, the Homestead's household, Eldan). dye: 0 is as the artist painted him; -1 leaves it to chance.
+    // (the knights, the Homestead's children and hands). dye: 0 is as the artist painted him; -1 leaves it to chance.
     static string PaintedLook(string look, string name, out int dye)
     {
         dye = -1; string n = " " + (name ?? "").ToLowerInvariant().Replace('-', ' ').Replace('’', '\'').Replace(",", "") + " "; bool woman = IsWoman(look, name);
         bool Any(params string[] words) { foreach (string w in words) if (n.Contains(" " + w)) return true; return false; }
-        if (look == "knight" || look == "kin" || kinNow || Any("eldan", "green hooded", "sir joshua")) return null;
+        if (NamedLook(n, out string named)) { dye = 0; return named; }
+        if (look == "knight" || look == "kin" || kinNow || Any("sir joshua")) return null;
         if (LuminOf(n, out string lumin)) { dye = 0; return "lumin-" + lumin; }
         if (look == "child") return woman ? "girl" : "boy";
         if (Any("brother ", "monk ", "abbot ") || look == "brother" || look == "monk") { if (woman) return "old-woman"; if (look == "elder" || Any("abbot ")) dye = 1; return "brother"; }
@@ -82,6 +83,16 @@ public static partial class LuminarSceneBuilder
         return "working-man";
     }
 
+    // the people with a face of their own (batches 6 and 10, Jan 1 2027), wherever they're met: at home, at court, on the road. Another Tirzah or Karl's father stays a villager
+    static bool NamedLook(string n, out string who)
+    {
+        bool Is(params string[] starts) { foreach (string w in starts) if (n.StartsWith(" " + w + " ", System.StringComparison.Ordinal)) return true; return false; } bool Has(string w) => n.Contains(" " + w + " ");
+        who = Is("sir aldric", "general aldric") ? (Has("chains") ? "aldric-worn" : "aldric") : Is("lady elara", "elara") ? "elara" : Is("princess madison") ? "madison" : Is("king karl") ? "karl" : Is("squire matthew") ? "matthew" : Is("tobias") ? "tobias" : Is("dame elspeth") ? "elspeth"
+            : Is("eldan the sage", "eldan") || Has("green hooded") ? "eldan" : Is("tirzah the forager") ? "tirzah" : Is("the bard") ? "bard" : Has("herald") ? "herald" : Has("royal guard") && !Has("retired") ? "royal-guard" : Has("captain") || Is("sergeant") ? "captain" : Is("godric") || Is("the marshal") ? "marshal"
+            : Is("the scribe", "the tutor") || Has("librarian") ? "librarian" : Is("the abbot", "the priest") || Has("chaplain") ? "priest" : Has("peddler") || Has("pedlar") || Is("reuben") ? "reuben" : null;
+        return who != null && PaintedFolk().ContainsKey(who);
+    }
+
     // the ten who kept the ten truths (batch 5; Zak: "the Lumins"): by title and name, so another Ruth or Caleb stays a villager. Each wears the order's armour with his own colour, and the cape of it
     static readonly string[] Lumins = { "aiden", "miriam", "caleb", "deborah", "josiah", "lydia", "gideon", "ruth", "samuel", "michael" };
     static bool LuminOf(string n, out string who) { foreach (string q in Lumins) foreach (string title in new[] { "general", "lumin" }) if (n.StartsWith(" " + title + " " + q + " ")) { who = q; return true; } who = null; return false; }
@@ -89,6 +100,18 @@ public static partial class LuminarSceneBuilder
     {
         mesh = null; mat = null; if (kinNow || !LuminOf(" " + (name ?? "").ToLowerInvariant() + " ", out string who) || !PaintedFolk().TryGetValue("cape-" + who, out var one)) return false; mesh = one.mesh;
         mat = Matte($"Painted cape {who}", Color.white); if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", one.dyes[0]); mat.mainTexture = one.dyes[0]; EditorUtility.SetDirty(mat); return true;
+    }
+
+    static string Spoken(string name) => " " + (name ?? "").ToLowerInvariant().Replace('-', ' ').Replace('’', '\'').Replace(",", "") + " ";
+    // what the people with faces of their own carry (batch 10): Eldan his staff, a royal guard his halberd, the bard his lute. Their helmets and hats are painted on them
+    static void Unarm(LuminarRig rig)   // the box figure's helmet and spear, off those whose own are painted on them
+    {
+        foreach (var t in rig.GetComponentsInChildren<Transform>(true)) if (t != null && (t.name == "Kettle Helm" || t.name == "Helm Brim" || t.name == "Spear")) Object.DestroyImmediate(t.gameObject);
+    }
+    static void Equip(GameObject man, LuminarRig rig, string who)
+    {
+        string what = who == "eldan" ? "staff" : who == "royal-guard" ? "halberd" : who == "bard" ? "lute" : null; if (what == null || man.GetComponent<LuminarBody>() == null) return; var g = new GameObject(what == "staff" ? "Eldan's staff" : what == "lute" ? "Lute" : "Halberd"); g.transform.SetParent(man.transform, false);
+        var c = g.AddComponent<LuminarCarried>(); c.what = what; if (what == "lute") { c.player = man.transform; g.transform.localPosition = new Vector3(0.06f, 1.06f, 0.225f); return; } float grip = what == "staff" ? 1.13f : 1.06f; g.transform.localPosition = new Vector3(0.37f, grip, 0.17f); var pike = man.AddComponent<LuminarPike>(); pike.spear = g.transform; pike.grip = grip;
     }
 
     // a guard's helmet goes with the head you see, and his spear into his hand (they were the box figure's)
@@ -125,7 +148,7 @@ public static partial class LuminarSceneBuilder
     static bool WearPainted(string look, string name, System.Random rnd, out string body, out Mesh mesh, out Material mat, out float scale)
     {
         body = null; mesh = null; mat = null; scale = 1f; string who = PaintedLook(look, name, out int dye); if (who == null || !PaintedFolk().TryGetValue(who, out var one)) return false;
-        body = one.body; mesh = one.mesh; int i = dye >= 0 ? Mathf.Min(dye, one.dyes.Count - 1) : rnd.Next(one.dyes.Count); if (look == "child") scale = 0.62f;
+        body = one.body; mesh = one.mesh; int i = dye >= 0 ? Mathf.Min(dye, one.dyes.Count - 1) : rnd.Next(one.dyes.Count); if (who == "matthew") scale = 0.93f; else if (look == "child") scale = 0.62f;
         mat = Matte($"Painted {who} {i + 1}", Color.white); if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", one.dyes[i]); mat.mainTexture = one.dyes[i]; EditorUtility.SetDirty(mat);
         return true;
     }
