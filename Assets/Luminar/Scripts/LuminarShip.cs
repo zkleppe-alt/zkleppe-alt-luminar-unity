@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using S = LuminarSail;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // Your ship. She lies at Saltmere's Long Pier; go aboard, take the wheel, and sail the southern sea and its isles (Zak's sailing game on the phone, brought into the realm: the same ship, the same sea, the same
 // places). At the wheel: A and D (or the stick) steer, W and S make and take in sail. E brings her alongside a pier, or drops the anchor and rows you ashore; Q leaves the wheel to walk about her deck while she lies

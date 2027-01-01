@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // When the knight's health is gone: he goes down, the light goes with him, a verse, and he gets up again (E, Y on a pad, or a click). Nothing he has found,
 // opened or been told is lost. Out in the realm he wakes whole at the nearest village; down in a dungeon or a nave, where he last rested in there or at the

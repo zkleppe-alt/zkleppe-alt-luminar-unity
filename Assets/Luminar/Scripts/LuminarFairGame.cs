@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // The fair games on market day (browser V309, no betting):
 //   Test of Strength: a meter rises and falls; strike (E / Y) past 92% and the bell rings.
@@ -106,13 +107,14 @@ public sealed class LuminarFairGame : MonoBehaviour
         End(who, won);
     }
 
+    static GUIStyle words; static GUIStyle Words() => words ?? (words = new GUIStyle(GUI.skin.label) { fontSize = 16, alignment = TextAnchor.MiddleCenter });
     void OnGUI()
     {
         if (!playing && line == "") return;
-        float w = 420, x = (Screen.width - w) / 2, y = Screen.height * 0.72f;
+        var keep = GUI.matrix; float k9 = Screen.height / 1080f * 1.5f, w = 420, x = (Screen.width / k9 - w) / 2, y = 720f * 0.72f; GUI.matrix = Matrix4x4.Scale(new Vector3(k9, k9, 1f));
         GUI.Box(new Rect(x - 10, y - 34, w + 20, 76), "");
-        GUI.Label(new Rect(x, y - 30, w, 24), line);
-        if (!playing) return;
+        GUI.Label(new Rect(x, y - 32, w, 28), line, Words());
+        if (!playing) { GUI.matrix = keep; return; }
         GUI.Box(new Rect(x, y, w, 22), "");
         if (kind == Kind.Strength)
         {
@@ -124,5 +126,6 @@ public sealed class LuminarFairGame : MonoBehaviour
             for (int k = 0; k < 5; k++) GUI.Box(new Rect(x + w * (0.1f + k * 0.2f) - 3, y, 6, 22), "");
             GUI.Box(new Rect(x + w * meter - 2, y - 4, 4, 30), "");
         }
+        GUI.matrix = keep;
     }
 }

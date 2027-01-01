@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // The arena's guardian: a chapel's Iron Wraith, as the phone's arena has it (Web/arena/boss.js). It is a LuminarClaw of the kind "wraith": the claw hands it
 // every frame and every blow, so arrows, companions, skills and the knight's fixed eye find it as they find any foe. What it looks like is LuminarWraithBody.

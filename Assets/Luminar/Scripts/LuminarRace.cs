@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using R = LuminarRaceRules;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // The King's Tourney: the steeplechase (the browser's race.js; the rules and their checking are in LuminarRaceRules), on
 // four courses, one scene: the Hearthvale Steeplechase, the Ironhold Moor Chase, the Dusthaven Sand Mile and Stormgate's
@@ -468,14 +469,14 @@ public sealed class LuminarRace : MonoBehaviour, ILuminarTalk
     {
         Rect p = new Rect(340, 80, 1240, 920);
         Fill(new Rect(0, 0, 1920, 1080), new Color(0, 0, 0, 0.45f)); Fill(p, new Color(0.08f, 0.07f, 0.06f, 0.97f)); Fill(new Rect(p.x, p.y, p.width, 4), new Color(0.86f, 0.68f, 0.30f));
-        GUI.Label(new Rect(p.x + 30, p.y + 16, 900, 44), $"The King's Tourney: {def.name}  <size=18><color=#9C9480>{def.feel}, {def.laps} laps, {def.jumps.Length} fences</color></size>", new GUIStyle(head) { richText = true });
+        GUI.Label(new Rect(p.x + 30, p.y + 16, 900, 44), $"The King's Tourney: {def.name}  <size=18><color=#CFC7B2>{def.feel}, {def.laps} laps, {def.jumps.Length} fences</color></size>", new GUIStyle(head) { richText = true });
         for (int i = 0; i < races.Length; i++)
         {
             bool open = i == 0 || LuminarStory.Flags.Contains($"race:won:{def.key}:0"), on = race == i;
             Rect r = new Rect(p.x + 30 + i * 600, p.y + 70, 580, 120);
             Fill(r, on ? new Color(0.24f, 0.21f, 0.16f) : new Color(0.16f, 0.14f, 0.12f)); if (on) Fill(new Rect(r.x, r.y, r.width, 4), new Color(0.86f, 0.68f, 0.30f));
             GUI.Label(new Rect(r.x + 16, r.y + 8, 540, 32), races[i].name + (LuminarStory.Flags.Contains($"race:won:{def.key}:{i}") ? "  ✓" : ""), head);
-            GUI.Label(new Rect(r.x + 16, r.y + 44, 540, 70), open ? races[i].says + $"  <color=#9C9480>Best: {Fmt(Best(i))}</color>" + (def.key == "stormgate" && !LuminarStory.Flags.Contains("barding:seraph") ? $"  <color=#DDAA4C>Record: {Fmt(Mathf.RoundToInt(R.RoyalParkPar * 100))}</color>" : "") : "<color=#8A8274>Win the Novice Plate first.</color>", label);
+            GUI.Label(new Rect(r.x + 16, r.y + 44, 540, 70), open ? races[i].says + $"  <color=#CFC7B2>Best: {Fmt(Best(i))}</color>" + (def.key == "stormgate" && !LuminarStory.Flags.Contains("barding:seraph") ? $"  <color=#DDAA4C>Record: {Fmt(Mathf.RoundToInt(R.RoyalParkPar * 100))}</color>" : "") : "<color=#B8AF9B>Win the Novice Plate first.</color>", label);
             GUI.enabled = open; if (GUI.Button(new Rect(r.x, r.y, r.width, r.height), GUIContent.none, GUIStyle.none)) race = i; GUI.enabled = true;
         }
         GUI.Label(new Rect(p.x + 30, p.y + 206, 600, 34), "Your mount", head);
@@ -486,14 +487,14 @@ public sealed class LuminarRace : MonoBehaviour, ILuminarTalk
             Rect r = new Rect(p.x + 30, p.y + 248 + i * 96, p.width - 60, 86);
             Fill(r, on ? new Color(0.24f, 0.21f, 0.16f) : new Color(0.16f, 0.14f, 0.12f));
             ColorUtility.TryParseHtmlString(m.coat, out Color c); Fill(new Rect(r.x, r.y, 8, r.height), c);
-            GUI.Label(new Rect(r.x + 24, r.y + 8, 400, 32), $"{m.name}  <size=17><color=#9C9480>{m.blurb}</color></size>", label);
+            GUI.Label(new Rect(r.x + 24, r.y + 8, 400, 32), $"{m.name}  <size=17><color=#CFC7B2>{m.blurb}</color></size>", label);
             Bar(new Rect(r.x + 460, r.y + 20, 180, 12), m.speed, new Color(0.88f, 0.69f, 0.25f), "speed");
             Bar(new Rect(r.x + 700, r.y + 20, 180, 12), m.stamina, new Color(0.37f, 0.83f, 0.42f), "breath");
             Bar(new Rect(r.x + 940, r.y + 20, 180, 12), m.jump, new Color(0.42f, 0.67f, 0.88f), "jumping");
             if (GUI.Button(r, GUIContent.none, GUIStyle.none)) pick = i;
         }
-        if (LuminarCompanion.Current == null || LuminarCompanion.FormNow < 2) GUI.Label(new Rect(p.x + 30, p.y + 248 + mounts.Count * 96, p.width - 60, 30), "<color=#9C9480>Your companion can carry you here once it reaches its final form.</color>", label);
-        GUI.Label(new Rect(p.x + 30, p.yMax - 160, p.width - 60, 80), "<color=#BFB29A>Steer: A / D or the stick picks your lane.  Urge: Space, left click or A, once a stride as the gold mark meets the beat.  Ease off to get your breath back; ride close behind a rival to draft.  Jump: Shift, right click or B, on the white line before each fence.</color>", label);
+        if (LuminarCompanion.Current == null || LuminarCompanion.FormNow < 2) GUI.Label(new Rect(p.x + 30, p.y + 248 + mounts.Count * 96, p.width - 60, 30), "<color=#CFC7B2>Your companion can carry you here once it reaches its final form.</color>", label);
+        GUI.Label(new Rect(p.x + 30, p.yMax - 160, p.width - 60, 80), "<color=#DDD2BA>Steer: A / D or the stick picks your lane.  Urge: Space, left click or A, once a stride as the gold mark meets the beat.  Ease off to get your breath back; ride close behind a rival to draft.  Jump: Shift, right click or B, on the white line before each fence.</color>", label);
         if (GUI.Button(new Rect(p.x + 30, p.yMax - 70, 300, 52), "Ride!", button)) Begin();
         if (GUI.Button(new Rect(p.xMax - 250, p.yMax - 70, 220, 52), "Not today", button)) ClosePick();
     }
@@ -544,6 +545,6 @@ public sealed class LuminarRace : MonoBehaviour, ILuminarTalk
             bool now = Mathf.Abs(e) <= me.mount.JumpWindow && me.air <= 0f;
             next = now ? $"<b><color=#BFF5C4>JUMP NOW!</color></b>  {nj.Value.kind.ToUpper()}" : $"Next fence: {nj.Value.kind.ToUpper()}, {Mathf.Max(0, Mathf.RoundToInt(to))} m to the line";
         }
-        GUI.Label(new Rect(460, 965, 1000, 30), (me.draft ? "DRAFTING  ·  " : "") + next + "   ·   <color=#9C9480>Space / click / A: urge   ·   Shift / right click / B: jump   ·   A / D: lane</color>", small);
+        GUI.Label(new Rect(460, 965, 1000, 30), (me.draft ? "DRAFTING  ·  " : "") + next + "   ·   <color=#CFC7B2>Space / click / A: urge   ·   Shift / right click / B: jump   ·   A / D: lane</color>", small);
     }
 }

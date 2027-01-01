@@ -1,4 +1,5 @@
 using UnityEngine;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // The bard by each inn's hearth (the browser's innlife.js requests): ask for one of the old hymns and he plays it twice
 // through on the band's voices (LuminarSynth), and the words come up at the bottom of the screen as the verse goes, the
@@ -69,7 +70,7 @@ public sealed class LuminarBard : MonoBehaviour
         Rect r = new Rect(260, 900, 1400, 60);
         GUI.Label(new Rect(r.x + 2, r.y + 2, r.width, r.height), verse[line], sh);
         GUI.Label(r, verse[line], words);
-        GUI.Label(new Rect(260, 860, 1400, 40), $"<size=20><color=#BFB29A>♪ {now.song.name}{(second ? ", the second verse" : "")}</color></size>", words);
+        GUI.Label(new Rect(260, 860, 1400, 40), $"<size=20><color=#DDD2BA>♪ {now.song.name}{(second ? ", the second verse" : "")}</color></size>", words);
         GUI.matrix = keep;
     }
 }

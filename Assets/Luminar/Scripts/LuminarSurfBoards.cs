@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // The boards: shapes, how each rides, colours and designs. The same numbers as Web/surf/boards.js (keep the two in step).
 // A design is a formula over the deck in metres (x across, z toward the nose), so it's never stretched. What he's chosen is
@@ -190,6 +191,7 @@ public sealed class LuminarBoardShack : MonoBehaviour
         designs = new Texture2D[LuminarSurfBoards.Designs.Length]; for (int i = 0; i < designs.Length; i++) designs[i] = LuminarSurfBoards.Paint(new LuminarSurfBoards.Choice { shape = 3, a = c.a, b = c.b, design = i }, 48, 130, true);
     }
     static string Dots(float v, float lo, float hi) { int n = Mathf.Clamp(Mathf.RoundToInt(1f + 4f * (v - lo) / (hi - lo)), 1, 5); return "<color=#ffd75a>" + new string('■', n) + "</color><color=#3c5a70>" + new string('■', 5 - n) + "</color>"; }
+    void Update() { var g = UnityEngine.InputSystem.Gamepad.current; if (g != null && g.buttonEast.wasPressedThisFrame) Close(); }
     void OnGUI()
     {
         Refresh(); float k = Mathf.Min(Screen.width / 1920f, Screen.height / 1080f); GUI.matrix = Matrix4x4.TRS(new Vector3((Screen.width - 1920f * k) * 0.5f, (Screen.height - 1080f * k) * 0.5f, 0f), Quaternion.identity, new Vector3(k, k, 1f));
@@ -204,7 +206,7 @@ public sealed class LuminarBoardShack : MonoBehaviour
         for (int i = 0; i < designs.Length; i++)
         {
             bool open = LuminarSurfBoards.Open(i); var r = new Rect(600 + i % 10 * 112, 510, 102, 206); Ring(r, i == c.design); GUI.color = open ? Color.white : new Color(1f, 1f, 1f, 0.35f); GUI.DrawTexture(new Rect(r.x + 27, r.y + 6, 48, 130), designs[i]); GUI.color = Color.white;
-            GUI.Label(new Rect(r.x, r.y + 138, r.width, 68), open ? LuminarSurfBoards.Designs[i].name : "<color=#9fb6c8>" + LuminarSurfBoards.Designs[i].how + "</color>", tiny); if (open && GUI.Button(r, GUIContent.none, GUIStyle.none)) c.design = i;
+            GUI.Label(new Rect(r.x, r.y + 138, r.width, 68), open ? LuminarSurfBoards.Designs[i].name : "<color=#C6D8E6>" + LuminarSurfBoards.Designs[i].how + "</color>", tiny); if (open && GUI.Button(r, GUIContent.none, GUIStyle.none)) c.design = i;
         }
         for (int w = 0; w < 2; w++)
         {

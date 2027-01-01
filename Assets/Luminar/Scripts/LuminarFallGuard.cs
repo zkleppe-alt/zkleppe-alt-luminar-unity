@@ -1,4 +1,5 @@
 using UnityEngine;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // A safety net while the world is being built: if the knight drops through a gap in the ground,
 // he is put back on the last spot he stood on, instead of falling forever.
@@ -33,6 +34,6 @@ public sealed class LuminarFallGuard : MonoBehaviour
 
     void OnGUI()
     {
-        if (Time.time < noteUntil) GUI.Label(new Rect(Screen.width / 2f - 200, Screen.height * 0.36f, 400, 30), note);
+        if (Time.time < noteUntil) GUI.Note(0.36f, note);
     }
 }

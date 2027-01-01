@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using R = LuminarHuntRules;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // The bow and the hunt. The knight carries this himself (LuminarKnight adds it), so it works in any scene without a rebuild.
 //   THE BOW (once he owns one: a Hunting Bow from an inn or a store, lent by Hunter Esau, or Samuel's Bow):

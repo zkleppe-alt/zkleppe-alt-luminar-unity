@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // How much the computer is asked to draw. Five levels, from Lightest (for testing on a computer that struggles) to Full (as the finished game should
 // look), and Auto, which watches how fast the game is running and moves between them by itself. F8 goes round them; the menu's System page has them too.

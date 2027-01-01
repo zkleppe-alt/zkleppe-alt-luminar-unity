@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // Test helper for looking over the world: F (or the controller's View button) takes off and lands.
 // While flying: WASD / left stick to move, mouse / right stick to look, Space / RT up, Ctrl / LT down,
@@ -98,7 +99,6 @@ public sealed class LuminarFlyCam : MonoBehaviour
     void OnGUI()
     {
         if (!Flying) return;
-        GUI.Label(new Rect(12, Screen.height - 64, 900, 24),
-            $"Flying at {speed:0} m/s ({transform.position.y:0} m up).  WASD move, mouse look, Space/Ctrl up/down, Shift fast, wheel speed.  F to land here.");
+        GUI.Note(0.93f, $"Flying at {speed:0} m/s ({transform.position.y:0} m up).  WASD move, mouse look, Space/Ctrl up/down, Shift fast, wheel speed.  F to land here.");
     }
 }

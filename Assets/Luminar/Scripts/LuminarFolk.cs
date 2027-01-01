@@ -1,4 +1,5 @@
 using UnityEngine;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // A person on the new bodies (Quaternius's Universal Base Characters, dressed as the browser's BODY3 dresses them; the
 // menu builders put them together from Art/People/people.bytes). It plays the Universal Animation Library's motions on

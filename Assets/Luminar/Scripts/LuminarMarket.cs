@@ -1,4 +1,5 @@
 using UnityEngine;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // Market day (browser V309): once a week in each village, Hearthvale on Mondays, from morning till evening.
 // The stalls fill, the sellers and the pedlar come, the fair games open; the rest of the week the stalls stand shuttered.
@@ -34,6 +35,6 @@ public sealed class LuminarMarket : MonoBehaviour
         var c = LuminarVillageClock.Main;
         if (c == null) return;
         string text = $"{c.DayName}{(Open ? $" · market day in {village}" : "")}";
-        GUI.Label(new Rect(Screen.width - 330, 8, 320, 22), text);
+        if (!LuminarMenu.IsOpen && LuminarShip.Aboard == null) GUI.Note(0.03f, text, 1f);
     }
 }

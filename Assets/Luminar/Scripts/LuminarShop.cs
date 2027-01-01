@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // A shop, a smithy, or an inn's counter (the browser's services.js: openShop and openInn, with KLK's rules and prices).
 // Speak to the keeper and the window opens over the game: the wares, each with its price (click Buy; gear you own can be

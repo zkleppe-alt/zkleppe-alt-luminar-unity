@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // Sitting on a bank with a line in the water (the browser's pastimes.js fishing, cut down to what Eldan's first trial needs).
 // Talk to the spot to cast: you sit, the float rides the water, and after a while (four to thirteen seconds) a fish bites.

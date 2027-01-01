@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // What the surf contests win him: wetsuits (worn on the board), and trophies for his house. The same list as
 // Web/surf/prizes.js. Won Finals are the flags "surf:champ:<break>"; the suit he's in is "surf:suit:<key>"; Barrel Dragons
@@ -107,6 +108,7 @@ public sealed class LuminarPrizeRoom : MonoBehaviour
         s.wasVisible = Cursor.visible; s.wasLock = Cursor.lockState; Cursor.visible = true; Cursor.lockState = CursorLockMode.None;
     }
     void Close() { if (actor != null) actor.ExternalLock = false; Cursor.visible = wasVisible; Cursor.lockState = wasLock; Destroy(gameObject); }
+    void Update() { var g = UnityEngine.InputSystem.Gamepad.current; if (g != null && g.buttonEast.wasPressedThisFrame) Close(); }
     static void Fill(Rect r, Color c) { GUI.color = c; GUI.DrawTexture(r, Texture2D.whiteTexture); GUI.color = Color.white; }
     void OnGUI()
     {
@@ -118,13 +120,13 @@ public sealed class LuminarPrizeRoom : MonoBehaviour
         {
             var p = LuminarSurfPrizes.Suits[i]; bool won = LuminarSurfPrizes.Won(p); var r = new Rect(220, 160 + i * 107, 700, 96); Fill(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6), p == on ? new Color(1f, 0.84f, 0.35f) : new Color(0.35f, 0.27f, 0.19f)); Fill(r, new Color(0.17f, 0.13f, 0.10f));
             if (p.pal != null) for (int c = 0; c < 4; c++) Fill(new Rect(r.x + 18 + c * 26, r.y + 18, 26, 60), won ? p.pal[new[] { 1, 0, 2, 3 }[c]] : Color.Lerp(p.pal[new[] { 1, 0, 2, 3 }[c]], new Color(0.17f, 0.13f, 0.10f), 0.6f));
-            GUI.Label(new Rect(r.x + 144, r.y + 8, 540, 40), "<b>" + p.name + "</b>", text); GUI.Label(new Rect(r.x + 144, r.y + 44, 540, 40), won ? p == on ? "<color=#ffd75a>wearing it</color>" : "wear it" : "<color=#a08c70>" + p.how + "</color>", text);
+            GUI.Label(new Rect(r.x + 144, r.y + 8, 540, 40), "<b>" + p.name + "</b>", text); GUI.Label(new Rect(r.x + 144, r.y + 44, 540, 40), won ? p == on ? "<color=#ffd75a>wearing it</color>" : "wear it" : "<color=#D2BC98>" + p.how + "</color>", text);
             if (won && GUI.Button(r, GUIContent.none, GUIStyle.none)) LuminarSurfPrizes.Wear(p);
         }
         for (int i = 0; i < LuminarSurfPrizes.Trophies.Length; i++)
         {
             var p = LuminarSurfPrizes.Trophies[i]; bool won = LuminarSurfPrizes.Won(p); var r = new Rect(990, 160 + i * 122, 700, 108); Fill(r, new Color(0.17f, 0.13f, 0.10f)); Fill(new Rect(r.x, r.y, 10, r.height), won ? new Color(0.88f, 0.66f, 0.20f) : new Color(0.3f, 0.24f, 0.18f));
-            GUI.Label(new Rect(r.x + 34, r.y + 12, 640, 40), won ? "<color=#ffd75a><b>" + p.name + "</b></color>" : "<color=#a08c70>" + p.name + "</color>", text); GUI.Label(new Rect(r.x + 34, r.y + 50, 640, 40), won ? "won" : "<color=#a08c70>" + p.how + (p.slain > 0 ? $" ({LuminarSurfPrizes.Slain()} so far)" : "") + "</color>", text);
+            GUI.Label(new Rect(r.x + 34, r.y + 12, 640, 40), won ? "<color=#ffd75a><b>" + p.name + "</b></color>" : "<color=#D2BC98>" + p.name + "</color>", text); GUI.Label(new Rect(r.x + 34, r.y + 50, 640, 40), won ? "won" : "<color=#D2BC98>" + p.how + (p.slain > 0 ? $" ({LuminarSurfPrizes.Slain()} so far)" : "") + "</color>", text);
         }
         int st = LuminarSurfRoad.Stars(); var gift = LuminarSurfRoad.NextGift(st); GUI.Label(new Rect(220, 930, 1150, 70), $"<color=#ffd75a><b>★ {st} of {LuminarSurfRoad.Total}   {LuminarSurfRoad.Rank(st)}</b></color>" + (gift.need > 0 ? $"\nNext, at {gift.need} stars: {gift.what}" : ""), text);
         if (GUI.Button(new Rect(1390, 925, 320, 66), "Done", btn) || (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape)) Close();

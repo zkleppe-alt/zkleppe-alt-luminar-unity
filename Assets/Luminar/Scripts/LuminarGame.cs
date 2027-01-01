@@ -5,6 +5,7 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // The save (browser state.js, in Unity): the knight, the clock, the journal and finds, the story and its quests.
 // One file per slot in Application.persistentDataPath (luminar-slot1.json). It saves itself when the story moves on,
@@ -297,6 +298,6 @@ public sealed class LuminarGame : MonoBehaviour
 
     void OnGUI()
     {
-        if (Time.time < toastUntil) GUI.Label(new Rect(Screen.width / 2f - 220, Screen.height * 0.18f, 440, 24), toast);
+        if (Time.time < toastUntil) GUI.Note(0.18f, toast);
     }
 }

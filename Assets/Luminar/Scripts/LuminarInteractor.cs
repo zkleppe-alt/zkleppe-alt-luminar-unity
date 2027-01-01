@@ -21,6 +21,8 @@ public sealed class LuminarInteractor : MonoBehaviour
     public bool ExternalLock;               // set while something else carries the knight (the lift)
     public string Prompt { get; private set; }
     public string Panel { get; private set; }
+    public string Speaker => lines != null ? speaker : null; public string[] Answers => answers; public int Leaning { get; private set; }   // who's speaking; what he may answer, and which he's on
+    bool leant;
 
     void Awake() => player = GetComponent<LuminarKnight>();
     // places that come and go while playing (the hunt's: LuminarHuntSpot)
@@ -42,7 +44,9 @@ public sealed class LuminarInteractor : MonoBehaviour
 
         if (answers != null)
         {
-            int pick = ReadChoice(k, g);
+            float s = g != null ? g.leftStick.ReadValue().y + g.dpad.ReadValue().y : 0f; int step = (!leant && s < -0.5f) || (k != null && (k.sKey.wasPressedThisFrame || k.downArrowKey.wasPressedThisFrame)) ? 1 : (!leant && s > 0.5f) || (k != null && (k.wKey.wasPressedThisFrame || k.upArrowKey.wasPressedThisFrame)) ? -1 : 0; leant = Mathf.Abs(s) > 0.5f;
+            if (step != 0) { Leaning = (Leaning + step + answers.Length) % answers.Length; LuminarSounds.Play("blip", 1.3f); }
+            int pick = ReadChoice(k); if (use || (k != null && k.enterKey.wasPressedThisFrame) || (g != null && g.buttonSouth.wasPressedThisFrame)) pick = Leaning;
             if (pick >= 0 && pick < answers.Length)
             {
                 var callback = chooseAnswer;
@@ -95,10 +99,9 @@ public sealed class LuminarInteractor : MonoBehaviour
         }
         else if (answers != null)
         {
-            string[] directions = { "Up", "Right", "Down", "Left" };
             Panel = question;
-            for (int i = 0; i < answers.Length; i++) Panel += $"\n{i + 1} / {directions[i]}: {answers[i]}";
-            Prompt = "Choose with 1–4 or the D-pad";
+            for (int i = 0; i < answers.Length; i++) Panel += $"\n{i + 1}: {answers[i]}";
+            Prompt = "E / Y Choose";
         }
     }
 
@@ -112,7 +115,7 @@ public sealed class LuminarInteractor : MonoBehaviour
     public void Ask(string title, string[] options, Action<int> pick)
     {
         if (options == null || options.Length == 0 || options.Length > 4) return;
-        question = title; answers = options; chooseAnswer = pick;
+        question = title; answers = options; chooseAnswer = pick; Leaning = 0; leant = true;
         ControlsLocked = true;
     }
 
@@ -137,12 +140,12 @@ public sealed class LuminarInteractor : MonoBehaviour
         return best;
     }
 
-    static int ReadChoice(Keyboard k, Gamepad g)
+    static int ReadChoice(Keyboard k)
     {
-        if ((k != null && k.digit1Key.wasPressedThisFrame) || (g != null && g.dpad.up.wasPressedThisFrame)) return 0;
-        if ((k != null && k.digit2Key.wasPressedThisFrame) || (g != null && g.dpad.right.wasPressedThisFrame)) return 1;
-        if ((k != null && k.digit3Key.wasPressedThisFrame) || (g != null && g.dpad.down.wasPressedThisFrame)) return 2;
-        if ((k != null && k.digit4Key.wasPressedThisFrame) || (g != null && g.dpad.left.wasPressedThisFrame)) return 3;
+        if ((k != null && k.digit1Key.wasPressedThisFrame)) return 0;
+        if ((k != null && k.digit2Key.wasPressedThisFrame)) return 1;
+        if ((k != null && k.digit3Key.wasPressedThisFrame)) return 2;
+        if ((k != null && k.digit4Key.wasPressedThisFrame)) return 3;
         return -1;
     }
 }

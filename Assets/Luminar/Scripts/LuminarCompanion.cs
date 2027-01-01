@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // The companion (the browser's pets.js, petfight.js and riding.js; KLK's PETS, PET_TREE and PET_CMD in
 // Resources/Story/pets.json from Tools/story/export_pets.py). "A faithful creature will walk with you. As it grows, it will
@@ -408,9 +409,9 @@ public sealed class LuminarCompanion : MonoBehaviour
         if (choosing) DrawChoice();
         else if (Current != null && Current.cmd != null && InFight && steed != null && steed.Rider == null && !LuminarMenu.IsOpen)
         {
-            Rect r = new Rect(1920 - 330, 1080 - 250, 300, 56);
+            Rect r = new Rect(1920 - 330, 1080 - 340, 300, 56);
             Fill(r, new Color(0.08f, 0.07f, 0.06f, 0.8f));
-            GUI.Label(new Rect(r.x + 14, r.y + 12, r.width - 20, 34), cd > 0f ? $"G  {Current.cmd.name}: {Mathf.CeilToInt(cd)} s" : $"G  {Current.cmd.name}: ready", label);
+            GUI.Label(new Rect(r.x + 14, r.y + 12, r.width - 20, 34), cd > 0f ? $"{(GUI.UsingPad ? "D-pad down" : "G")}  {Current.cmd.name}: {Mathf.CeilToInt(cd)} s" : $"{(GUI.UsingPad ? "D-pad down" : "G")}  {Current.cmd.name}: ready", label);
             if (wall > 0f) GUI.Label(new Rect(r.x + 14, r.y - 34, r.width, 30), $"Shell Wall {wall:0.0} s", small);
         }
         GUI.matrix = keep;
@@ -418,6 +419,7 @@ public sealed class LuminarCompanion : MonoBehaviour
 
     void DrawChoice()
     {
+        using var quiet = GUI.Quiet();   // (its own way with the pad: Update)
         Fill(new Rect(0, 0, 1920, 1080), new Color(0, 0, 0, 0.55f));
         Rect p = new Rect(260, 110, 1400, 860);
         Fill(p, new Color(0.08f, 0.07f, 0.06f, 0.97f)); Fill(new Rect(p.x, p.y, p.width, 4), new Color(0.86f, 0.68f, 0.30f));
@@ -430,12 +432,12 @@ public sealed class LuminarCompanion : MonoBehaviour
             Rect r = new Rect(p.x + 30, p.y + 150 + i * 190, p.width - 60, 172);
             Fill(r, i == pick ? new Color(0.24f, 0.21f, 0.16f) : new Color(0.16f, 0.14f, 0.12f));
             if (i == pick) Fill(new Rect(r.x, r.y, 6, r.height), new Color(0.86f, 0.68f, 0.30f));
-            GUI.Label(new Rect(r.x + 24, r.y + 10, 1000, 36), $"{l.name}   <size=19><color=#9C9480>{l.focus}</color></size>", head);
+            GUI.Label(new Rect(r.x + 24, r.y + 10, 1000, 36), $"{l.name}   <size=19><color=#CFC7B2>{l.focus}</color></size>", head);
             GUI.Label(new Rect(r.x + 24, r.y + 48, 1000, 30), string.Join("  →  ", Array.ConvertAll(l.forms, f => f.name)), label);
             GUI.Label(new Rect(r.x + 24, r.y + 82, r.width - 300, 80), $"{l.desc} Command: {l.cmd.name}. Final form: the {f3.name}, which {(f3.ability == "ride" ? "carries you at a gallop" : f3.ability == "fly" ? "flies over trees, water and cliffs" : "swims across water")}.", small);
             if (GUI.Button(new Rect(r.xMax - 250, r.y + 58, 220, 56), i == pick ? "Chosen ✓" : "Choose", button)) pick = i;
         }
-        GUI.Label(new Rect(p.x + 30, p.yMax - 62, 800, 34), Gamepad.current != null ? "Stick or d-pad to look at each  ·  A to begin  ·  B: not now        (keys: 1, 2, 3, Enter, Esc)" : "1, 2, 3 to look at each  ·  Enter to begin  ·  Esc: not now", small);
+        GUI.Label(new Rect(p.x + 30, p.yMax - 62, 800, 34), GUI.UsingPad ? "Stick or d-pad to look at each  ·  A to begin  ·  B: not now" : "1, 2, 3 to look at each  ·  Enter to begin  ·  Esc: not now", small);
         if (GUI.Button(new Rect(p.xMax - 560, p.yMax - 76, 180, 56), "Not now", button)) { NotNow(); return; }
         if (starters.Length > 0 && GUI.Button(new Rect(p.xMax - 360, p.yMax - 76, 330, 56), $"Begin with the {starters[pick].forms[FormNow].name}", button)) Choose(starters[pick]);
     }

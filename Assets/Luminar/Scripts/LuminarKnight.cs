@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 [RequireComponent(typeof(CharacterController), typeof(LuminarHealth))]
 public sealed partial class LuminarKnight : MonoBehaviour

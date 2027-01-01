@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // Something to do in the inns (the browser's innlife.js and the 2D game's Lumenfyre table). Zak's choices: friendly
 // games, no betting. The patron at each inn's table plays any of three:

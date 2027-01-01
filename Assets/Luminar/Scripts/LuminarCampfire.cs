@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using R = LuminarHuntRules;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // A campfire he has laid himself: a ring of stones, logs, flames, sparks and smoke that lean with the wind, and a light at
 // night. It burns nine minutes and sinks to embers. Sit by it (E) and its page opens: put up to three things in the pan and
@@ -91,6 +92,7 @@ public sealed class LuminarCampfire : MonoBehaviour
     static void Blob(float cx, float cy, float rx, float ry, Color c) { var o = GUI.color; GUI.color = c; GUI.DrawTexture(new Rect(cx - rx, cy - ry, rx * 2, ry * 2), blob); GUI.color = o; }
     void DrawPan(float X, float y, float W)
     {
+        using var quiet = GUI.Quiet();   // (A turns it: Update)
         float cx = X + W / 2, cy = y + 200, b = (float)pan.b; Color raw = new Color(0.84f, 0.55f, 0.47f), gold = new Color(0.86f, 0.62f, 0.30f), dark = new Color(0.55f, 0.31f, 0.13f), burnt = new Color(0.11f, 0.08f, 0.06f), c = b < 0.62f ? Color.Lerp(raw, gold, b / 0.62f) : b < 0.85f ? Color.Lerp(gold, dark, (b - 0.62f) / 0.23f) : Color.Lerp(dark, burnt, (b - 0.85f) / 0.25f);
         Blob(cx, cy, 300, 170, new Color(1f, 0.45f, 0.12f, 0.16f)); Fill(new Rect(cx + 200, cy - 16, 130, 32), new Color(0.07f, 0.06f, 0.05f)); Blob(cx, cy, 256, 138, new Color(0.07f, 0.06f, 0.05f)); Blob(cx, cy - 6, 234, 120, new Color(0.17f, 0.15f, 0.13f));
         float hop = Mathf.Sin(flip * Mathf.PI), thin = Mathf.Max(0.15f, Mathf.Abs(Mathf.Cos(flip * Mathf.PI))); var spots = cooked.Count == 1 ? new[] { new Vector3(0, 0, 128) } : new[] { new Vector3(-92, 14, 84), new Vector3(72, -26, 74), new Vector3(52, 46, 62) }; for (int i = 0; i < Mathf.Min(spots.Length, cooked.Count); i++) { var s = spots[i]; Blob(cx + s.x + 4, cy + s.y + 10, s.z * 1.03f, s.z * 0.52f, new Color(0, 0, 0, 0.45f)); Blob(cx + s.x, cy + s.y - hop * 90f, s.z, s.z * 0.5f * thin, c); Blob(cx + s.x - s.z * 0.25f, cy + s.y - hop * 90f - s.z * 0.14f * thin, s.z * 0.4f, s.z * 0.13f * thin, new Color(1f, 0.94f, 0.8f, 0.18f)); }

@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // Your father's lyre (the browser's lyre.js): Tobias gives it to you (the flag "lyre"). Take it out anywhere and play. It
 // is for rest, not for power: nothing it does wins a fight or changes the world. (David played for Saul, and he was

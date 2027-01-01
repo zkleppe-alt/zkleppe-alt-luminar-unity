@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // The opening: the browser game's storybook, seven pages of paper puppets (Luminar in its light, Abaddon, Sir Aldric rides out,
 // Lady Elara and the twins, Tobias takes the child to Hearthvale, the call, and a verse). The pages are pictures taken from

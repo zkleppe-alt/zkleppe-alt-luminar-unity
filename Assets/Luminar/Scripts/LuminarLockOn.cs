@@ -1,4 +1,5 @@
 using UnityEngine;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // What he sees when his eyes are fixed on a foe, as in the phone's arena: four gold corners that close on it, and, whether he's fixed or not, an arrow at
 // the edge of the screen when one that's out of sight is about to strike (gold: guard; red: roll).

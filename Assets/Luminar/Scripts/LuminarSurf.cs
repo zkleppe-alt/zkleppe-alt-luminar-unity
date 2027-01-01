@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using S = LuminarSurfRules;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // The surf breaks (LuminarSurfRules has the rules): one scene, SurfBreaks, laid out for whichever break you paddled out
 // at: Thornwood Rivermouth, Saltmere Point, Sunfall Reef or Mistral Bluffs. The surfer at each one (LuminarSurfer, below)
@@ -879,7 +880,7 @@ public sealed class LuminarSurf : MonoBehaviour
             GUI.Label(new Rect(36, 166 + i * 34, 440, 34), $"<color={c}>{i + 1}. {r.n}{r.state}</color>   {r.a:0.00} + {r.b:0.00} = <b>{r.a + r.b:0.00}</b>", label);
         }
         string mine = R.myWaves.Count == 0 ? "no waves yet" : string.Join(", ", R.myWaves.ConvertAll(q => q.ToString("0.00")));
-        GUI.Label(new Rect(36, 166 + rows.Count * 34 + 4, 440, 34), $"<color=#9fb6c8>your waves: {mine}{(R.interfered ? "  (interference)" : "")}</color>", label);
+        GUI.Label(new Rect(36, 166 + rows.Count * 34 + 4, 440, 34), $"<color=#C6D8E6>your waves: {mine}{(R.interfered ? "  (interference)" : "")}</color>", label);
         var cam = UnityEngine.Camera.main;
         if (cam != null)
             for (int i = 0; i < R.rivals.Count && i < rivalRoots.Length; i++)
@@ -916,6 +917,7 @@ public sealed class LuminarSurf : MonoBehaviour
     }
     void PausePanel()
     {
+        using var quiet = GUI.Quiet();
         Fill(new Rect(0, 0, 1920, 1080), new Color(0.01f, 0.04f, 0.08f, 0.55f)); Fill(new Rect(560, 210, 800, 660), new Color(0.03f, 0.08f, 0.14f, 0.95f)); Fill(new Rect(560, 210, 800, 4), new Color(1f, 0.84f, 0.38f)); GUI.Label(new Rect(580, 226, 760, 60), R.spot.name, big);
         string[] n = { "Keep surfing", $"The board answers: {FeelNames[feel]}", R.free || R.phase == S.Phase.Results ? "Back to the beach" : "Come in, and count it up" };
         for (int i = 0; i < 3; i++)

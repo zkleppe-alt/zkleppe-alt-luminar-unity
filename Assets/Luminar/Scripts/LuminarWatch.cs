@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // The door he has just opened, watched: the view leaves the knight, finds the door, sees it open, and comes back to him. LuminarLock (a puzzle's door)
 // and LuminarKeyDoor call Begin; the door waits for the view to reach it before it stirs. Nothing can hurt him meanwhile: he, the demons and the

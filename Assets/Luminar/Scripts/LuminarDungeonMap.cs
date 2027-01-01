@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // The dungeon's map, on Tab (gamepad: Select). Rooms show once you've been in them, or all of them with the brothers' map;
 // the compass adds every chest not yet opened (gold) and the great doors (red). Your floor is drawn bright, the others faint.

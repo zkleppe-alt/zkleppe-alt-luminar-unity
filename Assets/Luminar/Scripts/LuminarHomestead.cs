@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using R = LuminarHomesteadRules;
 using Art = LuminarHomesteadArt;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // The Homestead: the hidden meadow, his to build and farm once King Karl has given him the key. The rules are LuminarHomesteadRules
 // (the same as the phone's Web/homestead); this keeps what stands there, the animals, the night's lamps, and the work at hand.
@@ -75,7 +76,7 @@ public sealed partial class LuminarHomestead : MonoBehaviour
         Family(dt); if (resettle > 0 && --resettle == 0) Settle(); World(dt); if (balcony) { point.enabled = false; Music(true, dt); Overlook(dt); return; } if (behindVeil != null) { point.enabled = false; return; } Music(home || building, dt); if (LuminarMenu.IsOpen) { point.enabled = false; return; }
         if (building) { Building(dt); point.enabled = false; return; } if (panel != null) { Panelled(); point.enabled = false; return; }
         bool free = home && actor != null && !actor.ControlsLocked && !actor.ExternalLock && knight.Move == LuminarKnight.Moves.Free && knight.Carried == null; Look(free); if (inn != null) return;
-        var k = Keyboard.current; var g = Gamepad.current; if (free && ((k != null && k.oKey.wasPressedThisFrame))) Enter();
+        var k = Keyboard.current; var g = Gamepad.current; if (free && ((k != null && k.oKey.wasPressedThisFrame) || (g != null && !LuminarLyre.IsOut && g.dpad.right.wasPressedThisFrame))) Enter();
     }
     // the farm keeps the world's clock; while he's home the world's days are eight minutes long
     void Usual() { if (clock != null && usualDay > 0f) clock.secondsPerDay = usualDay; usualDay = -1f; }
@@ -143,7 +144,7 @@ public sealed partial class LuminarHomestead : MonoBehaviour
         Show(R.Get(o.k).name, R.Get(o.k).note, c.ToArray());
     }
     static string Small(string s) => s.Substring(0, 1).ToLower() + s.Substring(1);
-    void List() => Show("Father's list", string.Join("\n", R.Goals.Select(g => (F.goals.Contains(g.id) ? "<color=#8fd06a>✓  " + g.name + "</color>" : "    " + g.name + $"  <color=#BFB29A>({g.gold} gold)</color>"))), new Choice[0]);
+    void List() => Show("Father's list", string.Join("\n", R.Goals.Select(g => (F.goals.Contains(g.id) ? "<color=#8fd06a>✓  " + g.name + "</color>" : "    " + g.name + $"  <color=#DDD2BA>({g.gold} gold)</color>"))), new Choice[0]);
     void Clear()   // nothing is ever built on top of him
     {
         Vector3 p = Me; foreach (var o in F.items) { var q = R.Get(o.k); if (!q.solid || q.path) continue; var s = R.Farm.Size(o.k, o.r); if (Math.Abs(p.x - o.x) < s.w / 2 + 0.3 && Math.Abs(p.z - o.z) < s.d / 2 + 0.3) { for (int i = 1; i < 60; i++) { double a = i * 2.4, r = 1 + i * 0.35, x = p.x + Math.Cos(a) * r, z = p.z + Math.Sin(a) * r; if (R.Within(x, z) && !R.InPool(x, z, 1) && !R.InPond(x, z, 1) && F.items.All(t => { var e = R.Farm.Size(t.k, t.r); return !R.Get(t.k).solid || Math.Abs(x - t.x) > e.w / 2 + 0.5 || Math.Abs(z - t.z) > e.d / 2 + 0.5; })) { LuminarGame.Place(knight, At(x, z, 0.1f), knight.transform.eulerAngles.y); return; } } } }
@@ -157,7 +158,7 @@ public sealed partial class LuminarHomestead : MonoBehaviour
     {
         if (Time.frameCount <= shownAt + 1) return; var k = Keyboard.current; var g = Gamepad.current; bool K(UnityEngine.InputSystem.Controls.ButtonControl b) => b != null && b.wasPressedThisFrame;
         if (K(k?.escapeKey) || K(g?.buttonEast)) { Shut(); return; } if (choices.Length == 0) { if (K(k?.eKey) || K(g?.buttonNorth) || K(g?.buttonSouth)) Shut(); return; }
-        if (K(k?.downArrowKey) || K(k?.sKey) || K(g?.dpad.down)) pick = (pick + 1) % choices.Length; if (K(k?.upArrowKey) || K(k?.wKey) || K(g?.dpad.up)) pick = (pick + choices.Length - 1) % choices.Length; if (K(k?.eKey) || K(k?.enterKey) || K(g?.buttonSouth) || K(g?.buttonNorth)) Choose(pick);
+        if (K(k?.downArrowKey) || K(k?.sKey)) pick = (pick + 1) % choices.Length; if (K(k?.upArrowKey) || K(k?.wKey)) pick = (pick + choices.Length - 1) % choices.Length; if (K(k?.eKey) || K(k?.enterKey)) Choose(pick);
     }
     void Choose(int i) { var c = choices[i]; if (c.on) c.act(); else LuminarHuntSound.Play("wood", 0.3f); }
 
@@ -169,10 +170,10 @@ public sealed partial class LuminarHomestead : MonoBehaviour
         if (veil > 0f) { var ink = GUI.color; GUI.color = new Color(0, 0, 0, Mathf.Clamp01(veil)); GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture); GUI.color = ink; } if (F == null || knight == null || LuminarMenu.IsOpen) return; bool home = Home && owned; if (!home && !building && panel == null) return; Styles(); var keep = GUI.matrix; GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(Screen.width / 1920f, Screen.height / 1080f, 1f));
         if (building) DrawBuild(); else if (panel != null)
         {
-            float h = 150 + words.CalcHeight(new GUIContent(panelText), 740) + choices.Length * 62 + 40; Rect p = new Rect(560, Mathf.Max(30, 540 - h / 2), 800, h); Fill(p, Dark); Fill(new Rect(p.x, p.y, p.width, 4), Gold); GUI.Label(new Rect(p.x + 30, p.y + 18, 740, 44), panel, head); float y = p.y + 70, t = words.CalcHeight(new GUIContent(panelText), 740); GUI.Label(new Rect(p.x + 30, y, 740, t + 4), panelText, words); y += t + 18; var on = choices;
-            for (int i = 0; i < on.Length; i++) { if (i == pick) Fill(new Rect(p.x + 24, y - 3, 752, 58), Gold); var was = GUI.enabled; GUI.enabled = on[i].on; if (GUI.Button(new Rect(p.x + 27, y, 746, 52), on[i].text, button)) { GUI.enabled = was; GUI.matrix = keep; Choose(i); return; } GUI.enabled = was; y += 62; } if (GUI.Button(new Rect(p.xMax - 190, y + 6, 160, 44), "Close (Esc)", button)) Shut();
+            float h = 150 + GUI.Tall(words, panelText, 740) + choices.Length * 62 + 40; Rect p = new Rect(560, Mathf.Max(30, 540 - h / 2), 800, h); Fill(p, Dark); Fill(new Rect(p.x, p.y, p.width, 4), Gold); GUI.Label(new Rect(p.x + 30, p.y + 18, 740, 44), panel, head); float y = p.y + 70, t = GUI.Tall(words, panelText, 740); GUI.Label(new Rect(p.x + 30, y, 740, t + 4), panelText, words); y += t + 18; var on = choices;
+            for (int i = 0; i < on.Length; i++) { if (i == pick && !GUI.UsingPad) Fill(new Rect(p.x + 24, y - 3, 752, 58), Gold); var was = GUI.enabled; GUI.enabled = on[i].on; if (GUI.Button(new Rect(p.x + 27, y, 746, 52), on[i].text, button)) { GUI.enabled = was; GUI.matrix = keep; Choose(i); return; } GUI.enabled = was; y += 62; } if (GUI.Button(new Rect(p.xMax - 190, y + 6, 160, 44), GUI.UsingPad ? "Close (B)" : "Close (Esc)", button)) Shut();
         }
-        else if (!actor.ControlsLocked) { int r = F.Rank(); GUI.Label(new Rect(1500, 1030, 400, 34), $"<b><color=#ffe08a>{R.Ranks[r].name}</color></b>" + (r + 1 < R.Ranks.Length ? $"   {(int)F.Comfort()} / {R.Ranks[r + 1].at}" : "") + "   <color=#BFB29A>O: build</color>", new GUIStyle(small) { alignment = TextAnchor.MiddleRight }); }
+        else if (!actor.ControlsLocked) { int r = F.Rank(); GUI.Label(new Rect(1500, 1030, 400, 34), $"<b><color=#ffe08a>{R.Ranks[r].name}</color></b>" + (r + 1 < R.Ranks.Length ? $"   {(int)F.Comfort()} / {R.Ranks[r + 1].at}" : "") + "   <color=#DDD2BA>" + (GUI.UsingPad ? "D-pad right" : "O") + ": build</color>", new GUIStyle(small) { alignment = TextAnchor.MiddleRight }); }
         GUI.matrix = keep;
     }
     void Music(bool on, float dt) { if (tune == null) { if (!on) return; var c = Resources.Load<AudioClip>("Homestead/home-by-evening"); if (c == null) return; tune = gameObject.AddComponent<AudioSource>(); tune.clip = c; tune.loop = true; tune.spatialBlend = 0f; tune.volume = 0f; tune.Play(); } tune.volume = Mathf.MoveTowards(tune.volume, on && !LuminarLyre.IsOut ? 0.34f : 0f, dt * 0.15f); if (tune.volume <= 0f && !on && tune.isPlaying) tune.Pause(); else if (on && !tune.isPlaying) tune.UnPause(); }

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using R = LuminarDuelRules;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // The sword duel, in the ring beside Stormgate's lists: the bout, its cameras, its sounds, the career. The rules are in
 // LuminarDuelRules (and the phone's version in Web/duel plays the same). Godric at the ring's gate (this component, on his
@@ -210,7 +211,7 @@ public sealed class LuminarDuel : MonoBehaviour, ILuminarTalk
             var f = R.Foes[i]; bool open = Open(i); Rect r = new Rect(p.x + 30, p.y + 96 + i * 88, p.width - 60, 80); Fill(r, new Color(0.24f, 0.16f, 0.10f)); Fill(new Rect(r.x, r.y, 9, r.height), LuminarCharger.Hex(f.col)); GUI.Label(new Rect(r.x + 26, r.y + 6, 700, 34), f.name, head); GUI.Label(new Rect(r.x + 26, r.y + 40, 860, 34), open ? f.says : $"Beat {R.Foes[i - 1].name} first.", small); if (i > 0) GUI.Label(new Rect(r.xMax - 370, r.y + 22, 130, 40), $"<color=#ffd860><size=28>{StarRow(i)}</size></color>", label);
             GUI.enabled = open; if (GUI.Button(new Rect(r.xMax - 210, r.y + 14, 190, 52), i == 0 ? "Practise" : "Fight!", button)) { GUI.enabled = true; Begin(i); return; } GUI.enabled = true;
         }
-        float y = p.y + 544; GUI.Label(new Rect(p.x + 30, y, p.width - 60, 30), $"<color=#BFB29A>Stars: {R.Stars[0].ToLower()}; {R.Stars[1].ToLower()}; {R.Stars[2].ToLower()}.</color>", small); y += 36; GUI.Label(new Rect(p.x + 30, y, 300, 34), "Your sword", head); int mine = Chosen("duel:sword", R.Swords.Length), crest = Chosen("duel:crest", R.Crests.Length - 1); float w = (p.width - 60) / 4f;
+        float y = p.y + 544; GUI.Label(new Rect(p.x + 30, y, p.width - 60, 30), $"<color=#DDD2BA>Stars: {R.Stars[0].ToLower()}; {R.Stars[1].ToLower()}; {R.Stars[2].ToLower()}.</color>", small); y += 36; GUI.Label(new Rect(p.x + 30, y, 300, 34), "Your sword", head); int mine = Chosen("duel:sword", R.Swords.Length), crest = Chosen("duel:crest", R.Crests.Length - 1); float w = (p.width - 60) / 4f;
         for (int i = 0; i < R.Swords.Length; i++) { var l = R.Swords[i]; GUI.enabled = n >= l.stars; GUI.backgroundColor = mine == i ? new Color(1f, 0.8f, 0.35f) : Color.white; if (GUI.Button(new Rect(p.x + 30 + i * w, y + 36, w - 8, 80), $"<b>{l.name}</b>\n<size=15>{(n >= l.stars ? l.note : l.stars + " stars")}</size>", button)) Choose("duel:sword", i); }
         y += 122; GUI.enabled = true; GUI.backgroundColor = Color.white; GUI.Label(new Rect(p.x + 30, y, 300, 34), "Your crest", head); w = (p.width - 60) / 6f; var col = Colours;
         for (int i = 0; i < R.Crests.Length - 1; i++)
@@ -218,7 +219,7 @@ public sealed class LuminarDuel : MonoBehaviour, ILuminarTalk
             var c = R.Crests[i]; Rect r = new Rect(p.x + 30 + i * w, y + 36, w - 8, 78); GUI.enabled = n >= c.stars; GUI.backgroundColor = crest == i ? new Color(1f, 0.8f, 0.35f) : Color.white; if (GUI.Button(r, "", button)) Choose("duel:crest", i); GUI.Label(new Rect(r.x + 72, r.y, r.width - 76, r.height), $"<size=16>{c.name}{(n >= c.stars ? "" : "\n" + c.stars + " stars")}</size>", new GUIStyle(label) { alignment = TextAnchor.MiddleLeft });
             var m = new Vector2(r.x + 38, r.y + 39); Fill(new Rect(m.x - 27, m.y - 33, 54, 66), LuminarCharger.Hex(col.a)); var keep = GUI.matrix; foreach (var q in c.d) { var at = new Vector2(m.x + q[0] * 80f, m.y - q[1] * 80f); GUI.matrix = keep; GUIUtility.RotateAroundPivot(-q[4], at); Fill(new Rect(at.x - q[2] * 40f, at.y - q[3] * 40f, q[2] * 80f, q[3] * 80f), LuminarCharger.Hex(col.b)); } GUI.matrix = keep;
         }
-        GUI.enabled = true; GUI.backgroundColor = Color.white; GUI.Label(new Rect(p.x + 30, p.yMax - 116, p.width - 300, 110), "<color=#BFB29A><b>Cut</b>: press the left button and flick up, across or down (arrow keys, or the right stick), where his shield isn't.  <b>Guard</b>: hold W high, A or D level, S low (left stick).  <b>Parry</b>: press it just as the mark turns gold.  <b>Step back</b>: Space (A), from a red mark.  Mind your breath, the blue bar.</color>", small); if (GUI.Button(new Rect(p.xMax - 250, p.yMax - 70, 220, 50), "Not today", button)) ClosePick();
+        GUI.enabled = true; GUI.backgroundColor = Color.white; GUI.Label(new Rect(p.x + 30, p.yMax - 116, p.width - 300, 110), "<color=#DDD2BA><b>Cut</b>: press the left button and flick up, across or down (arrow keys, or the right stick), where his shield isn't.  <b>Guard</b>: hold W high, A or D level, S low (left stick).  <b>Parry</b>: press it just as the mark turns gold.  <b>Step back</b>: Space (A), from a red mark.  Mind your breath, the blue bar.</color>", small); if (GUI.Button(new Rect(p.xMax - 250, p.yMax - 70, 220, 50), "Not today", button)) ClosePick();
     }
     void Bars(float x, string name, R.Man m, bool right)
     {

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // The knight's menu (the browser's ☰ menu, engine/menu.js): Character · Gear · Items · Skills · Companion · Quests · Map · Chapters · System.
 // I (gamepad: Start) opens and closes it (Esc closes it too: in the Unity editor Esc also lets go of the Game view); the game waits while it's open. Tabs: click, 1–9, the arrow keys, or LB / RB
@@ -20,7 +21,7 @@ public sealed class LuminarMenu : MonoBehaviour
 
     // the look: dark panel, gold and parchment
     static readonly Color Panel = new Color(0.08f, 0.07f, 0.06f, 0.96f), Ink = new Color(0.93f, 0.89f, 0.80f),
-                          Dim = new Color(0.62f, 0.58f, 0.50f), Gold = new Color(0.86f, 0.68f, 0.30f), Box = new Color(0.16f, 0.14f, 0.12f, 1f);
+                          Dim = new Color(0.82f, 0.78f, 0.69f), Gold = new Color(0.86f, 0.68f, 0.30f), Box = new Color(0.16f, 0.14f, 0.12f, 1f);
     GUIStyle title, label, small, head, button, tabOn, tabOff;
     static Texture2D white;
 
@@ -37,8 +38,8 @@ public sealed class LuminarMenu : MonoBehaviour
         int step = 0;
         if (kb != null) { if (kb.rightArrowKey.wasPressedThisFrame) step = 1; if (kb.leftArrowKey.wasPressedThisFrame) step = -1; }
         if (pad != null) { if (pad.rightShoulder.wasPressedThisFrame) step = 1; if (pad.leftShoulder.wasPressedThisFrame) step = -1; if (pad.buttonEast.wasPressedThisFrame) Close(); }
-        if (step != 0) { tab = (tab + step + Tabs.Length) % Tabs.Length; note = ""; }
-        if (kb != null) for (int i = 0; i < Tabs.Length; i++) if (kb[(Key)((int)Key.Digit1 + i)].wasPressedThisFrame) { tab = i; note = ""; }
+        if (step != 0) { tab = (tab + step + Tabs.Length) % Tabs.Length; note = ""; GUI.Fresh(); }
+        if (kb != null) for (int i = 0; i < Tabs.Length; i++) if (kb[(Key)((int)Key.Digit1 + i)].wasPressedThisFrame) { tab = i; note = ""; GUI.Fresh(); }
     }
 
     void Open()
@@ -65,8 +66,8 @@ public sealed class LuminarMenu : MonoBehaviour
         white = new Texture2D(1, 1); white.SetPixel(0, 0, Color.white); white.Apply();
         title = new GUIStyle(GUI.skin.label) { fontSize = 34, fontStyle = FontStyle.Bold }; title.normal.textColor = Gold;
         head = new GUIStyle(GUI.skin.label) { fontSize = 24, fontStyle = FontStyle.Bold, richText = true }; head.normal.textColor = Gold;
-        label = new GUIStyle(GUI.skin.label) { fontSize = 21, wordWrap = true, richText = true }; label.normal.textColor = Ink;
-        small = new GUIStyle(GUI.skin.label) { fontSize = 18, wordWrap = true, richText = true }; small.normal.textColor = Dim;
+        label = new GUIStyle(GUI.skin.label) { fontSize = 23, wordWrap = true, richText = true }; label.normal.textColor = Ink;
+        small = new GUIStyle(GUI.skin.label) { fontSize = 20, wordWrap = true, richText = true }; small.normal.textColor = Dim;
         button = new GUIStyle(GUI.skin.button) { fontSize = 20, wordWrap = true };
         tabOn = new GUIStyle(GUI.skin.button) { fontSize = 22, fontStyle = FontStyle.Bold }; tabOn.normal.textColor = Gold;
         tabOff = new GUIStyle(GUI.skin.button) { fontSize = 22 };
@@ -87,15 +88,17 @@ public sealed class LuminarMenu : MonoBehaviour
         // header: who, and the chips
         var hp = knight.Health;
         GUI.Label(new Rect(p.x + 30, p.y + 18, 900, 50), $"Knight of Luminar  ·  Level {knight.level}", title);
-        GUI.Label(new Rect(p.x + 960, p.y + 28, 710, 40),
-            $"Health {hp.HP} / {hp.maxHP}     Gold {knight.gold}     Skill points <color=#DDAA4C>{LuminarSkills.Points(knight)}</color>", label);
+        GUI.Label(new Rect(p.x + 760, p.y + 24, 910, 46),
+            $"Health {hp.HP} / {hp.maxHP}     Gold {knight.gold}     Skill points <color=#DDAA4C>{LuminarSkills.Points(knight)}</color>", new GUIStyle(label) { wordWrap = false, alignment = TextAnchor.MiddleRight });
         // the tabs
         float tw = (p.width - 60) / Tabs.Length;
+        GUI.Tabs(true);
         for (int i = 0; i < Tabs.Length; i++)
         {
             string name = Tabs[i] + (Tabs[i] == "Skills" && LuminarSkills.Points(knight) > 0 ? " ★" : "");
-            if (GUI.Button(new Rect(p.x + 30 + i * tw, p.y + 80, tw - 8, 46), $"{i + 1}  {name}", i == tab ? tabOn : tabOff)) { tab = i; note = ""; }
+            if (GUI.Button(new Rect(p.x + 30 + i * tw, p.y + 80, tw - 8, 46), $"{i + 1}  {name}", i == tab ? tabOn : tabOff)) { tab = i; note = ""; GUI.Fresh(); }
         }
+        GUI.Tabs(false);
         Rect body = new Rect(p.x + 30, p.y + 146, p.width - 60, p.height - 216);
         switch (Tabs[tab])
         {
@@ -110,7 +113,7 @@ public sealed class LuminarMenu : MonoBehaviour
             default: SystemPage(body); break;
         }
         if (!string.IsNullOrEmpty(note)) GUI.Label(new Rect(p.x + 30, p.yMax - 66, p.width - 360, 40), note, label);
-        GUI.Label(new Rect(p.x + 30, p.yMax - 34, p.width - 60, 30), "I / Start to close  ·  1–9, ← →, LB / RB for the tabs", small);
+        GUI.Label(new Rect(p.x + 30, p.yMax - 34, p.width - 60, 30), GUI.UsingPad ? "Stick or d-pad: go round  ·  A: choose  ·  LB / RB: pages  ·  right stick: run a long list  ·  B or Start: close" : "I or Esc: close  ·  1–9 or ← →: pages", small);
         if (GUI.Button(new Rect(p.xMax - 220, p.yMax - 70, 190, 46), "Resume", button)) Close();
         GUI.matrix = keep;
     }
@@ -157,24 +160,24 @@ public sealed class LuminarMenu : MonoBehaviour
     {
         // what is worn in each slot; click another piece you own to put it on instead (bought at the shops and forges, or a general's gift)
         float y = b.y;
-        GUI.Label(new Rect(b.x, y, b.width, 30), $"Attack {knight.attack}  ·  Defence {knight.defense}  ·  Health {knight.Health.maxHP}  ·  click a piece to wear it", small); Suit(new Rect(b.xMax - 430, y - 2, 430, 32)); y += 34;
+        GUI.Label(new Rect(b.x, y, b.width, 30), $"Attack {knight.attack}  ·  Defence {knight.defense}  ·  Health {knight.Health.maxHP}  ·  choose a piece to wear it", small); Suit(new Rect(b.xMax - 430, y - 2, 430, 32)); y += 34;
         foreach (string slot in LuminarGear.Slots)
         {
             var worn = LuminarGear.Get(LuminarGear.Worn(slot) ?? "");
-            Fill(new Rect(b.x, y, b.width, 50), Box);
-            GUI.Label(new Rect(b.x + 12, y + 12, 130, 30), LuminarGear.SlotName(slot), small);
+            Fill(new Rect(b.x, y, b.width, 57), Box);
+            GUI.Label(new Rect(b.x + 14, y + 13, 120, 32), LuminarGear.SlotName(slot), small);
             var made = slot == "weapon" && knight.forgeLoadout != null ? knight.forgeLoadout.Equipped : null; if (made != null) worn = null;   // his own make, from a forge
-            GUI.Label(new Rect(b.x + 140, y + 2, 520, 30), made != null ? made.Name : worn != null ? worn.name : "— none —", head);
-            GUI.Label(new Rect(b.x + 140, y + 28, 520, 24), made != null ? "Made at the forge. Change it at any anvil." : worn != null ? worn.note : "", small);
+            GUI.Label(new Rect(b.x + 140, y + (made == null && worn == null ? 13 : 0), 530, 33), made != null ? made.Name : worn != null ? worn.name : "— none —", head);
+            GUI.Label(new Rect(b.x + 140, y + 29, 530, 27), made != null ? "Made at the forge. Change it at any anvil." : worn != null ? worn.note : "", small);
             float x = b.x + 680;
             foreach (var it in LuminarGear.OwnedIn(slot))
             {
                 if (worn != null && it.id == worn.id) continue;
                 if (x > b.xMax - 200) break;
-                if (GUI.Button(new Rect(x, y + 5, 190, 40), it.name, button)) { LuminarGear.Wear(it.id); LuminarProgress.Recalc(knight); note = $"You put on the {it.name}."; }
+                if (GUI.Button(new Rect(x, y + 5, 190, 47), it.name, button)) { LuminarGear.Wear(it.id); LuminarProgress.Recalc(knight); note = $"You put on the {it.name}."; }
                 x += 198;
             }
-            y += 54;
+            y += 61;
         }
         y += 6;
         var rows = new List<(string, string, string)>();
@@ -198,7 +201,7 @@ public sealed class LuminarMenu : MonoBehaviour
         {
             var (slot, what, about) = rows[i];
             float cw = (b.width - 20) / 3, cx = b.x + (i % 3) * (cw + 10), cy = y + (i / 3) * 34;
-            GUI.Label(new Rect(cx, cy, cw, 36), $"<color=#9E9480>{slot}</color>  {what}", small);
+            GUI.Label(new Rect(cx, cy, cw, 36), $"<color=#CFC7B2>{slot}</color>  {what}", small);
         }
     }
 
@@ -253,22 +256,23 @@ public sealed class LuminarMenu : MonoBehaviour
             $"Small keys: {LuminarDungeon.SmallKeys(d)}     Great key: {(LuminarDungeon.Has(d, "bosskey") ? "yes" : "no")}     Map: {(LuminarDungeon.Has(d, "map") ? "yes" : "no")}     Compass: {(LuminarDungeon.Has(d, "compass") ? "yes" : "no")}", label);
     }
 
-    int way;
+    int way; float sureBack;
     void Skills(Rect b)
     {
         var tree = LuminarSkills.All;   // the knight's three ways, the weapons, and the companion's
         int pts = LuminarSkills.Points(knight);
-        GUI.Label(new Rect(b.x, b.y, 1100, 34), $"<color=#DDAA4C>{pts}</color> skill point{(pts == 1 ? "" : "s")} to spend  ·  {LuminarSkills.Spent} spent  ·  two points every level; follow the lines", label);
+        GUI.Label(new Rect(b.x, b.y - 2, 1260, 38), $"<color=#DDAA4C>{pts}</color> skill point{(pts == 1 ? "" : "s")} to spend  ·  {LuminarSkills.Spent} spent  ·  two points every level; follow the lines", label);
         int rc = LuminarSkills.RespecCost(knight);
-        if (GUI.Button(new Rect(b.xMax - 300, b.y - 6, 300, 44), $"Give them all back ({(rc > 0 ? rc + " gold" : "free")})", button)) note = LuminarSkills.Respec(knight);
-        if (tree.Length == 0) { GUI.Label(new Rect(b.x, b.y + 50, b.width, 40), "(No skills found: Resources/Story/skills.json is missing.)", label); return; }
+        GUI.Tabs(true);   // (he doesn't begin on these: on the first skill)
+        if (GUI.Button(new Rect(b.xMax - 320, b.y - 6, 320, 44), sureBack > Time.unscaledTime ? "Sure? Every skill goes back" : $"Give them all back ({(rc > 0 ? rc + " gold" : "free")})", button)) { if (sureBack > Time.unscaledTime) { note = LuminarSkills.Respec(knight); sureBack = 0f; } else sureBack = Time.unscaledTime + 5f; }
+        if (tree.Length == 0) { GUI.Tabs(false); GUI.Label(new Rect(b.x, b.y + 50, b.width, 40), "(No skills found: Resources/Story/skills.json is missing.)", label); return; }
         way = Mathf.Clamp(way, 0, tree.Length - 1); float ww = b.width / tree.Length; var ts = new GUIStyle(label) { alignment = TextAnchor.MiddleCenter };
         for (int c = 0; c < tree.Length; c++)
         {
             int got = 0; foreach (var n in tree[c].nodes) if (LuminarSkills.Has(n.id)) got++; ColorUtility.TryParseHtmlString(tree[c].color, out Color wc); Rect r = new Rect(b.x + c * ww, b.y + 46, ww - 8, 44);
             Fill(r, c == way ? new Color(wc.r * 0.42f, wc.g * 0.42f, wc.b * 0.42f, 1f) : Box); if (c == way) Fill(new Rect(r.x, r.yMax - 4, r.width, 4), wc); GUI.Label(r, $"{tree[c].name.Split('·')[0].Trim()}  {got}/{tree[c].nodes.Length}", ts); if (GUI.Button(r, GUIContent.none, GUIStyle.none)) { way = c; selected = null; }
         }
-        var br = tree[way]; ColorUtility.TryParseHtmlString(br.color, out Color bc); bool arms = br.key == "arms"; int lo = 0, hi = 0, wide = 0; foreach (var n in br.nodes) { lo = Mathf.Min(lo, n.row); hi = Mathf.Max(hi, n.row); wide = Mathf.Max(wide, Col(n)); }
+        GUI.Tabs(false); var br = tree[way]; ColorUtility.TryParseHtmlString(br.color, out Color bc); bool arms = br.key == "arms"; int lo = 0, hi = 0, wide = 0; foreach (var n in br.nodes) { lo = Mathf.Min(lo, n.row); hi = Mathf.Max(hi, n.row); wide = Mathf.Max(wide, Col(n)); }
         float x0 = b.x + (arms ? 190f : 0f), y0 = b.y + (lo < 0 ? 158f : 140f), cw = Mathf.Min(250f, (b.width - (x0 - b.x)) / (wide + 1)), nw = cw - 22f, rh = Mathf.Min(142f, 460f / Mathf.Max(1, hi - lo + 1)), nh = Mathf.Min(62f, rh - 12f); bool low = nh < 56f;   // (eight lines of weapons: the price goes beside the name)
         Rect Of(LuminarSkills.Node n) => new Rect(x0 + Col(n) * cw, y0 + (n.row - lo) * rh, nw, nh);
         GUI.Label(new Rect(b.x, b.y + 98, b.width, 30), br.style, small);
@@ -277,22 +281,22 @@ public sealed class LuminarMenu : MonoBehaviour
             var from = LuminarSkills.Previous(n); if (from == null || System.Array.IndexOf(br.nodes, from) < 0) continue; Rect a = Of(from), to = Of(n); Color lc = LuminarSkills.Has(n.id) ? bc : new Color(0.36f, 0.29f, 0.18f);
             if (from.row == n.row) Fill(new Rect(a.xMax, a.center.y - 2, to.x - a.xMax, 4), lc); else { float vx = a.x + nw * 0.8f; Fill(new Rect(vx - 2, Mathf.Min(a.center.y, to.center.y), 4, Mathf.Abs(to.center.y - a.center.y)), lc); Fill(new Rect(vx - 2, to.center.y - 2, to.x - vx + 2, 4), lc); }
         }
-        LuminarSkills.Node sel = null; var ls = new GUIStyle(label) { fontSize = 17, alignment = TextAnchor.MiddleCenter }; var cs = new GUIStyle(small) { fontSize = 14, alignment = TextAnchor.MiddleCenter }; var hs = new GUIStyle(head) { fontSize = 19 }; hs.normal.textColor = bc;
+        LuminarSkills.Node sel = null; var ls = new GUIStyle(label) { fontSize = 19, alignment = TextAnchor.MiddleCenter }; var cs = new GUIStyle(small) { fontSize = 16, alignment = TextAnchor.MiddleCenter }; var hs = new GUIStyle(head) { fontSize = 19 }; hs.normal.textColor = bc;
         foreach (var n in br.nodes)
         {
             bool has = LuminarSkills.Has(n.id), can = LuminarSkills.CanLearn(n, knight); Rect r = Of(n); if (!string.IsNullOrEmpty(n.line)) GUI.Label(arms ? new Rect(b.x, r.center.y - 15, 180, 30) : new Rect(r.x, n.row < 0 ? r.y - 28 : r.yMax + 16, 300, 28), n.line, hs);
             if (n.id == selected) Fill(new Rect(r.x - 5, r.y - 5, r.width + 10, r.height + 10), Gold); Fill(new Rect(r.x - 2, r.y - 2, r.width + 4, r.height + 4), has ? bc : can ? new Color(0.62f, 0.49f, 0.25f) : new Color(0.24f, 0.20f, 0.13f)); Fill(r, has ? new Color(bc.r * 0.42f, bc.g * 0.42f, bc.b * 0.42f, 1f) : can ? new Color(0.22f, 0.17f, 0.10f) : new Color(0.13f, 0.11f, 0.08f));
             ls.normal.textColor = has ? Color.white : can ? Ink : Dim; GUI.Label(low ? new Rect(r.x + 4, r.y, r.width - 66, r.height) : new Rect(r.x + 4, r.y, r.width - 8, r.height - 6), n.name, ls); if (!low) Fill(new Rect(r.center.x - 34, r.yMax - 9, 68, 20), new Color(0.09f, 0.07f, 0.04f)); GUI.Label(low ? new Rect(r.xMax - 66, r.y, 64, r.height) : new Rect(r.center.x - 40, r.yMax - 11, 80, 24), has ? "learned" : $"{n.cost} ★", cs);
-            if (GUI.Button(r, GUIContent.none, GUIStyle.none)) selected = n.id;
+            if (GUI.On(r)) selected = n.id; if (GUI.Button(r, GUIContent.none, GUIStyle.none)) { bool again = selected == n.id; selected = n.id; if (again && GUI.UsingPad && can && LuminarSkills.Learn(n, knight)) note = $"Learned {n.name}."; }
             if (n.id == selected) sel = n;
         }
         // the one chosen: what it does, and learn it
         Rect d = new Rect(b.x, b.yMax - 110, b.width, 104);
         Fill(d, Box);
-        if (sel == null) { GUI.Label(new Rect(d.x + 16, d.y + 30, d.width - 32, 40), "Choose a skill to read it.", small); return; }
+        if (sel == null) { GUI.Label(new Rect(d.x + 16, d.y + 30, d.width - 32, 40), GUI.UsingPad ? "Go to a skill to read it; A learns it." : "Choose a skill to read it.", small); return; }
         var great = LuminarGreat.OfNode(sel.id); GUI.Label(new Rect(d.x + 16, d.y + 8, d.width - 420, 40), sel.name + (great != null ? $"  <size=20><color=#DDAA4C>{great.name}: {great.gift}</color></size>" : ""), head);
         string later = LuminarSkills.NotYet(sel);
-        GUI.Label(new Rect(d.x + 16, d.y + 44, d.width - 420, 56), sel.desc + (great != null ? ". " + great.does : "") + (later != null ? $"  <color=#9C9480>({later})</color>" : ""), label);
+        GUI.Label(new Rect(d.x + 16, d.y + 44, d.width - 420, 56), sel.desc + (great != null ? ". " + great.does : "") + (later != null ? $"  <color=#CFC7B2>({later})</color>" : ""), label);
         var prev = LuminarSkills.Previous(sel);
         string why = LuminarSkills.Has(sel.id) ? "Learned" : prev != null && !LuminarSkills.Has(prev.id) ? $"Needs {prev.name} first" : pts < sel.cost ? $"Needs {sel.cost}★ (you have {pts})" : $"Learn  ({sel.cost}★)";
         if (great != null && LuminarSkills.Has(sel.id)) { bool on = LuminarGreat.Shown(great.id); if (GUI.Button(new Rect(d.xMax - 380, d.y + 24, 360, 56), on ? "Carry it plain" : "Carry " + great.name, button)) LuminarGreat.Show(great.id, !on); return; }
@@ -307,7 +311,7 @@ public sealed class LuminarMenu : MonoBehaviour
         var line = LuminarCompanion.Current;
         if (line == null) { GUI.Label(new Rect(b.x, b.y, b.width, 80), "No companion walks with you yet. One will find you when you're out in the world.", label); return; }
         int f = LuminarCompanion.FormNow; var fm = line.forms[f];
-        GUI.Label(new Rect(b.x, b.y, b.width, 40), $"{fm.name}  <color=#9C9480>· {line.name}, {line.focus}</color>", head);
+        GUI.Label(new Rect(b.x, b.y, b.width, 40), $"{fm.name}  <color=#CFC7B2>· {line.name}, {line.focus}</color>", head);
         GUI.Label(new Rect(b.x, b.y + 40, b.width, 60), line.desc, label);
         float y = b.y + 110;
         for (int i = 0; i < line.forms.Length; i++)
@@ -331,7 +335,7 @@ public sealed class LuminarMenu : MonoBehaviour
         if (LuminarStory.Flags.Contains("barding:seraph"))   // the King's prize for the Royal Park's record
         {
             bool wear = LuminarStory.Flags.Contains("barding:wear");
-            GUI.Label(new Rect(b.x, y, 700, 34), $"Seraph's Pet Barding: <color=#DDAA4C>{(wear ? "worn" : "put away")}</color>  <color=#9C9480>(white and gold, on the final form)</color>", label);
+            GUI.Label(new Rect(b.x, y, 700, 34), $"Seraph's Pet Barding: <color=#DDAA4C>{(wear ? "worn" : "put away")}</color>  <color=#CFC7B2>(white and gold, on the final form)</color>", label);
             if (GUI.Button(new Rect(b.x + 720, y - 4, 220, 40), wear ? "Take it off" : "Put it on")) { if (wear) LuminarStory.ClearFlag("barding:wear"); else LuminarStory.SetFlag("barding:wear"); }
             y += 46;
         }
@@ -359,7 +363,7 @@ public sealed class LuminarMenu : MonoBehaviour
         if (questSeen == null || !rows.Exists(x => x.key == questSeen)) questSeen = rows.Exists(x => x.key == follow) ? follow : rows.Find(x => x.key != null).key;
         float Tall((string key, string big, string little, bool done) x) => x.key != null ? 74 : x.big != null ? 46 : 32;
         float all = 0; foreach (var x in rows) all += Tall(x);
-        scrollQuests = GUI.BeginScrollView(left, scrollQuests, new Rect(0, 0, lw - 24, all)); float y = 0; var cap = new GUIStyle(small) { fontSize = 16, fontStyle = FontStyle.Bold }; cap.normal.textColor = Gold; var line = new GUIStyle(small) { wordWrap = false };
+        scrollQuests = GUI.BeginScrollView(left, scrollQuests, new Rect(0, 0, lw - 24, all)); float y = 0; var cap = new GUIStyle(small) { fontSize = 18, fontStyle = FontStyle.Bold }; cap.normal.textColor = Gold; var line = new GUIStyle(small) { wordWrap = false };
         foreach (var x in rows)
         {
             float h = Tall(x); if (x.key == null && x.big != null) GUI.Label(new Rect(2, y + 16, lw - 30, 26), x.big, cap); else if (x.key == null) GUI.Label(new Rect(2, y + 2, lw - 30, 28), x.little, line);
@@ -384,7 +388,7 @@ public sealed class LuminarMenu : MonoBehaviour
             for (int i = 0; i < now.steps.Length && i <= c.step + 1; i++)   // done, now, and only that there is more
             {
                 bool past = i < c.step, here = i == c.step; if (i > c.step) { GUI.Label(new Rect(x0 + 2, y, w, 30), "·  ·  ·", small); break; }
-                var st = past ? small : label; float h = Mathf.Max(30, st.CalcHeight(new GUIContent(now.steps[i].text), w - 44)); GUI.Label(new Rect(x0, y - (here ? 3 : 0), 34, 34), past ? "✓" : "◆", past ? small : head); GUI.Label(new Rect(x0 + 40, y, w - 44, h), now.steps[i].text, st); y += h + 10;
+                var st = past ? small : label; float h = Mathf.Max(30, GUI.Tall(st, now.steps[i].text, w - 44)); GUI.Label(new Rect(x0, y - (here ? 3 : 0), 34, 34), past ? "✓" : "◆", past ? small : head); GUI.Label(new Rect(x0 + 40, y, w - 44, h), now.steps[i].text, st); y += h + 10;
             }
         else
         {
@@ -412,14 +416,14 @@ public sealed class LuminarMenu : MonoBehaviour
     {
         int count = LuminarChapters.Count, now = LuminarChapters.Now; bool away = LuminarChapters.Playing; if (chapterSeen < 1) chapterSeen = Mathf.Clamp(now, 1, count);
         GUI.Label(new Rect(b.x, b.y + 4, b.width - 660, 34), away ? "You're playing from a chosen chapter. Your own game is waiting, just as you left it." : "Start from any chapter. Your own game is kept safe and is never written over.", label);
-        if (away && GUI.Button(new Rect(b.xMax - 640, b.y - 2, 330, 44), "Back to my own game", button)) { Close(); LuminarChapters.Back(); return; }
-        if (GUI.Button(new Rect(b.xMax - 300, b.y - 2, 300, 44), "Watch the opening", button)) { Close(); LuminarIntro.Play(null); return; }
-        const int cols = 4; float gap = 14, cw = (b.width - gap * (cols - 1)) / cols, ch = 138, y0 = b.y + 60; var tiny = new GUIStyle(small) { fontSize = 15, fontStyle = FontStyle.Bold }; tiny.normal.textColor = Gold; var name = new GUIStyle(label) { fontStyle = FontStyle.Bold };
+        GUI.Tabs(true); if (away && GUI.Button(new Rect(b.xMax - 640, b.y - 2, 330, 44), "Back to my own game", button)) { GUI.Tabs(false); Close(); LuminarChapters.Back(); return; }
+        if (GUI.Button(new Rect(b.xMax - 300, b.y - 2, 300, 44), "Watch the opening", button)) { GUI.Tabs(false); Close(); LuminarIntro.Play(null); return; } GUI.Tabs(false);
+        const int cols = 4; float gap = 14, cw = (b.width - gap * (cols - 1)) / cols, ch = 138, y0 = b.y + 60; var tiny = new GUIStyle(small) { fontSize = 17, fontStyle = FontStyle.Bold }; tiny.normal.textColor = Gold; var name = new GUIStyle(label) { fontStyle = FontStyle.Bold };
         for (int i = 1; i <= count; i++)
         {
             var q = LuminarChapters.Of(i); if (q == null) continue; Rect r = new Rect(b.x + (i - 1) % cols * (cw + gap), y0 + (i - 1) / cols * (ch + gap), cw, ch); bool on = i == chapterSeen, done = LuminarChapters.Done(i);
             Fill(r, on ? new Color(0.25f, 0.21f, 0.15f) : Box); if (on) Fill(new Rect(r.x, r.y, r.width, 4), Gold);
-            GUI.Label(new Rect(r.x + 18, r.y + 14, r.width - 120, 24), $"CHAPTER {i}", tiny); GUI.Label(new Rect(r.xMax - 120, r.y + 14, 104, 24), done ? "✓ done" : i == now ? "◆ now" : "", new GUIStyle(small) { fontSize = 15, alignment = TextAnchor.UpperRight });
+            GUI.Label(new Rect(r.x + 18, r.y + 14, r.width - 120, 24), $"CHAPTER {i}", tiny); GUI.Label(new Rect(r.xMax - 120, r.y + 14, 104, 24), done ? "✓ done" : i == now ? "◆ now" : "", new GUIStyle(small) { fontSize = 17, alignment = TextAnchor.UpperRight });
             GUI.Label(new Rect(r.x + 18, r.y + 40, r.width - 34, 58), q.title, name); GUI.Label(new Rect(r.x + 18, r.yMax - 34, r.width - 34, 26), LuminarChapters.Town(i), small);
             if (GUI.Button(r, GUIContent.none, GUIStyle.none)) chapterSeen = i;
         }
@@ -430,7 +434,7 @@ public sealed class LuminarMenu : MonoBehaviour
         if (GUI.Button(new Rect(d.xMax - 350, d.center.y - 32, 328, 64), chapterSeen == 1 ? "Start from the beginning" : $"Start chapter {chapterSeen}", button)) { string why = LuminarChapters.Start(chapterSeen); if (why == "") Close(); else note = why; }
     }
 
-    float Height(string text, float width) => label.CalcHeight(new GUIContent(text), width);
+    float Height(string text, float width) => GUI.Tall(label, text, width);
 
     void Map(Rect b)
     {
@@ -480,7 +484,7 @@ public sealed class LuminarMenu : MonoBehaviour
         float nsens = GUI.HorizontalSlider(new Rect(b.x + 380, y + 12, 400, 30), sens, 0.25f, 3f);
         if (!Mathf.Approximately(nsens, sens)) PlayerPrefs.SetFloat("luminar.mouse", nsens);
         y += 50;
-        bool inv = GUI.Toggle(new Rect(b.x, y, 400, 36), InvertY, "  Invert the camera's up and down", label);
+        bool inv = GUI.Toggle(new Rect(b.x, y - 2, 400, 42), InvertY, InvertY ? "Camera up and down: turned over" : "Camera up and down: as usual", button);
         if (inv != InvertY) PlayerPrefs.SetInt("luminar.invertY", inv ? 1 : 0);
         GUI.Label(new Rect(b.x + 440, y, 110, 36), $"Music  {LuminarSounds.Music * 100f:0}", label); float mu = GUI.HorizontalSlider(new Rect(b.x + 570, y + 12, 170, 30), LuminarSounds.Music, 0f, 1f); if (!Mathf.Approximately(mu, LuminarSounds.Music)) LuminarSounds.Music = mu;
         GUI.Label(new Rect(b.x + 770, y, 120, 36), $"Sounds  {LuminarSounds.Effects * 100f:0}", label); float ef = GUI.HorizontalSlider(new Rect(b.x + 900, y + 12, 170, 30), LuminarSounds.Effects, 0f, 1f); if (!Mathf.Approximately(ef, LuminarSounds.Effects)) LuminarSounds.Effects = ef;
@@ -494,14 +498,21 @@ public sealed class LuminarMenu : MonoBehaviour
         GUI.Label(new Rect(b.x, y + 4, 370, 36), "Quest compass", label);
         for (int i = 0; i < LuminarQuestGuide.Ways.Length; i++) { bool on = LuminarQuestGuide.Way == i; if (GUI.Toggle(new Rect(b.x + 380 + i * 170, y, 160, 40), on, LuminarQuestGuide.Ways[i], button) && !on) { LuminarQuestGuide.Way = i; note = i == 0 ? "The compass, and a mark over the place itself." : i == 1 ? "The compass at the top only." : "Nothing: find your own way."; } }
         y += 56;
-        GUI.Label(new Rect(b.x, y, 600, 40), "Controls", head); y += 44;
-        string[] keys = {
+        GUI.Label(new Rect(b.x, y + 4, 370, 36), "Size of the words", label);
+        for (int i = 0; i < GUI.Sizes.Length; i++) { bool on = GUI.Size == i; if (GUI.Toggle(new Rect(b.x + 380 + i * 170, y, 160, 40), on, GUI.Sizes[i], button) && !on) GUI.Size = i; }
+        y += 50;
+        string[] keys = GUI.UsingPad ? Pad : new[] {
             "W A S D move  ·  mouse look  ·  V sprint  ·  Space jump  ·  Ctrl crouch (sprinting: slide)  ·  C / Alt roll",
             "J or click strike  ·  K or right-click guard (just as a blow lands: parry)  ·  R or middle mouse: focus on a foe",
             "E use, talk, pick up, set down  ·  holding something: strike throws it  ·  Q drink a draught",
             "Z sit (again: lie down)  ·  Tab the quest's words (in a dungeon: the map)  ·  F5 save, F9 load  ·  I this menu",
             "Climb by walking into a ledge  ·  jump at a high one to hang (W pull up, A / D along, S let go)",
             "With the Shepherd's Staff: sprint and jump to vault  ·  in deep water: Space / Ctrl to dive and rise" };
-        foreach (var k in keys) { GUI.Label(new Rect(b.x, y, b.width, 34), k, label); y += 38; }
+        foreach (var k in keys) { GUI.Label(new Rect(b.x, y, b.width, 32), k, label); y += 33; }
     }
+    static readonly string[] Pad = {
+            "Left stick move  ·  right stick look  ·  L3 sprint  ·  A jump  ·  B roll",
+            "X strike  ·  LB guard (just as a blow lands: parry)  ·  LT focus on a foe  ·  RB drink a draught",
+            "Y use, talk, pick up, set down  ·  d-pad down: your companion's command, up: ride it",
+            "Climb by walking into a ledge  ·  jump at a high one to hang  ·  Start: this menu" };
 }

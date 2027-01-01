@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // What the knight is about, and which way it lies. A thin compass at the top of the screen with a gold mark on it, one short
 // line under it with how far, and a small gold diamond over the place itself once it's near. The whole of the quest's words
@@ -150,7 +151,7 @@ public sealed class LuminarQuestGuide : MonoBehaviour
         // the whole of it, for a little while
         if (card > 0f)
         {
-            float h = 62f + words.CalcHeight(new GUIContent(all), 470f), c = a * card; Fill(new Rect(36f, 36f, 520f, h), white, new Color(0.05f, 0.05f, 0.07f, 0.62f), c); Fill(new Rect(36f, 36f, 4f, h), white, Gold, c);
+            float h = 62f + GUI.Tall(words, all, 470f), c = a * card; Fill(new Rect(36f, 36f, 520f, h), white, new Color(0.05f, 0.05f, 0.07f, 0.62f), c); Fill(new Rect(36f, 36f, 4f, h), white, Gold, c);
             Write(new Rect(60f, 46f, 480f, 36f), title, head, c); Write(new Rect(60f, 84f, 470f, h), all, words, c);
         }
     }

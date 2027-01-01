@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // Test helper for the big world: T jumps to the next village plot, Shift+T to the previous one.
 // Saves walking two kilometres between checks. Not part of the real game.
@@ -29,6 +30,6 @@ public sealed class LuminarTravelKeys : MonoBehaviour
     void OnGUI()
     {
         if (Time.time > shownUntil || string.IsNullOrEmpty(shown)) return;
-        GUI.Label(new Rect(Screen.width / 2f - 150, Screen.height * 0.3f, 300, 30), "Travelled to " + shown);
+        GUI.Note(0.3f, "Travelled to " + shown);
     }
 }

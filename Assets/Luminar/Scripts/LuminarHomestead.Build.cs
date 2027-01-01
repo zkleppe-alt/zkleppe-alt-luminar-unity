@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using R = LuminarHomesteadRules;
 using Art = LuminarHomesteadArt;
+using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use)
 
 // Building the Homestead, from above. Mouse: choose a piece from the tray, move it over the meadow, click to set it down (hold and
 // sweep for paths); click a thing that's standing to pick it up. R turns it, X puts it away (what it cost comes back), the wheel
@@ -76,10 +77,11 @@ public sealed partial class LuminarHomestead
     }
     void DrawBuild()
     {
-        var q = inHand != null ? R.Get(inHand) : null; string say = q == null ? (hint != "" ? hint : "Choose something below, or click a thing in the meadow to move it") : $"<b>{q.name}</b>" + (whyNot != null ? $": <color=#ffb09a>{whyNot.ToLower()}</color>" : q.note != "" ? ": " + q.note : ""); Rect top = new Rect(460, 20, 1000, 48); Fill(top, Dark); GUI.Label(top, say, new GUIStyle(words) { alignment = TextAnchor.MiddleCenter });
-        int r = F.Rank(); Fill(new Rect(20, 20, 400, 84), Dark); GUI.Label(new Rect(36, 26, 370, 34), $"<b><color=#ffe08a>{R.Ranks[r].name}</color></b>" + (r + 1 < R.Ranks.Length ? $"   {(int)F.Comfort()} / {R.Ranks[r + 1].at}" : ""), words); GUI.Label(new Rect(36, 62, 370, 34), $"{knight.gold} gold", words); if (GUI.Button(new Rect(1690, 20, 210, 56), "Done (O)", button)) { Leave(); return; }
+        using var quiet = GUI.Quiet();   // (its own way with the pad: Building)
+        var q = inHand != null ? R.Get(inHand) : null; string say = q == null ? (hint != "" ? hint : "Choose something below, or " + (GUI.UsingPad ? "press A on" : "click") + " a thing in the meadow to move it") : $"<b>{q.name}</b>" + (whyNot != null ? $": <color=#ffb09a>{whyNot.ToLower()}</color>" : q.note != "" ? ": " + q.note : ""); Rect top = new Rect(460, 20, 1000, 48); Fill(top, Dark); GUI.Label(top, say, new GUIStyle(words) { alignment = TextAnchor.MiddleCenter });
+        int r = F.Rank(); Fill(new Rect(20, 20, 400, 84), Dark); GUI.Label(new Rect(36, 26, 370, 34), $"<b><color=#ffe08a>{R.Ranks[r].name}</color></b>" + (r + 1 < R.Ranks.Length ? $"   {(int)F.Comfort()} / {R.Ranks[r + 1].at}" : ""), words); GUI.Label(new Rect(36, 62, 370, 34), $"{knight.gold} gold", words); if (GUI.Button(new Rect(1690, 20, 210, 56), GUI.UsingPad ? "Done (B)" : "Done (O)", button)) { Leave(); return; }
         Fill(new Rect(0, TrayY, 1920, 230), Dark); for (int i = 0; i < R.Cats.Length; i++) { Rect b = new Rect(24 + i * 178, TrayY + 10, 168, 40); Fill(b, i == cat ? new Color(0.72f, 0.54f, 0.24f) : Row); if (GUI.Button(b, R.Cats[i], new GUIStyle(words) { alignment = TextAnchor.MiddleCenter, fontSize = 20 })) { cat = i; slide = Vector2.zero; } }
-        GUI.Label(new Rect(1110, TrayY + 12, 790, 36), "<color=#BFB29A>Click: set down   R: turn   X: put away   Wheel: closer   WASD: go about   Esc: let go</color>", new GUIStyle(small) { alignment = TextAnchor.MiddleRight, fontSize = 17 });
+        GUI.Label(new Rect(1110, TrayY + 12, 790, 36), GUI.UsingPad ? "<color=#DDD2BA>D-pad: choose   LB RB: kind   A: set down   X: turn   Y: put away   RT LT: closer, farther   B: let go</color>" : "<color=#DDD2BA>Click: set down   R: turn   X: put away   Wheel: closer   WASD: go about   Esc: let go</color>", new GUIStyle(small) { alignment = TextAnchor.MiddleRight, fontSize = 17 });
         var page = Page; slide = GUI.BeginScrollView(new Rect(20, TrayY + 56, 1880, 172), slide, new Rect(0, 0, page.Length * 158f, 150), false, false);
         for (int i = 0; i < page.Length; i++)
         {
