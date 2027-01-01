@@ -444,8 +444,9 @@ public static partial class LuminarSceneBuilder
         }
         // the wall's top: from the layout's tops (heights above the village at each corner), else the ground plus the height
         bool hasTops = w.tops != null && w.tops.Length == pts.Count;
+        float Level(int seg, float u) { Vector3 run = pts[Mathf.Min(seg + 1, pts.Count - 1)] - pts[seg]; run.y = 0; float L = run.magnitude; const float flat = 3.6f; return L < flat * 3f ? u : Mathf.Clamp01((u * L - flat) / (L - flat * 2f)); }   // level where it crosses a tower's platform, climbing between
         float TopAt(int seg, float u, float ground) => hasTops
-            ? Mathf.Max(villageCentre.y + Mathf.Lerp(w.tops[seg], w.tops[Mathf.Min(seg + 1, pts.Count - 1)], u), ground + H * 0.6f)
+            ? Mathf.Max(villageCentre.y + Mathf.Lerp(w.tops[seg], w.tops[Mathf.Min(seg + 1, pts.Count - 1)], Level(seg, u)), ground + H * 0.6f)
             : ground + H;
         var towerYaws = new Dictionary<int, List<float>>();
         void YawAt(int i, float yaw) { if (!towerYaws.ContainsKey(i)) towerYaws[i] = new List<float>(); towerYaws[i].Add(yaw); }
@@ -472,18 +473,19 @@ public static partial class LuminarSceneBuilder
                 Solid("Wall", root, new Vector3(p.x, lo - 1.0f + h / 2, p.z), new Vector3(T, h, pl + 0.05f), q, tStone);
                 // the walk: a ramp from one end of the piece to the other, its top surface at the wall's top
                 Vector3 w0 = new Vector3(p0.x, t0, p0.z), w1 = new Vector3(p1.x, t1, p1.z);
-                Quaternion rq = Quaternion.LookRotation(w1 - w0, Vector3.up);
+                Quaternion rq = Quaternion.LookRotation(w1 - w0, Vector3.up); float lift = Mathf.Abs(t1 - t0);
+                if (lift > 0.05f) Solid("Wall", root, (w0 + w1) / 2 + Vector3.down * (0.28f + lift * 0.75f), new Vector3(T - 0.02f, lift * 1.5f, (w1 - w0).magnitude + 0.04f), rq, tStone);   // up a slope: the body steps, and this fills the steps, so the wall's sides run straight up under the walk
                 Solid("Wall-walk", root, (w0 + w1) / 2 + Vector3.down * 0.15f, new Vector3(T + 0.1f, 0.3f, (w1 - w0).magnitude + 0.06f), rq, tStoneDark);
                 // the parapet on the outer edge, merlons on it with crenels between for the archers
                 Vector3 po = side * outSign * (T / 2 - 0.25f);
                 Solid("Parapet", root, (w0 + w1) / 2 + po + Vector3.up * ParapetH / 2, new Vector3(0.5f, ParapetH, (w1 - w0).magnitude + 0.06f), rq, tStone);
-                Solid("Merlon", root, (w0 + w1) / 2 + po + Vector3.up * (ParapetH + MerlonH / 2), new Vector3(0.5f, MerlonH, pl * 0.5f), rq, tStone);
+                Solid("Merlon", root, (w0 + w1) / 2 + po + Vector3.up * (ParapetH + MerlonH / 2), new Vector3(0.5f, MerlonH + lift * 0.5f, pl * 0.5f), q, tStone);   // (upright, whatever the slope)
                 // stone stairs up the inner face, now and then (never by a gate): you climb along the wall to the walk
                 sinceStair += pl;
                 float rise = top - g;
                 int steps = Mathf.CeilToInt(rise / 0.28f);
                 float run = steps * 0.34f;
-                if (!w.inner && sinceStair > 70f && rise > 1.5f && (len - (k + 1) * pl) > run + 2f && !InGate(p + dir * (run + 4f)))
+                if ((!w.inner && sinceStair > 70f || w.inner && len > 60f && sinceStair > 45f) && rise > 1.5f && (len - (k + 1) * pl) > run + 2f && !InGate(p + dir * (run + 4f)))
                 {
                     sinceStair = 0f;
                     Vector3 inward = -side * outSign * (T / 2 + 0.8f);

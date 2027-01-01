@@ -19,7 +19,7 @@ public static partial class LuminarSceneBuilder
             var kinds = new Dictionary<string, VBuilding>(); foreach (var b in lay.buildings) kinds[b.name] = b; var all = new List<Transform>(); for (int i = 0; i < village.childCount; i++) all.Add(village.GetChild(i));
             foreach (var t in all)
             {
-                kinds.TryGetValue(t.name, out VBuilding b); if (b == null && t.name != "Town Square" && t.name != "Town Wall" && t.name != "Bailey Wall" && t.name != "Rails") continue; n++;
+                kinds.TryGetValue(t.name, out VBuilding b); if (b != null && b.kind == "training") continue; if (b == null && t.name != "Town Square" && t.name != "Town Wall" && t.name != "Bailey Wall" && t.name != "Rails") continue; n++;
                 if (b == null && t.name == "Town Square" || b != null && (b.kind == "cottage" || b.kind == "inn" || b.kind == "chapel" || b.kind == "well" || b.kind == "garden" || b.kind == "washing" || b.kind == "woodpile" || b.kind == "bridge" || b.kind == "board")) { PaintBuilding(t, b, n); if (b != null && b.kind == "chapel") IronGraves(t); }
                 else IronWork(t, b);
             }

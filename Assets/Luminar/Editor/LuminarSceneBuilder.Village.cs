@@ -2239,6 +2239,7 @@ public static partial class LuminarSceneBuilder
                     case "shed": SortingShed(root, b, c, terrain, wallLayer); break;
                     case "slag": SlagHeap(root, b, c, terrain); break;
                     case "anvil": case "brazier": case "rack": case "barrels": case "cart": TownSmall(root, b, c, terrain); break;
+                    case "training": TrainingGround(root, b, c, terrain, points); break;   // (Training.cs)
                     case "yard": case "apron": break;   // level ground only (the terrain generator's)
                     case "quay": Quay(root, b, c, terrain); break;
                     case "breakwater": Breakwater(root, b, c, terrain); break;

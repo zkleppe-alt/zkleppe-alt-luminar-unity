@@ -153,8 +153,10 @@ public sealed class LuminarHunt : MonoBehaviour
             a.gone = true; return true;
         }
         if (knight.chapel != null && knight.chapel.CanTarget && knight.chapel.Arrow(p, q, Mathf.Max(1, Mathf.RoundToInt(knight.attack * (power.TryGetValue(a, out float w9) ? w9 : 1f) * knight.Zeal(false))))) { LuminarHuntSound.Play("hit"); a.gone = true; return true; }   // a sanctum's guardian
-        float best = float.MaxValue; foreach (var h in Physics.RaycastAll(p, d, len, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) if (h.collider != null && !h.collider.transform.IsChildOf(transform) && h.distance < best) best = h.distance;
-        if (best == float.MaxValue) return false; a.x = p.x + d.x * best; a.y = p.y + d.y * best; a.z = p.z + d.z * best; a.wood = a.y > GroundAt(a.x, a.z) + 0.15; return true;
+        float best = float.MaxValue; Collider on = null; foreach (var h in Physics.RaycastAll(p, d, len, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) if (h.collider != null && !h.collider.transform.IsChildOf(transform) && h.distance < best) { best = h.distance; on = h.collider; }
+        if (best == float.MaxValue) return false; a.x = p.x + d.x * best; a.y = p.y + d.y * best; a.z = p.z + d.z * best; a.wood = a.y > GroundAt(a.x, a.z) + 0.15;
+        var butt = on.GetComponent<LuminarButt>(); if (butt != null) butt.Struck(p + d * best, knight); var man = on.GetComponent<LuminarStrawMan>(); if (man != null) man.Struck(Mathf.Max(1, Mathf.RoundToInt(knight.attack * (power.TryGetValue(a, out float w8) ? w8 : 1f) * knight.Zeal(false))), d);   // the training ground's
+        return true;
     }
 
     // ---------- what comes of a shot ----------

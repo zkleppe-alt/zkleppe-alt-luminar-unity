@@ -18,6 +18,7 @@ public sealed class LuminarStrawMan : MonoBehaviour
     {
         LuminarFx.Pop(gameObject, damage.ToString(), LuminarFx.Damage, true); away = from; speed += 2f + Mathf.Min(damage, 40) * 0.1f; LuminarHuntSound.Play("wood", 0.4f);
     }
+    public void Rock(Vector3 way, float hard) { away = way; speed += hard; }   // another's blow (LuminarDrill): no number for it
     void Update()
     {
         if (body == null || Mathf.Abs(lean) < 0.0005f && Mathf.Abs(speed) < 0.005f) return; float left = Mathf.Min(Time.deltaTime, 0.1f); while (left > 0f) { float h = Mathf.Min(left, 0.02f); speed += (-lean * 90f - speed * 5f) * h; lean += speed * h; left -= h; }

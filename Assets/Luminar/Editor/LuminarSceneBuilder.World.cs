@@ -115,6 +115,7 @@ public static partial class LuminarSceneBuilder
             EditorUtility.DisplayProgressBar("Luminar world", "Villages", 0.95f);
             worldNow = meta;
             BuildVillages(terrain, wallLayer, clock, usePoints);
+            Roads(meta, terrain, usePoints);   // from town to town, with signposts (Roads.cs)
             {   // the demons the villages and the forest put about (its caves, its fog): they know the knight
                 var claws = Object.FindObjectsByType<LuminarClaw>(FindObjectsSortMode.None);
                 foreach (LuminarClaw c in claws) { c.player = knight; c.walls = 1 << wallLayer; }
