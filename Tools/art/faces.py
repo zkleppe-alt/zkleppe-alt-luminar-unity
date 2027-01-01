@@ -13,11 +13,13 @@ MARKS = {   # the height of the underside of the chin, the line of the lips, the
 ARTS = {
  'matthew': dict(chin=1043, mouth=870, nose=790, eye=620, brow=552, cx=533, ex=135, cheek=251, jaw=222, k=3650., ear=600, bare=1, de=(250, 465), dear=760), 'elara': dict(chin=1052, mouth=893, nose=805, eye=622, brow=550, cx=535, ex=140, cheek=242, jaw=209, k=3750., ear=580, bare=1, de=(232, 465), dear=783),
  'tobias': dict(chin=1108, mouth=885, nose=800, eye=612, brow=555, cx=543, ex=132, cheek=266, jaw=258, k=3750., ear=650, burn=(655, 510), de=(232, 440), dear=763),
+ 'eldan': dict(chin=875, at=1.581, mouth=725, nose=625, eye=468, brow=402, cx=543, ex=119, cheek=245, jaw=215, k=3290., ear=590, de=(278, 462), dear=735, low=950, burn=(648, 480), tail=dict(hang=0, top=690, end=1020, left=[(690, 812), (760, 795), (800, 785), (900, 800), (1010, 835)])),
+ 'madison': dict(chin=1012, at=1.530, mouth=853, nose=778, eye=592, brow=525, cx=534, ex=133, cheek=240, jaw=205, k=3650., ear=560, de=(225, 455), dear=755, bare=1, tail=dict(hang=0, top=765, end=1265, left=[(765, 790), (800, 780), (870, 700), (1000, 700), (1150, 760), (1260, 810)])),
  'aldric': dict(chin=1120, mouth=905, nose=805, eye=622, brow=560, cx=539, ex=145, cheek=282, jaw=278, k=3968., ear=603, de=(206, 418), dear=796, tail=dict(top=752, end=1118, left=[(752, 888), (800, 872), (860, 852), (940, 835), (1118, 840)], wide=.034))}
 SIZE = 512
 class Art:   # those three pictures, asked the same questions as the whole-body ones
     def __init__(a, folder, k, chin):
-        w = a.w = ARTS[k]; a.k = w['k']; a.chin = chin; a.im = {}; a.m = {}
+        w = a.w = ARTS[k]; a.k = w['k']; a.chin = chin = w.get('at', chin); a.im = {}; a.m = {}
         for v in ('front', 'diagonal', 'side'):
             im = cv2.imread(f'{folder}/{k}-{v}.png' if os.path.exists(f'{folder}/{k}-{v}.png') else f'{folder}/{k}-{v}.jpg'); bg = np.median(np.vstack([im[:20].reshape(-1, 3), im[:, :8].reshape(-1, 3)]), 0); far = (np.abs(im.astype(int) - bg).max(2) > 14).astype(np.uint8); n, l, st, _ = cv2.connectedComponentsWithStats(far); m = (l == 1 + np.argmax(st[1:, 4])).astype(np.uint8); hole = np.zeros((m.shape[0] + 2, m.shape[1] + 2), np.uint8); f = m.copy(); cv2.floodFill(f, hole, (0, 0), 1); m = m | (f == 0)
             if v == 'side' and 'tail' in w: t = w['tail']; ys, xs = np.mgrid[:m.shape[0], :m.shape[1]]; cut = (ys > t['top']) & (ys < t['end'] + 30) & (xs > np.interp(ys, *np.array(t['left']).T)); a.tail = a.bled(im, cv2.erode(m * cut.astype(np.uint8), np.ones((13, 13), np.uint8))); a.tm = (m * cut) > 0; m = m * (1 - cut.astype(np.uint8))
@@ -31,7 +33,7 @@ class Art:   # those three pictures, asked the same questions as the whole-body 
             M9 = cv2.morphologyEx(a.m[v].astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (61, 61))) > 0; on = M9.any(1); O[on, q] = M9[on].argmax(1); O[on, q + 1] = M9.shape[1] - 1 - M9[on][:, ::-1].argmax(1)
             for j in (q, q + 1): O[:, j] = gf(np.interp(R9, R9[on], O[on, j]), 5, mode='nearest')
         a.o = O
-        a.low = np.where(a.m['front'][:, w['cx']])[0][-1] - 50   # (not the cut edge of his neck)
+        a.low = np.where(a.m['front'][:, w['cx']])[0][-1] - 50 if 'low' not in w else w['low']   # (not the cut edge of his neck)
     @staticmethod
     def bled(im, m):   # his colours carried out past the dark line round him
         o = im.astype(np.float32) * (m[..., None] > 0); k = (m > 0).astype(np.float32)
@@ -97,7 +99,7 @@ def head(k, body, mesh, eyes, f, outline, art=None):   # outline(y) -> x0, x1, z
             for j in range(3):
                 if uu[i, j] < .5: key = tri[j]; idx.setdefault(key, m + len(idx)); T[np.where(far)[0][i], j] = idx[key]
         ks = np.array(list(idx), int); V.append(R[ks]); NN.append(n[ks]); UU.append(u[ks] + 1)
-    V, NN, u = np.vstack(V), np.vstack(NN), np.concatenate(UU); hi = R[:, 1].max() + .002; W = W9; px = (W - 1) * (.85 if art and 'tail' in art.w else .94); uv = np.stack([u * px, (hi - V[:, 1]) / (hi - lo) * (W - 1)], 1)   # (the last part of its width is the piece past the seam)
+    V, NN, u = np.vstack(V), np.vstack(NN), np.concatenate(UU); hi = R[:, 1].max() + .002; W = W9; px = (W - 1) * (.85 if art and art.w.get('tail', {}).get('hang', 1) and 'tail' in art.w else .94); uv = np.stack([u * px, (hi - V[:, 1]) / (hi - lo) * (W - 1)], 1)   # (the last part of its width is the piece past the seam)
     # the picture, a point at a time
     pos = np.full((W, W, 3), np.nan); dep = np.full((W, W), -9.)
     for tri in T:

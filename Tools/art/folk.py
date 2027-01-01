@@ -15,7 +15,7 @@ def s():
 def a_(t='<f4'):
     global _o; n = u('I'); v = np.frombuffer(_b, t, n, _o); _o += 4 * n; return v
 SK, HANDS, HEADS, EYES = {}, {}, {}, {}
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import faces
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import faces, headwear
 for _ in range(u('I')): n = s(); SK[n] = [(s(), u('i'), u('10f')) for _ in range(u('I'))]
 for _ in range(u('I')):
     n, body, kind, mat, att = [s() for _ in range(5)]; u('B'); v, nn, uv, t, j, w, bp = a_(), a_(), a_(), a_('<i4'), a_('<i4'), a_(), a_()
@@ -137,8 +137,9 @@ def make(k):
     for i, (x, y, z, r) in enumerate(buns): th = np.linspace(0, 2 * np.pi, 17); ph = np.linspace(.12, np.pi - .12, 9); parts.append(Part(np.stack([np.stack([x - np.sin(th) * np.sin(q) * r, np.full_like(th, y - np.cos(q) * r), z - np.cos(th) * np.sin(q) * r], 1) for q in ph]), (896 - 0 * i, (960 if w.get('tab') else 896) + 64 * i, 64, 64) if i < 2 else (832, 896, 64, 64), 'bun', ((x, y - r, z), (x, y + r, z))))
     if 'mane' in w:   # long loose hair, down behind her and over her shoulders
         a9, b9 = w['mane']; th = np.linspace(-.76, .76, 17) * np.pi; P = []
+        tied = k in faces.ARTS and bool(os.environ.get('HEADS')); b9 = b9 if not tied else faces.ARTS[k]['at'] + .062   # (or tied at the nape, as in her large picture)
         for y in np.linspace(a9, b9, 18):
-            bk = f.deep(y)[0] - .004; hw = np.interp(y, [a9, a9 + .05, 1.30, 1.42, 1.56, b9], [.05, .105, .130, .126, .112, .096]); zf = np.interp(y, [a9, 1.34, 1.42, 1.52, b9], [-.03, .0, .085, .075, .055]); o = []
+            bk = f.deep(y)[0] - .004; hw = np.interp(y, [a9, a9 + .05, 1.30, 1.42, 1.56, b9], [.05, .105, .130, .126, .112, .096]); zf = np.interp(y, [a9, 1.34, 1.42, 1.52, b9], [-.03, .0, .085, .075, .055]); hw, bk, zf = (np.interp(y, [a9, a9 + .05, 1.30, 1.42, 1.52, b9 - .012, b9], [.05, .105, .125, .105, .070, .024, .018]), min(bk, np.interp(y, [1.42, 1.52, b9 - .02, b9], [-.15, -.14, -.118, -.105])), np.interp(y, [a9, 1.34, 1.42, 1.50, b9], [-.03, .0, -.03, -.065, -.075])) if tied else (hw, bk, zf); o = []
             for sc in (1., .88): x, z = -np.sin(th) * hw * sc, (zf + bk) / 2 - np.cos(th) * (zf - bk) / 2 * sc; o.append((x, z)) if sc == 1. else o.append((x[::-1], z[::-1]))
             x, z = np.r_[o[0][0], o[1][0], o[0][0][0]], np.r_[o[0][1], o[1][1], o[0][1][0]]; P.append(np.stack([x, np.full_like(x, y), z], 1))
         parts.append(Part(np.array(P), (896, 640, 128, 256), 'mane'))
@@ -248,10 +249,15 @@ def paint(f, p):   # the part's own picture: every point of it seen in his pictu
     if p.kind == 'head': zf = np.interp(r[:, 0], np.arange(nr), P[..., 2].max(1))[:, None]; eye = sm((Y - f.w['chin'] - .08) / .02) * sm((f.w['chin'] + (.24 if f.k in ('boy', 'girl') else .165) - Y) / .02); ws *= 3.5 * sm((zf - .024 - .021 * eye - Z) / .024)   # (his side view has an eye of its own: it's kept to behind the temples)
     cx = (P[..., 0].min(1) + P[..., 0].max(1)) / 2; half = (P[..., 0].max(1) - P[..., 0].min(1)) / 2; cz = (P[..., 2].min(1) + P[..., 2].max(1)) / 2; hz = (P[..., 2].max(1) - P[..., 2].min(1)) / 2; g = lambda q: np.interp(r[:, 0], np.arange(nr), q)[:, None]
     ins = 0 if p.kind.startswith('arm') else .016 + .006 * sm((Y - f.w['chin'] - .07) / .03) * sm((f.w['chin'] + .19 - Y) / .03) * (f.k not in ('boy', 'girl')) if p.kind == 'head' and not f.w.get('hood') else .010 + (.022 * sm((1.20 - Y) / .06) if p.kind == 'trunk' else 0); Xf = np.clip(X, g(cx) - g(half) + ins, g(cx) + g(half) - ins); Zs = np.clip(Z, g(cz) - g(hz) + ins, g(cz) + g(hz) - ins); b9 = 'bare ' if p.kind.startswith('leg') and f.w.get('tab') else ''; Zs = np.where((Y > 1.06) & (p.kind in ('head', 'trunk')), np.minimum(Zs, f.w['veil']), Zs) if 'veil' in f.w else Zs   # (nothing of his beard or face on the side of his hood)
-    if 'mane' in f.w and p.kind == 'trunk': Xf = np.where((Y > 1.41) & (np.abs(Xf) < .125), np.clip(Xf, -.060, .060), Xf)   # (her skin, where her own hair was drawn over it)
+    if 'mane' in f.w and p.kind == 'trunk': Xf = np.where((Y > 1.41) & (np.abs(Xf) < .125), np.clip(Xf, *((-.036, .036) if f.k in faces.ARTS and os.environ.get('HEADS') else (-.060, .060))), Xf)   # (her skin, where her own hair was drawn over it)
     F, S, B = f.look(b9 + 'front', Xf, Y), f.look('side', Zs, Y), f.look(b9 + 'back', Xf, Y); t = wf + wb + ws + 1e-6
     if p.kind.startswith('leg'): inner = (np.sign(X - g(cx)) != (-1 if p.kind[-1] == 'l' else 1))[..., None]; S = np.where(inner, S * .78, S)
     C = (F * wf[..., None] + S * ws[..., None] + B * wb[..., None]) / t[..., None]
+    if 'mane' in f.w and p.kind == 'trunk' and f.k in faces.ARTS and os.environ.get('HEADS'):   # her neck and shoulders the same skin as her large picture
+        to = np.median(headwear.read(os.environ['HEADS'], f.k + '-front')[1150:1230, 440:620].reshape(-1, 3), 0); red = C[..., 2] + 1e-3; q = sm((C[..., 1] / red - .64) / .07) * sm((C[..., 0] / red - .42) / .10) * sm((Y - 1.30) / .03); has = q.sum(1) > 20; med = np.array([np.median(C[i][q[i] > .5], 0) if has[i] and (q[i] > .5).any() else [np.nan] * 3 for i in range(len(C))]); ok = ~np.isnan(med[:, 0])
+        if ok.any(): med = np.stack([np.interp(np.arange(len(C)), np.where(ok)[0], med[ok, j]) for j in range(3)], 1); C = C * (1 - q[..., None]) + np.clip(C / med[:, None] * to, 0, 255) * q[..., None]
+    if f.k == 'eldan' and p.kind == 'trunk' and os.environ.get('HEADS'):   # his beard's a piece of its own: what was painted of it on his cloak is cloak again
+        q = ((C[..., 2] > C[..., 1] * .88) & (C.max(2) > 55) & (Y > .90)).astype(np.uint8); q = cv2.dilate(q, np.ones((9, 9), np.uint8)); C = cv2.inpaint(np.clip(C, 0, 255).astype(np.uint8), q, 5, cv2.INPAINT_TELEA).astype(np.float32)
     if 'veil' in f.w and p.kind == 'head':   # the flaps of his hood are hood, though his ears and beard are drawn just there
         q = sm((np.abs(X) - .082) / .012) * sm((C[..., 2] - C[..., 1] * .98) / 14); gr = C[(C[..., 1] > C[..., 2] * 1.25) & (C[..., 1] > 50)]; G = np.median(gr, 0) * (.72 + .28 * sm((np.abs(X) - .08) / .06))[..., None]; C = C * (1 - q)[..., None] + G * q[..., None]
     return C
@@ -275,15 +281,26 @@ def weights(f, p, V):
         e = p.kind[-1]; ladder(np.abs(X), [('clavicle_' + e, 0, .03), ('upperarm_' + e, abs(J['upperarm_l'][0]) - .01, .035), ('lowerarm_' + e, abs(J['lowerarm_l'][0]), .045), ('hand_' + e, abs(J['hand_l'][0]), .025)])
     return W
 def four(W): i = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, i, 1); w[w < .01] = 0; return i.astype(np.int32), (w / w.sum(1, keepdims=True)).astype(np.float32)
+def wear(k, art, folder, head, extra, put, f):   # what goes on a large painted head, or hangs from it; its pictures go in the corner of the big one that's spare
+    def add(g, x, y, w, h, im=None, ease=None, pad=1.):
+        v, n, uv, t = g; W = np.zeros((len(v), 65)); q = ease(v) if ease else np.ones(len(v)); W[:, f.ix['Head']] = q; W[:, f.ix['spine_03']] = 1 - q; put(v, n, np.stack([(x + pad + uv[:, 0] * (w - 2 * pad)) / (2 * N), 1 - (y + pad + uv[:, 1] * (h - 2 * pad)) / (2 * N)], 1), t, *four(W)); im is None or extra.append((x, y, im))
+    if k == 'eldan':
+        *g, im = headwear.beard(art, 256, 420, [(600, 560), (760, 570), (900, 558), (1000, 512), (1090, 490), (1190, 440), (1320, 350), (1400, 250)], lambda x: np.interp(x, [90, 170, 260], [775, 785, 800]), (930, 3.4), lambda y: np.array([f.deep(q)[1] for q in np.atleast_1d(y)])); add(g, 1792, 1280, 256, 420, im, lambda v: 1 - sm((art.chin - .02 - v[:, 1]) / .14))
+        o, ins, a, b, c = headwear.hood(art, folder, k, 256, 284, 30, [(55, 560), (80, 400), (102, 308), (140, 360), (200, 420), (300, 490), (400, 540), (500, 570), (600, 585), (700, 588), (800, 580), (900, 550), (1008, 505)], [(105, 0), (130, 100), (200, 165), (300, 235), (400, 295), (500, 340), (600, 385), (700, 420), (780, 425), (860, 405), (920, 370), (985, 340)]); add(o, 1792, 1700, 256, 284, a); add(ins[0], 1792, 1984, 256, 30, b, pad=2)
+        for g, *_ in ins[1:]: add(g, 1792, 2014, 256, 30, c, pad=2)
+    if k == 'madison':
+        r, c = headwear.rc(256, 512); m = art.tm; row = np.interp(r, [0, .05, .07, 1], [772, 792, 870, 1258]); has = np.where(m.any(1))[0]; l, h9 = [gf(np.interp(np.arange(len(m)), has, [np.where(m[q])[0][e] for q in has]), 4) for e in (0, -1)]; u = .10 + .80 * np.where(c < .5, 2 * c, 2 - 2 * c); col = np.interp(row, np.arange(len(m)), l) * (1 - u) + np.interp(row, np.arange(len(m)), h9) * u; extra.append((1792, 1280, headwear.at(art.tail, col, row) * np.where(c < .5, 1., .7)[..., None]))
+        (o, i9), im = headwear.crown(art, folder, k, head, 256, 110, ((215, 226), (885, 386))); add(o, 1792, 1800, 256, 110, im); add(i9, 1792, 1920, 256, 110, im * .5)
 def build(k):
-    f, parts = make(k); big = None; T = np.zeros((N, N, 3), np.float32); V, NN, U, I, JI, JW = [], [], [], [], [], []; at = 0
+    f, parts = make(k); big = None; extra = []; T = np.zeros((N, N, 3), np.float32); V, NN, U, I, JI, JW = [], [], [], [], [], []; at = 0
     def put(v, n, uv, t, ji, jw): nonlocal at; V.append(v); NN.append(n); U.append(uv); I.append(t + at); JI.append(ji); JW.append(jw); at += len(v)
     for p in parts:
         if p.kind == 'bun' and k in faces.ARTS and os.environ.get('HEADS'): continue   # (it's in the large picture)
         large = os.environ.get('HEADS') if k in faces.ARTS else None
         if p.kind == 'head' and large:   # he has a head painted large: the whole picture is made twice the size for it
             art = faces.Art(large, k, f.w['chin']); v, n, uv, t, im = faces.head(k, f.body, HEADS[f.body], EYES[f.body], f, f.outline, art); big = im; put(v, n, np.stack([(uv[:, 0] + .5) / (2 * N), 1 - (uv[:, 1] + .5) / (2 * N)], 1), t, *four(weights(f, p, v)))
-            if 'tail' in art.w:
+            hv9 = v; wear(k, art, large, v, extra, put, f)
+            if art.w.get('tail', {}).get('hang', 1) and 'tail' in art.w:
                 P, n, ti = faces.tail(art); nr, nu = P.shape[:2]; c, r = np.meshgrid(np.arange(nu) / (nu - 1), np.arange(nr) / (nr - 1)); uv = np.stack([(924 + c * 97) / (2 * N), 1 - (2 + r * 400) / (2 * N)], 2); big[:404, 922:1024] = cv2.resize(ti, (102, 404), interpolation=cv2.INTER_CUBIC); a = np.arange(nr * nu).reshape(nr, nu); q = np.stack([a[:-1, :-1], a[1:, :-1], a[1:, 1:], a[:-1, 1:]], 2).reshape(-1, 4); t = np.vstack([q[:, [0, 1, 2]], q[:, [0, 2, 3]]]); V9 = P.reshape(-1, 3); n9 = n.reshape(-1, 3); g = np.cross(V9[t[:, 1]] - V9[t[:, 0]], V9[t[:, 2]] - V9[t[:, 0]]); t = t if (g * n9[t[:, 0]]).sum() > 0 else t[:, ::-1]; put(V9, n9, uv.reshape(-1, 2), t, *four(weights(f, p, V9)))
             continue
         if p.kind == 'head' and k in faces.MARKS: v, n, uv, t, im = faces.head(k, f.body, HEADS[f.body], EYES[f.body], f, f.outline); T[:512, :512] = im; put(v, n, np.stack([(uv[:, 0] + .5) / N, 1 - (uv[:, 1] + .5) / N], 1), t, *four(weights(f, p, v))); continue
@@ -306,6 +323,7 @@ def build(k):
     lower = np.abs(hv[:, 0]) < wx + .012; g9 = np.cross(hv[ht[:, 1]] - hv[ht[:, 0]], hv[ht[:, 2]] - hv[ht[:, 0]]); put(hv, hn, uv, ht if (g9 * hn[ht[:, 0]]).sum() > 0 else ht[:, ::-1], hj.astype(np.int32), hw.astype(np.float32))
     if big is not None:
         T = cv2.resize(T, (2 * N, 2 * N), interpolation=cv2.INTER_CUBIC); T[:N, :N] = big
+        for x, y, im in extra: T[y:y + im.shape[0], x:x + im.shape[1]] = np.clip(im, 0, 255)
     out = tuple(np.vstack(q) for q in (V, NN, U, I, JI, JW)); print(k, f.body, 'px/m %.0f' % f.s, 'high %.2f' % f.top, len(out[3]), 'triangles'); return f, np.clip(T, 0, 255).astype(np.uint8), out
 # ---- the same person dyed another way, so a village isn't all brothers and sisters: hair and skin tones, and the cloth's hue
 TAN, BROWN, DEEP = (.74, .82, .90), (.55, .64, .74), (.40, .48, .58)   # b, g, r
