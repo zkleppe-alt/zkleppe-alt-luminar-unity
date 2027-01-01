@@ -14,10 +14,13 @@ def s():
     global _o; n = u('H'); v = _b[_o:_o + n].decode(); _o += n; return v
 def a_(t='<f4'):
     global _o; n = u('I'); v = np.frombuffer(_b, t, n, _o); _o += 4 * n; return v
-SK, HANDS = {}, {}
+SK, HANDS, HEADS, EYES = {}, {}, {}, {}
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import faces
 for _ in range(u('I')): n = s(); SK[n] = [(s(), u('i'), u('10f')) for _ in range(u('I'))]
 for _ in range(u('I')):
     n, body, kind, mat, att = [s() for _ in range(5)]; u('B'); v, nn, uv, t, j, w, bp = a_(), a_(), a_(), a_('<i4'), a_('<i4'), a_(), a_()
+    if n == body + '/Eyes': EYES[body] = (v.reshape(-1, 3), t.reshape(-1, 3))
+    if n == body + '/Skin_Head': HEADS[body] = (v.reshape(-1, 3), t.reshape(-1, 3))
     if n.endswith('/Skin_Hands'): HANDS[body] = (v.reshape(-1, 3), nn.reshape(-1, 3), t.reshape(-1, 3), j.reshape(-1, 4), w.reshape(-1, 4))
 CLIPS_AT = _o
 def rot(q): x, y, z, w = q; return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)], [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
@@ -129,6 +132,7 @@ def make(k):
     if not w.get('hood'):
         zc = (P[0, :, 2].min() + P[0, :, 2].max()) / 2; hz = (P[0, :, 2].max() - P[0, :, 2].min()) / 2; f0 = (P[0, :, 2] - zc) / hz; up = .050 * sm((.80 - f0) / 1.1)
         for i, y in enumerate(rows): e = np.clip(1 - (y - chin) / .11, 0, 1); P[i, :, 1] += up * e
+    f.outline = lambda y: np.array([np.interp(y, hy, W[:, 0]), np.interp(y, hy, W[:, 1]), np.interp(y, hy, back), np.interp(y, hy, fr)])
     parts.append(Part(P, (0, 0, 512, 512), 'head', ((0, chin + .045, -.02), (P[-1, :, 0].mean(), P[-1, 0, 1] + .001, (P[-1, :, 2].max() + P[-1, :, 2].min()) / 2))))
     for i, (x, y, z, r) in enumerate(buns): th = np.linspace(0, 2 * np.pi, 17); ph = np.linspace(.12, np.pi - .12, 9); parts.append(Part(np.stack([np.stack([x - np.sin(th) * np.sin(q) * r, np.full_like(th, y - np.cos(q) * r), z - np.cos(th) * np.sin(q) * r], 1) for q in ph]), (896 - 0 * i, (960 if w.get('tab') else 896) + 64 * i, 64, 64) if i < 2 else (832, 896, 64, 64), 'bun', ((x, y - r, z), (x, y + r, z))))
     if 'mane' in w:   # long loose hair, down behind her and over her shoulders
@@ -273,6 +277,7 @@ def build(k):
     f, parts = make(k); T = np.zeros((N, N, 3), np.float32); V, NN, U, I, JI, JW = [], [], [], [], [], []; at = 0
     def put(v, n, uv, t, ji, jw): nonlocal at; V.append(v); NN.append(n); U.append(uv); I.append(t + at); JI.append(ji); JW.append(jw); at += len(v)
     for p in parts:
+        if p.kind == 'head' and k in faces.MARKS: v, n, uv, t, im = faces.head(k, f.body, HEADS[f.body], EYES[f.body], f, f.outline); T[:512, :512] = im; put(v, n, np.stack([(uv[:, 0] + .5) / N, 1 - (uv[:, 1] + .5) / N], 1), t, *four(weights(f, p, v))); continue
         x0, y0, w, h = p.box; T[y0:y0 + h, x0:x0 + w] = paint(f, p); P = p.P; nr, nu = P.shape[:2]; n = normals(P); c, r = np.meshgrid(np.arange(nu) / (nu - 1), np.arange(nr) / (nr - 1)); pad = .6; uv = np.stack([(x0 + pad + c * (w - 2 * pad)) / N, 1 - (y0 + h - pad - r * (h - 2 * pad)) / N], 2); a = np.arange(nr * nu).reshape(nr, nu); q = np.stack([a[:-1, :-1], a[1:, :-1], a[1:, 1:], a[:-1, 1:]], 2).reshape(-1, 4); t = np.vstack([q[:, [0, 1, 2]], q[:, [0, 2, 3]]]); v = P.reshape(-1, 3); nv = n.reshape(-1, 3); g = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])
         if (g * nv[t[:, 0]]).sum() < 0: t = t[:, ::-1]
         if p.kind == 'crown in': t = t[:, ::-1]; nv = -nv
