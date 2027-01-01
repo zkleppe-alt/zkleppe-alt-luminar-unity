@@ -1086,6 +1086,8 @@ The browser game's shop, smith and inn rules and prices (`systems.json`: EQUIP, 
 
 ## The surf: four breaks to paddle out at (`LuminarSurf`, `LuminarSurfRules`, `LuminarSurfShores`, menu 33)
 
+(Two more, Elim Point and the Outer Bank, are out at sea and reached by ship: see the southern sea. With them the Surfer's Road has 36 stars; 30 earn the Rolling Swell sail.)
+
 A surf sim, after TransWorld Surf and the Kelly Slater games, built in stages. **Stage 1:** real sets rolling in,
 free paddling, catching waves, four breaks. **Stage 2:** the board (rails, pumping, floaters, sections). **Stage 3:** the trick list
 and the special meter. **Stage 4:** the contests.
@@ -1784,7 +1786,9 @@ The phone's sailing game (`Web/sail`) in the realm itself. The ship lies at the 
 - **The shipwright** (`LuminarShip.Yard.cs`): call him over at his board on the pier, at Saltmere or Zebulun's Haven. Four bodies, four rigs, five hulls, six sails, four carvings, three keels, and her name on her stern. The great bodies want a word learned first, from Zebulun and the keeper of Lantern Rock. Parts in the isles' chests are his as soon as the chest is open, old saves too. Her first naming, and the body with it, is free.
 - **The numbers** (`LuminarShipParts.cs`) are `Web/sail/rules.js`'s. What he has is kept in the story's flags (`ship:eq=`, `ship:own:`, `ship:name=`, `ship:hold=`, `ship:log=`).
 - **Her shapes:** `Tools/sail/bake.py` makes the isles and the ship the scene is built with; `Tools/sail/ships.py` makes every other (`Resources/Sail/ships.bytes`), and she's dressed from those while the game runs, so the world needn't be rebuilt.
-- **Not yet:** diving, the Broken Ship and the Drowned Courts (and the parts they give: the Deepwater Pearl, the Ichthus Sail, Jonah's Whale), the Rolling Swell sail, the two sea breaks, storms and mist.
+- **The two sea breaks** (`LuminarShip.Surf.cs`): Elim Point and the Outer Bank, orange on the chart. Slow down in the channel, then R (A) to paddle out: free surf, a scored session or the contest, in the scene `SurfBreaks`. His ship lies at anchor behind the waves, and he comes back to her wheel. The waves you see from the ship (`Resources/Shaders/LuminarBreaker`) are the same shape that lifts her (`LuminarSail.Rise`); change one, change the other.
+- **The weather** (`LuminarWeather.cs`, `LuminarSail.Sky`): light airs, fair, fresh, and only while he's aboard, sea mist (mostly at dawn) and storms with rain. It thins away when he goes ashore. The day passes while he sails. In the test world, B at the wheel brings the next weather.
+- **Not yet:** diving, the Broken Ship and the Drowned Courts (and the parts they give: the Deepwater Pearl, the Ichthus Sail, Jonah's Whale).
 
 ## Drinks, seats, ledges, ground and water (Dec 30)
 

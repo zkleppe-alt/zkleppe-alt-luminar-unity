@@ -1,4 +1,4 @@
-// The Surfer's Road: five things to do at each break and its contest to win, a star for each (the last two breaks are out in the southern sea, and only in this browser build so far); ranks, and what the stars earn.
+// The Surfer's Road: five things to do at each break and its contest to win, a star for each (the last two breaks are out in the southern sea); ranks, and what the stars earn.
 // It only watches the game. The same list as Assets/Luminar/Scripts/LuminarSurfRoad.cs (keep the two in step).
 (function (root) {
   // need: all of these on one wave. pts, tube (s), barrels, mult, rode (to the end), flow (bottom turn, snap and cutback), hang,

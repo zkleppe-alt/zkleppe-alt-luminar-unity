@@ -20,7 +20,8 @@ public sealed class LuminarVillageClock : MonoBehaviour
     public bool Night => IsNight(Fraction, 0.80f, 0.27f);
     void Awake() { if (Main == null) Main = this; }
 
-    public bool Paused => interactions != null && interactions.ControlsLocked;
+    public bool Paused => interactions != null && interactions.ControlsLocked && !LuminarShip.HandsFull;   // (sailing takes time, though his own feet are still)
+    [System.NonSerialized] public float dim = 1f;   // cloud over the sun (LuminarWeather)
     public float Fraction => Mathf.Repeat(dayFraction, 1f);
 
     void Update()
@@ -31,7 +32,7 @@ public sealed class LuminarVillageClock : MonoBehaviour
             if (next >= 1f) day++;
             dayFraction = Mathf.Repeat(next, 1f);
         }
-        if (testKeys && Keyboard.current != null)
+        if (testKeys && Keyboard.current != null && LuminarShip.Aboard == null)
         {
             if (Keyboard.current.nKey.wasPressedThisFrame) { if (Night) SkipToMorning(); else dayFraction = 0.81f; }
             if (Keyboard.current.mKey.wasPressedThisFrame)
@@ -44,7 +45,7 @@ public sealed class LuminarVillageClock : MonoBehaviour
         if (sun != null)
         {
             if (sunDay < 0) sunDay = sun.intensity;
-            sun.intensity = Mathf.MoveTowards(sun.intensity, Night ? sunDay * 0.12f : sunDay, Time.deltaTime * sunDay);
+            sun.intensity = Mathf.MoveTowards(sun.intensity, (Night ? sunDay * 0.12f : sunDay) * dim, Time.deltaTime * sunDay);
         }
     }
 

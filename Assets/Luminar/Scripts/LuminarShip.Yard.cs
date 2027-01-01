@@ -125,7 +125,12 @@ public sealed partial class LuminarShip
     // a part from a chest out on the isles is his for good, whenever he opened it
     float lookIn; void Found()
     {
-        if ((lookIn -= Time.deltaTime) > 0f) return; lookIn = 0.7f; if (LuminarKnight.Main == null) return; Boards(); Stood(); foreach (var (isle, part) in P.Chests) { if (LuminarStory.Flags.Contains("ship:own:" + part) || !LuminarDungeon.Has("sea", "chest:" + isle)) continue; P.Own(part); var p = P.Of(part); Banner(p.name, "And under the gold, something for your ship. The shipwright will fit it.", "", ""); LuminarJournal.Write("ship:" + part, "The southern sea", $"In a sea-chest I found something for the ship: {p.name}. The shipwright can fit it."); return; }
+        if ((lookIn -= Time.deltaTime) > 0f) return; lookIn = 0.7f; if (LuminarKnight.Main == null) return; Boards(); Stood(); Won(); foreach (var (isle, part) in P.Chests) { if (LuminarStory.Flags.Contains("ship:own:" + part) || !LuminarDungeon.Has("sea", "chest:" + isle)) continue; P.Own(part); var p = P.Of(part); Banner(p.name, "And under the gold, something for your ship. The shipwright will fit it.", "", ""); LuminarJournal.Write("ship:" + part, "The southern sea", $"In a sea-chest I found something for the ship: {p.name}. The shipwright can fit it."); return; }
+    }
+
+    void Won()   // thirty stars on the Surfer's Road (LuminarSurfRoad)
+    {
+        if (!LuminarStory.Flags.Contains("surf:road:30") || LuminarStory.Flags.Contains("ship:own:sail_wave")) return; P.Own("sail_wave"); Banner("The Rolling Swell", "A sail with a wave on it, for a rider who sails to his waves. The shipwright will bend it on.", "", ""); LuminarJournal.Write("ship:sail_wave", "The southern sea", "Thirty stars on the Surfer's Road, and a sail to show for it: the Rolling Swell. The shipwright can fit it.");
     }
 
     // ---------- talking to him ----------

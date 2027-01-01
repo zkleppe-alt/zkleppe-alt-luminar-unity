@@ -8,7 +8,7 @@ using S = LuminarSurfRules;
 public sealed class LuminarSurfer : MonoBehaviour, ILuminarTalk
 {
     public string who = "Surfer Zeb", scene = "SurfBreaks", arriveAt = "The Surf (arrival)", spot = "saltmere";
-    public string[] intro;
+    public string[] intro; [System.NonSerialized] public System.Action leaving;   // leaving: what whoever sent him wants done first (the ship: LuminarShip.Surf)
     public void Talk(LuminarInteractor actor)
     {
         var sp = LuminarSurfRules.SpotFor(spot);
@@ -33,7 +33,7 @@ public sealed class LuminarSurfer : MonoBehaviour, ILuminarTalk
             actor.Ask($"Paddle out at {sp.name}?", new[] { "Just surf", "A scored session", contest, "Not now" }, pick =>
             {
                 if (pick == 3) return;
-                LuminarSurf.NextSpot = spot; LuminarSurf.NextHeat = pick == 2 ? (champ ? 2 : reached) : pick == 1 ? -1 : -2;
+                LuminarSurf.NextSpot = spot; LuminarSurf.NextHeat = pick == 2 ? (champ ? 2 : reached) : pick == 1 ? -1 : -2; leaving?.Invoke();
                 if (LuminarGame.Current != null) LuminarGame.Current.Travel(scene, arriveAt); else UnityEngine.SceneManagement.SceneManager.LoadScene(scene);
             });
             }));

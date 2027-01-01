@@ -14,6 +14,8 @@ public static class LuminarSurfSky
             case "thornwood": return new Hour { name = "a misty morning", zen = H(0x6fa3d8), hor = H(0xf3e3cf), sun = new Vector3(-0.55f, 0.34f, 0.76f), sunCol = H(0xffe2b0), cover = 0.42f, lit = H(0xfff6ea), shade = H(0xb9c3d6), low = 0.5f, light = 0.7f, amb = 0.72f, glit = 0.8f };
             case "sunfall": return new Hour { name = "the golden hour", zen = H(0x4a6fb4), hor = H(0xffc98a), sun = new Vector3(0.36f, 0.15f, 0.92f), sunCol = H(0xffc070), cover = 0.44f, lit = H(0xffd9a8), shade = H(0xa0708e), low = 0.45f, light = 0.82f, amb = 0.62f, glit = 1.7f };
             case "mistral": return new Hour { name = "a storm rolling in", zen = H(0x5c7186), hor = H(0xc9d3d8), sun = new Vector3(-0.45f, 0.3f, 0.84f), sunCol = H(0xfff0cc), cover = 0.72f, lit = H(0xe4e8ea), shade = H(0x55636f), low = 0.8f, light = 0.6f, amb = 0.68f, glit = 0.9f };
+            case "elimpoint": return new Hour { name = "high noon among the palms", zen = H(0x1f74d4), hor = H(0xc4f0f6), sun = new Vector3(-0.3f, 0.78f, 0.55f), sunCol = H(0xfffbe6), cover = 0.34f, lit = H(0xffffff), shade = H(0xb4cce4), low = 0.25f, light = 0.84f, amb = 0.74f, glit = 1.2f };
+            case "outerbank": return new Hour { name = "first light on the open sea", zen = H(0x3a5aa0), hor = H(0xffc4a4), sun = new Vector3(-0.62f, 0.20f, 0.76f), sunCol = H(0xffd0a0), cover = 0.5f, lit = H(0xffe0cc), shade = H(0x7a7aa4), low = 0.6f, light = 0.8f, amb = 0.64f, glit = 1.6f };
             default: return new Hour { name = "a bright afternoon", zen = H(0x2f79cf), hor = H(0xcfe8fa), sun = new Vector3(0.42f, 0.62f, 0.66f), sunCol = H(0xfff4d6), cover = 0.46f, lit = H(0xffffff), shade = H(0xa9bdd8), low = 0.35f, light = 0.76f, amb = 0.7f, glit = 1f };
         }
     }

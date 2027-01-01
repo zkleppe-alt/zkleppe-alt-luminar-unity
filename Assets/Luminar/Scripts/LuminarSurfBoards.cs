@@ -171,6 +171,7 @@ public static class LuminarSurfBoards
 // The board shack: pick a shape, two colours and a design (talk to any surfer, "Choose a board"). Closes with Done or Esc.
 public sealed class LuminarBoardShack : MonoBehaviour
 {
+    static int rooms; public static bool IsOpen => rooms > 0; void OnEnable() => rooms++; void OnDisable() => rooms--;
     LuminarSurfBoards.Choice c; Texture2D big; Texture2D[] shapes, designs; LuminarInteractor actor; bool wasVisible; CursorLockMode wasLock; int shownShape = -1; string shown = "";
     public static void Open(LuminarInteractor by)
     {

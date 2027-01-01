@@ -15,7 +15,7 @@ public sealed class LuminarSea : MonoBehaviour
     void OnDestroy() { if (deep != null) Destroy(deep); if (mesh != null) Destroy(mesh); }
 
     // how high the water stands here, just now
-    public float Surface(Vector3 p) => level + LuminarSail.Chop(p.x, -p.z, sky.t, sky.amp * LuminarSail.Damp(p.x, p.z));
+    public float Surface(Vector3 p) => level + LuminarSail.Chop(p.x, -p.z, sky.t, sky.amp * LuminarSail.Damp(p.x, p.z)) + LuminarSail.Rise(p.x, -p.z, sky.t);
 
     void Start()
     {
@@ -24,6 +24,7 @@ public sealed class LuminarSea : MonoBehaviour
         if (half) { var h = new ushort[f.Length]; for (int i = 0; i < h.Length; i++) h[i] = Mathf.FloatToHalf(f[i]); deep.SetPixelData(h, 0); } else deep.SetPixelData(f, 0); deep.Apply(false, true);
         float w = LuminarSail.Cell * LuminarSail.Side; Shader.SetGlobalTexture(floorOf, deep); Shader.SetGlobalVector(boxOf, new Vector4(LuminarSail.West - LuminarSail.Cell / 2f, LuminarSail.South - LuminarSail.Cell / 2f, 1f / w, 1f / w));
         mesh = Sheet(); var g = new GameObject("The Swell"); g.transform.SetParent(transform, false); g.layer = gameObject.layer; g.AddComponent<MeshFilter>().sharedMesh = mesh; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = water; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off; sheet = g.transform; Put();
+        gameObject.AddComponent<LuminarWeather>().sea = this;
         foreach (var b in FindObjectsByType<LuminarWaterBody>(FindObjectsSortMode.None)) if (b.kind == LuminarWaterBody.Kind.Sea) { var flat = b.GetComponent<MeshRenderer>(); if (flat != null) flat.enabled = false; }
         wash = gameObject.AddComponent<AudioSource>(); wash.playOnAwake = false; wash.loop = true; wash.spatialBlend = 0f; wash.volume = 0f; wash.clip = Wash();
     }
@@ -46,8 +47,8 @@ public sealed class LuminarSea : MonoBehaviour
 
     void Update()
     {
-        float dt = Time.deltaTime; if (dt > 0f) sky.Tick(Mathf.Min(dt, 0.1f)); if (wash == null) return; var k = LuminarKnight.Main; float near = 0f;
-        if (k != null && !LuminarKnight.Diving) { Vector3 p = k.transform.position; float g = 99f; for (int i = 0; i < 8; i++) { Vector3 q = Quaternion.Euler(0, i * 45f, 0) * Vector3.forward; if (LuminarSail.Ground(p.x + q.x * 22f, p.z + q.z * 22f) < -1f && p.y < level + 14f && p.z < 1240f) { g = 22f; break; } } near = g < 30f ? 0.22f : 0f; if (LuminarShip.Aboard != null) near = 0.24f + Mathf.Min(0.26f, LuminarShip.Aboard.Speed * 0.026f); }
+        float dt = Time.deltaTime; sky.atSea = LuminarShip.Aboard != null; if (LuminarVillageClock.Main != null) sky.hour = LuminarVillageClock.Main.Fraction * 24f; if (dt > 0f) sky.Tick(Mathf.Min(dt, 0.1f)); if (wash == null) return; var k = LuminarKnight.Main; float near = 0f;
+        if (k != null && !LuminarKnight.Diving) { Vector3 p = k.transform.position; float g = 99f; for (int i = 0; i < 8; i++) { Vector3 q = Quaternion.Euler(0, i * 45f, 0) * Vector3.forward; if (LuminarSail.Ground(p.x + q.x * 22f, p.z + q.z * 22f) < -1f && p.y < level + 14f && p.z < 1240f) { g = 22f; break; } } near = g < 30f ? 0.22f : 0f; if (LuminarShip.Aboard != null) near = 0.24f + Mathf.Min(0.26f, LuminarShip.Aboard.Speed * 0.026f) + 0.16f * Mathf.Clamp01(sky.amp - 1.35f); }
         wash.volume = Mathf.MoveTowards(wash.volume, near * LuminarSounds.Effects, dt * 0.25f); if (wash.volume > 0.001f != wash.isPlaying) { if (wash.isPlaying) wash.Pause(); else wash.Play(); }
     }
     void LateUpdate() => Put();

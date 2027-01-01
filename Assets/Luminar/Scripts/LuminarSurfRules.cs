@@ -52,7 +52,7 @@ public class LuminarSurfRules
         public string key, name, place, feel, gate;
         public int dir;                                  // +1 rights, -1 lefts, 0 either (a beach's shifting peaks)
         public float steep, a0Min, a0Max, fMin, fMax, hollow, peelMin, peelMax, durMin, durMax, approach = 6f, lull = 24f, gap = 10f, jitter, purse = 1f;
-        public int setMin = 3, setMax = 5;
+        public int setMin = 3, setMax = 5; public bool sea;   // sea: far out in the southern sea; he sails to it, and goes back to his ship
         public float sections = 1f;                      // how many sections a wave throws, on average
         public float longs = 0.3f;                       // how often a long one comes: a longer ride along a longer wall
         public float waveK = 1f;                         // the judges count bigger waves for more: every banked combo is scaled by this
@@ -67,6 +67,11 @@ public class LuminarSurfRules
                    dir = -1, steep = 0.95f, longs = 0.35f, a0Min = 2.6f * Knight, a0Max = 3.5f * Knight, fMin = 7.8f, fMax = 9f, hollow = 0.9f, peelMin = 7.4f, peelMax = 8.6f, durMin = 16f, durMax = 22f, jitter = 3f, purse = 1.5f, sections = 0.5f, waveK = 1.15f },
         new Spot { key = "mistral", name = "Mistral Bluffs", place = "Mistral Isle", gate = "Mistral Bluffs (the cliff path)", feel = "the big-wave point under Mistral's cliffs: huge drops, long walls, long paddles",
                    dir = 1, steep = 0.75f, longs = 0.45f, a0Min = 4.2f * Knight, a0Max = 5.8f * Knight, fMin = 14.5f, fMax = 17.5f, hollow = 0.45f, peelMin = 6.6f, peelMax = 7.6f, durMin = 22f, durMax = 30f, approach = 7f, lull = 34f, gap = 13f, jitter = 8f, purse = 1.8f, sections = 1.6f, waveK = 1.35f },
+        // far out in the southern sea: you sail to these (LuminarShip.Surf)
+        new Spot { key = "elimpoint", name = "Elim Point", place = "The southern sea", gate = "", sea = true, feel = "a long, gentle left that wraps right round the cay and goes on, and on",
+                   dir = 1, steep = 0.5f, longs = 0.4f, a0Min = 1.7f * Knight, a0Max = 2.4f * Knight, fMin = 7.6f, fMax = 8.8f, hollow = 0.15f, peelMin = 5.6f, peelMax = 6.4f, durMin = 32f, durMax = 42f, lull = 22f, gap = 10f, jitter = 4f, purse = 1.1f, sections = 1.4f, waveK = 0.85f },
+        new Spot { key = "outerbank", name = "The Outer Bank", place = "The southern sea", gate = "", sea = true, feel = "open-ocean giants standing up on a sunken bank, with no beach behind you",
+                   dir = 0, steep = 0.8f, longs = 0.45f, a0Min = 5.4f * Knight, a0Max = 6.9f * Knight, fMin = 17f, fMax = 20f, hollow = 0.6f, peelMin = 7f, peelMax = 8f, durMin = 22f, durMax = 30f, approach = 7f, lull = 34f, gap = 13f, jitter = 9f, purse = 2.4f, sections = 1.2f, waveK = 1.5f },
     };
     public static Spot SpotFor(string key) { foreach (var s in Spots) if (s.key == key) return s; return Spots[1]; }
     public const float Knight = 1.8f;   // the game's knight, to the top of his helm (LuminarScale.KnightHeight): every wave is sized in knights
@@ -516,6 +521,8 @@ public class LuminarSurfRules
         "thornwood" => new[] { ("Ezra the river-boy", 4.0f), ("Hannah of Thornwood", 3.7f), ("Tom the miller's son", 3.3f), ("Little Joanna", 3.5f) },
         "sunfall" => new[] { ("Kai of Sunfall", 5.2f), ("Leilani", 4.8f), ("Old Makoa", 4.5f), ("Pua the net-diver", 4.7f) },
         "mistral" => new[] { ("Old Bran of the Bluffs", 5.6f), ("Rhiannon of the Cliffs", 5.3f), ("Gareth Stormbreak", 5.0f), ("Idris the Gull", 5.1f) },
+        "elimpoint" => new[] { ("Miriam of the Springs", 4.9f), ("Old Tamar", 4.5f), ("Joash the palm-climber", 4.3f), ("Little Dinah", 4.4f) },
+        "outerbank" => new[] { ("Ithai the Unafraid", 6.0f), ("Selah of the Deep Water", 5.8f), ("Captain Harod", 5.4f), ("Shiphrah", 5.6f) },
         _ => new[] { ("Surfer Zeb", 4.6f), ("Netmender Dara", 4.2f), ("Jonah of the Strand", 3.9f), ("Ruth, Fisher Abner's girl", 4.0f) },
     };
     float Gauss() { float u = Math.Max(1e-6f, R()), v = R(); return (float)(Math.Sqrt(-2.0 * Math.Log(u)) * Math.Cos(2.0 * Math.PI * v)); }

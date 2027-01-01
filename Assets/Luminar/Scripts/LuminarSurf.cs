@@ -112,7 +112,7 @@ public sealed class LuminarSurf : MonoBehaviour
         lipMat.EnableKeyword("_EMISSION"); if (lipMat.HasProperty("_EmissionColor")) lipMat.SetColor("_EmissionColor", waveMat.color * 0.35f);   // daylight through the lip, seen from inside
         waveMat.mainTexture = lipMat.mainTexture = palette; waveMat.color = lipMat.color = Color.white;
         // the hour at this break: its sky, its sun, and the water that takes their light
-        var hour = LuminarSurfSky.Of(spot.key); dome = LuminarSurfSky.Dome(transform, LuminarSurfSky.Paint(hour)); RenderSettings.fogColor = hour.hor; RenderSettings.fogStartDistance = spot.key == "mistral" ? 70f : 100f; RenderSettings.fogEndDistance = spot.key == "thornwood" ? 360f : 460f;
+        var hour = LuminarSurfSky.Of(spot.key); dome = LuminarSurfSky.Dome(transform, LuminarSurfSky.Paint(hour)); RenderSettings.fogColor = hour.hor; RenderSettings.fogStartDistance = spot.key == "mistral" ? 70f : 100f; RenderSettings.fogEndDistance = spot.key == "thornwood" ? 360f : spot.key == "outerbank" ? 720f : 460f; if (spot.sea && UnityEngine.Camera.main != null) UnityEngine.Camera.main.farClipPlane = 1100f;
         RenderSettings.ambientSkyColor = Color.Lerp(Color.Lerp(hour.zen, hour.hor, 0.6f), Color.white, 0.35f) * (hour.amb * 1.15f); RenderSettings.ambientEquatorColor = hour.hor * (hour.amb * 0.95f); var sunL = RenderSettings.sun; if (sunL == null) { var sg = GameObject.Find("Directional Light"); sunL = sg != null ? sg.GetComponent<Light>() : null; } if (sunL != null) { sunL.color = Color.Lerp(hour.sunCol, Color.white, 0.35f); sunL.intensity = 1.75f * hour.light; }
         if (waterMat != null && waterMat.shader != null && waterMat.shader.isSupported)
         {
@@ -120,8 +120,12 @@ public sealed class LuminarSurf : MonoBehaviour
             Material Water(bool far) { var m = new Material(waterMat); m.SetTexture("_Net", net); m.SetTexture("_Rip", rip); m.SetFloat("_Far", far ? 1f : 0f); m.SetFloat("_Glit", hour.glit); m.SetVector("_SunDir", transform.TransformDirection(hour.sun.normalized)); m.SetColor("_SunCol", hour.sunCol); m.SetColor("_Hor", hour.hor); m.SetColor("_Zen", hour.zen); m.SetColor("_BaseColor", far ? seaCol : Color.white); if (!far) m.SetTexture("_MainTex", palette); return m; }
             waveMat = Water(false); lipMat = Water(false); wetMats = new[] { waveMat, lipMat, Water(true) }; seaSkin.show.sharedMaterial = waveMat; foreach (var k in skins) k.show.sharedMaterial = waveMat; foreach (var k in lips) k.show.sharedMaterial = lipMat; if (sea != null) sea.sharedMaterial = wetMats[2];
         }
+        if (spot.key == "outerbank" && sea != null) { var more = Instantiate(sea.gameObject, sea.transform.parent); more.name = "The sea he came by"; more.transform.localPosition = new Vector3(0f, -0.10f, -(200f + 345f)); more.transform.localScale = new Vector3(160f, 1f, 70f); }   // (no beach: the sea goes on behind him)
+        if (spot.sea) hullAt = spot.key == "outerbank" ? new Vector3(70f, 0f, 165f) : new Vector3(-62f, 0f, 142f); if (spot.sea) hull9 = LuminarShip.Borrow(transform); if (hull9 != null) Anchored();
         MakeShadow();
     }
+    // his own ship, riding at anchor in the channel, as he left her
+    Transform hull9; Vector3 hullAt; void Anchored() { float T = Time.time; hull9.localPosition = hullAt + Vector3.up * (0.15f + 0.35f * Mathf.Sin(T * 0.8f)); hull9.localRotation = Quaternion.Euler(-2f * Mathf.Sin(T * 0.9f), (hullAt.x > 0f ? 65f : 111f) + 3.4f * Mathf.Sin(T * 0.17f), 2.9f * Mathf.Sin(T * 0.7f + 1f)); }
     Transform dome; Material[] wetMats;
     // ---------- his shadow ----------
     // lying on the wave under him, bending with it; the higher he flies the fainter and wider it gets, so you can see how high he is
@@ -210,6 +214,7 @@ public sealed class LuminarSurf : MonoBehaviour
 
     void Update()
     {
+        if (hull9 != null) Anchored();
         if (leaving) return;
         float dt = Time.deltaTime; if (Time.time > lookAgain) { lookAgain = Time.time + (Time.timeSinceLevelLoad < 3f ? 0f : 0.5f); OutOfSight(); }
         dt = Mathf.Min(dt, 0.05f); if (Paused()) return; dt *= Tempo(dt); bool done = R.Tick(dt, Read());
@@ -298,7 +303,7 @@ public sealed class LuminarSurf : MonoBehaviour
                 foreach (var p in LuminarSurfPrizes.AllWon()) if (!had.Contains(p)) LuminarJournal.Toast((p.pal != null ? "A wetsuit: " : "A trophy: ") + p.name);
                 LuminarSurfRoad.Give(true);
                 var me = R.standings.Find(q => q.you);
-                LuminarJournal.Write(f, spot.place, $"I won the contest at {spot.name}: the Final, {me.a:0.00} and {me.b:0.00} for {me.total:0.00}. {S.RivalsFor(spot.key)[0].name} shook my hand on the beach and called me champion of the break.");
+                LuminarJournal.Write(f, spot.place, $"I won the contest at {spot.name}: the Final, {me.a:0.00} and {me.b:0.00} for {me.total:0.00}. {S.RivalsFor(spot.key)[0].name} {(spot.sea ? "came aboard my ship" : "shook my hand on the beach")} and called me champion of the break.");
             }
         }
         if (LuminarGame.Current != null) LuminarGame.Current.Save();
@@ -306,6 +311,7 @@ public sealed class LuminarSurf : MonoBehaviour
 
     void Leave()
     {
+        if (R.spot.sea) LuminarShip.ComingHome = true;   // (back at the wheel, where he dropped anchor)
         if (R.heat)
         {
             leaving = true; Running = false;
@@ -902,7 +908,7 @@ public sealed class LuminarSurf : MonoBehaviour
             var q = R.standings[i]; string c = q.you ? "#ffd75a" : "#e8f0f8";
             GUI.Label(new Rect(560, 392 + i * 44, 820, 40), $"<color={c}>{i + 1}.  {q.name}</color>        {q.a:0.00}  +  {q.b:0.00}   =   <b>{q.total:0.00}</b>", label);
         }
-        GUI.Label(new Rect(500, 580, 920, 70), $"+{R.gold} gold   ·   +{heatXp} XP" + (R.Champion ? "\nYour name goes up on the board in the surf shack." : R.Advances ? "\nTalk to the surfer on the beach when you're ready for the next heat." : "\nTry the heat again whenever you like."), small);
+        GUI.Label(new Rect(500, 580, 920, 70), $"+{R.gold} gold   ·   +{heatXp} XP" + (R.Champion ? "\nYour name goes up on the board in the surf shack." : R.Advances ? (R.spot.sea ? "\nPaddle out from your ship again when you're ready for the next heat." : "\nTalk to the surfer on the beach when you're ready for the next heat.") : "\nTry the heat again whenever you like."), small);
         if (R.resT > 1f) GUI.Label(new Rect(500, 700, 920, 40), "press " + Key("Space", "Ⓐ") + " to come ashore", small);
     }
     string Key(string keys, string pad) => byPad ? pad : keys;
@@ -919,7 +925,7 @@ public sealed class LuminarSurf : MonoBehaviour
     {
         using var quiet = GUI.Quiet();
         Fill(new Rect(0, 0, 1920, 1080), new Color(0.01f, 0.04f, 0.08f, 0.55f)); Fill(new Rect(560, 210, 800, 660), new Color(0.03f, 0.08f, 0.14f, 0.95f)); Fill(new Rect(560, 210, 800, 4), new Color(1f, 0.84f, 0.38f)); GUI.Label(new Rect(580, 226, 760, 60), R.spot.name, big);
-        string[] n = { "Keep surfing", $"The board answers: {FeelNames[feel]}", R.free || R.phase == S.Phase.Results ? "Back to the beach" : "Come in, and count it up" };
+        string[] n = { "Keep surfing", $"The board answers: {FeelNames[feel]}", R.free || R.phase == S.Phase.Results ? R.spot.sea ? "Back to your ship" : "Back to the beach" : "Come in, and count it up" };
         for (int i = 0; i < 3; i++)
         {
             var r = new Rect(660, 300 + i * 74, 600, 62); if (r.Contains(Event.current.mousePosition) && Event.current.delta.sqrMagnitude > 0f) choice = i; Fill(r, i == choice ? new Color(0.85f, 0.62f, 0.18f, 0.9f) : new Color(0.10f, 0.18f, 0.28f, 0.9f)); GUI.Label(r, $"<size=26><color={(i == choice ? "#2a1a04" : "#f2f6fb")}><b>{n[i]}</b></color></size>", small); if (GUI.Button(r, GUIContent.none, GUIStyle.none)) Choose(i);

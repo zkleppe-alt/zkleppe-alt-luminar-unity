@@ -84,7 +84,8 @@ public sealed class LuminarSmoothness : MonoBehaviour
     // the sky's horizon takes the haze's colour, whatever it is just now (Shaders/LuminarSky)
     void Sky() { Color c = QualitySettings.activeColorSpace == ColorSpace.Linear ? RenderSettings.fogColor.linear : RenderSettings.fogColor; Shader.SetGlobalVector(hazeOf, new Vector4(c.r, c.g, c.b, 1f)); Vector3 s = sun != null ? -sun.transform.forward : Vector3.up; Shader.SetGlobalVector(sunOf, new Vector4(s.x, s.y, s.z, sun != null ? 1f : 0f)); }
     // the haze closes just before the view ends, so nothing is seen to be cut off
-    void Haze() { if (!world || LuminarFogZone.Holding || LuminarKnight.Diving) return; float v = Levels[Now].view; bool full = v <= 0f; if (!full && v < atSea) v = atSea; float a = full ? fogA0 : Mathf.Min(fogA0, v * 0.3f), b = full ? fogB0 : Mathf.Min(fogB0, v * 0.94f); if (Mathf.Abs(RenderSettings.fogEndDistance - b) > 0.5f) { RenderSettings.fogStartDistance = a; RenderSettings.fogEndDistance = b; } }
+    public static float Close = 1e6f;   // mist at sea shuts the view in to this many metres (LuminarWeather)
+    void Haze() { if (!world || LuminarFogZone.Holding || LuminarKnight.Diving) return; float v = Levels[Now].view; bool full = v <= 0f; if (!full && v < atSea) v = atSea; float a = full ? fogA0 : Mathf.Min(fogA0, v * 0.3f), b = full ? fogB0 : Mathf.Min(fogB0, v * 0.94f); if (b > Close) { b = Close; a = Mathf.Min(a, Close * 0.06f); } if (Mathf.Abs(RenderSettings.fogEndDistance - b) > 0.5f || Mathf.Abs(RenderSettings.fogStartDistance - a) > 0.5f) { RenderSettings.fogStartDistance = a; RenderSettings.fogEndDistance = b; } }
 
     // the renderer's extras (the soft shading in corners, SSAO, costs the most of them)
     static readonly System.Reflection.FieldInfo rendererList = typeof(UniversalRenderPipelineAsset).GetField("m_RendererDataList", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
