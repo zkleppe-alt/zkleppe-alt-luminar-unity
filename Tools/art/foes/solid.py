@@ -36,9 +36,11 @@ def borrow(pic,F,Sd):   # where his side view has something else before it: the 
     pic.im['side']=o; pic.off['side'][:]=False
 def finish(v,t,tris,small=260):
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components; e=np.vstack([t[:,:2],t[:,1:]]); _,l=connected_components(coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),(len(v),)*2)); c=np.bincount(l); t=t[c[l[t[:,0]]]>small]
-    if len(t)>tris: v,t=fast_simplification.simplify(v.astype(np.float32),t.astype(np.int32),target_count=tris)
+    for ag in (7,8,9,10,12):   # (a busy shape needs more than one going over)
+        if len(t)<=tris*1.06: break
+        v,t=fast_simplification.simplify(v.astype(np.float32),t.astype(np.int32),target_count=tris,agg=ag)
     u=np.unique(t); m=np.zeros(len(v),int); m[u]=np.arange(len(u)); v,t=v[u].astype(float),m[t]; vol=np.einsum('ij,ij->i',v[t[:,0]],np.cross(v[t[:,1]],v[t[:,2]])).sum(); return v,(t if vol>0 else t[:,::-1])
-def carve(V,F,Sd,R=.1,tris=3000,cell=2.6,mode='solid',th=.02,root=None,sm_=.7):
+def carve(V,F,Sd,R=.1,tris=3000,cell=2.6,mode='solid',th=.02,root=None,sm_=.7,nose=None):
     s=V.s; f=lambda m,x0,x1,y0,y1:cv2.resize(m[y0:y1,x0:x1].astype(np.float32),(max(2,int((x1-x0)/cell)),max(2,int((y1-y0)/cell))),interpolation=cv2.INTER_AREA)
     yf=np.where(F.any(1))[0]; ysd=np.where(Sd.any(1))[0]; y0,y1=(max(yf[0],ysd[0]),min(yf[-1],ysd[-1])+1) if mode=='solid' else (yf[0],yf[-1]+1); a=np.where(F.any(0))[0]; b=np.where(Sd.any(0))[0]; z0,z1=b[0]-6,b[-1]+7; z0=max(z0,0); z1=min(z1,V.W)
     f1=f(F,a[0],a[-1]+1,y0,y1)
@@ -56,6 +58,8 @@ def carve(V,F,Sd,R=.1,tris=3000,cell=2.6,mode='solid',th=.02,root=None,sm_=.7):
         low=Sd[int(y1-(y1-y0)*.45):y1]; q=np.where(low.any(0))[0]; l9,h9=np.percentile(q,3),np.percentile(q,97); mid=(l9+h9)/2; rz=(h9-l9)/2-D; u=np.clip((X-cx)/(np.abs(a-cx).max()+1),-1,1); arc=np.sqrt(np.maximum(1-u*u,0)); sl=np.minimum(np.sqrt(1+(rz/np.abs(a-cx).max()*u/np.maximum(arc,.12))**2),7)
         sd=f(cv2.dilate(Sd.astype(np.uint8),np.ones((9,9),np.uint8))>0,z0,z0+int((z1-z0)/cell)*int(1) if 0 else z1,y0,y1); sd=cv2.resize(sd,(len(zz),f1.shape[0])); Q=np.full(f1.shape+(len(zz),),-.6)
         for sgn in (-1,1): d=np.abs(zz[None,:]-(mid+sgn*rz*arc)[:,None])/(max(D,1.3*cell)*sl[:,None]); Q=np.maximum(Q,np.minimum(np.minimum(1-d[None],(f1[:,:,None]-.42)*2.4),(sd[:,None,:]-.4)*2))
+    if nose is not None:   # a muzzle or a beak: how far out it goes, by how far along from the side (picture x, half width)
+        zz=z0+(np.arange(Q.shape[2])+.5)*cell; X=a[0]+(np.arange(Q.shape[1])+.5)*cell; w9=np.interp(zz,[q[0] for q in nose],[q[1] for q in nose]); Q=np.minimum(Q,(1-(np.abs(X-V.cx)[:,None]/w9[None])**2.4)[None]*1.0)
     Q=gf(np.pad(Q.astype(np.float32),3,constant_values=-.6),sm_); v,t,_,_=measure.marching_cubes(Q,0.); v=v-3+.5; X=a[0]+v[:,1]*cell; Y=y0+v[:,0]*cell; Z=z0+v[:,2]*cell; v=np.stack([(V.cx-X)/s,(V.cy-Y)/s,(V.cz-Z)/s],1); return finish(v,t,tris)
 def paint(V,pic,v,t,N): return bake('solid',pic,v,t,N=N,px_=V.px,scale=V.s)   # vm, ix, uv, V, normals, picture
 def pack(L):   # L: name, at, v, n, uv, t, picture → one sheet, the largest first

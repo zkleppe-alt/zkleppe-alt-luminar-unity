@@ -11,7 +11,7 @@ public sealed partial class LuminarChapelEncounter
     public float BlowReach => Reach[blow];
     public bool BlowRed => blow > 0;                    // it can't be turned: roll
     public bool BlowRound => blow == 1;                 // all round it, not only before it
-    public Doing Now => stage == Stage.Dormant ? Doing.Asleep : stage == Stage.Intro ? Doing.Rises : stage != Stage.Fight ? Doing.Rests : style == 4 && airborne ? Doing.Flies : air != Air.No ? air == Air.Cling ? spat && airT < airFor * 0.35f + 0.9f ? Doing.Spits : Doing.Clings : air == Air.Dive ? Doing.Dives : air == Air.Fall ? Doing.Falls : air == Air.Aim && !low ? Doing.Clings : Doing.Flies : Snuffing && beat == Beat.Approach ? Doing.Snuffs : beat == Beat.Tell ? Doing.Winds : beat == Beat.Recover ? (style > 1 ? since9 : since) < (style > 1 ? 0.32f : 0.26f) ? Doing.Strikes : Doing.Rests : beat == Beat.Roar ? Doing.Roars : beat == Beat.Stagger ? Doing.Reels : Doing.Comes;
+    public Doing Now => stage == Stage.Dormant ? Doing.Asleep : stage == Stage.Intro ? Doing.Rises : stage != Stage.Fight ? Doing.Rests : style == 4 && airborne ? Doing.Flies : air != Air.No ? air == Air.Cling ? spat && airT < airFor * 0.35f + 0.9f ? Doing.Spits : Doing.Clings : air == Air.Dive ? Doing.Dives : air == Air.Fall ? Doing.Falls : air == Air.Aim && !low ? Doing.Clings : Doing.Flies : Snuffing && beat == Beat.Approach ? Doing.Snuffs : beat == Beat.Tell ? Doing.Winds : beat == Beat.Recover ? (style > 0 ? since9 : since) < (style > 0 ? 0.32f : 0.26f) ? Doing.Strikes : Doing.Rests : beat == Beat.Roar ? Doing.Roars : beat == Beat.Stagger ? Doing.Reels : Doing.Comes;
 
     public bool Crawls => air == Air.Cling && airT % 1f < 0.57f;
     // the Shadow Imp in its own shape, in place of the capsule the scene was built with; the rest in the artist's (LuminarGuardianForm), the Dark Paladin's reflections with him
@@ -31,6 +31,7 @@ public sealed partial class LuminarChapelEncounter
             if (ring != null && style == 2 && tstate == "sink" || style == 3 && rstate == "sink") return LuminarGuardianForm.Way.Sink;
             switch (style)
             {
+                case 1: return move == WMove.Ring ? LuminarGuardianForm.Way.Two : move == WMove.Charge ? LuminarGuardianForm.Way.Rush : move == WMove.Lash ? LuminarGuardianForm.Way.Cast : LuminarGuardianForm.Way.Strike;
                 case 2: return tmove == TMove.Wave || tmove == TMove.Pool ? LuminarGuardianForm.Way.Two : LuminarGuardianForm.Way.Strike;
                 case 3: return rmove == RMove.Charge ? LuminarGuardianForm.Way.Rush : rmove == RMove.Spikes ? LuminarGuardianForm.Way.Two : LuminarGuardianForm.Way.Strike;
                 case 4: return fmove == FMove.Breath ? LuminarGuardianForm.Way.Rush : fmove == FMove.Rain ? LuminarGuardianForm.Way.Two : LuminarGuardianForm.Way.Strike;

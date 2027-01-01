@@ -1872,3 +1872,9 @@ Build menus 8 and 3 again (the other dungeons get the door camera without it). R
 - Each is cut into the parts that move (`Tools/art/foes/guardians.py`, outlines over his pictures) and carved by `solid.py`; `Resources/Demons/g_<name>_painted.*`. The Tide Specter's tentacles are made, not carved.
 - It draws back for as long as the wind-up lasts (`Winding`), and how is by the sort of blow (`Wave`): overhead, both arms, a hand levelled, a rush, sinking.
 - The Shadow Imp has the wings from their own picture (`impwings.py`).
+- **The Iron Wraith** in his own chapel (Ironhold) wears his painted shape too (he had it only out in the catacombs).
+- **Abaddon**: the Deceiver, the Destroyer and the last of him, one for each phase (`LuminarGuardianForm.Abaddon`), 5.6 to 6.7 m. His human guise is made (`abaddon-guise` among the painted people) and waits for its place in the story.
+
+## The companions as the artist drew them (Jan 1 2027)
+- Faithful (cub, young lion, lion), Grace (dove, falcon, Great Dove), Steadfast (turtle, tortoise, Sea Dragon) and the unicorn: `LuminarCompanionBody.Painted`, on the same gait, commands and riding as before. Made by `Tools/art/foes/pets.py` into `Resources/Demons/p_<name>_painted.*`; where a file is missing the older built body is worn.
+- Legs bend at the knee, heads and tails move; Grace's wings are folded as painted on the ground and opened flat to beat in the air. The ones you ride wear his saddle.

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The artist's guardians three to ten and Abaddon (Resources/Demons/g_<name>_painted, made by Tools/art/foes/guardians.py), put on in place of the shapes the chapels were built with.
+// The artist's guardians two to ten and Abaddon (Resources/Demons/g_<name>_painted, made by Tools/art/foes/guardians.py), put on in place of the shapes the chapels were built with.
 // Every part turns on its own joint: trunk, head, arms, legs, cape or hair, wings, tail, tentacles; what's in a hand goes with the hand. Each frame it takes the pose of what
 // LuminarChapelEncounter says it is doing: its wind-up draws back as long as the wind-up lasts, its blow comes as the blow lands. It changes nothing of the fight.
 public sealed class LuminarGuardianForm : MonoBehaviour
@@ -12,7 +12,8 @@ public sealed class LuminarGuardianForm : MonoBehaviour
          public Color light; }   // lead: 1 its right hand has the weapon, -1 its left
     public static readonly Kind[] Kinds =
     {
-        null, null,
+        null,
+        new Kind { id = "wraith", name = "Iron Wraith", tall = 3.5f, hover = 0.1f, glides = true, light = new Color(0.6f, 0.9f, 0.75f) },
         new Kind { id = "g_tide", name = "Tide Specter", tall = 3.9f, glides = true, upright = true, light = new Color(0.4f, 1f, 0.85f) },
         new Kind { id = "g_root", name = "Root Fiend", tall = 4.2f, heavy = 1.5f, light = new Color(0.72f, 1f, 0.3f) },
         new Kind { id = "g_ember", name = "Ember Hollow", tall = 3.9f, hover = 0.22f, glides = true, light = new Color(1f, 0.55f, 0.2f) },
@@ -105,10 +106,10 @@ public sealed class LuminarGuardianForm : MonoBehaviour
         if (kind.upright && !gone) { if (now == LuminarChapelEncounter.Doing.Winds && ax < 0f) ax *= 0.5f; if (now == LuminarChapelEncounter.Doing.Strikes && (way == Way.Two || way == Way.Strike)) ax = 44f; }
         // crowded in a hall, or off the floor: the fight moves the thing itself; this only leans on it
         float q = Mathf.Min(1f, dt * rate); var T = new[] { bx, by9, bz, y, hx, hy, ax, az, ox, oz, legs, cape, wing, crouch }; for (int i = 0; i < T.Length; i++) cur[i] += (T[i] - cur[i]) * q; if (turning) spin += dt * 900f; else spin = Mathf.MoveTowards(Mathf.Repeat(spin, 360f), spin % 360f > 180f ? 360f : 0f, dt * 700f);
-        float hop = (kind.hover + cur[3]) - cur[13] * form.high * 0.5f; bool feet = by.ContainsKey("lL"); Turn("body", cur[0], cur[1] + spin, cur[2]); by["body"].localPosition = Vector3.up * hop; float R(float v) => kind.lead > 0 ? v : -v;
+        float hop = (kind.hover + cur[3]) - cur[13] * form.high * 0.5f; bool feet = by.ContainsKey("lL"); Turn("body", cur[0], cur[1] + spin, cur[2]); by["body"].localPosition = Vector3.up * hop; float Out(string n, float v) => Where(n).x >= 0f ? v : -v;
         // the trunk turns about its hips, not the floor
         { float hip = form.high * (feet ? 0.36f : 0.2f); Quaternion b = by["body"].localRotation; by["body"].localPosition += Vector3.up * hip - b * (Vector3.up * hip); }
-        Turn("hd", cur[4], cur[5], 0f); string a = kind.lead > 0 ? "aR" : "aL", o = kind.lead > 0 ? "aL" : "aR"; Turn(a, cur[6], 0f, R(cur[7])); Turn(o, cur[8], 0f, -R(cur[9]));
+        Turn("hd", cur[4], cur[5], 0f); string a = kind.lead > 0 ? "aR" : "aL", o = kind.lead > 0 ? "aL" : "aR"; Turn(a, cur[6], 0f, Out(a, cur[7])); Turn(o, cur[8], 0f, Out(o, cur[9]));
         if (feet) { float bend = cur[13] * 60f; Turn("lR", cur[10] - bend, spin, 0f); Turn("lL", -cur[10] - bend, spin, 0f); foreach (string n in new[] { "lR", "lL" }) { Vector3 w = Where(n); by[n].localPosition = Quaternion.Euler(0f, spin, 0f) * new Vector3(w.x, w.y + hop * 0.6f, w.z); } }
         Turn("cape", cur[11], 0f, Mathf.Sin(t * 0.8f) * 1.5f); Turn("hair", cur[11] * 0.8f, 0f, Mathf.Sin(t * 0.7f) * 2f); Turn("skirt", cur[11] * 0.7f, 0f, 0f); Turn("wR", 0f, cur[12], cur[12] * 0.35f); Turn("wL", 0f, -cur[12], -cur[12] * 0.35f); Turn("tail", Mathf.Sin(t * 1.4f) * 4f, Mathf.Sin(t * 1.7f) * 16f, 0f);
         for (int i = 0; i < 8; i++) if (tents[i] != null) { float s = t * (1.5f + go * 3.5f) + i * 1.9f, lift = now == LuminarChapelEncounter.Doing.Winds ? e * 14f : 0f; Vector3 away = Where("t" + i); away.y = 0f; Vector3 side = Vector3.Cross(Vector3.up, away.normalized); tents[i].localRotation = Quaternion.AngleAxis(Mathf.Sin(s) * (7f + 6f * go) + spin, Vector3.up) * Quaternion.AngleAxis(-(1f + Mathf.Sin(s * 0.7f + 1f)) * 2.2f - lift * (i % 2), side); }

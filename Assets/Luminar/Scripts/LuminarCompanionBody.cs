@@ -46,6 +46,7 @@ public sealed class LuminarCompanionBody : MonoBehaviour
     {
         line = ln; form = fm; steed = GetComponent<LuminarSteed>();
         body = G("Body", transform, Vector3.zero);
+        if (Painted()) { if (line == "steadfast" && form == 2) body.localPosition = Vector3.down * 0.22f; if (Barded(form)) PaintedBarding(); bodyRest = body.localPosition; return; }
         if (line == "faithful") Lion();
         else if (line == "grace") Bird();
         else if (line == "steadfast") { if (form < 2) Turtle(); else Dragon(); }
@@ -54,6 +55,28 @@ public sealed class LuminarCompanionBody : MonoBehaviour
         float s = Scale(line, form);
         body.localScale = Vector3.one * s;
         bodyRest = body.localPosition;
+    }
+
+    // ---------- the artist's own (batch 8, Jan 1 2027; Tools/art/foes/pets.py): head, trunk, legs with their knees, tail, wings and the saddle, each on its joint, at their true size ----------
+    bool drawn; Vector3 tailRest, wingScale = Vector3.one; readonly List<Renderer> wingSkins = new List<Renderer>();
+    static string Drawn(string line, int form) => line == "faithful" ? new[] { "cub", "young", "lion" }[form] : line == "grace" ? new[] { "dove", "falcon", "great" }[form] : line == "steadfast" ? new[] { "turtle", "tortoise", "dragon" }[form] : "unicorn";
+    bool Painted()
+    {
+        var art = LuminarPaintedFoe.Whole("p_" + Drawn(line, form)); if (art == null) return false; drawn = true; var by = new Dictionary<string, Transform>();
+        Vector3 At(string n) { var p = art.parts.Find(q => q.name == n); return p != null ? p.at : Vector3.zero; } Transform Of(string n) { string up = n.Length == 3 && n[2] == '2' ? n.Substring(0, 2) : null; if (n == "body" || n == "saddle") return body; if (by.TryGetValue(n, out var had)) return had; return by[n] = up != null ? G("Knee", Of(up), At(n) - At(up)) : G(n, body, At(n)); }
+        foreach (var p in art.parts) { var g = new GameObject(p.name); g.transform.SetParent(Of(p.name), false); g.AddComponent<MeshFilter>().sharedMesh = p.mesh; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = art.skin; if (p.name[0] == 'w') wingSkins.Add(r); }
+        head = by.TryGetValue("hd", out var h) ? h : null; tail = by.TryGetValue("tail", out var t) ? t : null; bool cat = line == "faithful", horse = line == "unicorn", sea = line == "steadfast" && form == 2;
+        foreach (var (n, off) in cat ? new[] { ("fl", 0.5f), ("fr", 0.58f), ("hl", 0f), ("hr", 0.08f) } : horse ? new[] { ("fl", 0.25f), ("fr", 0.75f), ("hl", 0f), ("hr", 0.5f) } : line == "grace" ? new[] { ("fl", 0f), ("fr", 0.5f) } : new[] { ("fl", 0.5f), ("fr", 0f), ("hl", 0f), ("hr", 0.5f) })
+            if (by.TryGetValue(n, out var hip)) legs.Add((hip, by.TryGetValue(n + "2", out var knee) ? knee : sea ? null : G("Knee", hip, Vector3.zero), off));
+        foreach (string n in new[] { "wR", "wL" }) if (by.TryGetValue(n, out var w)) wings.Add(w);   // (his right first, out to +x)
+        var seat = art.parts.Find(q => q.name == "saddle"); if (seat != null) { float lo = 9f, hi = -9f, z0 = 9f, z1 = -9f; foreach (var v in seat.mesh.vertices) { lo = Mathf.Min(lo, v.y); hi = Mathf.Max(hi, v.y); z0 = Mathf.Min(z0, v.z); z1 = Mathf.Max(z1, v.z); } float top = seat.at.y + Mathf.Lerp(lo, hi, 0.85f); saddle = G("Saddle", transform, new Vector3(0, top - 0.33f, seat.at.z + (z0 + z1) / 2f)); }   // (where the rider's feet hang to, as before)
+        return true;
+    }
+    void PaintedBarding()
+    {
+        float y = saddle != null ? saddle.localPosition.y + 0.02f : 1f, half = line == "steadfast" ? 0.5f : 0.36f; Color goldC = H("#e2b84a"), whiteC = H("#f6f4ee");
+        foreach (int sd in new[] { -1, 1 }) { P(PrimitiveType.Cube, body, new Vector3(sd * half, y - 0.02f, -0.42f), new Vector3(0.03f, 0.40f, 0.5f), whiteC); P(PrimitiveType.Cube, body, new Vector3(sd * (half + 0.005f), y - 0.22f, -0.42f), new Vector3(0.035f, 0.06f, 0.52f), goldC); }
+        if (line != "grace") foreach (int sd in new[] { -1, 1 }) { var w = G(sd < 0 ? "Seraph Wing L" : "Seraph Wing R", body, new Vector3(sd * (half - 0.05f), y + 0.3f, -0.2f)); w.localEulerAngles = new Vector3(-20f, sd * 25f, sd * -35f); P(PrimitiveType.Sphere, w, new Vector3(sd * 0.22f, 0.12f, -0.05f), new Vector3(0.5f, 0.06f, 0.26f), whiteC); P(PrimitiveType.Sphere, w, new Vector3(sd * 0.4f, 0.22f, -0.12f), new Vector3(0.3f, 0.05f, 0.18f), whiteC); }
     }
 
     void Leg(Transform p, Vector3 hipAt, float upper, float lower, float w, Color c, Color foot, float off, bool paw)
@@ -246,6 +269,7 @@ public sealed class LuminarCompanionBody : MonoBehaviour
         for (int i = 0; i < wings.Count; i++)
         {
             float sd = i == 0 ? 1f : -1f;
+            if (drawn) { foreach (var r in wingSkins) if (r.enabled != flying) r.enabled = flying; if (flying) { float beat = Mathf.Sin(flap * Mathf.PI * 2f); wings[i].localRotation = Quaternion.AngleAxis(sd * (beat * 38f + 8f), Vector3.forward) * Quaternion.AngleAxis(sd * -34f, Vector3.up) * Quaternion.AngleAxis(78f, Vector3.right); wings[i].localScale = Vector3.one * (form == 2 ? 1.35f : 1.5f); } continue; }   // (on the ground his wings are folded as they're painted; aloft they're opened flat, and beat)
             wings[i].localEulerAngles = flying ? new Vector3(0, 0, sd * Mathf.Sin(flap * Mathf.PI * 2f) * 50f) : new Vector3(0, sd * 70f, sd * -10f);
         }
         for (int i = 0; i < segs.Count; i++)   // the dragon ripples
@@ -255,7 +279,8 @@ public sealed class LuminarCompanionBody : MonoBehaviour
             p.y = 0.75f + (steed != null && steed.InDeepWater ? 0f : Mathf.Sin(Time.time * 2f - i * 0.7f) * 0.03f);
             segs[i].localPosition = p;
         }
-        if (tail != null) tail.localEulerAngles = new Vector3(line == "faithful" ? -25f + Mathf.Sin(Time.time * 2f) * 8f : 0f, Mathf.Sin(Time.time * (1.6f + speed)) * 18f, 0);
+        if (drawn) { if (tail != null) { float sway = line == "grace" ? 5f : line == "steadfast" && form == 2 ? 14f : line == "steadfast" ? 8f : 12f; tail.localEulerAngles = new Vector3((flying && line == "grace" ? -14f : 0f) + Mathf.Sin(Time.time * 1.7f) * 3f, Mathf.Sin(Time.time * (1.5f + speed * 0.3f)) * sway, 0f); } }
+        else if (tail != null) tail.localEulerAngles = new Vector3(line == "faithful" ? -25f + Mathf.Sin(Time.time * 2f) * 8f : 0f, Mathf.Sin(Time.time * (1.6f + speed)) * 18f, 0);
         if (head != null) head.localEulerAngles = new Vector3(Mathf.Sin(phase * Mathf.PI * 4f) * 4f * move + Mathf.Sin(Time.time * 0.7f) * 3f, Mathf.Sin(Time.time * 0.37f) * 12f * (1f - move), 0);
         float bob = flying ? Mathf.Sin(flap * Mathf.PI * 2f) * 0.04f : Mathf.Abs(Mathf.Sin(phase * Mathf.PI * 2f)) * 0.05f * move * s + Mathf.Sin(Time.time * 1.8f) * 0.008f;
         body.localPosition = bodyRest + Vector3.up * bob;
