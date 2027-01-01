@@ -9,9 +9,11 @@ MARKS = {   # the height of the underside of the chin, the line of the lips, the
  'matthew': dict(chin=1.584, mouth=1.6345, nose=1.654, eye=1.6985, brow=1.7155, ex=.0365, cheek=.071, jaw=.062), 'elara': dict(chin=1.536, mouth=1.573, nose=1.5955, eye=1.6425, brow=1.663, ex=.0365, cheek=.066, jaw=.058),
  'tobias': dict(chin=1.588, mouth=1.644, nose=1.668, eye=1.7165, brow=1.733, ex=.0355, cheek=.070, jaw=.070)}
 # The heads he painted large on their own (front, the diagonal, side; the last two turned to the viewer's left): <folder>/<name>-front.png and so on. In the pictures' own points: the chin, lips, foot of the nose, eyes and brows from
-# the top, the middle of the face and the eyes either side of it; k: points to a metre; ear: across to the ear's hole in the side view; d: where his axis falls across the diagonal. tail: hair tied behind, rows from and to, and left of it it's head
+# the top, the middle of the face and the eyes either side of it; k: points to a metre; ear: across to the ear's hole in the side view; de, dear: his two eyes and the middle of his ear across the diagonal (from them, how far he was really turned). tail: hair tied behind, rows from and to, and left of it it's head
 ARTS = {
- 'aldric': dict(chin=1120, mouth=905, nose=805, eye=622, brow=560, cx=539, ex=145, cheek=282, jaw=278, k=3968., ear=603, d=553, tail=dict(top=752, end=1118, left=[(752, 888), (800, 872), (860, 852), (940, 835), (1118, 840)], wide=.034))}
+ 'matthew': dict(chin=1043, mouth=870, nose=790, eye=620, brow=552, cx=533, ex=135, cheek=251, jaw=222, k=3650., ear=600, bare=1, de=(250, 465), dear=760), 'elara': dict(chin=1052, mouth=893, nose=805, eye=622, brow=550, cx=535, ex=140, cheek=242, jaw=209, k=3750., ear=580, bare=1, de=(232, 465), dear=783),
+ 'tobias': dict(chin=1108, mouth=885, nose=800, eye=612, brow=555, cx=543, ex=132, cheek=266, jaw=258, k=3750., ear=650, burn=(655, 510), de=(232, 440), dear=763),
+ 'aldric': dict(chin=1120, mouth=905, nose=805, eye=622, brow=560, cx=539, ex=145, cheek=282, jaw=278, k=3968., ear=603, de=(206, 418), dear=796, tail=dict(top=752, end=1118, left=[(752, 888), (800, 872), (860, 852), (940, 835), (1118, 840)], wide=.034))}
 SIZE = 512
 class Art:   # those three pictures, asked the same questions as the whole-body ones
     def __init__(a, folder, k, chin):
@@ -20,7 +22,16 @@ class Art:   # those three pictures, asked the same questions as the whole-body 
             im = cv2.imread(f'{folder}/{k}-{v}.png' if os.path.exists(f'{folder}/{k}-{v}.png') else f'{folder}/{k}-{v}.jpg'); bg = np.median(np.vstack([im[:20].reshape(-1, 3), im[:, :8].reshape(-1, 3)]), 0); far = (np.abs(im.astype(int) - bg).max(2) > 14).astype(np.uint8); n, l, st, _ = cv2.connectedComponentsWithStats(far); m = (l == 1 + np.argmax(st[1:, 4])).astype(np.uint8); hole = np.zeros((m.shape[0] + 2, m.shape[1] + 2), np.uint8); f = m.copy(); cv2.floodFill(f, hole, (0, 0), 1); m = m | (f == 0)
             if v == 'side' and 'tail' in w: t = w['tail']; ys, xs = np.mgrid[:m.shape[0], :m.shape[1]]; cut = (ys > t['top']) & (ys < t['end'] + 30) & (xs > np.interp(ys, *np.array(t['left']).T)); a.tail = a.bled(im, cv2.erode(m * cut.astype(np.uint8), np.ones((13, 13), np.uint8))); a.tm = (m * cut) > 0; m = m * (1 - cut.astype(np.uint8))
             a.m[v] = m > 0; a.im[v] = a.bled(im, cv2.erode(m.astype(np.uint8), np.ones((9, 9), np.uint8)))
-        a.top = a.up(np.where(a.m['front'].any(1))[0][0]); a.cs = 0.
+        if 'bare' in w:   # no dark line drawn under a bare jaw: the sculpted one has its own edge
+            for v, x1 in (('front', 9999), ('diagonal', 715), ('side', 560)):
+                I = a.im[v]; c = cv2.GaussianBlur(cv2.morphologyEx(I, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31))), (0, 0), 3); ys, xs = np.mgrid[:I.shape[0], :I.shape[1]]; q = sm((ys - w['mouth'] - 45) / 30) * sm((x1 - xs) / 30); a.im[v] = (I * (1 - q[..., None]) + c * q[..., None]).astype(np.float32)
+        a.top = a.up(np.where(a.m['front'].any(1))[0][0]); a.cs = 0.; c = a.c = min(.97, (w['de'][1] - w['de'][0]) / (2. * w['ex'])); h = a.h = np.sqrt(1 - c * c); a.d = sum(w['de']) / 2 + .086 * h * a.k; a.dd = a.d + (.076 * c + .022 * h) * a.k - w['dear']
+        R9 = np.arange(im.shape[0]); O = np.full((len(R9), 4), np.nan)   # his outline, without the odd stray lock
+        for q, v in ((0, 'front'), (2, 'side')):
+            M9 = cv2.morphologyEx(a.m[v].astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (61, 61))) > 0; on = M9.any(1); O[on, q] = M9[on].argmax(1); O[on, q + 1] = M9.shape[1] - 1 - M9[on][:, ::-1].argmax(1)
+            for j in (q, q + 1): O[:, j] = gf(np.interp(R9, R9[on], O[on, j]), 5, mode='nearest')
+        a.o = O
+        a.low = np.where(a.m['front'][:, w['cx']])[0][-1] - 50   # (not the cut edge of his neck)
     @staticmethod
     def bled(im, m):   # his colours carried out past the dark line round him
         o = im.astype(np.float32) * (m[..., None] > 0); k = (m > 0).astype(np.float32)
@@ -29,12 +40,14 @@ class Art:   # those three pictures, asked the same questions as the whole-body 
     def up(a, row): return a.chin + (a.w['chin'] - row) / a.k
     def row(a, y): return a.w['chin'] - (np.asarray(y) - a.chin) * a.k
     def marks(a): w = a.w; g = lambda n: w[n] / a.k; return dict(chin=a.chin, mouth=a.up(w['mouth']), nose=a.up(w['nose']), eye=a.up(w['eye']), brow=a.up(w['brow']), ex=g('ex'), cheek=g('cheek'), jaw=g('jaw'), hair=.020)
-    def side(a, y):   # from where to where he reaches across, seen from the side, in its points
-        d = np.where(a.m['side'][int(np.clip(a.row(y), 0, a.m['side'].shape[0] - 1))])[0]; return (d[0], d[-1]) if len(d) else (a.w['ear'] - 1, a.w['ear'] + 1)
-    def outline(a, y):
-        d = np.where(a.m['front'][int(np.clip(a.row(y), 0, a.m['front'].shape[0] - 1))])[0]; x0, x1 = (-(d[-1] - a.w['cx']) / a.k, (a.w['cx'] - d[0]) / a.k) if len(d) else (-.001, .001); l, r = a.side(y); return np.array([x0, x1, (a.cs - r) / a.k, (a.cs - l) / a.k])
+    def side(a, y): r = np.clip(a.row(y), 0, len(a.o) - 1); g = np.arange(len(a.o)); return np.interp(r, g, a.o[:, 2]), np.interp(r, g, a.o[:, 3])   # from where to where he reaches across, seen from the side, in its points
+    def outline(a, y): r = np.clip(a.row(y), 0, len(a.o) - 1); g = np.arange(len(a.o)); f = [np.interp(r, g, a.o[:, q]) for q in range(4)]; cx = a.w['cx']; h = max(f[1] - cx, cx - f[0]); return np.array([(cx - f[1]) / a.k, (cx - f[0]) / a.k, (a.cs - f[3]) / a.k, (a.cs - f[2]) / a.k])
     def get(a, im, px, py): return cv2.remap(im, px.astype(np.float32)[None], py.astype(np.float32)[None], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)[0]
-    def look(a, v, x, y, z, ang=0.): py = a.row(y); h = np.sqrt(.5); return a.get(a.im[v], {'front': a.w['cx'] - x * a.k, 'side': a.cs - z * a.k, 'diagonal': a.w['d'] - (-np.abs(x) * h + z * h) * a.k - a.w.get('dd', 42) * sm((ang - .6) / .9)}[v], py)   # (dd: his diagonal's turned by eye, and its ear comes nearer than it would)
+    def off(a, ang, x, z):
+        q = a.dd * sm((ang - .6) / .9)
+        if 'burn' in a.w: d, e = a.w['burn']; zb = (a.cs - e) / a.k; xb = a.w['cheek'] / a.k; ab = a.ab = np.arctan2(xb / .082, (zb - .0) / .098); q = np.interp(ang, [.6, ab, 1.5], [0, a.d + (xb * a.c - zb * a.h) * a.k - d, a.dd])
+        return q
+    def look(a, v, x, y, z, ang=0.): py = np.minimum(a.row(y), a.low); return a.get(a.im[v], {'front': a.w['cx'] - x * a.k, 'side': a.cs - z * a.k, 'diagonal': a.d - (-np.abs(x) * a.c + z * a.h) * a.k - a.off(ang, x, z)}[v], py)   # (dd: his diagonal's turned by eye, and its ear comes nearer than it would)
 sm = lambda v: (lambda t: t * t * (3 - 2 * t))(np.clip(v, 0, 1))
 def split(v, t):   # every triangle in four
     e = np.sort(np.vstack([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]), 1); q, i = np.unique(e, axis=0, return_inverse=True); i = i.ravel() + len(v); n = len(t); a, b, c = i[:n], i[n:2 * n], i[2 * n:]; return np.vstack([v, (v[q[:, 0]] + v[q[:, 1]]) / 2]), np.vstack([np.stack([t[:, 0], a, c], 1), np.stack([a, t[:, 1], b], 1), np.stack([c, b, t[:, 2]], 1), np.stack([a, b, c], 1)])
@@ -56,6 +69,8 @@ def head(k, body, mesh, eyes, f, outline, art=None):   # outline(y) -> x0, x1, z
     ny, nz = np.array([M['mouth'] + .008, M['brow'] + .004]), None; ends = np.interp(ny, my, mz) * s + dz; own = np.array([outline(q)[3] for q in ny]); q = np.linspace(M['nose'], M['nose'] + .02, 12); line = lambda y, e: e[0] + (e[1] - e[0]) * (y - ny[0]) / (ny[1] - ny[0]); big = np.max(np.array([outline(u)[3] for u in q]) - line(q, own)) / np.max(np.interp(q, my, mz) * s + dz - line(q, ends)); big = np.clip(big, .62, 1.08); print('   his nose %.2f of the sculpted one' % big)   # how far his own nose stands out
     q = sm((.030 - np.abs(X)) / .016) * sm((Y - ny[0]) / .010) * sm((ny[1] - Y) / .012) * (Z > line(Y, ends)) * (Z > 0); P[:, 2] += (line(Y, ends) - Z) * (1 - big) * q; Z = P[:, 2].copy()
     nk = np.maximum(sm((M['chin'] + .034 - Y) / .034), sm((M['chin'] + .070 - Y) / (.075 if art else .045)) * sm((.004 - Z) / (.035 if art else .022))) * (Z < np.interp(M['chin'] + .004, my, mz) * s + dz - .03); zn = -.026 if art else -.030; tp = 1 - (.0 if art else .16) * sm((M['chin'] + .012 - Y) / .045); rn = np.hypot(X / M.get('neck', .061 if art else .055 if body == 'male' else .046), (Z - zn) / (.060 if body == 'male' else .050)) / tp; q = np.where((nk > 0) & (rn > 1), 1 - nk * (1 - 1 / np.maximum(rn, 1)), 1); P[:, 0] *= q; P[:, 2] = zn + (Z - zn) * q   # (his neck goes down into the collar, and doesn't spread over it)
+    if art:   # and no farther back than he drew it
+        o = np.array([outline(q) for q in Y]); low = sm((M['nose'] + .01 - Y) / .03); bk = P[:, 2] < o[:, 2] + .003; P[bk, 2] += ((o[:, 2] + .003 - P[:, 2]) * low)[bk]; q = 1 - .30 * sm((M['chin'] - .012 - Y) / .034); P[:, 0] *= q; P[:, 2] = zn + (P[:, 2] - zn) * q
     zc = 0.5 * (P[np.argmin(np.abs(P[:, 1] - M['eye']) + 9 * (P[:, 2] > 0)), 2] + .0); lo = M['chin'] - .05
     def paint(P):   # the picture of it, round the head and up it
         ang = np.arctan2(P[:, 0] / .082, (P[:, 2] - zc) / .098); ax = np.abs(P[:, 0]); q = sm((.070 - ax) / .014) * (P[:, 2] > zc + .03); return ang * (1 - q) + np.arcsin(np.clip(P[:, 0] / .082, -1, 1)) * q   # (straight on over the face, so that lids, lips and nostrils don't share a place)
@@ -73,7 +88,7 @@ def head(k, body, mesh, eyes, f, outline, art=None):   # outline(y) -> x0, x1, z
     R = P.copy(); o = np.array([outline(q) for q in np.minimum(y, f.top - .004)]); cx, hx, cz, hz = (o[:, 0] + o[:, 1]) / 2, (o[:, 1] - o[:, 0]) / 2, (o[:, 2] + o[:, 3]) / 2, (o[:, 3] - o[:, 2]) / 2; th = np.arctan2((P[:, 0] - cx) / hx, (P[:, 2] - cz) / hz); r = (np.abs(np.sin(th)) ** 2.2 + np.abs(np.cos(th)) ** 2.2) ** (-1 / 2.2); E = np.stack([cx + np.sin(th) * r * hx, y, cz + np.cos(th) * r * hz], 1); crown = sm((y - top + .05) / .05); E[:, 1] += crown * (f.top - top) ; rho = lambda q: np.hypot(q[:, 0] - cx, q[:, 2] - cz); flat = 1 - sm((y - top + .035) / .035); E[:, [0, 2]] = P[:, [0, 2]] + (E - P)[:, [0, 2]] * flat[:, None]
     push = H * ((rho(E) > rho(P)) | (crown > .01)); R = P + (E - P) * push[:, None]; D = R - P
     for _ in range(4): D = A @ D
-    hold = sm((H - .05) / .3)[:, None]; R = P + D * np.maximum(hold, .0); n = normals(R, t); keep = (R[t][:, :, 1].max(1) > lo); t = t[keep]; C, a = laid(R)
+    hold = sm((H - .05) / .3)[:, None]; R = P + D * np.maximum(hold, .0); n = normals(R, t); keep = (R[t][:, :, 1].max(1) > lo); t = t[keep]; lo = R[t][:, :, 1].min() - .001; C, a = laid(R)
     # round the back the two edges of the picture meet: those triangles get corners of their own
     u = (lambda a: .5 + np.sign(a) * ((np.abs(a) / np.pi) ** .72) / 2)(paint(R)); T = t.copy(); U = u[t]; far = (U.max(1) - U.min(1)) > .5; V = [R]; NN = [n]; UU = [u]; m = len(R)
     for side in (0,):

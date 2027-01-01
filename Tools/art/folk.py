@@ -279,6 +279,7 @@ def build(k):
     f, parts = make(k); big = None; T = np.zeros((N, N, 3), np.float32); V, NN, U, I, JI, JW = [], [], [], [], [], []; at = 0
     def put(v, n, uv, t, ji, jw): nonlocal at; V.append(v); NN.append(n); U.append(uv); I.append(t + at); JI.append(ji); JW.append(jw); at += len(v)
     for p in parts:
+        if p.kind == 'bun' and k in faces.ARTS and os.environ.get('HEADS'): continue   # (it's in the large picture)
         large = os.environ.get('HEADS') if k in faces.ARTS else None
         if p.kind == 'head' and large:   # he has a head painted large: the whole picture is made twice the size for it
             art = faces.Art(large, k, f.w['chin']); v, n, uv, t, im = faces.head(k, f.body, HEADS[f.body], EYES[f.body], f, f.outline, art); big = im; put(v, n, np.stack([(uv[:, 0] + .5) / (2 * N), 1 - (uv[:, 1] + .5) / (2 * N)], 1), t, *four(weights(f, p, v)))
