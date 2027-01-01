@@ -1,7 +1,7 @@
 # The townsfolk the artist painted whole (front, side and back, arms out: characters batch 2; the Lumins, batch 5; the people with names, batches 6 and 10) made into bodies on the villagers' own skeleton. Each part of one is a tube as wide as he is from the front and as
 # deep as he is from the side, his pictures laid on it from whichever way it faces and blended between; the hands are the villagers' own, in his colour. Writes Art/People/painted.bytes and painted_<name>.jpg,
 # read by LuminarSceneBuilder.Painted.cs.
-#   python3 Tools/art/folk.py <folder of the set> Assets/Luminar/Art/People [name ...]
+#   HEADS=<folder of heads painted large> python3 Tools/art/folk.py <folder of the set> Assets/Luminar/Art/People [name ...]      (the heads: faces.py)
 import sys, os, struct
 import numpy as np, cv2
 from scipy.ndimage import gaussian_filter1d as gf, grey_opening, map_coordinates
@@ -170,6 +170,8 @@ def make(k):
         return x0, x1, z0, z1
     yy = np.arange(hem, chin + .07, .004); T = np.array([trunk(y) for y in yy]); T = gf(T, 2.0, axis=0, mode='nearest'); nk = yy > chin - .03
     T[nk, 3] = np.minimum(T[nk, 3], np.interp(yy[nk], [chin - .03, chin + .01, chin + .06], [T[nk][0, 3], T[nk][0, 3] - .015, T[nk][0, 3] - .03])); nw = min(-f.run(chin - .012)[0], f.run(chin - .012)[1], .075); q9 = yy > chin - .015; T[q9, 0] = np.maximum(T[q9, 0], -nw * .93); T[q9, 1] = np.minimum(T[q9, 1], nw * .93); T[q9, 2] = np.maximum(T[q9, 2], -.085)
+    if (k in faces.MARKS or k in faces.ARTS and os.environ.get('HEADS')) and not w.get('hood') and not w.get('tab'):   # the muscle from neck to shoulder: a slope that fills the corner between them, before and behind, not a post stood on a shelf
+        g9 = sm((yy - arm - .005) / .03) * (1 - sm((yy - chin - .015) / .035)); S9 = gf(T, 8.0, axis=0, mode='nearest'); bulk = .010 * np.exp(-((yy - chin + .035) / .026) ** 2); T[:, 0] += (np.minimum(T[:, 0], S9[:, 0]) - bulk - T[:, 0]) * g9; T[:, 1] += (np.maximum(T[:, 1], S9[:, 1]) + bulk - T[:, 1]) * g9; T[:, 2] += (np.minimum(T[:, 2], S9[:, 2]) - bulk * .6 - T[:, 2]) * g9
     if w.get('hood'): T[yy > chin - .03, :] *= [.7, .7, .7, .7]
     waist = 1.13; rows = np.r_[np.linspace(hem, waist, 14 if skirt else 9)[:-1], np.linspace(waist, 1.34, 8)[:-1], np.linspace(1.34, chin + .062, 15)]; prof = lambda y: [np.interp(y, yy, T[:, q]) for q in range(4)]
     parts.append(Part(tube(rows, prof, 30, 2.4), (512, 0, 512, 512), 'trunk', ((0, hem + .05, (prof(hem)[2] + prof(hem)[3]) / 2), None)))
@@ -274,9 +276,15 @@ def weights(f, p, V):
     return W
 def four(W): i = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, i, 1); w[w < .01] = 0; return i.astype(np.int32), (w / w.sum(1, keepdims=True)).astype(np.float32)
 def build(k):
-    f, parts = make(k); T = np.zeros((N, N, 3), np.float32); V, NN, U, I, JI, JW = [], [], [], [], [], []; at = 0
+    f, parts = make(k); big = None; T = np.zeros((N, N, 3), np.float32); V, NN, U, I, JI, JW = [], [], [], [], [], []; at = 0
     def put(v, n, uv, t, ji, jw): nonlocal at; V.append(v); NN.append(n); U.append(uv); I.append(t + at); JI.append(ji); JW.append(jw); at += len(v)
     for p in parts:
+        large = os.environ.get('HEADS') if k in faces.ARTS else None
+        if p.kind == 'head' and large:   # he has a head painted large: the whole picture is made twice the size for it
+            art = faces.Art(large, k, f.w['chin']); v, n, uv, t, im = faces.head(k, f.body, HEADS[f.body], EYES[f.body], f, f.outline, art); big = im; put(v, n, np.stack([(uv[:, 0] + .5) / (2 * N), 1 - (uv[:, 1] + .5) / (2 * N)], 1), t, *four(weights(f, p, v)))
+            if 'tail' in art.w:
+                P, n, ti = faces.tail(art); nr, nu = P.shape[:2]; c, r = np.meshgrid(np.arange(nu) / (nu - 1), np.arange(nr) / (nr - 1)); uv = np.stack([(924 + c * 97) / (2 * N), 1 - (2 + r * 400) / (2 * N)], 2); big[:404, 922:1024] = cv2.resize(ti, (102, 404), interpolation=cv2.INTER_CUBIC); a = np.arange(nr * nu).reshape(nr, nu); q = np.stack([a[:-1, :-1], a[1:, :-1], a[1:, 1:], a[:-1, 1:]], 2).reshape(-1, 4); t = np.vstack([q[:, [0, 1, 2]], q[:, [0, 2, 3]]]); V9 = P.reshape(-1, 3); n9 = n.reshape(-1, 3); g = np.cross(V9[t[:, 1]] - V9[t[:, 0]], V9[t[:, 2]] - V9[t[:, 0]]); t = t if (g * n9[t[:, 0]]).sum() > 0 else t[:, ::-1]; put(V9, n9, uv.reshape(-1, 2), t, *four(weights(f, p, V9)))
+            continue
         if p.kind == 'head' and k in faces.MARKS: v, n, uv, t, im = faces.head(k, f.body, HEADS[f.body], EYES[f.body], f, f.outline); T[:512, :512] = im; put(v, n, np.stack([(uv[:, 0] + .5) / N, 1 - (uv[:, 1] + .5) / N], 1), t, *four(weights(f, p, v))); continue
         x0, y0, w, h = p.box; T[y0:y0 + h, x0:x0 + w] = paint(f, p); P = p.P; nr, nu = P.shape[:2]; n = normals(P); c, r = np.meshgrid(np.arange(nu) / (nu - 1), np.arange(nr) / (nr - 1)); pad = .6; uv = np.stack([(x0 + pad + c * (w - 2 * pad)) / N, 1 - (y0 + h - pad - r * (h - 2 * pad)) / N], 2); a = np.arange(nr * nu).reshape(nr, nu); q = np.stack([a[:-1, :-1], a[1:, :-1], a[1:, 1:], a[:-1, 1:]], 2).reshape(-1, 4); t = np.vstack([q[:, [0, 1, 2]], q[:, [0, 2, 3]]]); v = P.reshape(-1, 3); nv = n.reshape(-1, 3); g = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])
         if (g * nv[t[:, 0]]).sum() < 0: t = t[:, ::-1]
@@ -295,6 +303,8 @@ def build(k):
         for x in (np.linspace(wx + .035, wx + .11, 14) if f.w.get('hood') or f.w.get('tab') or k in ('merchant', 'old-man', 'brother') else np.linspace(wx - .10, wx - .02, 14)): c = int(round(f.px('front', g * x, 0)[0])); r = np.where(m[:, c])[0]; r = r[(r > r.min() + 5) & (r < r.max() - 5)]; col += [f.im['front'][q, c] for q in r]
     skin = np.median(np.array(col), 0) if col else np.array([140, 170, 225.]); x0, y0, w, h = 896, 512, 128, 128; g = np.linspace(1.04, .66, h)[:, None, None]; T[y0:y0 + h, x0:x0 + w] = np.clip(skin * g, 0, 255); uv = np.stack([np.full(len(hv), (x0 + w / 2) / N), 1 - (y0 + h / 2 - hn[:, 1] * (h / 2 - 4)) / N], 1)
     lower = np.abs(hv[:, 0]) < wx + .012; g9 = np.cross(hv[ht[:, 1]] - hv[ht[:, 0]], hv[ht[:, 2]] - hv[ht[:, 0]]); put(hv, hn, uv, ht if (g9 * hn[ht[:, 0]]).sum() > 0 else ht[:, ::-1], hj.astype(np.int32), hw.astype(np.float32))
+    if big is not None:
+        T = cv2.resize(T, (2 * N, 2 * N), interpolation=cv2.INTER_CUBIC); T[:N, :N] = big
     out = tuple(np.vstack(q) for q in (V, NN, U, I, JI, JW)); print(k, f.body, 'px/m %.0f' % f.s, 'high %.2f' % f.top, len(out[3]), 'triangles'); return f, np.clip(T, 0, 255).astype(np.uint8), out
 # ---- the same person dyed another way, so a village isn't all brothers and sisters: hair and skin tones, and the cloth's hue
 TAN, BROWN, DEEP = (.74, .82, .90), (.55, .64, .74), (.40, .48, .58)   # b, g, r

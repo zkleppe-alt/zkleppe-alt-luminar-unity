@@ -53,7 +53,7 @@ public static partial class LuminarSceneBuilder
                 for (int i = 1; i < 9; i++)
                 {
                     string at = $"{PeopleDir}/painted_{name}{(i == 1 ? "" : "_" + i)}.jpg"; var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(at); if (tex == null) break;
-                    if (AssetImporter.GetAtPath(at) is TextureImporter im && (im.wrapMode != TextureWrapMode.Clamp || im.anisoLevel != 4)) { im.wrapMode = TextureWrapMode.Clamp; im.anisoLevel = 4; im.maxTextureSize = 1024; im.SaveAndReimport(); tex = AssetDatabase.LoadAssetAtPath<Texture2D>(at); }
+                    if (AssetImporter.GetAtPath(at) is TextureImporter im && (im.wrapMode != TextureWrapMode.Clamp || im.anisoLevel != 4 || im.maxTextureSize != 2048)) { im.wrapMode = TextureWrapMode.Clamp; im.anisoLevel = 4; im.maxTextureSize = 2048; im.SaveAndReimport(); tex = AssetDatabase.LoadAssetAtPath<Texture2D>(at); }
                     one.dyes.Add(tex);
                 }
                 if (one.dyes.Count > 0) painted[name] = one;
