@@ -1075,7 +1075,8 @@ public static partial class LuminarSceneBuilder
         // herbs and hops hung from the beams, and the beams themselves
         for (float bx = xL + 2.0f; bx < xR - 0.5f; bx += 2.6f)
         {
-            f.Put("Beam", new Vector3(bx, up - 0.36f, 0), new Vector3(0.26f, 0.26f, di), vLogDark, default, false);
+            float short9 = bx > 0.7f ? 1.3f : 0f;   // (none across the stairwell, where he'd walk into it)
+            f.Put("Beam", new Vector3(bx, up - 0.36f, -short9 / 2), new Vector3(0.26f, 0.26f, di - short9), vLogDark, default, false);
             for (float z = zB + 1.2f; z < zF - 1f; z += 2.2f)
                 f.Put("Herb Bundle", new Vector3(bx + 0.2f, up - 0.75f, z), new Vector3(0.18f, 0.5f, 0.18f), vGreen, default, false);
         }

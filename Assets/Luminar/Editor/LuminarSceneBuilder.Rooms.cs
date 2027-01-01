@@ -46,6 +46,7 @@ public static partial class LuminarSceneBuilder
     static bool PaintCommonRoom(Brush br, string nm, Vector3 c0, Vector3 s, Quaternion q, Transform root, HashSet<string> once, float W, float D)
     {
         Quaternion no = Quaternion.identity, toBar = Quaternion.Euler(0, -90, 0), intoRoom = Quaternion.Euler(0, 90, 0); float A(string n) => Its(n).aspect; Vector3 foot = c0 + Vector3.down * (s.y / 2);
+        if (iron && PaintAnvilRest(br, nm, c0, s, q, root)) return true;
         switch (nm)
         {
             case "Inglenook":
@@ -99,8 +100,9 @@ public static partial class LuminarSceneBuilder
     }
 
     static void DressInn(Brush br, float W, float D)
-    {   // lamps over the tables and the bar, curtains at the windows, a cross and his verse on the wall, a mirror in each room
-        float A(string n) => Its(n).aspect; Quaternion no = Quaternion.identity; foreach (var p in new[] { new Vector3(-2.42f, 3.68f, -2f), new Vector3(-2.42f, 3.68f, 1.4f), new Vector3(2.78f, 3.68f, -0.9f) }) HangLamp(br, p, 0.25f, "hanging-lamp", 0.9f);
+    {
+        if (iron) DressAnvilRest(br, W, D);   // lamps over the tables and the bar, curtains at the windows, a cross and his verse on the wall, a mirror in each room
+        float A(string n) => Its(n).aspect; Quaternion no = Quaternion.identity; if (!iron) foreach (var p in new[] { new Vector3(-2.42f, 3.68f, -2f), new Vector3(-2.42f, 3.68f, 1.4f), new Vector3(2.78f, 3.68f, -0.9f) }) HangLamp(br, p, 0.25f, "hanging-lamp", 0.9f);
         void Drape(Vector3 at, Quaternion q) => Cut(br, "curtains", at + q * Vector3.forward * 0.12f + Vector3.down * 1.12f, q, 2.75f, 2.42f, 0.05f);
         Drape(new Vector3(-4.6f, 2f, D / 2 - 0.52f), Quaternion.Euler(0, 180, 0)); Drape(new Vector3(-4.6f, 2f, -D / 2 + 0.52f), no); foreach (float x in new[] { -4.68f, 0f, 4.68f }) Drape(new Vector3(x, 6.17f, -D / 2 - 0.08f), no);
         Cut(br, "framed-verse", new Vector3(-1.9f, 1.75f, D / 2 - 0.55f), Quaternion.Euler(0, 180, 0), 1.0f, 1.0f / A("framed-verse"), 0.06f); Cut(br, "wall-cross", new Vector3(1.6f, 2.0f, -D / 2 + 0.55f), no, 0.8f * A("wall-cross"), 0.8f, 0.07f); Cut(br, "plate-rail", new Vector3(3.1f, 1.9f, -D / 2 + 0.58f), no, 1.6f, 1.6f / A("plate-rail"), 0.16f);
