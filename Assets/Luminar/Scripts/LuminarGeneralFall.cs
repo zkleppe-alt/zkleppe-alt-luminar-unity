@@ -106,8 +106,8 @@ public sealed class LuminarGeneralFall : MonoBehaviour
     void Cut(int side) { if (cut[side]) return; cut[side] = true; cutAt[side] = t; LuminarHuntSound.Play("clang", 0.7f); LuminarHuntSound.Play("lock", 0.6f); Vector3 at = Vector3.Lerp(anchors[ringOf[side]].position, hold[side], 0.55f); LuminarFx.Splinter(at, 0xffe0a0); LuminarFx.Splinter(at, 0x8a8a92); }
 
     // ---------- the scene ----------
-    LuminarGuardianBody guardian; Transform foe;
-    public void Begin(GameObject freedGeneral, LuminarGuardianBody dying = null)
+    Component guardian; Transform foe;
+    public void Begin(GameObject freedGeneral, Component dying = null)
     {
         if (begun) return; begun = true; freed = freedGeneral; guardian = dying; foe = dying != null ? dying.transform : null; if (freed != null) { var other = System.Array.Find(freed.GetComponentsInChildren<LuminarRig>(true), q => q != null); if (other != null && anchors != null && anchors.Length == 2) { land = other.transform.position; land.y = floorY; facing = Quaternion.LookRotation(Vector3.ProjectOnPlane(other.transform.forward, Vector3.up)); } freed.SetActive(false); }
         gameObject.SetActive(true); lead = foe != null ? 3.1f : 0.5f; t = -lead; foeAt = foe != null ? foe.position : land; var k = LuminarKnight.Main; eyeFrom = k != null ? k.transform.position : land + facing * Vector3.forward * 5f; if (body == null) { Done(); return; } LuminarWatch.Film(lead + END, View, Done);

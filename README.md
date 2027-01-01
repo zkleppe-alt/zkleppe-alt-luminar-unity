@@ -1866,3 +1866,9 @@ Build menus 8 and 3 again (the other dungeons get the door camera without it). R
 - **Carried** (`LuminarCarried`, `Resources/Demons/staff|halberd|lute_painted.*`, from `Tools/art/foes/props.py`): Eldan's staff and the royal guards' halberd stand in the hand (`LuminarPike`); the bard holds his lute and strums it while he plays.
 - `Tools/art/foes/solid.py` makes a solid of anything drawn from before, the side and behind: cut from a block along the outlines, or for a wing or a cape hung as a thin sheet, and the pictures laid on.
 - Worlds need building again to show them (`LuminarNear.Newest` 24).
+
+## The guardians in the artist's own shapes (Jan 1 2027)
+- The Tide Specter, Root Fiend, Ember Hollow, Frost Revenant, Char Demon, Thunder Lord, Dark Paladin (and his reflections) and Void Champion: `LuminarGuardianForm`, put on when the chapel starts, over whatever the scene was built with, so nothing needs building again. Heights are his size sheet's (3.9 to 4.3 m). It only draws: reach, damage, timing and health are as they were.
+- Each is cut into the parts that move (`Tools/art/foes/guardians.py`, outlines over his pictures) and carved by `solid.py`; `Resources/Demons/g_<name>_painted.*`. The Tide Specter's tentacles are made, not carved.
+- It draws back for as long as the wind-up lasts (`Winding`), and how is by the sort of blow (`Wave`): overhead, both arms, a hand levelled, a rush, sinking.
+- The Shadow Imp has the wings from their own picture (`impwings.py`).

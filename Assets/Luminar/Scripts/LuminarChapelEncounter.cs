@@ -218,7 +218,7 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
     void Defeated()
     {
         ImpOver(style == 0);
-        var dying = look; Paint(false); if (look != null) { look.Fall(); look = null; }
+        Component dying = look != null ? (Component)look : form; Paint(false); if (look != null) { look.Fall(); look = null; } if (form != null) { form.Fall(); form = null; }
         guardianHealth.gameObject.SetActive(false);
         if (ring != null) ring.gameObject.SetActive(false);
         if (lashLine != null) lashLine.gameObject.SetActive(false);
@@ -297,7 +297,7 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
     void Enter(Beat next, float duration)
     {
         beat = next;
-        timer = duration; since = 0f;
+        timer = duration; since = 0f; began = Time.time;
         Paint(next == Beat.Tell);
     }
 
