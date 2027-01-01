@@ -12,6 +12,7 @@ Shader "Luminar/Sail Paint"
         _RockTex ("Rock", 2D) = "white" {}
         _SandTex ("Sand", 2D) = "white" {}
         _Cull ("Cull", Float) = 0
+        _Cut ("Built so far (the world's height)", Float) = 100000
     }
     SubShader
     {
@@ -31,7 +32,7 @@ Shader "Luminar/Sail Paint"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap); TEXTURE2D(_GrassTex); SAMPLER(sampler_GrassTex); TEXTURE2D(_RockTex); SAMPLER(sampler_RockTex); TEXTURE2D(_SandTex); SAMPLER(sampler_SandTex);
             CBUFFER_START(UnityPerMaterial)
-                float4 _BaseMap_ST; float4 _BaseColor; float4 _GrassTex_ST; float4 _RockTex_ST; float4 _SandTex_ST; float _Land; float _Glow; float _Cull;
+                float4 _BaseMap_ST; float4 _BaseColor; float4 _GrassTex_ST; float4 _RockTex_ST; float4 _SandTex_ST; float _Land; float _Glow; float _Cull; float _Cut;
             CBUFFER_END
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; float4 color : COLOR; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; float3 normalWS : TEXCOORD1; float2 uv : TEXCOORD2; float4 color : TEXCOORD3; float fog : TEXCOORD4; };
@@ -57,6 +58,7 @@ Shader "Luminar/Sail Paint"
             }
             half4 frag(Varyings i, bool front : SV_IsFrontFace) : SV_Target
             {
+                clip(_Cut - i.positionWS.y);   // on the slip, only what's built is there (LuminarShip.Yard)
                 float3 n = normalize(i.normalWS); if (!front && _Land < 0.5) n = -n; float3 c = i.color.rgb * _BaseColor.rgb;
                 if (_Land > 0.5)
                 {

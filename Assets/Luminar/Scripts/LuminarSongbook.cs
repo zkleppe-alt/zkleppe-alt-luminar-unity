@@ -12,7 +12,7 @@ public sealed class LuminarSongbook : MonoBehaviour
     enum Page { Shut, List, Write, Name, Bard }
     static Page page; static int shutAt = -9; public static bool IsOpen => page != Page.Shut || Time.frameCount <= shutAt + 1;   // (still open for the press that shut it, so that B doesn't roll him and Esc doesn't put the lyre by)
     [NonSerialized] public LuminarLyre lyre;
-    static LuminarSongbook main; LuminarSongs.Song song; bool dirty, loop, sureBack, sureClear; string sure = "", msg = "", name9 = ""; Vector2 scroll; CursorLockMode lockWas; bool seenWas; LuminarBard bard; LuminarInteractor actor; int opened;
+    static LuminarSongbook main; LuminarSongs.Song song; bool dirty, loop, sureBack, sureClear; string sure = "", msg = ""; Vector2 scroll; CursorLockMode lockWas; bool seenWas; LuminarBard bard; LuminarInteractor actor; int opened;
     LuminarSongPlayer P => lyre.Player;
 
     void Awake() { main = this; page = Page.Shut; }
@@ -27,7 +27,7 @@ public sealed class LuminarSongbook : MonoBehaviour
     {
         if (page == Page.Shut) { if (actor != null && !IsOpen) { actor.ExternalLock = false; actor = null; } return; } var me = LuminarKnight.Main; if (me == null || !me.Health.Alive || (page != Page.Bard && !LuminarLyre.IsOut) || (page == Page.Bard && (bard == null || actor == null))) { Shut(); return; } if (Time.frameCount <= opened + 1) return;
         var k = Keyboard.current; var g = Gamepad.current; if ((k != null && k.escapeKey.wasPressedThisFrame) || (g != null && g.buttonEast.wasPressedThisFrame)) { Back(); return; }
-        if (page == Page.Name) { if (k != null && k.enterKey.wasPressedThisFrame) Named(); if (k != null && k.backspaceKey.wasPressedThisFrame) Rub(); if (g != null && g.buttonWest.wasPressedThisFrame) Rub(); if (g != null && g.startButton.wasPressedThisFrame) Named(); return; }
+        if (page == Page.Name) { if (letters.Keys()) Named(); return; }
         if (page == Page.Write && ((k != null && k.spaceKey.wasPressedThisFrame) || (g != null && g.buttonWest.wasPressedThisFrame))) PlayStop();
         if (page != Page.Bard && ((g != null && g.selectButton.wasPressedThisFrame) || (k != null && k.tabKey.wasPressedThisFrame))) { if (page == Page.Write) Back(); else Shut(); }
     }
@@ -44,10 +44,8 @@ public sealed class LuminarSongbook : MonoBehaviour
     void Faster() { if (P.Playing) P.Play(song, loop); }   // (the speed's reckoned when the notes are set down)
 
     // ---------- naming ---------- by the keyboard, or a letter at a time
-    bool listening; void Listen(bool on) { var k = Keyboard.current; if (on == listening || k == null) return; listening = on; if (on) k.onTextInput += Typed; else k.onTextInput -= Typed; }
-    void Typed(char c) { if (page == Page.Name && c >= ' ' && c != 127) Add(c); }
-    void Add(char c) { if (name9 == "A new song") name9 = ""; name9 = LuminarSongs.Title(name9 + c); } void Rub() { if (name9.Length > 0) name9 = name9.Substring(0, name9.Length - 1); }
-    void Named() { string t = name9.Trim(); if (t != "") { if (t != song.title) Changed(); song.title = t; } To(Page.Write); }
+    readonly LuminarNaming letters = new LuminarNaming("A new song", LuminarSongs.Title); void Listen(bool on) => letters.Listen(on);
+    void Named() { string t = letters.text.Trim(); if (t != "") { if (t != song.title) Changed(); song.title = t; } To(Page.Write); }
 
     // ---------- drawing ----------
     static GUIStyle title, label, small, mid, button, on9; static readonly Color Panel = new Color(0.08f, 0.07f, 0.06f, 0.97f), Box = new Color(0.17f, 0.145f, 0.12f), Gold = new Color(0.90f, 0.72f, 0.34f), Ink = new Color(0.96f, 0.92f, 0.83f);
@@ -85,7 +83,7 @@ public sealed class LuminarSongbook : MonoBehaviour
     void Paper(Rect b)
     {
         var s = song; GUI.Tabs(true);   // (he begins on the squares)
-        GUI.Label(new Rect(b.x, b.y, 980, 56), s.title, title); if (GUI.Button(new Rect(b.xMax - 480, b.y + 4, 200, 50), "Name it", button)) { name9 = s.title; To(Page.Name); GUI.Tabs(false); return; } if (GUI.Button(new Rect(b.xMax - 260, b.y + 4, 260, 50), "Back to your songs", button)) { GUI.Tabs(false); Back(); return; }
+        GUI.Label(new Rect(b.x, b.y, 980, 56), s.title, title); if (GUI.Button(new Rect(b.xMax - 480, b.y + 4, 200, 50), "Name it", button)) { letters.text = s.title; To(Page.Name); GUI.Tabs(false); return; } if (GUI.Button(new Rect(b.xMax - 260, b.y + 4, 260, 50), "Back to your songs", button)) { GUI.Tabs(false); Back(); return; }
         float y = b.y + 72, x = b.x; const float H = 50f; GUI.Label(new Rect(x, y, 60, H), "Key", label); if (GUI.Button(new Rect(x + 64, y, 50, H), "<", button)) Key(-1); GUI.Label(new Rect(x + 118, y, 70, H), LuminarSongs.KeyName(s.key), mid); if (GUI.Button(new Rect(x + 192, y, 50, H), ">", button)) Key(1);
         x += 280; GUI.Label(new Rect(x, y, 80, H), "Speed", label); if (GUI.Button(new Rect(x + 88, y, 50, H), "<", button)) Speed(-4); GUI.Label(new Rect(x + 142, y, 74, H), s.tempo.ToString(), mid); if (GUI.Button(new Rect(x + 220, y, 50, H), ">", button)) Speed(4);
         x += 310; GUI.Label(new Rect(x, y, 80, H), "Mood", label); x += 84; foreach (var m in LuminarSongs.Moods) { bool lit = s.mood == m.id; if (GUI.Toggle(new Rect(x, y, 218, H), lit, m.name, button) && !lit) { s.mood = m.id; s.tempo = m.tempo; Changed(); Faster(); } x += 226; }
@@ -110,13 +108,9 @@ public sealed class LuminarSongbook : MonoBehaviour
     void Key(int d) { int k = Mathf.Clamp(song.key + d, -6, 6); if (k == song.key) return; song.key = k; Changed(); if (!P.Playing) P.Chord(0, k); }
     void Speed(int d) { int t = Mathf.Clamp(song.tempo + d, 60, 160); if (t == song.tempo) return; song.tempo = t; Changed(); Faster(); }
 
-    bool low = true; static readonly string[] Letters = { "abcdefghij", "klmnopqrst", "uvwxyz'-,!", "1234567890" };
     void Naming(Rect b)
     {
-        GUI.Label(new Rect(b.x, b.y, b.width, 56), "What's it called?", title); Rect r = new Rect(b.x + 120, b.y + 90, b.width - 240, 84); Fill(r, Box); Fill(new Rect(r.x, r.yMax - 4, r.width, 4), Gold); GUI.Label(new Rect(r.x + 24, r.y, r.width - 48, r.height), name9 + (Time.unscaledTime % 1f < 0.55f ? "|" : " "), new GUIStyle(label) { fontSize = 34, wordWrap = false });
-        const float w = 122f, h = 78f; float x0 = b.x + (b.width - 10 * w) / 2f, y = b.y + 220; bool capital = name9 == "" || name9 == "A new song" || name9.EndsWith(" ") || !low;
-        foreach (var line in Letters) { for (int i = 0; i < line.Length; i++) { char c = capital ? char.ToUpperInvariant(line[i]) : line[i]; if (GUI.Button(new Rect(x0 + i * w, y, w - 10, h - 10), c.ToString(), new GUIStyle(button) { fontSize = 30 })) Add(c); } y += h; }
-        y += 10; if (GUI.Button(new Rect(x0, y, 2 * w - 10, h - 10), low ? "CAPITALS" : "small letters", button)) low = !low; if (GUI.Button(new Rect(x0 + 2 * w, y, 4 * w - 10, h - 10), "Space", button)) Add(' '); if (GUI.Button(new Rect(x0 + 6 * w, y, 2 * w - 10, h - 10), "Rub out", button)) Rub(); if (GUI.Button(new Rect(x0 + 8 * w, y, 2 * w - 10, h - 10), "Done", on9)) { Named(); return; }
+        GUI.Label(new Rect(b.x, b.y, b.width, 56), "What's it called?", title); if (letters.Draw(new Rect(b.x + 120, b.y + 100, b.width - 240, LuminarNaming.High))) { Named(); return; }
         GUI.Label(new Rect(b.x, b.yMax - 40, b.width, 36), GUI.UsingPad ? "A: a letter  ·  X: rub out  ·  Start: done  ·  B: leave the name as it was" : "Type it, and press Enter  ·  Esc: leave the name as it was", new GUIStyle(small) { alignment = TextAnchor.MiddleCenter });
     }
 

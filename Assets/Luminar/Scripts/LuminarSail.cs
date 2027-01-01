@@ -47,14 +47,14 @@ public static class LuminarSail
     }
 
     // ---------- the ship ----------
-    public const float Len = 5.2f, Beam = 1.55f, Draft = 1.1f; public const float Top = 10.575f, Pick = 1.25f, Turn = 0.30f, Close = 0.12f, Steady = 1f;   // a little ship with a lateen rig (rules.js: stats)
+    public const float Len = 5.2f, Beam = 1.55f, Draft = 1.1f;
     public sealed class Boat
     {
-        public float x, z, y, yaw, v, side, r, sail, pitch, roll, heel, helm, boost, touch, gone, point = 1f; public bool anchor = true, edge; float vy, vp, vr, cut = 1f, next = 6f, gx, gz, gr, gt; bool gust; public string said;   // said: what has just happened to her, if anything
+        public float x, z, y, yaw, v, side, r, sail, pitch, roll, heel, helm, boost, touch, gone, point = 1f; public bool anchor = true, edge; float vy, vp, vr, cut = 1f, next = 6f, gx, gz, gr, gt; bool gust; public string said; public LuminarShipParts.Stats S = new LuminarShipParts.Stats { top = 10.575f, pick = 1.25f, turn = 0.30f, close = 0.12f, steady = 1f, hold = 1f };   // S: what she's made of (LuminarShipParts.Reckon). said: what has just happened to her, if anything
         public bool Gusting => gust && gt > 0f; public Vector3 GustAt => new Vector3(gx, 0f, -gz); public float GustSize => gr;
         public float Knots => Mathf.Abs(v) * 1.94f;
         // how well she goes on this heading: c is 1 straight before the wind, 0 with it on the beam, -1 dead into it. It never stops her
-        static float Point(float c) => c >= 0f ? Mathf.Lerp(1.12f, 1f, c) : Mathf.Lerp(1.12f, 0.66f + Close, Mathf.Pow(-c, 1.4f));
+        float Point(float c) => c >= 0f ? Mathf.Lerp(1.12f, 1f, c) : Mathf.Lerp(1.12f, 0.66f + S.close, Mathf.Pow(-c, 1.4f));
 
         // steer: -1..1 (right is +); canvas: -1..1 (more of it, less)
         public void Tick(float dt, float steer, float canvas, Sky sky)
@@ -65,12 +65,12 @@ public static class LuminarSail
             // a gust crossing the water: sail into it and she leaps
             next -= dt; if (next < 0f && !anchor) { next = 9f + UnityEngine.Random.value * 9f; float a = yaw + (UnityEngine.Random.value - 0.5f) * 1.3f, d = 90f + UnityEngine.Random.value * 110f; gx = x + Mathf.Sin(a) * d; gz = z + Mathf.Cos(a) * d; gust = Height(gx, gz) < -3f; gr = 22f + UnityEngine.Random.value * 14f; gt = 26f; }
             if (gust) { gt -= dt; gx += Mathf.Sin(sky.dir) * 5f * dt; gz += Mathf.Cos(sky.dir) * 5f * dt; if (gt < 0f) gust = false; else if (sail > 0.3f && new Vector2(gx - x, gz - z).magnitude < gr) { if (boost <= 0f) said = "gust"; boost = Mathf.Min(5f, boost + dt * 5f); } } boost = Mathf.Max(0f, boost - dt);
-            float bo = Mathf.Min(1f, boost / 1.2f), want = sail * Top * point * (0.55f + 0.45f * sky.wind) * (1f + 0.42f * bo); if (sail < 0.03f && !anchor) want = canvas < 0f ? -1.4f : Mathf.Abs(helm) > 0.2f ? 1.1f : 0f;   // no canvas: the oars
-            v += (want - v) * (1f - Mathf.Exp(-dt / (want > v ? 3.6f / Pick / (1f + bo) : anchor ? 1.6f : 4.5f)));
+            float bo = Mathf.Min(1f, boost / 1.2f), want = sail * S.top * point * (0.55f + 0.45f * sky.wind) * (1f + 0.42f * bo); if (sail < 0.03f && !anchor) want = canvas < 0f ? -1.4f : Mathf.Abs(helm) > 0.2f ? 1.1f : 0f;   // no canvas: the oars
+            v += (want - v) * (1f - Mathf.Exp(-dt / (want > v ? 3.6f / S.pick / (1f + bo) : anchor ? 1.6f : 4.5f)));
             // down the face of a swell she runs, up the back of it she labours
-            float fx = Mathf.Sin(yaw), fz = Mathf.Cos(yaw), A = sky.amp * Damp(x, -z), yb = Chop(x + fx * Len, z + fz * Len, t, A), ys = Chop(x - fx * Len, z - fz * Len, t, A), slope = (yb - ys) / (2f * Len); if (sail > 0.1f) v -= slope * 7.5f * dt * (v > Top * 1.5f && slope < 0f ? 0f : 1f);
+            float fx = Mathf.Sin(yaw), fz = Mathf.Cos(yaw), A = sky.amp * Damp(x, -z), yb = Chop(x + fx * Len, z + fz * Len, t, A), ys = Chop(x - fx * Len, z - fz * Len, t, A), slope = (yb - ys) / (2f * Len); if (sail > 0.1f) v -= slope * 7.5f * dt * (v > S.top * 1.5f && slope < 0f ? 0f : 1f);
             // the helm bites better with way on her, and she can always be turned
-            float bite = 0.42f + 0.58f * Smooth(0.5f, 6f, Mathf.Abs(v)), wr = -helm * Turn * bite * (anchor ? 0.15f : 1f); r += (wr - r) * Ease(dt, 2f); yaw = Wrap(yaw + r * dt);
+            float bite = 0.42f + 0.58f * Smooth(0.5f, 6f, Mathf.Abs(v)), wr = -helm * S.turn * bite * (anchor ? 0.15f : 1f); r += (wr - r) * Ease(dt, 2f); yaw = Wrap(yaw + r * dt);
             float lee = -r * v * 0.45f + sd * sail * 0.35f * sky.wind; side += (lee - side) * Ease(dt, 1.3f); if (anchor) side *= 1f - Mathf.Min(1f, dt * 2f);
             float rx = fz, rz = -fx; x += (fx * v + rx * side) * dt; z += (fz * v + rz * side) * dt; gone += Mathf.Abs(v) * dt;   // (rx, rz): off her left hand
             // the shallows: she slides off, unhurt
@@ -84,7 +84,7 @@ public static class LuminarSail
             // the edge of the chart: the current brings her round
             float ex = x < West + 90f ? 1f : x > West + 4000f - 90f ? -1f : 0f, ez = z > -South - 90f ? -1f : 0f; edge = ex != 0f || ez != 0f; if (edge) { yaw = Wrap(yaw + Mathf.Clamp(Wrap(Mathf.Atan2(ex, ez) - yaw), -1f, 1f) * dt * 0.9f); x = Mathf.Clamp(x, West + 20f, West + 3980f); z = Mathf.Min(z, -South - 20f); }
             // how she sits: heavy, a little behind the water, leaning from the wind and out of her turns
-            float yl = Chop(x + rx * Beam, z + rz * Beam, t, A), yr = Chop(x - rx * Beam, z - rz * Beam, t, A), y0 = (yb + ys + yl + yr) / 4f, cut0 = Mathf.Lerp(1f, 0.42f, Smooth(5f, 14f, Mathf.Abs(v))) * Steady, hw = sd * sail * sky.wind * 0.17f * (1f + 0.5f * bo) - r * v * 0.035f; heel += (hw - heel) * Ease(dt, 1.5f); cut += (cut0 - cut) * Mathf.Min(1f, dt * 0.8f);
+            float yl = Chop(x + rx * Beam, z + rz * Beam, t, A), yr = Chop(x - rx * Beam, z - rz * Beam, t, A), y0 = (yb + ys + yl + yr) / 4f, cut0 = Mathf.Lerp(1f, 0.42f, Smooth(5f, 14f, Mathf.Abs(v))) * S.steady, hw = sd * sail * sky.wind * 0.17f * (1f + 0.5f * bo) - r * v * 0.035f; heel += (hw - heel) * Ease(dt, 1.5f); cut += (cut0 - cut) * Mathf.Min(1f, dt * 0.8f);
             y0 *= Mathf.Lerp(1f, cut, 0.75f); vy += ((y0 - y) * 15f - vy * 5.2f) * dt; y += vy * dt; float pt = Mathf.Atan(slope) * 0.95f * cut + Mathf.Min(0.05f, v * 0.0035f) + bo * 0.02f, rt = Mathf.Atan((yl - yr) / (2f * Beam)) * 0.6f * Mathf.Lerp(1f, cut, 0.6f); vp += ((pt - pitch) * 13f - vp * 5f) * dt; pitch += vp * dt; vr += ((rt - roll) * 11f - vr * 3.6f) * dt; roll += vr * dt;
         }
         // lying still: she settles to an even keel, so that he can walk her deck

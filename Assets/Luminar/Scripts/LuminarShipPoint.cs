@@ -4,5 +4,5 @@ using UnityEngine;
 public sealed class LuminarShipPoint : MonoBehaviour, ILuminarTalk
 {
     public LuminarShip ship; public string what; public int which;
-    public void Talk(LuminarInteractor actor) { if (ship != null) ship.Use(what, which, actor); }
+    public void Talk(LuminarInteractor actor) { if (ship != null) ship.Use(what, which, actor, GetComponent<LuminarUsePoint>()); }
 }

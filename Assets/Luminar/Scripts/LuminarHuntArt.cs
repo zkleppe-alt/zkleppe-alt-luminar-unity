@@ -55,7 +55,7 @@ public static class LuminarHuntArt
         public Mesh Mesh(string name) { Settle(); var m = new Mesh { name = name, vertices = v.ToArray(), normals = n.ToArray(), uv = uv.ToArray(), triangles = t.ToArray() }; m.RecalculateBounds(); return m; }
     }
     static readonly Dictionary<string, Mesh> kept = new Dictionary<string, Mesh>();
-    static Mesh Keep(string id, Func<Shape> make) { if (!kept.TryGetValue(id, out var m) || m == null) kept[id] = m = make().Mesh(id); return m; }
+    internal static Mesh Keep(string id, Func<Shape> make) { if (!kept.TryGetValue(id, out var m) || m == null) kept[id] = m = make().Mesh(id); return m; }
     public static GameObject Put(string name, Transform under, Mesh m, Material mat = null) { var g = new GameObject(name); if (under != null) g.transform.SetParent(under, false); g.AddComponent<MeshFilter>().sharedMesh = m; g.AddComponent<MeshRenderer>().sharedMaterial = mat != null ? mat : Painted; return g; }
 
     // his father's lyre: a round wooden body, two arms that curl at the top, a gold-pegged bar and eight strings. Its front is +z

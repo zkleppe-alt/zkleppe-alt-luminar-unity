@@ -1776,6 +1776,16 @@ Checked against both on Dec 24, 2026. The world, the ten towns, every dungeon, n
 - Still out of reach on foot: three merchants aboard ships at Saltmere, and watchmen up towers and on the walls. Shadowmere's isle is reached by punt.
 - Worlds built before this need building again (`LuminarNear.Newest` is 6).
 
+## The southern sea: sailing, fishing and the shipwright (`LuminarShip`, `LuminarSail`, `LuminarSea`)
+
+The phone's sailing game (`Web/sail`) in the realm itself. The ship lies at the end of Saltmere's Long Pier.
+- **Sailing** (`LuminarShip.cs`, `LuminarSail.cs`): W / S make and take in sail, A / D steer, E ties up or rows ashore, Q walks the deck, M (d-pad up) is the chart.
+- **Fishing** (`LuminarShip.Fishing.cs`, `LuminarAngler.cs`): F (X) at the wheel, once she's slow and has water under her. Space or A casts, strikes, and is held to reel; let go when it runs. Nine fish, by the water and the hour; gulls wheel over a shoal. The catch is in the hold and is sold when she ties up. `LuminarAngler` is `Web/sail/angler.js` line for line: change one, change the other.
+- **The shipwright** (`LuminarShip.Yard.cs`): call him over at his board on the pier, at Saltmere or Zebulun's Haven. Four bodies, four rigs, five hulls, six sails, four carvings, three keels, and her name on her stern. The great bodies want a word learned first, from Zebulun and the keeper of Lantern Rock. Parts in the isles' chests are his as soon as the chest is open, old saves too. Her first naming, and the body with it, is free.
+- **The numbers** (`LuminarShipParts.cs`) are `Web/sail/rules.js`'s. What he has is kept in the story's flags (`ship:eq=`, `ship:own:`, `ship:name=`, `ship:hold=`, `ship:log=`).
+- **Her shapes:** `Tools/sail/bake.py` makes the isles and the ship the scene is built with; `Tools/sail/ships.py` makes every other (`Resources/Sail/ships.bytes`), and she's dressed from those while the game runs, so the world needn't be rebuilt.
+- **Not yet:** diving, the Broken Ship and the Drowned Courts (and the parts they give: the Deepwater Pearl, the Ichthus Sail, Jonah's Whale), the Rolling Swell sail, the two sea breaks, storms and mist.
+
 ## Drinks, seats, ledges, ground and water (Dec 30)
 
 Build again (menu 6 or 6b) to get these. None of it has been run in Unity yet; it compiles against stand-ins and the towns were checked with the walking audit.
