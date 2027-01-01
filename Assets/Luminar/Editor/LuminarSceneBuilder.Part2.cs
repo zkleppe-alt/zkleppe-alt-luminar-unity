@@ -28,9 +28,9 @@ public static partial class LuminarSceneBuilder
         Floor f = WithEntryHall(source, out int gateX, out int gateY);
         Transform level = PlaceTiles(f, wallLayer);
 
-        Material wallMat = Mat("Gate", new Color(0.35f, 0.25f, 0.18f));
-        GameObject gate = Wall(new Vector3(gateX, 0, -gateY) * T, new Vector3(T, WallHeight, T), wallMat, wallLayer, "Gate");
-        var pageLamps = StandInSanctum(level, gate, wallLayer);   // the hall round it, until the artist's own
+        // the artist's hall (Sanctuary.cs), 21 by 24 m, in place of the plan's own blocks: its near wall is where the plan's was, and it runs on to the north
+        Object.DestroyImmediate(level.gameObject); cWall = wallLayer; cata = new GameObject("Hearthvale Sanctum").transform; cRooms = new List<LuminarDungeonMap.Room>(); cPoints = new List<LuminarUsePoint>(); cIron = Mat("Village Iron", new Color(0.30f, 0.30f, 0.32f)); cGold = Mat("Knight Gold", new Color(0.83f, 0.66f, 0.29f)); cStone = cFloor = cDark = Mat("Wall", new Color(0.42f, 0.36f, 0.40f));
+        Hall9 h = HallOf("hearthvale").At9(gateX * T, -14.25f); GameObject gate = RaiseHall(h); var pageLamps = HearthHall(h); HallDone();
 
         // Knight + interactor
         LuminarKnight knight = MakeKnight(new Vector3(gateX, 0, -(gateY + 2)) * T);
@@ -44,7 +44,7 @@ public static partial class LuminarSceneBuilder
 
         // Guardian (Shadow Imp) at its real spawn tile.
         Demon imp = source.demons.First(d => d.boss);
-        GameObject guardian = Actor($"Guardian - {imp.name}", new Vector3(imp.x, 0, -imp.y) * T, Mat("Guardian", new Color(0.65f, 0.55f, 0.98f)));
+        GameObject guardian = Actor($"Guardian - {imp.name}", new Vector3(h.cx, 0, h.z0 + 11f), Mat("Guardian", new Color(0.65f, 0.55f, 0.98f)));
         var guardianHealth = guardian.AddComponent<LuminarHealth>();
         guardianHealth.maxHP = imp.hp;   // 276
         guardian.transform.localScale = Vector3.one * 1.25f;
@@ -57,7 +57,7 @@ public static partial class LuminarSceneBuilder
         encounter.tellMesh = guardian.GetComponentInChildren<MeshRenderer>();
         encounter.walls = 1 << wallLayer;
         encounter.guardianLevel = Mathf.Max(1, imp.level); // 6
-        encounter.lamps = pageLamps; encounter.arenaMin = new Vector3(0.75f, 0f, -14.25f); encounter.arenaMax = new Vector3(20.25f, 0f, -0.75f);
+        encounter.lamps = pageLamps; encounter.arenaMin = new Vector3(h.x0 + 0.4f, 0f, h.z0 + 0.4f); encounter.arenaMax = new Vector3(h.x1 - 0.4f, 0f, h.Front - 0.2f);
         knight.chapel = encounter;
         interactor.chapel = encounter;
 
@@ -71,28 +71,12 @@ public static partial class LuminarSceneBuilder
         gatePoint.barrier = gate;
         gatePoint.chapel = encounter;
 
-        // General Aiden at the altar, with his own floor-level use point.
-        Vector3 altar = AltarPosition(source) * T;
-        var freedAiden = new GameObject("Lumin Aiden (freed)");
-        GameObject aiden = Npc("Lumin Aiden", altar, null, 1f, "soldier");
-        aiden.transform.SetParent(freedAiden.transform, true);
-        // held: over the altar, against the back of the sanctum, bound by the scroll-straps of his own books (the 2D game, Dec 2026)
-        var heldAiden = new GameObject("Lumin Aiden (held by the scroll-straps)");
-        {
-            Vector3 gateAt = new Vector3(gateX, 0, -(gateY + 1)) * T, back = altar - gateAt; back.y = 0; back = back.sqrMagnitude > 0.01f ? back.normalized : Vector3.back;
-            Vector3 at = altar + back * 0.25f + Vector3.up * 1.9f, side = Vector3.Cross(Vector3.up, back);   // (his feet; he's hung by the wrists from two rings in the window's frame, LuminarGeneralFall)
-            GameObject held = Npc("Lumin Aiden", at, null, 1f, "soldier");
-            held.transform.SetParent(heldAiden.transform, true); held.transform.rotation = Quaternion.LookRotation(-back); var fall = heldAiden.AddComponent<LuminarGeneralFall>(); fall.floorY = 0.012f; fall.iron = Mat("Chain Iron", new Color(0.42f, 0.42f, 0.46f)); fall.vellum = Matte("Scroll-strap Vellum", new Color(0.82f, 0.74f, 0.56f)); var pane = GameObject.Find("Violet Panes"); if (pane != null) fall.window = pane.GetComponent<Renderer>(); fall.anchors = new Transform[2];
-            foreach (int e in new[] { 0, 1 })
-            {
-                var ring = new GameObject("Ring in the wall"); ring.transform.SetParent(freedAiden.transform.parent, false); ring.transform.position = altar + side * (e == 0 ? -1.42f : 1.42f) + Vector3.up * 5.1f + back * 0.42f; fall.anchors[e] = ring.transform;
-                var plate = GameObject.CreatePrimitive(PrimitiveType.Cube); plate.name = "Plate"; Object.DestroyImmediate(plate.GetComponent<Collider>()); plate.transform.SetParent(ring.transform, false); plate.transform.localPosition = back * 0.05f; plate.transform.localScale = new Vector3(0.3f, 0.3f, 0.08f); plate.GetComponent<Renderer>().sharedMaterial = Mat("Knight Gold", new Color(0.83f, 0.66f, 0.29f));
-            }
-        }
+        // General Aiden over the altar, and his own floor-level use point
+        var (heldAiden, freedAiden) = Captive(h, "Lumin Aiden", "held by the scroll-straps", Mat("Chain Iron", new Color(0.42f, 0.42f, 0.46f)), Matte("Scroll-strap Vellum", new Color(0.82f, 0.74f, 0.56f)));
         encounter.chainedGeneral = heldAiden; encounter.freedGeneral = freedAiden;
         var aidenUse = new GameObject("Lumin Aiden Use");
         aidenUse.transform.SetParent(freedAiden.transform, true);
-        aidenUse.transform.position = altar + Vector3.back * (0.6f * T);
+        aidenUse.transform.position = h.Stand + Vector3.back * 0.9f;
         var aidenPoint = aidenUse.AddComponent<LuminarUsePoint>();
         aidenPoint.action = LuminarUsePoint.ActionKind.General;
         aidenPoint.label = "Lumin Aiden";
@@ -113,11 +97,11 @@ public static partial class LuminarSceneBuilder
         // the chapel's reward: a chest at the altar's foot that appears once the Imp is down and the general has blessed you
         var rewardHolder = new GameObject("Reward (shown when the chapel is free)").AddComponent<LuminarFlagShow>();
         rewardHolder.flag = "chapel:0";
-        cata = rewardHolder.transform; cPoints = new System.Collections.Generic.List<LuminarUsePoint>();
-        cIron = Mat("Village Iron", new Color(0.30f, 0.30f, 0.32f)); cGold = Mat("Knight Gold", new Color(0.83f, 0.66f, 0.29f));
-        var reward = MakeChest("aiden-blade", LuminarChest.Contents.AidenBlade, altar + new Vector3(1.6f, 0f, 1.2f), 180f, 100);
+        var keep9 = cata; cata = rewardHolder.transform;
+        var reward = MakeChest("aiden-blade", LuminarChest.Contents.AidenBlade, ChestBy(h), 180f, 100); cata = keep9;
+        var sidePoint = Use9("Out to Hearthvale", new Vector3(h.x0 + 1.1f, 0, h.z1 - h.side), LuminarUsePoint.ActionKind.Enter, "Hearthvale (the side door)", 1.8f, encounter); sidePoint.scene = "LuminarWorld"; sidePoint.arriveAt = "Chapel Arrival"; sidePoint.blessingRequired = true;
         reward.dungeon = "chapel0";
-        interactor.points = new[] { gatePoint, aidenPoint, exitPoint }.Concat(cPoints).ToArray();
+        interactor.points = new[] { gatePoint, aidenPoint, exitPoint, sidePoint }.Concat(cPoints).ToArray();
 
         new GameObject("Luminar Game (save)").AddComponent<LuminarGame>();
         BuildHud(knight, interactor, encounter);

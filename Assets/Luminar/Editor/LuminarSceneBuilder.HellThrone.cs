@@ -95,84 +95,17 @@ public static partial class LuminarSceneBuilder
         var hallLight = new GameObject("Hall Light").AddComponent<Light>(); hallLight.transform.SetParent(cata, false); hallLight.transform.position = new Vector3(0, 10f, 33f);
         hallLight.type = LightType.Point; hallLight.range = 40f; hallLight.intensity = 0.6f; hallLight.color = new Color(1f, 0.85f, 0.65f); hallLight.shadows = LightShadows.None;
 
-        // ----- the throne room: the browser's 27 x 21 tile arena (1.5 m a tile), north up; the chasm under it -----
-        const int TW = 27, TH = 21; const float T = 1.5f, AZ0 = 64f, AH = 20f;
-        float AX0 = -TW * T / 2f, AX1 = TW * T / 2f, AZ1 = AZ0 + TH * T;
-        string[] grid = {   // pastimes.json finale.grid (row 0 is the dais end, north): 1 dais, 2 pillar, 4 fire vein
-            "..........1111111..........", "..........1111111..........", "...........................", "...........................",
-            "....2.................2....", ".............4.............", "...........................", ".........2.......2.........",
-            "..4.....................4..", "...........................", "....2......4...4......2....", "...........................",
-            "...........................", "...........................", ".........2.......2.........", ".............4.............",
-            "....2.................2....", ".......4...........4.......", "...........................", "...........................", "..........................." };
-        int[][] brk2 = { new[] { 7, 7 }, new[] { 19, 7 }, new[] { 13, 12 }, new[] { 10, 17 }, new[] { 16, 17 } };
-        int[][] brk3 = { new[] { 6, 12 }, new[] { 20, 12 }, new[] { 11, 4 }, new[] { 15, 4 }, new[] { 13, 9 }, new[] { 8, 15 }, new[] { 18, 15 }, new[] { 3, 13 }, new[] { 23, 13 } };
-        var phaseOf = new Dictionary<(int, int), int>();
-        foreach (var (list, ph) in new[] { (brk2, 2), (brk3, 3) })
-            foreach (var b in list)
-                foreach (var (dx, dy) in new[] { (0, 0), (1, 0), (-1, 0), (0, 1), (0, -1) })
-                {
-                    int x = b[0] + dx, y = b[1] + dy;
-                    if (x < 0 || y < 2 || x >= TW || y >= TH || grid[y][x] != '.') continue;   // never under the dais, a pillar, or a vein
-                    if (!phaseOf.ContainsKey((x, y))) phaseOf[(x, y)] = ph;
-                }
-        Vector3 TileC(int x, int y) => new Vector3(AX0 + (x + 0.5f) * T, 0f, AZ1 - (y + 0.5f) * T);
-        CRoom("The Throne Room", AX0, AZ0, AX1, AZ1, 0f, AH, floor: false, gaps: new[] { new Gap('S', 0f, 8f, 10f) });
-        CB("The Chasm's Floor", AX0, -9f, AZ0, AX1, -8f, AZ1, cDark);
-        var abyss = Solid("The Glow far down", cata, new Vector3(0, -7.95f, (AZ0 + AZ1) / 2), new Vector3(AX1 - AX0 - 0.4f, 0.04f, AZ1 - AZ0 - 0.4f), Quaternion.identity, chasmGlow); Object.DestroyImmediate(abyss.GetComponent<Collider>());
-        CB("Chasm Wall W", AX0 - 0.5f, -9f, AZ0, AX0, 0f, AZ1, cStone); CB("Chasm Wall E", AX1, -9f, AZ0, AX1 + 0.5f, 0f, AZ1, cStone);
-        CB("Chasm Wall N", AX0 - 0.5f, -9f, AZ1, AX1 + 0.5f, 0f, AZ1 + 0.5f, cStone); CB("Chasm Wall S", AX0 - 0.5f, -9f, AZ0 - 0.5f, AX1 + 0.5f, 0f, AZ0, cStone);
-        var fall2 = new GameObject("Floor that falls at phase 2").transform; fall2.SetParent(cata, false);
-        var fall3 = new GameObject("Floor that falls at phase 3").transform; fall3.SetParent(cata, false);
-        var b2 = new List<GameObject>(); var b3 = new List<GameObject>();
-        for (int y = 0; y < TH; y++)
-        {
-            int x = 0;
-            while (x < TW)   // solid runs along the row, merged; the tiles that fall each their own piece
-            {
-                if (phaseOf.TryGetValue((x, y), out int ph))
-                {
-                    var c = TileC(x, y);
-                    var tile = CB("Cracked Flag", c.x - T / 2, -0.6f, c.z - T / 2, c.x + T / 2, 0f, c.z + T / 2, Matte("Cracked Flags", new Color(0.26f, 0.22f, 0.24f)));
-                    tile.transform.SetParent(ph == 2 ? fall2 : fall3, true); tile.isStatic = false;
-                    var crk = Solid("Crack (violet)", tile.transform, c + Vector3.up * 0.01f, new Vector3(T * 0.8f, 0.02f, 0.06f), Quaternion.Euler(0, (x * 37 + y * 11) % 180, 0), violet); Object.DestroyImmediate(crk.GetComponent<Collider>()); crk.isStatic = false;
-                    (ph == 2 ? b2 : b3).Add(tile);
-                    x++; continue;
-                }
-                int x1 = x; while (x1 + 1 < TW && !phaseOf.ContainsKey((x1 + 1, y))) x1++;
-                CB("Throne Room Floor", AX0 + x * T, -0.6f, AZ1 - (y + 1) * T, AX0 + (x1 + 1) * T, 0f, AZ1 - y * T, cFloor);
-                x = x1 + 1;
-            }
-        }
-        for (int y = 0; y < TH; y++)
-            for (int x = 0; x < TW; x++)
-            {
-                var c = TileC(x, y);
-                if (grid[y][x] == '2')   // a broken pillar
-                {
-                    float h = 3f + ((x * 7 + y * 3) % 5) * 1.6f;
-                    Column(cata, "Broken Pillar", c, 1.3f, h, ashlar);
-                    CB("Pillar (blocks)", c.x - 0.6f, 0f, c.z - 0.6f, c.x + 0.6f, h, c.z + 0.6f, ashlar).GetComponent<Renderer>().enabled = false;
-                }
-                else if (grid[y][x] == '4') { var v = Solid("Vein of Old Fire", cata, c + Vector3.up * 0.01f, new Vector3(T * 1.6f, 0.02f, 0.14f), Quaternion.Euler(0, (x * 53) % 180, 0), fireVein); Object.DestroyImmediate(v.GetComponent<Collider>()); }
-            }
-        // the dais and the throne
-        CB("The Dais", AX0 + 10 * T, 0f, AZ1 - 2 * T, AX0 + 17 * T, 0.6f, AZ1, cDark);
-        CB("Dais Step", AX0 + 10.5f * T, 0f, AZ1 - 2.5f * T, AX0 + 16.5f * T, 0.3f, AZ1 - 2 * T, cDark);
-        Vector3 throne = new Vector3(0, 0.6f, AZ1 - 1.2f);
-        CB("The Throne (seat)", -1.1f, 0.6f, throne.z - 0.6f, 1.1f, 1.4f, throne.z + 0.6f, cDark);
-        CB("The Throne (back)", -1.2f, 1.4f, throne.z + 0.3f, 1.2f, 5.6f, throne.z + 0.7f, cDark);
-        CB("The Throne (violet in the back)", -0.4f, 2.2f, throne.z + 0.26f, 0.4f, 5.0f, throne.z + 0.3f, violet, false);
-        var roomLight = new GameObject("Throne Room Light (violet)").AddComponent<Light>(); roomLight.transform.SetParent(cata, false); roomLight.transform.position = new Vector3(0, 14f, (AZ0 + AZ1) / 2);
-        roomLight.type = LightType.Point; roomLight.range = 45f; roomLight.intensity = 1.1f; roomLight.color = new Color(0.7f, 0.5f, 0.95f); roomLight.shadows = LightShadows.None;
+        // ----- the throne hall as the artist drew it (Sanctuary.cs): 31.5 by 40.5 m, its floor in squares over the chasm -----
+        const float AZ0 = 64f; Hall9 h = HallOf("abaddon").At9(0f, AZ0); float AX0 = h.x0, AX1 = h.x1, AZ1 = h.z1; GameObject gate = RaiseHall(h, false); var (b2, b3) = ThroneHall(h, chasmGlow); HallDone();
 
         // ----- Sir Aldric: chained fifteen years at the foot of the throne; freed when Abaddon falls -----
         var chained = new GameObject("Sir Aldric (in chains, at the throne's foot)"); chained.transform.SetParent(cata, false);
-        GameObject aldC = Npc("Sir Aldric in chains", new Vector3(3.2f, 0.6f, AZ1 - 1.6f), null, 1f, "soldier");
+        GameObject aldC = Npc("Sir Aldric in chains", new Vector3(2.3f, h.Deck, AZ1 - 2.9f), null, 1f, "soldier");
         aldC.transform.SetParent(chained.transform, true); aldC.transform.rotation = Quaternion.Euler(0, 200f, 0);
         aldC.GetComponent<LuminarRig>().pose = LuminarRig.Pose.SitGround;
-        { var ch = Solid("Chain to the Throne", chained.transform, new Vector3(2.0f, 0.9f, AZ1 - 1.4f), new Vector3(2.4f, 0.08f, 0.08f), Quaternion.Euler(0, 10, 0), cIron); Object.DestroyImmediate(ch.GetComponent<Collider>()); }
+        { var ch = Solid("Chain to the Throne", chained.transform, new Vector3(1.7f, h.Deck + 0.3f, AZ1 - 2.2f), new Vector3(2.0f, 0.08f, 0.08f), Quaternion.Euler(0, 48, 0), cIron); Object.DestroyImmediate(ch.GetComponent<Collider>()); }
         var freed = new GameObject("Sir Aldric (free)"); freed.transform.SetParent(cata, false);
-        GameObject ald = Npc("Sir Aldric out of his chains", new Vector3(0, 0.05f, AZ1 - 6f), null, 1f, "soldier");
+        GameObject ald = Npc("Sir Aldric out of his chains", new Vector3(0, 0.05f, h.Front - 2f), null, 1f, "soldier");
         ald.transform.SetParent(freed.transform, true); ald.transform.rotation = Quaternion.Euler(0, 180f, 0);
         var shaft = new GameObject("The Shaft of Light (when he falls)"); shaft.transform.SetParent(cata, false);
         { var l = shaft.AddComponent<Light>(); shaft.transform.position = new Vector3(0, 18f, (AZ0 + AZ1) / 2); shaft.transform.rotation = Quaternion.Euler(90, 0, 0);
@@ -181,7 +114,7 @@ public static partial class LuminarSceneBuilder
           Object.DestroyImmediate(beamS.GetComponent<Collider>()); beamS.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off; }
 
         // ----- Abaddon, the Destroyer -----
-        GameObject guardian = Actor("Guardian - Abaddon, the Destroyer", new Vector3(0, 0.6f, AZ1 - 4f), Matte("Abaddon (robe)", new Color(0.23f, 0.08f, 0.20f)));
+        GameObject guardian = Actor("Guardian - Abaddon, the Destroyer", new Vector3(0, 0.05f, h.Front - 3f), Matte("Abaddon (robe)", new Color(0.23f, 0.08f, 0.20f)));
         var guardianHealth = guardian.AddComponent<LuminarHealth>();
         guardianHealth.maxHP = 1500;
         guardian.transform.localScale = Vector3.one * 1.6f;
@@ -247,13 +180,6 @@ public static partial class LuminarSceneBuilder
         knight.enemy = null;
         knight.orbit.distance = 4.6f; knight.orbit.pivotHeight = 1.55f; knight.orbit.shoulder = 0.55f;
 
-        // the gate into the throne room (the "sanctum door"): it opens on the fight
-        var gate = new GameObject("The Throne Room Threshold");
-        gate.transform.SetParent(cata, false);
-        var gateBlock = Solid("Threshold (blocks)", gate.transform, new Vector3(0, 4f, AZ0 - 0.2f), new Vector3(8f, 8f, 0.3f), Quaternion.identity, cStone, cWall);
-        var veil = Solid("A Veil of Violet across the Threshold", gate.transform, new Vector3(0, 4f, AZ0 - 0.2f), new Vector3(8f, 8f, 0.05f), Quaternion.identity, Glow("Threshold Veil", new Color(0.4f, 0.15f, 0.6f), 0.6f));
-        Object.DestroyImmediate(veil.GetComponent<Collider>()); gateBlock.GetComponent<Renderer>().enabled = false;
-
         var encounter = new GameObject("The Finale (Abaddon)").AddComponent<LuminarChapelEncounter>();
         encounter.player = knight;
         encounter.guardianHealth = guardianHealth;
@@ -285,7 +211,7 @@ public static partial class LuminarSceneBuilder
             "Through your hand He has delivered us: Luminar is free. Come; King Karl himself would honour you. Kneel first, and give thanks with me. (E / Y)" };
         encounter.gate = gate;
         encounter.chainedGeneral = chained; encounter.freedGeneral = freed;
-        encounter.arenaMin = new Vector3(AX0 + 0.8f, 0f, AZ0 + 0.8f); encounter.arenaMax = new Vector3(AX1 - 0.8f, 0f, AZ1 - 0.8f);
+        encounter.arenaMin = new Vector3(AX0 + 0.8f, 0f, AZ0 + 0.8f); encounter.arenaMax = new Vector3(AX1 - 0.8f, 0f, h.Front - 0.4f);
         knight.chapel = encounter;
         interactor.chapel = encounter;
 
@@ -293,7 +219,7 @@ public static partial class LuminarSceneBuilder
         var gatePoint = gateUse.AddComponent<LuminarUsePoint>();
         gatePoint.action = LuminarUsePoint.ActionKind.GuardianDoor; gatePoint.label = "the throne room"; gatePoint.reach = 2.2f;
         gatePoint.barrier = gate; gatePoint.chapel = encounter;
-        var aldUse = new GameObject("Sir Aldric Use"); aldUse.transform.SetParent(freed.transform, false); aldUse.transform.position = new Vector3(0, 0, AZ1 - 7.5f);
+        var aldUse = new GameObject("Sir Aldric Use"); aldUse.transform.SetParent(freed.transform, false); aldUse.transform.position = new Vector3(0, 0, h.Front - 3.4f);
         var aldPoint = aldUse.AddComponent<LuminarUsePoint>();
         aldPoint.action = LuminarUsePoint.ActionKind.General; aldPoint.label = "Sir Aldric"; aldPoint.chapel = encounter; aldPoint.reach = 2.4f;
 

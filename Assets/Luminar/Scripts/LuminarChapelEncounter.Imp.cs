@@ -29,7 +29,7 @@ public sealed partial class LuminarChapelEncounter
 
     void ImpUpdate(float dt)
     {
-        timer -= dt; since += dt; Bolts(dt); Vector3 delta = Flat(player.transform.position - Guardian.position); float gap = delta.magnitude, hp = (float)guardianHealth.HP / guardianHealth.maxHP; if (hp < 0.35f) enraged = true;
+        Relight(dt); timer -= dt; since += dt; Bolts(dt); Vector3 delta = Flat(player.transform.position - Guardian.position); float gap = delta.magnitude, hp = (float)guardianHealth.HP / guardianHealth.maxHP; if (hp < 0.35f) enraged = true;
         if (!darkKept) { darkKept = true; darkness = RenderSettings.ambientLight; coolTill = Time.time + 4f; errandAt = Time.time; }
         if (air != Air.No) { InAir(dt); return; }
         if (Phase < 3 && hp < (Phase == 1 ? 0.66f : 0.33f) && (beat == Beat.Approach || beat == Beat.Recover)) { Phase++; combo = null; Leave(); Enter(Beat.Roar, 84f * Tick); Status = Phase == 2 ? "Phase 2: The shadows multiply!" : "Phase 3: It is frenzied. The dark is everywhere!"; LuminarSounds.Play("bossRoar", 0.8f); }
@@ -69,7 +69,8 @@ public sealed partial class LuminarChapelEncounter
         Vector3 me = Flat(Guardian.position), you = Flat(player.transform.position), pick = Vector3.zero, outward = Vector3.forward; float best = -1f;
         for (int i = 0; i < 24; i++)
         {
-            int side = i % 4; float u = Random.Range(0.12f, 0.88f); Vector3 n = side == 0 ? Vector3.right : side == 1 ? Vector3.left : side == 2 ? Vector3.forward : Vector3.back, w = new Vector3(side == 0 ? arenaMin.x + 0.75f : side == 1 ? arenaMax.x - 0.75f : Mathf.Lerp(arenaMin.x, arenaMax.x, u), 0f, side == 2 ? arenaMin.z + 0.75f : side == 3 ? arenaMax.z - 0.75f : Mathf.Lerp(arenaMin.z, arenaMax.z, u));
+            int side = i % 3;   // (never the altar's end: its steps are there, not a wall)
+             float u = Random.Range(0.12f, 0.88f); Vector3 n = side == 0 ? Vector3.right : side == 1 ? Vector3.left : side == 2 ? Vector3.forward : Vector3.back, w = new Vector3(side == 0 ? arenaMin.x + 0.75f : side == 1 ? arenaMax.x - 0.75f : Mathf.Lerp(arenaMin.x, arenaMax.x, u), 0f, side == 2 ? arenaMin.z + 0.75f : side == 3 ? arenaMax.z - 0.75f : Mathf.Lerp(arenaMin.z, arenaMax.z, u));
             float dMe = (w - me).magnitude, dYou = (w - you).magnitude; if (dMe < 5f || dYou < 4.5f) continue; float sc = 0.1f + Random.value * 3f + Mathf.Min(dYou / T_, 9f) * 0.3f; foreach (var l in lamps) if (l.Lit && Flat(l.transform.position - w).magnitude < 6.5f) sc += 1.2f; if (sc > best) { best = sc; pick = w; outward = n; }
         }
         if (best < 0f) { bool west = me.x > Mid.x; pick = new Vector3(west ? arenaMin.x + 0.75f : arenaMax.x - 0.75f, 0f, Mid.z); outward = west ? Vector3.right : Vector3.left; } wallOut = outward; Fly(pick, 4.0f);
@@ -159,7 +160,14 @@ public sealed partial class LuminarChapelEncounter
         Vector3 to = Flat(errand.transform.position - Guardian.position); errandT += dt; if (to.sqrMagnitude > 0.01f) Guardian.rotation = Quaternion.Slerp(Guardian.rotation, Quaternion.LookRotation(to), 1f - Mathf.Exp(-9f * dt));
         if (!snuffing) { if (to.magnitude > 1.25f) step = to.normalized * Mathf.Min(0.075f * 60f * T_ * dt, to.magnitude - 1.2f); if (to.magnitude < 1.5f) { snuffing = true; errandT = 0f; } else if (errandT > 6f) Leave(); return true; }
         Status = "It's snuffing the candle! Strike it!"; if (errandHits >= 3) { Say("It breaks off", LuminarFx.Gold); Leave(); Enter(Beat.Stagger, 1.0f); Status = "Driven off. The page still burns."; return true; }
-        if (errandT >= 2.6f) { errand.Lit = false; errand = null; Leave(); int left = 0; foreach (var l in lamps) if (l.Lit) left++; RenderSettings.ambientLight = darkness * Mathf.Lerp(0.6f, 1f, left / (float)lamps.Length); LuminarSounds.Play("bossStrike", 0.6f); LuminarJournal.Toast(left <= 2 ? "The last candles gutter." : "A page goes dark."); timer = 0.5f; } return true;
+        if (errandT >= 2.6f) { errand.Lit = false; if (Phase >= 2) { LuminarPageLamp also = null; float by = 9e9f; foreach (var l in lamps) if (l.Lit) { float d9 = Flat(l.transform.position - errand.transform.position).magnitude; if (d9 < by) { by = d9; also = l; } } int burn = 0; foreach (var l in lamps) if (l.Lit) burn++; if (also != null && burn > 2) also.Lit = false; } errand = null; Leave(); int left = 0; foreach (var l in lamps) if (l.Lit) left++; RenderSettings.ambientLight = darkness * Mathf.Lerp(0.6f, 1f, left / (float)lamps.Length); LuminarSounds.Play("bossStrike", 0.6f); LuminarJournal.Toast(left <= 2 ? "The last candles gutter." : "A page goes dark."); timer = 0.5f; } return true;
+    }
+    // a dark lectern takes light again if he stands at it a moment (the artist's plan, Jan 2027)
+    LuminarPageLamp kindling; float kindled; bool tipKindle;
+    void Relight(float dt)
+    {
+        LuminarPageLamp at = null; foreach (var l in lamps) if (!l.Lit && Flat(l.transform.position - player.transform.position).magnitude < 1.9f) at = l; if (at != kindling) { kindling = at; kindled = 0f; } if (at == null) { if (!tipKindle) foreach (var l in lamps) if (!l.Lit) { tipKindle = true; LuminarJournal.Toast("Stand at a dark lectern and its candle will take light again.", 5f); break; } return; }
+        kindled += dt; if (kindled < 2f) return; at.Lit = true; at.Flare(); kindling = null; int burn = 0; foreach (var l in lamps) if (l.Lit) burn++; RenderSettings.ambientLight = darkness * Mathf.Lerp(0.6f, 1f, burn / (float)lamps.Length); LuminarSounds.Play("blip", 0.7f);
     }
     void Leave() { if (errand != null) errand.threat = false; errand = null; snuffing = false; errandAt = Time.time; }
     public bool Snuffing => errand != null && snuffing;

@@ -48,90 +48,26 @@ public static partial class LuminarSceneBuilder
         Material clinker = Matte("King's Steel", new Color(0.52f, 0.54f, 0.58f)), seam = Glow("Lightning on him", new Color(0.70f, 0.88f, 1f), 2.8f), boltM = Glow("Storm Bolt", new Color(0.80f, 0.92f, 1f), 2.6f);
         Material candle = Glow("Altar Candle", new Color(1f, 0.82f, 0.5f), 2.0f);
 
-        // ----- the stair up from the crypt, and the sanctum gate -----
-        CRoom("The Crypt Stair Head", -2f, -8f, 2f, 0f, 0f, 4.2f, gaps: new[] { new Gap('N', 0f, 3f, 3.6f) });
-        var down = new GameObject("Down to the Crypt"); down.transform.SetParent(cata, false); down.transform.position = new Vector3(0, 0, -7f);
-        var downPoint = down.AddComponent<LuminarUsePoint>();
-        downPoint.action = LuminarUsePoint.ActionKind.Enter; downPoint.label = "the stair down to the royal crypt"; downPoint.scene = RoyalCryptScene; downPoint.arriveAt = "Nave Stair Foot"; downPoint.reach = 1.8f;
-        cPoints.Add(downPoint);
+        // ----- the room, as the artist drew it (Sanctuary.cs), and the porch at the head of the stair -----
+        Hall9 h = HallOf("stormgate").At9(0f, 0f); GameObject gate = RaiseHall(h); var rule = cata.gameObject.AddComponent<LuminarSanctum>(); StormHall(h, rule); HallDone();
+        var downPoint = Use9("Down to the Crypt", new Vector3(0, 0, h.z0 - 7f), LuminarUsePoint.ActionKind.Enter, "the stair down to the royal crypt", 1.8f, null); downPoint.scene = RoyalCryptScene; downPoint.arriveAt = "Nave Stair Foot"; cPoints.Add(downPoint);
         var head = new GameObject("Crypt Stair Head"); head.transform.SetParent(cata, false); head.transform.SetPositionAndRotation(new Vector3(0, 0.05f, -5.5f), Quaternion.identity);
-        foreach (int s in new[] { -1, 1 }) { var f = Flame(cata, Vector3.zero, 0.16f, 6f); f.transform.position = new Vector3(s * 1.85f, 2.4f, -4f); }
-        var gate = new GameObject("The Sanctum Gate");
-        gate.transform.SetParent(cata, false);
-        for (int k = 0; k < 9; k++) { var b = Solid("Gate Bar", gate.transform, new Vector3(-1.4f + k * 0.35f, 1.8f, 0f), new Vector3(0.1f, 3.6f, 0.1f), Quaternion.identity, k % 2 == 0 ? sgGold : cIron); Object.DestroyImmediate(b.GetComponent<Collider>()); }
-        { var b = Solid("Gate Rail", gate.transform, new Vector3(0, 3.4f, 0f), new Vector3(3.1f, 0.14f, 0.14f), Quaternion.identity, cIron); Object.DestroyImmediate(b.GetComponent<Collider>()); }
-        var gateBlock = Solid("Gate Blocker", gate.transform, new Vector3(0, 1.8f, 0f), new Vector3(3f, 3.6f, 0.3f), Quaternion.identity, cStone, cWall);
-        gateBlock.GetComponent<Renderer>().enabled = false;
 
-        // ----- the nave: 23 x 24 m, 17 high; round arcades, a clerestory flickering with storm-light, the altar at the head -----
-        CRoom("Stormgate Cathedral's Nave", -SNW, 0f, SNW, SND, 0f, SNH, gaps: new[] { new Gap('S', 0f, 3f, 3.6f), new Gap('W', 21.5f, 2.4f, 3.4f) });
-        foreach (int sd in new[] { -1, 1 })
-        {
-            for (float z = 2.5f; z < SND - 3f; z += 3.6f)
-            {
-                RomanColumn(cata, new Vector3(sd * (SNW - 2.8f), 0f, z), 7.2f, 1.0f, sgMarble, sgStone);
-                CB("Arcade Spandrel", sd * (SNW - 2.8f) - 0.5f, 7.2f, z - 1.8f, sd * (SNW - 2.8f) + 0.5f, 9.0f, z + 1.8f, cStone, false);
-                var w = Solid("Clerestory Window (storm-light)", cata, new Vector3(sd * (SNW - 0.03f), 12.5f, z + 1.8f), new Vector3(0.05f, 3.2f, 1.2f), Quaternion.identity, redLight); Object.DestroyImmediate(w.GetComponent<Collider>());
-                var bn = Solid("Hanging Banner", cata, new Vector3(sd * (SNW - 2.8f), 5.6f, z), new Vector3(1.1f, 2.6f, 0.04f), Quaternion.Euler(0, 90, 0), sgBlue); Object.DestroyImmediate(bn.GetComponent<Collider>());
-            }
-            CB("Blue Dado", sd * SNW - sd * 0.04f - 0.02f, 0f, 0.5f, sd * SNW - sd * 0.04f + 0.02f, 1.2f, SND - 0.5f, sgBlue, false);
-        }
-        for (float z = 1.5f; z < SND; z += 3f)   // the oak roof, a Norse frame under the stone: tie-beams, the storm crawling along them
-        {
-            var bm = Solid("Tie-beam", cata, new Vector3(0, SNH - 0.6f, z), new Vector3(SNW * 2f, 0.45f, 0.45f), Quaternion.identity, cWood); Object.DestroyImmediate(bm.GetComponent<Collider>());
-            if (((int)z) % 2 == 1) { var cr = Solid("Storm-light on the Beam", cata, new Vector3(0, SNH - 0.84f, z), new Vector3(SNW * 1.3f, 0.03f, 0.06f), Quaternion.identity, fire); Object.DestroyImmediate(cr.GetComponent<Collider>()); }
-        }
-        // the assembly's benches thrown down across the floor
-        for (int k = 0; k < 10; k++)
-        {
-            float x = (k % 2 == 0 ? -1 : 1) * (2.5f + (k * 37 % 5) * 0.9f), z = 3f + k * 1.3f;
-            var bench = Solid("Thrown-down Bench", cata, new Vector3(x, 0.25f, z), new Vector3(3.2f, 0.4f, 0.5f), Quaternion.Euler(0, (k * 53) % 70 - 35, k % 3 == 0 ? 70 : 0), sgOak);
-            Object.DestroyImmediate(bench.GetComponent<Collider>());
-        }
-        // the altar at the head, on its dais; over it, the seven bells' ropes hanging still
-        CB("Altar Dais", -3.5f, 0f, SND - 3.5f, 3.5f, 0.4f, SND, cDark);
-        CB("Altar", -1.3f, 0.4f, SND - 2.4f, 1.3f, 1.4f, SND - 1.4f, sgMarble);
-        CB("Altar Top", -1.45f, 1.4f, SND - 2.5f, 1.45f, 1.55f, SND - 1.3f, Matte("Altar Linen", new Color(0.92f, 0.90f, 0.86f)));
-        CB("Altar Frontal", -1.3f, 0.5f, SND - 2.44f, 1.3f, 1.35f, SND - 2.4f, sgBlue, false);
-        CB("Altar Step", -2.5f, 0f, SND - 4f, 2.5f, 0.2f, SND - 3.5f, cDark);
-        { var c = Solid("Altar Candle", cata, new Vector3(0, 1.85f, SND - 1.9f), new Vector3(0.08f, 0.5f, 0.08f), Quaternion.identity, candle); Object.DestroyImmediate(c.GetComponent<Collider>()); var f = Flame(cata, Vector3.zero, 0.1f, 5f); f.transform.position = new Vector3(0, 2.15f, SND - 1.9f); }
-        CB("Apse Cross", -0.2f, 6f, SND - 0.25f, 0.2f, 11f, SND - 0.1f, sgGold, false);
-        CB("Apse Cross Arm", -1.6f, 9.2f, SND - 0.25f, 1.6f, 9.6f, SND - 0.1f, sgGold, false);
-        for (int k = 0; k < 7; k++) { var rope = Solid("Bell Rope (still)", cata, new Vector3(-6f + k * 2f, SNH - 4f, SND - 5f), new Vector3(0.05f, 8f, 0.05f), Quaternion.identity, Matte("Bell Rope", new Color(0.66f, 0.55f, 0.36f))); Object.DestroyImmediate(rope.GetComponent<Collider>()); }
-        var naveGlow = new GameObject("Nave Light").AddComponent<Light>();
-        naveGlow.transform.SetParent(cata, false); naveGlow.transform.position = new Vector3(0, 12f, 11f);
-        naveGlow.type = LightType.Point; naveGlow.range = 32f; naveGlow.intensity = 1.0f; naveGlow.color = new Color(0.78f, 0.86f, 1f);
-        var altarLight = new GameObject("Altar Light").AddComponent<Light>();
-        altarLight.transform.SetParent(cata, false); altarLight.transform.position = new Vector3(0, 10f, SND - 3.5f);
-        altarLight.type = LightType.Spot; altarLight.range = 18f; altarLight.spotAngle = 50f; altarLight.intensity = 2.4f; altarLight.color = new Color(1f, 0.92f, 0.78f);
-        altarLight.transform.rotation = Quaternion.Euler(80f, 0, 0);
-
-        // ----- General Ruth: in chains of lightning over the altar, and (later) set down before it -----
-        float gz = SND - 1.7f;
-        var chained = new GameObject("Lumin Ruth (in chains)"); chained.transform.SetParent(cata, false);
-        GameObject ruthHung = Npc("Lumin Ruth", new Vector3(0, 4.8f, gz), null, 1f, "soldier");
-        ruthHung.transform.SetParent(chained.transform, true); ruthHung.transform.rotation = Quaternion.Euler(0, 180f, 0);
-        foreach (var (dx, dy, ex) in new[] { (-0.35f, 1.5f, -2.6f), (0.35f, 1.5f, 2.6f), (-0.2f, 0.4f, -1.6f), (0.2f, 0.4f, 1.6f) })
-        {
-            Vector3 from = new Vector3(dx, 4.8f + dy, gz), to = new Vector3(ex, SNH, gz + 0.5f);
-            var link = Solid("Chain of Lightning", chained.transform, (from + to) / 2, new Vector3(0.1f, Vector3.Distance(from, to), 0.1f), Quaternion.FromToRotation(Vector3.up, to - from), seam);
-            Object.DestroyImmediate(link.GetComponent<Collider>());
-        }
-        var freed = new GameObject("Lumin Ruth (freed)"); freed.transform.SetParent(cata, false);
-        GameObject ruth = Npc("Lumin Ruth", new Vector3(0, 0.4f, SND - 3.0f), null, 1f, "soldier");
-        ruth.transform.SetParent(freed.transform, true); ruth.transform.rotation = Quaternion.Euler(0, 180f, 0);
+        // ----- the Lumin: hung over the altar, and (later) set down before it -----
+        var (chained, freed) = Captive(h, "Lumin Ruth", "in chains", seam, cGold);
         // King Karl himself, the storm gone out of him, on his knees before the altar (shown when the Thunder Lord falls)
         var kingFree = new GameObject("King Karl (the storm gone out of him)"); kingFree.transform.SetParent(cata, false);
         var karl = Person(kingFree.transform, new VFolk { name = "King Karl", look = "soldier", lines = new[] {
             "(The king kneels on the step, his crown on the floor beside him. His hands are shaking.)",
             "I let the cathedral go quiet, knight. I kept the walls and the treasury and the fleet, and I never once asked who was preaching to my people. The storm came in by the door I left open.",
             "And you did not strike me. You turned every blow, and let me go. Ruth's teaching, I think. Go and hear her; I will stay here a while, on my knees, where a king should be." } },
-            new Vector3(2.4f, 0.4f, SND - 4.4f), 200f, true);
+            new Vector3(2.4f, h.Deck, h.z1 - 3.0f), 200f, true);
         cPoints.Add(karl);
         kingFree.SetActive(false);
 
+
         // ----- the Thunder Lord, in King Karl: the king in his armour and crown, storm-light crawling over him -----
-        GameObject guardian = Actor("Guardian - The Thunder Lord (in King Karl)", new Vector3(0, 0, 12f), clinker);
+        GameObject guardian = Actor("Guardian - The Thunder Lord (in King Karl)", new Vector3(0, 0, h.z0 + 12f), clinker);
         var guardianHealth = guardian.AddComponent<LuminarHealth>();
         guardianHealth.maxHP = 770;
         guardian.transform.localScale = Vector3.one * 1.12f;
@@ -193,32 +129,29 @@ public static partial class LuminarSceneBuilder
             "I kept the king's door ten years and let the Word go silent in his hall. The church is the body of Christ, and members in particular (1 Corinthians 12:27). I am going to learn their names.",
             "Kneel, knight, and receive the blessing. (E / Y)" };
         encounter.gate = gate;
-        chained.AddComponent<LuminarGeneralFall>();   // held on the wall; when the guardian falls, the binding breaks and he comes down (LuminarGeneralFall)
         encounter.chainedGeneral = chained; encounter.freedGeneral = freed; encounter.showOnDefeat = new[] { kingFree };
         encounter.ring = ring.transform; encounter.lashLine = lash.transform; encounter.bolts = bolts.ToArray();
-        encounter.arenaMin = new Vector3(-SNW + 0.6f, 0f, 0.6f); encounter.arenaMax = new Vector3(SNW - 0.6f, 0f, SND - 4.5f);
-        knight.chapel = encounter;
+        encounter.arenaMin = new Vector3(h.x0 + 1f, 0f, h.z0 + 0.8f); encounter.arenaMax = new Vector3(h.x1 - 1f, 0f, h.Front - 0.4f);
+        rule.encounter = encounter; knight.chapel = encounter;
         interactor.chapel = encounter;
 
-        var gateUse = new GameObject("Gate Use"); gateUse.transform.SetParent(cata, false); gateUse.transform.position = new Vector3(0, 0, -1.35f);
+        var gateUse = new GameObject("Gate Use"); gateUse.transform.SetParent(cata, false); gateUse.transform.position = new Vector3(0, 0, h.z0 - 1.5f);
         var gatePoint = gateUse.AddComponent<LuminarUsePoint>();
         gatePoint.action = LuminarUsePoint.ActionKind.GuardianDoor; gatePoint.label = "the sanctum"; gatePoint.reach = 1.6f;
         gatePoint.barrier = gate; gatePoint.chapel = encounter;
-        var ruthUse = new GameObject("Lumin Ruth Use"); ruthUse.transform.SetParent(freed.transform, false); ruthUse.transform.position = new Vector3(0, 0, SND - 4.5f);
+        var ruthUse = new GameObject("Lumin Ruth Use"); ruthUse.transform.SetParent(freed.transform, false); ruthUse.transform.position = h.Stand + Vector3.back * 0.9f;
         var ruthPoint = ruthUse.AddComponent<LuminarUsePoint>();
         ruthPoint.action = LuminarUsePoint.ActionKind.General; ruthPoint.label = "Lumin Ruth"; ruthPoint.chapel = encounter; ruthPoint.reach = 2.2f;
-        var exitUse = new GameObject("Out to Stormgate"); exitUse.transform.SetParent(cata, false); exitUse.transform.position = new Vector3(-SNW + 0.9f, 0, 21.5f);
+        var exitUse = new GameObject("Out to Stormgate"); exitUse.transform.SetParent(cata, false); exitUse.transform.position = new Vector3(h.x0 + 1.1f, 0, h.z1 - h.side);
         var exitPoint = exitUse.AddComponent<LuminarUsePoint>();
         exitPoint.action = LuminarUsePoint.ActionKind.Enter; exitPoint.label = "Stormgate (the west door, to the Temple court)"; exitPoint.scene = "LuminarWorld"; exitPoint.arriveAt = "Chapel Arrival 7";
         exitPoint.blessingRequired = true; exitPoint.chapel = encounter; exitPoint.reach = 1.8f;
-        CRoom("The West Door", -SNW - 2.5f, 20.3f, -SNW, 22.7f, 0f, 3.4f, skip: "E", onMap: false);
-        CB("West Door (shut)", -SNW - 2.6f, 0f, 20.3f, -SNW - 2.4f, 3.4f, 22.7f, cWood);
 
         var rewardHolder = new GameObject("Reward (shown when the chapel is free)").AddComponent<LuminarFlagShow>();
         rewardHolder.flag = "chapel:7";
         rewardHolder.transform.SetParent(cata, false);
         var keep = cata; cata = rewardHolder.transform;
-        var reward = MakeChest("ruth-buckler", LuminarChest.Contents.RuthShield, new Vector3(-6.5f, 0f, SND - 3.2f), 90f, 280);
+        var reward = MakeChest("ruth-buckler", LuminarChest.Contents.RuthShield, ChestBy(h), 180f, 280);
         reward.dungeon = "chapel7";
         cata = keep;
 

@@ -54,101 +54,16 @@ public static partial class LuminarSceneBuilder
         Material specterFire = Glow("Tide Specter Fire", new Color(0.40f, 1f, 0.85f), 3f);
         Material foam = Glow("Tide Specter Foam", new Color(0.85f, 0.97f, 1f), 0.8f);
 
-        // ----- the stair up from the sea-caves, and the gate -----
-        CRoom("The Nave Stair", -2f, -8f, 2f, 0f, 0f, 4.2f, gaps: new[] { new Gap('N', 0f, 3f, 3.6f) });
-        for (int i = 0; i < 6; i++)   // the last steps up out of the caves, at the south end
-            CB("Stair Step", -1.6f, -0.25f * (6 - i) - 0.2f, -8f + i * 0.35f, 1.6f, -0.25f * (6 - i), -7.65f + i * 0.35f, cFloor, false);
-        var down = new GameObject("Down to the Sea-caves"); down.transform.SetParent(cata, false); down.transform.position = new Vector3(0, 0, -7f);
-        var downPoint = down.AddComponent<LuminarUsePoint>();
-        downPoint.action = LuminarUsePoint.ActionKind.Enter; downPoint.label = "the stair down to the sea-caves"; downPoint.scene = SeaCavesScene; downPoint.arriveAt = "Nave Stair Foot"; downPoint.reach = 1.8f;
-        cPoints.Add(downPoint);
-        ColdTorch(new Vector3(-1.85f, 2.4f, -4f), 90f, seaFire); ColdTorch(new Vector3(1.85f, 2.4f, -4f), -90f, seaFire);
-        var gate = new GameObject("The Sanctum Gate (portcullis)");
-        gate.transform.SetParent(cata, false);
-        for (float x = -1.35f; x <= 1.36f; x += 0.3f) { var b = Solid("Gate Bar", gate.transform, new Vector3(x, 1.8f, 0f), new Vector3(0.1f, 3.6f, 0.1f), Quaternion.identity, cIron); Object.DestroyImmediate(b.GetComponent<Collider>()); }
-        for (float y = 0.5f; y < 3.5f; y += 0.9f) { var r = Solid("Gate Rail", gate.transform, new Vector3(0, y, 0f), new Vector3(3f, 0.1f, 0.12f), Quaternion.identity, cIron); Object.DestroyImmediate(r.GetComponent<Collider>()); }
-        var gateBlock = Solid("Gate Blocker", gate.transform, new Vector3(0, 1.8f, 0f), new Vector3(3f, 3.6f, 0.3f), Quaternion.identity, cStone, cWall);
-        gateBlock.GetComponent<Renderer>().enabled = false;
-
-        // ----- the nave: 19.5 x 16.5 m, 10 high; the flooded floor (13 x 9 tiles) and the apse with the altar -----
-        CRoom("Saltmere's Nave", -9.75f, 0f, 9.75f, 16.5f, 0f, 10f, gaps: new[] { new Gap('S', 0f, 3f, 3.6f), new Gap('W', 15f, 2.4f, 3.4f) });
-        var flood = Solid("The Flood", cata, new Vector3(0, NaveWater, 8.25f), new Vector3(19.5f, 0.03f, 16.5f), Quaternion.identity, water);
-        Object.DestroyImmediate(flood.GetComponent<Collider>());
-        // the nine counting-stones: tile (c, r) of the browser's grid is x -9.75 + (c-1)*1.5, z 13.5 - r*1.5 (rows 1..9).
-        // Listed in the browser's order: the water takes them first to last; the middle one (last) is never taken.
-        var stoneCells = new (int c, int r)[] { (2, 2), (10, 2), (2, 8), (10, 8), (2, 5), (10, 5), (6, 2), (6, 8), (6, 5) };
-        var stones = new List<Transform>();
-        foreach (var (c, r) in stoneCells)
-        {
-            float x0 = -9.75f + (c - 1) * 1.5f, z1 = 13.5f - (r - 1) * 1.5f;   // west edge; north edge of the 2-row stone
-            var centre = new Vector3(x0 + 2.25f, 0.04f, z1 - 1.5f);           // 4.5 x 3 m, top 0.28 (a step up out of the water)
-            var s = Solid("Counting-stone", cata, centre, new Vector3(4.5f, 0.48f, 3f), Quaternion.identity, ledger);
-            s.isStatic = false;
-            for (int k = 0; k < 6; k++)   // the tallies cut in its top, the way the ledgers counted (they sink with it)
-            {
-                var t = Solid("Tally", cata, centre + new Vector3(-1.4f + k * 0.4f + (k == 5 ? 0.4f : 0f), 0.241f, 0f), new Vector3(0.08f, 0.01f, 1.4f), Quaternion.identity, tally);
-                Object.DestroyImmediate(t.GetComponent<Collider>());
-                t.isStatic = false; t.transform.SetParent(s.transform, true);
-            }
-            stones.Add(s.transform);
-        }
-        // the apse: the dais, the altar, the ledger on it
-        CB("Altar Dais", -3.5f, 0f, 13.8f, 3.5f, 0.4f, 16.5f, cDark);
-        CB("Altar", -1.3f, 0.4f, 15.2f, 1.3f, 1.45f, 16.1f, cStone);
-        CB("Altar Top", -1.45f, 1.45f, 15.1f, 1.45f, 1.6f, 16.2f, cDark);
-        CB("Altar Step", -2.5f, 0f, 13.3f, 2.5f, 0.2f, 13.8f, cDark);
-        var book = Solid("The Ledger (open)", cata, new Vector3(0, 1.64f, 15.6f), new Vector3(0.7f, 0.06f, 0.5f), Quaternion.Euler(0, 4f, 0), Matte("Ledger Pages", new Color(0.86f, 0.82f, 0.70f)));
-        Object.DestroyImmediate(book.GetComponent<Collider>());
-        // the bell-rope from the vault, cut short: Caleb rang the tides from here
-        var rope = Solid("Bell Rope (cut)", cata, new Vector3(4.2f, 7.5f, 15.4f), new Vector3(0.06f, 5f, 0.06f), Quaternion.identity, net); Object.DestroyImmediate(rope.GetComponent<Collider>());
-        var sally = Solid("Bell Sally", cata, new Vector3(4.2f, 5.4f, 15.4f), new Vector3(0.14f, 0.5f, 0.14f), Quaternion.identity, Matte("Bell Sally Red", new Color(0.55f, 0.16f, 0.14f))); Object.DestroyImmediate(sally.GetComponent<Collider>());
-        // nets hung from the vault, weed drifting on the flood, lamps of sea-fire, banners of Saltmere (the gull)
-        foreach (var (x, z, len) in new[] { (-8.6f, 3f, 4f), (-8.6f, 9f, 5.5f), (8.6f, 4.5f, 5f), (8.6f, 10.5f, 3.5f), (-4.5f, 8.2f, 3f), (4.5f, 8.2f, 3f) })
-        {
-            var n = Solid("Hanging Net", cata, new Vector3(x, 10f - len / 2, z), new Vector3(0.04f, len, 1.6f), Quaternion.Euler(0, x < 0 ? 8f : -8f, 0), net); Object.DestroyImmediate(n.GetComponent<Collider>());
-            var cork = Solid("Net Cork", cata, new Vector3(x, 10f - len, z), new Vector3(0.12f, 0.12f, 1.7f), Quaternion.identity, cWood); Object.DestroyImmediate(cork.GetComponent<Collider>());
-        }
-        foreach (var (x, z, a) in new[] { (-5.2f, 4f, 20f), (5.4f, 1.2f, 70f), (-0.2f, 9.2f, 110f), (8.9f, 7.6f, 30f), (-8.9f, 6.4f, 150f) })
-        { var w = Solid("Drifting Weed", cata, new Vector3(x, NaveWater + 0.02f, z), new Vector3(1.1f, 0.02f, 0.35f), Quaternion.Euler(0, a, 0), weed); Object.DestroyImmediate(w.GetComponent<Collider>()); }
-        foreach (int sd in new[] { -1, 1 })
-            foreach (float z in new[] { 3f, 8.25f, 13.5f })
-            {
-                if (sd < 0 && z > 12f) { ColdTorch(new Vector3(-9.55f, 3.2f, 12.6f), 90f, seaFire); continue; }   // the west door is here
-                var bn = Solid("Banner", cata, new Vector3(sd * 9.67f, 5.2f, z), new Vector3(0.05f, 3.4f, 1.4f), Quaternion.identity, banner); Object.DestroyImmediate(bn.GetComponent<Collider>());
-                var gull = Solid("Banner Gull", cata, new Vector3(sd * 9.64f, 5.8f, z), new Vector3(0.03f, 0.18f, 0.9f), Quaternion.Euler(14f, 0, 0), cBone); Object.DestroyImmediate(gull.GetComponent<Collider>());
-                ColdTorch(new Vector3(sd * 9.55f, 3.2f, z + 2.6f), sd < 0 ? 90f : -90f, seaFire);
-            }
-        // along the walls, out of the fight: barrels and coiled rope at the head, a ledger-chest
-        foreach (var (x, z) in new[] { (-8.9f, 0.7f), (8.9f, 0.7f), (8.9f, 15.6f), (8.0f, 15.8f) }) CB("Salt Barrel", x - 0.4f, 0f, z - 0.4f, x + 0.4f, 0.95f, z + 0.4f, cWood);
-        for (int i = 0; i < 4; i++) { var co = Solid("Coiled Rope", cata, new Vector3(6.6f, 0.06f + i * 0.07f, 15.4f), new Vector3(0.9f - i * 0.12f, 0.07f, 0.9f - i * 0.12f), Quaternion.Euler(0, i * 23f, 0), net); Object.DestroyImmediate(co.GetComponent<Collider>()); }
-        var naveGlow = new GameObject("Nave Glow").AddComponent<Light>();
-        naveGlow.transform.SetParent(cata, false); naveGlow.transform.position = new Vector3(0, 7.5f, 7f);
-        naveGlow.type = LightType.Point; naveGlow.range = 22f; naveGlow.intensity = 0.8f; naveGlow.color = new Color(0.7f, 0.92f, 0.95f);
-        var altarLight = new GameObject("Altar Light").AddComponent<Light>();
-        altarLight.transform.SetParent(cata, false); altarLight.transform.position = new Vector3(0, 6f, 14f);
-        altarLight.type = LightType.Spot; altarLight.range = 14f; altarLight.spotAngle = 50f; altarLight.intensity = 3f; altarLight.color = new Color(0.85f, 0.95f, 1f);
-        altarLight.transform.rotation = Quaternion.Euler(80f, 0, 0);
-
-        // ----- General Caleb: hung in the old bell-nets over the altar, and (later) set down before it -----
-        var chained = new GameObject("Lumin Caleb (in the nets)"); chained.transform.SetParent(cata, false);
-        GameObject calebHung = Npc("Lumin Caleb", new Vector3(0, 4.2f, 15.6f), null, 1f, "soldier");
-        calebHung.transform.SetParent(chained.transform, true); calebHung.transform.rotation = Quaternion.Euler(0, 180f, 0);
-        var wrap = Solid("Net Wrapped Round Him", chained.transform, new Vector3(0, 5.0f, 15.6f), new Vector3(0.9f, 1.9f, 0.7f), Quaternion.identity, net);
-        Object.DestroyImmediate(wrap.GetComponent<Collider>());
-        foreach (var (dx, ex) in new[] { (-0.3f, -2.4f), (0.3f, 2.4f), (0f, 0f) })
-        {
-            Vector3 from = new Vector3(dx, 5.9f, 15.6f), to = new Vector3(ex, 10f, 15.6f);
-            var line = Solid("Net Line", chained.transform, (from + to) / 2, new Vector3(0.05f, Vector3.Distance(from, to), 0.05f), Quaternion.FromToRotation(Vector3.up, to - from), net);
-            Object.DestroyImmediate(line.GetComponent<Collider>());
-        }
-        var freed = new GameObject("Lumin Caleb (freed)"); freed.transform.SetParent(cata, false);
-        GameObject caleb = Npc("Lumin Caleb", new Vector3(0, 0.4f, 14.4f), null, 1f, "soldier");
-        caleb.transform.SetParent(freed.transform, true); caleb.transform.rotation = Quaternion.Euler(0, 180f, 0);
-        var cut = Solid("Cut Net", freed.transform, new Vector3(1.3f, 0.43f, 15.0f), new Vector3(1.2f, 0.05f, 0.8f), Quaternion.Euler(0, 25f, 0), net); Object.DestroyImmediate(cut.GetComponent<Collider>());
+        // ----- the room, as the artist drew it (Sanctuary.cs), and the porch at the head of the stair -----
+        Hall9 h = HallOf("saltmere").At9(0f, 0f); GameObject gate = RaiseHall(h); var stones = SaltHall(h); HallDone();
+        var downPoint = Use9("Down to the Sea-caves", new Vector3(0, 0, h.z0 - 7f), LuminarUsePoint.ActionKind.Enter, "the stair down to the sea-caves", 1.8f, null); downPoint.scene = SeaCavesScene; downPoint.arriveAt = "Nave Stair Foot"; cPoints.Add(downPoint);
+        
+        // ----- the Lumin: hung over the altar, and (later) set down before it -----
+        var (chained, freed) = Captive(h, "Lumin Caleb", "in chains", Mat("Chain Iron", new Color(0.42f, 0.42f, 0.46f)), net);
 
         // ----- the Tide Specter: a drowned thing in weed, sea-green fire for a face, a trident -----
         Material cloak = Mat("Tide Specter Body", new Color(0.16f, 0.36f, 0.38f));
-        GameObject guardian = Actor("Guardian - Tide Specter", new Vector3(0, 0, 8.25f), cloak);
+        GameObject guardian = Actor("Guardian - Tide Specter", new Vector3(0, 0, h.z0 + 11f), cloak);
         var guardianHealth = guardian.AddComponent<LuminarHealth>();
         guardianHealth.maxHP = 480;
         guardian.transform.localScale = Vector3.one * 1.5f;
@@ -192,7 +107,7 @@ public static partial class LuminarSceneBuilder
         foreach (var o in new[] { fin, wave, pool }) o.SetActive(false);
 
         // ----- the knight, the encounter -----
-        LuminarKnight knight = MakeKnight(new Vector3(0, 0.05f, -5.5f));
+        LuminarKnight knight = MakeKnight(new Vector3(0, 0.05f, h.z0 - 5.5f));
         Wire(knight, new LuminarClaw[0], cWall);
         knight.enemy = null;
         var interactor = knight.gameObject.AddComponent<LuminarInteractor>();
@@ -223,33 +138,31 @@ public static partial class LuminarSceneBuilder
             "We reason, we choose the right, we love, and we stand for Him in the world He made. Every one of those names in the caves bore that image. I counted them as numbers.",
             "Kneel, knight, and receive the blessing. (E / Y)" };
         encounter.gate = gate;
-        chained.AddComponent<LuminarGeneralFall>();   // held on the wall; when the guardian falls, the binding breaks and he comes down (LuminarGeneralFall)
         encounter.chainedGeneral = chained; encounter.freedGeneral = freed;
         encounter.ring = ring.transform; encounter.lashLine = lash.transform;
         encounter.stones = stones.ToArray();
         encounter.fin = fin.transform; encounter.wave = wave.transform; encounter.pool = pool.transform;
+        encounter.arenaMin = new Vector3(h.x0 + 0.6f, 0f, h.z0 + 0.6f); encounter.arenaMax = new Vector3(h.x1 - 0.6f, 0f, h.Front - 0.4f);
         knight.chapel = encounter;
         interactor.chapel = encounter;
 
-        var gateUse = new GameObject("Gate Use"); gateUse.transform.SetParent(cata, false); gateUse.transform.position = new Vector3(0, 0, -1.35f);
+        var gateUse = new GameObject("Gate Use"); gateUse.transform.SetParent(cata, false); gateUse.transform.position = new Vector3(0, 0, h.z0 - 1.5f);
         var gatePoint = gateUse.AddComponent<LuminarUsePoint>();
         gatePoint.action = LuminarUsePoint.ActionKind.GuardianDoor; gatePoint.label = "the sanctum"; gatePoint.reach = 1.6f;
         gatePoint.barrier = gate; gatePoint.chapel = encounter;
-        var calebUse = new GameObject("Lumin Caleb Use"); calebUse.transform.SetParent(freed.transform, false); calebUse.transform.position = new Vector3(0, 0, 13f);
+        var calebUse = new GameObject("Lumin Caleb Use"); calebUse.transform.SetParent(freed.transform, false); calebUse.transform.position = h.Stand + Vector3.back * 0.9f;
         var calebPoint = calebUse.AddComponent<LuminarUsePoint>();
         calebPoint.action = LuminarUsePoint.ActionKind.General; calebPoint.label = "Lumin Caleb"; calebPoint.chapel = encounter; calebPoint.reach = 2.2f;
-        var exitUse = new GameObject("Out to Saltmere"); exitUse.transform.SetParent(cata, false); exitUse.transform.position = new Vector3(-8.9f, 0, 15f);
+        var exitUse = new GameObject("Out to Saltmere"); exitUse.transform.SetParent(cata, false); exitUse.transform.position = new Vector3(h.x0 + 1.1f, 0, h.z1 - h.side);
         var exitPoint = exitUse.AddComponent<LuminarUsePoint>();
         exitPoint.action = LuminarUsePoint.ActionKind.Enter; exitPoint.label = "Saltmere (the west door, to the churchyard)"; exitPoint.scene = "LuminarWorld"; exitPoint.arriveAt = "Chapel Arrival 2";
         exitPoint.blessingRequired = true; exitPoint.chapel = encounter; exitPoint.reach = 1.8f;
-        CRoom("The West Door", -12.25f, 13.8f, -9.75f, 16.2f, 0f, 3.4f, skip: "E", onMap: false);
-        CB("West Door (shut)", -12.35f, 0f, 13.8f, -12.15f, 3.4f, 16.2f, Matte("Salt Nave Door", new Color(0.33f, 0.22f, 0.13f)));
 
         var rewardHolder = new GameObject("Reward (shown when the chapel is free)").AddComponent<LuminarFlagShow>();
         rewardHolder.flag = "chapel:2";
         rewardHolder.transform.SetParent(cata, false);
         var keep = cata; cata = rewardHolder.transform;
-        var reward = MakeChest("caleb-gauntlets", LuminarChest.Contents.CalebGauntlets, new Vector3(-5.6f, 0f, 15.4f), 90f, 180);
+        var reward = MakeChest("caleb-gauntlets", LuminarChest.Contents.CalebGauntlets, ChestBy(h), 180f, 180);
         reward.dungeon = "chapel2";
         cata = keep;
 

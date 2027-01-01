@@ -46,77 +46,16 @@ public static partial class LuminarSceneBuilder
         Material voidChain = Glow("Chain of Void", new Color(0.30f, 0.12f, 0.50f), 1.2f), orbM = Glow("Dark Orb", new Color(0.45f, 0.20f, 0.75f), 2.0f);
         Material plate = Mat("The Champion's Plate", new Color(0.07f, 0.06f, 0.08f)), crack = Glow("The Void through its Cracks", new Color(0.55f, 0.28f, 0.90f), 2.4f);
 
-        // ----- the stair up from the barrow, and the sanctum gate -----
-        CRoom("The Ossuary Stair Head", -2f, -8f, 2f, 0f, 0f, 4.2f, gaps: new[] { new Gap('N', 0f, 3f, 3.6f) });
-        var down = new GameObject("Down to the Ossuary"); down.transform.SetParent(cata, false); down.transform.position = new Vector3(0, 0, -7f);
-        var downPoint = down.AddComponent<LuminarUsePoint>();
-        downPoint.action = LuminarUsePoint.ActionKind.Enter; downPoint.label = "the long stair down to the pilgrims' ossuary"; downPoint.scene = HellOssuaryScene; downPoint.arriveAt = "Nave Stair Foot"; downPoint.reach = 1.8f;
-        cPoints.Add(downPoint);
+        // ----- the room, as the artist drew it (Sanctuary.cs), and the porch at the head of the stair -----
+        Hall9 h = HallOf("hellgate").At9(0f, 0f); GameObject gate = RaiseHall(h); var rule = cata.gameObject.AddComponent<LuminarSanctum>(); HellHall(h); HallDone();
+        var downPoint = Use9("Down to the Ossuary", new Vector3(0, 0, h.z0 - 7f), LuminarUsePoint.ActionKind.Enter, "the long stair down to the pilgrims' ossuary", 1.8f, null); downPoint.scene = HellOssuaryScene; downPoint.arriveAt = "Nave Stair Foot"; cPoints.Add(downPoint);
         var head = new GameObject("Ossuary Stair Head"); head.transform.SetParent(cata, false); head.transform.SetPositionAndRotation(new Vector3(0, 0.05f, -5.5f), Quaternion.identity);
-        foreach (int s in new[] { -1, 1 }) { var f = Flame(cata, Vector3.zero, 0.14f, 6f); f.transform.position = new Vector3(s * 1.85f, 2.4f, -4f); }
-        var gate = new GameObject("The Sanctum Gate");
-        gate.transform.SetParent(cata, false);
-        for (int k = 0; k < 9; k++) { var b = Solid("Gate Bar", gate.transform, new Vector3(-1.4f + k * 0.35f, 1.8f, 0f), new Vector3(0.1f, 3.6f, 0.1f), Quaternion.identity, k % 2 == 0 ? silver : cIron); Object.DestroyImmediate(b.GetComponent<Collider>()); }
-        { var b = Solid("Gate Rail", gate.transform, new Vector3(0, 3.4f, 0f), new Vector3(3.1f, 0.14f, 0.14f), Quaternion.identity, cIron); Object.DestroyImmediate(b.GetComponent<Collider>()); }
-        var gateBlock = Solid("Gate Blocker", gate.transform, new Vector3(0, 1.8f, 0f), new Vector3(3f, 3.6f, 0.3f), Quaternion.identity, cStone, cWall);
-        gateBlock.GetComponent<Renderer>().enabled = false;
 
-        // ----- the nave: 24 x 26 m, 18 high; round piers, the glass gone and violet light where it was, the banners burnt to rags -----
-        CRoom("The Desecrated Cathedral's Nave", -VNW, 0f, VNW, VND, 0f, VNH, gaps: new[] { new Gap('S', 0f, 3f, 3.6f), new Gap('W', 23.5f, 2.4f, 3.4f) });
-        foreach (int sd in new[] { -1, 1 })
-        {
-            for (float z = 2.5f; z < VND - 3f; z += 3.8f)
-            {
-                Column(cata, "Pier (fire-blackened)", new Vector3(sd * (VNW - 2.6f), 0f, z), 1.3f, 8.5f, cStone);
-                CB("Arcade Spandrel", sd * (VNW - 2.6f) - 0.6f, 8.5f, z - 1.9f, sd * (VNW - 2.6f) + 0.6f, 10.5f, z + 1.9f, cStone, false);
-                var w = Solid("Window (the glass gone, violet in it)", cata, new Vector3(sd * (VNW - 0.03f), 13.5f, z + 1.9f), new Vector3(0.05f, 3.6f, 1.4f), Quaternion.identity, violetGlass); Object.DestroyImmediate(w.GetComponent<Collider>());
-                var bn = Solid("Pilgrims' Banner (burnt to a rag)", cata, new Vector3(sd * (VNW - 2.6f), 6.4f, z), new Vector3(1.1f, 1.6f, 0.04f), Quaternion.Euler(0, 90, (z * 7) % 10 - 5), rag); Object.DestroyImmediate(bn.GetComponent<Collider>());
-            }
-        }
-        for (float z = 1.5f; z < VND; z += 3f)
-        { var bm = Solid("Charred Tie-beam", cata, new Vector3(0, VNH - 0.6f, z), new Vector3(VNW * 2f, 0.45f, 0.45f), Quaternion.Euler(0, 0, (z * 13) % 6 - 3), cDark); Object.DestroyImmediate(bm.GetComponent<Collider>()); }
-        // the benches, overturned
-        for (int k = 0; k < 8; k++)
-        {
-            float x = (k % 2 == 0 ? -1 : 1) * (2.5f + (k * 37 % 4) * 0.9f), z = 3f + k * 1.6f;
-            var bench = Solid("Burnt Bench", cata, new Vector3(x, 0.25f, z), new Vector3(3.0f, 0.4f, 0.5f), Quaternion.Euler(0, (k * 53) % 60 - 30, k % 3 == 0 ? 75 : 0), cDark);
-            Object.DestroyImmediate(bench.GetComponent<Collider>());
-        }
-        // the altar on its dais; over it, the General in chains of shadow
-        CB("Altar Dais", -3.5f, 0f, VND - 3.5f, 3.5f, 0.4f, VND, cDark);
-        CB("Altar", -1.3f, 0.4f, VND - 2.4f, 1.3f, 1.4f, VND - 1.4f, cStone);
-        CB("Altar Top", -1.45f, 1.4f, VND - 2.5f, 1.45f, 1.55f, VND - 1.3f, Matte("Altar Linen", new Color(0.88f, 0.86f, 0.82f)));
-        CB("Altar Frontal (burnt)", -1.3f, 0.5f, VND - 2.44f, 1.3f, 1.35f, VND - 2.4f, rag, false);
-        CB("Altar Step", -2.5f, 0f, VND - 4f, 2.5f, 0.2f, VND - 3.5f, cDark);
-        { var c = Solid("Altar Lantern (out)", cata, new Vector3(0, 1.8f, VND - 1.9f), new Vector3(0.24f, 0.36f, 0.24f), Quaternion.identity, cIron); Object.DestroyImmediate(c.GetComponent<Collider>()); }
-        CB("Apse Cross", -0.2f, 5.5f, VND - 0.25f, 0.2f, 10f, VND - 0.1f, silver, false);
-        CB("Apse Cross Arm", -1.4f, 8.4f, VND - 0.25f, 1.4f, 8.8f, VND - 0.1f, silver, false);
-        var naveGlow = new GameObject("Nave Light (violet)").AddComponent<Light>();
-        naveGlow.transform.SetParent(cata, false); naveGlow.transform.position = new Vector3(0, 11f, 11f);
-        naveGlow.type = LightType.Point; naveGlow.range = 34f; naveGlow.intensity = 0.9f; naveGlow.color = new Color(0.66f, 0.52f, 0.90f);
-        foreach (int sd in new[] { -1, 1 }) { var f = Flame(cata, Vector3.zero, 0.12f, 7f); f.transform.position = new Vector3(sd * 2.6f, 1.6f, VND - 3.8f); }
-        var altarLight = new GameObject("Altar Light").AddComponent<Light>();
-        altarLight.transform.SetParent(cata, false); altarLight.transform.position = new Vector3(0, 9f, VND - 3.5f);
-        altarLight.type = LightType.Spot; altarLight.range = 16f; altarLight.spotAngle = 50f; altarLight.intensity = 1.8f; altarLight.color = new Color(0.9f, 0.86f, 0.8f);
-        altarLight.transform.rotation = Quaternion.Euler(80f, 0, 0);
-
-        // ----- General Michael: hanging in chains of void over the altar, and (later) set down before it -----
-        float gz = VND - 1.7f;
-        var chained = new GameObject("Lumin Michael (in chains)"); chained.transform.SetParent(cata, false);
-        GameObject samHung = Npc("Lumin Michael", new Vector3(0, 4.6f, gz), null, 1f, "soldier");
-        samHung.transform.SetParent(chained.transform, true); samHung.transform.rotation = Quaternion.Euler(0, 180f, 0);
-        foreach (var (dx, dy, ex) in new[] { (-0.35f, 1.5f, -2.6f), (0.35f, 1.5f, 2.6f), (-0.2f, 0.4f, -1.6f), (0.2f, 0.4f, 1.6f) })
-        {
-            Vector3 from = new Vector3(dx, 4.6f + dy, gz), to = new Vector3(ex, VNH, gz + 0.5f);
-            var link = Solid("Chain of Void", chained.transform, (from + to) / 2, new Vector3(0.12f, Vector3.Distance(from, to), 0.12f), Quaternion.FromToRotation(Vector3.up, to - from), voidChain);
-            Object.DestroyImmediate(link.GetComponent<Collider>());
-        }
-        var freed = new GameObject("Lumin Michael (freed)"); freed.transform.SetParent(cata, false);
-        GameObject sam = Npc("Lumin Michael", new Vector3(0, 0.4f, VND - 3.0f), null, 1f, "soldier");
-        sam.transform.SetParent(freed.transform, true); sam.transform.rotation = Quaternion.Euler(0, 180f, 0);
+        // ----- the Lumin: hung over the altar, and (later) set down before it -----
+        var (chained, freed) = Captive(h, "Lumin Michael", "in chains of void", voidChain, voidChain);
 
         // ----- the Void Champion: a great black knight, the void showing violet through the cracks in its plate -----
-        GameObject guardian = Actor("Guardian - The Void Champion", new Vector3(0, 0, 13f), plate);
+        GameObject guardian = Actor("Guardian - The Void Champion", new Vector3(0, 0, h.z0 + 12f), plate);
         var guardianHealth = guardian.AddComponent<LuminarHealth>();
         guardianHealth.maxHP = 900;
         guardian.transform.localScale = Vector3.one * 1.3f;
@@ -139,9 +78,9 @@ public static partial class LuminarSceneBuilder
             var pool = GameObject.CreatePrimitive(PrimitiveType.Cylinder); pool.name = "A Void in the Floor " + (k + 1);
             Object.DestroyImmediate(pool.GetComponent<Collider>()); pool.GetComponent<Renderer>().sharedMaterial = voidM; pool.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
             pool.transform.SetParent(cata, false); pool.transform.localScale = new Vector3(3.4f, 0.01f, 3.4f);
-            var pl = new GameObject("Stillness").AddComponent<Light>(); pl.transform.SetParent(pool.transform, false); pl.transform.localPosition = new Vector3(0, 60f, 0);
+            var pl = new GameObject("Stillness").AddComponent<Light>(); pl.transform.SetParent(pool.transform, false); pl.transform.localPosition = new Vector3(0, 90f, 0);
             pl.type = LightType.Point; pl.range = 4f; pl.intensity = 1.2f; pl.color = new Color(0.5f, 0.3f, 0.85f); pl.shadows = LightShadows.None;
-            voidPools.Add(pool.transform);
+            VoidFace(h, pool.transform, 4f); voidPools.Add(pool.transform);
         }
         var ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder); ring.name = "The Silence (ring)";
         Object.DestroyImmediate(ring.GetComponent<Collider>()); ring.GetComponent<Renderer>().sharedMaterial = Glow("The Silence", new Color(0.35f, 0.18f, 0.6f), 1.0f);
@@ -173,7 +112,7 @@ public static partial class LuminarSceneBuilder
         encounter.chapelIndex = 9; encounter.style = 9;
         encounter.bossName = "the Void Champion"; encounter.generalName = "Lumin Michael"; encounter.townName = "Hellgate"; encounter.rewardId = "armor_michael";
         encounter.tune = 0.72f;
-        encounter.voids = voidPools.ToArray(); encounter.ring = ring.transform; encounter.bolts = orbs.ToArray();
+        encounter.voids = voidPools.ToArray(); encounter.voidRadius = 2f; encounter.ring = ring.transform; encounter.bolts = orbs.ToArray();
         encounter.introLines = new[] {
             "The cathedral is black with old fire, and violet light stands in its windows where the glass was. In the middle of the nave waits a great knight in black plate, and the void shows through the cracks in it. Over the altar, Lumin Michael hangs in chains of void.",
             "Michael said it in the tomb: it drains your hope while you hold back, and gives it back while you strike. Strike. And its voids will offer you rest: the pools in the floor. They mend it, not you. Do not stand in them.",
@@ -190,31 +129,28 @@ public static partial class LuminarSceneBuilder
             "I held the ending up by my own arm until I could not, and then I let the void take it. It was never mine to hold. He will bring it. I only have to keep the gate till He does, and I can sleep at night while I keep it.",
             "Kneel, knight, and receive the blessing. (E / Y)" };
         encounter.gate = gate;
-        chained.AddComponent<LuminarGeneralFall>();   // held on the wall; when the guardian falls, the binding breaks and he comes down (LuminarGeneralFall)
         encounter.chainedGeneral = chained; encounter.freedGeneral = freed;
-        encounter.arenaMin = new Vector3(-VNW + 1.8f, 0f, 0.8f); encounter.arenaMax = new Vector3(VNW - 1.8f, 0f, VND - 4.5f);
-        knight.chapel = encounter;
+        encounter.arenaMin = new Vector3(h.x0 + 1f, 0f, h.z0 + 0.8f); encounter.arenaMax = new Vector3(h.x1 - 1f, 0f, h.Front - 0.4f);
+        rule.encounter = encounter; knight.chapel = encounter;
         interactor.chapel = encounter;
 
-        var gateUse = new GameObject("Gate Use"); gateUse.transform.SetParent(cata, false); gateUse.transform.position = new Vector3(0, 0, -1.35f);
+        var gateUse = new GameObject("Gate Use"); gateUse.transform.SetParent(cata, false); gateUse.transform.position = new Vector3(0, 0, h.z0 - 1.5f);
         var gatePoint = gateUse.AddComponent<LuminarUsePoint>();
         gatePoint.action = LuminarUsePoint.ActionKind.GuardianDoor; gatePoint.label = "the sanctum"; gatePoint.reach = 1.6f;
         gatePoint.barrier = gate; gatePoint.chapel = encounter;
-        var samUse = new GameObject("Lumin Michael Use"); samUse.transform.SetParent(freed.transform, false); samUse.transform.position = new Vector3(0, 0, VND - 4.5f);
+        var samUse = new GameObject("Lumin Michael Use"); samUse.transform.SetParent(freed.transform, false); samUse.transform.position = h.Stand + Vector3.back * 0.9f;
         var samPoint = samUse.AddComponent<LuminarUsePoint>();
         samPoint.action = LuminarUsePoint.ActionKind.General; samPoint.label = "Lumin Michael"; samPoint.chapel = encounter; samPoint.reach = 2.2f;
-        var exitUse = new GameObject("Out to the Citadel"); exitUse.transform.SetParent(cata, false); exitUse.transform.position = new Vector3(-VNW + 0.9f, 0, 23.5f);
+        var exitUse = new GameObject("Out to the Citadel"); exitUse.transform.SetParent(cata, false); exitUse.transform.position = new Vector3(h.x0 + 1.1f, 0, h.z1 - h.side);
         var exitPoint = exitUse.AddComponent<LuminarUsePoint>();
         exitPoint.action = LuminarUsePoint.ActionKind.Enter; exitPoint.label = "Hellgate (the west door, onto the Citadel)"; exitPoint.scene = "LuminarWorld"; exitPoint.arriveAt = "Chapel Arrival 9";
         exitPoint.blessingRequired = true; exitPoint.chapel = encounter; exitPoint.reach = 1.8f;
-        CRoom("The West Door", -VNW - 2.5f, 22.3f, -VNW, 24.7f, 0f, 3.4f, skip: "E", onMap: false);
-        CB("West Door (shut)", -VNW - 2.6f, 0f, 22.3f, -VNW - 2.4f, 3.4f, 24.7f, cWood);
 
         var rewardHolder = new GameObject("Reward (shown when the chapel is free)").AddComponent<LuminarFlagShow>();
         rewardHolder.flag = "chapel:9";
         rewardHolder.transform.SetParent(cata, false);
         var keep = cata; cata = rewardHolder.transform;
-        var reward = MakeChest("michael-armour", LuminarChest.Contents.MichaelArmour, new Vector3(-6.5f, 0f, VND - 3.2f), 90f, 340);
+        var reward = MakeChest("michael-armour", LuminarChest.Contents.MichaelArmour, ChestBy(h), 180f, 340);
         reward.dungeon = "chapel9";
         cata = keep;
 

@@ -47,77 +47,16 @@ public static partial class LuminarSceneBuilder
         Material clinker = Matte("Clinker", new Color(0.16f, 0.13f, 0.12f)), seam = Glow("Fire in its Seams", new Color(1f, 0.5f, 0.15f), 2.6f), boltM = Glow("Fire Bolt", new Color(1f, 0.6f, 0.2f), 2.4f);
         Material candle = Glow("Altar Candle", new Color(1f, 0.82f, 0.5f), 2.0f);
 
-        // ----- the stair up from the cellars, and the sanctum gate (iron, heat-blued) -----
-        CRoom("The Cellar Stair Head", -2f, -8f, 2f, 0f, 0f, 4.2f, gaps: new[] { new Gap('N', 0f, 3f, 3.6f) });
-        var down = new GameObject("Down to the Cellars"); down.transform.SetParent(cata, false); down.transform.position = new Vector3(0, 0, -7f);
-        var downPoint = down.AddComponent<LuminarUsePoint>();
-        downPoint.action = LuminarUsePoint.ActionKind.Enter; downPoint.label = "the stair down to the cellars"; downPoint.scene = AshCellarsScene; downPoint.arriveAt = "Nave Stair Foot"; downPoint.reach = 1.8f;
-        cPoints.Add(downPoint);
+        // ----- the room, as the artist drew it (Sanctuary.cs), and the porch at the head of the stair -----
+        Hall9 h = HallOf("ashfield").At9(0f, 0f); GameObject gate = RaiseHall(h); var rule = cata.gameObject.AddComponent<LuminarSanctum>(); AshHall(h, rule); HallDone();
+        var downPoint = Use9("Down to the Cellars", new Vector3(0, 0, h.z0 - 7f), LuminarUsePoint.ActionKind.Enter, "the stair down to the cellars", 1.8f, null); downPoint.scene = AshCellarsScene; downPoint.arriveAt = "Nave Stair Foot"; cPoints.Add(downPoint);
         var head = new GameObject("Cellar Stair Head"); head.transform.SetParent(cata, false); head.transform.SetPositionAndRotation(new Vector3(0, 0.05f, -5.5f), Quaternion.identity);
-        foreach (int s in new[] { -1, 1 }) { var f = Flame(cata, Vector3.zero, 0.16f, 6f); f.transform.position = new Vector3(s * 1.85f, 2.4f, -4f); }
-        var gate = new GameObject("The Sanctum Gate");
-        gate.transform.SetParent(cata, false);
-        Material blued = Mat("Heat-blued Iron", new Color(0.22f, 0.24f, 0.34f));
-        for (int k = 0; k < 9; k++) { var b = Solid("Gate Bar", gate.transform, new Vector3(-1.4f + k * 0.35f, 1.8f, 0f), new Vector3(0.1f, 3.6f, 0.1f), Quaternion.identity, k % 2 == 0 ? blued : cIron); Object.DestroyImmediate(b.GetComponent<Collider>()); }
-        { var b = Solid("Gate Rail", gate.transform, new Vector3(0, 3.4f, 0f), new Vector3(3.1f, 0.14f, 0.14f), Quaternion.identity, cIron); Object.DestroyImmediate(b.GetComponent<Collider>()); }
-        var gateBlock = Solid("Gate Blocker", gate.transform, new Vector3(0, 1.8f, 0f), new Vector3(3f, 3.6f, 0.3f), Quaternion.identity, cStone, cWall);
-        gateBlock.GetComponent<Renderer>().enabled = false;
 
-        // ----- the nave: 21 x 21 m, 14 high; the altar at the head, the west door out to the churchyard -----
-        CRoom("Ashfield Chapel's Nave", -ANW, 0f, ANW, AND, 0f, ANH, gaps: new[] { new Gap('S', 0f, 3f, 3.6f), new Gap('W', 18.5f, 2.4f, 3.4f) });
-        foreach (int sd in new[] { -1, 1 })
-        {
-            for (float z = 2.5f; z < AND - 3f; z += 3.5f)
-            {
-                CB("Nave Pier", sd * (ANW - 2.6f) - 0.55f, 0f, z - 0.55f, sd * (ANW - 2.6f) + 0.55f, ANH - 3.8f, z + 0.55f, cStone);
-                CB("Soot up the Pier", sd * (ANW - 2.6f) - 0.57f, ANH * 0.4f, z - 0.57f, sd * (ANW - 2.6f) + 0.57f, ANH - 3.8f, z + 0.57f, cDark, false);
-                var w = Solid("Window (red with fire-light)", cata, new Vector3(sd * (ANW - 0.03f), 6.5f, z + 1.75f), new Vector3(0.05f, 3.6f, 1.3f), Quaternion.identity, redLight); Object.DestroyImmediate(w.GetComponent<Collider>());
-            }
-        }
-        // the roof-beams, charred through, fire still in the cracks; some fallen
-        for (float z = 1.5f; z < AND; z += 3f)
-        {
-            bool fallen = ((int)z) % 4 == 1;
-            var bm = Solid("Charred Beam", cata, fallen ? new Vector3(((int)z % 3 - 1) * 4f, 0.25f, z) : new Vector3(0, ANH - 0.4f, z), new Vector3(fallen ? 5.5f : ANW * 2f, 0.45f, 0.45f), Quaternion.Euler(0, fallen ? 25f : 0f, fallen ? 3f : 0f), cWood);
-            if (!fallen) Object.DestroyImmediate(bm.GetComponent<Collider>());
-            var cr = Solid("Fire in the Beam", cata, bm.transform.position + Vector3.down * 0.23f, new Vector3(fallen ? 4f : ANW * 1.4f, 0.03f, 0.08f), bm.transform.rotation, fire); Object.DestroyImmediate(cr.GetComponent<Collider>());
-        }
-        // the altar at the head, the General's fire banner over it (where the dove used to hang)
-        CB("Altar Dais", -3.5f, 0f, 17.5f, 3.5f, 0.4f, AND, cDark);
-        CB("Altar", -1.3f, 0.4f, 18.6f, 1.3f, 1.4f, 19.6f, cStone);
-        CB("Altar Top (scorched)", -1.45f, 1.4f, 18.5f, 1.45f, 1.55f, 19.7f, Matte("Scorched Linen", new Color(0.46f, 0.40f, 0.34f)));
-        CB("Altar Step", -2.5f, 0f, 17f, 2.5f, 0.2f, 17.5f, cDark);
-        { var c = Solid("Altar Candle", cata, new Vector3(0, 1.85f, 19.1f), new Vector3(0.08f, 0.5f, 0.08f), Quaternion.identity, candle); Object.DestroyImmediate(c.GetComponent<Collider>()); var f = Flame(cata, Vector3.zero, 0.1f, 5f); f.transform.position = new Vector3(0, 2.15f, 19.1f); }
-        { var bn = Solid("The Lumin's Fire Banner", cata, new Vector3(0, 9.5f, AND - 0.1f), new Vector3(3.2f, 4.5f, 0.05f), Quaternion.identity, banner); Object.DestroyImmediate(bn.GetComponent<Collider>()); }
-        { var fl = Solid("Flame on the Banner", cata, new Vector3(0, 9.3f, AND - 0.14f), new Vector3(1.2f, 2.2f, 0.02f), Quaternion.identity, fire); Object.DestroyImmediate(fl.GetComponent<Collider>()); }
-        var naveGlow = new GameObject("Nave Fire-light").AddComponent<Light>();
-        naveGlow.transform.SetParent(cata, false); naveGlow.transform.position = new Vector3(0, 10f, 10f);
-        naveGlow.type = LightType.Point; naveGlow.range = 30f; naveGlow.intensity = 1.0f; naveGlow.color = new Color(1f, 0.6f, 0.35f);
-        var altarLight = new GameObject("Altar Light").AddComponent<Light>();
-        altarLight.transform.SetParent(cata, false); altarLight.transform.position = new Vector3(0, 9f, 17.5f);
-        altarLight.type = LightType.Spot; altarLight.range = 16f; altarLight.spotAngle = 50f; altarLight.intensity = 2.4f; altarLight.color = new Color(1f, 0.82f, 0.62f);
-        altarLight.transform.rotation = Quaternion.Euler(80f, 0, 0);
-        foreach (var (x, z, a) in new[] { (-1.2f, 0.6f, 10f), (1.6f, 0.9f, -20f), (-9.6f, 1.0f, 30f), (9.6f, 19.7f, -40f), (-9.6f, 18.6f, 60f), (9.2f, 6f, 15f), (-4f, 12f, 70f) })
-        { var sd = Solid("Drifted Ash", cata, new Vector3(x, 0.07f, z), new Vector3(2.1f, 0.14f, 1.3f), Quaternion.Euler(0, a, 2), ash); Object.DestroyImmediate(sd.GetComponent<Collider>()); }
-
-        // ----- General Gideon: in chains over the altar, and (later) set down before it -----
-        var chained = new GameObject("Lumin Gideon (in chains)"); chained.transform.SetParent(cata, false);
-        GameObject gidHung = Npc("Lumin Gideon", new Vector3(0, 4.8f, 19.3f), null, 1f, "soldier");
-        gidHung.transform.SetParent(chained.transform, true); gidHung.transform.rotation = Quaternion.Euler(0, 180f, 0);
-        foreach (var (dx, dy, ex) in new[] { (-0.35f, 1.5f, -2.6f), (0.35f, 1.5f, 2.6f), (-0.2f, 0.4f, -1.6f), (0.2f, 0.4f, 1.6f) })
-        {
-            Vector3 from = new Vector3(dx, 4.8f + dy, 19.3f), to = new Vector3(ex, ANH, 19.8f);
-            var link = Solid("Chain (red-hot)", chained.transform, (from + to) / 2, new Vector3(0.1f, Vector3.Distance(from, to), 0.1f), Quaternion.FromToRotation(Vector3.up, to - from), seam);
-            Object.DestroyImmediate(link.GetComponent<Collider>());
-        }
-        var freed = new GameObject("Lumin Gideon (freed)"); freed.transform.SetParent(cata, false);
-        GameObject gid = Npc("Lumin Gideon", new Vector3(0, 0.4f, 18.0f), null, 1f, "soldier");
-        gid.transform.SetParent(freed.transform, true); gid.transform.rotation = Quaternion.Euler(0, 180f, 0);
-        foreach (var (x, a) in new[] { (-1.4f, 20f), (1.2f, -35f) })
-        { var bc = Solid("Broken Chain (cooling)", freed.transform, new Vector3(x, 0.45f, 18.7f), new Vector3(1.1f, 0.1f, 0.1f), Quaternion.Euler(0, a, 0), cIron); Object.DestroyImmediate(bc.GetComponent<Collider>()); }
+        // ----- the Lumin: hung over the altar, and (later) set down before it -----
+        var (chained, freed) = Captive(h, "Lumin Gideon", "in chains", seam, Mat("Chain Iron", new Color(0.42f, 0.42f, 0.46f)));
 
         // ----- the Char Demon: a hulk of clinker and coal, split with fire, horns like bellows-nozzles -----
-        GameObject guardian = Actor("Guardian - Char Demon", new Vector3(0, 0, 12f), clinker);
+        GameObject guardian = Actor("Guardian - Char Demon", new Vector3(0, 0, h.z0 + 12f), clinker);
         var guardianHealth = guardian.AddComponent<LuminarHealth>();
         guardianHealth.maxHP = 670;
         guardian.transform.localScale = Vector3.one * 1.55f;
@@ -195,36 +134,33 @@ public static partial class LuminarSceneBuilder
             "I shouted for fifteen years and called it the Spirit. He was never in the shouting. “Not by might, nor by power, but by my spirit.” I am going to learn to be quiet, and listen.",
             "Kneel, knight, and receive the blessing. (E / Y)" };
         encounter.gate = gate;
-        chained.AddComponent<LuminarGeneralFall>();   // held on the wall; when the guardian falls, the binding breaks and he comes down (LuminarGeneralFall)
         encounter.chainedGeneral = chained; encounter.freedGeneral = freed;
         encounter.ring = ring.transform; encounter.lashLine = lash.transform; encounter.bolts = bolts.ToArray();
         encounter.shoots = spawn.ToArray();
         var spots = new List<Vector3>();
-        for (float x = -7.5f; x <= 7.5f; x += 3.75f) for (float z = 3f; z <= 15f; z += 4f) spots.Add(new Vector3(x, 0f, z));
+        for (float x = -8f; x <= 8f; x += 4f) for (float z = 4f; z <= 19f; z += 5f) spots.Add(new Vector3(x, 0f, z));
         encounter.shootSpots = spots.ToArray();
-        encounter.arenaMin = new Vector3(-ANW + 0.6f, 0f, 0.6f); encounter.arenaMax = new Vector3(ANW - 0.6f, 0f, 17f);
-        knight.chapel = encounter;
+        encounter.arenaMin = new Vector3(h.x0 + 1f, 0f, h.z0 + 0.8f); encounter.arenaMax = new Vector3(h.x1 - 1f, 0f, h.Front - 0.4f);
+        rule.encounter = encounter; knight.chapel = encounter;
         interactor.chapel = encounter;
 
-        var gateUse = new GameObject("Gate Use"); gateUse.transform.SetParent(cata, false); gateUse.transform.position = new Vector3(0, 0, -1.35f);
+        var gateUse = new GameObject("Gate Use"); gateUse.transform.SetParent(cata, false); gateUse.transform.position = new Vector3(0, 0, h.z0 - 1.5f);
         var gatePoint = gateUse.AddComponent<LuminarUsePoint>();
         gatePoint.action = LuminarUsePoint.ActionKind.GuardianDoor; gatePoint.label = "the sanctum"; gatePoint.reach = 1.6f;
         gatePoint.barrier = gate; gatePoint.chapel = encounter;
-        var gidUse = new GameObject("Lumin Gideon Use"); gidUse.transform.SetParent(freed.transform, false); gidUse.transform.position = new Vector3(0, 0, 16.5f);
+        var gidUse = new GameObject("Lumin Gideon Use"); gidUse.transform.SetParent(freed.transform, false); gidUse.transform.position = h.Stand + Vector3.back * 0.9f;
         var gidPoint = gidUse.AddComponent<LuminarUsePoint>();
         gidPoint.action = LuminarUsePoint.ActionKind.General; gidPoint.label = "Lumin Gideon"; gidPoint.chapel = encounter; gidPoint.reach = 2.2f;
-        var exitUse = new GameObject("Out to Ashfield"); exitUse.transform.SetParent(cata, false); exitUse.transform.position = new Vector3(-ANW + 0.9f, 0, 18.5f);
+        var exitUse = new GameObject("Out to Ashfield"); exitUse.transform.SetParent(cata, false); exitUse.transform.position = new Vector3(h.x0 + 1.1f, 0, h.z1 - h.side);
         var exitPoint = exitUse.AddComponent<LuminarUsePoint>();
         exitPoint.action = LuminarUsePoint.ActionKind.Enter; exitPoint.label = "Ashfield (the west door, to the churchyard)"; exitPoint.scene = "LuminarWorld"; exitPoint.arriveAt = "Chapel Arrival 6";
         exitPoint.blessingRequired = true; exitPoint.chapel = encounter; exitPoint.reach = 1.8f;
-        CRoom("The West Door", -ANW - 2.5f, 17.3f, -ANW, 19.7f, 0f, 3.4f, skip: "E", onMap: false);
-        CB("West Door (shut)", -ANW - 2.6f, 0f, 17.3f, -ANW - 2.4f, 3.4f, 19.7f, cWood);
 
         var rewardHolder = new GameObject("Reward (shown when the chapel is free)").AddComponent<LuminarFlagShow>();
         rewardHolder.flag = "chapel:6";
         rewardHolder.transform.SetParent(cata, false);
         var keep = cata; cata = rewardHolder.transform;
-        var reward = MakeChest("gideon-sword", LuminarChest.Contents.GideonSword, new Vector3(-6.5f, 0f, 17.8f), 90f, 260);
+        var reward = MakeChest("gideon-sword", LuminarChest.Contents.GideonSword, ChestBy(h), 180f, 260);
         reward.dungeon = "chapel6";
         cata = keep;
 

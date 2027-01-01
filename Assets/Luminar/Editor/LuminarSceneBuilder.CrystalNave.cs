@@ -47,73 +47,15 @@ public static partial class LuminarSceneBuilder
         Material shell = Matte("Old Ice", new Color(0.70f, 0.82f, 0.90f)), cowl = Matte("Frozen Cowl", new Color(0.30f, 0.34f, 0.42f)), boltM = Glow("Ice Bolt", new Color(0.70f, 0.90f, 1f), 1.8f);
         Material candle = Glow("Altar Candle", new Color(1f, 0.82f, 0.5f), 2.0f);
 
-        // ----- the stair up from the crypts, and the sanctum gate (iron, furred with frost) -----
-        CRoom("The Crypt Stair Head", -2f, -8f, 2f, 0f, 0f, 4.2f, gaps: new[] { new Gap('N', 0f, 3f, 3.6f) });
-        var down = new GameObject("Down to the Crypts"); down.transform.SetParent(cata, false); down.transform.position = new Vector3(0, 0, -7f);
-        var downPoint = down.AddComponent<LuminarUsePoint>();
-        downPoint.action = LuminarUsePoint.ActionKind.Enter; downPoint.label = "the stair down to the crypts"; downPoint.scene = FrostCryptsScene; downPoint.arriveAt = "Nave Stair Foot"; downPoint.reach = 1.8f;
-        cPoints.Add(downPoint);
+        // ----- the room, as the artist drew it (Sanctuary.cs), and the porch at the head of the stair -----
+        Hall9 h = HallOf("crystalpeak").At9(0f, 0f); GameObject gate = RaiseHall(h); var rule = cata.gameObject.AddComponent<LuminarSanctum>(); CrystalHall(h, rule); HallDone();
+        var downPoint = Use9("Down to the Crypts", new Vector3(0, 0, h.z0 - 7f), LuminarUsePoint.ActionKind.Enter, "the stair down to the crypts", 1.8f, null); downPoint.scene = FrostCryptsScene; downPoint.arriveAt = "Nave Stair Foot"; cPoints.Add(downPoint);
         var head = new GameObject("Crypt Stair Head"); head.transform.SetParent(cata, false); head.transform.SetPositionAndRotation(new Vector3(0, 0.05f, -5.5f), Quaternion.identity);
-        ColdTorch(new Vector3(-1.85f, 2.4f, -4f), 90f, cold); ColdTorch(new Vector3(1.85f, 2.4f, -4f), -90f, cold);
-        var gate = new GameObject("The Sanctum Gate");
-        gate.transform.SetParent(cata, false);
-        for (int k = 0; k < 9; k++) { var b = Solid("Gate Bar", gate.transform, new Vector3(-1.4f + k * 0.35f, 1.8f, 0f), new Vector3(0.1f, 3.6f, 0.1f), Quaternion.identity, k % 3 == 1 ? frost : cIron); Object.DestroyImmediate(b.GetComponent<Collider>()); }
-        { var b = Solid("Gate Rail", gate.transform, new Vector3(0, 3.4f, 0f), new Vector3(3.1f, 0.14f, 0.14f), Quaternion.identity, cIron); Object.DestroyImmediate(b.GetComponent<Collider>()); }
-        var gateBlock = Solid("Gate Blocker", gate.transform, new Vector3(0, 1.8f, 0f), new Vector3(3f, 3.6f, 0.3f), Quaternion.identity, cStone, cWall);
-        gateBlock.GetComponent<Renderer>().enabled = false;
-
-        // ----- the nave: 21 x 21 m, 15 high; the altar at the head, the north door out to the cloister -----
-        CRoom("The Mountain Cathedral's Nave", -CNW, 0f, CNW, CND, 0f, CNH, gaps: new[] { new Gap('S', 0f, 3f, 3.6f), new Gap('W', 18.5f, 2.4f, 3.4f) });
-        // the arcades: round columns down both sides, frost on their capitals; the clerestory windows white with snow-light
-        foreach (int sd in new[] { -1, 1 })
-        {
-            for (float z = 2.5f; z < CND - 3f; z += 3.5f)
-            {
-                Column(cata, "Nave Column", new Vector3(sd * (CNW - 2.6f), 0f, z), 0.9f, CNH - 4f, cStone);
-                CB("Column Capital", sd * (CNW - 2.6f) - 0.65f, CNH - 4f, z - 0.65f, sd * (CNW - 2.6f) + 0.65f, CNH - 3.6f, z + 0.65f, frost, false);
-                for (int k = 0; k < 2; k++) { var ic = Solid("Icicle", cata, new Vector3(sd * (CNW - 2.6f) + (k - 0.5f) * 0.6f, CNH - 4.5f, z + 0.66f), new Vector3(0.1f, 0.9f, 0.1f), Quaternion.Euler(0, 45, 0), ice); Object.DestroyImmediate(ic.GetComponent<Collider>()); }
-                var w = Solid("Clerestory Window", cata, new Vector3(sd * (CNW - 0.03f), CNH - 3.5f, z + 1.75f), new Vector3(0.05f, 3.2f, 1.2f), Quaternion.identity, snowLight); Object.DestroyImmediate(w.GetComponent<Collider>());
-            }
-            CB("Side Aisle Wall Frost", sd * CNW - (sd > 0 ? 0.06f : -0.06f) - 0.03f, 0f, 0.5f, sd * CNW - (sd > 0 ? 0.06f : -0.06f) + 0.03f, 0.6f, CND - 0.5f, frost, false);
-        }
-        for (float z = 1.5f; z < CND; z += 3f) { var bm = Solid("Larch Beam", cata, new Vector3(0, CNH - 0.4f, z), new Vector3(CNW * 2f, 0.45f, 0.4f), Quaternion.identity, cWood); Object.DestroyImmediate(bm.GetComponent<Collider>()); for (int k = -2; k <= 2; k++) { var ic = Solid("Icicle", cata, new Vector3(k * 3.1f, CNH - 1.1f, z), new Vector3(0.09f, 1.0f - Mathf.Abs(k) * 0.12f, 0.09f), Quaternion.Euler(0, 45, 0), ice); Object.DestroyImmediate(ic.GetComponent<Collider>()); } }
-        // the altar at the head, on its dais, a candle burning on it still
-        CB("Altar Dais", -3.5f, 0f, 17.5f, 3.5f, 0.4f, CND, cDark);
-        CB("Altar", -1.3f, 0.4f, 18.6f, 1.3f, 1.4f, 19.6f, cStone);
-        CB("Altar Top", -1.45f, 1.4f, 18.5f, 1.45f, 1.55f, 19.7f, Matte("Altar Linen", new Color(0.88f, 0.86f, 0.82f)));
-        CB("Altar Frost", -1.45f, 1.55f, 18.5f, 1.45f, 1.6f, 19.7f, frost, false);
-        CB("Altar Step", -2.5f, 0f, 17f, 2.5f, 0.2f, 17.5f, cDark);
-        { var c = Solid("Altar Candle", cata, new Vector3(0, 1.85f, 19.1f), new Vector3(0.08f, 0.5f, 0.08f), Quaternion.identity, candle); Object.DestroyImmediate(c.GetComponent<Collider>()); var f = Flame(cata, Vector3.zero, 0.1f, 5f); f.transform.position = new Vector3(0, 2.15f, 19.1f); }
-        var naveGlow = new GameObject("Nave Snow-light").AddComponent<Light>();
-        naveGlow.transform.SetParent(cata, false); naveGlow.transform.position = new Vector3(0, 11f, 10f);
-        naveGlow.type = LightType.Point; naveGlow.range = 30f; naveGlow.intensity = 0.9f; naveGlow.color = new Color(0.82f, 0.90f, 1f);
-        var altarLight = new GameObject("Altar Light").AddComponent<Light>();
-        altarLight.transform.SetParent(cata, false); altarLight.transform.position = new Vector3(0, 9f, 17.5f);
-        altarLight.type = LightType.Spot; altarLight.range = 16f; altarLight.spotAngle = 50f; altarLight.intensity = 2.6f; altarLight.color = new Color(0.9f, 0.94f, 1f);
-        altarLight.transform.rotation = Quaternion.Euler(80f, 0, 0);
-        // frost drifted on the floor
-        foreach (var (x, z, a) in new[] { (-1.2f, 0.6f, 10f), (1.6f, 0.9f, -20f), (-9.6f, 1.0f, 30f), (9.6f, 19.7f, -40f), (-9.6f, 18.6f, 60f), (9.2f, 6f, 15f) })
-        { var sd = Solid("Drifted Frost", cata, new Vector3(x, 0.06f, z), new Vector3(1.9f, 0.12f, 1.2f), Quaternion.Euler(0, a, 2), frost); Object.DestroyImmediate(sd.GetComponent<Collider>()); }
-
-        // ----- General Lydia: in chains of ice over the altar, and (later) set down before it -----
-        var chained = new GameObject("Lumin Lydia (in chains)"); chained.transform.SetParent(cata, false);
-        GameObject lydHung = Npc("Lumin Lydia", new Vector3(0, 4.8f, 19.3f), null, 1f, "soldier");
-        lydHung.transform.SetParent(chained.transform, true); lydHung.transform.rotation = Quaternion.Euler(0, 180f, 0);
-        { var casing = Solid("Ice (frozen to the wall)", chained.transform, new Vector3(0, 5.6f, 19.45f), new Vector3(1.0f, 2.1f, 0.55f), Quaternion.identity, ice); Object.DestroyImmediate(casing.GetComponent<Collider>()); }
-        foreach (var (dx, dy, ex) in new[] { (-0.35f, 1.5f, -2.6f), (0.35f, 1.5f, 2.6f), (-0.2f, 0.4f, -1.6f), (0.2f, 0.4f, 1.6f) })
-        {
-            Vector3 from = new Vector3(dx, 4.8f + dy, 19.3f), to = new Vector3(ex, CNH, 19.8f);
-            var link = Solid("Chain of Ice", chained.transform, (from + to) / 2, new Vector3(0.12f, Vector3.Distance(from, to), 0.12f), Quaternion.FromToRotation(Vector3.up, to - from), ice);
-            Object.DestroyImmediate(link.GetComponent<Collider>());
-        }
-        var freed = new GameObject("Lumin Lydia (freed)"); freed.transform.SetParent(cata, false);
-        GameObject lyd = Npc("Lumin Lydia", new Vector3(0, 0.4f, 18.0f), null, 1f, "soldier");
-        lyd.transform.SetParent(freed.transform, true); lyd.transform.rotation = Quaternion.Euler(0, 180f, 0);
-        foreach (var (x, a) in new[] { (-1.4f, 20f), (1.2f, -35f) })
-        { var bc = Solid("Broken Chain of Ice", freed.transform, new Vector3(x, 0.45f, 18.7f), new Vector3(1.1f, 0.1f, 0.1f), Quaternion.Euler(0, a, 0), ice); Object.DestroyImmediate(bc.GetComponent<Collider>()); }
+        // ----- the Lumin: hung over the altar, and (later) set down before it -----
+        var (chained, freed) = Captive(h, "Lumin Lydia", "in chains of ice", ice, ice);
 
         // ----- the Frost Revenant: old ice in a monk's cowl, a crown of icicles, a lantern of cold fire in its chest -----
-        GameObject guardian = Actor("Guardian - Frost Revenant", new Vector3(0, 0, 12f), shell);
+        GameObject guardian = Actor("Guardian - Frost Revenant", new Vector3(0, 0, h.z0 + 11f), shell);
         var guardianHealth = guardian.AddComponent<LuminarHealth>();
         guardianHealth.maxHP = 600;
         guardian.transform.localScale = Vector3.one * 1.45f;
@@ -150,7 +92,7 @@ public static partial class LuminarSceneBuilder
         }
 
         // ----- the knight and the encounter -----
-        LuminarKnight knight = MakeKnight(new Vector3(0, 0.05f, -5.5f));
+        LuminarKnight knight = MakeKnight(new Vector3(0, 0.05f, h.z0 - 5.5f));
         knight.enemy = null;
         var interactor = knight.gameObject.AddComponent<LuminarInteractor>();
         interactor.walls = 1 << cWall;
@@ -181,32 +123,29 @@ public static partial class LuminarSceneBuilder
             "I was pardoned, and I would not take it. I worked to pay what was paid, until the cold had all of me. “There is therefore now no condemnation to them which are in Christ Jesus.” (Romans 8:1) I am going to learn to rest.",
             "Kneel, knight, and receive the blessing. (E / Y)" };
         encounter.gate = gate;
-        chained.AddComponent<LuminarGeneralFall>();   // held on the wall; when the guardian falls, the binding breaks and he comes down (LuminarGeneralFall)
         encounter.chainedGeneral = chained; encounter.freedGeneral = freed;
         encounter.ring = ring.transform; encounter.lashLine = lash.transform; encounter.bolts = bolts.ToArray();
-        encounter.arenaMin = new Vector3(-CNW + 0.6f, 0f, 0.6f); encounter.arenaMax = new Vector3(CNW - 0.6f, 0f, 17f);
-        knight.chapel = encounter;
+        encounter.arenaMin = new Vector3(h.x0 + 0.6f, 0f, h.z0 + 0.6f); encounter.arenaMax = new Vector3(h.x1 - 0.6f, 0f, h.Front - 0.4f);
+        rule.encounter = encounter; knight.chapel = encounter;
         interactor.chapel = encounter;
 
-        var gateUse = new GameObject("Gate Use"); gateUse.transform.SetParent(cata, false); gateUse.transform.position = new Vector3(0, 0, -1.35f);
+        var gateUse = new GameObject("Gate Use"); gateUse.transform.SetParent(cata, false); gateUse.transform.position = new Vector3(0, 0, h.z0 - 1.5f);
         var gatePoint = gateUse.AddComponent<LuminarUsePoint>();
         gatePoint.action = LuminarUsePoint.ActionKind.GuardianDoor; gatePoint.label = "the sanctum"; gatePoint.reach = 1.6f;
         gatePoint.barrier = gate; gatePoint.chapel = encounter;
-        var lydUse = new GameObject("Lumin Lydia Use"); lydUse.transform.SetParent(freed.transform, false); lydUse.transform.position = new Vector3(0, 0, 16.5f);
+        var lydUse = new GameObject("Lumin Lydia Use"); lydUse.transform.SetParent(freed.transform, false); lydUse.transform.position = h.Stand + Vector3.back * 0.9f;
         var lydPoint = lydUse.AddComponent<LuminarUsePoint>();
         lydPoint.action = LuminarUsePoint.ActionKind.General; lydPoint.label = "Lumin Lydia"; lydPoint.chapel = encounter; lydPoint.reach = 2.2f;
-        var exitUse = new GameObject("Out to Crystalpeak"); exitUse.transform.SetParent(cata, false); exitUse.transform.position = new Vector3(-CNW + 0.9f, 0, 18.5f);
+        var exitUse = new GameObject("Out to Crystalpeak"); exitUse.transform.SetParent(cata, false); exitUse.transform.position = new Vector3(h.x0 + 1.1f, 0, h.z1 - h.side);
         var exitPoint = exitUse.AddComponent<LuminarUsePoint>();
         exitPoint.action = LuminarUsePoint.ActionKind.Enter; exitPoint.label = "Crystalpeak (the west door, to the cloister)"; exitPoint.scene = "LuminarWorld"; exitPoint.arriveAt = "Chapel Arrival 5";
         exitPoint.blessingRequired = true; exitPoint.chapel = encounter; exitPoint.reach = 1.8f;
-        CRoom("The West Door", -CNW - 2.5f, 17.3f, -CNW, 19.7f, 0f, 3.4f, skip: "E", onMap: false);
-        CB("West Door (shut)", -CNW - 2.6f, 0f, 17.3f, -CNW - 2.4f, 3.4f, 19.7f, cWood);
 
         var rewardHolder = new GameObject("Reward (shown when the chapel is free)").AddComponent<LuminarFlagShow>();
         rewardHolder.flag = "chapel:5";
         rewardHolder.transform.SetParent(cata, false);
         var keep = cata; cata = rewardHolder.transform;
-        var reward = MakeChest("lydia-ring", LuminarChest.Contents.LydiaRing, new Vector3(-6.5f, 0f, 17.8f), 90f, 240);
+        var reward = MakeChest("lydia-ring", LuminarChest.Contents.LydiaRing, ChestBy(h), 180f, 240);
         reward.dungeon = "chapel5";
         cata = keep;
 

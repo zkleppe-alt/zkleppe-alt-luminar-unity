@@ -750,7 +750,7 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
             if (heal > 0) { healCarry -= heal; guardianHealth.Heal(heal); if (Random.value < 0.01f) Status = "It knits itself back together. Something under the floor is still feeding it."; }
         }
         shootTimer -= dt;
-        if (shootTimer > 0f || alive >= 3 || shootSpots == null || shootSpots.Length == 0) return;
+        if (shootTimer > 0f || alive >= (shootSpots != null && shootSpots.Length == 6 ? Phase * 2 : 3) || shootSpots == null || shootSpots.Length == 0) return;   // (six sockets, the artist's plan: two roots at first, then four, then all six)
         shootTimer = Phase == 3 ? 4.5f : 6f;
         LuminarClaw free = null;
         foreach (var sh in shoots) if (sh != null && (!sh.gameObject.activeSelf || !sh.Health.Alive)) { free = sh; break; }
@@ -1624,6 +1624,10 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
     enum ThMove { None, Sword, Volley, Spread, Clap }
     ThMove thmove; int thCuts;
     public int parriesToFree = 8;
+
+    // the lightning he called on the townsfolk (LuminarSanctum): turned on the knight's shield, it's as good as a parry; unsheltered, it feeds the storm
+    public void StormTurned() { if (InFight && guardianHealth.Alive) ThunderParried(); }
+    public void StormFed() { if (!InFight || !guardianHealth.Alive) return; guardianHealth.Heal(Mathf.CeilToInt(guardianHealth.maxHP / (float)Mathf.Max(1, parriesToFree) * 0.6f)); Status = "The storm takes them, and he draws strength from it. Shelter them!"; }
 
     bool ThunderParried()
     {
