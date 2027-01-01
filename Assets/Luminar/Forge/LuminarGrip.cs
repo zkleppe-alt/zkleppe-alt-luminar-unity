@@ -30,7 +30,7 @@ public sealed class LuminarGrip : MonoBehaviour
         if (!Ready()) return; float dt = Mathf.Max(Time.deltaTime, 1e-4f); Vector3 v = (transform.position - last) / dt; last = transform.position; v.y = 0f; speed = Mathf.Lerp(speed, Mathf.Min(v.magnitude, 12f), 1f - Mathf.Exp(-10f * dt));
         turned = Quaternion.Euler(0f, knight.Spin, 0f); bool two = knight.TwoHanded; if (carry == null) carry = GetComponent<LuminarCarry>(); bool kept = carry != null && carry.enabled && carry.Works; if (!kept && two != wasTwo) { wasTwo = two; foreach (var r in shield) if (r != null) r.forceRenderingOff = two; }   // no arm for the shield
         if (knight.Hunt != null && knight.Hunt.Out && !knight.Traversing) { Rest(); BowHands(); return; }
-        var kind = LuminarSwing.Of(knight.WeaponId); bool on = kind != null && rig.sword.activeInHierarchy && !knight.Traversing && !knight.Vaulting && knight.RollT < 0f && !knight.IsSliding && knight.Move == LuminarKnight.Moves.Free && (!kept || carry.InHand);
+        var kind = LuminarSwing.Of(knight.WeaponId); bool on = !LuminarLyre.IsOut && kind != null && rig.sword.activeInHierarchy && !knight.Traversing && !knight.Vaulting && knight.RollT < 0f && !knight.IsSliding && knight.Move == LuminarKnight.Moves.Free && (!kept || carry.InHand);
         if (!on) { Rest(); return; }
         if (!posed || kindWas != kind.id) { posed = true; kindWas = kind.id; kind.rest.CopyTo(grip, 0); timeWas = -1f; blowWas = ""; }
         float h = kind.heft, u = knight.BlowTime, at = knight.BlowAt; kind.rest.CopyTo(home, 0); Vector3 turn = Vector3.right;

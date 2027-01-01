@@ -114,11 +114,12 @@ public sealed class LuminarRig : MonoBehaviour
         var mv = knight.Move;
         bool sweeping = mv == LuminarKnight.Moves.Work && knight.Working == LuminarKnight.Chores.Sweep, chopping = mv == LuminarKnight.Moves.Work && knight.Working == LuminarKnight.Chores.Chop;
         bool bowOut = knight.Hunt != null && knight.Hunt.Out;
-        if (carry == null) carry = knight.GetComponent<LuminarCarry>(); bool stowed = carry != null && carry.enabled && !carry.InHand; bool lying = mv == LuminarKnight.Moves.Lie && (knight.Rest == null || knight.Rest.V > 0.04f), swordOut = knight.Mug != null && knight.Mug.InHand && !stowed ? false : stowed ? !lying : knight.Rest == null && !knight.Carrying && mv != LuminarKnight.Moves.Work && !bowOut && !LuminarCampfire.IsOpen;
+        if (carry == null) carry = knight.GetComponent<LuminarCarry>(); bool stowed = carry != null && carry.enabled && !carry.InHand, music = LuminarLyre.IsOut; bool lying = mv == LuminarKnight.Moves.Lie && (knight.Rest == null || knight.Rest.V > 0.04f), swordOut = knight.Mug != null && knight.Mug.InHand && !stowed ? false : stowed ? !lying : !music && knight.Rest == null && !knight.Carrying && mv != LuminarKnight.Moves.Work && !bowOut && !LuminarCampfire.IsOpen;
         if (sword != null && sword.activeSelf != swordOut) sword.SetActive(swordOut);
         if (broom != null && broom.activeSelf != sweeping) broom.SetActive(sweeping);
         if (axe != null && axe.activeSelf != chopping) axe.SetActive(chopping);
         if (mv == LuminarKnight.Moves.Work) { WorkPose(knight.Working); rate = 18f; return; }
+        if (music && mv == LuminarKnight.Moves.Free && speed < 0.2f) { Idle(); float s9 = Mathf.Sin(t * 1.1f); Set(B.Spine, 2f, -5.5f + 1.5f * s9); Set(B.Chest, 3.5f, -4.5f + 1.5f * s9, 0.8f * s9); Set(B.Head, 14f + 1.5f * Mathf.Sin(t * 0.7f), -12f + 2f * s9, -3f); return; }   // playing: his head bent to the strings; his arms come after (LuminarLyre)
         if (knight.Rest != null) { if (!knight.Rest.Walking) { Idle(); Set(B.Cape, -4f); return; } Locomotion(speed, dt, false); easy = true; CapeFollow(speed); return; }
         if (mv == LuminarKnight.Moves.Lie) { LiePose(); return; }
         if (mv == LuminarKnight.Moves.Sit) { SitPose(knight.SeatHeight); return; }

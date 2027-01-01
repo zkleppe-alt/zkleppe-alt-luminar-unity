@@ -58,6 +58,19 @@ public static class LuminarHuntArt
     static Mesh Keep(string id, Func<Shape> make) { if (!kept.TryGetValue(id, out var m) || m == null) kept[id] = m = make().Mesh(id); return m; }
     public static GameObject Put(string name, Transform under, Mesh m, Material mat = null) { var g = new GameObject(name); if (under != null) g.transform.SetParent(under, false); g.AddComponent<MeshFilter>().sharedMesh = m; g.AddComponent<MeshRenderer>().sharedMaterial = mat != null ? mat : Painted; return g; }
 
+    // his father's lyre: a round wooden body, two arms that curl at the top, a gold-pegged bar and eight strings. Its front is +z
+    public static Mesh LyreMesh() => Keep("Lyre", () =>
+    {
+        const int w = 0x8a5526, dark = 0x5a3517, gold = 0xd8ac48; var s = new Shape().Ball(w, new Vector3(0, -0.155f, 0), new Vector3(0.135f, 0.085f, 0.042f), default, 0f, 18, 12).Ball(0xb47c3c, new Vector3(0, -0.15f, 0.026f), new Vector3(0.108f, 0.062f, 0.022f), default, 0f, 18, 10).Ball(dark, new Vector3(0, -0.15f, 0.046f), new Vector3(0.021f, 0.021f, 0.006f));
+        void Rod(int c, Vector3 a, Vector3 b, float r0, float r1, int sides) => s.Rod(c, (a + b) / 2f, r0, r1, (b - a).magnitude, Quaternion.FromToRotation(Vector3.up, (b - a).normalized).eulerAngles, sides);
+        foreach (float q in new[] { -1f, 1f })
+        {
+            var p = new[] { new Vector3(0.095f, -0.13f), new Vector3(0.145f, -0.06f), new Vector3(0.160f, 0.02f), new Vector3(0.150f, 0.10f), new Vector3(0.128f, 0.165f), new Vector3(0.135f, 0.225f), new Vector3(0.165f, 0.25f) }; for (int i = 0; i < p.Length; i++) p[i].x *= q;
+            for (int i = 0; i + 1 < p.Length; i++) { float r = 0.0195f - 0.0018f * i; Rod(i > 3 ? gold : w, p[i], p[i + 1], r, r - 0.0018f, 9); s.Ball(i >= 3 ? gold : w, p[i + 1], Vector3.one * (r - 0.0016f)); } s.Ball(gold, p[6], Vector3.one * 0.016f); s.Ball(gold, new Vector3(q * 0.168f, 0.172f, 0), Vector3.one * 0.017f);
+        }
+        Rod(dark, new Vector3(-0.168f, 0.172f, 0), new Vector3(0.168f, 0.172f, 0), 0.0125f, 0.0125f, 9); Rod(dark, new Vector3(-0.072f, -0.183f, 0.05f), new Vector3(0.072f, -0.183f, 0.05f), 0.006f, 0.006f, 6);
+        for (int i = 0; i < 8; i++) { float x = -0.084f + i * 0.024f; Rod(0xf2ead2, new Vector3(x * 0.8f, -0.183f, 0.055f), new Vector3(x, 0.172f, 0.014f), 0.0016f, 0.0016f, 4); s.Ball(gold, new Vector3(x, 0.172f, 0.014f), Vector3.one * 0.0065f, default, 0f, 6, 5); } return s;
+    });
     public static Mesh ArrowMesh() => Keep("Arrow", () => new Shape().Rod(0xc8a878, new Vector3(0, 0, 0.39f), 0.006f, 0.006f, 0.78f, new Vector3(90, 0, 0), 5).Rod(0xb8c0c8, new Vector3(0, 0, 0.80f), 0.014f, 0f, 0.05f, new Vector3(90, 0, 0), 5).Box(0xe8e0d0, new Vector3(0, 0.02f, 0.08f), new Vector3(0.003f, 0.05f, 0.12f)).Box(0xc83a2c, new Vector3(0, 0, 0.08f), new Vector3(0.05f, 0.003f, 0.12f)));
     public static Mesh SticksMesh() => Keep("Sticks", () => new Shape().Rod(0x6e553a, new Vector3(0, 0.05f, 0), 0.045f, 0.03f, 0.9f, new Vector3(90, 17, 0), 5).Rod(0x7c6244, new Vector3(0.1f, 0.06f, 0.05f), 0.04f, 0.025f, 0.8f, new Vector3(90, -29, 0), 5).Rod(0x5c462e, new Vector3(-0.1f, 0.09f, 0), 0.035f, 0.02f, 0.7f, new Vector3(90, 68, 0), 5));
     public static Mesh TrackMesh() => Keep("Track", () => new Shape().Ball(0x2c1e10, new Vector3(-0.09f, 0, 0), new Vector3(0.045f, 0.008f, 0.075f)).Ball(0x2c1e10, new Vector3(0.09f, 0, 0.3f), new Vector3(0.045f, 0.008f, 0.075f)));

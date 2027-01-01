@@ -4,7 +4,8 @@ using GUI = LuminarUi;   // (words that can be read, and menus a gamepad can use
 // The bard by each inn's hearth (the browser's innlife.js requests): ask for one of the old hymns and he plays it twice
 // through on the band's voices (LuminarSynth), and the words come up at the bottom of the screen as the verse goes, the
 // first verse the first time and the second the second. Heard from his corner (it fades as you walk away), and stopped if
-// you ask him for something else. The tunes and words are all public domain.
+// you ask him for something else. The tunes and words are all public domain. He can be taught the knight's own songs too (LuminarSongbook): asked for one he plays it on
+// his strings and sways to it, and goes on through all he's been taught, with a rest between, for as long as the knight's in the room.
 public sealed class LuminarBard : MonoBehaviour
 {
     public string who = "The bard";
@@ -21,24 +22,39 @@ public sealed class LuminarBard : MonoBehaviour
 
     public void Talk(LuminarInteractor actor)
     {
-        var songs = LuminarMusic.Songs;
-        if (songs.Length == 0) { actor.Say(who, new[] { "My strings are slack tonight, friend." }); return; }
-        var opts = new System.Collections.Generic.List<string>();
-        for (int i = 0; i < songs.Length && i < 3; i++) opts.Add(songs[i].name);
-        opts.Add(src.isPlaying ? "That's enough for now" : "Nothing just now");
-        actor.Say(who, new[] { src.isPlaying ? "Another? Name it." : "A song, knight? The old hymns are the ones this room loves best. Name one and we'll all sing." }, () =>
-            actor.Ask("Ask the bard for", opts.ToArray(), pick =>
-            {
-                if (pick >= songs.Length || pick >= 3) { if (src.isPlaying) { src.Stop(); startedAt = -1f; } return; }
-                LuminarJournal.Toast($"The bard tunes his strings: \"{songs[pick].name}\"...");
-                LuminarMusic.Get(pick, Play);
-            }));
+        if (LuminarMusic.Songs.Length == 0 && LuminarSongs.All.Count == 0) { actor.Say(who, new[] { "My strings are slack tonight, friend." }); return; }
+        LuminarSongbook.AskBard(this, actor);
     }
+    public bool Busy => src.isPlaying || mine != null;
+    public void Enough() { src.Stop(); startedAt = -1f; asked = -1; Quiet(); if (playing == this) playing = null; }
+    int asked = -1; public void Hymn(int i)
+    {
+        if (i < 0 || i >= LuminarMusic.Songs.Length) return; Enough(); asked = i; LuminarJournal.Toast($"The bard tunes his strings: \"{LuminarMusic.Songs[i].name}\"..."); LuminarMusic.Get(i, t => { if (this != null && asked == i) { asked = -1; Play(t); } });
+    }
+
+    // ---------- the knight's own songs ----------
+    LuminarSongPlayer strings; string mine; float rest = -1f; Transform man; Quaternion stood; Vector3 stoodAt;
+    void Quiet() { mine = null; rest = -1f; if (strings != null) strings.Hush(); Still(); }
+    public void Mine(string id)
+    {
+        var s = LuminarSongs.Get(id); if (s == null) return; if (playing != null && playing != this) playing.Enough(); Enough(); playing = this; LuminarJournal.Toast($"The bard plays \"{s.title}\"."); Next(s);
+    }
+    void Next(LuminarSongs.Song s) { if (strings == null) strings = LuminarSongPlayer.On(gameObject, true); mine = s.id; rest = -1f; turns = 0; strings.Play(s, true); }
+    public void Forgot(string id) { if (mine == id) Enough(); }
+    int turns, lastStep = -1;
+    void Own()
+    {
+        if (mine == null) return; var k = LuminarKnight.Main; if (k == null || (k.transform.position - transform.position).sqrMagnitude > 22f * 22f) { Enough(); return; }   // he's left the room
+        if (rest >= 0f) { if ((rest -= Time.deltaTime) < 0f) { var all = LuminarSongs.Knows(transform.position); if (all.Count == 0) { Enough(); return; } int at = all.FindIndex(s => s.id == mine); Next(all[(at + 1) % all.Count]); } return; }
+        if (strings.Now < lastStep && strings.Now >= 0 && ++turns >= 4) { strings.Loop = false; } lastStep = strings.Now; if (!strings.Playing) { rest = 5.2f; lastStep = -1; Still(); return; }   // (a song is short: he goes round it four or five times)
+        if (folk != null) folk.Talk(1f); if (man == null) { man = folk != null ? folk.transform : transform.parent; if (man == null) return; stood = man.localRotation; stoodAt = man.localPosition; } float beat = Mathf.PI * Time.time / Mathf.Max(0.2f, strings.Swing); man.localRotation = stood * Quaternion.Euler(0f, 0f, 2.6f * Mathf.Sin(beat)); man.localPosition = stoodAt + Vector3.up * (0.015f * Mathf.Abs(Mathf.Sin(beat)));
+    }
+    void Still() { if (man != null) { man.localRotation = stood; man.localPosition = stoodAt; man = null; } }
 
     void Play(LuminarMusic.Tune t)
     {
         if (this == null) return;
-        if (playing != null && playing != this && playing.src != null) playing.src.Stop();
+        if (playing != null && playing != this) playing.Enough(); Quiet();
         playing = this; now = t;
         src.clip = t.clip; src.Play(); startedAt = Time.time;
         LuminarStory.SetFlag("bard:heard:" + t.song.name);
@@ -46,7 +62,7 @@ public sealed class LuminarBard : MonoBehaviour
 
     void Update()
     {
-        if (startedAt >= 0f && !src.isPlaying) startedAt = -1f;
+        Own(); if (startedAt >= 0f && !src.isPlaying) startedAt = -1f;
         if (startedAt >= 0f && folk != null) folk.Talk(1f);   // he plays (and the room keeps time)
     }
 

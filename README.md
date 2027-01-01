@@ -1600,7 +1600,7 @@ Zak's call: the browser's war table (Vanquish, a friend's game) becomes a Lumenf
 - **Winning:** there's no gold here. Beating each one goes in the journal (`war:beat:0..1`), and beating the Warden is worth 80 XP.
 - **Rebuild:** menu 6.
 
-## Music: the bard's hymns and your father's lyre (`LuminarSynth`, `LuminarMusic`, `LuminarBard`, `LuminarLyre`)
+## Music: the bard's hymns and your father's lyre (`LuminarSynth`, `LuminarMusic`, `LuminarBard`, `LuminarLyre`, `LuminarSongbook`)
 
 The first sound in the Unity game. It's all made in code with nothing recorded, the browser's minstrels.js and lyre.js voices rendered ahead into clips.
 
@@ -1619,12 +1619,16 @@ The first sound in the Unity game. It's all made in code with nothing recorded, 
   - **Key:** **Q / E** (LB / RB) move the key down or up.
   - **Put it away:** L, Esc or Start.
   - It's only for rest; nothing it does wins a fight.
+  - **In his arms:** he holds it in his left arm with his weapon put by, and his right hand sweeps the strings or goes to the one that's plucked (`LuminarLyre.Hold`, `LuminarHuntArt.LyreMesh`).
+- **Your songs** (`LuminarSongs`, `LuminarSongPlayer`, `LuminarSongbook`; the browser's lyrebook.js):
+  - **Open it:** Tab (Select) with the lyre out. Write, change, play, copy, star, share or delete.
+  - **Writing:** sixteen steps, one of four chords to a step and any of the eight strings; key, speed and mood. A sets a square and sounds it, X (Space) plays and stops, B (Esc) steps back. Every page works from the pad alone, the naming page too.
+  - **Kept** in `lyre-songs.json` beside the saves, not in them. Sharing copies the song and writes `Songs/<title>.lyre.json`, which is the browser's own form; "Bring in a song" reads what's been copied and that folder.
+  - **Timing** is on the sound's own clock (`PlayScheduled`), and matches the browser's note for note.
+- **Teaching the bard:** ask an inn's bard. He learns what you teach him (each bard his own songs), plays them with a rest between while you're in the room, and can be told to forget one.
 - **Not yet:**
-  - The songwriter and songbook.
-  - Teaching the bard your own song, and the room swaying.
+  - The room swaying to your song (the bard does); visitors drawn to the campfire by the lyre.
   - The throne hall's minstrels.
-  - A lyre in the knight's hands, and his playing pose.
-  - Any other sound (footsteps, swords, the world).
 - **Rebuild:** menu 6 puts the bards in the inns and Tobias's gift in place.
 
 ## Eldan's trials and the other companions (`LuminarEldan`, `LuminarFishing`)
@@ -1713,7 +1717,7 @@ Checked against both on Dec 24, 2026. The world, the ten towns, every dungeon, n
 - **Gear and the economy:** the town armour sets and skill-tree sets, the tonics, the stylist, and Reuben the wandering merchant. (Shops, forges, inns and gear slots are in; see above.)
 - **Companions:** the Unicorn, naming it, its ribbons, and the pet tournament. (The companion, its fights, command, tree and riding are in; see above.)
 - **Pastimes and mini-games:**
-  - the lyre's songwriter and songbook (the lyre and the bard's hymns are in); snares (the campfire, the hunt and cooking are in);
+  - snares (the campfire, the hunt and cooking are in);
   - Stormgate's Lumenfyre pavilion and the Lumenfyre Cup (the game is at every inn and Ironhold's war table now);
 - **The Tower School:** Mario's lessons (Greek, Church History) and the Spear of Phineas; the full Bible reader, the library and codex.
 - **The after-game:**

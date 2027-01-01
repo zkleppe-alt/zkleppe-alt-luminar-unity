@@ -31,7 +31,7 @@ public sealed class LuminarMenu : MonoBehaviour
     void Update()
     {
         var kb = Keyboard.current; var pad = Gamepad.current;
-        if (LuminarIntro.IsOpen || LuminarShop.IsOpen || LuminarCampfire.IsOpen || LuminarInnGames.IsOpen || LuminarLyre.IsOut || LuminarJoust.Running || LuminarDuel.Running || LuminarMelee.Running || LuminarTourney.Running || LuminarHomestead.Busy || LuminarRace.Running || LuminarSurf.Running) return;   // a shop, an inn game or the lyre has the keys
+        if (LuminarIntro.IsOpen || LuminarShop.IsOpen || LuminarCampfire.IsOpen || LuminarInnGames.IsOpen || LuminarLyre.IsOut || LuminarSongbook.IsOpen || LuminarJoust.Running || LuminarDuel.Running || LuminarMelee.Running || LuminarTourney.Running || LuminarHomestead.Busy || LuminarRace.Running || LuminarSurf.Running) return;   // a shop, an inn game or the lyre has the keys
         bool toggle = (kb != null && kb.iKey.wasPressedThisFrame) || (pad != null && pad.startButton.wasPressedThisFrame) || (open && kb != null && kb.escapeKey.wasPressedThisFrame);
         if (toggle) { if (open) Close(); else Open(); }
         if (!open) return;
