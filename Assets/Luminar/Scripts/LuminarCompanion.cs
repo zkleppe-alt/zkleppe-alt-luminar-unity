@@ -56,7 +56,7 @@ public sealed class LuminarCompanion : MonoBehaviour
 
     LuminarKnight knight; LuminarSteed steed; LuminarCompanionBody bodyNow; string builtKey; int builtForm = -1; bool builtBarded;
     float sceneSince, cd, wall, tick, dart, nextGrow; bool choosing, putOff; float stickAt; int openedAt; int pick; bool said;
-    Vector3 dartTo; CursorLockMode cursorBefore;
+    bool aboard; Vector3 dartTo; CursorLockMode cursorBefore;
 
     void OnEnable() => SceneManager.sceneLoaded += Loaded;
     void OnDisable() => SceneManager.sceneLoaded -= Loaded;
@@ -117,6 +117,8 @@ public sealed class LuminarCompanion : MonoBehaviour
         if (steed == null || builtKey != line.key || builtForm != FormNow || builtBarded != LuminarCompanionBody.Barded(FormNow)) { if (!(steed != null && steed.Rider != null)) Rebuild(); }
         if (steed == null) return;
 
+        // aboard the ship each has a place of its own (LuminarShip); when he steps off, it's at his heels again
+        if (LuminarShip.Aboard != null && steed.Rider == null) { aboard = true; LuminarShip.Aboard.Mate(steed, line.key); return; } if (aboard) { aboard = false; builtKey = null; return; }
         // at your heels (a bird at your shoulder); if you've gone through a door, a fall or too far, it finds you again
         if (steed.Rider == null)
         {

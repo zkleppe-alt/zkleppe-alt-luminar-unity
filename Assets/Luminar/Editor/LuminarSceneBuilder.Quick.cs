@@ -19,6 +19,8 @@ public static partial class LuminarSceneBuilder
     // everything of Hearthvale's, one after another: the chapel's sanctum and the Ossuary are scenes of their own, and 6 and 6b build neither (Zak: "I probably have to load other things first?")
     [MenuItem("Luminar/6a. Build ALL of Hearthvale (sanctum, Ossuary, village)", priority = 6)]
     static void AllOfHearthvale() { BuildHearthvaleSanctum(); BuildCatacombs(); Quick("Hearthvale"); }
+    [MenuItem("Luminar/6c. Build ALL of Saltmere (surf, town, ship and southern sea)", priority = 6)]
+    static void AllOfSaltmere() { BuildSurfBreaks(); Quick("Saltmere"); }
     [MenuItem(QuickMenu + "Hearthvale", priority = 6)] static void QuickHearthvale() => Quick("Hearthvale");
     [MenuItem(QuickMenu + "Ironhold", priority = 6)] static void QuickIronhold() => Quick("Ironhold");
     [MenuItem(QuickMenu + "Saltmere", priority = 6)] static void QuickSaltmere() => Quick("Saltmere");

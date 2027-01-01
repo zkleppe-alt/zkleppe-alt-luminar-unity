@@ -29,6 +29,8 @@ public sealed class LuminarOrbit : MonoBehaviour
     float yaw, pitch, actualDistance;
     public void Face(float degrees) { yaw = degrees; owed = lastMove = Vector2.zero; }   // he has been set down somewhere: look the way he does
 
+    public void Drift(float toYaw, float k, float toPitch, float k2) { yaw += Mathf.DeltaAngle(yaw, toYaw) * k; pitch = Mathf.Lerp(pitch, toPitch, k2); }   // (at the ship's wheel) the view comes round behind by itself
+
     // the mouse's (or a laptop's touch pad's) movement comes in lumps, a lot in one frame and none in the next: it's let out evenly over a few hundredths of a second, all of it, so
     // the view turns smoothly. A sudden leap as the pointer is caught or put back in the middle of the window isn't his hand, and is left out
     Vector2 owed, lastMove; int caught; float still;

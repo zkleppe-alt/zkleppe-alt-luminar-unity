@@ -31,7 +31,7 @@ public static partial class LuminarSceneBuilder
         var groups = new Dictionary<(Material, int, int, int, int, bool), List<(CombineInstance ci, int points)>>(); var gone = new List<MeshRenderer>(); int left = 0;
         foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
         {
-            var f = r.GetComponent<MeshFilter>(); if (f == null || f.sharedMesh == null || !r.enabled || !f.sharedMesh.isReadable || r.transform.localToWorldMatrix.determinant <= 0f || r.GetComponentInParent<LODGroup>() != null) { left++; continue; }
+            var f = r.GetComponent<MeshFilter>(); if (f == null || f.sharedMesh == null || !r.enabled || !f.sharedMesh.isReadable || r.transform.localToWorldMatrix.determinant <= 0f || r.GetComponentInParent<LODGroup>() != null || r.GetComponentInParent<LuminarSea>() != null) { left++; continue; }
             bool mine = false; for (var t = r.transform; t != null && !mine; t = t.parent) mine = held.Contains(t); if (mine) { left++; continue; } var mats = r.sharedMaterials; if (mats.Length == 0 || mats.Any(m => m == null || m.renderQueue >= 3000)) { left++; continue; }   // clear things are drawn back to front, one by one
             // ('Inside': what stands in a house. It needn't be drawn until he is by the house, and casts no shadow)
             Bounds b = r.bounds; float size = Mathf.Max(b.size.x, Mathf.Max(b.size.y, b.size.z)); int kind = r.name.StartsWith("Inside ", StringComparison.Ordinal) ? 3 : size < 1.6f || r.name.StartsWith("Wild ", StringComparison.Ordinal) ? 0 : size < 5.5f ? 1 : 2; float cell = kind == 0 ? 32f : kind == 1 ? 48f : kind == 3 ? 16f : 80f; int x = Mathf.FloorToInt(b.center.x / cell), z = Mathf.FloorToInt(b.center.z / cell);

@@ -55,6 +55,7 @@ public sealed class LuminarRig : MonoBehaviour
         Vector3 p = transform.position;
         Vector3 v = (p - lastPos) / dt; lastPos = p;
         if (v.sqrMagnitude > 400f) v = Vector3.zero;                // a teleport, not a run
+        if (carried) v = vel = Vector3.zero;                        // borne along: the ground goes, not his feet
         vel = Vector3.Lerp(vel, v, 1f - Mathf.Exp(-12f * dt));
         Vector3 flat = new Vector3(vel.x, 0, vel.z);
         float speed = flat.magnitude;
@@ -101,6 +102,7 @@ public sealed class LuminarRig : MonoBehaviour
         if (rest == null || (transform.position - benchAt).sqrMagnitude > 1e-4f) { rest = new LuminarRest(this, seatHeight, sway); benchAt = transform.position; }
     }
     Vector3 benchAt;
+    [System.NonSerialized] public bool carried;   // standing on something that moves (the ship: LuminarShip)
     public System.Action after;          // called once the body has settled this frame (the joust's shield and lance: LuminarJoust)
     public bool grips;                   // a rider with a shield and a lance: his fists stay closed (LuminarBody)
     public float rideLean, flail;        // the joust: leaning into the charge (or rocked back by a blow), degrees; and how wildly he throws his limbs as he falls

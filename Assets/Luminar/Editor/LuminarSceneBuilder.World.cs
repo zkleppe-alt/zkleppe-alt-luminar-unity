@@ -33,7 +33,7 @@ public static partial class LuminarSceneBuilder
     [Serializable] class WorldLake { public string name; public float x, z, rx, rz, level; }
 
     [MenuItem("Luminar/6. Build World Terrain (2x plan)", priority = 6)]
-    public static void BuildWorld() { quickVillage = null; RaiseWorld(); }
+    public static void BuildWorld() { if (!File.Exists($"{Root}/Scenes/{SurfScene}.unity")) BuildSurfBreaks(); quickVillage = null; RaiseWorld(); }   // (the surfers' beaches lead to a scene of its own: made the first time, if it isn't there)
 
     static void RaiseWorld()
     {
@@ -116,6 +116,7 @@ public static partial class LuminarSceneBuilder
             worldNow = meta;
             BuildVillages(terrain, wallLayer, clock, usePoints);
             Roads(meta, terrain, usePoints);   // from town to town, with signposts (Roads.cs)
+            if (quickVillage == null || quickVillage == "Saltmere") SouthSea(meta, terrain, wallLayer, usePoints);   // the swell, the isles and your ship (SouthSea.cs)
             {   // the demons the villages and the forest put about (its caves, its fog): they know the knight
                 var claws = Object.FindObjectsByType<LuminarClaw>(FindObjectsSortMode.None);
                 foreach (LuminarClaw c in claws) { c.player = knight; c.walls = 1 << wallLayer; }

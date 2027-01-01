@@ -1,0 +1,1194 @@
+{
+"parts": [
+{
+"name": "ship part 0",
+"isle": "",
+"n": 672,
+"k": 3498,
+"at": 0,
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"tex": "planks.jpg",
+"gain": [
+1.75,
+1.75,
+1.9
+]
+},
+{
+"name": "ship part 1",
+"isle": "",
+"n": 34,
+"k": 96,
+"at": 31464,
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"tex": "bridgeplank.jpg",
+"gain": [
+1.0,
+0.95,
+0.88
+]
+},
+{
+"name": "ship part 2",
+"isle": "",
+"n": 34,
+"k": 96,
+"at": 32732,
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"tex": "bridgeplank.jpg",
+"gain": [
+1.0,
+0.95,
+0.88
+]
+},
+{
+"name": "ship part 3",
+"isle": "",
+"n": 5268,
+"k": 9690,
+"at": 34000,
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"tex": "",
+"gain": [
+1.0,
+1.0,
+1.0
+]
+},
+{
+"name": "ship wheel",
+"isle": "",
+"n": 604,
+"k": 1692,
+"at": 209728,
+"pos": [
+0.0,
+2.41,
+-3.22
+],
+"tex": "",
+"gain": [
+1.0,
+1.0,
+1.0
+]
+},
+{
+"name": "ship lamp",
+"isle": "",
+"n": 40,
+"k": 72,
+"at": 232200,
+"pos": [
+0.0,
+3.5018,
+-6.22
+],
+"tex": "",
+"gain": [
+1.0,
+0.851,
+0.5412
+]
+},
+{
+"name": "ship part 4",
+"isle": "",
+"n": 67,
+"k": 126,
+"at": 233528,
+"pos": [
+0.0,
+3.5018,
+-6.22
+],
+"tex": "",
+"gain": [
+1.0,
+1.0,
+1.0
+]
+},
+{
+"name": "ship boom 0",
+"isle": "",
+"n": 92,
+"k": 168,
+"at": 235774,
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"tex": "",
+"gain": [
+1.0,
+1.0,
+1.0
+]
+},
+{
+"name": "ship part 5",
+"isle": "",
+"n": 150,
+"k": 468,
+"at": 238838,
+"pos": [
+0.52,
+1.3,
+2.7
+],
+"tex": "",
+"gain": [
+1.0,
+1.0,
+1.0
+]
+},
+{
+"name": "ship part 6",
+"isle": "",
+"n": 120,
+"k": 180,
+"at": 244610,
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"tex": "",
+"gain": [
+1.0,
+1.0,
+1.0
+]
+},
+{
+"name": "ship part 7",
+"isle": "",
+"n": 161,
+"k": 792,
+"at": 248450,
+"pos": [
+1.0,
+1.1,
+-0.9
+],
+"tex": "",
+"gain": [
+0.8471,
+0.7373,
+0.5176
+]
+},
+{
+"name": "ship part 8",
+"isle": "",
+"n": 161,
+"k": 792,
+"at": 255804,
+"pos": [
+1.0,
+1.158,
+-0.9
+],
+"tex": "",
+"gain": [
+0.8471,
+0.7373,
+0.5176
+]
+},
+{
+"name": "ship part 9",
+"isle": "",
+"n": 161,
+"k": 792,
+"at": 263158,
+"pos": [
+1.0,
+1.216,
+-0.9
+],
+"tex": "",
+"gain": [
+0.8471,
+0.7373,
+0.5176
+]
+},
+{
+"name": "ship part 10",
+"isle": "",
+"n": 161,
+"k": 792,
+"at": 270512,
+"pos": [
+1.0,
+1.274,
+-0.9
+],
+"tex": "",
+"gain": [
+0.8471,
+0.7373,
+0.5176
+]
+},
+{
+"name": "ship part 11",
+"isle": "",
+"n": 161,
+"k": 792,
+"at": 277866,
+"pos": [
+1.0,
+1.332,
+-0.9
+],
+"tex": "",
+"gain": [
+0.8471,
+0.7373,
+0.5176
+]
+},
+{
+"name": "ship part 12",
+"isle": "",
+"n": 161,
+"k": 792,
+"at": 285220,
+"pos": [
+1.0,
+1.39,
+-0.9
+],
+"tex": "",
+"gain": [
+0.8471,
+0.7373,
+0.5176
+]
+},
+{
+"name": "ship part 13",
+"isle": "",
+"n": 161,
+"k": 792,
+"at": 292574,
+"pos": [
+1.0,
+1.448,
+-0.9
+],
+"tex": "",
+"gain": [
+0.8471,
+0.7373,
+0.5176
+]
+},
+{
+"name": "isle gullrocks ground 6",
+"isle": "gullrocks",
+"n": 1039,
+"k": 5364,
+"at": 299928,
+"pos": [
+690.0,
+0.0,
+-330.0
+],
+"tex": "",
+"gain": [
+0.8235,
+0.8235,
+0.8078
+]
+},
+{
+"name": "isle elim ground 8",
+"isle": "elim",
+"n": 9781,
+"k": 57456,
+"at": 348398,
+"pos": [
+130.0,
+0.0,
+-760.0
+],
+"tex": "",
+"gain": [
+0.8235,
+0.8235,
+0.8078
+]
+},
+{
+"name": "isle elim things 9",
+"isle": "elim",
+"n": 16920,
+"k": 35856,
+"at": 832528,
+"pos": [
+130.0,
+0.0,
+-760.0
+],
+"tex": "",
+"gain": [
+1.0,
+1.0,
+1.0
+]
+},
+{
+"name": "isle elim leaves 10",
+"isle": "elim",
+"n": 39060,
+"k": 103320,
+"at": 1415872,
+"pos": [
+130.0,
+0.0,
+-760.0
+],
+"tex": "",
+"gain": [
+1.0,
+1.0,
+1.0
+]
+},
+{
+"name": "isle lantern ground 12",
+"isle": "lantern",
+"n": 4013,
+"k": 23292,
+"at": 2844712,
+"pos": [
+1370.0,
+0.0,
+-600.0
+],
+"tex": "",
+"gain": [
+0.8235,
+0.8235,
+0.8078
+]
+},
+{
+"name": "isle lantern things 13",
+"isle": "lantern",
+"n": 3963,
+"k": 10800,
+"at": 3042218,
+"pos": [
+1370.0,
+0.0,
+-600.0
+],
+"tex": "",
+"gain": [
+1.0,
+1.0,
+1.0
+]
+},
+{
+"name": "isle teeth ground 15",
+"isle": "teeth",
+"n": 4015,
+"k": 20622,
+"at": 3188456,
+"pos": [
+2230.0,
+0.0,
+-470.0
+],
+"tex": "",
+"gain": [
+0.8235,
+0.8235,
+0.8078
+]
+},
+{
+"name": "isle teeth things 16",
+"isle": "teeth",
+"n": 878,
+"k": 3156,
+"at": 3375334,
+"pos": [
+2230.0,
+0.0,
+-470.0
+],
+"tex": "",
+"gain": [
+1.0,
+1.0,
+1.0
+]
+},
+{
+"name": "isle whaleback ground 18",
+"isle": "whaleback",
+"n": 7045,
+"k": 41244,
+"at": 3410786,
+"pos": [
+880.0,
+0.0,
+-1290.0
+],
+"tex": "",
+"gain": [
+0.8235,
+0.8235,
+0.8078
+]
+},
+{
+"name": "isle whaleback things 19",
+"isle": "whaleback",
+"n": 7656,
+"k": 25236,
+"at": 3758932,
+"pos": [
+880.0,
+0.0,
+-1290.0
+],
+"tex": "",
+"gain": [
+1.0,
+1.0,
+1.0
+]
+},
+{
+"name": "isle ember ground 21",
+"isle": "ember",
+"n": 14972,
+"k": 88218,
+"at": 4058932,
+"pos": [
+1900.0,
+0.0,
+-1290.0
+],
+"tex": "",
+"gain": [
+0.8235,
+0.8235,
+0.8078
+]
+},
+{
+"name": "isle ember things 22",
+"isle": "ember",
+"n": 9288,
+"k": 22464,
+"at": 4801076,
+"pos": [
+1900.0,
+0.0,
+-1290.0
+],
+"tex": "",
+"gain": [
+1.0,
+1.0,
+1.0
+]
+},
+{
+"name": "isle ember leaves 23",
+"isle": "ember",
+"n": 12834,
+"k": 33948,
+"at": 5132420,
+"pos": [
+1900.0,
+0.0,
+-1290.0
+],
+"tex": "",
+"gain": [
+1.0,
+1.0,
+1.0
+]
+},
+{
+"name": "isle hermit ground 25",
+"isle": "hermit",
+"n": 4861,
+"k": 28290,
+"at": 5601896,
+"pos": [
+300.0,
+0.0,
+-1660.0
+],
+"tex": "",
+"gain": [
+0.8235,
+0.8235,
+0.8078
+]
+},
+{
+"name": "isle hermit things 26",
+"isle": "hermit",
+"n": 6412,
+"k": 22716,
+"at": 5841442,
+"pos": [
+300.0,
+0.0,
+-1660.0
+],
+"tex": "",
+"gain": [
+1.0,
+1.0,
+1.0
+]
+},
+{
+"name": "isle outer ground 29",
+"isle": "outer",
+"n": 9974,
+"k": 58650,
+"at": 6099018,
+"pos": [
+1130.0,
+0.0,
+-2110.0
+],
+"tex": "",
+"gain": [
+0.8235,
+0.8235,
+0.8078
+]
+},
+{
+"name": "isle outer things 30",
+"isle": "outer",
+"n": 2944,
+"k": 10752,
+"at": 6592942,
+"pos": [
+1130.0,
+0.0,
+-2110.0
+],
+"tex": "",
+"gain": [
+1.0,
+1.0,
+1.0
+]
+},
+{
+"name": "isle outer leaves 31",
+"isle": "outer",
+"n": 9486,
+"k": 25092,
+"at": 6712494,
+"pos": [
+1130.0,
+0.0,
+-2110.0
+],
+"tex": "",
+"gain": [
+1.0,
+1.0,
+1.0
+]
+},
+{
+"name": "isle haven ground 33",
+"isle": "haven",
+"n": 7876,
+"k": 46020,
+"at": 7059498,
+"pos": [
+2160.0,
+0.0,
+-2130.0
+],
+"tex": "",
+"gain": [
+0.8235,
+0.8235,
+0.8078
+]
+},
+{
+"name": "isle haven things 34",
+"isle": "haven",
+"n": 14488,
+"k": 39732,
+"at": 7448354,
+"pos": [
+2160.0,
+0.0,
+-2130.0
+],
+"tex": "",
+"gain": [
+1.0,
+1.0,
+1.0
+]
+},
+{
+"name": "isle haven leaves 35",
+"isle": "haven",
+"n": 18414,
+"k": 48708,
+"at": 7983970,
+"pos": [
+2160.0,
+0.0,
+-2130.0
+],
+"tex": "",
+"gain": [
+1.0,
+1.0,
+1.0
+]
+}
+],
+"ship": {
+"stats": {
+"speed": 14,
+"accel": 10,
+"handling": 0,
+"close": 0.12,
+"steady": 1,
+"hold": 1,
+"top": 10.575000000000001,
+"pick": 1.25,
+"turn": 0.3
+},
+"masts": [
+0.9,
+9.4
+],
+"sails": [
+{
+"at": [
+0,
+0,
+0.9
+],
+"c": [
+0,
+7.350000000000001,
+-0.16,
+0,
+9.82,
+-2.64,
+0,
+4.18,
+-4.4,
+0,
+4.1,
+-0.16
+],
+"b": 0.85,
+"gaff": 1
+},
+{
+"at": [
+0,
+0,
+0
+],
+"c": [
+0,
+8.700000000000001,
+1.25,
+0,
+8.65,
+1.3,
+0,
+2.95,
+7.8,
+0,
+3.1,
+1.65
+],
+"b": 0.7,
+"gaff": 0
+}
+],
+"props": [
+{
+"k": "mast",
+"x": 0,
+"z": 0.9,
+"r": 0.21,
+"hx": 0,
+"hz": 0,
+"y": 0
+},
+{
+"k": "wheel",
+"x": 0,
+"z": -3.1,
+"r": 0,
+"hx": 0.42,
+"hz": 0.24,
+"y": 0
+},
+{
+"k": "sit",
+"x": -1.05,
+"z": -1.35,
+"r": 0.27,
+"hx": 0,
+"hz": 0,
+"y": 0.7
+},
+{
+"k": "sit",
+"x": -1.05,
+"z": -0.75,
+"r": 0.27,
+"hx": 0,
+"hz": 0,
+"y": 0.7
+},
+{
+"k": "sit",
+"x": 1.05,
+"z": 3.1,
+"r": 0.27,
+"hx": 0,
+"hz": 0,
+"y": 0.7
+},
+{
+"k": "sit",
+"x": 1,
+"z": 1.9,
+"r": 0,
+"hx": 0.48,
+"hz": 0.28,
+"y": 0.485
+},
+{
+"k": "coil",
+"x": 1,
+"z": -0.9,
+"r": 0.36,
+"hx": 0,
+"hz": 0,
+"y": 0
+},
+{
+"k": "hatch",
+"x": 0,
+"z": 2.7,
+"r": 0,
+"hx": 0.58,
+"hz": 0.6,
+"y": 0
+},
+{
+"k": "lamp",
+"x": 0,
+"z": -5.75,
+"r": 0.2,
+"hx": 0,
+"hz": 0,
+"y": 0
+}
+],
+"deck": 1.05,
+"step": -2.24,
+"half": [
+1.1664,
+1.2413619835334746,
+1.2963348295514725,
+1.3447842181260412,
+1.3886019369651261,
+1.4284461370177812,
+1.4645660860196141,
+1.4970353989535776,
+1.5258438385548045,
+1.5509408536806057,
+1.5722589365939983,
+1.5897272865108754,
+1.6032802957135817,
+1.6128630099330086,
+1.6184346643708578,
+1.6197854683154262,
+1.6013036567862426,
+1.5529276329731925,
+1.4743740831180128,
+1.3649844697919438,
+1.223323854475332,
+1.0462550568260647,
+0.8264274350664066,
+0.5427251195633421,
+1.4369549252661935e-10
+],
+"sheer": [
+1.8817508764774695,
+1.810484361363737,
+1.7473559541216341,
+1.692271055943084,
+1.6451238189204447,
+1.6057938723558407,
+1.5741413171516578,
+1.5499984613048707,
+1.5331545343099975,
+1.523321485502024,
+1.5200140485482463,
+1.5236369178297862,
+1.537049499395827,
+1.5611228342816703,
+1.5963272810853724,
+1.6430001857735603,
+1.701407248284193,
+1.7717687652103469,
+1.8542734878774125,
+1.949086890127721,
+2.056356518486938,
+2.1762156628966123,
+2.3087859893139067,
+2.4541794946685616,
+2.6125000000000007
+],
+"lamp": [
+0,
+3.5017508764774696,
+-6.22
+],
+"flag": [
+0,
+9.9,
+0.9
+],
+"pier_haven": [
+2160,
+2035
+]
+},
+"isles": [
+{
+"id": "mistral",
+"name": "Mistral Isle",
+"x": 356,
+"z": 264,
+"r": 130,
+"real": true,
+"line": "Wind and gulls, and a chest under the bluff.",
+"verse": "",
+"where": "",
+"gold": 0,
+"part": "fig_dove",
+"chest": [
+376.2,
+29.86,
+238.54
+],
+"who": "",
+"man": []
+},
+{
+"id": "tabor",
+"name": "Mount Tabor",
+"x": 1012,
+"z": 219,
+"r": 205,
+"real": true,
+"line": "The great hill in the sea.",
+"verse": "",
+"where": "",
+"gold": 0,
+"part": "eng_galley",
+"chest": [
+931.67,
+10.83,
+108.64
+],
+"who": "",
+"man": []
+},
+{
+"id": "sunfall",
+"name": "Sunfall Atoll",
+"x": 1642,
+"z": 262,
+"r": 120,
+"real": true,
+"line": "A ring of sand with the sky in the middle.",
+"verse": "",
+"where": "",
+"gold": 200,
+"part": "",
+"chest": [
+1550.92,
+1.57,
+249.02
+],
+"who": "",
+"man": []
+},
+{
+"id": "gullrocks",
+"name": "Gull Rocks",
+"x": 690,
+"z": -330,
+"r": 60,
+"real": false,
+"line": "Nobody lives here but the gulls, and they'd like you to know it.",
+"verse": "",
+"where": "",
+"gold": 40,
+"part": "",
+"chest": [
+737.84,
+3.97,
+-327.49
+],
+"who": "",
+"man": []
+},
+{
+"id": "elim",
+"name": "Elim Cay",
+"x": 130,
+"z": -760,
+"r": 150,
+"real": false,
+"line": "Twelve springs, and threescore and ten palm trees.",
+"verse": "And they came to Elim, where were twelve wells of water, and threescore and ten palm trees: and they encamped there by the waters.",
+"where": "Exodus 15:27",
+"gold": 120,
+"part": "",
+"chest": [
+166.87,
+5.23,
+-753.17
+],
+"who": "",
+"man": []
+},
+{
+"id": "lantern",
+"name": "Lantern Rock",
+"x": 1370,
+"z": -600,
+"r": 62,
+"real": false,
+"line": "A light, a keeper, and a great deal of weather.",
+"verse": "Thy word is a lamp unto my feet, and a light unto my path.",
+"where": "Psalm 119:105",
+"gold": 0,
+"part": "",
+"chest": [],
+"who": "keeper",
+"man": [
+1376,
+17,
+-611
+]
+},
+{
+"id": "teeth",
+"name": "The Teeth",
+"x": 2230,
+"z": -470,
+"r": 190,
+"real": false,
+"line": "Rocks like a jaw, and a ship in it.",
+"verse": "For the ships were broken at Ezion-geber.",
+"where": "1 Kings 22:48",
+"gold": 0,
+"part": "hull_crimson",
+"chest": [
+2238.8,
+1.5,
+-461.5
+],
+"who": "",
+"man": []
+},
+{
+"id": "whaleback",
+"name": "The Whale's Back",
+"x": 880,
+"z": -1290,
+"r": 125,
+"real": false,
+"line": "A long green hump. Whales pass close by.",
+"verse": "There go the ships: there is that leviathan, whom thou hast made to play therein.",
+"where": "Psalm 104:26",
+"gold": 0,
+"part": "keel_blade",
+"chest": [
+853.78,
+16.79,
+-1273.0
+],
+"who": "",
+"man": []
+},
+{
+"id": "ember",
+"name": "Emberhead",
+"x": 1900,
+"z": -1290,
+"r": 215,
+"real": false,
+"line": "It smokes, and grumbles, and has done so as long as anyone remembers.",
+"verse": "He toucheth the hills, and they smoke.",
+"where": "Psalm 104:32",
+"gold": 0,
+"part": "fig_lion",
+"chest": [
+1948.03,
+13.77,
+-1137.12
+],
+"who": "",
+"man": []
+},
+{
+"id": "hermit",
+"name": "The Hermit's Stone",
+"x": 300,
+"z": -1660,
+"r": 70,
+"real": false,
+"line": "One man, one bell, one garden.",
+"verse": "Be still, and know that I am God.",
+"where": "Psalm 46:10",
+"gold": 77,
+"part": "",
+"chest": [
+332.48,
+27.84,
+-1661.09
+],
+"who": "hermit",
+"man": [
+302,
+34.29,
+-1661
+]
+},
+{
+"id": "outer",
+"name": "The Outer Cay",
+"x": 1130,
+"z": -2110,
+"r": 95,
+"real": false,
+"line": "The last of the palms. The big swells break just south of here.",
+"verse": "",
+"where": "",
+"gold": 0,
+"part": "sail_storm",
+"chest": [
+1135.58,
+4.95,
+-2133.09
+],
+"who": "",
+"man": []
+},
+{
+"id": "haven",
+"name": "Zebulun's Haven",
+"x": 2160,
+"z": -2130,
+"r": 165,
+"real": false,
+"line": "A far-off harbour that buys fish and sells ship's parts.",
+"verse": "Zebulun shall dwell at the haven of the sea; and he shall be for an haven of ships.",
+"where": "Genesis 49:13",
+"gold": 0,
+"part": "",
+"chest": [],
+"who": "zebulun",
+"man": [
+2163.4,
+3.9,
+-2040
+]
+}
+],
+"marks": [
+{
+"id": "coral",
+"name": "The Coral Gardens",
+"x": 590,
+"z": -1010,
+"r": 90,
+"kind": "dive"
+},
+{
+"id": "tarshish",
+"name": "The Broken Ship",
+"x": 2290,
+"z": -610,
+"r": 60,
+"kind": "dive"
+},
+{
+"id": "eddy",
+"name": "The Dark Eddy",
+"x": 2660,
+"z": -1690,
+"r": 70,
+"kind": "eddy"
+},
+{
+"id": "bank",
+"name": "The Outer Bank",
+"x": 1180,
+"z": -2370,
+"r": 110,
+"kind": "surf"
+},
+{
+"id": "elimpoint",
+"name": "Elim Point",
+"x": 20,
+"z": -890,
+"r": 60,
+"kind": "surf"
+}
+]
+}

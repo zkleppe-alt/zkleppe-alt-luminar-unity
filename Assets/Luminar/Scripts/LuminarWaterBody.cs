@@ -35,7 +35,7 @@ public sealed class LuminarWaterBody : MonoBehaviour
         Vector3 c = transform.position;
         switch (kind)
         {
-            case Kind.Sea: return true;
+            case Kind.Sea: if (LuminarSea.Main != null && LuminarSea.Main.enabled) s = LuminarSea.Main.Surface(p); return true;   // (it rises and falls: LuminarSea)
             case Kind.Lake:
             {
                 float dx = (p.x - c.x) / Mathf.Max(0.01f, rx), dz = (p.z - c.z) / Mathf.Max(0.01f, rz);

@@ -34,6 +34,7 @@ public sealed class LuminarSmoothness : MonoBehaviour
     public static float Reach => Current == null ? 1f : Levels[Now].reach;
     public static float View => Current == null || Levels[Now].view <= 0f ? 1e6f : Levels[Now].view;
     public static bool Light => Current != null && Now <= 1;   // go easy: on the cloth, too
+    static float atSea; public static float AtSea { get => atSea; set { if (atSea == value) return; atSea = value; if (Current != null) Current.Set(Now); } }   // aboard ship he sees further, whatever the level: there's little out there to draw, and the isles are far apart
     public static int Turn { get; private set; }   // goes up each time the level changes
 
     int ceiling = Ceiling, frames, good, patience = 15; float time, settle, fps; bool showAlways; LuminarSpeedReport report; float step0;
@@ -75,14 +76,14 @@ public sealed class LuminarSmoothness : MonoBehaviour
         if (sun != null) sun.shadows = full || Now == 3 ? sun0 : l.shadows <= 0f ? LightShadows.None : sun0 == LightShadows.None ? sun0 : LightShadows.Hard;
         if (cam != null) cam.GetUniversalAdditionalCameraData().renderPostProcessing = post0 && !light;
         if (!world) return;
-        if (cam != null) cam.farClipPlane = full ? far0 : Mathf.Min(far0, l.view); Haze();
+        if (cam != null) cam.farClipPlane = full ? far0 : Mathf.Min(atSea > 0f ? Mathf.Max(far0, atSea) : far0, Mathf.Max(l.view, atSea)); Haze();
         if (land != null) { land.treeDistance = l.trees; land.treeBillboardDistance = l.trees; land.heightmapPixelError = l.ground; land.basemapDistance = l.blend; land.shadowCastingMode = Now <= 2 ? ShadowCastingMode.Off : ShadowCastingMode.On; }
     }
     static readonly int treeLod = Shader.PropertyToID("_LuminarLod"), treeEnd = Shader.PropertyToID("_LuminarTrees"), hazeOf = Shader.PropertyToID("_LuminarHaze"), sunOf = Shader.PropertyToID("_LuminarSun");
     // the sky's horizon takes the haze's colour, whatever it is just now (Shaders/LuminarSky)
     void Sky() { Color c = QualitySettings.activeColorSpace == ColorSpace.Linear ? RenderSettings.fogColor.linear : RenderSettings.fogColor; Shader.SetGlobalVector(hazeOf, new Vector4(c.r, c.g, c.b, 1f)); Vector3 s = sun != null ? -sun.transform.forward : Vector3.up; Shader.SetGlobalVector(sunOf, new Vector4(s.x, s.y, s.z, sun != null ? 1f : 0f)); }
     // the haze closes just before the view ends, so nothing is seen to be cut off
-    void Haze() { if (!world || LuminarFogZone.Holding || LuminarKnight.Diving) return; float v = Levels[Now].view; bool full = v <= 0f; float a = full ? fogA0 : Mathf.Min(fogA0, v * 0.3f), b = full ? fogB0 : Mathf.Min(fogB0, v * 0.94f); if (Mathf.Abs(RenderSettings.fogEndDistance - b) > 0.5f) { RenderSettings.fogStartDistance = a; RenderSettings.fogEndDistance = b; } }
+    void Haze() { if (!world || LuminarFogZone.Holding || LuminarKnight.Diving) return; float v = Levels[Now].view; bool full = v <= 0f; if (!full && v < atSea) v = atSea; float a = full ? fogA0 : Mathf.Min(fogA0, v * 0.3f), b = full ? fogB0 : Mathf.Min(fogB0, v * 0.94f); if (Mathf.Abs(RenderSettings.fogEndDistance - b) > 0.5f) { RenderSettings.fogStartDistance = a; RenderSettings.fogEndDistance = b; } }
 
     // the renderer's extras (the soft shading in corners, SSAO, costs the most of them)
     static readonly System.Reflection.FieldInfo rendererList = typeof(UniversalRenderPipelineAsset).GetField("m_RendererDataList", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
