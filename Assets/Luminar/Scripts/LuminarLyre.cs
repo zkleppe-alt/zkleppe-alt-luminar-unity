@@ -46,7 +46,7 @@ public sealed class LuminarLyre : MonoBehaviour
         knight = LuminarKnight.Main;
         if (knight == null) { outNow = false; return; }
         var k = Keyboard.current; var g = Gamepad.current;
-        bool toggle = (k != null && k.lKey.wasPressedThisFrame) || (g != null && (outNow ? g.startButton.wasPressedThisFrame : g.dpad.right.wasPressedThisFrame));
+        bool toggle = (k != null && k.lKey.wasPressedThisFrame) || (g != null && (outNow ? g.startButton.wasPressedThisFrame : g.dpad.right.wasPressedThisFrame && !g.leftShoulder.isPressed));   // (with LB held it's the homestead's: build)
         if (!outNow)
         {
             if (!toggle || !LuminarStory.Flags.Contains("lyre")) return;
