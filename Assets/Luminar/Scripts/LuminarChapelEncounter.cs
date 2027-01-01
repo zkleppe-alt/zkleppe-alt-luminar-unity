@@ -285,7 +285,10 @@ public sealed partial class LuminarChapelEncounter : MonoBehaviour
     void CompleteBlessing()
     {
         if (stage != Stage.Trial) return;
-        stage = Stage.Cleansed;
+        stage = Stage.Cleansed; if (!PlayBlessing()) Blessed();   // (the scene of it: LuminarChapelEncounter.Blessing.cs)
+    }
+    void Blessed()
+    {
         EarnedSkillPoints += 2;
         player.Health.RestoreFull();
         Status = $"{townName} cleansed. Blessing received. Return to {townName} by the gate.";

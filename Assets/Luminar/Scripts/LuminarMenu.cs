@@ -31,7 +31,7 @@ public sealed class LuminarMenu : MonoBehaviour
     void Update()
     {
         var kb = Keyboard.current; var pad = Gamepad.current;
-        if (LuminarIntro.IsOpen || LuminarShop.IsOpen || LuminarCampfire.IsOpen || LuminarInnGames.IsOpen || LuminarLyre.IsOut || LuminarSongbook.IsOpen || LuminarShip.YardOpen || LuminarJoust.Running || LuminarDuel.Running || LuminarMelee.Running || LuminarTourney.Running || LuminarHomestead.Busy || LuminarRace.Running || LuminarSurf.Running) return;   // a shop, an inn game or the lyre has the keys
+        if (LuminarIntro.IsOpen || LuminarShop.IsOpen || LuminarCampfire.IsOpen || LuminarInnGames.IsOpen || LuminarLyre.IsOut || LuminarSongbook.IsOpen || LuminarBible.IsOpen || LuminarShip.YardOpen || LuminarJoust.Running || LuminarDuel.Running || LuminarMelee.Running || LuminarTourney.Running || LuminarHomestead.Busy || LuminarRace.Running || LuminarSurf.Running) return;   // a shop, an inn game or the lyre has the keys
         bool toggle = (kb != null && kb.iKey.wasPressedThisFrame) || (pad != null && pad.startButton.wasPressedThisFrame) || (open && kb != null && kb.escapeKey.wasPressedThisFrame);
         if (toggle) { if (open) Close(); else Open(); }
         if (!open) return;
@@ -235,6 +235,7 @@ public sealed class LuminarMenu : MonoBehaviour
             y += 68;
         }
         if (LuminarHunt.Sticks > 0 && LuminarHunt.Main != null) { if (GUI.Button(new Rect(b.x, y, 340, 48), $"Lay a campfire ({LuminarHunt.Sticks} of 3 sticks)", button)) { Close(); LuminarJournal.Toast(LuminarHunt.Main.MakeCamp()); return; } y += 60; }
+        if (LuminarBible.Has) { if (GUI.Button(new Rect(b.x, y, 340, 48), "Read your Bible", button)) { Close(); LuminarBible.Open(); return; } y += 60; }
         GUI.Label(new Rect(b.x, y, 600, 40), "Keepsakes", head); y += 44;
         var keeps = new List<string>();
         if (LuminarErrands.Done("q0a")) keeps.Add("A little lamb carved out of olive wood, worn smooth by a thumb. Old Ezra's, from Widow Hannah.");

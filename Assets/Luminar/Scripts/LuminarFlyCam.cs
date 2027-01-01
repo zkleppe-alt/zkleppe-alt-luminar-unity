@@ -21,7 +21,7 @@ public sealed class LuminarFlyCam : MonoBehaviour
     {
         Keyboard k = Keyboard.current; Mouse m = Mouse.current; Gamepad g = Gamepad.current;
         bool toggle = (k != null && k.fKey.wasPressedThisFrame) || (g != null && g.selectButton.wasPressedThisFrame);
-        if (LuminarLyre.IsOut || LuminarSongbook.IsOpen) toggle = false;   // (Select and F are the songbook's then)
+        if (LuminarLyre.IsOut || LuminarSongbook.IsOpen || LuminarBible.IsOpen) toggle = false;   // (Select and F are the songbook's then)
         if (LuminarShip.Aboard != null && !Flying) toggle = false;   // (and at the ship's wheel F fishes)
         if (toggle) { if (Flying) Land(); else TakeOff(); }
         if (!Flying) return;

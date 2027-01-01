@@ -453,10 +453,9 @@ public static partial class LuminarSceneBuilder
         light.type = LightType.Spot; light.spotAngle = 45f; light.range = 16f; light.intensity = 2.6f; light.color = new Color(1f, 0.88f, 0.7f); light.transform.rotation = Quaternion.Euler(90, 0, 0);
         var ghostRoot = new GameObject("Lumin Lydia (in light)"); ghostRoot.transform.SetParent(cata, false);
         ghostRoot.transform.SetPositionAndRotation(at + new Vector3(0, 0.3f, 2.4f), Quaternion.Euler(0, 180f, 0));
-        Material glow = Glow("Cata Ghost Light", new Color(0.70f, 0.82f, 1f), 1.6f);
-        BuildHuman(ghostRoot.transform, new HumanLook { skin = glow, hair = glow, top = glow, top2 = glow, legs = glow, boots = glow, belt = glow, dark = Glow("Cata Ghost Eyes", new Color(1f, 1f, 1f), 3f), skirt = true, bun = true });
+        Spirit(ghostRoot.transform, new Color(0.62f, 0.78f, 1f));
         var ghostLight = new GameObject("Ghost Light").AddComponent<Light>(); ghostLight.transform.SetParent(ghostRoot.transform, false); ghostLight.transform.localPosition = new Vector3(0, 1.4f, 0.4f);
-        ghostLight.type = LightType.Point; ghostLight.range = 12f; ghostLight.intensity = 2.5f; ghostLight.color = new Color(0.75f, 0.85f, 1f);
+        ghostLight.type = LightType.Point; ghostLight.range = 12f; ghostLight.intensity = 1.1f; ghostLight.color = new Color(0.75f, 0.85f, 1f);
         var tombGo = new GameObject("The Tomb"); tombGo.transform.SetParent(cata, false); tombGo.transform.position = at + Vector3.back * 1.6f;
         var tomb = tombGo.AddComponent<LuminarTomb>();
         tomb.dungeon = Cata; tomb.general = "Lumin Lydia"; tomb.tool = "rope"; tomb.place = "the frost-crypts behind Crystalpeak's falls"; tomb.cleanFlag = "chapel:5";

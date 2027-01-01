@@ -1406,7 +1406,8 @@ public static partial class LuminarSceneBuilder
         VChapel ch = layNow != null ? layNow.chapel : null;
         if (ch != null && !string.IsNullOrEmpty(ch.general) && ch.general != "Lumin Aiden")
             aiden = new VFolk { name = ch.general, look = "soldier", lines = ch.lines != null && ch.lines.Length > 0 ? ch.lines : new[] { "God keep you, knight." } };
-        points.Add(Person(f.root, aiden, f.World(new Vector3(2.2f, 0.24f, az + 1.2f)), f.root.eulerAngles.y, false));
+        var keeper = Person(f.root, aiden, f.World(new Vector3(2.2f, 0.24f, az + 1.2f)), f.root.eulerAngles.y, false); points.Add(keeper); int which = ch != null && !string.IsNullOrEmpty(ch.general) ? ch.index : 0; string here9 = layNow != null && !string.IsNullOrEmpty(layNow.village) ? layNow.village : "Hearthvale";
+        CleanChapel(f, which, here9, keeper, wi, di, az, points);   // who's in it once it's clean, and what's there for him
 
         // the door: into the sanctum scene until the chapel is cleansed (then the prompt goes and the door simply opens)
         var door = new GameObject("Chapel Door");
@@ -1427,6 +1428,7 @@ public static partial class LuminarSceneBuilder
         arrive.transform.SetParent(f.root, false);
         arrive.transform.localPosition = new Vector3(0, 0.2f, tz + tw / 2 + 2.6f);
         arrive.transform.localRotation = Quaternion.identity;
+        var step = arrive.AddComponent<LuminarChapelStep>(); step.chapel = which; step.town = here9; step.lumin = aiden.name; step.door = door.transform; step.high = TH;   // the bell, and the doors, when he's just made it clean
         var place = f.root.gameObject.AddComponent<LuminarPlace>();
         place.placeName = b.name; place.radius = 16f;
 

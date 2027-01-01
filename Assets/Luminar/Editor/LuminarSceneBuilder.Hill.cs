@@ -47,7 +47,7 @@ public static partial class LuminarSceneBuilder
         f.Put("Tomb Step", new Vector3(0, -0.05f, D / 2 + 0.9f), new Vector3(W - 1.0f, 0.3f, 1.0f), old);
         f.Put("Tomb Step", new Vector3(0, -0.25f, D / 2 + 1.8f), new Vector3(W - 0.6f, 0.3f, 1.0f), old);
         // the oldest graves, out in front: shepherds buried up here before the stair was cut
-        float[,] stones = { { -3.6f, 4.6f, -6f }, { 3.4f, 5.0f, 5f }, { -3.0f, 6.8f, 9f }, { 3.9f, 7.2f, -3f } };
+        float[,] stones = { { -4.3f, 3.9f, -6f }, { 3.4f, 5.0f, 5f }, { 5.6f, 5.4f, 9f }, { -4.9f, 6.4f, -3f } };
         for (int i = 0; i < stones.GetLength(0); i++)
         {
             Vector3 at = new Vector3(stones[i, 0], 0, stones[i, 1]);

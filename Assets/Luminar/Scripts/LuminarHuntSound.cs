@@ -16,6 +16,7 @@ public static class LuminarHuntSound
         if (made.TryGetValue(id, out var c) && c != null) return c; Buf b;
         switch (id)
         {
+            case "churchbell": b = new Buf(4.5f); foreach (var (k9, v9, d9) in new[] { (0.5f, 0.30f, 4.4f), (1f, 0.50f, 3.6f), (1.19f, 0.30f, 2.8f), (1.5f, 0.20f, 2.2f), (2f, 0.28f, 1.8f), (2.74f, 0.12f, 1.0f), (3.76f, 0.08f, 0.6f) }) Tone(b, 0, 196f * k9, 196f * k9, d9, v9); Noise(b, 0, 1900, 1.2f, 0.05f, 0.4f); break;
             case "draw": b = new Buf(0.75f); for (int i = 0; i < 5; i++) Noise(b, i * 0.13f, 380 + i * 60, 9f, 0.09f, 0.25f); break;
             case "loose": b = new Buf(0.35f); Tone(b, 0, 190, 95, 0.25f, 0.5f); Noise(b, 0, 2800, 1.2f, 0.3f, 0.35f, 900); break;
             case "wood": b = new Buf(0.2f); Tone(b, 0, 230, 120, 0.14f, 0.6f); Noise(b, 0, 1500, 2f, 0.07f, 0.4f); break;

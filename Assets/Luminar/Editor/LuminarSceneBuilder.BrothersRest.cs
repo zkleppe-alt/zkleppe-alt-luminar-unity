@@ -56,7 +56,7 @@ public static partial class LuminarSceneBuilder
         find.journal = "Behind the great doors the shepherd-brothers kept a room for whoever comes up from below: a fire, a chair, a bed made up, and three draughts left with a note. Someone still keeps the fire.";
         // ---- the bed ----
         Block0("Brothers' Bed", restBed + new Vector3(0, 0.3f, 0), new Vector3(1.12f, 0.6f, 2.12f)); var bed = Point9("Lie Here", restBed + new Vector3(0.75f, 0, -0.2f), LuminarUsePoint.ActionKind.Lie, "the bed", 1.5f);
-        var on = new GameObject("Bed Top").transform; on.SetParent(cata, false); on.position = restBed + new Vector3(0, 0.70f, 0); bed.seat = on; bed.seatYaw = 180f; Block0("Bedside Stool", new Vector3(-2.42f, y + 0.22f, 31.62f), new Vector3(0.38f, 0.44f, 0.38f));
+        var on = new GameObject("Bed Top").transform; on.SetParent(cata, false); on.position = restBed + new Vector3(0, 0.70f, 0); bed.seat = on; bed.seatYaw = 0f; Block0("Bedside Stool", new Vector3(-2.42f, y + 0.22f, 31.62f), new Vector3(0.38f, 0.44f, 0.38f));
 
         // ---- the way through: a bookcase that rolls along the wall when the one false book is pulled ----
         var pull = Point9("The False Book", new Vector3(-3.2f, y, 27.55f), LuminarUsePoint.ActionKind.Talk, "the book that sits proud of the rest", 1.5f); pull.verb = "Pull"; pull.speaker = "The bookcase";

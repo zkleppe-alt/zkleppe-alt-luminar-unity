@@ -876,11 +876,10 @@ public static partial class LuminarSceneBuilder
         var ghostRoot = new GameObject("Lumin Miriam (in light)");
         ghostRoot.transform.SetParent(cata, false);
         ghostRoot.transform.SetPositionAndRotation(new Vector3(88f, -13.7f, 46.8f), Quaternion.identity);
-        Material glow = Glow("Cata Ghost Light", new Color(0.70f, 0.82f, 1f), 1.6f);
-        BuildHuman(ghostRoot.transform, new HumanLook { skin = glow, hair = glow, top = glow, top2 = glow, legs = glow, boots = glow, belt = glow, dark = Glow("Cata Ghost Eyes", new Color(1f, 1f, 1f), 3f), bun = true });
+        Spirit(ghostRoot.transform, new Color(0.62f, 0.78f, 1f));
         var ghostLight = new GameObject("Ghost Light").AddComponent<Light>();
         ghostLight.transform.SetParent(ghostRoot.transform, false); ghostLight.transform.localPosition = new Vector3(0, 1.4f, 0.4f);
-        ghostLight.type = LightType.Point; ghostLight.range = 9f; ghostLight.intensity = 2.5f; ghostLight.color = new Color(0.75f, 0.85f, 1f);
+        ghostLight.type = LightType.Point; ghostLight.range = 9f; ghostLight.intensity = 1.1f; ghostLight.color = new Color(0.75f, 0.85f, 1f);
         var tombGo = new GameObject("The Tomb"); tombGo.transform.SetParent(cata, false); tombGo.transform.position = new Vector3(88f, -14f, 52.6f);
         var tomb = tombGo.AddComponent<LuminarTomb>();
         tomb.dungeon = Cata; tomb.general = "Lumin Miriam"; tomb.tool = "hammer"; tomb.place = "the Deepcut under Ironhold"; tomb.cleanFlag = "chapel:1";

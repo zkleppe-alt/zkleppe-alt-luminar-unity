@@ -79,7 +79,7 @@ public sealed class LuminarQuestGuide : MonoBehaviour
         to = best;
     }
 
-    static bool Busy => LuminarMenu.IsOpen || LuminarShop.IsOpen || LuminarCampfire.IsOpen || LuminarInnGames.IsOpen || LuminarLyre.IsOut || LuminarJoust.Running || LuminarDuel.Running || LuminarMelee.Running || LuminarTourney.Running
+    static bool Busy => LuminarMenu.IsOpen || LuminarBible.IsOpen || LuminarShop.IsOpen || LuminarCampfire.IsOpen || LuminarInnGames.IsOpen || LuminarLyre.IsOut || LuminarJoust.Running || LuminarDuel.Running || LuminarMelee.Running || LuminarTourney.Running
         || LuminarHomestead.Busy || LuminarRace.Running || LuminarSurf.Running || (LuminarCompanion.Main != null && LuminarCompanion.Main.Choosing);
 
     void Update()

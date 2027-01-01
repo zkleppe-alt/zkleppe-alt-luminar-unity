@@ -228,6 +228,10 @@ def cape(k):   # the shared cape, from his shoulders to his calves, in his own c
             col = np.where(m[:, int(round(x))])[0]; y = col[0] + (col[-1] - col[0]) * r; X = (x - mid) / s9 * (1.0 if f.body == 'male' else .92); Y = top9 - (y - ys[0]) / s9; z = np.interp(Y, by, bz) - .022 - np.interp(Y, [.4, 1.05, 1.35], [.10, .03, 0]) + .055 * sm((Y - top9 + .09) / .09) + min(.42 * X * X, .05); z += .012 * np.sin(X * 34 + Y * 2) * sm((1.3 - Y) / .3); P.append((X, Y, z)); U.append(((x - x0 + 12) / w9 * 256, (y - ys[0] + 12) / (h + 25) * 512))
     P = np.array(P); U = np.array(U); a = np.arange(nr * nu).reshape(nr, nu); g = np.stack([a[:-1, :-1], a[1:, :-1], a[1:, 1:], a[:-1, 1:]], 2).reshape(-1, 4); t = np.vstack([g[:, [0, 1, 2]], g[:, [0, 2, 3]]]); G = P.reshape(nr, nu, 3); n = np.cross(np.gradient(G, axis=0), np.gradient(G, axis=1)).reshape(-1, 3); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9; n *= -np.sign(n[:, 2].mean())
     e = np.cross(P[t[:, 1]] - P[t[:, 0]], P[t[:, 2]] - P[t[:, 0]])[:, 2].sum(); t = t if e < 0 else t[:, ::-1]; uv = lambda dx: np.stack([(U[:, 0] + dx) / 512, 1 - U[:, 1] / 512], 1); V = np.vstack([P, P + [0, 0, .006]]); NN = np.vstack([n, -n]); UV = np.vstack([uv(0), uv(256)]); I = np.vstack([t, t[:, ::-1] + len(P)]); W = np.zeros((len(V), 65)); Y = V[:, 1]; X = V[:, 0]; hip = J['thigh_l'][1]; a1 = sm((Y - 1.16) / .16); dn = sm((hip - .02 - Y) / .45) * .45; rt = sm(X / .3 + .5); W[:, ix['spine_03']] = a1; W[:, ix['pelvis']] = (1 - a1) * (1 - dn); W[:, ix['thigh_l']] = dn * (1 - rt); W[:, ix['thigh_r']] = dn * rt; return f, T, (V, NN, UV, I, *four(W))
+def helm(k, v):   # the Lumins' helmet, over his own head (v: his points), moving with it alone
+    import helmet
+    f = Fig(k); c = f.w['chin']; h = v[(v[:, 1] > c + .06) & (np.abs(v[:, 0]) < .14)]; T, V, NN, UV, I = helmet.make(f'{R}generals/shared-pieces/02-helmet', h[:, 1].max(), (h[:, 2].min() + h[:, 2].max()) / 2 - .8 * max(0, np.ptp(h[:, 2]) - .258)); e = np.cross(V[I[:, 1]] - V[I[:, 0]], V[I[:, 2]] - V[I[:, 0]]); W = np.zeros((len(V), 65)); W[:, f.ix['Head']] = 1
+    return f, T, (V, NN, UV, I, *four(W))
 def normals(P):
     a = np.gradient(P, axis=0); b = np.empty_like(P); b[:, 1:-1] = P[:, 2:] - P[:, :-2]; b[:, 0] = b[:, -1] = P[:, 1] - P[:, -2]; n = np.cross(a, b); n /= np.linalg.norm(n, axis=2, keepdims=True) + 1e-9; c = P.mean((0, 1)); s_ = np.sign((n * (P - P.mean(1, keepdims=True))).sum()); return n * s_
 def paint(f, p):   # the part's own picture: every point of it seen in his pictures, the nearest-facing most
@@ -361,7 +365,7 @@ if __name__ == '__main__':
         b = open(A + 'painted.bytes', 'rb').read(); o = 8
         for _ in range(struct.unpack_from('<i', b, 4)[0]): a = o; n = b[o]; nm = b[o + 1:o + 1 + n].decode(); o += 1 + n; o += 1 + b[o]; nv, nt, nb = struct.unpack_from('<iii', b, o); o += 12 + nv * (12 + 12 + 8 + 4 + 16) + nt * 12 + nb * 64; was.append((nm, b[a:o]))
     made = {k: build(k) for k in WHO if not ONLY or k in ONLY}
-    for k in [q for q in made if q.startswith('lumin-')]: made['cape-' + k[6:]] = cape(k)
+    for k in [q for q in made if q.startswith('lumin-')]: made['cape-' + k[6:]] = cape(k); made['helm-' + k[6:]] = helm(k, made[k][2][0])
     was = [q for q in was if q[0] not in made]
     with open(A + 'painted.bytes', 'wb') as o:
         o.write(b'LUPF' + struct.pack('<i', len(was) + len(made))); [o.write(q[1]) for q in was]

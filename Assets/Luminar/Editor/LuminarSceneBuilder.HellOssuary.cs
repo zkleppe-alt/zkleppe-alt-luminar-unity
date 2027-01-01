@@ -590,10 +590,9 @@ public static partial class LuminarSceneBuilder
         light.type = LightType.Spot; light.spotAngle = 45f; light.range = 16f; light.intensity = 2.8f; light.color = new Color(1f, 0.93f, 0.80f); light.transform.rotation = Quaternion.Euler(90, 0, 0);
         var ghostRoot = new GameObject("Lumin Michael (in light)"); ghostRoot.transform.SetParent(cata, false);
         ghostRoot.transform.SetPositionAndRotation(at + new Vector3(0, 0.3f, 2.4f), Quaternion.Euler(0, 180f, 0));
-        Material glow = Glow("Cata Ghost Light", new Color(1f, 0.92f, 0.78f), 1.6f);
-        BuildHuman(ghostRoot.transform, new HumanLook { skin = glow, hair = glow, top = glow, top2 = glow, legs = glow, boots = glow, belt = glow, dark = Glow("Cata Ghost Eyes", new Color(1f, 1f, 1f), 3f) });
+        Spirit(ghostRoot.transform, new Color(1f, 0.90f, 0.70f));
         var ghostLight = new GameObject("Ghost Light").AddComponent<Light>(); ghostLight.transform.SetParent(ghostRoot.transform, false); ghostLight.transform.localPosition = new Vector3(0, 1.4f, 0.4f);
-        ghostLight.type = LightType.Point; ghostLight.range = 12f; ghostLight.intensity = 2.5f; ghostLight.color = new Color(1f, 0.92f, 0.78f);
+        ghostLight.type = LightType.Point; ghostLight.range = 12f; ghostLight.intensity = 1.1f; ghostLight.color = new Color(1f, 0.92f, 0.78f);
         var tombGo = new GameObject("The Tomb"); tombGo.transform.SetParent(cata, false); tombGo.transform.position = at + Vector3.back * 1.6f;
         var tomb = tombGo.AddComponent<LuminarTomb>();
         tomb.dungeon = Cata; tomb.general = "Lumin Michael"; tomb.tool = "trumpet"; tomb.place = "the pilgrims' ossuary under Hellgate"; tomb.cleanFlag = "chapel:9";

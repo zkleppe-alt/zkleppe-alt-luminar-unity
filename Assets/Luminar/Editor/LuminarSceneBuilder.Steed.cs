@@ -105,6 +105,7 @@ public static partial class LuminarSceneBuilder
             go.transform.SetParent(r.transform.parent, true);
             go.transform.position = new Vector3(b.center.x, b.max.y + (lie ? 0.08f : 0.02f), b.center.z) + r.transform.right * (places == 1 ? 0f : ((k + 0.5f) / places - 0.5f) * (size.x - 0.2f));
             if (sit && places == 1 && size.x >= 1.5f) foreach (var who in sitters) { Vector3 d = who.position - b.center; if (Mathf.Abs(d.y) < 1f && new Vector2(d.x, d.z).magnitude < 1f) { go.transform.position -= r.transform.right * (Mathf.Sign(Vector3.Dot(d, r.transform.right)) * (size.x / 2 - 0.4f)); break; } }   // someone at one end of it: the other end is his
+            if (sit && places > 1) { bool taken = false; foreach (var who in sitters) { Vector3 d = who.position - go.transform.position; if (Mathf.Abs(d.y) < 1f && new Vector2(d.x, d.z).magnitude < 0.55f) taken = true; } if (taken) { Object.DestroyImmediate(go); continue; } }   // someone is sitting there
             var p = go.AddComponent<LuminarUsePoint>();
             p.action = lie ? LuminarUsePoint.ActionKind.Lie : LuminarUsePoint.ActionKind.Sit;
             p.label = lie ? "the bed" : n.StartsWith("Pew") ? "the pew" : n.StartsWith("Chair") ? "the chair" : n.StartsWith("Settle") ? "the settle" : n == "Stool" ? "the stool" : "the bench";

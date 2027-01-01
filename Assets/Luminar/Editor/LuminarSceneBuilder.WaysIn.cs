@@ -73,10 +73,11 @@ public static partial class LuminarSceneBuilder
 
     static void Steps(WayIn w, Terrain terrain)
     {
-        float y = w.at.y, edge = -1f, most = w.ramp ? 0.12f : 0.26f; Vector3 side = Vector3.Cross(Vector3.up, w.way); float last = y;
+        float y = w.at.y, edge = -1f, turf = 0f, most = w.ramp ? 0.12f : 0.26f; Vector3 side = Vector3.Cross(Vector3.up, w.way); float last = y;
         for (float s = 0.5f; s < 9f; s += 0.05f)   // out along the porch or the doorstep to where it ends
         {
             float top = TopAt(terrain, w.at + w.way * s, last + 0.45f);
+            turf = top - GroundAt(terrain, w.at + w.way * s) < 0.02f ? turf + 0.05f : 0f; if (turf > 1.5f) return;   // out on the grass a good way: what falls away beyond is only the hill (steps used to be laid there, up to a fence)
             if (top > last + 0.27f && top < last + 0.45f)   // onto something a little higher (a boardwalk): one step up to it
             { Vector3 p = w.at + w.way * (s - 0.17f); Solid("Door Step", w.root, new Vector3(p.x, (last + top) / 2f - 0.3f, p.z), new Vector3(1.8f, 0.6f, 0.34f), Quaternion.LookRotation(w.way), vDarkStone); last = top; continue; }
             if (last - top > most)

@@ -24,7 +24,7 @@ public sealed class LuminarDungeonMap : MonoBehaviour
     void Update()
     {
         var kb = Keyboard.current; var pad = Gamepad.current;
-        if (!LuminarLyre.IsOut && !LuminarSongbook.IsOpen) if ((kb != null && kb.tabKey.wasPressedThisFrame) || (pad != null && pad.selectButton.wasPressedThisFrame)) show = !show;
+        if (!LuminarLyre.IsOut && !LuminarSongbook.IsOpen && !LuminarBible.IsOpen) if ((kb != null && kb.tabKey.wasPressedThisFrame) || (pad != null && pad.selectButton.wasPressedThisFrame)) show = !show;
         var k = LuminarKnight.Main;
         if (k == null) return;
         if (introAt > 0f && Time.time > introAt)

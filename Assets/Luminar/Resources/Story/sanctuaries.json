@@ -1,0 +1,114 @@
+{
+ "chapels": [
+  {
+   "priest": "Father Polycarp",
+   "teachings": [
+    "Scripture is a lamp to the feet, child — not a leash, but a light. Walk by it.",
+    "Every word tested, every promise kept. The Book has outlasted every empire that burned it.",
+    "Read it as a letter from home. It was written that you might not lose the way."
+   ],
+   "greekRef": "Matthew 6:9–10",
+   "greek": "οὕτως οὖν προσεύχεσθε ὑμεῖς· Πάτερ ἡμῶν ὁ ἐν τοῖς οὐρανοῖς, ἁγιασθήτω τὸ ὄνομά σου. ἐλθέτω ἡ βασιλεία σου. γενηθήτω τὸ θέλημά σου, ὡς ἐν οὐρανῷ καὶ ἐπὶ τῆς γῆς.",
+   "english": "In this way, then, pray: Our Father, who is in the heavens, let your name be hallowed. Let your kingdom come. Let your will be done, as in heaven, so also on earth."
+  },
+  {
+   "priest": "Father Athanasius",
+   "teachings": [
+    "Before the mountains were, HE IS. Unmade, unchanging, unbought — and yet He knows your name.",
+    "The forge teaches us: what is true does not bend in the fire. So it is with God.",
+    "We do not shrink God to fit our minds; we stretch our hearts to fit His mercy."
+   ],
+   "greekRef": "Matthew 6:11–13",
+   "greek": "τὸν ἄρτον ἡμῶν τὸν ἐπιούσιον δὸς ἡμῖν σήμερον. καὶ ἄφες ἡμῖν τὰ ὀφειλήματα ἡμῶν, ὡς καὶ ἡμεῖς ἀφίεμεν τοῖς ὀφειλέταις ἡμῶν. καὶ μὴ εἰσενέγκῃς ἡμᾶς εἰς πειρασμόν, ἀλλὰ ῥῦσαι ἡμᾶς ἀπὸ τοῦ πονηροῦ.",
+   "english": "Give us today our daily bread. And forgive us our debts, as we also forgive our debtors. And do not lead us into temptation, but deliver us from the evil one."
+  },
+  {
+   "priest": "Father Chrysostom",
+   "teachings": [
+    "You are made in the image of God — the tide may wear the cliff, but not the imprint.",
+    "Dust and breath, child. Never forget you are both — humble as dust, alive by His breath.",
+    "Every coin in this harbor bears King Karl’s face on one side and the Jerusalem Cross on the other. Render to the king what is his — and to God what is His."
+   ],
+   "greekRef": "John 8:12",
+   "greek": "Πάλιν οὖν αὐτοῖς ὁ Ἰησοῦς ἐλάλησε λέγων, Ἐγώ εἰμι τὸ φῶς τοῦ κόσμου· ὁ ἀκολουθῶν ἐμοὶ οὐ μὴ περιπατήσῃ ἐν τῇ σκοτίᾳ, ἀλλ᾽ ἕξει τὸ φῶς τῆς ζωῆς.",
+   "english": "Then Jesus spoke to them again, saying, “I am the light of the world; whoever follows me will never walk in the darkness, but will have the light of life.”"
+  },
+  {
+   "priest": "Father Augustine",
+   "teachings": [
+    "Sin is not a broken rule first — it is a broken heart turned from home.",
+    "The thorn does not become a rose by hiding its point. Confess, and be pruned into life.",
+    "Grace does not excuse the wound; it heals it. There is a difference, and it is everything."
+   ],
+   "greekRef": "John 10:11",
+   "greek": "ἐγώ εἰμι ὁ ποιμὴν ὁ καλός· ὁ ποιμὴν ὁ καλὸς τὴν ψυχὴν αὐτοῦ τίθησιν ὑπὲρ τῶν προβάτων.",
+   "english": "I am the good shepherd; the good shepherd lays down his life for the sheep."
+  },
+  {
+   "priest": "Father Irenaeus",
+   "teachings": [
+    "The Word became flesh and walked our ash and ember — fully God, fully man, fully for you.",
+    "He did not shout from the ridge; He came down into the valley. That is Christology, child.",
+    "Behold the mystery: the Author stepped onto the page."
+   ],
+   "greekRef": "John 11:25",
+   "greek": "εἶπεν αὐτῇ ὁ Ἰησοῦς, Ἐγώ εἰμι ἡ ἀνάστασις καὶ ἡ ζωή· ὁ πιστεύων εἰς ἐμέ, κἂν ἀποθάνῃ, ζήσεται·",
+   "english": "Jesus said to her, “I am the resurrection and the life; whoever believes in me, even if he dies, will live.”"
+  },
+  {
+   "priest": "Father Anselm",
+   "teachings": [
+    "Salvation is not scaled like this peak — it is given, as snow is given to the summit.",
+    "By grace, through faith — not of works, lest any knight should boast of his own blade.",
+    "You were bought at a price. Walk warm in that, whatever the weather."
+   ],
+   "greekRef": "Matthew 5:3",
+   "greek": "Μακάριοι οἱ πτωχοὶ τῷ πνεύματι, ὅτι αὐτῶν ἐστιν ἡ βασιλεία τῶν οὐρανῶν.",
+   "english": "Blessed are the poor in spirit, because theirs is the kingdom of the heavens."
+  },
+  {
+   "priest": "Father Basil",
+   "teachings": [
+    "The Spirit is not a wind you command but a breath you welcome.",
+    "From these ashes, He raises gardens. The Helper is nearer than your armor.",
+    "Gifts differ as embers differ — but one Fire kindles them all."
+   ],
+   "greekRef": "John 1:29",
+   "greek": "Τῇ ἐπαύριον βλέπει τὸν Ἰησοῦν ἐρχόμενον πρὸς αὐτὸν καὶ λέγει, Ἴδε, ὁ ἀμνὸς τοῦ Θεοῦ ὁ αἴρων τὴν ἁμαρτίαν τοῦ κόσμου.",
+   "english": "The next day he sees Jesus coming toward him and says, “Behold, the Lamb of God, who takes away the sin of the world.”"
+  },
+  {
+   "priest": "Father Aquinas",
+   "teachings": [
+    "The Church is not these stones — it is the living stones seated beside you.",
+    "One body, many members. Even a storm-wall stands only because each stone bears another.",
+    "Do not forsake the assembly, knight. Lone coals go cold."
+   ],
+   "greekRef": "Matthew 5:8–9",
+   "greek": "μακάριοι οἱ καθαροὶ τῇ καρδίᾳ, ὅτι αὐτοὶ τὸν Θεὸν ὄψονται. μακάριοι οἱ εἰρηνοποιοί, ὅτι αὐτοὶ υἱοὶ Θεοῦ κληθήσονται.",
+   "english": "Blessed are the pure in heart, because they will see God. Blessed are the peacemakers, because they will be called sons of God."
+  },
+  {
+   "priest": "Father Gregory",
+   "teachings": [
+    "The angels are ministers, not masters — servants of the same Lord you serve.",
+    "More stand with us than against us, though shadow hides the host.",
+    "Worship no messenger. Even the brightest herald bows toward the throne of God."
+   ],
+   "greekRef": "John 8:32",
+   "greek": "καὶ γνώσεσθε τὴν ἀλήθειαν, καὶ ἡ ἀλήθεια ἐλευθερώσει ὑμᾶς.",
+   "english": "And you will know the truth, and the truth will set you free."
+  },
+  {
+   "priest": "Father Wycliffe",
+   "teachings": [
+    "Behold, He makes all things new — the Last Things are not an ending but a wedding.",
+    "Every gate of hell has a hinge, and every hinge obeys Him. Fear not the last chapter.",
+    "Live ready, not anxious. The Lord returns for a Bride, not a fugitive."
+   ],
+   "greekRef": "John 11:35",
+   "greek": "ἐδάκρυσεν ὁ Ἰησοῦς.",
+   "english": "Jesus wept."
+  }
+ ]
+}

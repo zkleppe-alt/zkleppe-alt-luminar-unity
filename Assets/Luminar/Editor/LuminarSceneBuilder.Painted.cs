@@ -89,7 +89,7 @@ public static partial class LuminarSceneBuilder
         bool Is(params string[] starts) { foreach (string w in starts) if (n.StartsWith(" " + w + " ", System.StringComparison.Ordinal)) return true; return false; } bool Has(string w) => n.Contains(" " + w + " ");
         who = Is("sir aldric", "general aldric") ? (Has("chains") ? "aldric-worn" : "aldric") : Is("lady elara", "elara") ? "elara" : Is("princess madison") ? "madison" : Is("king karl") ? "karl" : Is("squire matthew") ? "matthew" : Is("tobias") ? "tobias" : Is("dame elspeth") ? "elspeth"
             : Is("eldan the sage", "eldan") || Has("green hooded") ? "eldan" : Is("tirzah the forager") ? "tirzah" : Is("the bard") ? "bard" : Has("herald") ? "herald" : Has("royal guard") && !Has("retired") ? "royal-guard" : Has("captain") || Is("sergeant") ? "captain" : Is("godric") || Is("the marshal") ? "marshal"
-            : Is("the scribe", "the tutor") || Has("librarian") ? "librarian" : Is("the abbot", "the priest") || Has("chaplain") ? "priest" : Has("peddler") || Has("pedlar") || Is("reuben") ? "reuben" : null;
+            : Is("the scribe", "the tutor") || Has("librarian") ? "librarian" : Is("the abbot", "the priest", "father polycarp", "father athanasius", "father chrysostom", "father augustine", "father irenaeus", "father anselm", "father basil", "father aquinas", "father gregory", "father wycliffe") || Has("chaplain") ? "priest" : Has("peddler") || Has("pedlar") || Is("reuben") ? "reuben" : null;
         return who != null && PaintedFolk().ContainsKey(who);
     }
 
