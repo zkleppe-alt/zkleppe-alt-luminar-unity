@@ -44,3 +44,13 @@ Image.fromarray(np.clip(S, 0, 255).astype('uint8')).save(out + '/doorstones.jpg'
 M = 512; yy, xx = np.mgrid[0:M, 0:M] / M - .5; an = np.arctan2(yy, xx); rr = np.hypot(xx, yy); w = sum(a * np.sin(k * an + f) for k, a, f in ((2, .035, .6), (3, .03, 2.), (5, .022, 1.), (7, .014, 4.), (11, .008, 2.))); m = rr < .33 + w
 for t, d, s in ((.5, .43, .022), (1.9, .44, .015), (2.6, .42, .028), (3.9, .45, .014), (5.2, .43, .020), (5.5, .465, .010)): m |= np.hypot(xx - d * np.cos(t), yy - d * np.sin(t)) < s
 a = np.asarray(Image.fromarray((m * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(1.5)), float); sh = np.exp(-((rr - .27 - w) / .018) ** 2) * (np.cos(an + 2.2) > .2) * .8; c = np.array([14, 11, 24.])[None, None] + sh[..., None] * np.array([70, 74, 110.]); Image.fromarray(np.dstack([np.clip(c, 0, 255), a]).astype('uint8'), 'RGBA').save(out + '/copypool.png')
+# the drowned fold, beyond it: foam on running water, and the prints of small feet
+A, B = 512, 128; yy, xx = np.mgrid[0:B, 0:A]; n1 = noise(A, B, [14, 40, 90]); n2 = noise(A, B, [9, 30]); e = np.clip(1 - np.abs(yy / B - .5) * 2.1, 0, 1) * np.clip(np.minimum(xx, A - xx) / 90, 0, 1); m = (np.abs(n1 - .5 - .05 * np.sin(xx / 40.)) < .035 + .05 * e) * (e > .25) * (n2 > .35); im = Image.fromarray((m * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(1.1)); a = np.clip(np.asarray(im, float) * 1.5, 0, 255); a[:3] = a[-3:] = 0
+Image.fromarray(np.dstack([np.full_like(a, 214), np.full_like(a, 232), np.full_like(a, 236), a]).astype('uint8'), 'RGBA').save(out + '/foldfoam.png')
+im = Image.new('L', (512, 256), 0); d = ImageDraw.Draw(im)
+for i in range(9):
+    x = 28 + i * 54 + rng.normal(0, 5); y = 128 + (26 if i % 2 else -26) + rng.normal(0, 6); t = rng.normal(0, .16)
+    for s in (-1, 1): p = np.array([(-13, 2.5), (2, 1.5), (15, 4), (11, 9), (-4, 10.5), (-13, 8)], float) * [1, s]; p = p @ np.array([[np.cos(t), np.sin(t)], [-np.sin(t), np.cos(t)]]) + [x, y]; d.polygon([tuple(q) for q in p], fill=255)
+a = np.asarray(im.filter(ImageFilter.GaussianBlur(1)), float); Image.fromarray(np.dstack([np.full_like(a, 44), np.full_like(a, 34), np.full_like(a, 26), a]).astype('uint8'), 'RGBA').save(out + '/foldprints.png')
+# and the sky, through the break in the hill
+g = noise(256, 256, [4, 9, 24]); k = np.clip((g - .42) * 2.4, 0, 1)[..., None]; Image.fromarray(np.clip(np.array([126, 178, 224.]) * (1 - k) + np.array([246, 249, 252.]) * k, 0, 255).astype('uint8')).save(out + '/foldsky.jpg', quality=90)

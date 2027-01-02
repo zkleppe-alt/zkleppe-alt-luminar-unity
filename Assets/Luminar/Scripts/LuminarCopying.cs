@@ -44,8 +44,8 @@ public sealed class LuminarCopying : MonoBehaviour
             case "stand": Stand(actor); break;
             case "tap": Tap(n, actor); break;
             case "copy": Copy(n, actor); break;
-            case "stone": Set("stone"); Show(); LuminarSounds.Play("levelUp", 0.6f); LuminarJournal.Toast("A stone from beside the great doors: OF GOD."); LuminarJournal.Write(dungeon + ":stone", "The brothers' copying room", "The shade had taken one stone from the wall by the great doors, and only one. It left ALL SCRIPTURE IS GIVEN BY INSPIRATION. It took OF GOD.");
-                actor.Say("The stone", new[] { "It's heavier than it looks. Two words, cut deep: OF GOD.", "By the great doors it still says ALL SCRIPTURE IS GIVEN BY INSPIRATION. The shade didn't trouble to take the rest. It only wanted the end off.", "Under the stone there's a page, folded small, in a hand you've seen before, and older now.", "“Brother Hollis says I ought to open it again. He says a man can know a letter by heart and never write back. I told him, tomorrow. —Aiden”" }); break;
+            case "stone": Set("stone"); Show(); LuminarSounds.Play("levelUp", 0.6f); LuminarJournal.Toast("A stone from beside the great doors: OF GOD."); LuminarJournal.Write(dungeon + ":stone", "The brothers' copying room", "The shade had the last stone from the wall by the great doors: OF GOD. That was the end of the sentence, and the end was what it couldn't abide.");
+                actor.Say("The stone", new[] { "It's heavier than it looks. Two words, cut deep: OF GOD.", "By the great doors the sentence breaks off after ALL SCRIPTURE. This is how it ends. You can see why something down here couldn't abide it.", "Under the stone there's a page, folded small, in a hand you've seen before, and older now.", "“Brother Hollis says I ought to open it again. He says a man can know a letter by heart and never write back. I told him, tomorrow. —Aiden”" }); break;
         }
     }
     void Take(int i, LuminarInteractor actor)
@@ -170,9 +170,9 @@ public sealed class LuminarCopying : MonoBehaviour
 // one thing to use in the copying room
 public sealed class LuminarCopyPoint : MonoBehaviour, ILuminarTalk { public LuminarCopying room; public string what; public int n; public void Talk(LuminarInteractor actor) { if (room != null) room.Use(what, n, actor); } }
 
-// a bar on the far side of a door: lifted once, and it's open for good
+// a bar on the far side of a door, or a sluice's paddle: moved once, and that's that for good
 public sealed class LuminarDoorBar : MonoBehaviour, ILuminarTalk, ILuminarSwitch
 {
-    public string flag; public GameObject bar; bool up; public bool On => up || LuminarStory.Flags.Contains(flag); void Update() { if (bar != null && bar.activeSelf == On) bar.SetActive(!On); }
-    public void Talk(LuminarInteractor actor) { if (On) { actor.Say("The bar", new[] { "It leans against the wall. Nobody has barred this door for a long while, and nobody needs to now." }); return; } up = true; LuminarHuntSound.Play("wood", 0.8f); }
+    public string flag, title = "The bar", already = "It leans against the wall. Nobody has barred this door for a long while, and nobody needs to now.", toast, sound = "wood"; public GameObject bar, when; bool up; public bool On => up || LuminarStory.Flags.Contains(flag); void Update() { if (bar != null && bar.activeSelf == On) bar.SetActive(!On); if (when != null && when.activeSelf != On) when.SetActive(On); }
+    public void Talk(LuminarInteractor actor) { if (On) { actor.Say(title, new[] { already }); return; } up = true; LuminarHuntSound.Play(sound, 0.8f); if (!string.IsNullOrEmpty(toast)) { LuminarStory.SetFlag(flag); LuminarJournal.Toast(toast); } }
 }

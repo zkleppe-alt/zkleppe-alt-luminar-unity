@@ -7,8 +7,9 @@ public sealed class LuminarKeyDoor : MonoBehaviour
     public string dungeon = "cata0";
     public string id;
     public bool boss;
-    public string stone;                    // the great doors of Hearthvale's crypts: the flag of a stone that belongs beside them, and was taken. Set, it's "doorstone"
-    bool StoneWanting => !string.IsNullOrEmpty(stone) && !LuminarDungeon.Has(dungeon, "doorstone");
+    public string stone;                    // the great doors of Hearthvale's crypts: the flag of the last of the stones that belong beside them, and were taken (and "stone2", the middle one). Set in the wall, they're "doorstone" and "doorstone2"
+    bool StoneWanting => !string.IsNullOrEmpty(stone) && (!LuminarDungeon.Has(dungeon, "doorstone") || !LuminarDungeon.Has(dungeon, "doorstone2"));
+    bool Carries => LuminarDungeon.Has(dungeon, stone) && !LuminarDungeon.Has(dungeon, "doorstone") || LuminarDungeon.Has(dungeon, "stone2") && !LuminarDungeon.Has(dungeon, "doorstone2");
     public Transform slide;
     public Vector3 slideBy = new Vector3(0, -4.2f, 0);
     public Transform[] leaves; public float swing = 98f;   // or two leaves on hinges, that swing in
@@ -24,14 +25,21 @@ public sealed class LuminarKeyDoor : MonoBehaviour
     void Pose() { if (shutAt != null) for (int i = 0; i < leaves.Length; i++) if (leaves[i] != null) leaves[i].localRotation = shutAt[i] * Quaternion.Euler(0, (i == 0 ? 1f : -1f) * swing * (u * u * (3f - 2f * u)), 0); if (slide != null) slide.localPosition = rest + slideBy * (u * u * (3f - 2f * u)); }
 
     // what the prompt says of it: whether he has what it takes
-    public string Wants => boss && StoneWanting ? LuminarDungeon.Has(dungeon, stone) ? "put the stone back" : "a stone is gone from beside them" : boss ? LuminarDungeon.Has(dungeon, "bosskey") ? "with the great key" : "locked: the great key" : LuminarDungeon.SmallKeys(dungeon) > 0 ? "with a small key" : "locked: a small key";
+    public string Wants => boss && StoneWanting ? Carries ? "put back what was taken" : "stones are gone from beside them" : boss ? LuminarDungeon.Has(dungeon, "bosskey") ? "with the great key" : "locked: the great key" : LuminarDungeon.SmallKeys(dungeon) > 0 ? "with a small key" : "locked: a small key";
     public void TryUnlock(LuminarInteractor actor)
     {
         if (Open) return;
         if (boss && StoneWanting)
         {
-            if (!LuminarDungeon.Has(dungeon, stone)) { actor.Say("The great doors", new[] { "Words are cut in the stones beside the doors, a hand deep: ALL SCRIPTURE IS GIVEN BY INSPIRATION. And then a hole, where the last stone was. It's been pulled out, and not long ago: the edges are wet, and black.", "It looks like ink. It's run along the wall and into the lock, and nothing will turn in there until the words are whole.", "There are black drips along the landing and down the stair, and across the hall, to the low door in the west wall. The brothers' copying room." }); return; }
-            LuminarDungeon.Set(dungeon, "doorstone"); var room = FindFirstObjectByType<LuminarCopying>(); if (room != null) room.Mended(); LuminarHuntSound.Play("earth", 0.8f); actor.Say("The great doors", new[] { "You lift it, and it slides home, as if it had never been away. ALL SCRIPTURE IS GIVEN BY INSPIRATION OF GOD.", "The ink in the lock dries, and cracks, and falls out like soot.", LuminarDungeon.Has(dungeon, "bosskey") ? "Now the key." : "Now it only wants its key: a great one, and gold." }); return;
+            bool last = LuminarDungeon.Has(dungeon, "doorstone"), mid = LuminarDungeon.Has(dungeon, "doorstone2");
+            if (!Carries)
+            {
+                if (!last && !mid) actor.Say("The great doors", new[] { "Words are cut in the stones beside the doors, a hand deep: ALL SCRIPTURE. And then two holes, one under the other, where the rest of the sentence was. They've been pulled out.", "Something like ink has run out of the holes, along the wall and into the lock. Nothing will turn in there until the words are whole.", "There are black drips down the stair and across the hall, to the low door in the west wall. And little two-toed prints in the dust, going the other way, to the door in the south wall by the entrance." });
+                else actor.Say("The great doors", new[] { mid ? "ALL SCRIPTURE IS GIVEN BY INSPIRATION… and one hole left, at the bottom, still running ink." : "ALL SCRIPTURE… and a gap… OF GOD. The middle of it's still wanting.", mid ? "The black drips go down the stair and across the hall, to the low door in the west wall: the brothers' copying room." : "The little two-toed prints go down the stair and across the hall, to the door in the south wall by the entrance: the old fold." }); return;
+            }
+            if (LuminarDungeon.Has(dungeon, stone)) LuminarDungeon.Set(dungeon, "doorstone"); if (LuminarDungeon.Has(dungeon, "stone2")) LuminarDungeon.Set(dungeon, "doorstone2"); var room = FindFirstObjectByType<LuminarCopying>(); if (room != null) room.Mended(); var fold = FindFirstObjectByType<LuminarFold>(); if (fold != null) fold.Mended(); LuminarHuntSound.Play("earth", 0.8f);
+            if (StoneWanting) { actor.Say("The great doors", new[] { "You lift it, and it slides home, as if it had never been away.", LuminarDungeon.Has(dungeon, "doorstone2") ? "ALL SCRIPTURE IS GIVEN BY INSPIRATION… There's one still to find. Of what? Of whom? It matters a good deal." : "ALL SCRIPTURE… and a gap… OF GOD. There's one still to find, from the middle." }); return; }
+            actor.Say("The great doors", new[] { "You lift it, and it slides home. ALL SCRIPTURE IS GIVEN BY INSPIRATION OF GOD. (2 Timothy 3:16)", "The ink in the lock dries, and cracks, and falls out like soot.", LuminarDungeon.Has(dungeon, "bosskey") ? "Now the key." : "Now it only wants its key: a great one, and gold." }); return;
         }
         if (boss)
         {

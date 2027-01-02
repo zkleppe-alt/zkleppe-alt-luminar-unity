@@ -273,7 +273,7 @@ public static partial class LuminarSceneBuilder
         foreach (var li in cata.GetComponentsInChildren<Light>(true)) if (li.name == "Fire Light") { li.intensity = 3.6f; li.range = 11.5f; li.color = new Color(1f, 0.72f, 0.42f); } else if (li.name == "Hall Glow") { li.intensity = 5f; li.range = 30f; li.color = new Color(1f, 0.86f, 0.68f); }
         foreach (var (x, y, z) in new[] { (-3.9f, 0.7f, 8.9f), (3.9f, 0.7f, 8.9f), (0f, 5.8f, 22.6f), (-21f, 1.6f, 12f), (-28f, 1.6f, 12f), (-37f, 1.8f, 8f), (-33.6f, 1.7f, 21.6f), (-36.5f, 2f, 15f), (-19.5f, 7.2f, 18.6f), (-17f, 7.6f, 7f), (-23.5f, 7.6f, 7f), (15f, 7.2f, 26.5f), (15f, 7.4f, 17f), (26f, 8.8f, 27f), (20f, 7.0f, 22f), (22.5f, 7.4f, 17f), (32f, 2.6f, 5f), (37.5f, 2.4f, 17f), (-10f, -4.2f, 67.4f), (-10.2f, -3.2f, 52f), (35f, 2.6f, 12f), (23.5f, 2.2f, 12f) })
         { var li = new GameObject("Candle Glow").AddComponent<Light>(); li.transform.SetParent(cata, false); li.transform.position = new Vector3(x, y, z); li.type = LightType.Point; li.range = 9f; li.intensity = 3.2f; li.color = new Color(1f, 0.80f, 0.54f); li.shadows = LightShadows.None; }
-        PaintBrothersRest(); PaintCopying();
+        PaintBrothersRest(); PaintCopying(); PaintFold();
         cPaint.Hang(new GameObject("The Ossuary, painted").transform); var painted = GameObject.Find("The Ossuary, painted"); if (painted != null) painted.transform.SetParent(cata, true); PaintOssuaryThings();
         Debug.Log("Luminar: painted the Ossuary of the Shepherds.");
     }
