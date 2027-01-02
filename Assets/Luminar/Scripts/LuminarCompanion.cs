@@ -182,7 +182,7 @@ public sealed class LuminarCompanion : MonoBehaviour
 
     // ---------- in a fight ----------
     LuminarChapelEncounter Boss => knight.chapel != null && knight.chapel.CanTarget ? knight.chapel : null;
-    static bool Fair(LuminarClaw c) => c != null && c.isActiveAndEnabled && c.Health != null && c.Health.Alive;
+    static bool Fair(LuminarClaw c) => c != null && c.spar == null && c.isActiveAndEnabled && c.Health != null && c.Health.Alive;
     LuminarClaw NearestClaw(float r)
     {
         LuminarClaw best = null; float bd = r;

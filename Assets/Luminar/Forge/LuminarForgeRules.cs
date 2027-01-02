@@ -75,6 +75,7 @@ public static class LuminarForgeRules
         [ForgeClass.Axe] = (Hatchet, Split), [ForgeClass.Hammer] = (Maul, Quake), [ForgeClass.Mace] = (Club, Ram), [ForgeClass.Staff] = (Pole, Legs) };   // (after the blows themselves: they are made in this order)
     static readonly Blow Shot = new Blow { id = "cut", name = "Bow", at = 0.75f, swing = 1.05f, reach = 24f, arc = 4f, power = 2.4f };   // the bow has its own ways (LuminarHunt)
     public static Blow Next(ForgeClass k, int n) => Moves.TryGetValue(k, out var m) ? m.chain[n % m.chain.Length] : Shot;
+    public static Blow Last(ForgeClass k) => Moves.TryGetValue(k, out var m) ? m.chain[m.chain.Length - 1] : Shot;
     public static Blow Held(ForgeClass k) => Moves.TryGetValue(k, out var m) ? m.held : null;
     public static float Charge(Blow h, float held) => h.power + (h.full - h.power) * Math.Max(0f, Math.Min(1f, (held - h.least) / (h.most - h.least)));
     // which kinds he knows how to fight with so far, and which take both his hands

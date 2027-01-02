@@ -18,7 +18,15 @@ public sealed class LuminarKeeper : MonoBehaviour, ILuminarTalk
     public string who = "Lumin Aiden"; public int chapel; [TextArea] public string[] lines;
     public void Talk(LuminarInteractor actor)
     {
-        if (LuminarBible.Has) { actor.Say(who, lines); return; }
+        if (LuminarBible.Has)
+        {
+            int i = LuminarStrikes.Of(who); actor.Say(who, lines, i < 0 ? (System.Action)null : () =>   // and he'll still spar, on the threshing floor
+            {
+                bool known = LuminarStrikes.Known(i); string name = LuminarStrikes.All[i].name; actor.Ask(who, known ? new[] { "Will you spar with me?", "Show me " + name + " again", "God be with you" } : new[] { "Teach me to strike as you do", "God be with you" }, pick =>
+                { if (pick == (known ? 2 : 1)) return; LuminarSpar.Begin(actor, who, i, transform.parent != null ? transform.parent : transform, !known || pick == 1, null); });
+            });
+            return;
+        }
         string[] gift = chapel == 0 ? new[] {
             "“Knight! Come in, come in. It's yours as much as mine, now.”",
             "The voice is warm inside the helmet. From under the lectern comes a heavy book, bound in worn brown leather, and it's put into your hands.",

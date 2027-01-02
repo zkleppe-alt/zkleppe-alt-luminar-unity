@@ -55,14 +55,18 @@ public sealed class LuminarClaw : MonoBehaviour
     void Awake()
     {
         motor = GetComponent<CharacterController>(); Health = GetComponent<LuminarHealth>(); tint = new MaterialPropertyBlock(); if (rooted) return;
-        if (string.IsNullOrEmpty(kind)) kind = LuminarDemonRules.Choose(name, demonLevel, transform.position.x, transform.position.z); K = LuminarDemonRules.Of(kind);
+        if (string.IsNullOrEmpty(kind)) kind = LuminarDemonRules.Choose(name, demonLevel, transform.position.x, transform.position.z); K = spar != null ? spar.Ways : LuminarDemonRules.Of(kind);
         hardHp = H.hp; Health.maxHP = Mathf.Max(1, Mathf.RoundToInt(Health.maxHP * K.hp * hardHp)); Health.SetHP(Health.maxHP); guard = K.shield * Health.maxHP; cool = Random.Range(0.3f, 1.2f); side = Random.value < 0.5f ? 1f : -1f;
         if (K.id == "wraith") { boss = gameObject.AddComponent<LuminarWraith>(); boss.Begin(this); return; }
         Dress();
         if (K.r > 0.6f) { motor.radius = Mathf.Min(motor.radius * 1.5f, 0.75f / Mathf.Max(0.01f, transform.localScale.x)); motor.center = new Vector3(0, Mathf.Max(motor.height / 2f, motor.radius), 0); }
     }
+    [System.NonSerialized] public LuminarSpar spar;   // not a foe at all: one of the Lumins, on the threshing floor
+    // the rope: brought in to where he stands, off its feet
+    public void Drawn(Vector3 to, float stop) { if (boss != null || rooted || K == null || K.red || !Health.Alive) return; Vector3 d = to - transform.position; d.y = 0f; float l = d.magnitude; if (l < 0.1f) return; shove = d / l * (Mathf.Max(0f, l - stop) * 7f); walled = true; To(Phase.Reel, 1.2f); }
     void Dress()
     {
+        if (spar != null) { look = GetComponentInChildren<LuminarSparFoe>(true); return; }
         int tone = name.Contains("Shade") ? 0x6a4a86 : name.Contains("Cinder") || name.Contains("Charred") || name.Contains("Ash ") ? 0xc09a86 : name.Contains("Frost") ? 0xa8c4e0 : name.Contains("Drowned") || name.Contains("Void") ? 0x8fb0b8 : K.id == "warder" ? 0xb4bfe0 : 0xffffff;
         float own = Mathf.Max(0.01f, transform.localScale.x); look = K.model == "cult" ? LuminarCultist.Make(transform, K) : (LuminarFoe)LuminarDemon.Make(transform, K, demonLevel, tone, own > 1.2f ? 1.3f : 1f); if (look == null) return; look.watch = player != null ? player.transform : null;
         foreach (var r in GetComponentsInChildren<Renderer>(true)) if (!r.transform.IsChildOf(look.transform) && r.name != "Warning") r.enabled = false;   // the capsule, its nose
@@ -82,7 +86,7 @@ public sealed class LuminarClaw : MonoBehaviour
         switch (phase)
         {
             case Phase.Come:
-                if (!woken || !see) break; Face(n, 340f * dt); cool -= dt; int near = Near(); bool may = cool <= 0f && Others() < Mathf.Max(near > 2 ? 2 : 1, Mathf.Min(H.many, near));
+                if (!woken || !see) break; Face(n, 340f * dt); cool -= dt; int near = Near(); bool may = (spar == null || spar.Attacks) && cool <= 0f && Others() < Mathf.Max(near > 2 ? 2 : 1, Mathf.Min(H.many, near));
                 float want = K.keep > 0f ? K.keep : may ? K.range * 0.8f : Mathf.Max(3.3f, K.range), off = gap - want;
                 if (may && gap <= K.range) { Warn(1f); break; }
                 if (Mathf.Abs(off) > 0.25f) go += n * (Mathf.Clamp(off * 2f, -0.6f, 1f) * K.speed);
@@ -152,6 +156,7 @@ public sealed class LuminarClaw : MonoBehaviour
     public void Bitten(int damage) => Take(damage);   // (the guardian, once it knows how much of a blow bit)
     void Take(int damage)
     {
+        if (spar != null) { spar.Landed(); return; }
         if (!Health.Hurt(damage) || Health.Alive) return;
         // a demon down is worth something: more for a stronger one
         if (player != null) { int xp = 6 + 4 * demonLevel; LuminarProgress.GainXp(player, xp); LuminarFx.Pop(player.gameObject, $"+{xp} XP", LuminarFx.Gold, false); }

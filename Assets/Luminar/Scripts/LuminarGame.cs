@@ -198,7 +198,7 @@ public sealed class LuminarGame : MonoBehaviour
     public static bool HasSaved => Current != null && Current.HasSave;
 
     // ---------- save and load ----------
-    public void Save() { var k = LuminarKnight.Main; if (k != null && k.Health != null && !k.Health.Alive) return; Save(Capture(true)); }   // (never as he lies there)
+    public void Save() { if (LuminarSpar.Running) return; var k = LuminarKnight.Main; if (k != null && k.Health != null && !k.Health.Alive) return; Save(Capture(true)); }   // (never as he lies there)
 
     void Save(SaveData d)
     {

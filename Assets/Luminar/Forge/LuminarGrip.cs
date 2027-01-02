@@ -39,7 +39,7 @@ public sealed class LuminarGrip : MonoBehaviour
         {
             var b = kind.Of(knight.PoseId); turn = b.Turn; if (u < timeWas || timeWas < 0f || blowWas != knight.BlowId) { grip.CopyTo(from, 0); blowWas = knight.BlowId; }
             if (knight.Charging) Ease(b.back, 1f - Mathf.Exp(-10f * dt));
-            else if (!LuminarSwing.Pose(grip, b, h, u, at, from, knight.Met, knight.Loosed)) Ease(knight.MoreToCome ? b.through : home, 1f - Mathf.Exp(-dt * (knight.MoreToCome ? 2f : 4.2f / Mathf.Max(0.12f, knight.BlowSwing - at - LuminarSwing.Past(h) - LuminarSwing.Stop(h)))));
+            else if (!LuminarSwing.Pose(grip, b, h, u, at, from, knight.Met, knight.Straight)) Ease(knight.MoreToCome ? b.through : home, 1f - Mathf.Exp(-dt * (knight.MoreToCome ? 2f : 4.2f / Mathf.Max(0.12f, knight.BlowSwing - at - LuminarSwing.Past(h) - LuminarSwing.Stop(h)))));
         }
         else if (knight.Guarding && two) { var w = LuminarSwing.Ward; w.CopyTo(home, 0); home[6] = kind.rest[6]; Ease(home, 1f - Mathf.Exp(-18f * dt)); }
         else Ease(home, 1f - Mathf.Exp(-(12f - 6f * h) * dt));

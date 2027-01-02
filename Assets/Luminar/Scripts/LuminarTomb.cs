@@ -22,14 +22,26 @@ public sealed class LuminarTomb : MonoBehaviour
     void OnDisable() => LuminarGame.Applied -= Refresh;
     void Refresh() { if (ghost != null) ghost.SetActive(false); if (relicInDust != null) relicInDust.SetActive(!LuminarDungeon.HasTool(tool)); }
 
+    // the threshing floor (LuminarSpar): he teaches the knight a strike, and they spar. At the first meeting, before the question; and again whenever he comes back to kneel here
+    Transform Light => ghost != null ? ghost.transform : transform; int Strike => LuminarStrikes.Of(general);
+    void Train(LuminarInteractor actor, System.Action then)
+    {
+        int i = Strike; if (i < 0) { then(); return; } bool known = LuminarStrikes.Known(i); var s = LuminarStrikes.All[i];
+        actor.Ask(general + "\n" + (known ? "Again, knight?" : "“Stand up a moment. Let me see how you hold that sword.”"), known ? new[] { "Spar with me", "Show me " + s.name + " again", "Not now" } : new[] { "Stand up, and show " + (Her ? "her" : "him"), "“Not yet. Tell me why you've come.”" }, pick =>
+        {
+            if (pick == (known ? 2 : 1)) { then(); return; } LuminarSpar.Begin(actor, general, i, Light, !known || pick == 1, then);
+        });
+    }
+    bool Her => general.Contains("Miriam") || general.Contains("Deborah") || general.Contains("Lydia") || general.Contains("Ruth");
+
     public void Kneel(LuminarInteractor actor)
     {
         if (LuminarStory.Flags.Contains(cleanFlag)) { actor.Say("The tomb", clean, () => LuminarLetters.Read(actor, dungeon, general)); return; }
-        if (LuminarDungeon.HasTool(tool)) { actor.Say(general, again, () => LuminarLetters.Read(actor, dungeon, general)); return; }
+        if (LuminarDungeon.HasTool(tool)) { if (ghost != null) ghost.SetActive(true); actor.Say(general, again, () => Train(actor, () => { if (ghost != null) StartCoroutine(Fade()); LuminarLetters.Read(actor, dungeon, general); })); return; }
         actor.Say("The tomb", open, () =>
         {
             if (ghost != null) ghost.SetActive(true);
-            actor.Say(general, vision, () => Ask(actor));
+            actor.Say(general, vision, () => Train(actor, () => Ask(actor)));
         });
     }
 

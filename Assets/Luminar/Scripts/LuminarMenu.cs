@@ -12,7 +12,7 @@ public sealed class LuminarMenu : MonoBehaviour
     public static float MouseSensitivity => PlayerPrefs.GetFloat("luminar.mouse", 1f);
     public static bool InvertY => PlayerPrefs.GetInt("luminar.invertY", 0) == 1;
 
-    static readonly string[] Tabs = { "Character", "Gear", "Items", "Skills", "Companion", "Quests", "Map", "Chapters", "System" };
+    static readonly string[] Tabs = { "Character", "Gear", "Items", "Skills", "Strikes", "Companion", "Quests", "Map", "Chapters", "System" };
     int tab;
     string note = "", selected;
     Vector2 scrollJournal, scrollQuests;
@@ -106,6 +106,7 @@ public sealed class LuminarMenu : MonoBehaviour
             case "Gear": Gear(body); break;
             case "Items": Items(body); break;
             case "Skills": Skills(body); break;
+            case "Strikes": Strikes(body); break;
             case "Companion": Companion(body); break;
             case "Quests": Quests(body); break;
             case "Map": Map(body); break;
@@ -113,7 +114,7 @@ public sealed class LuminarMenu : MonoBehaviour
             default: SystemPage(body); break;
         }
         if (!string.IsNullOrEmpty(note)) GUI.Label(new Rect(p.x + 30, p.yMax - 66, p.width - 360, 40), note, label);
-        GUI.Label(new Rect(p.x + 30, p.yMax - 34, p.width - 60, 30), GUI.UsingPad ? "Stick or d-pad: go round  ·  A: choose  ·  LB / RB: pages  ·  right stick: run a long list  ·  B or Start: close" : "I or Esc: close  ·  1–9 or ← →: pages", small);
+        GUI.Label(new Rect(p.x + 30, p.yMax - 34, p.width - 60, 30), GUI.UsingPad ? "Stick or d-pad: go round  ·  A: choose  ·  LB / RB: pages  ·  right stick: run a long list  ·  B or Start: close" : "I or Esc: close  ·  1–0 or ← →: pages", small);
         if (GUI.Button(new Rect(p.xMax - 220, p.yMax - 70, 190, 46), "Resume", button)) Close();
         GUI.matrix = keep;
     }
@@ -306,6 +307,19 @@ public sealed class LuminarMenu : MonoBehaviour
         GUI.enabled = true;
     }
     static int Col(LuminarSkills.Node n) => n.col > 0 ? n.col : n.tier;   // (the companions' trees have only their order)
+
+    // what the Lumins have taught him, and how it's done
+    void Strikes(Rect b)
+    {
+        int n = 0; for (int i = 0; i < LuminarStrikes.All.Length; i++) if (LuminarStrikes.Known(i)) n++;
+        GUI.Label(new Rect(b.x, b.y - 2, b.width, 34), $"<color=#DDAA4C>{n}</color> of {LuminarStrikes.All.Length} learned  ·  the Lumins teach them  ·  one straight after another, a different one, is stronger", label);
+        float h = (b.height - 40f) / 5f, w = b.width / 2f; for (int i = 0; i < LuminarStrikes.All.Length; i++)
+        {
+            var s = LuminarStrikes.All[i]; bool has = LuminarStrikes.Known(i); Rect r = new Rect(b.x + (i / 5) * w, b.y + 40f + (i % 5) * h, w - 12f, h - 10f); Fill(r, Box); Fill(new Rect(r.x, r.y, 5f, r.height), has ? s.light : new Color(0.3f, 0.27f, 0.2f));
+            if (!has) { GUI.Label(new Rect(r.x + 20, r.y + r.height / 2f - 18, r.width - 30, 36), "<color=#8F8874>Not yet learned</color>", label); continue; }
+            GUI.Label(new Rect(r.x + 20, r.y + 6, r.width - 30, 34), $"{s.name}  <size=18><color=#CFC7B2>· {s.lumin}</color></size>", head); GUI.Label(new Rect(r.x + 20, r.y + 40, r.width - 30, 28), $"<color=#DDAA4C>{s.How}</color>", small); GUI.Label(new Rect(r.x + 20, r.y + 66, r.width - 30, r.height - 68), s.does, small);
+        }
+    }
 
     void Companion(Rect b)
     {

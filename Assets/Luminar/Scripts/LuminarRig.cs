@@ -150,7 +150,7 @@ public sealed class LuminarRig : MonoBehaviour
         float s = knight.SwingT;
         var kind = LuminarSwing.Of(knight.WeaponId); if (s >= 0f && kind != null)   // his body behind the blow (LuminarSwing); LuminarGrip has the arms
         {
-            float u = knight.BlowTime, at = knight.BlowAt, sw = knight.BlowSwing, stand = 1f - Mathf.Clamp01((speed - 1f) / 2f); var bl = kind.Of(knight.PoseId); var bd = knight.Loosed ? LuminarSwing.BodyOf(bl, kind.heft, 0.62f * at + u, 1.62f * at, sw + 0.62f * at, false) : LuminarSwing.BodyOf(bl, kind.heft, u, at, sw, knight.Charging);
+            float u = knight.BlowTime, at = knight.BlowAt, sw = knight.BlowSwing, stand = 1f - Mathf.Clamp01((speed - 1f) / 2f); var bl = kind.Of(knight.PoseId); var bd = knight.Straight ? LuminarSwing.BodyOf(bl, kind.heft, 0.62f * at + u, 1.62f * at, sw + 0.62f * at, false) : LuminarSwing.BodyOf(bl, kind.heft, u, at, sw, knight.Charging);
             Add(B.Spine, bd.lean, bd.twist * 0.55f, 0f); Add(B.Chest, bd.lean * 0.3f, bd.twist * 0.45f, 0f); Add(B.Head, -bd.lean * 0.8f, -(bd.twist + bd.hips) * 0.7f, 0f); hipsRotTgt = hipsRotTgt * Quaternion.Euler(0, bd.hips, 0);
             if (!knight.Crouching && knight.Grounded && stand > 0f) 
             {   // both feet on the ground, however far he steps and drops
