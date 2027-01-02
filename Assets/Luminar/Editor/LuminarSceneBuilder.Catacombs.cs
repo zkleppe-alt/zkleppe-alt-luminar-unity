@@ -18,6 +18,7 @@ using Object = UnityEngine.Object;
 //                   Crook (locked: stepping stones to gold; the great key on a dais only the staff's vault reaches). At the
 //                   head of the grand stair, the great doors: the rest room, then the stair to the nave (the sanctum).
 //                   A balcony over the entrance, reached by a vault from the gallery; a ring above it: the rope.
+//   THE COPYING ROOMS (y 0, west and north of the hall): five torn leaves, the words on the wall, the Blotting Shade, and a stone for the great doors (LuminarSceneBuilder.Copying.cs).
 //   DEEP (y -2..-6) the winding way down (stairs, a crawl, a gap), the Warden's chamber (it shuts you in), and General
 //                   Aiden's tomb: kneel, his ghost, his question, the Shepherd's Staff.
 // Sizes follow LuminarMoves (gaps, climbs, vaults). Everything the player changes is kept in the save (cata0:* flags).
@@ -309,6 +310,7 @@ public static partial class LuminarSceneBuilder
         CRoom("The Great Hall", -12f, 0f, 12f, 24f, 0f, 12f, gaps: new[] {
             new Gap('S', 0f, 3f, 3.5f), new Gap('S', 0f, 2f, 2f, 9.4f),            // the entrance; the loft above the balcony
             new Gap('W', 12f, 2.6f, 3.2f), new Gap('E', 12f, 2.6f, 3.2f),           // the wings
+            new Gap('W', 20f, 2.2f, 3.2f), new Gap('N', -8f, 2f, 3f),                // the brothers' copying rooms, and the short way back out of them (LuminarSceneBuilder.Copying.cs)
             new Gap('W', 6f, 2f, 3f, 5f), new Gap('W', 19f, 2.4f, 3f, 5f),          // the Brothers' Lamp; Shepherds' Rest
             new Gap('E', 20f, 2f, 3f, 5f),                                          // the Chasm of the Crook
             new Gap('N', 0f, 3f, 4f), new Gap('N', 0f, 4f, 4f, 5f) });               // the main doorway; the great doors
@@ -515,7 +517,7 @@ public static partial class LuminarSceneBuilder
         Sconce(new Vector3(12.8f, 7.4f, 27f), -90f); Sconce(new Vector3(27.7f, 9f, 26.5f), -90f); Sconce(new Vector3(27.7f, 7.2f, 18f), -90f);
 
         // ===== the great doors, the rest room, the stair to the nave =====
-        MakeKeyDoor("great", true, new Vector3(0, 5f, 24.25f), true, 4f, 4f, new Vector3(0, 0, -1.4f));
+        MakeKeyDoor("great", true, new Vector3(0, 5f, 24.25f), true, 4f, 4f, new Vector3(0, 0, -1.4f)).stone = "stone";
         BuildBrothersRest();
         var nave = new GameObject("Up to the Nave"); nave.transform.SetParent(cata, false); nave.transform.position = new Vector3(0, 5f, 31.4f);
         var navePoint = nave.AddComponent<LuminarUsePoint>();
@@ -598,8 +600,9 @@ public static partial class LuminarSceneBuilder
             "Then take my crook. The shadow would not touch it. It kept my sheep; let it keep you.",
             "Sprint, leap, and plant it, and it will carry you over the chasms the brothers cut. Look for the crook cut into the stone at the edge.",
             "The great key lies across the chasm in the crypt off the east gallery. Then the great doors at the head of the stair, the brothers' fire, and the nave, where my body hangs in its chains.",
+            "But one stone is gone from beside those doors. The shadow couldn't abide the end of the sentence. It dragged it off to the brothers' copying room, through the low door in the west wall of the hall. I ought to know the place. I left off copying there.",
             "“Thy rod and thy staff they comfort me.” (Psalm 23:4)" };
-        tomb.again = new[] { "Go up, knight. The crook will carry you over the chasms the brothers cut.", "The great key is across the chasm off the east gallery. Then the great doors, the brothers' fire, and the nave, where my body hangs.", "Break the chains. And trust the One who raises the dead." };
+        tomb.again = new[] { "Go up, knight. The crook will carry you over the chasms the brothers cut.", "The great key is across the chasm off the east gallery. Then the great doors, the brothers' fire, and the nave, where my body hangs.", "If a stone's still gone from beside them, look in the brothers' copying room, off the west side of the hall.", "Break the chains. And trust the One who raises the dead." };
         tomb.clean = new[] { "Still empty, and now it always will be. The brothers have laid flowers in it anyway, and left the lid where it lies.", "“He is not here: for he is risen.” (Matthew 28:6) The Lumin walks the wall of Hearthvale again." };
         tomb.journal = "Down in the catacombs under Hearthvale's chapel I found Lumin Aiden's tomb empty: the shadow has his body chained in the nave. The Lord gave me a vision of him, and he asked me what a knight should do when the shadow asks, “Yea, hath God said?” Open the Word itself, and trust the One who spoke it. He gave me his crook: the Shepherd's Staff.";
         var kneel = tombGo.AddComponent<LuminarUsePoint>();
@@ -661,6 +664,7 @@ public static partial class LuminarSceneBuilder
         psalter.AddComponent<LuminarErrandSpot>().errand = "q0c";
         psalter.GetComponent<LuminarErrandSpot>().hideWhenFound = new[] { bundle };
 
+        BuildCopying(hallClear, other);
         PaintOssuary();
 
         // ===== the knight, the save, the map =====

@@ -61,6 +61,8 @@ public sealed class LuminarClaw : MonoBehaviour
         Dress();
         if (K.r > 0.6f) { motor.radius = Mathf.Min(motor.radius * 1.5f, 0.75f / Mathf.Max(0.01f, transform.localScale.x)); motor.center = new Vector3(0, Mathf.Max(motor.height / 2f, motor.radius), 0); }
     }
+    // set by something that has charge of it (LuminarCopying): how much of each blow gets through to it; and a place it's making for, before all else, and stands at a while
+    [System.NonSerialized] public System.Func<int, int> ward; [System.NonSerialized] public System.Func<bool> faded; public bool Faded => faded != null && faded(); [System.NonSerialized] public Vector3? errand; [System.NonSerialized] public System.Action reached; float errandT; const float ErrandFor = 2.1f;
     [System.NonSerialized] public LuminarSpar spar;   // not a foe at all: one of the Lumins, on the threshing floor
     // the rope: brought in to where he stands, off its feet
     public void Drawn(Vector3 to, float stop) { if (boss != null || rooted || K == null || K.red || !Health.Alive) return; Vector3 d = to - transform.position; d.y = 0f; float l = d.magnitude; if (l < 0.1f) return; shove = d / l * (Mathf.Max(0f, l - stop) * 7f); walled = true; To(Phase.Reel, 1.2f); }
@@ -86,7 +88,8 @@ public sealed class LuminarClaw : MonoBehaviour
         switch (phase)
         {
             case Phase.Come:
-                if (!woken || !see) break; Face(n, 340f * dt); cool -= dt; int near = Near(); bool may = (spar == null || spar.Attacks) && cool <= 0f && Others() < Mathf.Max(near > 2 ? 2 : 1, Mathf.Min(H.many, near));
+                if (errand.HasValue) { Vector3 e = errand.Value - transform.position; e.y = 0f; float far9 = e.magnitude; if (far9 > 0.05f) Face(e / far9, 420f * dt); if (far9 > 1.35f) { go = e / far9 * (K.speed * 1.7f); errandT = 0f; } else if ((errandT += dt) >= ErrandFor) { errand = null; errandT = 0f; cool = 0.6f; reached?.Invoke(); } break; }
+                errandT = 0f; if (!woken || !see) break; Face(n, 340f * dt); cool -= dt; int near = Near(); bool may = (spar == null || spar.Attacks) && cool <= 0f && Others() < Mathf.Max(near > 2 ? 2 : 1, Mathf.Min(H.many, near));
                 float want = K.keep > 0f ? K.keep : may ? K.range * 0.8f : Mathf.Max(3.3f, K.range), off = gap - want;
                 if (may && gap <= K.range) { Warn(1f); break; }
                 if (Mathf.Abs(off) > 0.25f) go += n * (Mathf.Clamp(off * 2f, -0.6f, 1f) * K.speed);
@@ -156,7 +159,7 @@ public sealed class LuminarClaw : MonoBehaviour
     public void Bitten(int damage) => Take(damage);   // (the guardian, once it knows how much of a blow bit)
     void Take(int damage)
     {
-        if (spar != null) { spar.Landed(); return; }
+        if (spar != null) { spar.Landed(); return; } if (ward != null) { damage = ward(damage); if (damage <= 0) return; }
         if (!Health.Hurt(damage) || Health.Alive) return;
         // a demon down is worth something: more for a stronger one
         if (player != null) { int xp = 6 + 4 * demonLevel; LuminarProgress.GainXp(player, xp); LuminarFx.Pop(player.gameObject, $"+{xp} XP", LuminarFx.Gold, false); }
@@ -175,7 +178,7 @@ public sealed class LuminarClaw : MonoBehaviour
     }
     void Show(float dt, float v)
     {
-        if (look == null) return; look.wind = phase == Phase.Wind ? t / Mathf.Max(0.05f, warn) : -1f; look.blow = phase == Phase.Act ? t : -1f; look.open = phase == Phase.Rest; look.reel = phase == Phase.Reel; look.hurt = hurt; look.speed = v; look.mad = mad; look.struck = struck; look.shielded = guard > 0f; look.guard = phase == Phase.Come || phase == Phase.Flinch ? 1f : 0f;
+        if (look == null) return; look.wind = phase == Phase.Wind ? t / Mathf.Max(0.05f, warn) : errand.HasValue && errandT > 0f ? errandT / ErrandFor : -1f; look.blow = phase == Phase.Act ? t : -1f; look.open = phase == Phase.Rest; look.reel = phase == Phase.Reel; look.hurt = hurt; look.speed = v; look.mad = mad; look.struck = struck; look.shielded = guard > 0f; look.guard = phase == Phase.Come || phase == Phase.Flinch ? 1f : 0f;
         float all = warn + K.beats[0]; look.mark = phase == Phase.Wind ? t / all : phase == Phase.Act && t < K.beats[0] ? (warn + t) / all : -1f; bool flat = lay > 0f && phase == Phase.Reel && last - t > 0.35f; look.lay += ((flat ? 1f : 0f) - look.lay) * Mathf.Min(1f, dt * (flat ? 11f : 7f));
     }
 }
