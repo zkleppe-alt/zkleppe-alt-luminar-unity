@@ -156,6 +156,7 @@ public static partial class LuminarSceneBuilder
             p.lines = new[] { "HELP WANTED, any day the Lord sends:",
                 "The inn's floor wants sweeping (Bess). Wood wants splitting by the bakehouse (Martha). The peas want weeding (Keturah).",
                 "The goats want water from the well (Hannah, by the barn). The washing wants hanging out (Lois). The hens have laid all over again (Farmer Eli).",
+                "And lower down, in another hand: “Some of the old families remember the crypts. They’ll talk, while you work.”",
                 "“Whosoever will be great among you, let him be your minister.” (Matthew 20:26)" };
             points.Add(p);
         }

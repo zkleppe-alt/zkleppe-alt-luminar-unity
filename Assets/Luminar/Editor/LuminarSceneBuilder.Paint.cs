@@ -322,7 +322,7 @@ public static partial class LuminarSceneBuilder
             for (float x = -W / 2 + 1.6f; x < W / 2 - 1; x += 2.6f) Bush(br, new Vector3(x + br.Rnd(), -0.15f, -D / 2 - 0.4f), 1.1f + br.Rnd() * 0.4f, 0.8f + br.Rnd() * 0.4f, 2, "bush2");
             if (cot) foreach (int e in new[] { -1, 1 }) { br.Card("bush1", new Vector3(e * (W / 2 - 0.35f), 1.35f, D / 2 + 0.24f), Vector3.forward, 1.35f, 3.0f, null, e > 0 ? 1 : 0, 0, e > 0 ? 0 : 1, 1); br.Card("bush1", new Vector3(e * (W / 2 + 0.24f), 1.2f, D / 2 - 0.45f), Vector3.right * e, 1.3f, 2.7f); }
         }
-        br.Hang(root, 0); within.Hang(root, 0, true, "Inside ");
+        br.Hang(root, 0); within.Hang(root, 0, true, "Inside "); if (kind == "chapel") HangBell(root, !iron);
     }
 
     // a door that swings: his picture on both faces, its hinges on the side it really hangs from

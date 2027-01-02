@@ -65,12 +65,12 @@ public sealed class LuminarChapelStep : MonoBehaviour
     IEnumerator Start()
     {
         if (LuminarChapelEncounter.Fresh != chapel) yield break; LuminarChapelEncounter.Fresh = -1; LuminarKnight k = null; for (float w = 0f; w < 6f && (k = LuminarKnight.Main) == null; w += Time.deltaTime) yield return null; if (k == null || door == null) yield break; yield return null; yield return null;
-        Vector3 at = door.position, o = door.forward; o.y = 0f; o.Normalize(); Vector3 side = Vector3.Cross(Vector3.up, o); float yaw = Quaternion.LookRotation(-o).eulerAngles.y; int rung = 0; LuminarGame.Place(k, k.transform.position, yaw); if (k.Steed == null) k.Work(LuminarKnight.Chores.Kneel, 0.2f, at, null);   // (still on his knees, as he was; he gets up as the view comes back to him)
+        Vector3 at = door.position, o = door.forward; o.y = 0f; o.Normalize(); Vector3 side = Vector3.Cross(Vector3.up, o); float yaw = Quaternion.LookRotation(-o).eulerAngles.y; int rung = 0; bool still = chapel == 0; /* Hearthvale's is for him to ring: the story asks it of him */ LuminarGame.Place(k, k.transform.position, yaw); if (k.Steed == null) k.Work(LuminarKnight.Chores.Kneel, 0.2f, at, null);   // (still on his knees, as he was; he gets up as the view comes back to him)
         LuminarWatch.Film(6.4f, (float t, out Vector3 eye, out Vector3 look, out bool cut) =>
         {
             cut = false; LuminarWatch.White = 1f - Mathf.Clamp01((t - 0.2f) / 1.6f); float u = Mathf.Clamp01(t / 6.4f); u = u * u * (3f - 2f * u); look = at + Vector3.up * Mathf.Lerp(high * 0.82f, 1.9f, u); eye = at + o * Mathf.Lerp(15f, 8.5f, u) + side * Mathf.Lerp(5f, 2.6f, u) + Vector3.up * Mathf.Lerp(2.0f, 2.3f, u);
             var land = Terrain.activeTerrain; if (land != null) eye.y = Mathf.Max(eye.y, land.SampleHeight(eye) + land.GetPosition().y + 0.6f);
-            if (t > 0.5f + rung * 1.7f && rung < 4) { rung++; LuminarHuntSound.Play("churchbell", 0.8f); }
-        }, () => { LuminarWatch.White = 0f; LuminarJournal.Toast($"The bell of {town} is ringing, and the chapel doors stand open. {lumin} is inside."); });
+            if (!still && t > 0.5f + rung * 1.7f && rung < 4) { rung++; LuminarHuntSound.Play("churchbell", 0.8f); }
+        }, () => { LuminarWatch.White = 0f; LuminarJournal.Toast(still ? $"The chapel doors stand open. {lumin} is inside. And the bell rope hangs in the porch, for anyone to pull." : $"The bell of {town} is ringing, and the chapel doors stand open. {lumin} is inside."); });
     }
 }

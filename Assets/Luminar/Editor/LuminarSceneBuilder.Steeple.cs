@@ -93,6 +93,7 @@ public static partial class LuminarSceneBuilder
                 return true;
             case "Gables": { Vector3 g = c0; float rise = W * 0.75f; foreach (int e in new[] { -1, 1 }) { Vector3 f = Vector3.forward * e, r = Vector3.Cross(f, Vector3.up), at = new Vector3(0, g.y, e * D / 2); Vector2 U(float x, float y) => new Vector2(x / 2.4f, y / 2.4f); br.Quad("cstone", at - r * (W / 2), at + Vector3.up * rise, at + Vector3.up * rise, at + r * (W / 2), U(-W / 2, g.y), U(0, g.y + rise), U(0, g.y + rise), U(W / 2, g.y), f); } } return true;
         }
+        if (!iron && (nm == "Tower Side" || nm == "Tower Front" || nm == "Tower Over Door")) { float y0 = c0.y - s.y / 2, y1 = Mathf.Min(c0.y + s.y / 2, BellFloor - 0.15f); c0.y = (y0 + y1) / 2; s.y = y1 - y0; }   // no higher than the bell's floor: it's open above
         if (mat == "Look Stone") { br.Tiled("cstone", c0, s, q, 2.4f, 2.4f); return true; }
         return false;
     }
@@ -116,7 +117,7 @@ public static partial class LuminarSceneBuilder
         }
         Stone(new Vector3(0, 0.24f, -D / 2), new Vector3(W, 0.75f, 0.36f)); GoldCross(br, new Vector3(0, 8f + rise + 0.6f, -D / 2 - 0.42f), 1.5f, no);
         // the bell stage: his arch and bell on every side, a gable to each, pinnacles at the corners, and the spire
-        const float half = 2.52f, cw = 5.14f; float ch = cw * 900f / 652f, foot = TH - ch * 221f / 297f, gable = ch * 76f / 297f; if (iron) { foot = 13.1f; ch = 5f; } else Stone(new Vector3(0, (foot + TH) / 2, tz), new Vector3(half * 2, TH - foot, half * 2)); Stone(new Vector3(0, foot - 0.12f, tz), new Vector3(half * 2 + 0.3f, 0.3f, half * 2 + 0.3f)); Stone(new Vector3(0, TH - 0.02f, tz), new Vector3(half * 2 + 0.12f, 0.22f, half * 2 + 0.12f));
+        const float half = 2.52f, cw = 5.14f; float ch = cw * 900f / 652f, foot = TH - ch * 221f / 297f, gable = ch * 76f / 297f; if (iron) { foot = 13.1f; ch = 5f; } else { Stone(new Vector3(0, (foot + BellFloor) / 2, tz), new Vector3(half * 2, BellFloor - foot, half * 2)); BellStage(br, tz, half, foot, cw, TH); } Stone(new Vector3(0, foot - 0.12f, tz), new Vector3(half * 2 + 0.3f, 0.3f, half * 2 + 0.3f)); Stone(new Vector3(0, TH - 0.02f, tz), new Vector3(half * 2 + 0.12f, 0.22f, half * 2 + 0.12f));
         for (int i = 0; i < 4; i++)
         {
             if (iron) { Quaternion t9 = Quaternion.Euler(0, i * 90, 0); float w9 = 5.0f, h9 = w9 / Its("ih-bell").aspect; Cut(br, "ih-bell", new Vector3(0, 13.1f, tz) + t9 * new Vector3(0, 0, half - 0.05f), t9, w9, h9, 0.5f); br.Tiled("cryptdark", new Vector3(0, 13.1f + h9 * 0.26f, tz) + t9 * new Vector3(0, 0, half - 0.9f), new Vector3(3.6f, h9 * 0.5f, 0.05f), t9, 3f, 3f); continue; }

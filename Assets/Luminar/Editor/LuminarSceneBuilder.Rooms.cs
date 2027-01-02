@@ -39,7 +39,8 @@ public static partial class LuminarSceneBuilder
             case "Greek Stand": { float h = 1.5f, w = h * A("lectern-bible"); Cut(br, "lectern-bible", foot, q, w, h, 0.42f, 0f, 0.61f, true, 0.22f, 0.78f); Cut(br, "lectern-bible", foot, q, w, h, 0.50f, 0f, 0.11f); Cut(br, "lectern-bible", foot + q * new Vector3(0, 0.36f * h * 0.10f, 0.10f), q * Quaternion.Euler(-16, 0, 0), w, h, 0.12f, 0.60f, 1f); } return true;
             case "Font": Turn(br, "stone-font", foot, no, 1.12f, 0.925f, 0.068f, 1f, 8); return true;
             case "Hanging Lamp": HangLamp(br, new Vector3(c0.x, 7.55f, c0.z), 0.35f, "hanging-lamp-chapel", 1.9f); return true;
-            case "Bell Rope": { float h = 1.5f; br.Turned("sack", new Vector3(c0.x, 1.9f, c0.z), no, new[] { 0f, 3.25f }, new[] { 0.035f, 0.035f }, 8, 1f, 3f); Crossed(br, "bell-rope", new Vector3(c0.x - 0.02f, 0.75f, c0.z), no, h * A("bell-rope"), h, 0f, 0.80f); } return true;
+            case "Bell Rope": if (br != null) return true;   // (the real one goes up and down: HangBell)
+                { float h = 1.5f; br.Turned("sack", new Vector3(c0.x, 1.9f, c0.z), no, new[] { 0f, 3.25f }, new[] { 0.035f, 0.035f }, 8, 1f, 3f); Crossed(br, "bell-rope", new Vector3(c0.x - 0.02f, 0.75f, c0.z), no, h * A("bell-rope"), h, 0f, 0.80f); } return true;
         }
         return false;
     }

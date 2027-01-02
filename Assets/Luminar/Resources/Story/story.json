@@ -1344,7 +1344,7 @@
    "giver": "Brother Ansel",
    "ask": [
     "There's a ledge in the drowned galleries the water never reaches. The knights' roll of honour is up there — every man who rode the marsh road, and the night he fell.",
-    "You'd need to get across the water, and then up. Nobody has done both in twelve years."
+    "You'd need to get across the water, and then up. Nobody has done both in fifteen years."
    ],
    "wait": [
     "The knights' roll is on the high ledge in the drowned galleries, across the water."
@@ -1490,6 +1490,12 @@
      ]
     },
     {
+     "kind": "help",
+     "who": "Help wanted",
+     "skipIf": "clue:0",
+     "text": "Lend someone in the village a hand. There are six small jobs on the board, and each family remembers something about the old crypts."
+    },
+    {
      "kind": "talk",
      "who": "Uncle Barnabas",
      "skipIf": "chapel:0",
@@ -1567,6 +1573,12 @@
      "kind": "chapel",
      "chapel": 0,
      "text": "Find the way up through the catacombs into the nave, and free Lumin Aiden from the Shadow Imp."
+    },
+    {
+     "kind": "ring",
+     "who": "the bell rope",
+     "skipIf": "bell:0",
+     "text": "Ring the chapel bell. The rope hangs in the porch, just inside the doors. Nobody in Hearthvale has heard it in fifteen years."
     },
     {
      "kind": "talk",

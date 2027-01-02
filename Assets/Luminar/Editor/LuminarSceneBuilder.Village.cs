@@ -1428,6 +1428,9 @@ public static partial class LuminarSceneBuilder
         arrive.transform.SetParent(f.root, false);
         arrive.transform.localPosition = new Vector3(0, 0.2f, tz + tw / 2 + 2.6f);
         arrive.transform.localRotation = Quaternion.identity;
+        // the bell rope, in the porch
+        var pull = new GameObject("The Bell Rope"); pull.transform.SetParent(f.root, false); pull.transform.localPosition = new Vector3(0.9f, 0.05f, tz - 0.6f); var bell = pull.AddComponent<LuminarBell>(); bell.chapel = which; bell.town = here9; bell.high = TH - 0.85f;
+        var tug = pull.AddComponent<LuminarUsePoint>(); tug.action = LuminarUsePoint.ActionKind.Talk; tug.label = "the bell rope"; tug.verb = "Pull"; tug.reach = 1.5f; tug.custom = bell; points.Add(tug);
         var step = arrive.AddComponent<LuminarChapelStep>(); step.chapel = which; step.town = here9; step.lumin = aiden.name; step.door = door.transform; step.high = TH;   // the bell, and the doors, when he's just made it clean
         var place = f.root.gameObject.AddComponent<LuminarPlace>();
         place.placeName = b.name; place.radius = 16f;

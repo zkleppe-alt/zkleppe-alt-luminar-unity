@@ -86,6 +86,7 @@ QUESTS = [
                  "HELP WANTED. Many in the vale have an errand they can’t manage alone. Ask at any door. — The Elders",
                  "FOR WOODWORK see Joel the carpenter, on the lane below the square, or his uncle Barnabas on the porch, who will tell you how he taught him.",
                  "And lower down, in an older hand: NO BELL UNTIL THE CHAPEL IS OPENED. — The Elders. The ink has nearly faded away. It has hung here fifteen years."]),
+             dict(kind="help", who="Help wanted", skipIf="clue:0", text="Lend someone in the village a hand. There are six small jobs on the board, and each family remembers something about the old crypts."),
              dict(kind="talk", who="Uncle Barnabas", skipIf="chapel:0", text="Find Uncle Barnabas on the porch of the Carpenter’s House, on the lane below the square.", lines=[
                  "Off at last! I made your first wooden sword on this porch. You broke it on Gideon’s fence the same afternoon.",
                  "Joel’s inside at the bench. If it’s wood, he makes it. Gideon saws it for him, over at the Sawmill by the stream.",
@@ -116,6 +117,7 @@ QUESTS = [
                  "If you mean to go in, the track goes on up through the pasture to the tomb. Mind the ewes — and God go with you."]),
              dict(kind="go", who="The Shepherds' Tomb", skipIf="chapel:0", text="Climb through the pasture to the old shepherds’ tomb on the hillside. Its door stands ajar, and a stair goes down."),
              dict(kind="chapel", chapel=0, text="Find the way up through the catacombs into the nave, and free Lumin Aiden from the Shadow Imp."),
+             dict(kind="ring", who="the bell rope", skipIf="bell:0", text="Ring the chapel bell. The rope hangs in the porch, just inside the doors. Nobody in Hearthvale has heard it in fifteen years."),
              dict(kind="talk", who="Old Jethro", text="Tell Old Jethro the chapel is free.", lines=[
                  "I heard it! The bell, this morning — the whole vale stopped in the street to listen.",
                  "The Lumin’s himself again? Thank God. Thank God, and thank you.",

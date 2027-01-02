@@ -79,11 +79,12 @@ public class LuminarFolk : MonoBehaviour
     }
     void LateUpdate()
     {
-        var k = LuminarKnight.Main; if (k == null || circleRadius > 0f || cycleAll) return; Vector3 me = transform.position; float d = (k.transform.position - me).sqrMagnitude; if (d > 64f && gaze <= 0f) return;
+        var k = LuminarKnight.Main; if (k == null || circleRadius > 0f || cycleAll) return; Vector3 me = transform.position; float d = (k.transform.position - me).sqrMagnitude; bool bell = Time.time - LuminarBell.HeardAt < 5f && with == null && (LuminarBell.From - me).sqrMagnitude < 200f * 200f; if (d > 64f && gaze <= 0f && (!bell || d > 90f * 90f)) return;
         if (!looked) Bones(); if (head == null || body == null || rig != null && !Free && !Seated) return;
-        Vector3 to = k.transform.position + Vector3.up * 1.6f - head.position; Vector3 flat = Quaternion.Inverse(Quaternion.Euler(0f, body.eulerAngles.y, 0f)) * to; float yaw = Mathf.Atan2(flat.x, flat.z) * Mathf.Rad2Deg, pitch = -Mathf.Atan2(flat.y, new Vector2(flat.x, flat.z).magnitude) * Mathf.Rad2Deg;
-        bool talking = with != null, want = talking || d < 3.4f * 3.4f && Mathf.Abs(yaw) < 70f && speed < 0.25f && (rig == null || rig.pose != LuminarRig.Pose.Work); float ease = 1f - Mathf.Exp(-6f * Time.deltaTime);
-        gaze = Mathf.MoveTowards(gaze, want ? talking ? 1f : 0.75f : 0f, 2.2f * Time.deltaTime); if (want) { gYaw = Mathf.Lerp(gYaw, Mathf.Clamp(yaw, -92f, 92f), ease); gPitch = Mathf.Lerp(gPitch, Mathf.Clamp(pitch, -22f, 24f), ease); } if (gaze <= 0f) { gYaw = gPitch = 0f; return; }
+        Vector3 to = (bell ? LuminarBell.From : k.transform.position + Vector3.up * 1.6f) - head.position;   // (a bell ringing: they all look up at it)
+        Vector3 flat = Quaternion.Inverse(Quaternion.Euler(0f, body.eulerAngles.y, 0f)) * to; float yaw = Mathf.Atan2(flat.x, flat.z) * Mathf.Rad2Deg, pitch = -Mathf.Atan2(flat.y, new Vector2(flat.x, flat.z).magnitude) * Mathf.Rad2Deg;
+        bool talking = with != null, want = talking || bell && speed < 0.25f || d < 3.4f * 3.4f && Mathf.Abs(yaw) < 70f && speed < 0.25f && (rig == null || rig.pose != LuminarRig.Pose.Work); float ease = 1f - Mathf.Exp(-6f * Time.deltaTime);
+        gaze = Mathf.MoveTowards(gaze, want ? talking ? 1f : 0.75f : 0f, 2.2f * Time.deltaTime); if (want) { gYaw = Mathf.Lerp(gYaw, Mathf.Clamp(yaw, -92f, 92f), ease); gPitch = Mathf.Lerp(gPitch, Mathf.Clamp(pitch, bell ? -34f : -22f, 24f), ease); } if (gaze <= 0f) { gYaw = gPitch = 0f; return; }
         float g = gaze * gaze * (3f - 2f * gaze), y = gYaw * g, hy = Mathf.Clamp(y, -58f, 58f), cy = y - hy; Vector3 side = Quaternion.Euler(0f, body.eulerAngles.y + y, 0f) * Vector3.right;   // the head as far as a neck goes, the shoulders the rest of the way
         if (chest != null && Mathf.Abs(cy) > 0.1f) chest.rotation = Quaternion.AngleAxis(cy, Vector3.up) * chest.rotation;
         if (neck != null) neck.rotation = Quaternion.AngleAxis(hy * 0.4f, Vector3.up) * neck.rotation; head.rotation = Quaternion.AngleAxis(gPitch * g, side) * Quaternion.AngleAxis(hy * (neck != null ? 0.6f : 1f), Vector3.up) * head.rotation;

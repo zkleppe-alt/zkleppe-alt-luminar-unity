@@ -113,6 +113,7 @@ public static class LuminarStory
     {
         Step st = CurrentStep;
         if (st == null) return;
+        if (st.kind == "help" && Flags.Contains("chapel:0")) { Advance(null); return; }
         if ((st.kind == "chapel" && Flags.Contains("chapel:" + st.chapel)) || (!string.IsNullOrEmpty(st.skipIf) && Flags.Contains(st.skipIf))) Advance(null);
     }
 

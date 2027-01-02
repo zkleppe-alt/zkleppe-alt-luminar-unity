@@ -30,8 +30,11 @@ public sealed class LuminarChore : MonoBehaviour
 
     void Start() { done = new bool[parts.Length]; NewDay(); }
 
+    float tellAt = -1f;
     void Update()
     {
+        // what they know of the crypts, once the coins have been counted out and he's on his feet again
+        if (tellAt > 0f && Time.time > tellAt) { var k = LuminarKnight.Main; if (k == null || k.interactions == null || LuminarClues.Of(id) == null || LuminarClues.Known(LuminarClues.Of(id))) tellAt = -1f; else if (!k.interactions.ControlsLocked && !LuminarMenu.IsOpen && k.Health.Alive && LuminarClues.Tell(id, k.interactions)) tellAt = -1f; }
         if (Day != dayNow) NewDay();
         if (!DoneToday && sockets.Length > 0)
         {
@@ -83,6 +86,7 @@ public sealed class LuminarChore : MonoBehaviour
         LuminarStory.SetFlag(Flag(dayNow));
         if (knight != null) { LuminarProgress.AddGold(knight, gold); LuminarProgress.GainXp(knight, xp); LuminarFx.Pop(knight.gameObject, $"+{gold} gold", LuminarFx.Gold, false); }
         LuminarJournal.Toast($"{owner}: “{thanks}”  +{gold} gold  +{xp} XP");
+        tellAt = Time.time + 1.1f;
         LuminarJournal.Write("chore:" + id, village, $"I helped {owner}: {title}. A knight serves.");
     }
 }
