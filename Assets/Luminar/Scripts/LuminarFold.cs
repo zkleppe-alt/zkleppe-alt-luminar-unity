@@ -123,7 +123,7 @@ public sealed class LuminarLamb : MonoBehaviour, ILuminarTalk
     public int who; public Transform body; public GameObject call; LuminarFold fold; Vector3 start; bool kept, comes, sits; int crumb; float gait, bleat, shy, v, balk, lastAfraid; Vector3 spot; bool begun;
     public bool Home => kept;
     void Awake() { start = transform.position; }
-    public void Begin(LuminarFold f, bool home) { fold = f; if (!begun) { begun = true; start = transform.position; } comes = false; kept = home; transform.position = home ? Place() : start; bleat = Time.time + Random.Range(2f, 8f); gameObject.SetActive(!f.Won);   // (hauled up into the day, once it's over) }
+    public void Begin(LuminarFold f, bool home) { fold = f; if (!begun) { begun = true; start = transform.position; } comes = false; kept = home; transform.position = home ? Place() : start; bleat = Time.time + Random.Range(2f, 8f); gameObject.SetActive(!f.Won); }   // (hauled up into the day, once it's over)
     Vector3 Place() { float a = who * 1.257f + 0.4f; return fold.pen.position + new Vector3(Mathf.Sin(a) * 1.3f, 0f, Mathf.Cos(a) * 1.0f); }
     public void Slip() => crumb = Mathf.Max(0, crumb - 1);
 
